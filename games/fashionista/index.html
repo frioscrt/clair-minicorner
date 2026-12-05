@@ -199,9 +199,9 @@ const slotsOf = (g) => SLOTS.filter((s) => s.g === g);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let look = clone(DEFAULT_LOOK), group = "hair", tab = "hair", history = [], closet = [], store = null;
 let lastMorning = 0;
-// Mốc 2: xu, đồ đã có ("ô/tên"), công tắc mở hết đồ
-let coins = 0, owned = null, freeAll = false;
-const has = (slot, id) => !id || freeAll || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
+// Mốc 2: xu, đồ đã có ("ô/tên"). Không có nút mở hết đồ (Clair chốt 05/12: đồ chỉ có được qua quà)
+let coins = 0, owned = null;
+const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
 const clock = makeClock(START);
 const lastSlot = {};
@@ -477,13 +477,13 @@ function renderItems() {
   if (tab === "closet") { grid.innerHTML = ""; renderCloset(); return; }
   $("colors").classList.remove("looks");
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
-  // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá); bật "Mở hết đồ" thì hiện cả kho
+  // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá)
   const s = SLOT[tab], ids = Object.keys(s.set).filter((id) => has(tab, id));
   if (!s.need) ids.unshift("");
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
     return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : tr("none")}</button>`;
-  }).join("") + (freeAll || ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
+  }).join("") + (ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
     const l = lookWith(tab, b.dataset.i);
@@ -557,8 +557,8 @@ $("opts").addEventListener("change", (e) => {
 $("undo").addEventListener("click", () => {
   if (!history.length) return; look = history.pop(); $("undo").disabled = !history.length; drawScene(); renderTabs(); renderItems(); persist();
 });
-// Surprise me chỉ chọn đồ đã có (bật "mở hết đồ" thì chọn cả kho)
-const ownedIds = (k) => Object.keys(SLOT[k].set).filter((id) => freeAll || owned.has(`${k}/${id}`));
+// Surprise me chỉ chọn đồ đã có
+const ownedIds = (k) => Object.keys(SLOT[k].set).filter((id) => owned.has(`${k}/${id}`));
 const pickIn = (k) => { const ks = ownedIds(k); return ks[Math.floor(Math.random() * ks.length)]; };
 const any = (a) => a[Math.floor(Math.random() * a.length)];
 // đồ mặc chính luôn có; phụ kiện mỗi ô có xác suất riêng để không đeo hết cùng lúc
@@ -622,14 +622,13 @@ function openMenu() {
         <p><span class="coin-i"></span>${tr("coinsN", { n: coins })} · ${tr("ownedN", { n: owned.size, all: CATALOG.length })}</p>
         <p>${tr("bkInfo")}</p>
         <span class="tag">${backupNoteT(Date.now(), at)}</span>
-        <div class="opts"><button class="lav" data-lang>${tr("lang")}</button><button class="${freeAll ? "sea" : ""}" data-free>${tr(freeAll ? "freeOn" : "freeOff")}</button></div>
+        <div class="opts"><button class="lav" data-lang>${tr("lang")}</button></div>
       </div>
     </div>`, "menu");
   const c = $("sheetCard");
   c.querySelector("[data-close]").onclick = closeSheet;
   c.querySelector("[data-backup]").onclick = saveBackup;
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
-  c.querySelector("[data-free]").onclick = () => { freeAll = !freeAll; persist(); renderItems(); toast(tr(freeAll ? "freeOnT" : "freeOffT")); closeSheet(); openMenu(); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
@@ -663,7 +662,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, freeAll });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -675,7 +674,7 @@ function apply(d) {
   if (d.look) look = migrateLook(d.look);
   closet = d.closet.map(migrateLook);
   clock.set(d.life); lastMorning = d.life.lastMorning;
-  coins = d.coins || 0; freeAll = !!d.freeAll;
+  coins = d.coins || 0;
   // ván cũ chưa có owned: đồ khởi đầu + đồ đang mặc + đồ trong My closet đều tính là đã có
   owned = d.owned && d.owned.length ? new Set(d.owned) : startOwned(CATALOG, [look, ...closet]);
   history = []; $("undo").disabled = true;
