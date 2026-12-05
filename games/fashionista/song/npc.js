@@ -1,0 +1,211 @@
+// NPC có giờ giấc (Mốc 4 cuộc sống). Chỉ là dữ liệu và phép tính, không vẽ gì, để kiểm bằng máy (song/kiem-gio.mjs).
+// Thêm NPC = thêm một mục vào NPCS: tên, gu (style thích), 4 bộ đồ theo mùa, bảng giờ, lời thoại hai thứ tiếng.
+// Bảng giờ viết thành danh sách: { days?, from, to, at, x }. days bỏ trống = mọi ngày (0 = thứ Hai … 6 = Chủ nhật).
+// at: "cafe" | "bench" | "sea" | "park" | "shopFront" (đứng trên phố, x là chỗ đứng) hoặc "shop" (trong cửa hàng, không đứng trên phố).
+// Ngoài các khung giờ thì NPC ở nhà, không thấy trên phố. Lỡ gặp thì hôm sau vẫn gặp, không mất gì.
+import { dateOf, seasonOf, eventOn } from "./lich.js";
+
+export const MAX_HEARTS = 10;
+
+// đồ chung của mọi NPC (giống DEFAULT_LOOK nhưng trống phụ kiện), từng NPC chỉ ghi chỗ khác
+const BASE = {
+  skin: "#ffe1cf", eye: "#4f8fd8", hair: { id: "long", color: "#b9805a" },
+  top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: { id: "sneakers" },
+  hat: null, headband: null, clip: null, bow: null, tie: null,
+  earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null,
+};
+const L = (o) => ({ ...BASE, ...o });
+
+export const NPCS = [
+  {
+    id: "mira", name: "Mira", likes: ["cute", "casual"],
+    base: { skin: "#f6cdb2", eye: "#7a4a2a", hair: { id: "doubleBuns", color: "#5a3428" } },
+    looks: {
+      spring: { top: { id: "striped", colors: ["#fff6ea", "#ff8fab"] }, skirt: { id: "aline", colors: ["#c98d5e"] }, socks: { id: "crew", colors: ["#ffffff"] }, shoes: { id: "maryjane", colors: ["#e0485e"] } },
+      summer: { dress: { id: "sundress", colors: ["#ffd86b"] }, shoes: { id: "espadrilles" }, clip: { id: "flower" } },
+      autumn: { top: { id: "cardigan", colors: ["#e0913a"] }, skirt: { id: "pleated", colors: ["#8a5a3c"] }, socks: { id: "knee", colors: ["#fff6ea"] }, shoes: { id: "loafers" } },
+      winter: { top: { id: "duffel", colors: ["#ff9fb8"] }, skirt: { id: "aline", colors: ["#7a4e30"] }, socks: { id: "opaque", colors: ["#5a3a4a"] }, shoes: { id: "snow" }, other: { id: "muffler", colors: ["#fff6ea"] } },
+    },
+    // Mira phụ quán cà phê: sáng ở quán, chiều ngồi ghế công viên, chạng vạng ngắm biển
+    schedule: [
+      { from: 7 * 60, to: 15 * 60, at: "cafe", x: 772 },
+      { from: 15 * 60, to: 18 * 60, at: "bench", x: 1150 },
+      { from: 18 * 60, to: 20 * 60, at: "sea", x: 1000 },
+    ],
+  },
+  {
+    id: "rose", name: "Madame Rose", likes: ["elegant", "vintage"],
+    base: { skin: "#ffe1cf", eye: "#8a4a7a", hair: { id: "bunLow", color: "#d9c9d6" }, glasses: { id: "catEye" }, necklace: { id: "pearl" } },
+    looks: {
+      spring: { dress: { id: "wrapFormal", colors: ["#8a3a5a"] }, shoes: { id: "pumps", colors: ["#3a2a3a"] } },
+      summer: { dress: { id: "sheath", colors: ["#fff6ea"] }, shoes: { id: "kitten", colors: ["#c0508a"] }, hat: { id: "sunhat" } },
+      autumn: { top: { id: "blazer", colors: ["#8a3a5a"] }, skirt: { id: "pencil", colors: ["#3a2a3a"] }, socks: { id: "sheerTights" }, shoes: { id: "pumps", colors: ["#3a2a3a"] } },
+      winter: { top: { id: "woolcoat", colors: ["#5a2a40"] }, skirt: { id: "midiPleated", colors: ["#3a2a3a"] }, socks: { id: "black" }, shoes: { id: "kneeHigh", colors: ["#3a2a3a"] }, other: { id: "glovesShort", colors: ["#3a2a3a"] } },
+    },
+    // chủ Lumi Boutique: sáng tưới hoa trước tiệm, trưa tới tối đứng quầy trong tiệm
+    schedule: [
+      { from: 9 * 60, to: 12 * 60, at: "shopFront", x: 636 },
+      { from: 12 * 60, to: 21 * 60, at: "shop" },
+    ],
+  },
+  {
+    id: "kai", name: "Kai", likes: ["street", "sporty"],
+    base: { skin: "#b97e5a", eye: "#3a2a1a", hair: { id: "messyShort", color: "#1e1a24" }, bag: { id: "crossbody" } },
+    looks: {
+      spring: { top: { id: "oversizedhoodie", colors: ["#3aa3b0"] }, bottom: { id: "cargoPants", colors: ["#6a6a5a"] }, shoes: { id: "chunky" }, hat: { id: "baseball", colors: ["#ffd86b"] } },
+      summer: { top: { id: "tee", colors: ["#fff6ea"] }, bottom: { id: "cargoShorts", colors: ["#6a6a5a"] }, socks: { id: "crew" }, shoes: { id: "highTop" }, hat: { id: "bucket", colors: ["#3aa3b0"] } },
+      autumn: { top: { id: "bomber", colors: ["#4a5a3a"] }, bottom: { id: "jeans" }, shoes: { id: "combat" }, hat: { id: "baseball", colors: ["#ffd86b"] } },
+      winter: { top: { id: "puffer", colors: ["#3aa3b0"] }, bottom: { id: "jogger", colors: ["#3a3440"] }, shoes: { id: "chunky" }, other: { id: "muffler", colors: ["#ffd86b"] } },
+    },
+    // nhiếp ảnh gia đường phố: sáng chụp biển, trưa ngồi quán, chiều chụp hoàng hôn ở công viên; Chủ nhật ngồi quán cả chiều
+    schedule: [
+      { days: [0, 1, 2, 3, 4, 5], from: 10 * 60, to: 13 * 60, at: "sea", x: 1206 },
+      { days: [0, 1, 2, 3, 4, 5], from: 13 * 60, to: 15 * 60, at: "cafe", x: 706 },
+      { days: [0, 1, 2, 3, 4, 5], from: 16 * 60, to: 20 * 60, at: "park", x: 1062 },
+      { days: [6], from: 13 * 60, to: 18 * 60, at: "cafe", x: 706 },
+    ],
+  },
+];
+export const npcById = (id) => NPCS.find((n) => n.id === id) || null;
+
+// bộ đồ NPC mặc hôm nay (theo mùa)
+export function npcLook(npc, day) {
+  const s = seasonOf(day);
+  return L({ ...npc.base, ...(npc.looks[s] || npc.looks.spring) });
+}
+
+// NPC đang ở đâu lúc t = { day, min }: { at, x } hoặc null (ở nhà)
+export function whereIs(npc, t) {
+  const wd = dateOf(t.day).weekday, m = t.min;
+  for (const s of npc.schedule) {
+    if (s.days && !s.days.includes(wd)) continue;
+    if (m >= s.from && m < s.to) return { at: s.at, x: s.x ?? null };
+  }
+  return null;
+}
+// mọi NPC đang đứng trên phố: [{ npc, x }]
+export function onStreet(t) {
+  return NPCS.map((npc) => ({ npc, w: whereIs(npc, t) })).filter((o) => o.w && o.w.at !== "shop").map((o) => ({ npc: o.npc, x: o.w.x, at: o.w.at }));
+}
+export const inShop = (t) => NPCS.filter((npc) => whereIs(npc, t)?.at === "shop");
+
+// ---------- gu ăn mặc ----------
+// Đếm các món Lina đang mặc (bỏ tóc) có style NPC thích. love: từ một nửa trở lên và ít nhất 2 món; like: có ít nhất 1 món.
+export function tasteOf(npc, look, catalog) {
+  let n = 0, hit = 0;
+  for (const k in look) {
+    if (k === "hair" || !look[k] || typeof look[k] !== "object" || !look[k].id) continue;
+    const it = catalog.find((c) => c.slot === k && c.id === look[k].id);
+    if (!it) continue;
+    n++; if (it.styles.some((s) => npc.likes.includes(s))) hit++;
+  }
+  return { n, hit, verdict: hit >= 2 && hit * 2 >= n ? "love" : hit >= 1 ? "like" : "meh" };
+}
+
+// ---------- tim thân thiết ----------
+// friends = { [id]: { hearts, met, talkDay, likeDay } }. Mỗi ngày: nói chuyện lần đầu +1 tim; bộ đồ hợp gu (love) thêm +1 (một lần/ngày).
+export function cleanFriends(f) {
+  const out = {};
+  if (!f || typeof f !== "object") return out;
+  for (const n of NPCS) {
+    const v = f[n.id]; if (!v || typeof v !== "object") continue;
+    out[n.id] = { hearts: Math.max(0, Math.min(MAX_HEARTS, Math.floor(+v.hearts || 0))), met: !!v.met, talkDay: Math.floor(+v.talkDay || 0), likeDay: Math.floor(+v.likeDay || 0) };
+  }
+  return out;
+}
+// Nói chuyện với NPC: trả về { friends (bản mới), first (lần đầu gặp), again (đã nói hôm nay), gained (số tim được), verdict, hearts }
+export function talk(friends, id, t, look, catalog) {
+  const npc = npcById(id), old = friends[id] || { hearts: 0, met: false, talkDay: 0, likeDay: 0 };
+  const f = { ...old }, verdict = tasteOf(npc, look, catalog).verdict;
+  const first = !f.met, again = f.talkDay === t.day;
+  let gained = 0;
+  if (!again) { gained++; f.talkDay = t.day; }
+  if (verdict === "love" && f.likeDay !== t.day) { gained++; f.likeDay = t.day; }
+  f.met = true;
+  const before = f.hearts;
+  f.hearts = Math.min(MAX_HEARTS, f.hearts + gained);
+  gained = f.hearts - before;
+  return { friends: { ...friends, [id]: f }, first, again, gained, verdict, hearts: f.hearts, milestone: [5, 10].find((m) => before < m && f.hearts >= m) || 0 };
+}
+
+// ---------- lời thoại ----------
+// Mỗi câu có en/vi. {name} = Lina. Chọn câu theo: lần đầu gặp / đã nói hôm nay / lễ / mùa / giờ, rồi nhận xét bộ đồ, rồi mốc tim.
+export const LINES = {
+  mira: {
+    intro: { en: ["Hi! You're new around here, right? I'm Mira!", "I make the drinks at this café. Come by any morning!"], vi: ["Chào cậu! Cậu mới tới đây đúng không? Tớ là Mira!", "Tớ pha nước ở quán cà phê này. Sáng nào cũng ghé nha!"] },
+    morning: { en: ["Morning, Lina! Want a strawberry latte?", "The croissants just came out of the oven!"], vi: ["Chào buổi sáng, Lina! Uống latte dâu không?", "Bánh sừng bò vừa ra lò nè!"] },
+    afternoon: { en: ["My shift's over! Time to sit and watch the sea.", "This bench is my favourite spot in Port Lumi."], vi: ["Hết ca rồi! Ra ngồi ngắm biển thôi.", "Cái ghế này là chỗ tớ thích nhất Port Lumi đó."] },
+    evening: { en: ["Look at the sunset! It's like a peach smoothie.", "I come here every evening to watch the boats."], vi: ["Nhìn hoàng hôn kìa! Như sinh tố đào vậy.", "Chiều nào tớ cũng ra đây ngắm thuyền."] },
+    spring: { en: ["Spring is the best for cherry-blossom drinks!"], vi: ["Mùa xuân là mùa nước hoa anh đào đó!"] },
+    summer: { en: ["It's sooo hot. Iced tea for everyone!"], vi: ["Nóng quááá. Trà đá cho cả phố!"] },
+    autumn: { en: ["Pumpkin spice season is here!"], vi: ["Mùa bánh bí ngô tới rồi!"] },
+    winter: { en: ["Hot chocolate weather! Stay warm, Lina."], vi: ["Trời này phải uống sô-cô-la nóng. Giữ ấm nha Lina."] },
+    newYear: { en: ["Happy New Year! I made lucky cookies!"], vi: ["Chúc mừng năm mới! Tớ làm bánh may mắn nè!"] },
+    beachDay: { en: ["Beach Day! I'm bringing lemonade to the beach!"], vi: ["Beach Day! Tớ mang nước chanh ra biển nè!"] },
+    halloween: { en: ["Happy Halloween! Trick or treat… or latte?"], vi: ["Halloween vui vẻ! Cho kẹo hay… cho latte?"] },
+    christmas: { en: ["Merry Christmas, Lina! Gingerbread is on me!"], vi: ["Giáng sinh vui vẻ, Lina! Bánh gừng tớ bao!"] },
+    love: { en: ["Your outfit is SO cute! I want one too!", "Aww, you look like a strawberry cake!"], vi: ["Bộ đồ cậu dễ thương QUÁ! Tớ cũng muốn một bộ!", "Ui, nhìn cậu như bánh kem dâu vậy!"] },
+    like: { en: ["Ooh, that's a nice piece you're wearing.", "Cute! Maybe add something a little sweeter?"], vi: ["Ồ, món cậu đang mặc xinh ghê.", "Xinh đó! Thêm món gì ngọt ngào nữa thì hết sẩy?"] },
+    meh: { en: ["Wow, that's a bold look! Very… you.", "Hmm, I like cozy and cute stuff more!"], vi: ["Woa, bộ này chất ghê! Rất… là cậu.", "Hmm, tớ thích đồ dễ thương, thoải mái hơn á!"] },
+    again: { en: ["Back again? Hehe, I'm happy to see you!", "Don't forget to drink water, okay?"], vi: ["Lại gặp nữa nè? Hihi, vui ghê!", "Nhớ uống nước nha!"] },
+    m5: { en: ["You know what? You're my best friend in Port Lumi."], vi: ["Biết gì không? Cậu là bạn thân nhất của tớ ở Port Lumi đó."] },
+    m10: { en: ["Let's go to the beach together someday. Promise!"], vi: ["Hôm nào mình đi biển chung nha. Hứa đó!"] },
+  },
+  rose: {
+    intro: { en: ["Ah, a new face. Welcome to Lumi Boutique, darling.", "I'm Madame Rose. Fashion is a language. Let's see what you say."], vi: ["À, gương mặt mới. Chào mừng tới Lumi Boutique, cưng.", "Ta là Madame Rose. Thời trang là một ngôn ngữ. Để xem cưng nói gì nào."] },
+    morning: { en: ["My roses need their water before the shop opens.", "Good morning. A lady starts her day with flowers."], vi: ["Hoa hồng của ta cần tưới trước giờ mở tiệm.", "Chào buổi sáng. Quý cô bắt đầu ngày mới bằng hoa."] },
+    afternoon: { en: ["Take your time, darling. Good clothes deserve patience.", "Today's shelf is lovely, if I say so myself."], vi: ["Cứ từ từ, cưng. Đồ đẹp đáng để kiên nhẫn.", "Kệ hôm nay xinh lắm, ta tự khen đó."] },
+    evening: { en: ["Almost closing time. Did you find something you love?"], vi: ["Sắp đóng cửa rồi. Cưng tìm được món ưng ý chưa?"] },
+    spring: { en: ["Spring calls for soft colours and light fabrics."], vi: ["Mùa xuân hợp màu nhạt, vải nhẹ."] },
+    summer: { en: ["In summer, a good hat is a lady's best friend."], vi: ["Mùa hè, một chiếc mũ đẹp là bạn thân của quý cô."] },
+    autumn: { en: ["Autumn is the season of tailoring. I adore it."], vi: ["Mùa thu là mùa của đồ may đo. Ta mê lắm."] },
+    winter: { en: ["Wool, darling. Always wool in winter."], vi: ["Len, cưng à. Mùa đông thì luôn là len."] },
+    newYear: { en: ["A new year, a new wardrobe. Happy New Year!"], vi: ["Năm mới, tủ đồ mới. Chúc mừng năm mới!"] },
+    beachDay: { en: ["Beach Day. Do protect your skin, darling."], vi: ["Beach Day. Nhớ che nắng nhé, cưng."] },
+    halloween: { en: ["Halloween… I was a stunning witch in my youth."], vi: ["Halloween… hồi trẻ ta hoá phù thuỷ đẹp lắm đấy."] },
+    christmas: { en: ["Merry Christmas. Velvet and pearls tonight, I think."], vi: ["Giáng sinh vui vẻ. Tối nay ta diện nhung với ngọc trai."] },
+    love: { en: ["Magnifique! Now THAT is style.", "Elegant, timeless. You have a good eye, darling."], vi: ["Magnifique! Thế mới gọi là phong cách.", "Thanh lịch, không lỗi mốt. Cưng có mắt nhìn đấy."] },
+    like: { en: ["Not bad. One more classic piece and it would sing.", "I see potential in that outfit."], vi: ["Không tệ. Thêm một món cổ điển nữa là hoàn hảo.", "Ta thấy bộ này có tiềm năng."] },
+    meh: { en: ["Hmm. Bold. Very… modern.", "Darling, have you considered a little elegance?"], vi: ["Hừm. Táo bạo. Rất… hiện đại.", "Cưng à, thử thêm chút thanh lịch xem?"] },
+    again: { en: ["Back so soon? The shelf hasn't changed, darling.", "Still here? I like your enthusiasm."], vi: ["Quay lại sớm vậy? Kệ chưa đổi đâu, cưng.", "Vẫn còn đây à? Ta thích sự hăng hái của cưng."] },
+    m5: { en: ["You remind me of myself when I first came to Port Lumi."], vi: ["Cưng làm ta nhớ hồi ta mới tới Port Lumi."] },
+    m10: { en: ["Darling, one day you'll have your own boutique. I'm sure of it."], vi: ["Cưng à, sẽ có ngày cưng mở tiệm riêng. Ta chắc chắn đấy."] },
+  },
+  kai: {
+    intro: { en: ["Oh, hey. Sorry, was I in your way? I'm Kai.", "I take photos of Port Lumi. Street style, the sea, people like you."], vi: ["Ơ, chào. Xin lỗi, tớ đứng chắn đường hả? Tớ là Kai.", "Tớ chụp ảnh Port Lumi. Phong cách đường phố, biển, người như cậu."] },
+    morning: { en: ["The morning light on the water is perfect for photos.", "Shh… there's a seagull. Don't move."], vi: ["Nắng sáng trên mặt nước chụp đẹp nhất.", "Suỵt… có con hải âu. Đừng nhúc nhích."] },
+    afternoon: { en: ["Coffee break. Editing photos on my phone.", "This café has the best people-watching spot."], vi: ["Nghỉ uống cà phê. Đang chỉnh ảnh trên điện thoại.", "Quán này ngồi ngắm người qua lại là nhất."] },
+    evening: { en: ["Golden hour! Everything looks better now.", "The sunset from this park? Unbeatable."], vi: ["Giờ vàng! Lúc này cái gì cũng đẹp.", "Hoàng hôn ở công viên này? Hết nước chấm."] },
+    spring: { en: ["Cherry blossoms make every shot look like a film."], vi: ["Hoa anh đào làm tấm nào cũng như phim."] },
+    summer: { en: ["Summer light is harsh. I shoot early or late."], vi: ["Nắng hè gắt. Tớ chụp sớm hoặc chụp muộn."] },
+    autumn: { en: ["Autumn colours. My camera loves this season."], vi: ["Màu mùa thu. Máy ảnh tớ mê mùa này."] },
+    winter: { en: ["Snow on the rooftops. Moody shots, perfect."], vi: ["Tuyết trên mái nhà. Ảnh buồn buồn, đẹp."] },
+    newYear: { en: ["New Year fireworks tonight. I've got my spot."], vi: ["Tối nay có pháo hoa năm mới. Tớ giữ chỗ rồi."] },
+    beachDay: { en: ["Beach Day! So many outfits to shoot."], vi: ["Beach Day! Bao nhiêu bộ đồ để chụp."] },
+    halloween: { en: ["Halloween costumes are the best street style of the year."], vi: ["Đồ Halloween là street style đỉnh nhất năm."] },
+    christmas: { en: ["Merry Christmas. The street lights look amazing."], vi: ["Giáng sinh vui vẻ. Đèn đường đẹp ghê."] },
+    love: { en: ["Wait, don't move. That fit is fire. Can I take a photo?", "Now that's street style. Nice."], vi: ["Khoan, đứng yên. Bộ này cháy quá. Cho tớ chụp một tấm nha?", "Đúng chất đường phố. Đỉnh."] },
+    like: { en: ["Cool piece. The rest could be a bit more relaxed.", "I like that. Very easy-going."], vi: ["Món đó ngầu đó. Mấy món kia thoải mái hơn chút thì hay.", "Tớ thích. Nhìn thoải mái."] },
+    meh: { en: ["Fancy. Not really my thing, but you do you.", "Looks nice. Hard to run in, though."], vi: ["Sang ghê. Không hẳn gu tớ, nhưng cậu thích là được.", "Đẹp đó. Mà chạy chắc hơi khó."] },
+    again: { en: ["Hey again. Want to see the shot I just took?", "You're everywhere today, huh?"], vi: ["Lại gặp. Xem tấm tớ vừa chụp không?", "Hôm nay đi đâu cũng gặp cậu nhỉ?"] },
+    m5: { en: ["I've got a lot of photos of you. You're a natural."], vi: ["Tớ có nhiều ảnh cậu lắm rồi. Cậu ăn ảnh thật."] },
+    m10: { en: ["Someday I want to do a whole photo series with you. Deal?"], vi: ["Mai mốt tớ muốn chụp nguyên bộ ảnh với cậu. Chịu không?"] },
+  },
+};
+
+// chọn câu (hàm r(n) trả số ngẫu nhiên 0..n-1, để máy kiểm cố định được). Trả về mảng câu theo ngôn ngữ lang.
+export function dialog(id, res, t, lang = "en", r = (n) => Math.floor(Math.random() * n)) {
+  const S = LINES[id], g = (k) => (S[k] && (S[k][lang] || S[k].en)) || [], one = (k) => { const a = g(k); return a.length ? a[r(a.length)] : null; };
+  const out = [];
+  if (res.first) out.push(...g("intro"));
+  else if (res.again) out.push(one("again"));
+  else {
+    const ev = eventOn(t.day);
+    if (ev && S[ev.id]) out.push(one(ev.id));
+    else if (r(3) === 0) out.push(one(seasonOf(t.day)));
+    else out.push(one(t.min < 12 * 60 ? "morning" : t.min < 17 * 60 ? "afternoon" : "evening"));
+  }
+  if (!res.again || res.gained) out.push(one(res.verdict));
+  if (res.milestone) out.push(one("m" + res.milestone));
+  return out.filter(Boolean);
+}

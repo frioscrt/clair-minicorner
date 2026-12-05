@@ -44,10 +44,10 @@ const en = {
   winSeason: { spring: "Cherry blossoms everywhere!", summer: "So sunny and warm!", autumn: "The leaves are turning gold.", winter: "Snow is falling outside." },
   // Mốc 3: ra phố, cửa hàng
   hint: "Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep · tap the door to go out",
-  hintStreet: "Tap to walk · tap the boutique to shop · tap the blue door to go home",
+  hintStreet: "Tap to walk · tap people to chat · tap the boutique to shop · tap the blue door to go home",
   streetLabel: "A street in Port Lumi. Tap to walk, the boutique to shop, the blue door to go home.",
   goHome: "Home", goingOut: "Off to Port Lumi!", backHome: "Home sweet home",
-  cafeT: ["Mmm, fresh croissants…", "The café smells amazing.", "Maybe someone nice comes here…"],
+  cafeT: ["Mmm, fresh croissants…", "The café smells amazing.", "So cozy in here…"],
   benchT: ["What a lovely view of the sea.", "A little rest on the bench.", "The sea breeze feels nice."],
   seaT: ["Port Lumi's sea is so blue!", "I can see a sailboat!"],
   closedT: "The boutique is closed. It opens at {t}.",
@@ -55,6 +55,13 @@ const en = {
   needMore: "Need {n} more", bought: "Bought {name}! It's in your wardrobe now.", wearIt: "Wear it ✓", wearNow: "Wearing it now!",
   tapItem: "Tap an item to try it on.", shopNote: "New items every morning · open {o}–{c}",
   shopLabel: "Lumi Boutique. Tap an item to try it on, then buy it with coins.",
+  // Mốc 4: NPC
+  friends: "Friends", notMet: "Not met yet", likesT: "Likes {s}", usually: "Usually at",
+  friendsP: "Talk to people around Port Lumi once a day to become friends. Wear their style for an extra ♥.",
+  wkdays: "Mon–Sat", sundays: "Sun",
+  places: { cafe: "the café", bench: "the park bench", sea: "the seaside", park: "the park", shopFront: "outside Lumi Boutique", shop: "inside Lumi Boutique" },
+  heartUp: "+{n} ♥ with {name}", chatWith: "Talk to {name}", npcGone: "{name} has gone for now.",
+  hearts: "Friendship",
   styleName: { casual: "Casual", cute: "Cute", vintage: "Vintage", y2k: "Y2K", office: "Office", boho: "Boho", elegant: "Elegant", sporty: "Sporty", street: "Street" },
   theme: { date: "Date", interview: "Interview", beach: "Beach day", party: "Party", school: "School", picnic: "Picnic", winter: "Winter", rainy: "Rainy day", concert: "Concert", wedding: "Wedding", halloween: "Halloween", holiday: "Holiday", travel: "Travel", sports: "Sports day" },
 };
@@ -98,10 +105,10 @@ const vi = {
   winSeason: { spring: "Hoa anh đào nở khắp nơi!", summer: "Nắng ấm quá!", autumn: "Lá vàng hết rồi.", winter: "Ngoài trời có tuyết rơi." },
   // Mốc 3: ra phố, cửa hàng
   hint: "Chạm sàn để đi · chạm tủ để thay đồ · chạm giường để ngủ · chạm cửa để ra phố",
-  hintStreet: "Chạm để đi · chạm cửa hàng để mua đồ · chạm cửa xanh để về nhà",
+  hintStreet: "Chạm để đi · chạm người để trò chuyện · chạm cửa hàng để mua đồ · chạm cửa xanh để về nhà",
   streetLabel: "Một con phố ở Port Lumi. Chạm để đi, chạm cửa hàng để mua đồ, chạm cửa xanh để về nhà.",
   goHome: "Về nhà", goingOut: "Ra phố thôi!", backHome: "Về tới nhà rồi",
-  cafeT: ["Thơm mùi bánh sừng bò ghê…", "Quán cà phê thơm quá.", "Chắc sẽ có ai dễ thương ghé đây…"],
+  cafeT: ["Thơm mùi bánh sừng bò ghê…", "Quán cà phê thơm quá.", "Quán ấm cúng ghê…"],
   benchT: ["Ngắm biển đẹp ghê.", "Ngồi nghỉ chút xíu.", "Gió biển mát quá."],
   seaT: ["Biển Port Lumi xanh quá!", "Có thuyền buồm kìa!"],
   closedT: "Cửa hàng đóng cửa rồi. {t} mới mở.",
@@ -109,6 +116,13 @@ const vi = {
   needMore: "Thiếu {n} xu", bought: "Đã mua {name}! Món này nằm trong tủ đồ rồi.", wearIt: "Mặc luôn ✓", wearNow: "Đang mặc rồi!",
   tapItem: "Chạm vào món để mặc thử.", shopNote: "Mỗi sáng có đồ mới · mở cửa {o}–{c}",
   shopLabel: "Lumi Boutique. Chạm vào món để mặc thử rồi mua bằng xu.",
+  // Mốc 4: NPC
+  friends: "Bạn bè", notMet: "Chưa gặp", likesT: "Thích {s}", usually: "Thường ở",
+  friendsP: "Mỗi ngày nói chuyện với mọi người ở Port Lumi một lần để thân hơn. Mặc đúng gu họ được thêm ♥.",
+  wkdays: "T2–T7", sundays: "CN",
+  places: { cafe: "quán cà phê", bench: "ghế công viên", sea: "bờ biển", park: "công viên", shopFront: "trước Lumi Boutique", shop: "trong Lumi Boutique" },
+  heartUp: "+{n} ♥ với {name}", chatWith: "Nói chuyện với {name}", npcGone: "{name} đi mất rồi.",
+  hearts: "Độ thân",
   styleName: { casual: "Thường ngày", cute: "Dễ thương", vintage: "Cổ điển", y2k: "Y2K", office: "Công sở", boho: "Boho", elegant: "Thanh lịch", sporty: "Thể thao", street: "Đường phố" },
   theme: { date: "Hẹn hò", interview: "Phỏng vấn", beach: "Đi biển", party: "Tiệc", school: "Đến trường", picnic: "Dã ngoại", winter: "Mùa đông", rainy: "Ngày mưa", concert: "Đi concert", wedding: "Đám cưới", halloween: "Halloween", holiday: "Lễ hội", travel: "Du lịch", sports: "Thể thao" },
 };

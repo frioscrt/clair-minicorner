@@ -145,6 +145,27 @@ h2::before{content:"✦ ";color:var(--pink)}
 .shelf .rar.rare{color:#3a7fd0}.shelf .rar.super{color:#c0508a}
 .shelf .own{font:400 17px var(--pxf);color:var(--sea2)}
 .shop-note{text-align:center;margin:8px 0 0;font:400 17px var(--pxf);color:var(--ink2)}
+/* ---- hộp thoại NPC (Mốc 4): kiểu hộp thoại RPG ở đáy màn ---- */
+#talk{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;padding:0 max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));cursor:pointer}
+.talk-box{--f:var(--cream);border-radius:16px;position:relative;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;width:min(760px,100%);padding:14px 18px 16px;min-height:120px}
+.talk-box::before{content:"";position:absolute;inset:5px;border:2px solid var(--pink2);border-radius:10px;pointer-events:none}
+.talk-box canvas{width:92px;height:92px;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:10px}
+.talk-box .nm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.talk-box .nm b{--f:var(--pink);color:#fff;font:400 22px/1 var(--pxf);padding:5px 12px;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.talk-box .hs{font:400 22px var(--pxf);color:#e0485e}
+.talk-box p{margin:8px 0 0;font:400 24px/1.25 var(--pxf);color:var(--ink);min-height:2.5em}
+.talk-box .nx{position:absolute;right:18px;bottom:10px;font:400 18px var(--pxf);color:var(--pink);animation:nx 1s steps(2) infinite}
+@keyframes nx{50%{transform:translateY(3px)}}
+.talk-box .up{font:400 20px var(--pxf);color:var(--sea2);background:#e6f6f2;padding:1px 8px;border-radius:8px}
+#shopChat{font-size:18px;min-height:34px;padding:0 12px}
+.friends{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.friend{--f:var(--paper);display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px 12px;margin:0 3px}
+.friend canvas{width:64px;height:64px;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:8px}
+.friend canvas.hide{filter:brightness(0) opacity(.35)}
+.friend h4{margin:0;font:400 22px var(--pxf)}
+.friend .hs{color:#e0485e;font:400 20px var(--pxf)}
+.friend p{margin:2px 0 0!important;font-size:17px!important;line-height:1.25}
+@media(prefers-reduced-motion:reduce){.talk-box .nx{animation:none}}
 /* ---- cầm dọc: bắt xoay máy ---- */
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--sea);color:#fff6ea;place-items:center;text-align:center;padding:24px}
 #rotate b{display:block;font:400 34px var(--pxf);margin:12px 0 6px}
@@ -200,7 +221,7 @@ h2::before{content:"✦ ";color:var(--pink)}
     </div>
   </section>
   <section class="right">
-    <div class="shop-h"><span class="ttl px" data-t="shop">Lumi Boutique</span><span class="theme" id="shopTheme"></span><span class="pill px" id="shopCoins"><span class="coin-i"></span><b>0</b></span></div>
+    <div class="shop-h"><span class="ttl px" data-t="shop">Lumi Boutique</span><span class="theme" id="shopTheme"></span><button class="lav" id="shopChat" hidden></button><span class="pill px" id="shopCoins"><span class="coin-i"></span><b>0</b></span></div>
     <div class="panel px">
       <div class="grid shelf" id="shelf"></div>
       <p class="shop-note" id="shopNote"></p>
@@ -208,6 +229,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   </section>
 </div>
 
+<div id="talk" hidden role="dialog" aria-live="polite"><div class="talk-box px"><canvas id="talkFace" width="56" height="56"></canvas><div><div class="nm"><b class="px" id="talkName"></b><span class="hs" id="talkHearts"></span><span class="up" id="talkUp"></span></div><p id="talkText"></p></div><span class="nx">▼</span></div></div>
 <div id="sheet" hidden><div class="card px" id="sheetCard" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 <div id="rotate" role="alert"><div><div class="phone"></div><b data-t="rotateT">Turn your device sideways</b><span data-t="rotateS">Fashionista plays in landscape.</span></div></div>
@@ -227,6 +249,7 @@ import { RH, B, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, drawLa
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
+import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
@@ -240,7 +263,7 @@ let lastMorning = 0;
 // Mốc 2: xu, đồ đã có ("ô/tên"). Không có nút mở hết đồ (Clair chốt 05/12: đồ chỉ có được qua quà)
 let coins = 0, owned = null;
 // Mốc 3: Lina đang ở nhà hay ngoài phố; kệ cửa hàng của ngày (lưu vào ván)
-let place = "home", shelf = null;
+let place = "home", shelf = null, friends = {};
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
 const clock = makeClock(START);
@@ -286,12 +309,73 @@ function drawStreetView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(streetLayer, -cam, 0);
   drawShopSign(rg, cam, isOpen(min));
+  drawNpcs(now);
   const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawStreetLight(rg, cam, RW, min, se, isOpen(min));
 }
+
+// ---- NPC trên phố (Mốc 4): hình vẽ bằng drawLina với bộ đồ theo mùa, nhớ hình theo NPC + mùa ----
+const npcCache = new Map();
+function npcSprite(npc) {
+  const look = npcLook(npc, clock.t.day), key = npc.id + "|" + season();
+  if (npcCache.has(key)) return npcCache.get(key);
+  const buf = drawLina(look), c = document.createElement("canvas");
+  c.width = W; c.height = H; const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
+  let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
+  const o = { c, foot }; npcCache.set(key, o); return o;
+}
+const talkedToday = (id) => friends[id]?.talkDay === clock.t.day;
+function drawNpcs(now) {
+  for (const { npc, x } of onStreet(clock.t)) {
+    const sx = x - cam; if (sx < -50 || sx > RW + 50) continue;
+    const { c, foot } = npcSprite(npc), bob = Math.floor((now + x * 7) / 900) % 2;   // thở nhẹ
+    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(sx, B + 2, 15, 3, 0, 0, 7); rg.fill();
+    rg.drawImage(c, Math.round(sx - W / 2), B + 2 - foot - bob * (now % 1800 < 900 ? 1 : 0));
+    if (!talkedToday(npc.id)) {   // bong bóng "…" trên đầu: hôm nay chưa nói chuyện
+      const by = B + 2 - foot - 16 + (Math.floor(now / 500) % 2), bx = Math.round(sx + 14);
+      rg.fillStyle = "#5a3a4a"; rg.fillRect(bx - 1, by - 1, 20, 12); rg.fillStyle = "#fff6ea"; rg.fillRect(bx, by, 18, 10);
+      rg.fillStyle = "#5a3a4a"; rg.fillRect(bx + 2, by + 10, 3, 3);
+      rg.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) rg.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
+    }
+  }
+}
+function npcAt(wx, ry) {
+  if (ry < 20) return null;
+  return onStreet(clock.t).find((o) => Math.abs(wx - o.x) <= 18) || null;
+}
+// ---- hộp thoại NPC ----
+let talkLines = [], talkIdx = 0, talkId = null;
+function faceOf(npc, cv) {
+  const { c } = npcSprite(npc), g = cv.getContext("2d");
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 8, 0, 56, 56, 0, 0, cv.width, cv.height);
+}
+const heartRow = (n) => `♥ ${n}/${MAX_HEARTS}`;
+function startTalk(id) {
+  const npc = npcById(id), w = whereIs(npc, clock.t);
+  if (!w) { toast(tr("npcGone", { name: npc.name })); return; }
+  const res = talk(friends, id, clock.t, look, CATALOG);
+  friends = res.friends; persist();
+  talkLines = dialog(id, res, clock.t, lang()); talkIdx = 0; talkId = id;
+  faceOf(npc, $("talkFace")); $("talkName").textContent = npc.name; $("talkHearts").textContent = heartRow(res.hearts);
+  $("talkUp").textContent = res.gained ? tr("heartUp", { n: res.gained, name: npc.name }) : "";
+  $("talkText").textContent = talkLines[0]; $("talk").hidden = false; clock.hold("talk"); $("hint").hidden = true;
+  react(res.verdict === "love" ? "excited" : res.verdict === "meh" ? "embarrassed" : "happy", 4000);
+}
+function nextTalk() {
+  if (++talkIdx < talkLines.length) { $("talkText").textContent = talkLines[talkIdx]; return; }
+  $("talk").hidden = true; clock.release("talk"); talkId = null; showShopChat();
+}
+$("talk").addEventListener("click", nextTalk);
+addEventListener("keydown", (e) => { if (!$("talk").hidden && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); nextTalk(); } });
+// Madame Rose đứng quầy trong tiệm (12:00–21:00)
+function showShopChat() {
+  const b = $("shopChat"), r = inShop(clock.t)[0];
+  b.hidden = !r; if (r) b.textContent = "💬 " + tr("chatWith", { name: r.name });
+}
+$("shopChat").addEventListener("click", () => { const r = inShop(clock.t)[0]; if (r) startTalk(r.id); });
 function drawRoom() {
   if (place === "street") { drawStreetView(); return; }
   const min = clock.t.min, se = season();
@@ -337,7 +421,11 @@ room.addEventListener("pointerdown", (e) => {
   const [rx, ry] = toRoom(e), bx = rx - ox;
   $("hint").hidden = true;
   if (place === "street") {
-    const wx = rx + cam;
+    const wx = rx + cam, who = npcAt(wx, ry);
+    if (who) {   // Lina đi tới cạnh NPC rồi nói chuyện
+      const side = lina.x <= who.x ? -30 : 30;
+      walkTo(Math.max(WALK[0], Math.min(WALK[1], who.x + side)), "npc:" + who.npc.id); return;
+    }
     for (const [k, s] of Object.entries(STREET_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
     }
@@ -362,7 +450,8 @@ function stepWalk(dt) {
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function use(k) {
-  if (k === "door") goOut();
+  if (k.startsWith("npc:")) startTalk(k.slice(4));
+  else if (k === "door") goOut();
   else if (k === "home") goHome();
   else if (k === "shop") enterShop();
   else if (k === "cafe") { toast(pick(tr("cafeT"))); react("pleased"); }
@@ -396,7 +485,7 @@ function enterShop() {
   if (!isOpen(clock.t.min)) { toast(tr("closedT", { t: timeText(OPEN) })); react("disappointed"); return; }
   shelf = shelfToday(clock.t.day, shelf, CATALOG); persist();
   tryCode = null; clock.hold("shop"); $("shop").hidden = false; $("hint").hidden = true;
-  renderShop();
+  renderShop(); showShopChat();
 }
 function leaveShop() {
   $("shop").hidden = true; dropJobs("shelf"); clock.release("shop"); react("happy", 2000); persist();
@@ -795,6 +884,7 @@ function openMenu() {
       <ul>
         <li><button class="pink" data-close>${tr("back")}</button></li>
         <li><button class="sea" data-cal>${tr("calendar")}</button></li>
+        <li><button class="lav" data-friends>${tr("friends")}</button></li>
         <li><button data-backup>${tr("saveBk")}</button></li>
         <li><button data-restore>${tr("openBk")}</button></li>
         <li><button data-go="kho.html">${tr("allItems")}</button></li>
@@ -813,11 +903,35 @@ function openMenu() {
   c.querySelector("[data-close]").onclick = closeSheet;
   c.querySelector("[data-backup]").onclick = saveBackup;
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
+  c.querySelector("[data-friends]").onclick = () => { closeSheet(); openFriends(); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
 }
 $("openMenu").addEventListener("click", openMenu);
+// ---- danh sách bạn bè (Mốc 4): tim thân thiết, gu, thường gặp ở đâu ----
+function scheduleText(npc) {
+  const P = tr("places"), seen = new Set(), out = [];
+  for (const s of npc.schedule) {
+    const d = !s.days ? "" : s.days.length === 1 && s.days[0] === 6 ? tr("sundays") + " " : s.days.length === 6 ? tr("wkdays") + " " : "";
+    const line = `${d}${timeText(s.from)}–${timeText(s.to)} ${P[s.at]}`;
+    if (!seen.has(line)) { seen.add(line); out.push(line); }
+  }
+  return out.join(" · ");
+}
+function openFriends() {
+  const SN = tr("styleName");
+  sheet(`<div class="ttl px">${tr("friends")}</div><p>${tr("friendsP")}</p>
+    <div class="friends">${NPCS.map((n) => { const f = friends[n.id], met = f?.met;
+      return `<div class="friend frame"><canvas width="56" height="56" data-face="${n.id}" class="${met ? "" : "hide"}"></canvas><div>
+        <h4>${met ? n.name : "???"} <span class="hs">${met ? heartRow(f.hearts) : ""}</span></h4>
+        <p>${met ? tr("likesT", { s: n.likes.map((s) => SN[s] || s).join(", ") }) : tr("notMet")}</p>
+        <p>${tr("usually")}: ${scheduleText(n)}</p></div></div>`; }).join("")}</div>
+    <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "friends");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
 async function saveBackup() {
   persist();
   const name = backupName(), file = new File([backupText(currentSave())], name, { type: "application/json" });
@@ -846,7 +960,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -863,6 +977,7 @@ function apply(d) {
   owned = d.owned && d.owned.length ? new Set(d.owned) : startOwned(CATALOG, [look, ...closet]);
   // Mốc 3: mở lại game thì Lina đứng đúng chỗ cũ (trong nhà hay ngoài phố)
   shelf = d.shop || null;
+  friends = d.friends || {};
   place = d.place?.where === "street" ? "street" : "home";
   const x0 = d.place?.x ?? (place === "street" ? HOME_X : 230);
   lina.x = lina.to = place === "street" ? Math.max(WALK[0], Math.min(WALK[1], x0)) : Math.max(24, Math.min(BASE_W - 24, x0));
@@ -912,8 +1027,8 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get place() { return place; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
-let tt; function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
+window.__fashionista = { get place() { return place; }, startTalk, openFriends, get friends() { return friends; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
 </body>
