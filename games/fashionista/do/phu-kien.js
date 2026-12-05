@@ -72,7 +72,7 @@ function frames(lens, t, { bridgeY = 31.5, temple = 30.8 } = {}) {
 }
 const rrect = (cx, cy, w, h, r) => { const m = poly(mask(), [[cx - w + r, cy - h], [cx + w - r, cy - h], [cx + w, cy - h + r], [cx + w, cy + h - r], [cx + w - r, cy + h], [cx - w + r, cy + h], [cx - w, cy + h - r], [cx - w, cy - h + r]]); return m; };
 // mắt mèo: viền dưới tròn, góc ngoài vểnh lên
-const catLens = (cx) => { const s = cx < 36 ? -1 : 1; return poly(mask(), [[cx - 4.6 * s, 31.2], [cx + 1 * s, 31], [cx + 5.6 * s, 29.4], [cx + 5.2 * s, 33], [cx + 3 * s, 37.6], [cx - 1.5 * s, 38.4], [cx - 4.4 * s, 36.4], [cx - 5 * s, 33]]); };
+const catLens = (cx) => { const s = cx < 36 ? -1 : 1; return poly(mask(), [[cx - 4.6 * s, 31.4], [cx + 1.5 * s, 30.8], [cx + 5.4 * s, 29.2], [cx + 7 * s, 27.8], [cx + 6.2 * s, 31], [cx + 5 * s, 34], [cx + 2.8 * s, 37.6], [cx - 1.5 * s, 38.4], [cx - 4.4 * s, 36.4], [cx - 5 * s, 33.4]]); };
 // túi: thân túi tô khối, nắp, quai
 const strap = (cv, pts, c, r = 0.7) => ink(cv, stroke(mask(), ...pts, r, r), c, (x, y) => ((x + y) % 4 ? 2 : 1));
 // dải mép trong của mặt nạ, dày k điểm ảnh màn hình (viền màu khác)
@@ -366,9 +366,9 @@ export const glasses = {
     ink(cv, and(f.rim, top), c, 1);
     glaze(cv, minus(f.rim.slice(), top), "#c8d4e0", 0.35);
   } },
-  catEye: { name: "Cat-eye glasses", colors: ["#2a2430"], tags: tag("common", ["vintage", "elegant"], ["date", "party"]), draw(cv, [c]) {
+  catEye: { name: "Cat-eye glasses", colors: ["#2a2430"], overHair: true, tags: tag("common", ["vintage", "elegant"], ["date", "party"]), draw(cv, [c]) {
     const f = frames(catLens, 1, { temple: 30 });
-    ink(cv, f.rim, c, 1);
+    ink(cv, union(f.rim, and(frames(catLens, 2, { temple: 30 }).rim, area((x, y) => y < 31.4))), c, 1);
   } },
   redFrame: { name: "Red-frame glasses", colors: ["#d83040"], tags: tag("common", ["cute", "y2k"], ["school", "date"]), draw(cv, [c]) {
     ink(cv, frames((x) => rrect(x, 33.2, 5.2, 4.2, 1.6), 1).rim, c, (x, y) => (y < XF.fwd(0, 30.6)[1] ? 4 : 2));
@@ -389,7 +389,7 @@ export const glasses = {
     darkLens(cv, f.lens, c, 0.92);
     ink(cv, f.rim, c2, 2);
   } },
-  sunCat: { name: "Cat-eye sunglasses", colors: ["#2a1a22", "#c8475a"], tags: tag("rare", ["elegant", "vintage", "y2k"], ["beach", "party", "travel"]), draw(cv, [c, c2]) {
+  sunCat: { name: "Cat-eye sunglasses", colors: ["#2a1a22", "#c8475a"], overHair: true, tags: tag("rare", ["elegant", "vintage", "y2k"], ["beach", "party", "travel"]), draw(cv, [c, c2]) {
     const f = frames(catLens, 1, { temple: 30 });
     darkLens(cv, f.lens, c2, 0.75);
     ink(cv, f.rim, c, 1);
@@ -538,11 +538,33 @@ export const bag = {
   } },
 };
 
-// tán ô: tâm (gốc cán), bán kính, góc nghiêng
-const PARA = (() => {
-  const C = [57, 21], R = 19, t = 0.4, cs = Math.cos(t), sn = Math.sin(t);
-  return { C, R, rot: ([x, y]) => [C[0] + x * cs - y * sn, C[1] + x * sn + y * cs], inv: ([x, y]) => { const dx = x - C[0], dy = y - C[1]; return [dx * cs + dy * sn, -dx * sn + dy * cs]; } };
-})();
+// ô che nắng: tán tâm C (gốc cán), bán kính R, nghiêng t; front = tán vẽ đè lên tóc (nằm trước đầu)
+function parasol({ C, R, t, front = false, ry = 0.7, bow }) {
+  const cs = Math.cos(t), sn = Math.sin(t);
+  const rot = ([x, y]) => [C[0] + x * cs - y * sn, C[1] + x * sn + y * cs];
+  const inv = ([x, y]) => { const dx = x - C[0], dy = y - C[1]; return [dx * cs + dy * sn, -dx * sn + dy * cs]; };
+  const canopy = (cv, [c, c2]) => {
+    const pts = [];
+    for (let k = 0; k <= 28; k++) { const a = Math.PI + (Math.PI * k) / 28; pts.push(rot([Math.cos(a) * R, Math.sin(a) * R * ry])); }
+    for (let k = 6; k > 0; k--) { const x = -R + (2 * R * k) / 6; pts.push(rot([x - R / 6, 2.4])); pts.push(rot([x - R / 3, 0])); }
+    const m = poly(mask(), pts);
+    const ln = []; for (const u of [-0.66, -0.22, 0.22, 0.66]) for (let q = 0.08; q < 1; q += 0.03) { const [x, y] = rot([u * R * q, -R * ry * (1 - q) + 1.2 * q]); ln.push([Math.round(x), Math.round(y), 2]); }
+    paint(cv, m, c, { R: 6, group: "para", lines: ln });
+    tint(cv, and(m, area((x, y) => inv([x, y])[1] > -0.6)), c2, "para");
+    const [fx, fy] = rot([0, -R * ry - 1.2]); bead(cv, fx, fy, 0.9, c);
+  };
+  const shaft = (cv) => {
+    const P = [[50.5, 88.6], bow, rot([0, 0.6])];
+    ink(cv, stroke(mask(), ...P, 0.95, 0.95), "#5a3a2c", 1);
+    ink(cv, stroke(mask(), ...P, 0.4, 0.4), "#f4ead8", 3);
+  };
+  return {
+    back(cv, cols) { if (!front) canopy(cv, cols); },
+    draw(cv) { ink(cv, stroke(mask(), [50.5, 92], [50.8, 99.6], [47.6, 98.6], 0.6, 0.6), "#8a5a3c", 2); },   // móc cong dưới tay
+    afterHair(cv, cols) { shaft(cv); if (front) canopy(cv, cols); },
+  };
+}
+const PTAG = tag("rare", ["elegant", "vintage", "cute"], ["beach", "picnic", "rainy", "date"]);
 
 export const other = {
   scarf: { name: "Striped scarf", colors: ["#e0485e", "#f4f1ec"], tags: tag("common", ["casual", "vintage"], ["winter", "date"]), draw(cv, [c, c2]) {
@@ -629,28 +651,7 @@ export const other = {
       for (let k = 0; k <= 8; k++) { const a = a0 + ((a1 - a0) * k) / 8; ink(cv, stroke(mask(), P, [P[0] + Math.cos(a) * 2.5, P[1] + Math.sin(a) * 2.5], [P[0] + Math.cos(a) * 5, P[1] + Math.sin(a) * 5], 0.35, 0.35), "#7a4a30", 2); }
       bead(cv, P[0], P[1], 0.6, "#ffd36b", false);
     } },
-  umbrella: { name: "Parasol", colors: ["#f6c0cc", "#fbf7f2"], tags: tag("rare", ["elegant", "vintage", "cute"], ["beach", "picnic", "rainy", "date"]),
-    back(cv, [c, c2]) {
-      // tán ô nghiêng qua vai phải, nằm sau đầu; mép tán lượn sóng, viền ren màu c2
-      const { C, R, rot } = PARA, pts = [];
-      for (let k = 0; k <= 28; k++) { const a = Math.PI + (Math.PI * k) / 28; pts.push(rot([Math.cos(a) * R, Math.sin(a) * R * 0.7])); }
-      for (let k = 6; k > 0; k--) { const x = -R + (2 * R * k) / 6; pts.push(rot([x - R / 6, 2.4])); pts.push(rot([x - R / 3, 0])); }
-      const m = poly(mask(), pts);
-      const ln = []; for (const u of [-0.66, -0.22, 0.22, 0.66]) for (let t = 0.08; t < 1; t += 0.03) { const [x, y] = rot([u * R * t, -R * 0.7 * (1 - t) + 1.2 * t]); ln.push([Math.round(x), Math.round(y), 2]); }
-      paint(cv, m, c, { R: 6, group: "para", lines: ln });
-      tint(cv, and(m, area((x, y) => { const [, Y] = PARA.inv([x, y]); return Y > -0.6; })), c2, "para");
-      const [fx, fy] = rot([0, -R * 0.7 - 1.2]); bead(cv, fx, fy, 0.9, c);
-    },
-    draw(cv) {
-      // móc cong của cán ô dưới bàn tay phải
-      ink(cv, stroke(mask(), [50.5, 92], [50.8, 99.6], [47.6, 98.6], 0.6, 0.6), "#8a5a3c", 2);
-    },
-    afterHair(cv) {
-      // cán ô từ bàn tay phải lên tâm tán, cầm trước tóc
-      const P = [[50.5, 88.6], [53.2, 52], PARA.rot([0, 0.6])];
-      ink(cv, stroke(mask(), ...P, 0.95, 0.95), "#5a3a2c", 1);
-      ink(cv, stroke(mask(), ...P, 0.4, 0.4), "#f4ead8", 3);
-    } },
+  umbrella: { name: "Parasol", colors: ["#f6c0cc", "#fbf7f2"], tags: PTAG, ...parasol({ C: [50, 9], R: 21, t: 0.42, ry: 0.5, bow: [61, 48] }) },
 };
 
 export const back = {
