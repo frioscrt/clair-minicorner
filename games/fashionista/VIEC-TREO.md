@@ -8,7 +8,7 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 Thứ tự làm, **mỗi dòng một phiên**:
 
-- [ ] 05/12 · **Phiên 1: tách ô tủ đồ + dựng kho đồ.** Tách ô "Extras" thành nhiều ô riêng để đeo chồng được: mũ, băng đô, kẹp tóc, nơ, dây buộc tóc, khuyên tai, dây chuyền, vòng tay/nhẫn, kính, túi, khác (khăn, găng, cánh, ô…). Thêm ô lớp sau lưng (cánh, áo choàng, khăn voan, túi đeo). Quần yếm, jumpsuit mặc như váy liền. Dựng **kho đồ** (xem "Kho đồ" bên dưới) và một **trang xem kho** để Clair duyệt hết các món đã vẽ · Clair
+- [ ] 05/12 · Clair xem PR Phiên 1 (phòng thử đồ ô mới + trang kho), nói "gộp" nếu ổn · Claude
 - [ ] 05/12 · Phiên 2: vẽ tóc (`tham-khao/toc.png`, 36 kiểu; bỏ hàng "View Reference" nhìn nghiêng/sau) · Clair
 - [ ] 05/12 · Phiên 3: vẽ áo (`ao.png`, 60 món) · Clair
 - [ ] 05/12 · Phiên 4: vẽ quần (`quan.png`, 48 món) · Clair
@@ -22,6 +22,13 @@ Thứ tự làm, **mỗi dòng một phiên**:
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
 
 Tấm nào quá 60 món thì được chia đôi thành hai phiên.
+
+### Cách thêm món khi vẽ (từ Phiên 1)
+
+- Mỗi nhóm một file trong `do/`: `toc.js` (tóc), `ao.js`, `quan.js` (quần + chân váy, cùng ô bottom), `vay-lien.js` (váy liền, yếm, jumpsuit), `tat.js`, `giay.js`, `dau.js` (mũ, băng đô, kẹp, nơ, dây buộc), `phu-kien.js` (khuyên tai, dây chuyền, vòng, kính, túi, khác, sau lưng). Thêm món vào đúng file là game và trang kho tự nhận.
+- Mỗi món: `name` (tiếng Anh), `colors` (tối đa 3), `tags: tag(độ hiếm, [style], [đề], khởi đầu?)`, `draw()`; món có phần sau lưng thì thêm `back()`. Đồ liền mặc chồng ngoài áo (quần yếm) thì `overTop: true`. Chữ style/đề nằm ở `the.js`, gõ sai là báo lỗi.
+- Danh sách 18 ô, số món mục tiêu, khung cắt ảnh nhỏ: `kho.js`. Thứ tự lớp khi mặc: `drawLina` trong `lina-hd.js`.
+- Đồ đội đầu đặc biệt (vương miện, khăn voan…) vào ô Mũ. Đồ nhỏ (khuyên, vòng) vẽ to.
 
 ## Phương án đã chốt
 
@@ -64,6 +71,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Bàn giao gần nhất
 
+- 05/12 · **Phiên 1 xong, chờ Clair duyệt PR.** Ô "Extras" tách thành 13 ô riêng (mũ, băng đô, kẹp, nơ, dây buộc, khuyên tai, dây chuyền, vòng/nhẫn, kính, túi, khác, sau lưng), đeo chồng được. Tab trong game gom thành 6 nhóm (Hair, Clothes, Legs & feet, Head, Jewelry, Extras) + Face, mỗi nhóm có hàng ô nhỏ bên dưới. Ô sau lưng vẽ sau cả tóc. Ván lưu bản cũ tự đổi sang ô mới khi mở (đã thử bằng ván giả). Thêm trang **kho đồ** (`kho.html`, nút "All items" trên game): đếm tiến độ 30/~514, lọc theo nhóm, độ hiếm, style, đề, đồ khởi đầu, tìm tên/mã; bấm món xem to kèm nhãn. Dây buộc của kiểu Twin tails tách thành món riêng (Plain hair tie). Vẽ thêm 11 món thử ô: Star clip, Scrunchie, Hoop earrings, Heart necklace, Bangle, Round glasses, Crossbody bag, Striped scarf, Cape, Angel wings, Overall shorts. Các món này vẽ nhanh để thử lớp, phiên vẽ tấm tương ứng có thể vẽ lại cho đẹp (nhất là cánh). Phiên sau: Phiên 2 (tóc).
 - 05/12 · Phiên bàn hướng đi (chưa sửa code). Clair gửi 9 tấm hình tham khảo (~500 món), chốt vẽ hết vào kho đồ, chốt các cách nhận đồ, chuyển kế hoạch từ `game-phoi-do` sang đây. Game hiện là phòng thử đồ: 17 món (3 tóc, 3 áo, 3 quần/váy, 1 váy liền, 2 tất, 3 giày, 3 phụ kiện), đổi màu, Surprise me, Undo, lưu 24 look. 17 món này dùng làm đồ khởi đầu. Phiên sau: làm "Phiên 1" ở Đang treo.
 
 ## Đã bác
@@ -74,6 +82,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Đã xong
 
+- [x] 05/12 · Phiên 1: tách ô tủ đồ (18 ô), lớp sau lưng, yếm mặc như váy liền chồng ngoài áo, kho đồ có nhãn, trang xem kho.
 - [x] 05/12 · Phòng thử đồ chơi được (17 món, đổi màu, lưu look) — làm ở `game-phoi-do`, chép sang đây.
 - [x] 05/12 · Chốt nét vẽ pixel anime bằng code, tên Port Lumi, Lina.
 - [x] 04/12 · Chốt tên game Fashionista, tên trong game dùng tiếng Anh.
