@@ -12,6 +12,9 @@ Game nông trại pixel cho các bé chơi trên iPad (để ngang). Chữ trong
 
 ## Bàn giao gần nhất (05/12/2026)
 
+**Đồ trang trí có buff nhẹ** (PR chờ Clair gộp, Clair chọn "mỗi món một buff"): Tulips, Oak tree cây lớn nhanh 3%; Pine thú nhanh 3%; Roses bán thêm 3% xu; Dog giữ như cũ (bắt trộm); Cat 10% thu hoạch được thêm 1; Lantern +5% XP; Tractor cây nhanh 5%; Fountain thú nhanh 5%; Rainbow +5% xu và +5% XP. Mua trùng không cộng thêm; xu thêm chỉ tính khi bán ở chợ, không tính đơn hàng/hộp quà. Chạm đồ trang trí trên trại hiện dòng nhắc buff; chợ ghi buff từng món. Bộ nhớ đệm lên `v13`.
+
+
 **PR #8** (chờ Clair gộp): nội dung sau cấp 10, Clair chọn hướng "món lạ cho vui" (đã bác hướng từ vựng Cambridge YLE). Thêm cây Cherry (11), Blueberry (12), Dragon fruit (14), Rainbow corn (16), Golden pumpkin (18); thú Llama cho Yarn (12), Peacock cho Feather (15), Unicorn cho Stardust (20). Có hình pixel, dáng cây non, Llama và Unicorn chớp mắt, ba con mới có tiếng kêu. Đã kiểm bằng Playwright trên trại thử cấp 20, chưa kiểm trên iPad thật. Lưu ý khi thêm món: chữ `N` trong bảng màu đã bị `sky.js` dùng; emoji của món phải không trùng emoji nào khác vì `icons.js` đổi emoji trong chữ thành hình.
 
 Trước đó, làm xong và đã gộp vào `main` 6 PR trong repo này:
@@ -22,7 +25,7 @@ Trước đó, làm xong và đã gộp vào `main` 6 PR trong repo này:
 - **#5** Âm thanh: 2 nút Sound và Music trên thanh trên cùng, nhạc nền kiểu hộp nhạc, chạm vào con vật thì nó kêu. Tất cả âm thanh tạo bằng Web Audio, không dùng file.
 - **#6** Trời: ngày/đêm theo giờ thật (bình minh 5–7h, hoàng hôn 17–19h, đêm có sao và trăng), thỉnh thoảng có mưa (cứ 40 phút thì có 30% khả năng mưa 7 phút; cây khát trên trại mình được tưới miễn phí, có tiếng mưa), thú chớp mắt (trừ ong).
 
-Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v12` (từ PR #8). Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
+Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v13`. Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
 
 ## Luật phải giữ
 

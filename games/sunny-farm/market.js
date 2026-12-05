@@ -226,15 +226,16 @@ function choose(id, ev) {
       [{ label: `Buy · ${a.cost}`, off: free < 0 || f.coins < a.cost, go: e => buyAnimal(a, e) }]);
   } else if (T === "decor") {
     const d = byId(DECOR, id), own = f.decor.includes(id);
-    say(own ? `You have a ${d.name.toLowerCase()} already. Want one more?` : `${d.name}! It will look great on your farm.`);
-    setActs(`<span>${COIN()}${d.cost}</span>${own ? "<span>✓ You have one</span>" : ""}`,
+    say(own ? `You have a ${d.name.toLowerCase()} already. One more looks nice, but the magic doesn't double!` : `${d.name}! It looks great and helps your farm: ${d.tip.toLowerCase()}.`);
+    setActs(`<span>${COIN()}${d.cost}</span><span>✨ ${d.tip}</span>${own ? "<span>✓ You have one</span>" : ""}`,
       [{ label: `Buy · ${d.cost}`, off: f.coins < d.cost, go: e => buyDecor(d, e) }]);
   } else {
     const it = ALL_ITEMS[id], n = f.barn[id] || 0;
     if (!n) return greet();
     say(pick1([`Ooh, ${it.name.toLowerCase()}! I'll pay ${it.sell} coins each.`, `Nice ${it.name.toLowerCase()}! ${it.sell} coins each. Deal?`]));
-    setActs(`<span>${COIN()}${it.sell} each</span><span>You have ${n}</span>`,
-      [{ label: `Sell 1 · ${it.sell}`, go: e => sellItem(id, 1, e) }, ...(n > 1 ? [{ label: `Sell all · ${it.sell * n}`, o: 1, go: e => sellItem(id, n, e) }] : [])]);
+    const sb = Math.round(buffOf(f, "sell") * 100);
+    setActs(`<span>${COIN()}${it.sell} each</span>${sb ? `<span>✨ +${sb}% from decorations</span>` : ""}<span>You have ${n}</span>`,
+      [{ label: `Sell 1 · ${sellFor(f, it, 1)}`, go: e => sellItem(id, 1, e) }, ...(n > 1 ? [{ label: `Sell all · ${sellFor(f, it, n)}`, o: 1, go: e => sellItem(id, n, e) }] : [])]);
   }
 }
 function noMoney(n) {
@@ -267,10 +268,11 @@ function buyDecor(d, ev) {
 }
 function sellItem(id, n, ev) {
   const f = mine(), it = ALL_ITEMS[id]; n = Math.min(n, f.barn[id] || 0); if (!n) return;
-  f.barn[id] -= n; if (!f.barn[id]) delete f.barn[id]; f.coins += it.sell * n;
-  beep("coin"); burstAt(ev); moneyFly(`+${it.sell * n}`, true); save(); render(); drawCoins();
+  const got = sellFor(f, it, n);
+  f.barn[id] -= n; if (!f.barn[id]) delete f.barn[id]; f.coins += got;
+  beep("coin"); burstAt(ev); moneyFly(`+${got}`, true); save(); render(); drawCoins();
   if (f.barn[id]) choose(id); else { mk.pick = null; drawShelf(); setActs("", []); }
-  say(pick1([`Thank you! Here are ${it.sell * n} coins.`, `Great ${it.name.toLowerCase()}! ${it.sell * n} coins for you.`]), "happy");
+  say(pick1([`Thank you! Here are ${got} coins.`, `Great ${it.name.toLowerCase()}! ${got} coins for you.`]), "happy");
 }
 
 // ---------------- open / close ----------------
