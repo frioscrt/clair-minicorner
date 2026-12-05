@@ -21,7 +21,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
 
 Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
-**Chen trước Phiên 3 (Clair chốt 05/12):** gộp PR #7 (tóc) xong thì làm **Mốc 1 cuộc sống**: căn hộ đầu tiên + đồng hồ + ngủ + sao lưu, kèm đổi cả game sang màn ngang. Chi tiết ở "Cuộc sống" trong Phương án đã chốt. Xong Mốc 1 thì quay lại Phiên 3, các mốc cuộc sống sau xen kẽ với phiên vẽ đồ.
+**Chen trước Phiên 3 (Clair chốt 05/12):** PR #7 (tóc) đã gộp, phiên kế tiếp làm **Mốc 1 cuộc sống**: căn hộ đầu tiên + đồng hồ + ngủ + sao lưu, kèm đổi cả game sang màn ngang. Chi tiết ở "Cuộc sống" trong Phương án đã chốt. Xong Mốc 1 thì quay lại Phiên 3, các mốc cuộc sống sau xen kẽ với phiên vẽ đồ.
 
 ### Cách thêm món khi vẽ (từ Phiên 1)
 
