@@ -172,10 +172,12 @@ export function drawLina(look = DEFAULT_LOOK) {
   wear("necklace"); wear("other"); wear("back"); wear("bag");
   castShadow(cv, ids.head, { dx: 0, dy: 2 });
   hands(cv, lk.skin);
+  for (const k of ["bag", "other"]) { const w = worn(k); if (w && w[0].onHand) w[0].onHand(cv, w[1], ctx); }   // găng tay, quạt cầm tay
   wear("bracelet");
   // 4. mặt, kính (mái tóc che lên gọng)
   face(cv, lk.eye, lk.skin, hc);
-  wear("glasses");
+  const gl = worn("glasses"), glTop = gl && gl[0].overHair;                 // kính bảo hộ đội trán: vẽ sau tóc mái
+  if (gl && !glTop) wear("glasses");
   const hIds = [];
   hair.front(cv, hc, hIds);
   for (const id of hIds) castShadow(cv, id, { dx: 1, dy: 2, onto: [ids.head] });
@@ -185,7 +187,8 @@ export function drawLina(look = DEFAULT_LOOK) {
   if (worn("tie")) wear("tie");
   else if (hair.deco) hair.deco(cv);
   else if (hair.tiesOnTop) for (const [x, y] of hair.ties) paint(cv, ellipse(mask(), x, y, 2, 2), hc, { R: 1.5, bias: -0.35, group: "tieH" });
-  wear("headband"); wear("clip"); wear("bow"); wear("hat"); wear("earrings");
+  wear("headband"); if (glTop) wear("glasses"); wear("clip"); wear("bow"); wear("hat"); wear("earrings");
+  for (const k of ["other", "bag"]) { const w = worn(k); if (w && w[0].afterHair) w[0].afterHair(cv, w[1], ctx); }   // cán ô cầm trước tóc
   return render(cv);
 }
 export { W, H };
