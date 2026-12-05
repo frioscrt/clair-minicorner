@@ -26,6 +26,11 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
+- [ ] 05/12 · **Phiên 1b: làm lại giao diện toàn pixel, giả lập điện thoại có app** (Clair chốt 05/12, làm trước Phiên 2). Làm trên nhánh của PR #36, giữ nguyên phần luật chơi (`state.js`, `posts.js`, `trends.js`, `followers.js`, `feed.js`, `inbox.js`, `data/vi.js`), chỉ thay giao diện.
+  - Kiểu **A · Kẹo ngọt** (mẫu: `thiet-ke/man-hinh-chinh-3-kieu.png`, mã vẽ mẫu `thiet-ke/mau-man-hinh-chinh.html`): vỏ điện thoại hồng viền đen, nền trời pastel chia dải có chấm chuyển màu + mây pixel, đồng hồ to (giờ trong game) + "Thứ … · Ngày X/60", lưới icon 4 cột có tên dưới, ô widget "Hôm nay" (follower, năng lượng, trend đang lên), thanh dưới 4 app (Innex, Tin nhắn, Ảnh, Đi ngủ), vạch home. Đã bác B (điện thoại gập Y2K) và C (đêm neon).
+  - App Clair duyệt: **Innex** (bảng tin, đăng bài, trang cá nhân), **Tin nhắn** (thay Hộp thư: thư bạn bè, nhãn hàng, sự kiện), **Trend**, **Ví** (tiền), **Shop**, **Lịch** (ngày 1–60), **Ảnh** (album bài đã đăng, sau thành sổ sưu tập kết thúc), **Thống kê** (biểu đồ follower), **Cài đặt** (chơi lại, âm thanh sau này), nút **Đi ngủ**. App chưa có nội dung (Ví, Shop) mở ra màn "sắp có" dễ thương.
+  - Mở app: bấm icon thì app phóng ra toàn màn, có nút về màn chính (vạch home / nút ←). Thanh trạng thái pixel trên cùng mọi màn.
+  - **Toàn bộ là pixel**, kể cả chữ: vẽ bộ chữ pixel riêng có đủ dấu tiếng Việt (Pixelify thiếu dấu, chữ nhỏ bị nhoè), vẽ lên canvas độ phân giải thấp rồi phóng nguyên lần. Bộ chữ để chỗ dùng chung được (Sunny Farm dùng lại sau). Thử trên một câu đủ dấu: "Tiếng Việt: ặ ẫ ỡ ự ổ ủ ỳ đ".
 - [ ] 05/12 · Phiên 2: comment dân mạng, video ngắn, livestream, kỹ năng.
 - [ ] 05/12 · Phiên 3: hộp thư + sự kiện lẻ + deal nhãn hàng (~20 sự kiện đầu, Clair duyệt chữ).
 - [ ] 05/12 · Phiên 4: tiền, cửa hàng, cấp bậc, chương truyện 1–2.
@@ -40,7 +45,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 - Cân bằng (chạy thử 60 ngày bằng máy): chơi khéo ~430 follower ngày 7, ~2.5K ngày 14, ~24K ngày 30, ~270K ngày 60; chơi bừa ~18K ngày 60. Chưa tính video/live; phiên 2 thêm hai loại này thì chỉnh lại.
 - Chưa làm (để đúng phiên): comment dân mạng, tiền + cửa hàng, sự kiện có lựa chọn, kết thúc mùa.
 - Trang Mini Corner bản đang chạy vẫn là bản tạm; PR #23 (góc phòng pixel) chưa gộp, gộp sau thì cần chép thẻ Your Idol sang giao diện mới.
-- Phiên sau: Phiên 2.
+- Clair xem bản này thấy chưa đẹp: muốn toàn pixel + giả lập điện thoại có app. Đã chốt kiểu A, xem Phiên 1b ở Đang treo. Chưa gộp PR #36. Phiên sau: Phiên 1b.
 
 ## Đã bác
 
