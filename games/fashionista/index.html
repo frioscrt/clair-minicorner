@@ -29,11 +29,14 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 button.main{background:var(--coral);border-color:var(--coral);color:#fff}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .tabs button{flex:none;font-size:14px}
+.tabs[hidden]{display:none}.tabs.sub{margin-top:6px}.tabs.sub button{min-height:38px;font-size:13px;padding:0 12px;border-radius:99px}
+.tabs.sub button[aria-selected=true]{background:var(--coral);border-color:var(--coral)}
+.hlink{color:#fff4e6;font-weight:800;font-size:14px;border:2px solid rgba(255,244,230,.6);border-radius:99px;padding:6px 14px;text-decoration:none}
 .tabs button[aria-selected=true]{background:var(--sea);border-color:var(--sea);color:#fff}
 .panel{background:var(--card);border-radius:18px;padding:12px;margin-top:10px;box-shadow:0 6px 0 var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .item{padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;font-weight:700;font-size:13px}
-.item canvas{width:72px;height:72px;image-rendering:pixelated}
+.item canvas{width:72px;height:72px;image-rendering:pixelated;object-fit:contain}
 .item[aria-pressed=true]{border-color:var(--coral);background:light-dark(#fff0ec,#2a3f46)}
 h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
 .sw{display:flex;flex-wrap:wrap;gap:6px}
@@ -51,7 +54,7 @@ h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
 </style>
 </head>
 <body>
-<header><h1>Fashionista</h1><small>Lina's fitting room · Port Lumi</small></header>
+<header><h1>Fashionista</h1><a class="hlink" href="kho.html">All items</a></header>
 <main>
   <section class="stage" aria-label="Lina">
     <canvas id="scene" width="96" height="152"></canvas>
@@ -65,6 +68,7 @@ h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
   </section>
   <section>
     <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabs sub" role="tablist" id="subtabs"></div>
     <div class="panel">
       <div class="grid" id="items"></div>
       <div id="colors"></div>
@@ -74,18 +78,18 @@ h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
 <div class="toast" id="toast" role="status"></div>
 <script type="module">
 import { W, H } from "./hd.js";
-import { drawLina, HAIR, TOPS, BOTTOMS, DRESSES, SOCKS, SHOES, ACCS, SKINS, DEFAULT_LOOK } from "./lina-hd.js";
+import { drawLina, SKINS, DEFAULT_LOOK, migrateLook } from "./lina-hd.js";
+import { SLOTS, SLOT, GROUPS, cropFor } from "./kho.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
 const EYES = ["#4f8fd8","#3fae86","#c0503a","#7b5bd6","#6b4433","#e0a030","#e0485e"];
-const TABS = [
-  { k: "hair", name: "Hair", set: HAIR }, { k: "top", name: "Tops", set: TOPS }, { k: "bottom", name: "Bottoms", set: BOTTOMS },
-  { k: "dress", name: "Dresses", set: DRESSES, opt: true }, { k: "socks", name: "Socks", set: SOCKS }, { k: "shoes", name: "Shoes", set: SHOES },
-  { k: "acc", name: "Extras", set: ACCS }, { k: "face", name: "Face" },
-];
+// tab trên = nhóm, tab dưới = ô trong nhóm; "face" là tab riêng chỉ có màu da, màu mắt
+const TABS = [...GROUPS, { k: "face", name: "Face" }];
+const slotsOf = (g) => SLOTS.filter((s) => s.g === g);
 const clone = (o) => JSON.parse(JSON.stringify(o));
-let look = clone(DEFAULT_LOOK), tab = "hair", history = [], closet = [], store = null;
+let look = clone(DEFAULT_LOOK), group = "hair", tab = "hair", history = [], closet = [], store = null;
+const lastSlot = {};
 const $ = (id) => document.getElementById(id);
 
 // ---- vẽ ----
@@ -120,29 +124,36 @@ function drawScene() {
   const tmp = document.createElement("canvas"); toCanvas(buf, tmp);
   g.drawImage(tmp, 12, 4);
 }
-const thumbCrop = { hair: [8, 0, 56, 56], top: [8, 44, 56, 56], bottom: [8, 66, 56, 56], dress: [4, 46, 64, 64], socks: [12, 88, 48, 52], shoes: [16, 112, 40, 32], acc: [8, 0, 56, 56] };
 function lookWith(k, id) {
   const l = clone(look);
-  if (k === "dress") l.dress = id ? { id } : null;
-  else { l[k] = { ...(l[k] || {}), id }; if ((k === "top" || k === "bottom")) l.dress = null; }
+  if (!id) { l[k] = null; return l; }
+  l[k] = { ...(l[k] || {}), id };
+  if (k === "top" || k === "bottom") l.dress = null;
   return l;
 }
 
 // ---- giao diện ----
 function renderTabs() {
-  $("tabs").innerHTML = TABS.map((t) => `<button role="tab" aria-selected="${t.k === tab}" data-t="${t.k}">${t.name}</button>`).join("");
-}
-function current(k) { return k === "dress" ? look.dress : look[k]; }
-function renderItems() {
-  const t = TABS.find((x) => x.k === tab), grid = $("items");
-  if (t.k === "face") { grid.innerHTML = ""; renderColors(); return; }
-  const ids = Object.keys(t.set); if (t.opt) ids.unshift("");
-  grid.innerHTML = ids.map((id) => {
-    const on = (current(t.k)?.id || "") === id && (t.k !== "dress" || look.dress || !id);
-    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? t.set[id].name : "No dress"}</button>`;
+  $("tabs").innerHTML = TABS.map((t) => `<button role="tab" aria-selected="${t.k === group}" data-g="${t.k}">${t.name}</button>`).join("");
+  const subs = group === "face" ? [] : slotsOf(group);
+  $("subtabs").hidden = subs.length < 2;
+  $("subtabs").innerHTML = subs.map((s) => {
+    const on = look[s.k] ? " •" : "";
+    return `<button role="tab" aria-selected="${s.k === tab}" data-t="${s.k}">${s.name}${on}</button>`;
   }).join("");
+}
+function renderItems() {
+  const grid = $("items");
+  if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
+  const s = SLOT[tab], ids = Object.keys(s.set);
+  if (!s.need) ids.unshift("");
+  grid.innerHTML = ids.length ? ids.map((id) => {
+    const on = (look[tab]?.id || "") === id;
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : "None"}</button>`;
+  }).join("") : "";
   grid.querySelectorAll(".item").forEach((b) => {
-    const [sx, sy, sw, sh] = thumbCrop[t.k]; toCanvas(drawLina(lookWith(t.k, b.dataset.i)), b.querySelector("canvas"), sx, sy, sw, sh);
+    const l = lookWith(tab, b.dataset.i), [sx, sy, sw, sh] = cropFor(tab, l);
+    toCanvas(drawLina(l), b.querySelector("canvas"), sx, sy, sw, sh);
   });
   renderColors();
 }
@@ -153,22 +164,26 @@ function renderColors() {
     box.innerHTML = `<p class="slot">Skin</p>${swatches(SKINS, look.skin, "skin")}<p class="slot">Eyes</p>${swatches(EYES, look.eye, "eye")}`;
     return;
   }
-  if (tab === "hair") {
-    box.innerHTML = `<h2>Colour</h2>${swatches(HAIRPAL, look.hair.color, "hair")}` +
-      (look.hair.id === "twintail" ? `<p class="slot">Hair ties</p>${swatches(PAL, look.hair.color2, "tie")}` : "");
-    return;
-  }
-  const t = TABS.find((x) => x.k === tab), sel = current(tab), item = sel && t.set[sel.id];
-  if (!item || !item.colors.length) { box.innerHTML = ""; return; }
+  if (tab === "hair") { box.innerHTML = `<h2>Colour</h2>${swatches(HAIRPAL, look.hair.color, "hair")}`; return; }
+  const sel = look[tab], item = sel && SLOT[tab].set[sel.id];
+  if (!item || !item.colors || !item.colors.length) { box.innerHTML = ""; return; }
   const names = ["Main colour", "Second colour", "Details"];
   box.innerHTML = `<h2>Colour</h2>` + item.colors.map((d, i) =>
     `<p class="slot">${names[i]}</p>${swatches(PAL, (sel.colors && sel.colors[i]) || d, "c" + i)}`).join("");
 }
 function change(fn) {
   history.push(clone(look)); if (history.length > 30) history.shift();
-  fn(); $("undo").disabled = false; drawScene(); renderItems(); persist();
+  fn(); $("undo").disabled = false; drawScene(); renderTabs(); renderItems(); persist();
 }
-$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (!b) return; tab = b.dataset.t; renderTabs(); renderItems(); });
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  group = b.dataset.g; tab = group === "face" ? "face" : (lastSlot[group] || slotsOf(group)[0].k);
+  renderTabs(); renderItems();
+});
+$("subtabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-t]"); if (!b) return;
+  tab = lastSlot[group] = b.dataset.t; renderTabs(); renderItems();
+});
 $("items").addEventListener("click", (e) => {
   const b = e.target.closest("[data-i]"); if (!b) return;
   change(() => { look = lookWith(tab, b.dataset.i); });
@@ -177,22 +192,26 @@ $("colors").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   change(() => {
     if (d.skin) look.skin = d.skin; else if (d.eye) look.eye = d.eye;
-    else if (d.hair) look.hair.color = d.hair; else if (d.tie) look.hair.color2 = d.tie;
+    else if (d.hair) look.hair.color = d.hair;
     else for (const k in d) if (k[0] === "c") {
-      const i = +k.slice(1), sel = current(tab); sel.colors = sel.colors || []; sel.colors[i] = d[k];
+      const i = +k.slice(1), sel = look[tab]; sel.colors = sel.colors || []; sel.colors[i] = d[k];
     }
   });
 });
 $("undo").addEventListener("click", () => {
-  if (!history.length) return; look = history.pop(); $("undo").disabled = !history.length; drawScene(); renderItems(); persist();
+  if (!history.length) return; look = history.pop(); $("undo").disabled = !history.length; drawScene(); renderTabs(); renderItems(); persist();
 });
 const pick = (o) => { const ks = Object.keys(o); return ks[Math.floor(Math.random() * ks.length)]; };
 const any = (a) => a[Math.floor(Math.random() * a.length)];
+// đồ mặc chính luôn có; phụ kiện mỗi ô có xác suất riêng để không đeo hết cùng lúc
+const CHANCE = { dress: 0.3, socks: 0.7, shoes: 1, hat: 0.2, headband: 0.25, clip: 0.25, bow: 0.2, tie: 0.4, earrings: 0.3, necklace: 0.3, bracelet: 0.25, glasses: 0.15, bag: 0.3, other: 0.15, back: 0.08 };
 $("rand").addEventListener("click", () => change(() => {
-  const dress = Math.random() < 0.3;
-  const it = (set, k) => ({ id: k || pick(set), colors: [any(PAL), any(PAL), any(PAL)] });
-  look = { skin: look.skin, eye: look.eye, hair: { id: pick(HAIR), color: any(HAIRPAL), color2: any(PAL) },
-    top: it(TOPS), bottom: it(BOTTOMS), dress: dress ? it(DRESSES) : null, socks: it(SOCKS), shoes: it(SHOES), acc: it(ACCS) };
+  const l = { skin: look.skin, eye: look.eye, hair: { id: pick(SLOT.hair.set), color: any(HAIRPAL) } };
+  for (const s of SLOTS) if (s.k !== "hair") {
+    const has = Object.keys(s.set).length && (s.need || Math.random() < (CHANCE[s.k] ?? 0.3));
+    l[s.k] = has ? { id: pick(s.set), colors: [any(PAL), any(PAL), any(PAL)] } : null;
+  }
+  look = l;
 }));
 
 // ---- tủ đồ đã lưu ----
@@ -214,18 +233,19 @@ $("save").addEventListener("click", () => {
 let tt; function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1600); }
 
 // ---- lưu lại qua các lần mở ----
+// v1: một ô "acc" chung. v2 (05/12/2026): mỗi loại phụ kiện một ô; look cũ được đổi khi mở.
 let saveTimer;
 function persist() {
-  const data = { look, closet, v: 1 };
+  const data = { look, closet, v: 2 };
   try { localStorage.setItem("fashionista", JSON.stringify(data)); } catch (e) {}
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { if (store) store.set(data).catch(() => {}); }, 600);
 }
 function load(data) {
-  if (!data || data.v !== 1) return;
-  if (data.look) look = { ...clone(DEFAULT_LOOK), ...data.look };
-  if (Array.isArray(data.closet)) closet = data.closet;
-  drawScene(); renderItems(); renderCloset();
+  if (!data || (data.v !== 1 && data.v !== 2)) return;
+  if (data.look) look = migrateLook(data.look);
+  if (Array.isArray(data.closet)) closet = data.closet.map(migrateLook);
+  drawScene(); renderTabs(); renderItems(); renderCloset();
 }
 try { load(JSON.parse(localStorage.getItem("fashionista") || "null")); } catch (e) {}
 renderTabs(); drawScene(); renderItems(); renderCloset();
@@ -238,7 +258,7 @@ renderTabs(); drawScene(); renderItems(); renderCloset();
     store = db.collection("data/users/" + id).doc("save");
     const snap = await store.get();
     const d = snap && (snap.data ? snap.data() : snap);
-    if (d && d.v === 1) load(d);
+    if (d && (d.v === 1 || d.v === 2)) load(d);
   } catch (e) { store = null; }
 })();
 }

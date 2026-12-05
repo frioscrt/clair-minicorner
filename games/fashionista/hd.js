@@ -40,41 +40,42 @@ export function ramp(hex, kind) {
 }
 
 // ---------- mặt nạ ----------
+// Dáng (chốt 05/12: nửa chibi). Mọi món vẽ trong "toạ độ gốc" (người cao 3,5 đầu như bản đầu tiên);
+// XF đổi toạ độ gốc sang điểm ảnh thật: đầu to ra, thân ngắn lại. fwd: gốc -> màn hình, inv: ngược lại.
+// ellipse, poly, stroke, clip, nét chi tiết đều đi qua XF, nên đồ cũ và đồ mới tự khớp dáng.
+export const XF = { inv: (x, y) => [x, y], fwd: (x, y) => [x, y] };
 export const mask = () => new Uint8Array(W * H);
 const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 export const get = (m, x, y) => (inb(x, y) ? m[y * W + x] : 0);
 export function ellipse(m, cx, cy, rx, ry) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+    const [sx, sy] = XF.inv(x + 0.5, y + 0.5), dx = (sx - cx) / rx, dy = (sy - cy) / ry;
     if (dx * dx + dy * dy <= 1) m[y * W + x] = 1;
   }
   return m;
 }
 export function poly(m, pts) {
-  for (let y = 0; y < H; y++) {
-    const yy = y + 0.5, xs = [];
-    for (let i = 0; i < pts.length; i++) {
-      const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
-      if ((y1 <= yy && y2 > yy) || (y2 <= yy && y1 > yy)) xs.push(x1 + ((yy - y1) / (y2 - y1)) * (x2 - x1));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const [px, py] = XF.inv(x + 0.5, y + 0.5); let ins = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) ins = !ins;
     }
-    xs.sort((a, b) => a - b);
-    for (let i = 0; i + 1 < xs.length; i += 2)
-      for (let x = Math.ceil(xs[i] - 0.5); x <= Math.floor(xs[i + 1] - 0.5); x++) if (inb(x, y)) m[y * W + x] = 1;
+    if (ins) m[y * W + x] = 1;
   }
   return m;
 }
-// nét cong bezier bậc hai, bề dày đổi dần từ r0 tới r1 (lọn tóc, tay, chân)
 export function stroke(m, p0, p1, p2, r0, r1) {
   const N = 80, pts = [];
   for (let i = 0; i <= N; i++) {
     const t = i / N, a = (1 - t) ** 2, b = 2 * (1 - t) * t, c = t * t;
     pts.push([a * p0[0] + b * p1[0] + c * p2[0], a * p0[1] + b * p1[1] + c * p2[1], r0 + (r1 - r0) * t]);
   }
-  for (const [x, y, r] of pts) {
-    for (let yy = Math.floor(y - r - 1); yy <= y + r + 1; yy++) for (let xx = Math.floor(x - r - 1); xx <= x + r + 1; xx++) {
-      const dx = xx + 0.5 - x, dy = yy + 0.5 - y;
-      if (dx * dx + dy * dy <= r * r && inb(xx, yy)) m[yy * W + xx] = 1;
-    }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [x, y, r] of pts) { const [X, Y] = XF.fwd(x, y); x0 = Math.min(x0, X - r * 2 - 2); x1 = Math.max(x1, X + r * 2 + 2); y0 = Math.min(y0, Y - r * 2 - 2); y1 = Math.max(y1, Y + r * 2 + 2); }
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(H, y1); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, x1); x++) {
+    const [sx, sy] = XF.inv(x + 0.5, y + 0.5);
+    for (const [px, py, r] of pts) { const dx = sx - px, dy = sy - py; if (dx * dx + dy * dy <= r * r) { m[y * W + x] = 1; break; } }
   }
   return m;
 }
@@ -86,7 +87,7 @@ export function mirror(m) {
   return m;
 }
 export const flipX = (m) => { const o = mask(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o[y * W + x] = m[y * W + W - 1 - x]; return o; };
-export function clip(m, keep) { for (let i = 0; i < m.length; i++) if (!keep(i % W, (i / W) | 0)) m[i] = 0; return m; }
+export function clip(m, keep) { for (let i = 0; i < m.length; i++) { const [sx, sy] = XF.inv((i % W) + 0.5, ((i / W) | 0) + 0.5); if (!keep(sx - 0.5, sy - 0.5, i % W, (i / W) | 0)) m[i] = 0; } return m; }
 export function minus(m, o) { for (let i = 0; i < m.length; i++) if (o[i]) m[i] = 0; return m; }
 export function union(...ms) { const o = mask(); for (const m of ms) for (let i = 0; i < o.length; i++) if (m[i]) o[i] = 1; return o; }
 
@@ -142,7 +143,7 @@ export function paint(cv, m, hex, opts = {}) {
     }
     cv.owner[i] = id; cv.tone[i] = t; cv.fixed.delete(i);
   }
-  for (const [x, y, t] of opts.lines || []) if (get(m, x, y)) cv.tone[y * W + x] = t;
+  for (const [x0, y0, t] of opts.lines || []) { const [X, Y] = XF.fwd(x0 + 0.5, y0 + 0.5), x = Math.floor(X), y = Math.floor(Y); if (get(m, x, y)) cv.tone[y * W + x] = t; }
   return id;
 }
 // bóng đổ của mảnh `id` lên các mảnh nằm dưới (dưới cằm, dưới mái tóc...)
