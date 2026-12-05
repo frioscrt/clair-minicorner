@@ -82,7 +82,7 @@ const $ = (id) => document.getElementById(id);
 const RVI = { common: "Thường", rare: "Hiếm", super: "Rất hiếm" };
 // đồ nền cho ảnh nhỏ: bỏ hết phụ kiện để món đang xem nổi lên
 const BASE = { ...JSON.parse(JSON.stringify(DEFAULT_LOOK)), headband: null };
-const lookFor = (e) => ({ ...BASE, [e.slot]: { ...(BASE[e.slot] || {}), id: e.id }, ...(e.slot === "top" || e.slot === "bottom" ? { dress: null } : {}) });
+const lookFor = (e) => ({ ...BASE, [e.slot]: { ...(BASE[e.slot] || {}), id: e.id }, ...(e.slot === "top" || e.slot === "bottom" || e.slot === "skirt" ? { dress: null } : {}), ...(e.slot === "bottom" ? { skirt: null } : e.slot === "skirt" ? { bottom: null } : {}) });
 
 function toCanvas(buf, cv, [sx, sy, sw, sh] = [0, 0, W, H]) {
   cv.width = sw; cv.height = sh;

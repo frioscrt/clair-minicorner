@@ -22,11 +22,12 @@ export const GROUPS = [
   { k: "extras", name: "Extras", vi: "Phụ kiện khác" },
 ];
 // crop: khung cắt ảnh nhỏ [x, y, rộng, cao] trên hình Lina 72×144 ("tie" = quanh chỗ buộc của kiểu tóc).
-// need: luôn phải mặc (không có nút bỏ). target: số món theo hình tham khảo, để trang kho đếm tiến độ.
+// need: luôn phải mặc (không có nút bỏ); quần và chân váy thay nhau, mặc cái này thì cởi cái kia (ONE_OF). target: số món theo hình tham khảo, để trang kho đếm tiến độ.
 export const SLOTS = [
   { k: "hair", g: "hair", name: "Hair", vi: "Tóc", set: hair, need: true, target: 36, crop: [8, 0, 56, 56] },
   { k: "top", g: "clothes", name: "Tops", vi: "Áo", set: top, need: true, target: 60, crop: [8, 44, 56, 56] },
-  { k: "bottom", g: "clothes", name: "Bottoms", vi: "Quần, chân váy", set: { ...bottom, ...skirts }, need: true, target: 90, crop: [8, 66, 56, 56] },
+  { k: "bottom", g: "clothes", name: "Pants", vi: "Quần", set: bottom, need: true, target: 44, crop: [8, 66, 56, 56] },
+  { k: "skirt", g: "clothes", name: "Skirts", vi: "Chân váy", set: skirts, need: true, target: 46, crop: [6, 64, 60, 60] },
   { k: "dress", g: "clothes", name: "One-pieces", vi: "Váy liền, yếm, jumpsuit", set: dress, target: 54, crop: [4, 46, 64, 64] },
   { k: "socks", g: "legs", name: "Socks", vi: "Tất", set: socks, target: 60, crop: [12, 88, 48, 52] },
   { k: "shoes", g: "legs", name: "Shoes", vi: "Giày", set: shoes, target: 60, crop: [16, 112, 40, 32] },
@@ -43,6 +44,7 @@ export const SLOTS = [
   { k: "other", g: "extras", name: "Other", vi: "Khác (khăn, găng, ô…)", set: other, target: 13, crop: [18, 40, 36, 40] },
   { k: "back", g: "extras", name: "Back", vi: "Sau lưng (áo choàng, cánh)", set: back, target: 2, crop: [0, 8, 72, 120] },
 ];
+export const ONE_OF = { bottom: "skirt", skirt: "bottom" };
 export const SLOT = Object.fromEntries(SLOTS.map((s) => [s.k, s]));
 
 // mỗi món một dòng: mã "ô/tên" là duy nhất trong cả kho

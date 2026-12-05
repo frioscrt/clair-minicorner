@@ -88,7 +88,7 @@ function hairShine(cv, ids) {
 export const SKINS = ["#ffe1cf", "#f6cdb2", "#e3ad88", "#b97e5a", "#8a5a3c"];
 export const DEFAULT_LOOK = {
   skin: "#ffe1cf", eye: "#4f8fd8", hair: { id: "long", color: "#b9805a" },
-  top: { id: "sailor" }, bottom: { id: "pleated" }, dress: null, socks: { id: "knee" }, shoes: { id: "boots" },
+  top: { id: "sailor" }, bottom: null, skirt: { id: "pleated" }, dress: null, socks: { id: "knee" }, shoes: { id: "boots" },
   hat: null, headband: { id: "plain" }, clip: null, bow: null, tie: null,
   earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null,
 };
@@ -106,7 +106,11 @@ export function migrateLook(old) {
     if (l.hair.id === "twintail" && !l.tie) l.tie = { id: "plain", colors: [l.hair.color2] };
     delete l.hair.color2;
   }
+  // trước Phiên 5 quần và chân váy chung ô "bottom": chân váy chuyển sang ô "skirt"
+  if (old && !("skirt" in old)) { l.skirt = null; if (l.bottom && item("skirt", l.bottom.id)) { l.skirt = l.bottom; l.bottom = null; } }
   for (const k in l) if (SLOT[k] && l[k] && !item(k, l[k].id)) l[k] = SLOT[k].need ? DEFAULT_LOOK[k] : null;   // món không còn trong kho
+  if (l.bottom && l.skirt) l.bottom = null;
+  if (!l.dress && !l.bottom && !l.skirt) l.skirt = { id: "pleated" };
   return l;
 }
 
@@ -126,7 +130,7 @@ export function drawLina(look = DEFAULT_LOOK) {
   const ids = body(cv, lk.skin);
   wear("socks");
   const dr = worn("dress");
-  if (dr) { if (!dr[0].overTop) dr[0].draw(cv, dr[1], ctx); } else wear("bottom");
+  if (dr) { if (!dr[0].overTop) dr[0].draw(cv, dr[1], ctx); } else { wear("bottom"); wear("skirt"); }
   wear("shoes");
   if (!dr || dr[0].overTop) wear("top");
   if (dr && dr[0].overTop) dr[0].draw(cv, dr[1], ctx);
