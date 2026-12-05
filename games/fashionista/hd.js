@@ -166,6 +166,8 @@ export function castShadow(cv, id, { dx = 1, dy = 2, onto } = {}) {
 }
 // điểm màu cố định (mắt, miệng...), a = độ đục 0..1 trộn với màu bên dưới
 export function dot(cv, x, y, rgb, a = 1) { if (inb(x, y)) cv.fixed.set(y * W + x, [rgb, a]); }
+// điểm màu nằm trên cùng, đè cả tóc và mũ (giọt mồ hôi, dấu chấm than của biểu cảm...)
+export function over(cv, x, y, rgb, a = 1) { if (inb(x, y)) (cv.over ||= new Map()).set(y * W + x, [rgb, a]); }
 
 export function render(cv, buf = new Uint8ClampedArray(W * H * 4)) {
   buf.fill(0);
@@ -174,8 +176,11 @@ export function render(cv, buf = new Uint8ClampedArray(W * H * 4)) {
     let c = o >= 0 ? cv.pieces[o].ramp[cv.tone[i]] : null;
     const f = cv.fixed.get(i);
     if (f) c = c && f[1] < 1 ? c.map((v, k) => Math.round(v + (f[0][k] - v) * f[1])) : f[0];
+    const v = cv.over && cv.over.get(i);
+    let a = 255;
+    if (v) { if (c) { if (v[1] < 1) c = c.map((u, k) => Math.round(u + (v[0][k] - u) * v[1])); else c = v[0]; } else { c = v[0]; a = Math.round(v[1] * 255); } }
     if (!c) continue;
-    buf[i * 4] = c[0]; buf[i * 4 + 1] = c[1]; buf[i * 4 + 2] = c[2]; buf[i * 4 + 3] = 255;
+    buf[i * 4] = c[0]; buf[i * 4 + 1] = c[1]; buf[i * 4 + 2] = c[2]; buf[i * 4 + 3] = a;
   }
   return buf;
 }
