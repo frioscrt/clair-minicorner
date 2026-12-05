@@ -36,6 +36,12 @@ const en = {
   ev: { newYear: "Lunar New Year", beachDay: "Beach Day", halloween: "Halloween", christmas: "Christmas" },
   evGreet: { newYear: "Happy Lunar New Year!", beachDay: "It's Beach Day!", halloween: "Happy Halloween!", christmas: "Merry Christmas!" },
   newSeason: "{s} is here!",
+  coins: "Coins", coinsN: "{n} coins", ownedN: "{n}/{all} items",
+  rarity: { common: "Common", rare: "Rare", super: "Super rare" },
+  giftTitle: "Morning gift", giftCoins: "+{n} coins", giftItem: "A new item for your wardrobe!",
+  giftNext: "Sunday's gift is a new item.", giftAll: "You already own every item, so here are coins!", yay: "Yay!",
+  locked: "Locked · new items come in the Sunday gift", lockedShort: "locked",
+  freeOff: "Unlock all: OFF", freeOn: "Unlock all: ON", freeOnT: "All items unlocked for dress-up", freeOffT: "Only items Lina owns",
   winSeason: { spring: "Cherry blossoms everywhere!", summer: "So sunny and warm!", autumn: "The leaves are turning gold.", winter: "Snow is falling outside." },
 };
 const vi = {
@@ -70,6 +76,12 @@ const vi = {
   ev: { newYear: "Tết", beachDay: "Ngày hội biển", halloween: "Halloween", christmas: "Giáng sinh" },
   evGreet: { newYear: "Chúc mừng năm mới!", beachDay: "Hôm nay là ngày hội biển!", halloween: "Halloween vui vẻ!", christmas: "Giáng sinh an lành!" },
   newSeason: "Mùa {s} tới rồi!",
+  coins: "Xu", coinsN: "{n} xu", ownedN: "{n}/{all} món",
+  rarity: { common: "Thường", rare: "Hiếm", super: "Siêu hiếm" },
+  giftTitle: "Quà buổi sáng", giftCoins: "+{n} xu", giftItem: "Món mới cho tủ đồ!",
+  giftNext: "Quà Chủ nhật là một món đồ mới.", giftAll: "Lina có đủ đồ rồi, nên quà là xu nhé!", yay: "Yay!",
+  locked: "Chưa có · đồ mới đến trong quà Chủ nhật", lockedShort: "chưa có",
+  freeOff: "Mở hết đồ: TẮT", freeOn: "Mở hết đồ: BẬT", freeOnT: "Đã mở hết đồ để thử", freeOffT: "Chỉ hiện đồ Lina đã có",
   winSeason: { spring: "Hoa anh đào nở khắp nơi!", summer: "Nắng ấm quá!", autumn: "Lá vàng hết rồi.", winter: "Ngoài trời có tuyết rơi." },
 };
 export const STRINGS = { en, vi };

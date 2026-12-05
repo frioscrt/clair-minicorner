@@ -2,6 +2,7 @@
 // Có một ca cố ý sai ở cuối: máy kiểm phải bắt được nó, nếu không thì chính máy kiểm hỏng.
 import { START, advance, sleep, morningDue, clockText, makeClock, norm, skyAt, MAX_STEP_MS } from "./dong-ho.js";
 import { dateOf, seasonOf, eventOn, nextEvent, sunMin, isWeekEnd, EVENTS, SEASON_DAYS, SUN } from "./lich.js";
+import { giftFor, takeGift, startOwned, codesInLook, COINS, ALL_OWNED_COINS } from "./qua.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote } from "./luu.js";
 
 let pass = 0, fail = 0;
@@ -53,8 +54,11 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 } });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 } });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], freeAll: false });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, freeAll: false });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, freeAll: false });
+const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]), freeAll: true });
+eq("ván v4 giữ xu, đồ đã có, công tắc", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], freeAll: true });
 eq("không phải ván", readSave({ v: 9 }), null);
 eq("file sao lưu đọc lại được", parseBackup(backupText(s3))?.life.day, 5);
 eq("file của game khác bị từ chối", parseBackup(JSON.stringify({ game: "sunny-farm", v: 3 })), null);
@@ -87,6 +91,30 @@ eq("7:00 sáng đông trời còn tối hơn 7:00 sáng hè", skyAt(sunMin(420, 
 let mono = true, prev = -1;   // phút gốc luôn tăng dần trong ngày (không giật lùi), trừ chỗ vòng qua nửa đêm
 for (const se of Object.keys(SUN)) { prev = -1; for (let m = 0; m < 1440; m += 5) { const b = (sunMin(m, se) - sunMin(0, se) + 1440) % 1440; if (b < prev) mono = false; prev = b; } }
 eq("giờ trời theo mùa không giật lùi", mono, true);
+
+// ---- quà mỗi sáng (Mốc 2) ----
+const CAT = [
+  { code: "top/tee", rarity: "common", starter: true }, { code: "top/a", rarity: "common" }, { code: "top/b", rarity: "rare" },
+  { code: "hat/c", rarity: "super" }, { code: "hat/d", rarity: "common" },
+];
+const own0 = startOwned(CAT, [{ top: { id: "a" }, hat: null, hair: { id: "khong-co" } }]);
+eq("đồ khởi đầu + đồ đang mặc là đã có, mã lạ bị bỏ", [...own0].sort(), ["top/a", "top/tee"]);
+eq("mã món trong look", codesInLook({ skin: "#fff", hair: { id: "bob", color: "#000" }, hat: null }), ["hair/bob"]);
+eq("thứ Hai (ngày 1) được 30 xu", giftFor(1, own0, CAT), { kind: "coins", n: COINS[0] });
+eq("thứ Bảy (ngày 6) được 60 xu", giftFor(6, own0, CAT), { kind: "coins", n: 60 });
+const g7 = giftFor(7, own0, CAT);
+eq("Chủ nhật (ngày 7) được 1 món chưa có", g7.kind === "item" && !own0.has(g7.code) && CAT.some((c) => c.code === g7.code), true);
+eq("cùng một ngày luôn ra cùng quà", giftFor(7, own0, CAT), g7);
+eq("đủ đồ rồi thì Chủ nhật bù xu", giftFor(14, new Set(CAT.map((c) => c.code)), CAT), { kind: "coins", n: ALL_OWNED_COINS });
+const tk = takeGift(g7, 100, own0);
+eq("nhận món thì thêm vào đồ đã có, xu giữ nguyên", [tk.coins, tk.owned.has(g7.code), own0.has(g7.code)], [100, true, false]);
+eq("nhận xu thì cộng xu", takeGift({ kind: "coins", n: 40 }, 100, own0).coins, 140);
+let seen = new Set(), own = new Set(own0);   // 52 tuần: Chủ nhật nào cũng ra món mới cho tới khi hết, không trùng
+for (let w = 1; w <= 6; w++) { const g = giftFor(w * 7, own, CAT); if (g.kind === "item") { if (seen.has(g.code)) seen.add("TRÙNG"); seen.add(g.code); own.add(g.code); } }
+eq("Chủ nhật liên tiếp không ra món trùng, hết đồ thì thôi", [seen.size, seen.has("TRÙNG"), own.size], [3, false, 5]);
+let rare = 0; const many = Array.from({ length: 400 }, (_, i) => ({ code: "x/" + i, rarity: i < 300 ? "common" : i < 390 ? "rare" : "super" }));
+for (let w = 1; w <= 2000; w++) if (many.find((c) => c.code === giftFor(w * 7, new Set(), many).code).rarity === "super") rare++;
+eq("món siêu hiếm ra ít (khoảng 3%)", rare > 20 && rare < 120, true);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----
