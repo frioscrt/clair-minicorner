@@ -23,7 +23,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 - Mỗi nhóm một file trong `do/`: `toc.js` (tóc), `ao.js`, `quan.js` (quần, ô bottom, tab Pants), `chan-vay.js` (chân váy, ô skirt, tab Skirts; mặc chân váy thì cởi quần và ngược lại), `vay-lien.js` (váy liền, yếm, jumpsuit), `tat.js`, `giay.js`, `dau.js` (mũ, băng đô, kẹp, nơ, dây buộc), `phu-kien.js` (khuyên tai, dây chuyền, vòng, kính, túi, khác, sau lưng). Thêm món vào đúng file là game và trang kho tự nhận.
 - Mỗi món: `name` (tiếng Anh), `colors` (tối đa 3), `tags: tag(độ hiếm, [style], [đề], khởi đầu?)`, `draw()`; món có phần sau lưng thì thêm `back()`. Đồ liền mặc chồng ngoài áo (quần yếm) thì `overTop: true`. Chữ style/đề nằm ở `the.js`, gõ sai là báo lỗi.
-- Danh sách 19 ô, số món mục tiêu, khung cắt ảnh nhỏ: `kho.js`. Thứ tự lớp khi mặc: `drawLina` trong `lina-hd.js`.
+- Danh sách 19 ô, số món mục tiêu, khung cắt ảnh nhỏ: `kho.js`. Thứ tự lớp khi mặc: `layerOf` trong `lina-hd.js` (chốt 05/12): tất 10 · quần, chân váy, váy liền 20 · giày 30 · quần/váy dài chạm giày 35 (tự nhận, khỏi ghi) · áo 40 · yếm, quần yếm (`overTop`) 50, luôn ngoài cùng kể cả ngoài áo khoác vì Clair thấy xinh hơn. Món nào cần nằm khác thì ghi `layer: số` trong món.
 - Đồ đội đầu đặc biệt (vương miện, khăn voan…) vào ô Mũ. Đồ nhỏ (khuyên, vòng) vẽ to.
 - Tóc (từ Phiên 2): `toc.js` có sẵn khuôn dựng: `mass` (khối tóc sau), `snug` (bó sát đầu cho tóc búi/tém), `hairFront` (mái: WISPY, MESSY, SWEPT, CURTAIN, SHORTF, mái bằng `blunt`, lọn mai cắt bằng `hime`), `braid`, `bun`, `tail`, `wave`. `ties` là chỗ dây buộc đeo vào; `deco` là món đi kèm kiểu tóc (nơ của Ribbon Updo, kẹp càng cua của Claw Clip Up), đeo dây buộc khác thì món đi kèm ẩn.
 
@@ -113,6 +113,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 - 05/12 · Nhờ AI vẽ hình rồi đưa thẳng vào game: không làm. AI chỉ vẽ hình tham khảo.
 
 ## Đã xong
+- [x] 05/12 · Áo quần đè nhau: xếp lớp theo từng món (quần/váy dài phủ lên giày, voan Sheer overlay dày hơn, yếm vẫn ngoài cùng).
 
 - [x] 05/12 · Phiên 6: vẽ 48 váy liền.
 - [x] 05/12 · Phiên 5: vẽ 48 chân váy.

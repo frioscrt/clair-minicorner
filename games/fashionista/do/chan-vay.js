@@ -434,7 +434,7 @@ export const skirts = {
       const inner = shape({ hem: 94, hw: 13, dip: 0.6 });
       paint(cv, inner.m, c, { R: 4, group: "bottom", lines: folds(inner, [-0.5, 0.5], { a: 6, step: 1 }) });
       const outer = shape({ hem: 126, hw: 18.6, bulge: 0.3, dip: 1.2 });
-      veil(cv, minus(outer.m, area((x, y) => y < 74)), c2, 0.45);
+      veil(cv, minus(outer.m, area((x, y) => y < 74)), c2, 0.72);
       ink(cv, dots(outer.m, (x, y) => y > 98 && (Math.floor(x * 0.7) * 7 + Math.floor(y * 0.6) * 3) % 11 === 0), c2, 5);
       band(cv, c);
     },
