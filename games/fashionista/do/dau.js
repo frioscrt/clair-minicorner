@@ -57,7 +57,8 @@ function scallops(arc, off, r, n, m = mask()) {
 }
 // Mũ che chỏm đầu: tóc nhô lên phía trên mũ thì giấu đi, để búi, đuôi ngựa cao, chỏm tóc vểnh không thò lên trên mũ.
 // 1) mảnh tóc phụ (búi, món đi kèm kiểu tóc, dây buộc) nằm trọn phía trên mép dưới của mũ thì giấu cả mảnh;
-// 2) theo từng cột điểm ảnh: phần tóc còn lại nằm trên điểm cao nhất của mũ bị xoá.
+// 2) theo từng cột điểm ảnh: phần tóc còn lại nằm trên điểm thấp nhất của mũ bị xoá;
+// 3) ngoài bề ngang mũ, tóc cao hơn mép dưới mũ (lọn vểnh hai bên) cũng bị xoá.
 const HAIRG = /^(hair|bun|tail|braid|crown|deco|tie|tw)/;
 function capHair(cv, m, ctx) {
   let x0 = W, x1 = -1, yb = -1;
@@ -85,9 +86,17 @@ function capHair(cv, m, ctx) {
   }
   const holes = [];
   for (let i = 0; i < m.length; i++) if (gone.has(cv.owner[i])) { clear(i); holes.push(i); }
+  // cột nào có mũ thì tóc nằm trên điểm thấp nhất của mũ ở cột đó bị xoá (cả khe giữa chóp mũ cong và thân mũ)
+  const botOf = new Int16Array(W).fill(-1);
+  for (let i = 0; i < m.length; i++) if (m[i]) botOf[i % W] = Math.max(botOf[i % W], (i / W) | 0);
   for (let x = 0; x < W; x++) {
-    if (topOf[x] < 0) continue;
-    for (let y = 0; y < topOf[x]; y++) { const i = y * W + x; if (isHair(cv.owner[i])) clear(i); }
+    if (botOf[x] < 0) continue;
+    for (let y = 0; y < botOf[x]; y++) { const i = y * W + x; if (isHair(cv.owner[i])) clear(i); }
+  }
+  // lọn tóc vểnh ra hai bên, cao hơn mép dưới mũ mà nằm ngoài bề ngang mũ: tóc đã bị mũ ép xuống, giấu đi
+  for (let x = 0; x < W; x++) {
+    if (x >= x0 && x <= x1) continue;
+    for (let y = 0; y < yb; y++) { const i = y * W + x; if (isHair(cv.owner[i])) clear(i); }
   }
   // lấp chỗ trống mảnh vừa gỡ để lại trên tóc (phía dưới mũ) bằng tóc xung quanh
   for (let pass = 0; pass < 8; pass++) {
@@ -110,12 +119,14 @@ function hatParts(cv, parts, ctx) {
 }
 // vẽ fn với mọi toạ độ dời xuống dy (mũ đội sâu xuống trán mà khỏi sửa từng số)
 let BASE = null;   // XF thật (chưa dời) khi đang ở trong down()
-function down(dy, fn) {
+function down(dy, fn, sx = 1) {
   const { fwd, inv } = XF, outer = BASE;
   BASE = BASE || { fwd, inv };
-  XF.fwd = (x, y) => fwd(x, y + dy); XF.inv = (X, Y) => { const [x, y] = inv(X, Y); return [x, y - dy]; };
+  XF.fwd = (x, y) => fwd(36 + (x - 36) * sx, y + dy); XF.inv = (X, Y) => { const [x, y] = inv(X, Y); return [36 + (x - 36) / sx, y - dy]; };
   try { fn(); } finally { XF.fwd = fwd; XF.inv = inv; BASE = outer; }
 }
+// mũ trùm đầu (có hatParts) đội ôm đầu: thấp thêm 2 và rộng thêm 10% so với số vẽ gốc, để khỏi trông như đặt hờ trên chỏm tóc (Clair, 05/12)
+const cover = (dy, fn) => down(dy + 2, fn, 1.1);
 // vẽ fn theo XF thật, dời xuống S (sang phải SX) điểm ảnh màn hình
 function shiftScreen(S, fn, SX = 0) {
   const { fwd, inv } = XF, b = BASE || { fwd, inv };
@@ -149,11 +160,13 @@ const atTies = (cv, ctx, fn) => (ctx.hair.ties || []).forEach(([x, y], i) => fn(
 // ---------- mũ, vương miện, đồ đội đầu đặc biệt ----------
 export const hat = {
   beret: { name: "Beret", colors: ["#c8475a"], tags: tag("common", ["vintage", "elegant"], ["date", "travel"], true), draw(cv, [c], ctx) {
-    const m = ellipse(mask(), 33, 11, 19, 7); ellipse(m, 33, 3.5, 1.6, 1.6);
-    hatParts(cv, [[m, c, { R: 5, group: "hat", lines: Array.from({ length: 30 }, (_, i) => [18 + i, 16, 2]) }]], ctx);
+    cover(0, () => {
+      const m = ellipse(mask(), 33, 11, 19, 7); ellipse(m, 33, 3.5, 1.6, 1.6);
+      hatParts(cv, [[m, c, { R: 5, group: "hat", lines: Array.from({ length: 30 }, (_, i) => [18 + i, 16, 2]) }]], ctx);
+    });
   } },
   newsboy: { name: "Newsboy cap", colors: ["#8a6a50", "#5e4535"], tags: tag("common", ["vintage", "street"], ["travel", "picnic"]), draw(cv, [c, c2], ctx) {
-    down(3, () => {
+    cover(3, () => {
       const crown = ellipse(mask(), 36, 11.5, 18.5, 7.5);
       const visor = clipMask(ellipse(mask(), 36, 16.5, 13.5, 3.4), (x, y) => y > 16);
       hatParts(cv, [[crown, c, { R: 5, group: "hat" }], [visor, c, { R: 2, group: "visor", bias: -0.15 }]], ctx);
@@ -164,7 +177,7 @@ export const hat = {
     });
   } },
   baseball: { name: "Baseball cap", colors: ["#f4f1ec", "#f08a3c"], tags: tag("common", ["sporty", "street", "casual"], ["sports", "beach", "travel"]), draw(cv, [c, c2], ctx) {
-    down(3.5, () => {
+    cover(3.5, () => {
       const crown = clipMask(ellipse(mask(), 36, 16, 17.5, 12), (x, y) => y < 16.5);
       const visor = clipMask(ellipse(mask(), 36, 16.2, 15, 3.8), (x, y) => y > 15.4);
       hatParts(cv, [[crown, c, { R: 7, group: "hat", lines: [[30, 6, 2], [29, 8, 2], [28, 10, 2], [42, 6, 2], [43, 8, 2], [44, 10, 2]] }], [visor, c, { R: 2, group: "visor", bias: -0.2 }]], ctx);
@@ -173,7 +186,7 @@ export const hat = {
     });
   } },
   bucket: { name: "Bucket hat", colors: ["#f2dfb8", "#d9b98a"], tags: tag("common", ["casual", "street", "y2k"], ["beach", "picnic", "travel"]), draw(cv, [c, c2], ctx) {
-    down(3.5, () => {
+    cover(3.5, () => {
       const crown = union(poly(mask(), [[22.5, 15], [25, 6], [47, 6], [49.5, 15]]), ellipse(mask(), 36, 6.5, 11.2, 3));
       const brim = poly(mask(), [[22, 13.5], [50, 13.5], [56, 19], [57, 21], [36, 21.8], [15, 21], [16, 19]]);
       hatParts(cv, [[brim, c, { R: 2.5, group: "brim", bias: -0.1, lines: Array.from({ length: 33 }, (_, i) => [19.5 + i, 19.5, 2]) }], [crown, c, { R: 6, group: "hat" }]], ctx);
@@ -181,16 +194,16 @@ export const hat = {
     });
   } },
   boater: { name: "Boater hat", colors: ["#f0d7a0", "#d8384a"], tags: tag("common", ["vintage", "elegant", "cute"], ["picnic", "beach", "date"]), draw(cv, [c, c2], ctx) {
-    down(3.5, () => {
+    cover(3.5, () => {
       const brim = ellipse(mask(), 36, 15.5, 22, 3.6);
-      const crown = union(poly(mask(), [[25, 7], [47, 7], [47.5, 15], [24.5, 15]]), ellipse(mask(), 36, 7, 11, 2.2));
+      const crown = union(poly(mask(), [[25, 7], [47, 7], [47.5, 15], [24.5, 15]]), ellipse(mask(), 36, 7, 11, 1.8));
       const weave = []; for (let x = 16; x <= 56; x += 2) weave.push([x, 15 + ((x / 2) % 2), 2]);
       hatParts(cv, [[brim, c, { R: 2, group: "brim", lines: weave }], [crown, c, { R: 4, group: "hat", lines: [[27, 9, 4], [28, 8, 4], [29, 8, 4]] }]], ctx);
       paint(cv, poly(mask(), [[24.6, 11], [47.4, 11], [47.5, 14.2], [24.5, 14.2]]), c2, { R: 1, group: "hband" });
     });
   } },
   sunhat: { name: "Wide-brim sun hat", colors: ["#f4dfb4", "#f0a0b0", "#e0485e"], tags: tag("common", ["boho", "elegant", "vintage"], ["beach", "picnic", "travel"]), draw(cv, [c, c2, c3], ctx) {
-    down(3.5, () => {
+    cover(3.5, () => {
       const brim = ellipse(mask(), 36, 15.5, 26, 5.2);
       const crown = clipMask(ellipse(mask(), 36, 14, 12.5, 9.5), (x, y) => y < 15);
       hatParts(cv, [[brim, c, { R: 3, group: "brim", lines: Array.from({ length: 40 }, (_, i) => [16 + i, 17.5, 2]) }], [crown, c, { R: 5, group: "hat" }]], ctx);
@@ -199,7 +212,7 @@ export const hat = {
     });
   } },
   floppy: { name: "Floppy hat", colors: ["#f6f2ec", "#e0485e"], tags: tag("rare", ["elegant", "boho", "vintage"], ["beach", "travel", "date"]), draw(cv, [c, c2], ctx) {
-    down(3.5, () => {
+    cover(3.5, () => {
       const brim = union(oval(mask(), 36, 16.5, 27, 5, 0.06), poly(mask(), [[50, 16], [62, 18], [63.5, 23], [58, 22]]), poly(mask(), [[22, 16], [10, 17.5], [9.5, 21], [14, 20.5]]));
       const crown = clipMask(ellipse(mask(), 36, 14.5, 13, 10), (x, y) => y < 15.5);
       hatParts(cv, [[brim, c, { R: 3, group: "brim", lines: [[14, 19, 2], [15, 20, 2], [56, 20, 2], [57, 21, 2], [20, 19, 2], [50, 19, 2]] }], [crown, c, { R: 5, group: "hat" }]], ctx);
@@ -208,7 +221,7 @@ export const hat = {
     });
   } },
   witch: { name: "Witch hat", colors: ["#3b2f55", "#9b6ad6"], tags: tag("rare", ["fantasy", "seasonal"], ["halloween", "party"]), draw(cv, [c, c2], ctx) {
-    down(3, () => {
+    cover(3, () => {
       const brim = oval(mask(), 36, 15.5, 24, 4, -0.04);
       const cone = poly(mask(), [[24.5, 15], [28, 8], [32, 3], [38, 0], [46, -0.5], [53, 1.5], [46, 1.8], [42, 4], [44, 9], [47.5, 15]]);
       hatParts(cv, [[brim, c, { R: 3, group: "brim", bias: -0.05 }], [cone, c, { R: 5, group: "hat", lines: [[33, 7, 2], [34, 9, 2], [35, 11, 2], [41, 3, 1], [42, 2, 1]] }]], ctx);
@@ -225,7 +238,7 @@ export const hat = {
     ink(cv, beads([[31, 10], [36, 12], [41, 10.5], [37, 6], [40, 8]], 0.5), "#ffffff", 5);
   } },
   tophat: { name: "Top hat", colors: ["#2e2a33", "#b0344a", "#f06a8a"], tags: tag("rare", ["elegant", "vintage", "fantasy"], ["party", "wedding", "halloween"]), draw(cv, [c, c2, c3], ctx) {
-    down(3, () => {
+    cover(3, () => {
       const brim = union(ellipse(mask(), 36, 15, 19.5, 3), ellipse(mask(), 17.5, 13.5, 2.4, 1.6), ellipse(mask(), 54.5, 13.5, 2.4, 1.6));
       const crown = union(poly(mask(), [[25.5, 1.5], [46.5, 1.5], [45.5, 15], [26.5, 15]]), ellipse(mask(), 36, 1.5, 10.5, 1.8));
       hatParts(cv, [[brim, c, { R: 2, group: "brim" }], [crown, c, { R: 4, group: "hat", lines: [[29, 4, 3], [29, 5, 3], [29, 6, 3], [29, 7, 3]] }]], ctx);
