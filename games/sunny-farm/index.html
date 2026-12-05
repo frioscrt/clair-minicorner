@@ -292,6 +292,34 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 @keyframes hop { 50% { transform: translateY(-5px); } }
 .pen.hungry .em { animation: none; }
 
+/* tools in the yard: fertilizer, shovel, harvest all */
+.tools { display: flex; gap: 12px; align-items: flex-end; padding: 0 4px 8px; }
+.tool { background: var(--card); box-shadow: var(--pxf); padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 70px; font-size: 12px; position: relative; font-family: var(--display); }
+.tool b { font-weight: 400; line-height: 1.1; }
+.tool b img.pxi { height: 30px; vertical-align: 0; margin: 0; }
+.tool.on { background: #ffd860; box-shadow: var(--pxf), inset 0 0 0 3px var(--accent); transform: translateY(-3px); }
+.tool.all { background: #d9f5c4; }
+.tool.all.idle { opacity: .55; }
+.tool:active { transform: translateY(3px); }
+.tool .badge.zero { background: #b9a88a; }
+.fields.using-fert .plot:not(.locked):not(.future), .fields.using-dig .plot:not(.locked):not(.future) { outline: 3px dashed rgba(255,255,255,.85); outline-offset: -6px; }
+.fzmark { position: absolute; top: 8%; right: 8%; width: 18px; }
+/* a pen with 1-3 animals of the same kind */
+.herd { position: absolute; left: 0; right: 0; top: 30%; bottom: 0; pointer-events: none; }
+.herd .em { position: absolute; width: 56%; left: 22%; bottom: 14%; }
+.pen.h2 .herd .em { width: 44%; }
+.pen.h2 .herd .em:nth-child(1) { left: 6%; bottom: 16%; z-index: 2; }
+.pen.h2 .herd .em:nth-child(2) { left: 48%; bottom: 26%; z-index: 1; }
+.pen.h3 .herd .em { width: 38%; }
+.pen.h3 .herd .em:nth-child(1) { left: 6%; bottom: 14%; z-index: 2; }
+.pen.h3 .herd .em:nth-child(2) { left: 31%; bottom: 32%; z-index: 1; }
+.pen.h3 .herd .em:nth-child(3) { left: 56%; bottom: 12%; z-index: 3; }
+.pen.busy .herd .em:nth-child(2) { animation-duration: 8.3s; animation-delay: -2.7s; }
+.pen.busy .herd .em:nth-child(3) { animation-duration: 6.6s; animation-delay: -4.9s; }
+.pen.ready .herd .em:nth-child(2) { animation-delay: -.5s; }
+.pen.ready .herd .em:nth-child(3) { animation-delay: -1s; }
+.hn { position: absolute; top: 6px; left: 8px; z-index: 3; font-family: var(--display); font-size: 14px; background: rgba(255,255,255,.9); padding: 0 6px; box-shadow: 0 -2px 0 0 var(--fr), 0 2px 0 0 var(--fr), -2px 0 0 0 var(--fr), 2px 0 0 0 var(--fr); }
+
 /* phones and portrait: back to one column, scrolling */
 @media (max-width: 899px), (orientation: portrait) {
   .yard { min-height: 90px; }
@@ -383,7 +411,10 @@ const DEFAULT_PLAYERS = {
 const START_PLOTS = 6, MAX_PLOTS = 20, START_PENS = 1, MAX_PENS = 6;
 const PLOT_COST = [50, 80, 120, 170, 230, 300, 380, 470, 570, 680, 800, 950, 1100, 1300];
 const PEN_COST = [100, 250, 450, 700, 1000];
-const FEED_COINS = 3;        // feeding uses 1 corn from the barn, or costs this many coins
+const FEED_COINS = 3;        // feeding uses 1 corn from the barn per animal, or costs this many coins
+const MAX_HERD = 3;          // a pen holds up to 3 animals of the same kind
+const FERT_COST = 10;        // one bag of fertilizer at Beary's Market
+const herd = pen => pen && pen.a ? Math.min(MAX_HERD, pen.n || 1) : 0;   // animals in a pen (old saves: 1)
 const HELP_XP = 1, HELP_COINS = 1;
 
 const ALL_ITEMS = {};
@@ -415,6 +446,7 @@ function fixFarm(f, id) {
   f.decor = arr(f.decor);
   f.barn = f.barn || {};
   f.seeds = f.seeds || {};             // seed packets bought at the market
+  f.fert = f.fert || 0;                // bags of fertilizer
   f.inbox = f.inbox || {};
   f.coins = f.coins || 0; f.xp = f.xp || 0; f.helped = f.helped || 0;
   if (!f.plots.length) f.plots = newFarm(id).plots;
@@ -423,14 +455,14 @@ function fixFarm(f, id) {
 }
 
 // ---------------- crop growth ----------------
-// plot: { c: cropId, g: grown ms, t: last update ts, w: has water }
+// plot: { c: cropId, g: grown ms, t: last update ts, w: has water, fz: fertilized (grows 2x as fast) }
 // A crop needs water when planted, and long crops (>= 60 s) get thirsty again at half way.
 // Growth stops while thirsty, so a friend's watering really helps.
 // f: the farm the plot is on (its decorations speed growth up); the farm on screen when left out.
 function cropInfo(p, now, f = farms[viewing]) {
   const crop = byId(CROPS, p.c);
   if (!crop) return null;
-  const speed = 1 + buffOf(f, "grow");
+  const speed = (1 + buffOf(f, "grow")) * (p.fz ? 2 : 1);
   const total = crop.time * 1000, half = crop.time >= 60 ? total / 2 : null;
   let g = p.g || 0, w = !!p.w;
   if (w) {
@@ -603,16 +635,17 @@ function render() {
       <button class="btn" data-act="gift">🎁 Send a gift</button><button class="btn g" data-act="home">🏠 Back home</button></div>` : ""}
     <div class="scene">
     <div class="yard"><div class="house">${pxEm(houseOf(L))}</div><div class="path"></div>
-      <div class="decor">${(f.decor || []).map(d => { const x = byId(DECOR, d); return x ? `<span data-dtip="${x.id}">${pxEm(x.em)}</span>` : ""; }).join("")}</div></div>
+      <div class="decor">${(f.decor || []).map(d => { const x = byId(DECOR, d); return x ? `<span data-dtip="${x.id}">${pxEm(x.em)}</span>` : ""; }).join("")}</div>
+      ${visiting ? "" : toolsHTML(my, now)}</div>
     <div class="farm">
-      <section class="area fields">
+      <section class="area fields${tool && !visiting ? " using-" + tool : ""}">
         <h2>🌾 ${visiting ? esc(f.name) + "'s fields" : "My fields"}</h2>
         <div class="plots">${f.plots.map((p, i) => plotHTML(p, i, now, visiting)).join("")}${!visiting && f.plots.length < MAX_PLOTS ? `<button class="plot locked" data-act="buyplot"><span><b>➕</b>New plot<br>${COIN()}${PLOT_COST[f.plots.length - START_PLOTS]}</span></button>` : ""}${future(MAX_PLOTS - f.plots.length - (!visiting && f.plots.length < MAX_PLOTS ? 1 : 0), "plot")}</div>
       </section>
       <section class="area paddock">
         <h2>🐾 ${visiting ? "Animals" : "My animals"}</h2>
         <div class="pens">${f.pens.map((p, i) => penHTML(p, i, now, visiting)).join("")}${!visiting && f.pens.length < MAX_PENS ? `<button class="pen empty" data-act="buypen"><span><b>➕</b>New pen<br>${COIN()}${PEN_COST[f.pens.length - START_PENS]}</span></button>` : ""}${future(MAX_PENS - f.pens.length - (!visiting && f.pens.length < MAX_PENS ? 1 : 0), "pen")}</div>
-        ${!visiting ? `<p class="feednote">Feeding uses 1 🌽 corn from your barn, or ${FEED_COINS} coins if you have none.</p>` : ""}
+        ${!visiting ? `<p class="feednote">Each pen holds up to ${MAX_HERD} animals. Feeding uses 1 🌽 corn per animal, or ${FEED_COINS} coins if you have no corn.</p>` : ""}
       </section>
     </div>
     </div>`;
@@ -630,7 +663,7 @@ function plotHTML(p, i, now, visiting) {
   else if (info.thirsty) foot = `<span class="tag thirsty">💧 Water me</span>`;
   else foot = `<span class="prog"><i data-prog="${i}" style="width:${Math.round(info.frac * 100)}%"></i></span>`;
   return `<button class="plot ${info.ready ? "ready" : ""} ${info.w ? "wet" : ""}" data-plot="${i}">
-    ${info.w && !info.ready ? px("drop", 0, "drop") : ""}${em}${foot}</button>`;
+    ${info.w && !info.ready ? px("drop", 0, "drop") : ""}${p.fz && !info.ready ? px("fert", 0, "fzmark") : ""}${em}${foot}</button>`;
 }
 function penHTML(p, i, now, visiting) {
   const info = animalInfo(p, now);
@@ -640,7 +673,64 @@ function penHTML(p, i, now, visiting) {
   if (info.hungry) { cls += " hungry"; foot = `<span class="tag thirsty">🌽 Feed me</span>`; }
   else if (info.ready) { cls += " ready"; top = icon(info.an.prod, 0).replace('class="px ', 'class="px prod '); foot = `<span class="tag">Collect!</span>`; }
   else { cls += " busy"; foot = `<span class="prog"><i style="width:${Math.round(info.frac * 100)}%"></i></span>`; }
-  return `<button class="${cls}" data-pen="${i}">${top}${anPx(info.an, 0, "em")}${foot}</button>`;
+  const n = herd(p);
+  return `<button class="${cls} h${n}" data-pen="${i}">${top}<span class="herd">${anPx(info.an, 0, "em").repeat(n)}</span>${n > 1 ? `<span class="hn">×${n}</span>` : ""}${foot}</button>`;
+}
+// tools under the sky: fertilizer, shovel, harvest all. A picked tool stays on until tapped again.
+let tool = null;              // "fert" | "dig" | null
+function readyCount(f, now) {
+  return f.plots.filter(p => { const i = cropInfo(p, now, f); return i && i.ready; }).length +
+    f.pens.filter(p => { const i = animalInfo(p, now, f); return i && !i.hungry && i.ready; }).length;
+}
+function toolsHTML(f, now) {
+  const r = readyCount(f, now);
+  return `<div class="tools">
+    <button class="tool${tool === "fert" ? " on" : ""}" data-act="tfert"><b>🧴</b>Fertilizer<span class="badge${f.fert ? "" : " zero"}">${f.fert || 0}</span></button>
+    <button class="tool${tool === "dig" ? " on" : ""}" data-act="tdig"><b>🪏</b>Dig up</button>
+    <button class="tool all${r ? "" : " idle"}" data-act="hall"><b>🧺</b>Harvest all${r ? `<span class="badge">${r}</span>` : ""}</button>
+  </div>`;
+}
+function pickTool(t) {
+  if (tool === t) { tool = null; render(); return; }
+  if (t === "fert" && !mine().fert) { beep("no"); toast("No fertilizer yet. Buy some at the market 🛒 (Tools)"); return; }
+  tool = t; render();
+  toast(t === "fert" ? "🧴 Tap a growing plant. It will grow 2x faster!" : "🪏 Tap a plant you have not watered yet to dig it up. You get the seed back 🌱");
+}
+function useFert(i, ev) {
+  const f = mine(), p = f.plots[i], now = Date.now(), info = cropInfo(p, now);
+  if (!info) return toast("Plant a seed here first 🌱");
+  if (info.ready) return toast("This one is ready. Harvest it! ✨");
+  if (p.fz) return toast(`${info.crop.em} has fertilizer already. One bag is enough!`);
+  if (!f.fert) { tool = null; render(); return toast("No fertilizer left. Buy more at the market 🛒"); }
+  settle(p, now); p.fz = true; f.fert--;
+  if (!f.fert) tool = null;
+  beep("plant"); burstAt(ev, "pinkburst"); fly(`🧴 2x faster!`, ev); save(); render();
+}
+function digUp(i, ev) {
+  const f = mine(), p = f.plots[i], info = cropInfo(p, Date.now());
+  if (!info) return toast("Nothing to dig here.");
+  if (p.w || p.g > 0) { beep("no"); return toast(`${info.crop.em} has water already. Too late to dig it up, let it grow!`); }
+  f.plots[i] = { c: "" }; f.seeds = f.seeds || {}; f.seeds[info.crop.id] = (f.seeds[info.crop.id] || 0) + 1;
+  if (p.fz) f.fert++;          // the fertilizer comes back too
+  tool = null;
+  beep("plant"); burstAt(ev); fly(`🌱 ${info.crop.name} seed +1`, ev); save(); render();
+}
+function harvestAll(ev) {
+  const f = mine(), now = Date.now(), got = {}; let xp = 0, cat = 0;
+  f.plots.forEach((p, i) => {
+    const info = cropInfo(p, now); if (!info || !info.ready) return;
+    const n = Math.random() < buffOf(f, "extra") ? 2 : 1; if (n > 1) cat++;
+    f.plots[i] = { c: "" }; addBarn(f, info.crop.id, n); got[info.crop.id] = (got[info.crop.id] || 0) + n; xp += info.crop.xp;
+  });
+  f.pens.forEach(pen => {
+    const info = animalInfo(pen, now); if (!info || info.hungry || !info.ready) return;
+    const n = herd(pen); pen.f = 0; addBarn(f, info.an.prod, n); got[info.an.prod] = (got[info.an.prod] || 0) + n; xp += info.an.xp * n;
+  });
+  const ids = Object.keys(got);
+  if (!ids.length) { beep("no"); return toast("Nothing is ready yet. Wait for the ✨ sparkles!"); }
+  gainXP(xp); beep("harvest"); burstAt(ev);
+  fly(ids.slice(0, 4).map(id => `${icon(id, 26)}+${got[id]}`).join(" ") + `${cat ? " 🐈" : ""}  ⭐+${xp}`, ev);
+  save(); render();
 }
 function renderNet() { const n = $("#net"); if (n) n.textContent = Store.label; }
 
@@ -692,7 +782,7 @@ document.addEventListener("click", ev => {
   const dt = ev.target.closest("[data-dtip]");
   if (dt) { const d = byId(DECOR, dt.dataset.dtip); if (d) toast(`${d.em} ${d.name}: ${d.tip}`); return; }
   const t = ev.target.closest("button"); if (!t) return;
-  if (t.dataset.pick) { me = viewing = t.dataset.pick; try { localStorage.setItem("minicorner-sunnyfarm:me", me); } catch (e) {} if (!farms[me].created) save(); render(); return; }
+  if (t.dataset.pick) { tool = null; me = viewing = t.dataset.pick; try { localStorage.setItem("minicorner-sunnyfarm:me", me); } catch (e) {} if (!farms[me].created) save(); render(); return; }
   if (t.dataset.plot != null) return tapPlot(+t.dataset.plot, ev);
   if (t.dataset.pen != null) return tapPen(+t.dataset.pen, ev);
   const a = t.dataset.act;
@@ -703,6 +793,7 @@ document.addEventListener("click", ev => {
     home: () => { viewing = me; render(); window.scrollTo(0, 0); },
     gift: () => openGift(viewing),
     buyplot: buyPlot, buypen: buyPen, close: closeModal,
+    tfert: () => pickTool("fert"), tdig: () => pickTool("dig"), hall: harvestAll,
     sfx: () => { if (window.Sound) { Sound.toggleSfx(); render(); } },
     music: () => { if (window.Sound) { Sound.toggleMusic(); render(); } },
   }[a] || (() => {}))(ev, t);
@@ -711,6 +802,8 @@ document.addEventListener("click", ev => {
 function tapPlot(i, ev) {
   const now = Date.now();
   if (viewing !== me) return helpWater(viewing, i, ev);
+  if (tool === "fert") return useFert(i, ev);
+  if (tool === "dig") return digUp(i, ev);
   const f = mine(), p = f.plots[i], info = cropInfo(p, now);
   if (!info) return openSeeds(i);
   if (info.ready) {
@@ -729,7 +822,7 @@ function helpWater(id, i, ev) {
   if (!info) return toast("This plot is empty.");
   if (info.ready) return trySteal(id, i, info, ev);
   if (!info.thirsty) return toast("This plant has water already 💧");
-  Store.patch(id, "plots/" + i, { c: p.c, g: info.g, w: true, t: now });   // only touch that one plot
+  Store.patch(id, "plots/" + i, Object.assign({ c: p.c, g: info.g, w: true, t: now }, p.fz ? { fz: true } : {}));   // only touch that one plot
   const my = mine(); my.coins += HELP_COINS; my.helped = (my.helped || 0) + 1; gainXP(HELP_XP); save();
   beep("water"); splashAt(ev); fly(`💧 Thanks! ${COIN()}+${HELP_COINS}`, ev);
 }
@@ -756,14 +849,17 @@ function tapPen(i, ev) {
   if (viewing !== me) return;
   const f = mine(), pen = f.pens[i], now = Date.now(), info = animalInfo(pen, now);
   if (!info) return openShop("animals", i);
+  const n = herd(pen);
   if (info.hungry) {
-    if (f.barn.corn > 0) { f.barn.corn--; if (!f.barn.corn) delete f.barn.corn; fly("🌽 Yum!", ev); }
-    else { if (!spend(FEED_COINS)) return; fly(`${COIN()}-${FEED_COINS}  Yum!`, ev); }
+    const corn = Math.min(n, f.barn.corn || 0), pay = (n - corn) * FEED_COINS;   // corn first, coins for the rest
+    if (pay && !spend(pay)) return;
+    if (corn) { f.barn.corn -= corn; if (!f.barn.corn) delete f.barn.corn; }
+    fly(`${corn ? `🌽-${corn} ` : ""}${pay ? `${COIN()}-${pay} ` : ""} Yum!`, ev);
     pen.f = now; beep("plant"); save(); render(); return;
   }
   if (info.ready) {
-    const prod = PRODUCTS[info.an.prod]; pen.f = 0; addBarn(f, info.an.prod); gainXP(info.an.xp);
-    beep("harvest"); burstAt(ev, "pinkburst"); fly(`${icon(info.an.prod, 30)} +1  ⭐+${info.an.xp}`, ev); save(); render(); return;
+    pen.f = 0; addBarn(f, info.an.prod, n); gainXP(info.an.xp * n);
+    beep("harvest"); burstAt(ev, "pinkburst"); fly(`${icon(info.an.prod, 30)} +${n}  ⭐+${info.an.xp * n}`, ev); save(); render(); return;
   }
   toast(`${info.an.em} ${info.an.name}: ${fmt(info.left)} until ${PRODUCTS[info.an.prod].name.toLowerCase()}`);
 }

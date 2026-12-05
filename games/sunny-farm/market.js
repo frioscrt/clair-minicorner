@@ -167,11 +167,19 @@ function moneyFly(text, plus) {
 const pick1 = a => a[Math.floor(Math.random() * a.length)];
 
 // ---------------- what is on the shelves ----------------
-const TABS = [["seeds", "sprout", "Seeds"], ["animals", "chicken", "Animals"], ["decor", "tree", "Decor"], ["sell", "coin", "Sell"]];
+const TABS = [["seeds", "sprout", "Seeds"], ["tools", "fert", "Tools"], ["animals", "chicken", "Animals"], ["decor", "tree", "Decor"], ["sell", "coin", "Sell"]];
+// a pen that can take one more of this animal: the empty pen the player tapped, else a pen of the same kind with room, else any empty pen
+const many = a => /s$|^sheep$/i.test(a.name) ? a.name.toLowerCase() : a.name.toLowerCase() + "s";
+function penFor(f, id) {
+  if (mk.penIndex != null && f.pens[mk.penIndex] && !f.pens[mk.penIndex].a) return mk.penIndex;
+  const same = f.pens.findIndex(p => p.a === id && herd(p) < MAX_HERD);
+  return same >= 0 ? same : f.pens.findIndex(p => !p.a);
+}
 function shelfItems() {
   const f = mine(), L = levelOf(f.xp), seeds = f.seeds || {};
   if (mk.tab === "seeds") return CROPS.map(c => ({ id: c.id, pic: px(c.id, 0, "it"), lock: c.lvl > L, lvl: c.lvl, price: c.cost, have: seeds[c.id] || 0 }));
-  if (mk.tab === "animals") return ANIMALS.map(a => ({ id: a.id, pic: anPx(a, 0, "it"), lock: a.lvl > L, lvl: a.lvl, price: a.cost, have: f.pens.filter(p => p.a === a.id).length }));
+  if (mk.tab === "tools") return [{ id: "fert", pic: px("fert", 0, "it"), price: FERT_COST, have: f.fert || 0 }];
+  if (mk.tab === "animals") return ANIMALS.map(a => ({ id: a.id, pic: anPx(a, 0, "it"), lock: a.lvl > L, lvl: a.lvl, price: a.cost, have: f.pens.reduce((s, p) => s + (p.a === a.id ? herd(p) : 0), 0) }));
   if (mk.tab === "decor") return DECOR.map(d => ({ id: d.id, pic: pxEm(d.em, 0, "it"), price: d.cost, owned: f.decor.includes(d.id) }));
   return Object.entries(f.barn).filter(([k, n]) => n > 0 && ALL_ITEMS[k]).map(([k, n]) => ({ id: k, pic: icon(k, 0).replace('class="px ', 'class="px it ') || "", price: ALL_ITEMS[k].sell, have: n }));
 }
@@ -200,6 +208,7 @@ function greet() {
   const f = mine();
   const lines = {
     seeds: [`Hello, ${f.name}! Fresh seeds today. Tap one to see it.`, `Welcome, ${f.name}! What will you grow today?`],
+    tools: ["Fertilizer makes your plants grow 2x faster! Tap the bag.", "Every good farmer needs fertilizer. Tap the bag!"],
     animals: ["Looking for a new friend for your farm? Tap an animal!", "My animals are very friendly. Pick one!"],
     decor: ["Make your farm pretty! Your friends will see it.", "Pretty things for a pretty farm. Tap one!"],
     sell: barnCount(f) ? ["Got something for me? I buy everything!", `Let's see your barn, ${f.name}. Tap a thing to sell it.`]
@@ -217,11 +226,18 @@ function choose(id, ev) {
     say(pick1([`${c.name}! It grows in ${fmt(c.time * 1000)}. I'll buy it back for ${c.sell} coins.`, `${c.name} seeds, only ${c.cost} coins. Ready in ${fmt(c.time * 1000)}!`]));
     setActs(`<span>${COIN()}${c.cost} a seed</span><span>⏱ ${fmt(c.time * 1000)}</span><span>Sells for ${c.sell}</span><span>You have ${have}</span>`,
       [{ label: `Buy 1 · ${c.cost}`, off: !can(1), go: e => buySeed(c, 1, e) }, { label: `Buy 5 · ${c.cost * 5}`, o: 1, off: !can(5), go: e => buySeed(c, 5, e) }]);
+  } else if (T === "tools") {
+    const can = n => f.coins >= FERT_COST * n;
+    say(pick1([`Fertilizer! Give one bag to a growing plant and it grows 2x faster.`, `One bag for one plant. It grows 2x faster. Only ${FERT_COST} coins!`]));
+    setActs(`<span>${COIN()}${FERT_COST} a bag</span><span>🧴 Plants grow 2x faster</span><span>You have ${f.fert || 0}</span>`,
+      [{ label: `Buy 1 · ${FERT_COST}`, off: !can(1), go: e => buyFert(1, e) }, { label: `Buy 5 · ${FERT_COST * 5}`, o: 1, off: !can(5), go: e => buyFert(5, e) }]);
   } else if (T === "animals") {
     const a = byId(ANIMALS, id), pr = PRODUCTS[a.prod];
     if (a.lvl > L) { say(`The ${a.name.toLowerCase()} needs a bigger farm. Come back at Level ${a.lvl}!`); return setActs("", []); }
-    const free = mk.penIndex != null && f.pens[mk.penIndex] && !f.pens[mk.penIndex].a ? mk.penIndex : f.pens.findIndex(p => !p.a);
-    say(free < 0 ? `All your pens are full! Buy a new pen on your farm first.` : `A lovely ${a.name.toLowerCase()}! It gives you ${pr.name.toLowerCase()} every ${fmt(a.time * 1000)}.`);
+    const free = penFor(f, a.id), joins = free >= 0 && f.pens[free].a;
+    say(free < 0 ? `No room! A pen holds ${MAX_HERD} of the same animal. Buy a new pen on your farm first.`
+      : joins ? `One more? It can live with your ${many(a)}. A pen holds ${MAX_HERD}!`
+      : `A lovely ${a.name.toLowerCase()}! It gives you ${pr.name.toLowerCase()} every ${fmt(a.time * 1000)}.`);
     setActs(`<span>${COIN()}${a.cost}</span><span>Gives ${icon(a.prod, 22)} ${pr.name}</span><span>⏱ ${fmt(a.time * 1000)}</span>`,
       [{ label: `Buy · ${a.cost}`, off: free < 0 || f.coins < a.cost, go: e => buyAnimal(a, e) }]);
   } else if (T === "decor") {
@@ -251,13 +267,24 @@ function buySeed(c, n, ev) {
   thanks(c.cost * n, ev, pick1([`Thank you! ${n} ${c.name.toLowerCase()} seed${n > 1 ? "s" : ""}. Tap an empty plot to plant!`, `Here you go! Happy planting!`]));
   choose(c.id); say(`Thank you! You have ${f.seeds[c.id]} ${c.name.toLowerCase()} seed${f.seeds[c.id] > 1 ? "s" : ""} now. Tap an empty plot to plant!`, "happy");
 }
-function buyAnimal(a, ev) {
+function buyFert(n, ev) {
   const f = mine();
-  const slot = mk.penIndex != null && f.pens[mk.penIndex] && !f.pens[mk.penIndex].a ? mk.penIndex : f.pens.findIndex(p => !p.a);
-  if (slot < 0) return say("All your pens are full! Buy a new pen on your farm first.");
+  if (f.coins < FERT_COST * n) return noMoney(FERT_COST * n);
+  f.coins -= FERT_COST * n; f.fert = (f.fert || 0) + n;
+  thanks(FERT_COST * n, ev); choose("fert");
+  say(`Thank you! You have ${f.fert} bag${f.fert > 1 ? "s" : ""} now. Tap 🧴 Fertilizer on your farm, then tap a plant.`, "happy");
+}
+function buyAnimal(a, ev) {
+  const f = mine(), slot = penFor(f, a.id);
+  if (slot < 0) return say(`No room! A pen holds ${MAX_HERD} of the same animal. Buy a new pen on your farm first.`);
   if (f.coins < a.cost) return noMoney(a.cost);
-  f.coins -= a.cost; f.pens[slot] = { a: a.id, f: 0 }; mk.penIndex = null;
-  thanks(a.cost, ev); choose(a.id); say(`Thank you! Your ${a.name.toLowerCase()} is waiting in its pen. Feed it with corn!`, "happy");
+  const pen = f.pens[slot], joins = !!pen.a;
+  f.coins -= a.cost; mk.penIndex = null;
+  if (joins) pen.n = herd(pen) + 1;
+  else f.pens[slot] = { a: a.id, f: 0 };
+  thanks(a.cost, ev); choose(a.id);
+  say(joins ? `Thank you! Now you have ${pen.n} ${many(a)} in one pen. More friends, more ${PRODUCTS[a.prod].name.toLowerCase()}!`
+    : `Thank you! Your ${a.name.toLowerCase()} is waiting in its pen. Feed it with corn!`, "happy");
 }
 function buyDecor(d, ev) {
   const f = mine();
