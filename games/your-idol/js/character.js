@@ -33,7 +33,7 @@ export const pixelGirl = {
     { id: "vang", name: "Tóc vàng", hair: "#e6b23a", shirt: "#5aa85a", bg: "#e6f5dc" },
   ],
   draw(canvas, lookId) {
-    const look = this.looks.find(l => l.id === lookId) || this.looks[0];
+    const look = typeof lookId === "object" ? lookId : this.looks.find(l => l.id === lookId) || this.looks[0]; // object = look tự chế (dân mạng)
     const ctx = canvas.getContext("2d"), s = Math.floor(canvas.width / 16);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = look.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);

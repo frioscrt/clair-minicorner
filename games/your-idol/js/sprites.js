@@ -73,3 +73,16 @@ export const ICONS = {
 ICONS.back = check("back", ["...k", "..kk", ".kk.", "kk..", ".kk.", "..kk", "...k"]);
 ICONS.sun = check("sun", ["....k....", ".k..k..k.", "..kkkkk..", "..kkkkk..", "kkkkkkkkk", "..kkkkk..", "..kkkkk..", ".k..k..k.", "....k...."]);
 ICONS.chat = check("chat", [".kkkkkkk.", "kkkkkkkkk", "kk.k.k.kk", "kkkkkkkkk", ".kkkkkkk.", "..kk.....", ".kk......"]);
+
+// Icon kiểu app mạng xã hội (Phiên 1b vòng 3), 9×9.
+ICONS.heartO = check("heartO", [".kk...kk.", "k..k.k..k", "k...k...k", "k.......k", ".k.....k.", "..k...k..", "...k.k...", "....k....", "........."]);
+ICONS.heartF = check("heartF", [".kk...kk.", "kkkk.kkkk", "kkkkkkkkk", "kkkkkkkkk", ".kkkkkkk.", "..kkkkk..", "...kkk...", "....k....", "........."]);
+ICONS.comment = check("comment", ["..kkkkk..", ".k.....k.", "k.......k", "k.......k", "k.......k", ".k.....k.", "..kk.kk..", "...kk....", "...k....."]);
+ICONS.share = check("share", ["........k", "......kkk", "....kk.k.", "..kk..k..", "kk...k...", "..k.k....", "...kk....", "...k.....", "........."]);
+ICONS.save = check("save", [".kkkkkkk.", ".k.....k.", ".k.....k.", ".k.....k.", ".k.....k.", ".k.....k.", ".k..k..k.", ".k.k.k.k.", ".kk...kk."]);
+ICONS.repost = check("repost", ["..k......", ".kkkkkk..", "..k...k..", "......k..", "..k......", "..k...k..", "..kkkkkk.", "......k..", "........."]);
+ICONS.dots = check("dots", [".........", ".........", ".........", ".........", "k...k...k", ".........", ".........", ".........", "........."]);
+ICONS.search = check("search", ["..kkk....", ".k...k...", "k.....k..", "k.....k..", "k.....k..", ".k...k...", "..kkkk...", "......kk.", ".......kk"]);
+ICONS.grid = check("grid", ["kk.kk.kk.", "kk.kk.kk.", ".........", "kk.kk.kk.", "kk.kk.kk.", ".........", "kk.kk.kk.", "kk.kk.kk.", "........."]);
+ICONS.lines = check("lines", ["kkkkkkkkk", ".........", "kkkkkkkkk", ".........", "kkkkkk...", ".........", "kkkkkkkkk", ".........", "kkkk....."]);
+ICONS.plusS = check("plusS", ["..k..", "..k..", "kkkkk", "..k..", "..k.."]);

@@ -154,3 +154,32 @@ export function theme(color) {
     "--edge": checker(color),
   };
 }
+
+// Ảnh đại diện tròn pixel, có vòng tin 24h (hồng → cam → tím) hoặc vòng xám khi đã xem.
+// opts: { draw(ctx, d) vẽ ruột d×d, fill, ring: "new" | "seen" | null }
+export function drawRoundAva(canvas, size, opts) {
+  canvas.width = size; canvas.height = size;
+  const x = ctx2d(canvas);
+  const ringW = opts.ring ? (size >= 30 ? 2 : 1) : 0, gap = opts.ring ? 1 : 0;
+  const d = size - 2 * (ringW + gap), o = ringW + gap;
+  const t = document.createElement("canvas"); t.width = d; t.height = d;
+  const tx = ctx2d(t);
+  tx.fillStyle = opts.fill || "#ffe3ec"; tx.fillRect(0, 0, d, d);
+  if (opts.draw) opts.draw(tx, d);
+  const img = tx.getImageData(0, 0, d, d), r = d / 2;
+  for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) if ((i + 0.5 - r) ** 2 + (j + 0.5 - r) ** 2 > r * r) img.data[(j * d + i) * 4 + 3] = 0;
+  tx.putImageData(img, 0, 0);
+  if (opts.ring) {
+    const R = size / 2, cols = ["#ff7aa0", "#ff9a4a", "#ffc93c", "#b26bff", "#7b61ff"];
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+      const dd = (i + 0.5 - R) ** 2 + (j + 0.5 - R) ** 2;
+      if (dd <= R * R && dd > (R - ringW) ** 2) {
+        let c = "#d9cfd6";
+        if (opts.ring === "new") { const a = (Math.atan2(R - (j + 0.5), (i + 0.5) - R) / Math.PI + 1) / 2; c = cols[Math.min(cols.length - 1, Math.floor(a * cols.length))]; }
+        R_(x, i, j, c);
+      }
+    }
+  }
+  x.drawImage(t, o, o);
+}
+const R_ = (x, i, j, c) => { x.fillStyle = c; x.fillRect(i, j, 1, 1); };

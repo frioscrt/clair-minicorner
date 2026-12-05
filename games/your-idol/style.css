@@ -248,3 +248,112 @@ button{cursor:pointer;background:none;border:0;padding:0}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* ---------- Vòng 3: Innex, Trend, Tin nhắn sắp xếp kiểu app mạng xã hội thật (đồ hoạ pixel giữ nguyên) ---------- */
+.rava{flex:none}
+.appwin.social{background:#fff}
+.social .appbar{background:#fff;color:var(--ink);box-shadow:0 1px #efe6ec}
+.social .appbar::after{display:none}
+.social .appbar .title{text-shadow:none}
+.social .appbar .title.h{text-shadow:1px 0 currentColor}
+.social .appbar .backbtn{background:none;color:var(--ink)}
+.social .appbar .logo{font:12px/14px Galmuri11,monospace;color:var(--violet);text-shadow:1px 0 currentColor}
+.social .appbar .logo i{color:var(--teal)}
+.ibtn{position:relative;margin-left:auto;width:16px;height:16px;display:grid;place-items:center}
+.ibtn svg{width:9px;height:9px}
+.ibtn .badge{top:-3px;right:-4px}
+.view.flush{padding:0}
+.pad{padding:8px 5px 10px}
+.social .tabs{background:#fff;box-shadow:0 -1px #efe6ec;padding:3px 3px 2px}
+.social .tabs button{padding:3px 0;color:#a99caa;background:none}
+.social .tabs button.on{color:var(--ink);background:none}
+.social .tabs button.on::after{content:"";position:absolute;bottom:-1px;left:50%;width:4px;height:1px;margin-left:-2px;background:var(--ink)}
+.social .tabs button.mid svg{width:13px;height:13px}
+
+/* Hàng tin 24h */
+.stories{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 5px 5px;box-shadow:0 1px #efe6ec}
+.stories::-webkit-scrollbar{display:none}
+.story{position:relative;flex:none;width:36px;display:flex;flex-direction:column;align-items:center}
+.story .nm{width:36px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;color:var(--ink)}
+.story .plus{position:absolute;left:21px;top:20px;width:9px;height:9px;display:grid;place-items:center;background:var(--violet);color:#fff;
+  box-shadow:0 -1px #fff,0 1px #fff,-1px 0 #fff,1px 0 #fff;clip-path:none}
+.story .plus svg{width:5px;height:5px}
+.hint{padding:7px 7px;color:var(--muted)}
+.end{padding:12px 0 16px}
+
+/* Bài ảnh */
+.ig{padding:5px 0 7px;box-shadow:0 1px #efe6ec}
+.ig .ph,.sheet .ph{display:flex;align-items:center;gap:4px;padding:0 5px 4px}
+.who{color:var(--ink)}
+.dots{margin-left:auto;color:var(--ink);display:flex}
+.dots svg{width:9px;height:9px}
+.acts{display:flex;align-items:center;gap:7px;padding:5px 5px 3px;color:var(--ink)}
+.acts .sp{flex:1}
+.act{display:flex;color:var(--ink)}
+.act svg{width:9px;height:9px}
+.act.on{color:#e0435c}
+.likes{padding:0 5px}
+.ig .cap{padding:1px 5px 0}
+.ig .more{padding:2px 5px 0}
+.mine-stats{margin:4px 5px 0;padding:1px 4px;background:#f1edff;color:var(--violet-d);clip-path:var(--c1)}
+.mine-stats .gain{color:var(--teal)}
+.th .mine-stats{margin:4px 0 0}
+
+/* Bài chữ (tâm sự) */
+.th{display:flex;gap:5px;padding:6px 5px 7px;box-shadow:0 1px #efe6ec}
+.th .lcol{display:flex;flex-direction:column;align-items:center}
+.th .line{flex:1;width:1px;background:#e6dbe2;margin-top:3px}
+.th .rcol{flex:1;min-width:0}
+.th .top{display:flex;align-items:center;gap:4px}
+.th .txt{margin-top:1px}
+.acts.sm{padding:4px 0 0;gap:3px}
+.acts.sm .cnt{margin-right:6px;color:var(--muted)}
+
+/* Trang cá nhân */
+.pf{padding:7px 7px 6px}
+.pf-top{display:flex;align-items:center;gap:8px}
+.pf-n{flex:1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.pf-n b{display:block;font-size:12px;line-height:14px}
+.pf-btns{display:flex;gap:4px;margin-top:7px}
+.pf-btns .btn{flex:1;margin:0;width:auto}
+.pf-btns .btn+.btn{margin-top:0}
+.pf .rank{background:var(--violet)}
+.ptabs{display:flex;box-shadow:0 1px #efe6ec,0 -1px #efe6ec}
+.ptabs button{flex:1;display:flex;justify-content:center;padding:4px 0 3px;color:#b8aab8;position:relative}
+.ptabs button.on{color:var(--ink)}
+.ptabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ink)}
+.ptabs svg{width:9px;height:9px}
+.pgrid{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:1px;padding-top:1px}
+.pgrid button{display:block}
+
+/* Trend */
+.searchbar{display:flex;align-items:center;gap:4px;margin:6px 6px 2px;padding:2px 6px 3px;background:#f2edf1;color:var(--muted);clip-path:var(--c2)}
+.searchbar svg{width:9px;height:9px}
+.sec{padding:6px 6px 2px}
+.tr-row{display:flex;gap:6px;align-items:flex-start;padding:5px 6px 7px;box-shadow:0 1px #efe6ec}
+.tr-main{flex:1;min-width:0}
+.tr-tag{color:var(--ink);margin:1px 0}
+.social .badge.dot{top:-1px;right:-2px}
+.tr-desc{color:var(--ink)}
+.tr-sub{display:flex;align-items:center;gap:4px;margin-top:2px}
+.new-t{color:var(--orange)}
+.hot-t{color:#c4462a}
+.pill{flex:none;margin-top:12px;padding:1px 6px 2px;background:var(--ink);color:#fff;clip-path:var(--c2)}
+.pill:active{transform:translateY(1px)}
+
+/* Tin nhắn */
+.dm{display:flex;align-items:center;gap:6px;width:100%;padding:4px 6px;text-align:left}
+.dm-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.dm .pv{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm.unread .nm{color:var(--violet-d)}
+.dm.unread .pv{color:var(--ink)}
+.udot{width:5px;height:5px;background:var(--violet);clip-path:var(--c1);flex:none}
+.dm-head{display:flex;align-items:center;gap:4px}
+.social .bubbles{padding:6px 6px 8px}
+.brow{display:flex;align-items:flex-end;gap:4px;max-width:92%}
+.social .bubble{border:0;border-image:none;background:#f2edf1;padding:3px 6px 4px;clip-path:var(--c3);max-width:none}
+.social .bubble .h{margin-bottom:1px}
+.composer{display:flex;align-items:center;gap:5px;margin:3px 5px 4px;padding:2px 3px;box-shadow:0 -1px #e6dbe2,0 1px #e6dbe2,-1px 0 #e6dbe2,1px 0 #e6dbe2}
+.composer .cam{width:12px;height:12px;display:grid;place-items:center;background:var(--violet);color:#fff;clip-path:var(--c2)}
+.composer .cam svg{width:5px;height:5px}
+.sheet-post .ig,.sheet-post .th{box-shadow:none;padding:0}

@@ -1,21 +1,21 @@
 // Giao diện điện thoại pixel (Phiên 1b): màn hình chính có app, bấm icon là app phóng ra toàn màn.
 // Chỉ đọc/ghi ván qua state.js và posts.js; luật chơi không đổi so với Phiên 1.
 import { UI, TOPICS, SLOTS, POST_TYPES, CAPTIONS, SKILLS, NIGHT_LINES, CAPTION_TEXT,
-  APPS, DOCK, SLEEP_APP, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS } from "./noi-dung.js";
+  APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS } from "./noi-dung.js";
 import { newGame, load, save, wipe, sleep, outing, daySummary } from "./state.js";
 import { canPost, scorePost, applyPost } from "./posts.js";
 import { rankOf, nextRank, fmt } from "./followers.js";
 import { unread } from "./inbox.js";
 import { character } from "./character.js";
 import { svg, ICONS, drawPostArt } from "./sprites.js";
-import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme } from "./ve.js";
+import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme, drawRoundAva, mix } from "./ve.js";
 
 const fitEl = document.getElementById("fit"), phone = document.getElementById("phone");
 const screen = document.getElementById("screen"), app = document.getElementById("app");
 
 let S = null, setupDraft = null, draft = null;
 let route = { app: null };           // app đang mở (null = màn hình chính)
-let innexTab = "feed", chatWith = null, calSel = null, openFrom = null;
+let innexTab = "feed", profileTab = "grid", chatWith = null, calSel = null, openFrom = null;
 let SW = 178, SH = 360;              // kích thước màn hình tính bằng chấm
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -85,6 +85,7 @@ function paint(root) {
     c.style.width = c.width + "px"; c.style.height = c.height + "px";
   });
   root.querySelectorAll("canvas[data-art]").forEach(c => drawPostArt(c, c.dataset.art, TOPICS[c.dataset.art].bg, +c.dataset.seed || 0));
+  root.querySelectorAll("canvas[data-rava]").forEach(paintRava);
   root.querySelectorAll("canvas[data-ava]").forEach(c => character().draw(c, c.dataset.ava));
   root.querySelectorAll("canvas[data-chart]").forEach(c => {
     drawChart(c, +c.dataset.w, +c.dataset.h, [...(S.history || []).map(h => h.followers), S.followers]);
@@ -137,55 +138,108 @@ function homeScreen() {
 }
 
 // ---------- Khung một app ----------
+const SOCIAL = new Set(["innex", "trend", "chat"]);
 function appScreen(id, anim) {
-  const a = appInfo(id);
-  let title = `<span class="title h b">${esc(a.name)}</span>`, back = "home", body = "", tabs = "";
+  const a = appInfo(id), social = SOCIAL.has(id);
+  let title = `<span class="title h b">${esc(a.name)}</span>`, right = "", back = "home", body = "", tabs = "";
   if (id === "innex") {
-    title = `<span class="title logo">inn<i>ex</i></span><span class="right">${INNEX_TABS[innexTab]}</span>`;
-    body = { feed: feedView, post: postView, profile: profileView }[innexTab]();
-    tabs = `<nav class="tabs">${Object.entries(INNEX_TABS).map(([k, n]) => `<button data-act="itab" data-v="${k}" class="${k === innexTab ? "on" : ""} ${k === "post" ? "mid" : ""}">
-      ${svg(ICONS[k])}<span>${n}</span></button>`).join("")}</nav>`;
+    title = `<span class="title logo">inn<i>ex</i></span>`;
+    right = `<button class="ibtn" data-act="open" data-v="chat" aria-label="Tin nhắn">${svg(ICONS.share)}${unread(S) ? `<span class="badge dot"></span>` : ""}</button>`;
+    body = innexTab === "post" ? `<div class="pad">${postView()}</div>` : innexTab === "feed" ? feedView() : profileView();
+    tabs = `<nav class="tabs">${Object.keys(INNEX_TABS).map(k => `<button data-act="itab" data-v="${k}" class="${k === innexTab ? "on" : ""} ${k === "post" ? "mid" : ""}" aria-label="${INNEX_TABS[k]}">
+      ${k === "profile" ? rava(13, "me", innexTab === "profile" ? "seen" : null) : svg(ICONS[k])}</button>`).join("")}</nav>`;
   } else if (id === "chat" && chatWith) {
-    title = `<span class="title h b">${esc(chatWith)}</span>`; back = "chat-list"; body = threadView();
+    title = `<span class="title dm-head">${rava(16, senderLook(chatWith))}<span class="h">${esc(chatWith)}</span></span>`; back = "chat-list"; body = threadView();
+    tabs = `<div class="composer"><span class="cam">${svg(ICONS.plusS)}</span><span class="fake muted">Nhắn tin...</span></div>`;
+  } else if (id === "chat") {
+    title = `<span class="title h b">${esc(S.handle)}</span>`; body = chatView();
   } else body = VIEWS[id]();
   const origin = anim && openFrom ? `transform-origin:${openFrom};` : "";
-  return `<div class="appwin ${anim ? "open" : ""}" style="${origin}">
-    ${statusBar(true, a.color)}
-    <div class="appbar"><button class="backbtn" data-act="${back}" aria-label="Quay lại">${svg(ICONS.back)}</button>${title}</div>
-    <div class="view" id="view">${body}</div>${tabs}</div>
+  return `<div class="appwin ${social ? "social" : ""} ${anim ? "open" : ""}" style="${origin}">
+    ${statusBar(!social, social ? "#ffffff" : a.color)}
+    <div class="appbar"><button class="backbtn" data-act="${back}" aria-label="Quay lại">${svg(ICONS.back)}</button>${title}${right}</div>
+    <div class="view ${social ? "flush" : ""}" id="view">${body}</div>${tabs}</div>
     <div class="homebar" data-act="home" role="button" aria-label="Về màn hình chính"><i></i></div>`;
 }
 
-// Bề rộng nội dung trong .view (padding 7 mỗi bên, thẻ chừa 1 chấm cho viền)
-const contentW = () => SW - 18; // .view padding 5 mỗi bên + khung thẻ 4
+// Bề rộng nội dung trong .view (padding 5 mỗi bên + khung thẻ 4)
+const contentW = () => SW - 18;
+
+// ---------- Ảnh đại diện tròn ----------
+// who: "me" | { color } (dân mạng) ; ring: "new" | "seen" | null
+function rava(size, who, ring = null) {
+  const w = who === "me" ? "me" : who.color;
+  return `<canvas class="rava" data-rava="${w}" data-size="${size}" data-ring="${ring || ""}" style="width:${size}px;height:${size}px"></canvas>`;
+}
+const npcLook = color => ({ hair: color, shirt: mix(color, "#2d2a32", 0.25), bg: mix(color, "#ffffff", 0.8) });
+const senderLook = from => ({ color: from === "Innex" ? "#7b61ff" : (NPCS.find(n => n.handle === from) || { color: "#ff7aa0" }).color });
+function paintRava(c) {
+  const size = +c.dataset.size, w = c.dataset.rava;
+  const look = w === "me" ? (character().looks.find(l => l.id === S.look) || character().looks[0]) : npcLook(w);
+  drawRoundAva(c, size, { fill: look.bg, ring: c.dataset.ring || null, draw(tx, d) {
+    const k = Math.max(1, Math.floor(d / 16)), t = document.createElement("canvas");
+    t.width = t.height = 16 * k;
+    character().draw(t, w === "me" ? S.look : look);
+    tx.drawImage(t, Math.floor((d - 16 * k) / 2), Math.floor((d - 16 * k) / 2) + (d >= 20 ? 1 : 0));
+  } });
+}
 
 // ---------- Innex: bảng tin ----------
+const liked = new Set(), seenStories = new Set();
 function captionFor(p) {
   const list = CAPTION_TEXT[p.caption];
   return list[p.id % list.length].replace("{topic}", topicName(p.topic).toLowerCase());
 }
+const isTextPost = (p, mine) => mine ? p.type === "confess" : p.likes % 3 === 0;
 
-function postCard(p, mine) {
-  const w = contentW(), h = Math.round(w * 0.62);
-  const head = mine ? `<div class="ava">${ava(S.look, 16)}</div>` : `<div class="ava" style="background:${p.color}">${esc(p.handle[0].toUpperCase())}</div>`;
-  const when = mine ? (p.type === "story" ? `<span class="chip story">Tin 24h</span>` : SLOTS[p.slot].name) : "";
+function postCard(p, mine, W = SW) {
+  const key = mine ? "m" + p.id : "n" + p.handle + S.day;
+  const who = mine ? "me" : { color: p.color }, handle = esc(mine ? S.handle : p.handle);
+  const when = mine ? (p.type === "story" ? "Tin 24h" : SLOTS[p.slot].name) : `${1 + (p.likes % 11)} giờ`;
   const cap = mine ? esc(captionFor(p)) : esc(p.caption);
-  return `<article class="post bx ${mine ? "mine" : ""}">
-    <div class="head">${head}<span class="who">${esc(mine ? S.handle : p.handle)}</span><span class="when">${when}</span></div>
-    ${art(p.topic, mine ? p.id : p.likes, w, h)}
-    <div class="cap">${cap}${p.trendTag ? ` <span class="tag">${esc(p.trendTag)}</span>` : ""}</div>
-    <div class="stats"><span><span class="heart">♥</span> <span class="num">${fmt(p.likes)}</span></span>
-      ${mine ? `<span>${fmt(p.comments)} bình luận</span><span>${fmt(p.reach)} xem</span><span class="gain">+${fmt(p.gained)}</span>` : ""}</div>
-  </article>`;
+  const tag = p.trendTag ? ` <span class="tag">${esc(p.trendTag)}</span>` : "";
+  const likes = p.likes + (liked.has(key) ? 1 : 0), comments = mine ? p.comments : Math.round(p.likes * 0.08);
+  const heart = `<button class="act ${liked.has(key) ? "on" : ""}" data-act="like" data-v="${esc(key)}" aria-label="Thích">${svg(liked.has(key) ? ICONS.heartF : ICONS.heartO)}</button>`;
+  const mineStats = mine ? `<div class="mine-stats">${fmt(p.reach)} lượt xem · <span class="gain">+${fmt(p.gained)} follower</span> · ${esc(p.rating)}</div>` : "";
+  if (isTextPost(p, mine)) {
+    return `<article class="th">
+      <div class="lcol">${rava(18, who)}<i class="line"></i></div>
+      <div class="rcol"><div class="top"><span class="who">${handle}</span><span class="muted">${when}</span><span class="dots">${svg(ICONS.dots)}</span></div>
+        <div class="txt">${cap}${tag}</div>
+        <div class="acts sm">${heart}<span class="cnt">${fmt(likes)}</span><span class="act">${svg(ICONS.comment)}</span><span class="cnt">${fmt(comments)}</span>
+          <span class="act">${svg(ICONS.repost)}</span><span class="cnt">${fmt(Math.round(likes * 0.04))}</span><span class="act">${svg(ICONS.share)}</span></div>
+        ${mineStats}</div></article>`;
+  }
+  return `<article class="ig">
+    <div class="ph">${rava(18, who, mine ? null : "new")}<span class="who">${handle}</span><span class="muted">· ${when}</span><span class="dots">${svg(ICONS.dots)}</span></div>
+    ${art(p.topic, mine ? p.id : p.likes, W, Math.round(W * 0.86), "art")}
+    <div class="acts">${heart}<span class="act">${svg(ICONS.comment)}</span><span class="act">${svg(ICONS.share)}</span><span class="sp"></span><span class="act">${svg(ICONS.save)}</span></div>
+    <div class="likes b">${fmt(likes)} lượt thích</div>
+    <div class="cap"><span class="who">${handle}</span> ${cap}${tag}</div>
+    ${comments ? `<div class="muted more">Xem cả ${fmt(comments)} bình luận</div>` : ""}
+    ${mineStats}</article>`;
+}
+
+function storiesRow() {
+  const me = S.today.posts.find(p => p.type === "story");
+  const items = [`<button class="story" data-act="${me ? "story-me" : "story-new"}">${rava(30, "me", me ? "new" : null)}${me ? "" : `<span class="plus">${svg(ICONS.plusS)}</span>`}<span class="nm">Tin của cậu</span></button>`];
+  NPCS.forEach((n, i) => items.push(`<button class="story" data-act="story" data-v="${i}">${rava(30, { color: n.color }, seenStories.has(n.handle + S.day) ? "seen" : "new")}<span class="nm">${esc(n.handle)}</span></button>`));
+  return `<div class="stories">${items.join("")}</div>`;
 }
 
 function feedView() {
-  const mine = S.today.posts.slice().reverse();
-  const hint = mine.length ? "" : `<p class="muted" style="margin:5px 0 0">Chưa đăng gì hôm nay. Mở app Trend xem đang hot gì rồi qua tab Đăng bài nhé.</p>`;
-  return `<div class="card bx"><div class="hello"><span class="sun" style="color:var(--amber)">${svg(ICONS.sun)}</span><div>
-      <div class="h">Chào buổi sáng, ${esc(S.name)}!</div><div class="muted">${fmt(S.followers)} follower · ${rankOf(S.followers).name} · hot ${S.hot}</div></div></div>${hint}</div>
-    ${mine.map(p => postCard(p, true)).join("")}
-    ${S.feed.map(p => postCard(p, false)).join("")}`;
+  const mine = S.today.posts.filter(p => p.type !== "story").reverse();
+  const hint = mine.length ? "" : `<div class="hint">Chào ${esc(S.name)}! Hôm nay chưa đăng gì. Mở app Trend xem đang hot gì rồi bấm ô + ở dưới để đăng nhé.</div>`;
+  return `${storiesRow()}${hint}${mine.map(p => postCard(p, true)).join("")}${S.feed.map(p => postCard(p, false)).join("")}
+    <div class="end muted c">Hết bài mới rồi. Mai quay lại nha.</div>`;
+}
+
+function showStory(i) {
+  const n = NPCS[i], caps = NPC_CAPTIONS[n.topic];
+  seenStories.add(n.handle + S.day);
+  overlay(`<div class="ph" style="padding:0 0 5px">${rava(18, { color: n.color })}<span class="who">${esc(n.handle)}</span><span class="muted">· Tin 24h</span></div>
+    ${art(n.topic, S.day * 7 + i, SW - 18, Math.round((SW - 18) * 1.1), "art")}
+    <p style="margin:6px 0 8px">${esc(caps[(S.day + i) % caps.length])}</p><button class="btn alt" data-act="close-render">Đóng</button>`);
 }
 
 // ---------- Innex: đăng bài ----------
@@ -257,15 +311,22 @@ function publish() {
 // ---------- Innex: trang cá nhân ----------
 function profileView() {
   const nr = nextRank(S.followers), r = rankOf(S.followers);
-  const grid = S.posts.filter(p => p.type !== "story");
+  const photos = S.posts.filter(p => p.type !== "story" && p.type !== "confess"), texts = S.posts.filter(p => p.type === "confess");
   const pct = nr ? Math.round((S.followers - r.at) / (nr.at - r.at) * 100) : 100;
-  return `<div class="card bx"><div class="prof">${ava(S.look, 48)}<div>
-      <div class="h">${esc(S.name)}</div><div class="muted">@${esc(S.handle)}</div><span class="rank">${r.name}</span>
-      <div class="muted" style="margin-top:2px">Mảng chính: ${topicName(S.niche)}</div></div></div>
-    <div class="nums"><div><b class="num">${grid.length}</b><span class="muted">bài đăng</span></div><div><b class="num">${fmt(S.followers)}</b><span class="muted">follower</span></div><div><b class="num">${S.rep}</b><span class="muted">uy tín</span></div></div>
-    ${nr ? `<div class="prog"><i style="width:${pct}%"></i></div><p class="muted c" style="margin:3px 0 0">Còn ${fmt(nr.at - S.followers)} follower nữa lên ${nr.name}</p>` : ""}</div>
-    ${albumGrid(grid, "Chưa có bài nào. Qua tab Đăng bài thử một bài nhé.")}
-    <p class="muted c">Chỉ số và kỹ năng xem ở app Thống kê.</p>`;
+  const t = Math.floor((SW - 2) / 3);
+  const list = profileTab === "grid"
+    ? (photos.length ? `<div class="pgrid">${photos.slice(0, 60).map(p => `<button data-act="photo" data-v="${p.id}" aria-label="${topicName(p.topic)}">${art(p.topic, p.id, t, t, "")}</button>`).join("")}</div>`
+      : `<div class="hint c">Chưa có ảnh nào. Bấm ô + ở dưới để đăng.</div>`)
+    : (texts.length ? texts.slice(0, 30).map(p => postCard(p, true)).join("") : `<div class="hint c">Chưa có bài tâm sự nào.</div>`);
+  return `<div class="pf">
+      <div class="pf-top">${rava(44, "me", S.today.storyUsed ? "new" : null)}
+        <div class="pf-n"><div><b class="num">${photos.length + texts.length}</b><span>bài</span></div><div><b class="num">${fmt(S.followers)}</b><span>follower</span></div><div><b class="num">${S.rep}</b><span>uy tín</span></div></div></div>
+      <div class="h" style="margin-top:4px">${esc(S.name)}</div>
+      <div class="pf-bio"><span class="rank">${r.name}</span> <span class="muted">· ${topicName(S.niche)} · @${esc(S.handle)}</span></div>
+      ${nr ? `<div class="prog"><i style="width:${pct}%"></i></div><div class="muted" style="margin-top:2px">Còn ${fmt(nr.at - S.followers)} follower nữa lên ${nr.name}</div>` : ""}
+      <div class="pf-btns"><button class="btn alt" data-act="itab" data-v="post">Đăng bài</button><button class="btn alt" data-act="open" data-v="thongke">Thống kê</button></div></div>
+    <div class="ptabs"><button class="${profileTab === "grid" ? "on" : ""}" data-act="ptab" data-v="grid" aria-label="Ảnh">${svg(ICONS.grid)}</button><button class="${profileTab === "text" ? "on" : ""}" data-act="ptab" data-v="text" aria-label="Tâm sự">${svg(ICONS.lines)}</button></div>
+    ${list}`;
 }
 
 function albumGrid(list, empty) {
@@ -274,20 +335,23 @@ function albumGrid(list, empty) {
   return `<div class="album">${list.slice(0, 60).map(p => `<button data-act="photo" data-v="${p.id}" aria-label="${topicName(p.topic)}, ${fmt(p.likes)} tim">${art(p.topic, p.id, s, s, "")}</button>`).join("")}</div>`;
 }
 
-// ---------- Trend ----------
+// ---------- Trend (kiểu danh sách thịnh hành) ----------
 function flames(n) { return `<span class="flames" aria-label="Độ nóng ${n}/5">${[1, 2, 3, 4, 5].map(i => svg(ICONS.flame, i <= n ? "" : "off")).join("")}</span>`; }
 
 function trendView() {
-  return `<div class="card bx"><div class="h">Bảng trend sáng nay</div><p class="muted" style="margin:0">Đăng đúng chủ đề của trend để được đẩy bài. Trend <span class="chip new">MỚI</span> vừa lên hôm nay: bắt ngay thì điểm nhân đôi.</p></div>
-    ${S.trends.map(t => `<div class="card bx">
-      <div class="h" style="color:var(--orange)">${esc(t.tag)}</div>
-      <div class="trend-meta">${flames(t.heat)}<span class="chip">${topicName(t.topic)}</span>${t.age === 0 ? `<span class="chip new">MỚI</span>` : ""}
-        <span class="chip ${t.daysLeft === 1 ? "hot" : ""}">${t.daysLeft === 1 ? "hết hôm nay" : `còn ${t.daysLeft} ngày`}</span></div>
-      <div>${esc(t.desc)}</div>
-      <button class="btn" style="margin-top:7px" data-act="catch" data-v="${esc(t.tag)}">Bắt trend này</button></div>`).join("")}`;
+  const list = S.trends.slice().sort((a, b) => (a.age - b.age) || (b.heat - a.heat));
+  return `<div class="searchbar">${svg(ICONS.search)}<span>Tìm trên Innex</span></div>
+    <div class="sec h">Đang thịnh hành</div>
+    ${list.map((t, i) => `<div class="tr-row">
+      <div class="tr-main"><div class="muted">${i + 1} · ${topicName(t.topic)} · ${t.age === 0 ? `<span class="new-t">Mới lên</span>` : "Đang thịnh hành"}</div>
+        <div class="tr-tag h">${esc(t.tag)}</div>
+        <div class="tr-desc">${esc(t.desc)}</div>
+        <div class="tr-sub muted">${flames(t.heat)} <span class="${t.daysLeft === 1 ? "hot-t" : ""}">${t.daysLeft === 1 ? "hết hôm nay" : `còn ${t.daysLeft} ngày`}</span></div></div>
+      <button class="pill" data-act="catch" data-v="${esc(t.tag)}">Bắt trend</button></div>`).join("")}
+    <div class="hint">Đăng đúng chủ đề của trend để được đẩy bài. Trend mới lên hôm nay mà bắt ngay thì điểm nhân đôi.</div>`;
 }
 
-// ---------- Tin nhắn ----------
+// ---------- Tin nhắn (kiểu hộp thư riêng) ----------
 function threads() {
   const by = new Map();
   for (const m of S.inbox) { if (!by.has(m.from)) by.set(m.from, []); by.get(m.from).push(m); } // inbox mới nhất ở đầu
@@ -296,23 +360,22 @@ function threads() {
 
 function chatView() {
   const list = threads();
-  if (!list.length) return `<div class="card bx muted">Chưa có tin nhắn nào.</div>`;
-  return list.map(([from, ms]) => {
-    const u = ms.filter(m => !m.read).length;
-    return `<button class="thread bx ${u ? "unread" : ""}" data-act="thread" data-v="${esc(from)}">
-      <span class="ava">${esc(from[0].toUpperCase())}</span>
-      <span class="meta"><span class="who"><span class="name">${esc(from)}</span>${u ? `<span class="chip new">${u} mới</span>` : `<span class="muted">ngày ${ms[0].day}</span>`}</span>
-      <span class="last" style="display:block">${esc(ms[0].title)}</span></span></button>`;
-  }).join("");
+  return `<div class="searchbar">${svg(ICONS.search)}<span>Tìm kiếm</span></div>
+    <div class="sec"><span class="h">Tin nhắn</span></div>
+    ${list.length ? list.map(([from, ms]) => {
+      const u = ms.filter(m => !m.read).length;
+      return `<button class="dm ${u ? "unread" : ""}" data-act="thread" data-v="${esc(from)}">${rava(28, senderLook(from))}
+        <span class="dm-t"><span class="nm">${esc(from)}</span><span class="pv">${esc(ms[0].title)} · ngày ${ms[0].day}</span></span>${u ? `<i class="udot"></i>` : ""}</button>`;
+    }).join("") : `<div class="hint c">Chưa có tin nhắn nào.</div>`}`;
 }
 
 function threadView() {
   const ms = S.inbox.filter(m => m.from === chatWith).slice().reverse();
   let lastDay = 0;
-  return `<div class="bubbles">${ms.map(m => {
-    const line = m.day !== lastDay ? `<div class="dayline">· Ngày ${m.day} ·</div>` : "";
+  return `<div class="bubbles">${ms.map((m, i) => {
+    const line = m.day !== lastDay ? `<div class="dayline">Ngày ${m.day} · ${GAME_CLOCK[3]}</div>` : "";
     lastDay = m.day;
-    return `${line}<div class="bubble bx"><div class="h">${esc(m.title)}</div>${esc(m.body)}</div>`;
+    return `${line}<div class="brow">${rava(14, senderLook(chatWith))}<div class="bubble"><div class="h">${esc(m.title)}</div>${esc(m.body)}</div></div>`;
   }).join("")}</div>`;
 }
 
@@ -352,8 +415,8 @@ function photosView() {
 function photoDetail(id) {
   const p = S.posts.find(x => x.id === id);
   if (!p) return;
-  overlay(`${postCard(p, true).replace('class="post bx mine"', 'class="post bx mine" style="margin-bottom:9px"')}
-    <p class="muted" style="margin:0 0 8px">Đăng ngày ${p.day} · ${p.rating}</p><button class="btn alt" data-act="close">Đóng</button>`);
+  overlay(`<div class="sheet-post">${postCard(p, true, SW - 18)}</div>
+    <p class="muted" style="margin:4px 0 8px">Đăng ngày ${p.day}</p><button class="btn alt" data-act="close">Đóng</button>`);
 }
 
 // ---------- Thống kê ----------
@@ -508,6 +571,12 @@ screen.addEventListener("click", e => {
     case "outing": outing(S); save(S); break;
     case "thread": chatWith = v; S.inbox.forEach(m => { if (m.from === v) { m.read = true; m.open = true; } }); save(S); keepScroll = false; break;
     case "chat-list": chatWith = null; keepScroll = false; break;
+    case "like": liked.has(v) ? liked.delete(v) : liked.add(v); break;
+    case "ptab": profileTab = v; break;
+    case "story": showStory(+v); return;
+    case "story-new": innexTab = "post"; draft.type = "story"; keepScroll = false; break;
+    case "story-me": photoDetail(S.today.posts.find(p => p.type === "story").id); return;
+    case "close-render": closeOverlay(); break;
     case "calday": calSel = +v === calSel ? null : +v; break;
     case "photo": photoDetail(+v); return;
     case "sleep": askSleep(); return;
