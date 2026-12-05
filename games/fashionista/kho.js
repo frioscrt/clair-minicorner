@@ -28,7 +28,7 @@ export const SLOTS = [
   { k: "top", g: "clothes", name: "Tops", vi: "Áo", set: top, need: true, target: 60, crop: [8, 44, 56, 56] },
   { k: "bottom", g: "clothes", name: "Pants", vi: "Quần", set: bottom, need: true, target: 44, crop: [8, 66, 56, 56] },
   { k: "skirt", g: "clothes", name: "Skirts", vi: "Chân váy", set: skirts, need: true, target: 46, crop: [6, 64, 60, 60] },
-  { k: "dress", g: "clothes", name: "One-pieces", vi: "Váy liền, yếm, jumpsuit", set: dress, target: 54, crop: [4, 46, 64, 64] },
+  { k: "dress", g: "clothes", name: "One-pieces", vi: "Váy liền, yếm, jumpsuit", set: dress, target: 55, crop: [4, 46, 64, 64] },
   { k: "socks", g: "legs", name: "Socks", vi: "Tất", set: socks, target: 60, crop: [12, 88, 48, 52] },
   { k: "shoes", g: "legs", name: "Shoes", vi: "Giày", set: shoes, target: 60, crop: [16, 112, 40, 32] },
   { k: "hat", g: "head", name: "Hats & crowns", vi: "Mũ, vương miện", set: hat, target: 23, crop: [6, 0, 60, 40] },
