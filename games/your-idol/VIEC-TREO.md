@@ -26,7 +26,6 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
-- [ ] 05/12 · Phiên 2: comment dân mạng, video ngắn, livestream, kỹ năng.
 - [ ] 05/12 · Phiên 3: hộp thư + sự kiện lẻ + deal nhãn hàng (~20 sự kiện đầu, Clair duyệt chữ).
 - [ ] 05/12 · Phiên 4: tiền, cửa hàng, cấp bậc, chương truyện 1–2.
 - [ ] 05/12 · Phiên 5: chương 3–4, các kết thúc, mùa 60 ngày + chơi tiếp, trang sưu tập.
@@ -35,17 +34,15 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Bàn giao gần nhất
 
-- 05/12/2026 · Xong Phiên 1b (giao diện điện thoại pixel kiểu A · Kẹo ngọt). Luật chơi không đổi.
-- Màn hình chính: đồng hồ to giờ trong game (07:00 → 11:30 → 16:00 → 21:30 theo năng lượng còn lại), "Thứ … · Ngày X/60", lưới 9 app, ô "Hôm nay" (follower, năng lượng, trend đang lên; bấm vào mở Trend), dock Innex · Tin nhắn · Ảnh · Đi ngủ (nút ngủ nhún khi hết năng lượng). Thanh trạng thái: giờ trong game + **pin = năng lượng** (3 vạch, còn 1 thì cam). Chấm đỏ trên Trend khi có trend MỚI, số trên Tin nhắn khi có tin chưa đọc.
-- App: Innex (3 tab Bảng tin / Đăng bài / Cá nhân), Tin nhắn (danh sách người gửi → bong bóng chat, thay Hộp thư), Trend (nút Bắt trend mở thẳng Đăng bài), Lịch (60 ô, tô xanh theo follower tăng mỗi ngày, bấm ô xem ngày đó, ★ ngày cuối mùa), Ảnh (album, bấm xem bài), Thống kê (biểu đồ follower theo ngày, chỉ số, kỹ năng, bài nhiều tim nhất), Cài đặt (tài khoản, chơi lại), Ví + Shop màn "sắp có". Về màn chính: nút ← hoặc vạch home.
-- Cách làm pixel: mọi thứ trong điện thoại tính bằng "chấm", JS đặt CSS `zoom` nguyên lần (2, máy to thì 3) nên chữ Galmuri vẽ thẳng bằng chữ web mà vẫn sắc (đã chụp kiểm). Chỉ đồng hồ to và logo "innex" vẽ canvas cắt ngưỡng (`js/ve.js`). Chữ "đậm" = lệch 1 chấm, chỉ dùng cho tiêu đề Galmuri 11; chữ 10px không đậm (thử rồi, bị nhoè cục). Số to dùng Pixelify + Jersey; nhãn kết quả bài ("Nổ to!") phải dùng Galmuri vì Pixelify thiếu dấu.
-- Vòng 2 (Clair: "bo tròn, màu, nút cho dễ thương"): thẻ, nút, ô chọn, ô lịch đều có khung pixel bo 2 bậc + vệt sáng/tối + bóng dưới, vẽ theo màu từng app (`theme()` trong `js/ve.js`, dùng làm border-image). Nền app là màu nhạt của app có chấm, thanh app có mép chấm chuyển màu. Chữ trên nút không đậm (10px đậm bị nhoè).
-- Vòng 3 (Clair chọn "trộn theo loại bài", đồ hoạ pixel giữ nguyên, chỉ đổi bố cục theo app thật): Innex, Trend, Tin nhắn dùng khung trắng kiểu app mạng xã hội. Bảng tin có hàng tin 24h tròn (ô của mình có dấu +, bấm vào tin dân mạng xem được), bài ảnh tràn màn với hàng tim / bình luận / chia sẻ / lưu (tim bấm được, chỉ cho vui, không lưu), bài tâm sự hiện như bài chữ có dây nối. Trang cá nhân kiểu hồ sơ: số liệu, tiểu sử, nút Đăng bài + Thống kê, tab lưới ảnh / tab tâm sự. Trend là danh sách thịnh hành có nút Bắt trend; Tin nhắn là hộp thư riêng có ô tìm kiếm, bong bóng xám, ô "Nhắn tin..." (chưa gõ được). Không dùng tên, logo hay icon của app thật.
-- Màn thấp (Safari iPhone còn ~330 chấm cao) tự gọn khoảng cách; dưới 322 chấm thì ẩn ô "Hôm nay".
-- Ván cũ vẫn mở được; thêm `history` (mỗi đêm một dòng) cho Lịch + Thống kê, ván cũ bắt đầu ghi từ đêm đầu tiên sau khi cập nhật.
-- Câu lóng (kho ở repo `tools`) đã thêm, chờ Clair duyệt: "Bốc trúng secret!" (bài bùng nổ), "+1 máy hối hận trong em", "Xịt keo luôn", "Cạn phước thật rồi" (bài dân mạng), "nạn nhân của mua sắm" (Shop sắp có).
-- Code: `js/ui.js` (màn chính + mọi app), `js/ve.js` (hình nền, icon app, chữ to, biểu đồ), chữ mới ở cuối `js/data/vi.js` (APPS, GAME_CLOCK, SOON...). Ảnh chụp: thư mục dự án `your-idol/phien-1b/`.
-- Phiên sau: Phiên 2 (comment dân mạng, video ngắn, livestream, kỹ năng). Comment dân mạng nên dùng kho tiếng lóng.
+- 06/12/2026 · Xong Phiên 2 (comment dân mạng, video ngắn, livestream, kỹ năng). Ảnh chụp: thư mục dự án `your-idol/phien-2/`.
+- **Bình luận:** bấm icon bình luận hoặc "Xem cả N bình luận" ở bài nào cũng mở bảng bình luận kiểu app thật (ảnh đại diện, tên, mấy phút trước, tim, "Trả lời", ô "Thêm bình luận..." chưa gõ được). Bình luận hợp với bài: theo độ nổ (Flop → Bùng nổ), chủ đề, kiểu caption, câu view thì bị bóc, gắn trend lạc đề bị chê spam, bắt trend sớm được khen, trend cũ bị "Trend cũ rồi bà ơi", kỹ năng thấp/cao, có fan cứng khi trên 1K, anti-fan khi uy tín dưới 30 hoặc câu view. Tối đa 8 bình luận hiện ra. Màn kết quả đăng bài có ô "Dân mạng nói gì" (2 bình luận đầu). Chữ ở `COMMENTS` cuối `js/data/vi.js`, cách chọn ở `js/comments.js` (sinh lại từ bài nên không phải lưu chữ vào ván).
+- **Video ngắn** (mở 500 follower, 2 năng lượng, kỹ năng Dựng video): điểm lên xuống mạnh (×0,55–1,6), dễ viral hơn. Trong bảng tin là khung dọc có nút ▶ và số lượt xem; bấm vào xem toàn màn kiểu lướt dọc: thanh chạy trên cùng, cột tim / bình luận / chia sẻ bên phải, tên + caption + "Âm thanh gốc" dưới. Dân mạng cũng đăng video (~30% bài).
+- **Livestream** (mở 1K, cả 3 năng lượng, kỹ năng Ăn nói), làm theo kiểu "có tình huống" tớ đề xuất (chờ Clair chọn trên thẻ; nếu Clair chọn "tự chạy" thì bỏ bước chọn trong `js/live.js`): màn live tối, nhân vật giữa, số người xem, chat chạy (người vào xem, tặng quà), 3 tình huống ngẫu nhiên trong 8 cái (fan hỏi, anti-fan chọc, lỡ miệng chê quán, xin hát, mạng lag, hỏi người yêu, bị nói đạo nội dung, bạn KOL rủ thử thách). Lựa chọn có ghi "Ăn nói N" là liều: Ăn nói càng cao càng dễ đáp khéo. Bấm × để kết thúc sớm (tình huống chưa xử lý làm buổi live kém đi). Hết live ra kết quả kèm tiền quà + người xem cao nhất; tiền vào Ví. Tiền quà hiện ~400 triệu đ cả mùa nếu live đều; Phiên 4 cân lại cùng giá cửa hàng.
+- **Kỹ năng:** bước 1 của Đăng bài ghi loại bài đó dựa vào kỹ năng nào, cấp mấy. Lên 500 / 1K follower thì Innex nhắn báo mở video / livestream (ván cũ đã qua mốc sẽ nhận tin ở bài kế tiếp).
+- Chạy thử cân bằng 60 ngày (Node, 6 ván): trộn video + live ra khoảng 0,9–1,6M follower cuối mùa, chỉ đăng ảnh ra 0,7–1,6M. Chưa chỉnh luật follower.
+- **Câu lóng mới chờ Clair duyệt** (từ kho ở repo `tools`, cùng với 5 câu của Phiên 1b ở dưới): "Chưa đủ wow", "Đủ wow rồi đó" (bài flop / ổn) · "Ra đường tớ nể mỗi cậu" (bài hot) · "Vừa mở app là gặp bài này. Mới niệm Phật cái phước tới liền" (bài bùng nổ) · "Câu view vượt mức pickleball rồi đó" (câu view) · "Đăng đồ ăn giờ này? Anh nhắc em" (bài ăn uống) · "Tào lao bí đao mà tớ cười quá trời" (caption hài) · "Màu mè ba lá hẹ" (caption sang chảnh) · "Xịt keo luôn" (live, thử thách với bạn KOL hỏng). Thêm "Đỉnh nóc kịch trần", "Slay quá trời" (lấy từ bản thiết kế, không có trong kho).
+- Câu lóng Phiên 1b vẫn chờ duyệt: "Bốc trúng secret!" (bài bùng nổ), "+1 máy hối hận trong em", "Xịt keo luôn", "Cạn phước thật rồi" (bài dân mạng), "nạn nhân của mua sắm" (Shop sắp có).
+- Phiên sau: Phiên 3 (hộp thư + sự kiện lẻ + deal nhãn hàng, ~20 sự kiện, Clair duyệt chữ).
 
 ## Đã bác
 
@@ -53,6 +50,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đã xong
 
+- [x] 06/12 · Phiên 2: comment dân mạng, video ngắn, livestream có tình huống, kỹ năng.
 - [x] 05/12 · Phiên 1b: giao diện toàn pixel, giả lập điện thoại có 9 app + Đi ngủ.
 - [x] 05/12 · Phiên 1: khung điện thoại + một ngày chơi được, thẻ trên trang Mini Corner.
 

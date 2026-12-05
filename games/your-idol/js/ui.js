@@ -1,12 +1,16 @@
 // Giao diện điện thoại pixel (Phiên 1b): màn hình chính có app, bấm icon là app phóng ra toàn màn.
 // Chỉ đọc/ghi ván qua state.js và posts.js; luật chơi không đổi so với Phiên 1.
 import { UI, TOPICS, SLOTS, POST_TYPES, CAPTIONS, SKILLS, NIGHT_LINES, CAPTION_TEXT,
-  APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS } from "./noi-dung.js";
+  APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS,
+  COMMENTS, VIDEO_UI, LIVE } from "./noi-dung.js";
 import { newGame, load, save, wipe, sleep, outing, daySummary } from "./state.js";
 import { canPost, scorePost, applyPost } from "./posts.js";
 import { rankOf, nextRank, fmt } from "./followers.js";
 import { unread } from "./inbox.js";
 import { character } from "./character.js";
+import { commentsFor, npcComments, colorOf } from "./comments.js";
+import { runLive } from "./live.js";
+import { seeded } from "./rand.js";
 import { svg, ICONS, drawPostArt } from "./sprites.js";
 import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme, drawRoundAva, mix } from "./ve.js";
 
@@ -190,7 +194,12 @@ function captionFor(p) {
   const list = CAPTION_TEXT[p.caption];
   return list[p.id % list.length].replace("{topic}", topicName(p.topic).toLowerCase());
 }
-const isTextPost = (p, mine) => mine ? p.type === "confess" : p.likes % 3 === 0;
+const isTextPost = (p, mine) => mine ? p.type === "confess" : p.type !== "video" && p.likes % 3 === 0;
+const postKey = (p, mine) => mine ? "m:" + p.id : "n:" + p.handle;
+function findPost(key) {
+  const [k, v] = [key.slice(0, 1), key.slice(2)];
+  return k === "m" ? { p: S.posts.find(x => x.id === +v), mine: true } : { p: S.feed.find(x => x.handle === v), mine: false };
+}
 
 function postCard(p, mine, W = SW) {
   const key = mine ? "m" + p.id : "n" + p.handle + S.day;
@@ -206,18 +215,30 @@ function postCard(p, mine, W = SW) {
       <div class="lcol">${rava(18, who)}<i class="line"></i></div>
       <div class="rcol"><div class="top"><span class="who">${handle}</span><span class="muted">${when}</span><span class="dots">${svg(ICONS.dots)}</span></div>
         <div class="txt">${cap}${tag}</div>
-        <div class="acts sm">${heart}<span class="cnt">${fmt(likes)}</span><span class="act">${svg(ICONS.comment)}</span><span class="cnt">${fmt(comments)}</span>
+        <div class="acts sm">${heart}<span class="cnt">${fmt(likes)}</span><button class="act" data-act="cmts" data-v="${postKey(p, mine)}" aria-label="Bình luận">${svg(ICONS.comment)}</button><span class="cnt">${fmt(comments)}</span>
           <span class="act">${svg(ICONS.repost)}</span><span class="cnt">${fmt(Math.round(likes * 0.04))}</span><span class="act">${svg(ICONS.share)}</span></div>
         ${mineStats}</div></article>`;
   }
+  const k = postKey(p, mine), seed = mine ? p.id : p.likes;
+  let media;
+  if (p.type === "video") {
+    const views = mine ? p.reach : p.likes * 9;
+    media = `<button class="vbox" data-act="reel" data-v="${k}" aria-label="${VIDEO_UI.watch}">${art(p.topic, seed, W, Math.round(W * 1.15), "art")}
+      <span class="vplay">${svg(ICONS.play)}</span><span class="vviews">${svg(ICONS.play)} ${fmt(views)}</span></button>`;
+  } else if (p.type === "live") {
+    media = `<div class="vbox">${art(p.topic, seed, W, Math.round(W * 0.62), "art")}
+      <span class="vlive"><span class="live-tag">LIVE</span> đã kết thúc</span><span class="vviews">${svg(ICONS.eye)} ${fmt(p.peak || Math.round(p.reach * 0.3))}</span></div>`;
+  } else media = art(p.topic, seed, W, Math.round(W * 0.86), "art");
+  const money = mine && p.money ? ` · <span class="gold">+${fmt(p.money)}đ quà</span>` : "";
+  const stats = mine ? `<div class="mine-stats">${fmt(p.reach)} lượt xem · <span class="gain">+${fmt(p.gained)} follower</span>${money} · ${esc(p.rating)}</div>` : "";
   return `<article class="ig">
     <div class="ph">${rava(18, who, mine ? null : "new")}<span class="who">${handle}</span><span class="muted">· ${when}</span><span class="dots">${svg(ICONS.dots)}</span></div>
-    ${art(p.topic, mine ? p.id : p.likes, W, Math.round(W * 0.86), "art")}
-    <div class="acts">${heart}<span class="act">${svg(ICONS.comment)}</span><span class="act">${svg(ICONS.share)}</span><span class="sp"></span><span class="act">${svg(ICONS.save)}</span></div>
+    ${media}
+    <div class="acts">${heart}<button class="act" data-act="cmts" data-v="${k}" aria-label="Bình luận">${svg(ICONS.comment)}</button><span class="act">${svg(ICONS.share)}</span><span class="sp"></span><span class="act">${svg(ICONS.save)}</span></div>
     <div class="likes b">${fmt(likes)} lượt thích</div>
     <div class="cap"><span class="who">${handle}</span> ${cap}${tag}</div>
-    ${comments ? `<div class="muted more">Xem cả ${fmt(comments)} bình luận</div>` : ""}
-    ${mineStats}</article>`;
+    ${comments ? `<button class="muted more" data-act="cmts" data-v="${k}">Xem cả ${fmt(comments)} bình luận</button>` : ""}
+    ${stats}</article>`;
 }
 
 function storiesRow() {
@@ -263,14 +284,16 @@ function postView() {
   const off = tr && tr.topic !== d.topic;
   const ready = d.type && d.topic && d.slot && d.caption && !canPost(S, d.type);
   const cost = POST_TYPES[d.type] ? POST_TYPES[d.type].energy : 0;
+  const T = POST_TYPES[d.type];
+  const skillLine = T ? `<p class="muted skl">Dựa vào kỹ năng ${T.skill.map(k => `${SKILLS[k]} (cấp ${S.skills[k]})`).join(", ")}.${d.type === "video" ? " Video dễ nổ nhất mà cũng dễ chìm nhất." : d.type === "live" ? " Có tình huống bất ngờ, người xem tặng quà ra tiền." : ""}</p>` : "";
   return `
-    <div class="step"><div class="lbl">1. Loại bài</div><div class="opts">${types}</div></div>
+    <div class="step"><div class="lbl">1. Loại bài</div><div class="opts">${types}</div>${skillLine}</div>
     <div class="step"><div class="lbl">2. Chủ đề <span class="muted" style="text-shadow:none">★ mảng chính</span></div><div class="opts">${Object.entries(TOPICS).map(([k, t]) => opt("topic", k, d.topic === k, t.name, "", k === S.niche ? "niche" : "")).join("")}</div></div>
     <div class="step"><div class="lbl">3. Gắn trend</div><div class="opts">${opt("trend", "", !d.trendTag, "Không gắn")}${S.trends.map(t => opt("trend", t.tag, d.trendTag === t.tag, esc(t.tag), topicName(t.topic) + (t.age === 0 ? " · MỚI" : ""))).join("")}</div>
       ${off ? `<p class="warn">Trend này thuộc chủ đề ${topicName(tr.topic)}. Gắn lạc đề là bị chê spam hashtag đó.</p>` : ""}</div>
     <div class="step"><div class="lbl">4. Khung giờ</div><div class="opts">${Object.entries(SLOTS).map(([k, s]) => opt("slot", k, d.slot === k, s.name, s.hint)).join("")}</div></div>
     <div class="step"><div class="lbl">5. Kiểu caption</div><div class="opts">${Object.entries(CAPTIONS).map(([k, c]) => opt("caption", k, d.caption === k, c.name, c.hint)).join("")}</div></div>
-    <button class="btn pink" data-act="publish" ${ready ? "" : "disabled"}>Đăng${cost ? ` · −${cost} năng lượng` : ""}</button>
+    <button class="btn pink" data-act="publish" ${ready ? "" : "disabled"}>${d.type === "live" ? "Bắt đầu live" : "Đăng"}${cost ? ` · −${cost} năng lượng` : ""}</button>
     <div class="card bx" style="margin-top:12px"><div class="h">Không muốn đăng?</div>
       <p class="muted" style="margin:0 0 6px">Đi chơi lấy cảm hứng: tốn 1 năng lượng, tâm trạng +15, bài kế tiếp hôm nay đẹp hơn.</p>
       <button class="btn alt" data-act="outing" ${S.energy < 1 || S.today.outing ? "disabled" : ""}>${S.today.outing ? "Hôm nay đi chơi rồi" : "Đi chơi"}</button></div>`;
@@ -293,9 +316,28 @@ function reasons(r, choice) {
 
 function publish() {
   const choice = { ...draft };
-  const r = scorePost(S, choice);
+  if (choice.type === "live") { startLive(choice); return; }
+  finishPost(choice, scorePost(S, choice));
+}
+
+let liveRun = null;
+function startLive(choice) {
+  const seed = S.day * 1000 + S.nextId, preview = scorePost(S, { ...choice, live: { mul: 1 } }, seeded(seed));
+  liveRun = runLive({ screen, S, choice, preview, rnd: Math.random, esc, svg, ICONS, rava, art, ava, paint, fmt, colorOf }, res => {
+    liveRun = null;
+    const r = scorePost(S, { ...choice, live: res }, seeded(seed));
+    finishPost({ ...choice, peak: res.peak }, r, res);
+  });
+}
+
+function finishPost(choice, r, live = null) {
   const why = reasons(r, choice); // tính trước khi ván thay đổi
+  if (live) {
+    if (live.mul >= 1.15) why.push("Xử lý tình huống khéo");
+    else if (live.mul < 0.95) why.push("Live có sự cố");
+  }
   const post = applyPost(S, choice, r);
+  const top = commentsFor(post, S).slice(0, 2);
   save(S);
   draft = { ...freshDraft(), type: canPost(S, choice.type) ? "photo" : choice.type, topic: choice.topic, slot: choice.slot, caption: choice.caption };
   const w = SW - 18;
@@ -303,9 +345,53 @@ function publish() {
     <div class="big h b">${r.rating.label}</div><p class="muted" style="margin:0">${r.rating.line}</p>
     <div class="rows"><div class="bx"><b class="num">${fmt(r.reach)}</b><span class="muted">lượt xem</span></div><div class="bx"><b class="num">${fmt(r.likes)}</b><span class="muted">lượt thích</span></div>
       <div class="bx"><b class="num">${fmt(r.comments)}</b><span class="muted">bình luận</span></div><div class="bx"><b class="num" style="color:var(--teal)">+${fmt(r.gained)}</b><span class="muted">follower mới</span></div></div>
+    ${live ? `<div class="rows" style="margin-top:0"><div class="bx"><b class="num gold">+${fmt(r.money)}đ</b><span class="muted">${LIVE.gifts}</span></div><div class="bx"><b class="num">${fmt(live.peak)}</b><span class="muted">${LIVE.peak}</span></div></div>` : ""}
     ${why.length ? `<div class="opts" style="margin-bottom:9px">${why.map(x => `<span class="chip">${x}</span>`).join("")}</div>` : ""}
+    ${top.length ? `<div class="card bx peek"><div class="h">Dân mạng nói gì</div>${top.map(cmtRow).join("")}</div>` : ""}
     ${S.levelUps.map(k => `<p class="h" style="margin:0 0 6px;color:var(--violet)">Kỹ năng ${SKILLS[k]} lên cấp ${S.skills[k]}!</p>`).join("")}
     <button class="btn" data-act="close-feed">Xem bảng tin</button>`);
+}
+
+// ---------- Bình luận ----------
+function cmtRow(c) {
+  return `<div class="cm">${rava(16, { color: colorOf(c.who) })}<div class="cm-b"><div><span class="who ${c.anti ? "anti" : ""}">${esc(c.who)}</span> <span class="muted">${c.ago} phút</span></div>
+    <div>${esc(c.text)}</div><div class="muted cm-r">Trả lời</div></div><span class="cm-l">${svg(ICONS.heartO)}<span class="muted">${c.likes || ""}</span></span></div>`;
+}
+function showComments(key) {
+  const { p, mine } = findPost(key);
+  if (!p) return;
+  const list = mine ? commentsFor(p, S) : npcComments(p, p.likes + S.day * 13);
+  const total = mine ? p.comments : Math.round(p.likes * 0.08);
+  overlay(`<div class="cm-head"><span class="grab"></span><span class="h b">Bình luận</span><span class="muted">${fmt(total)}</span>
+      <button class="ibtn" data-act="close" aria-label="Đóng">${svg(ICONS.close)}</button></div>
+    <div class="cm-list">${list.length ? list.map(cmtRow).join("") : `<div class="hint c">${COMMENTS.empty}</div>`}
+      ${total > list.length ? `<div class="muted c" style="padding:4px 0">và ${fmt(total - list.length)} bình luận khác</div>` : ""}</div>
+    <div class="composer">${rava(13, "me")}<span class="fake muted">Thêm bình luận...</span></div>`, "cmts");
+}
+
+// ---------- Xem video (lướt dọc toàn màn) ----------
+function closeReel() { screen.querySelectorAll(".reel").forEach(r => r.remove()); }
+function showReel(key) {
+  const { p, mine } = findPost(key);
+  if (!p) return;
+  closeReel();
+  const handle = mine ? S.handle : p.handle, who = mine ? "me" : { color: p.color };
+  const likes = p.likes, comments = mine ? p.comments : Math.round(p.likes * 0.08);
+  const cap = mine ? captionFor(p) : p.caption;
+  const el = document.createElement("div");
+  el.className = "reel";
+  el.innerHTML = `${art(p.topic, mine ? p.id : p.likes, SW, SH, "reel-bg")}
+    <div class="reel-prog"><i></i></div>
+    <button class="reel-x" data-act="reel-close" aria-label="Đóng">${svg(ICONS.back)}</button>
+    <div class="reel-side">
+      <span class="rs">${rava(20, who)}</span>
+      <span class="rs">${svg(ICONS.heartF)}<b>${fmt(likes)}</b></span>
+      <button class="rs" data-act="cmts" data-v="${postKey(p, mine)}" aria-label="Bình luận">${svg(ICONS.comment)}<b>${fmt(comments)}</b></button>
+      <span class="rs">${svg(ICONS.share)}<b>${fmt(Math.round(likes * 0.05))}</b></span></div>
+    <div class="reel-cap"><div class="h">@${esc(handle)}</div><div>${esc(cap)}${p.trendTag ? ` <b>${esc(p.trendTag)}</b>` : ""}</div>
+      <div class="reel-snd">${svg(ICONS.note)} ${VIDEO_UI.sound} · ${esc(handle)}</div></div>`;
+  screen.appendChild(el);
+  paint(el);
 }
 
 // ---------- Innex: trang cá nhân ----------
@@ -315,7 +401,7 @@ function profileView() {
   const pct = nr ? Math.round((S.followers - r.at) / (nr.at - r.at) * 100) : 100;
   const t = Math.floor((SW - 2) / 3);
   const list = profileTab === "grid"
-    ? (photos.length ? `<div class="pgrid">${photos.slice(0, 60).map(p => `<button data-act="photo" data-v="${p.id}" aria-label="${topicName(p.topic)}">${art(p.topic, p.id, t, t, "")}</button>`).join("")}</div>`
+    ? (photos.length ? `<div class="pgrid">${photos.slice(0, 60).map(p => `<button data-act="${p.type === "video" ? "reel" : "photo"}" data-v="${p.type === "video" ? "m:" + p.id : p.id}" aria-label="${topicName(p.topic)}">${art(p.topic, p.id, t, t, "")}${tileMark(p)}</button>`).join("")}</div>`
       : `<div class="hint c">Chưa có ảnh nào. Bấm ô + ở dưới để đăng.</div>`)
     : (texts.length ? texts.slice(0, 30).map(p => postCard(p, true)).join("") : `<div class="hint c">Chưa có bài tâm sự nào.</div>`);
   return `<div class="pf">
@@ -329,10 +415,11 @@ function profileView() {
     ${list}`;
 }
 
+const tileMark = p => p.type === "video" ? `<span class="tmark">${svg(ICONS.play)}</span>` : p.type === "live" ? `<span class="tmark live-tag">LIVE</span>` : "";
 function albumGrid(list, empty) {
   if (!list.length) return `<div class="card bx muted">${empty}</div>`;
   const s = Math.floor((contentW() - 6) / 3);
-  return `<div class="album">${list.slice(0, 60).map(p => `<button data-act="photo" data-v="${p.id}" aria-label="${topicName(p.topic)}, ${fmt(p.likes)} tim">${art(p.topic, p.id, s, s, "")}</button>`).join("")}</div>`;
+  return `<div class="album">${list.slice(0, 60).map(p => `<button data-act="photo" data-v="${p.id}" aria-label="${topicName(p.topic)}, ${fmt(p.likes)} tim">${art(p.topic, p.id, s, s, "")}${tileMark(p)}</button>`).join("")}</div>`;
 }
 
 // ---------- Trend (kiểu danh sách thịnh hành) ----------
@@ -491,11 +578,11 @@ function renderSetup() {
 }
 
 // ---------- Lớp phủ ----------
-function overlay(html) {
+function overlay(html, cls = "") {
   closeOverlay();
   const o = document.createElement("div");
   o.className = "overlay";
-  o.innerHTML = `<div class="sheet" role="dialog">${html}</div>`;
+  o.innerHTML = `<div class="sheet ${cls}" role="dialog">${html}</div>`;
   screen.appendChild(o);
   paint(o);
   o.addEventListener("click", e => { if (e.target === o) closeOverlay(); });
@@ -561,7 +648,7 @@ screen.addEventListener("click", e => {
   let keepScroll = true;
   switch (act) {
     case "open": openApp(v, b); return;
-    case "home": route = { app: null }; chatWith = null; break;
+    case "home": route = { app: null }; chatWith = null; closeReel(); break;
     case "itab": innexTab = v; keepScroll = false; break;
     case "type": case "topic": case "slot": case "caption": draft[act] = v; break;
     case "trend": draft.trendTag = v || null; break;
@@ -579,10 +666,13 @@ screen.addEventListener("click", e => {
     case "close-render": closeOverlay(); break;
     case "calday": calSel = +v === calSel ? null : +v; break;
     case "photo": photoDetail(+v); return;
+    case "cmts": showComments(v); return;
+    case "reel": showReel(v); return;
+    case "reel-close": closeReel(); return;
     case "sleep": askSleep(); return;
     case "sleep-go": doSleep(); return;
     case "close": closeOverlay(); return;
-    case "close-feed": closeOverlay(); route = { app: "innex" }; innexTab = "feed"; keepScroll = false; break;
+    case "close-feed": closeOverlay(); closeReel(); route = { app: "innex" }; innexTab = "feed"; keepScroll = false; break;
     case "reset-ask":
       overlay(`<div class="h b">Chơi lại từ đầu?</div><p class="muted">Tài khoản @${esc(S.handle)} và mọi bài đã đăng sẽ mất hẳn.</p>
         <button class="btn pink" data-act="reset-go">Xoá và chơi lại</button><button class="btn alt" data-act="close">Thôi</button>`); return;

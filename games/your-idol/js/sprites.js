@@ -86,3 +86,10 @@ ICONS.search = check("search", ["..kkk....", ".k...k...", "k.....k..", "k.....k.
 ICONS.grid = check("grid", ["kk.kk.kk.", "kk.kk.kk.", ".........", "kk.kk.kk.", "kk.kk.kk.", ".........", "kk.kk.kk.", "kk.kk.kk.", "........."]);
 ICONS.lines = check("lines", ["kkkkkkkkk", ".........", "kkkkkkkkk", ".........", "kkkkkk...", ".........", "kkkkkkkkk", ".........", "kkkk....."]);
 ICONS.plusS = check("plusS", ["..k..", "..k..", "kkkkk", "..k..", "..k.."]);
+
+// Phiên 2: video ngắn + livestream.
+ICONS.play = check("play", ["k......", "kkk....", "kkkkk..", "kkkkkkk", "kkkkk..", "kkk....", "k......"]);
+ICONS.eye = check("eye", ["..kkkkk..", ".k.....k.", "k...k...k", ".k.....k.", "..kkkkk.."]);
+ICONS.close = check("close", ["k.....k", ".k...k.", "..k.k..", "...k...", "..k.k..", ".k...k.", "k.....k"]);
+ICONS.note = check("note", ["..kkk", "..k.k", "..k.k", "..k..", "kkk..", "kkk.."]);
+ICONS.gift = check("gift", ["..k.k..", "...k...", "kkkkkkk", "k..k..k", "kkkkkkk", "k..k..k", "kkkkkkk"]);
