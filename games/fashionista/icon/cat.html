@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cắt icon kho đồ</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #fdf3f5; color: #4a3640; margin: 0; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; padding: 12px; border-radius: 12px; margin-bottom: 12px; }
+  select, button, input[type=file] { font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid #d9b9c4; background: #fff; }
+  button { background: #f490a8; color: #fff; border: 0; cursor: pointer; }
+  button:disabled { background: #ddd; }
+  .note { font-size: 13px; color: #8a6a78; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .cell { background: #fff; border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; }
+  .cell canvas { width: 100%; image-rendering: auto; background: repeating-conic-gradient(#f3e8ec 0 25%, #fff 0 50%) 0 0 / 16px 16px; border-radius: 6px; }
+  .cell.bad { outline: 2px solid #e0485e; }
+  .cell b { display: block; margin-top: 4px; }
+  .cell small { color: #8a6a78; word-break: break-all; }
+  #msg { margin: 8px 0; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Cắt icon kho đồ từ ảnh ChatGPT</h1>
+<div class="bar">
+  <label>Lượt <select id="lo"></select></label>
+  <label><input type="checkbox" id="one"> Một món</label>
+  <select id="item" hidden></select>
+  <button id="copy">Chép prompt</button>
+  <input type="file" id="file" accept="image/*">
+</div>
+<div class="bar">
+  <label>Độ nhạy nền <input type="range" id="tol" min="5" max="120" value="40"></label>
+  <label>Cỡ icon <select id="size"><option>128</option><option selected>256</option><option>512</option></select></label>
+  <button id="zip" disabled>Tải zip</button>
+  <span class="note">Ảnh có nền trong suốt thì dùng luôn; nền trắng/phẳng thì trang tự xoá nền từ mép ảnh vào. Nền tối hoặc loang màu mà món bị ăn mất một phần thì kéo độ nhạy nền xuống gần hết.</span>
+</div>
+<div id="msg"></div>
+<div id="grid"></div>
+
+<script type="module">
+import { BATCHES, COLS, ROWS, promptFor, promptOne } from "./lo.js";
+import { CATALOG } from "../kho.js";
+
+const $ = (id) => document.getElementById(id);
+for (const b of BATCHES) $("lo").add(new Option(`${String(b.no).padStart(2, "0")} · ${b.group.vi} (${b.items.length})`, b.no - 1));
+for (const c of CATALOG) $("item").add(new Option(`${c.name} — ${c.code}`, c.code));
+let img = null, out = [];
+
+$("one").onchange = () => { $("item").hidden = !$("one").checked; $("lo").disabled = $("one").checked; run(); };
+for (const id of ["lo", "item", "tol", "size"]) $(id).onchange = run;
+$("file").onchange = async () => {
+  const f = $("file").files[0]; if (!f) return;
+  img = await createImageBitmap(f);
+  const m = f.name.match(/(\d+)/); if (m && !$("one").checked && BATCHES[+m[1] - 1]) $("lo").value = +m[1] - 1;
+  run();
+};
+$("copy").onclick = async () => {
+  const t = $("one").checked ? promptOne(CATALOG.find((c) => c.code === $("item").value)) : promptFor(BATCHES[$("lo").value]);
+  try { await navigator.clipboard.writeText(t); $("msg").textContent = "Đã chép prompt."; }
+  catch { prompt("Chép đoạn này:", t); }
+};
+
+// ---- xoá nền: dùng kênh trong suốt nếu có, không thì loang từ mép ảnh với màu nền ở mép ----
+function opaqueMask(d, w, h, tol) {
+  const A = new Uint8Array(w * h);
+  let hasAlpha = false;
+  for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] < 250) { hasAlpha = true; break; }
+  if (hasAlpha) { for (let i = 0; i < w * h; i++) A[i] = d[i * 4 + 3] > 40 ? 1 : 0; return A; }
+  // màu nền = trung vị các điểm ở mép
+  const edge = [];
+  for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x);
+  for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
+  const med = [0, 1, 2].map((k) => { const v = edge.map((i) => d[i * 4 + k]).sort((a, b) => a - b); return v[v.length >> 1]; });
+  const near = (i) => Math.abs(d[i * 4] - med[0]) + Math.abs(d[i * 4 + 1] - med[1]) + Math.abs(d[i * 4 + 2] - med[2]) <= tol;
+  // nền loang màu (ChatGPT đôi khi tô nền xám chuyển dần): đi tiếp khi màu đổi rất ít so với điểm vừa đi qua;
+  // viền đậm quanh món đổi màu đột ngột nên chặn được
+  const step = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]) <= 9;
+  A.fill(1);
+  const st = [];
+  for (const i of edge) if (A[i] && near(i)) { A[i] = 0; st.push(i); }
+  while (st.length) {
+    const i = st.pop(), x = i % w, y = (i / w) | 0;
+    for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1])
+      if (j >= 0 && A[j] && (near(j) || step(i, j))) { A[j] = 0; st.push(j); }
+  }
+  // lỗ nền bị viền bao kín (trong quai túi, lòng vòng tay, khe giữa đôi tất): vùng trắng phẳng, gần như không màu
+  // thì xoá; phần trắng của món (ngọc trai, ren, lông) có bóng đổ nên độ màu cao hơn, được giữ lại
+  const wh = (i) => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) >= 245;
+  const seen = new Uint8Array(w * h);
+  for (let s = 0; s < w * h; s++) {
+    if (!A[s] || seen[s] || !wh(s)) continue;
+    const reg = [s], q = [s]; seen[s] = 1; let sm = 0, sc = 0;
+    while (q.length) {
+      const i = q.pop(), x = i % w, y = (i / w) | 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1])
+        if (j >= 0 && A[j] && !seen[j] && wh(j)) { seen[j] = 1; q.push(j); reg.push(j); }
+    }
+    if (reg.length < 600) continue;
+    for (const i of reg) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; sm += Math.min(r, g, b); sc += Math.max(r, g, b) - Math.min(r, g, b); }
+    if (sm / reg.length > 250.5 && sc / reg.length < 0.8) for (const i of reg) A[i] = 0;
+  }
+  return A;
+}
+// ---- gom các mảng liền nhau; mảng thuộc ô nào là theo tâm của nó (món tràn ô vẫn đi đúng ô) ----
+function components(A, w, h) {
+  const lab = new Int32Array(w * h).fill(-1), comps = [];
+  for (let s = 0; s < w * h; s++) {
+    if (!A[s] || lab[s] >= 0) continue;
+    const c = { px: [], sx: 0, sy: 0, x0: w, y0: h, x1: 0, y1: 0 }, st = [s]; lab[s] = comps.length;
+    while (st.length) {
+      const i = st.pop(), x = i % w, y = (i / w) | 0;
+      c.px.push(i); c.sx += x; c.sy += y;
+      if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const j = ny * w + nx; if (A[j] && lab[j] < 0) { lab[j] = comps.length; st.push(j); }
+      }
+    }
+    comps.push(c);
+  }
+  return comps;
+}
+
+function run() {
+  $("grid").innerHTML = ""; out = []; $("zip").disabled = true;
+  if (!img) { $("msg").textContent = "Chọn lượt rồi chọn ảnh ChatGPT vẽ."; return; }
+  const w = img.width, h = img.height, cv = new OffscreenCanvas(w, h), g = cv.getContext("2d");
+  g.drawImage(img, 0, 0); const data = g.getImageData(0, 0, w, h), d = data.data;
+  const A = opaqueMask(d, w, h, +$("tol").value);
+  const comps = components(A, w, h).filter((c) => c.px.length >= Math.max(12, (w * h) / 40000));
+  const one = $("one").checked;
+  const items = one ? [CATALOG.find((c) => c.code === $("item").value)] : BATCHES[$("lo").value].items;
+  const cols = one ? 1 : COLS, rows = one ? 1 : ROWS;
+  const cells = items.map(() => []);
+  for (const c of comps) {
+    const cx = Math.min(cols - 1, Math.floor((c.sx / c.px.length) / (w / cols)));
+    const cy = Math.min(rows - 1, Math.floor((c.sy / c.px.length) / (h / rows)));
+    const k = cy * cols + cx; if (k < items.length) cells[k].push(c); else if (!one) cells.extra = (cells.extra || 0) + 1;
+  }
+  const S = +$("size").value; let empty = 0;
+  items.forEach((it, k) => {
+    const parts = cells[k], box = document.createElement("div"); box.className = "cell";
+    const oc = document.createElement("canvas"); oc.width = oc.height = S;
+    if (parts.length) {
+      const x0 = Math.min(...parts.map((p) => p.x0)), y0 = Math.min(...parts.map((p) => p.y0));
+      const x1 = Math.max(...parts.map((p) => p.x1)), y1 = Math.max(...parts.map((p) => p.y1));
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1, piece = new ImageData(bw, bh);
+      for (const p of parts) for (const i of p.px) {
+        const x = i % w - x0, y = ((i / w) | 0) - y0, o = (y * bw + x) * 4;
+        piece.data.set(d.subarray(i * 4, i * 4 + 4), o);
+      }
+      const tmp = new OffscreenCanvas(bw, bh); tmp.getContext("2d").putImageData(piece, 0, 0);
+      const sc = (S * 0.88) / Math.max(bw, bh), ctx = oc.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(tmp, (S - bw * sc) / 2, (S - bh * sc) / 2, bw * sc, bh * sc);
+      out.push({ path: `${it.slot}/${it.id}.png`, canvas: oc });
+    } else { box.classList.add("bad"); empty++; }
+    box.append(oc);
+    box.insertAdjacentHTML("beforeend", `<b>${k + 1}. ${it.name}</b><small>${it.slot}/${it.id}.png${parts.length ? "" : " · TRỐNG"}</small>`);
+    $("grid").append(box);
+  });
+  $("msg").textContent = `${out.length}/${items.length} ô có hình` + (empty ? ` · ${empty} ô trống (viền đỏ)` : "") +
+    (cells.extra ? ` · có ${cells.extra} mảnh nằm ở ô thừa, xem lại thứ tự` : "") + ". Soát tên dưới từng hình cho khớp rồi tải zip.";
+  $("zip").disabled = !out.length;
+}
+
+// ---- đóng gói zip (không nén) để tải một lần ----
+const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = (u) => { let c = ~0; for (const b of u) c = CRC[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], dir = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.path), crc = crc32(f.data), n = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2]].forEach(([o, v, s]) => s === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+    parts.push(lh, name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+    dir.push(ch, name); off += 30 + name.length + n;
+  }
+  const size = dir.reduce((s, p) => s + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4]].forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...dir, end], { type: "application/zip" });
+}
+$("zip").onclick = async () => {
+  const files = [];
+  for (const o of out) files.push({ path: o.path, data: new Uint8Array(await (await new Promise((r) => o.canvas.toBlob(r, "image/png"))).arrayBuffer()) });
+  const a = document.createElement("a"), name = $("one").checked ? $("item").value.replace("/", "-") : `lo-${String(+$("lo").value + 1).padStart(2, "0")}`;
+  a.href = URL.createObjectURL(zip(files)); a.download = `icon-${name}.zip`; a.click();
+};
+run();
+</script>
+</body>
+</html>
