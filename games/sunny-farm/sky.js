@@ -39,6 +39,8 @@ kXCCCCCCCCCCCCCCXXVk
     cow: [[10, 6, "k"]],
     sheep: [[13, 6, "K"]],
     pig: [[11, 6, "k"]],
+    llama: [[13, 4, "k"]],
+    unicorn: [[12, 5, "k"]],
   };
   const blinkSrc = {};   // normal picture url -> closed-eye url
   Object.entries(BLINK).forEach(([name, dots]) => {

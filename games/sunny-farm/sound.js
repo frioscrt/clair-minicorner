@@ -79,6 +79,19 @@ const Sound = (() => {
       o.connect(fl).connect(g).connect(ctx.destination);
       o.start(t); o.stop(t + 0.9); am.start(t); am.stop(t + 0.9);
     },
+    llama(t) {        // soft curious hum, mmm-hm
+      [[0, 0.32, 230, 260], [0.38, 0.22, 260, 210]].forEach(([d, dur, f, to]) => {
+        const o = tone("sine", f, t + d, dur, 0.12, null, { to, a: 0.04, lp: 900 });
+        wobble(o, t + d, dur, 6, 4);
+      });
+    },
+    peacock(t) {      // loud may-AWE call
+      tone("sawtooth", 620, t, 0.16, 0.06, null, { to: 900, lp: 2400 });
+      tone("sawtooth", 900, t + 0.2, 0.32, 0.07, null, { to: 1150, lp: 2600 });
+    },
+    unicorn(t) {      // sparkly rising chime
+      [784, 988, 1175, 1568].forEach((f, i) => tone("triangle", f, t + i * 0.07, 0.3, 0.08, null, { a: 0.004 }));
+    },
   };
   let lastVoice = 0;
   function animal(id) {

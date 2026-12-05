@@ -171,7 +171,7 @@ const TABS = [["seeds", "sprout", "Seeds"], ["animals", "chicken", "Animals"], [
 function shelfItems() {
   const f = mine(), L = levelOf(f.xp), seeds = f.seeds || {};
   if (mk.tab === "seeds") return CROPS.map(c => ({ id: c.id, pic: px(c.id, 0, "it"), lock: c.lvl > L, lvl: c.lvl, price: c.cost, have: seeds[c.id] || 0 }));
-  if (mk.tab === "animals") return ANIMALS.map(a => ({ id: a.id, pic: pxEm(a.em, 0, "it"), lock: a.lvl > L, lvl: a.lvl, price: a.cost, have: f.pens.filter(p => p.a === a.id).length }));
+  if (mk.tab === "animals") return ANIMALS.map(a => ({ id: a.id, pic: anPx(a, 0, "it"), lock: a.lvl > L, lvl: a.lvl, price: a.cost, have: f.pens.filter(p => p.a === a.id).length }));
   if (mk.tab === "decor") return DECOR.map(d => ({ id: d.id, pic: pxEm(d.em, 0, "it"), price: d.cost, owned: f.decor.includes(d.id) }));
   return Object.entries(f.barn).filter(([k, n]) => n > 0 && ALL_ITEMS[k]).map(([k, n]) => ({ id: k, pic: icon(k, 0).replace('class="px ', 'class="px it ') || "", price: ALL_ITEMS[k].sell, have: n }));
 }
