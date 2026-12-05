@@ -125,8 +125,8 @@ function down(dy, fn, sx = 1) {
   XF.fwd = (x, y) => fwd(36 + (x - 36) * sx, y + dy); XF.inv = (X, Y) => { const [x, y] = inv(X, Y); return [36 + (x - 36) / sx, y - dy]; };
   try { fn(); } finally { XF.fwd = fwd; XF.inv = inv; BASE = outer; }
 }
-// mũ trùm đầu (có hatParts) đội ôm đầu: thấp thêm 2 và rộng thêm 10% so với số vẽ gốc, để khỏi trông như đặt hờ trên chỏm tóc (Clair, 05/12)
-const cover = (dy, fn) => down(dy + 2, fn, 1.1);
+// mũ trùm đầu (có hatParts) nhích cao hơn số vẽ gốc 1,5 để lộ một dải tóc phồng dưới vành (Clair chọn 05/12; đã bác kiểu đội thấp ôm sát đầu)
+const cover = (dy, fn) => down(dy - 1.5, fn);
 // vẽ fn theo XF thật, dời xuống S (sang phải SX) điểm ảnh màn hình
 function shiftScreen(S, fn, SX = 0) {
   const { fwd, inv } = XF, b = BASE || { fwd, inv };
