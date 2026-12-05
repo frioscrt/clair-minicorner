@@ -1,11 +1,16 @@
 // Sự kiện trong Tin nhắn (Phiên 3): mỗi sáng có thể có một tin cần trả lời (sự kiện lẻ hoặc deal nhãn hàng),
 // lựa chọn thay đổi chỉ số, có lựa chọn gọi sự kiện nối tiếp vài ngày sau. Chữ ở js/data/su-kien-vi.js.
 // Trong ván chỉ lưu id sự kiện + lựa chọn + số đã tính, chữ luôn đọc lại từ file dữ liệu.
-import { EVENTS } from "./noi-dung.js";
+import { EVENTS, CHAPTER_EVENTS } from "./noi-dung.js";
+import { chapterDue, dressChapter, withVariant, runDo } from "./chapters.js";
 import { pick, clamp } from "./rand.js";
 import { xpNeed } from "./posts.js";
+import { earn } from "./money.js";
+import { checkUnlocks } from "./inbox.js";
 
-export const evById = id => EVENTS.find(e => e.id === id);
+export const evById = id => EVENTS.find(e => e.id === id) || CHAPTER_EVENTS.find(e => e.id === id);
+// Sự kiện của một tin nhắn, kèm bản đã chọn (chương truyện có nhiều bản).
+export const evOf = m => withVariant(evById(m.ev), m);
 
 const EVENT_CHANCE = 0.75;   // mỗi sáng (từ ngày 2) bao nhiêu phần có sự kiện mới
 const COOLDOWN = 6;          // một sự kiện không quay lại trong mấy ngày
@@ -44,6 +49,7 @@ function deliver(s, e, rnd) {
   const from = Array.isArray(e.from) ? pick(rnd, e.from) : e.from;
   const m = { id: s.nextId++, day: s.day, from, title: e.title, ev: e.id, read: false, exp: s.day + 1, ans: null };
   if (e.pay) m.pay = payFor(e.pay, s.followers);
+  if (e.kind === "chuong") dressChapter(s, e, m);
   s.evSeen[e.id] = s.day;
   s.inbox.unshift(m);
   return m;
@@ -58,6 +64,8 @@ export function morningEvents(s, rnd = Math.random) {
     if (e) { deliver(s, e, rnd); got = true; }
   }
   s.later = s.later.filter(l => l.day > s.day);
+  const chap = chapterDue(s);
+  if (chap) { deliver(s, evById(chap), rnd); got = true; }
   if (got || s.day < 2 || rnd() >= EVENT_CHANCE) return;
   const pool = EVENTS.filter(e => eligible(s, e));
   const total = pool.reduce((a, e) => a + (e.w || 1), 0);
@@ -74,23 +82,25 @@ export function chanceOf(s, c) {
 }
 
 // Đổi fx trong dữ liệu thành số cụ thể theo ván hiện tại.
-function resolveFx(s, fx = {}, pay = 0) {
+function resolveFx(s, fx = {}, pay = 0, fine = 0) {
   const out = {};
   const money = (fx.money || 0) + Math.round((fx.pay || 0) * pay);
   if (money) out.money = money;
   for (const k of ["rep", "mood", "hot"]) if (fx[k]) out[k] = fx[k];
   if (fx.fol) out.fol = Math.round(Math.sign(fx.fol) * Math.max(Math.abs(fx.fol) * s.followers, Math.abs(fx.fol) * 1000));
   if (fx.xp) out.xp = { ...fx.xp };
+  if (fx.fine) out.money = (out.money || 0) - Math.round(fx.fine * fine);
   return out;
 }
 
-function applyFx(s, d) {
-  s.money = Math.max(0, s.money + (d.money || 0));
+function applyFx(s, d, title = "") {
+  earn(s, d.money || 0, { k: "event", title });
   s.rep = clamp(s.rep + (d.rep || 0), 0, 100);
   s.mood = clamp(s.mood + (d.mood || 0), 0, 100);
   s.hot = clamp(s.hot + (d.hot || 0), 0, 100);
   s.followers = Math.max(0, s.followers + (d.fol || 0));
   if (d.energy) s.energy = clamp(s.energy + d.energy, 0, 3);
+  if (d.fol > 0) checkUnlocks(s);
   s.levelUps = [];
   for (const [k, v] of Object.entries(d.xp || {})) {
     s.xp[k] += v;
@@ -100,7 +110,7 @@ function applyFx(s, d) {
 
 // Có trả lời được không. Trả về null nếu được, không thì lý do.
 export function canAnswer(s, m, i) {
-  const e = evById(m.ev), c = e?.choices[i];
+  const e = evOf(m), c = e?.choices[i];
   if (!c || m.ans || m.expired) return "Không trả lời được nữa";
   if (c.energy && s.energy < c.energy) return "Không đủ năng lượng";
   return null;
@@ -109,16 +119,21 @@ export function canAnswer(s, m, i) {
 // Chọn cách trả lời. Ghi kết quả vào tin nhắn và cộng chỉ số.
 export function answerEvent(s, m, i, rnd = Math.random) {
   if (canAnswer(s, m, i)) return null;
-  const c = evById(m.ev).choices[i];
+  const e = evOf(m), c = e.choices[i];
   const ok = rnd() < chanceOf(s, c);
   const o = ok || !c.bad ? c.ok : c.bad;
-  const fx = resolveFx(s, o.fx, m.pay);
+  const fx = resolveFx(s, o.fx, m.pay, m.fine);
+  // Có công ty quản lý thì công ty giữ một phần tiền deal (Chương 2).
+  if (e.kind === "deal" && s.contract && fx.money > 0) { fx.cut = Math.round(fx.money * s.contract.cut / 1000) * 1000; fx.money -= fx.cut; }
   if (c.energy) fx.energy = -c.energy;
-  applyFx(s, fx);
+  applyFx(s, fx, e.title);
+  if (o.set) (s.flags ||= {})[o.set] = true;
+  if (o.do) runDo(s, o.do);
   const later = (ok || !c.bad) ? (o.later || c.later) : o.later;
-  if (later && rnd() < (later.p ?? 1)) {
-    const [a, b] = later.days || [2, 3];
-    s.later.push({ ev: later.ev, day: s.day + a + Math.floor(rnd() * (b - a + 1)) });
+  for (const l of [later, e.next]) {
+    if (!l || rnd() >= (l.p ?? 1)) continue;
+    const [a, b] = l.days || [2, 3];
+    s.later.push({ ev: l.ev, day: s.day + a + Math.floor(rnd() * (b - a + 1)) });
   }
   m.ans = { i, ok, risky: chanceOf(s, c) < 1, fx, day: s.day };
   m.read = true;
@@ -131,6 +146,6 @@ export function expireEvents(s) {
     if (s.day < m.exp) continue;
     m.expired = true;
     const e = evById(m.ev);
-    if (e?.ignore) { m.ignoreFx = resolveFx(s, e.ignore.fx, m.pay); applyFx(s, m.ignoreFx); }
+    if (e?.ignore) { m.ignoreFx = resolveFx(s, e.ignore.fx, m.pay, m.fine); applyFx(s, m.ignoreFx, e.title); }
   }
 }

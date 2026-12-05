@@ -2,17 +2,19 @@
 // Chỉ đọc/ghi ván qua state.js và posts.js; luật chơi không đổi so với Phiên 1.
 import { UI, TOPICS, SLOTS, POST_TYPES, CAPTIONS, SKILLS, NIGHT_LINES, CAPTION_TEXT,
   APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS,
-  COMMENTS, VIDEO_UI, LIVE, EVENT_UI } from "./noi-dung.js";
+  COMMENTS, VIDEO_UI, LIVE, EVENT_UI, CHAPTERS, CHAPTER_UI, CONTRACT, SHOP, COURSE, SHOP_UI, WALLET_UI, ADS, RANKS, RANK_PERKS, RANK_UI, ITEM_ART } from "./noi-dung.js";
+import { raceNow, raceActive } from "./chapters.js";
+import { canBuy, buy, canLearn, learn, coursePrice, ledgerText, todayFlow, itemById } from "./money.js";
 import { newGame, load, save, wipe, sleep, outing, daySummary } from "./state.js";
 import { canPost, scorePost, applyPost } from "./posts.js";
 import { rankOf, nextRank, fmt } from "./followers.js";
 import { unread } from "./inbox.js";
-import { evById, pendingEvents, answerEvent, canAnswer, chanceOf, fmtMoney } from "./events.js";
+import { evOf, pendingEvents, answerEvent, canAnswer, chanceOf, fmtMoney, payFor } from "./events.js";
 import { character } from "./character.js";
 import { commentsFor, npcComments, colorOf } from "./comments.js";
 import { runLive } from "./live.js";
 import { seeded } from "./rand.js";
-import { svg, ICONS, drawPostArt } from "./sprites.js";
+import { svg, ICONS, drawPostArt, paint as paintRows } from "./sprites.js";
 import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme, drawRoundAva, mix } from "./ve.js";
 
 const fitEl = document.getElementById("fit"), phone = document.getElementById("phone");
@@ -20,7 +22,7 @@ const screen = document.getElementById("screen"), app = document.getElementById(
 
 let S = null, setupDraft = null, draft = null;
 let route = { app: null };           // app đang mở (null = màn hình chính)
-let innexTab = "feed", profileTab = "grid", chatWith = null, calSel = null, openFrom = null;
+let innexTab = "feed", profileTab = "grid", chatWith = null, calSel = null, openFrom = null, shopTab = "gear", shopMsg = "";
 let SW = 178, SH = 360;              // kích thước màn hình tính bằng chấm
 
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -76,6 +78,7 @@ function render(anim = false) {
   if (!S) { renderSetup(); return; }
   app.innerHTML = route.app ? appScreen(route.app, anim) : homeScreen();
   paint(app);
+  if (S.chapIntro && !route.app) chapterIntro();
 }
 
 function paint(root) {
@@ -91,6 +94,10 @@ function paint(root) {
   });
   root.querySelectorAll("canvas[data-art]").forEach(c => drawPostArt(c, c.dataset.art, TOPICS[c.dataset.art].bg, +c.dataset.seed || 0));
   root.querySelectorAll("canvas[data-rava]").forEach(paintRava);
+  root.querySelectorAll("canvas[data-item]").forEach(c => {
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
+    paintRows(x, ITEM_ART[c.dataset.item], ITEM_PAL, 0, 0, Math.floor(c.width / 12));
+  });
   root.querySelectorAll("canvas[data-ava]").forEach(c => character().draw(c, c.dataset.ava));
   root.querySelectorAll("canvas[data-chart]").forEach(c => {
     drawChart(c, +c.dataset.w, +c.dataset.h, [...(S.history || []).map(h => h.followers), S.followers]);
@@ -350,7 +357,24 @@ function finishPost(choice, r, live = null) {
     ${why.length ? `<div class="opts" style="margin-bottom:9px">${why.map(x => `<span class="chip">${x}</span>`).join("")}</div>` : ""}
     ${top.length ? `<div class="card bx peek"><div class="h">Dân mạng nói gì</div>${top.map(cmtRow).join("")}</div>` : ""}
     ${S.levelUps.map(k => `<p class="h" style="margin:0 0 6px;color:var(--violet)">Kỹ năng ${SKILLS[k]} lên cấp ${S.skills[k]}!</p>`).join("")}
+    ${rankUpLine()}
     <button class="btn" data-act="close-feed">Xem bảng tin</button>`);
+}
+
+function rankUpLine() {
+  if (!S.rankUp) return "";
+  const r = S.rankUp; S.rankUp = null; save(S);
+  return `<button class="rankup" data-act="ranks"><span class="h b">${esc(fill(RANK_UI.up, { rank: r }))}</span><span class="muted">${esc(RANK_PERKS[r] || "")}</span></button>`;
+}
+
+// Thẻ mở chương (hiện một lần trên màn hình chính khi chương mới bắt đầu).
+function chapterIntro() {
+  const c = CHAPTERS[S.chapIntro];
+  S.chapIntro = null; save(S);
+  if (!c) return;
+  overlay(`<div class="chap"><div class="chap-k">${esc(c.title.split(" · ")[0])}</div><div class="h b">${esc(c.title.split(" · ")[1] || "")}</div>
+    <p>${esc(c.line)}</p></div>
+    <button class="btn pink" data-act="open-chat">${CHAPTER_UI.open}</button><button class="btn alt" data-act="close">${CHAPTER_UI.later}</button>`);
 }
 
 // ---------- Bình luận ----------
@@ -409,7 +433,7 @@ function profileView() {
       <div class="pf-top">${rava(44, "me", S.today.storyUsed ? "new" : null)}
         <div class="pf-n"><div><b class="num">${photos.length + texts.length}</b><span>bài</span></div><div><b class="num">${fmt(S.followers)}</b><span>follower</span></div><div><b class="num">${S.rep}</b><span>uy tín</span></div></div></div>
       <div class="h" style="margin-top:4px">${esc(S.name)}</div>
-      <div class="pf-bio"><span class="rank">${r.name}</span> <span class="muted">· ${topicName(S.niche)} · @${esc(S.handle)}</span></div>
+      <div class="pf-bio"><button class="rank" data-act="ranks">${r.name}</button> <span class="muted">· ${topicName(S.niche)} · @${esc(S.handle)}</span></div>
       ${nr ? `<div class="prog"><i style="width:${pct}%"></i></div><div class="muted" style="margin-top:2px">Còn ${fmt(nr.at - S.followers)} follower nữa lên ${nr.name}</div>` : ""}
       <div class="pf-btns"><button class="btn alt" data-act="itab" data-v="post">Đăng bài</button><button class="btn alt" data-act="open" data-v="thongke">Thống kê</button></div></div>
     <div class="ptabs"><button class="${profileTab === "grid" ? "on" : ""}" data-act="ptab" data-v="grid" aria-label="Ảnh">${svg(ICONS.grid)}</button><button class="${profileTab === "text" ? "on" : ""}" data-act="ptab" data-v="text" aria-label="Tâm sự">${svg(ICONS.lines)}</button></div>
@@ -429,6 +453,7 @@ function flames(n) { return `<span class="flames" aria-label="Độ nóng ${n}/5
 function trendView() {
   const list = S.trends.slice().sort((a, b) => (a.age - b.age) || (b.heat - a.heat));
   return `<div class="searchbar">${svg(ICONS.search)}<span>Tìm trên Innex</span></div>
+    ${raceCard()}
     <div class="sec h">Đang thịnh hành</div>
     ${list.map((t, i) => `<div class="tr-row">
       <div class="tr-main"><div class="muted">${i + 1} · ${topicName(t.topic)} · ${t.age === 0 ? `<span class="new-t">Mới lên</span>` : "Đang thịnh hành"}</div>
@@ -437,6 +462,16 @@ function trendView() {
         <div class="tr-sub muted">${flames(t.heat)} <span class="${t.daysLeft === 1 ? "hot-t" : ""}">${t.daysLeft === 1 ? "hết hôm nay" : `còn ${t.daysLeft} ngày`}</span></div></div>
       <button class="pill" data-act="catch" data-v="${esc(t.tag)}">Bắt trend</button></div>`).join("")}
     <div class="hint">Đăng đúng chủ đề của trend để được đẩy bài. Trend mới lên hôm nay mà bắt ngay thì điểm nhân đôi.</div>`;
+}
+
+// Cuộc đua Gương mặt mới (Chương 1) hiện trên đầu app Trend.
+function raceCard() {
+  if (!raceActive(S)) return "";
+  const r = raceNow(S), max = Math.max(1, r.me, r.them);
+  return `<div class="race"><div class="h">${CHAPTER_UI.race}</div>
+    <div class="race-r"><span>${esc(S.handle)}</span><span class="track"><i style="width:${Math.round(r.me / max * 100)}%"></i></span><b>+${fmt(r.me)}</b></div>
+    <div class="race-r them"><span>${esc(r.rival)}</span><span class="track"><i style="width:${Math.round(r.them / max * 100)}%"></i></span><b>+${fmt(r.them)}</b></div>
+    <div class="muted">${r.left > 0 ? fill(CHAPTER_UI.raceLine, { d: r.left, me: fmt(r.me), them: fmt(r.them), rival: r.rival }).replace(/ · cậu.*$/, "") : CHAPTER_UI.raceLast}</div></div>`;
 }
 
 // ---------- Tin nhắn (kiểu hộp thư riêng) ----------
@@ -469,10 +504,12 @@ function threadView() {
 }
 
 // ---------- Sự kiện trong tin nhắn (Phiên 3) ----------
-const evText = (t, m) => fill(t, { pay: m.pay ? fmtMoney(m.pay) : "", name: S.name });
+const evText = (t, m) => fill(t, { pay: m.pay ? fmtMoney(m.pay) : "", name: S.name, ...(m.vars || {}),
+  salary: m.vars ? fmtMoney(m.vars.salary) : "", fine: m.vars ? fmtMoney(m.vars.fine) : "" });
 function fxChips(fx = {}, lv = []) {
   const F = EVENT_UI.fx, sg = n => (n > 0 ? "+" : "−") + Math.abs(n), out = [];
   if (fx.money) out.push([fx.money > 0 ? "up" : "down", `${fx.money > 0 ? "+" : "−"}${fmtMoney(fx.money)}${F.money}`]);
+  if (fx.cut) out.push(["down", `${fill(CHAPTER_UI.cut, { n: Math.round(S.contract?.cut * 100 || 0) })}: −${fmtMoney(fx.cut)}${F.money}`]);
   if (fx.fol) out.push([fx.fol > 0 ? "up" : "down", `${sg(fx.fol)} ${F.fol}`]);
   for (const k of ["rep", "mood", "hot"]) if (fx[k]) out.push([fx[k] > 0 ? "up" : "down", `${F[k]} ${sg(fx[k])}`]);
   if (fx.energy) out.push(["", `${sg(fx.energy)} ${F.energy}`]);
@@ -481,7 +518,7 @@ function fxChips(fx = {}, lv = []) {
   return out.length ? `<div class="fx">${out.map(([c, t]) => `<span class="chip ${c}">${esc(t)}</span>`).join("")}</div>` : "";
 }
 function eventBubbles(m) {
-  const e = evById(m.ev);
+  const e = evOf(m);
   if (!e) return "";
   const them = lines => `<div class="brow">${rava(14, senderLook(m.from))}<div class="bstack">${lines.map(t => `<div class="bubble">${esc(evText(t, m))}</div>`).join("")}</div></div>`;
   let html = them(e.msgs);
@@ -490,11 +527,12 @@ function eventBubbles(m) {
     const mine = [].concat(c.me || c.label);
     html += `<div class="brow me"><div class="bstack">${mine.map(t => `<div class="bubble">${esc(evText(t, m))}</div>`).join("")}</div></div>`;
     if (o.say?.length) html += them(o.say);
-    html += (m.ans.risky ? `<div class="fx"><span class="chip ${m.ans.ok ? "new" : "bad"}">${m.ans.ok ? EVENT_UI.ok : EVENT_UI.fail}</span></div>` : "") + fxChips(m.ans.fx, m.ans.lv);
+    html += (m.ans.risky ? `<div class="fx"><span class="chip ${m.ans.ok ? "new" : "bad"}">${m.ans.ok ? EVENT_UI.ok : EVENT_UI.fail}</span></div>` : "") + fxChips(m.ans.fx, m.ans.lv)
+      + (m.ans.rank ? `<div class="fx"><span class="chip new">${esc(fill(RANK_UI.up, { rank: m.ans.rank }))}</span></div>` : "");
   } else if (m.expired) {
     html += `<div class="dayline">${EVENT_UI.expired}</div>${fxChips(m.ignoreFx)}`;
   } else {
-    html += `<div class="qr"><div class="muted c">${EVENT_UI.expires}</div>${e.choices.map((c, i) => {
+    html += `<div class="qr">${m.exp < 1e8 ? `<div class="muted c">${EVENT_UI.expires}</div>` : ""}${e.choices.map((c, i) => {
       const why = canAnswer(S, m, i), p = chanceOf(S, c), bits = [];
       if (c.energy) bits.push(fill(EVENT_UI.energy, { n: c.energy }));
       if (c.risk) bits.push(fill(EVENT_UI.skill, { skill: SKILLS[c.risk], lv: S.skills[c.risk] }));
@@ -557,7 +595,7 @@ function statsView() {
       ${canvasPx(`data-chart data-w="${w}" data-h="60"`, w, 60)}
       <div class="muted" style="margin-top:3px;display:flex;justify-content:space-between"><span>ngày 1</span><span style="color:var(--pink)">■ hôm nay: ${fmt(S.followers)}</span></div></div>
     <div class="card bx"><div class="h">Chỉ số</div>${bar("Độ hot", S.hot, 100)}${bar("Tâm trạng", S.mood, 100)}${bar("Uy tín", S.rep, 100)}
-      <div class="muted" style="margin-top:4px">Tiền: ${fmt(S.money)}đ</div></div>
+      <div class="muted" style="margin-top:4px">Tiền: ${fmtMoney(S.money)}đ</div></div>
     <div class="card bx"><div class="h">Kỹ năng</div>${Object.entries(SKILLS).map(([k, n]) => bar(n, S.skills[k], 10, `${S.skills[k]}/10`)).join("")}
       <p class="muted" style="margin:4px 0 0">Đăng bài nào thì kỹ năng của loại bài đó lên dần.</p></div>
     ${best ? `<div class="card bx"><div class="h">Bài nhiều tim nhất</div>Ngày ${best.day} · ${topicName(best.topic)} · <span class="heart">♥</span> ${fmt(best.likes)} · ${best.rating}</div>` : ""}`;
@@ -571,14 +609,108 @@ function settingsView() {
     <p class="muted c" style="margin-top:12px">Your Idol · Mini Corner<br>Chữ pixel: Galmuri (giấy phép OFL)</p>`;
 }
 
-function soonView(id) {
-  const s = SOON[id];
-  return `<div class="soon"><canvas data-icon="${id}" data-sz="60"></canvas><div class="h">${s.title}</div>
-    ${s.lines.map(l => `<p>${esc(fill(l, { money: fmt(S.money) }))}</p>`).join("")}<p class="note chip">${s.note}</p></div>`;
+
+// ---------- Ví (Phiên 4) ----------
+const ITEM_PAL = { k: "#2d2a32", w: "#ffffff", p: "#ff7aa0", r: "#e0435c", y: "#ffd25a", o: "#f29a3d", b: "#6fa8e8",
+  g: "#5aa85a", a: "#4bb8d6", c: "#a07850" };
+const itemIcon = (art, s = 24) => canvasPx(`data-item="${art}"`, s, s);
+const vnd = n => Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const money = (n, sign = false) => `${sign ? (n > 0 ? "+" : "−") : ""}${vnd(n)}đ`;
+
+function walletView() {
+  const f = todayFlow(S), W = WALLET_UI;
+  const adsOn = S.followers >= ADS.at || S.today.startFollowers >= ADS.at;
+  let lastDay = 0;
+  const hist = (S.ledger || []).map(e => {
+    const line = e.day !== lastDay ? `<div class="tx-day muted">${fill(W.day, { d: e.day })}${e.day === S.day ? " · " + W.today : ""}</div>` : "";
+    lastDay = e.day;
+    return `${line}<div class="tx"><span class="tx-i ${e.amt > 0 ? "up" : "down"}">${e.amt > 0 ? "+" : "−"}</span><span class="tx-t">${esc(ledgerText(e))}</span><b class="tx-a ${e.amt > 0 ? "up" : ""}">${money(e.amt, true)}</b></div>`;
+  }).join("");
+  return `<div class="wal">
+      <div class="wal-l">${W.balance}</div>
+      <div class="wal-b"><b class="num">${vnd(S.money)}</b><span>đ</span></div>
+      <div class="wal-f"><span>${W.today}</span><span>${W.in} <b>+${fmtMoney(f.inn)}</b></span><span>${W.out} <b>−${fmtMoney(f.out)}</b></span></div></div>
+    <div class="wal-acts">
+      <button class="wal-a" data-act="open" data-v="shop"><canvas data-icon="shop" data-sz="20"></canvas><span>${W.shop}</span></button>
+      <button class="wal-a" data-act="ranks"><span class="wal-ic">${svg(ICONS.flame)}</span><span>${RANK_UI.title}</span></button>
+      <button class="wal-a" data-act="open" data-v="thongke"><canvas data-icon="thongke" data-sz="20"></canvas><span>${appInfo("thongke").name}</span></button></div>
+    <div class="card bx ${adsOn ? "" : "muted"}">${adsOn ? W.adsOn : W.adsOff}</div>
+    ${S.contract ? `<div class="card bx"><div class="h">${esc(fill(CHAPTER_UI.contract, { who: S.contract.who }))}</div>
+      <div>${CHAPTER_UI.salary}: ${money(payFor(CONTRACT.salary, S.followers))} / 7 ngày</div>
+      <div class="muted">${fill(CHAPTER_UI.cut, { n: Math.round(S.contract.cut * 100) })} · ${CHAPTER_UI.boost}</div></div>` : ""}
+    <div class="sec h">${W.history}</div>
+    <div class="card bx tx-list">${hist || `<div class="muted">${W.empty}</div>`}</div>`;
+}
+
+// ---------- Shop (Phiên 4) ----------
+const boostText = b => Object.entries(b).filter(([k]) => k !== "topics").map(([k, v]) => `+${Math.round(v * 100)}% ${SHOP_UI.boost[k]}`).join(" · ")
+  + (b.topics ? ` (${b.topics.map(topicName).join(", ").toLowerCase()})` : "");
+const whyText = (why, item) => why === "locked" ? fill(SHOP_UI.locked, { f: fmt(item.minF) }) : why === "full" ? SHOP_UI.energyFull : SHOP_UI[why] || "";
+
+function prodRow({ act, v, icon, name, price, desc, chip, why, minF }) {
+  const done = why === "owned" || why === "max";
+  const note = why ? ` <span class="muted">· ${esc(whyText(why, { minF }))}</span>` : "";
+  return `<div class="prod ${done ? "own" : ""}">
+    <div class="prod-top">${itemIcon(icon)}<div class="prod-n"><div class="h">${esc(name)}</div><div class="prod-p">${done ? `<span class="muted">${esc(whyText(why, {}))}</span>` : money(price) + note}</div></div>
+      ${done ? "" : `<button class="pill ${why ? "off" : ""}" data-act="${act}" data-v="${esc(v)}" ${why ? "disabled" : ""}>${SHOP_UI.buy}</button>`}</div>
+    <div class="prod-d muted">${esc(desc)}</div>${chip ? `<div class="prod-c"><span class="chip up">${esc(chip)}</span></div>` : ""}</div>`;
+}
+
+function shopView() {
+  const U = SHOP_UI;
+  let list = "";
+  if (shopTab === "course") {
+    list = Object.keys(SKILLS).map(k => {
+      const lv = S.skills[k], why = canLearn(S, k);
+      return prodRow({ act: "learn", v: k, icon: "book", name: COURSE.name[k], price: coursePrice(lv),
+        desc: lv >= 10 ? `${SKILLS[k]} ${lv}/10` : `${SKILLS[k]}: cấp ${lv} → ${lv + 1}`, why });
+    }).join("");
+  } else {
+    list = SHOP.filter(i => i.tab === shopTab).map(i => prodRow({ act: "buy", v: i.id, icon: i.icon, name: i.name, price: i.price,
+      desc: i.desc, chip: i.boost ? boostText(i.boost) : "", why: canBuy(S, i), minF: i.minF })).join("");
+  }
+  const note = shopTab === "gear" ? U.gearNote : shopTab === "course" ? COURSE.desc : U.selfNote;
+  const msg = shopMsg; shopMsg = "";
+  return `<div class="shop-top"><div class="searchbar">${svg(ICONS.search)}<span>Tìm trong Shop</span></div><span class="chip gold-c">${money(S.money)}</span></div>
+    <div class="stabs">${Object.entries(U.tabs).map(([k, n]) => `<button class="${k === shopTab ? "on" : ""}" data-act="stab" data-v="${k}">${n}</button>`).join("")}</div>
+    ${msg ? `<div class="fx" style="margin:0 0 5px"><span class="chip up">${esc(msg)}</span></div>` : ""}
+    <p class="muted" style="margin:0 1px 5px">${note}</p>
+    ${list}`;
+}
+
+function askBuy(kind, v) {
+  const isCourse = kind === "learn";
+  const name = isCourse ? COURSE.name[v] : itemById(v).name, price = isCourse ? coursePrice(S.skills[v]) : itemById(v).price;
+  const icon = isCourse ? "book" : itemById(v).icon;
+  if (price < 1000000) { doBuy(kind, v); return; }
+  overlay(`<div class="prof">${itemIcon(icon, 36)}<div><div class="h b">${esc(name)}</div><div class="prod-p">${money(price)}</div></div></div>
+    <p>${esc(fill(SHOP_UI.confirm, { name, price: money(price) }))}</p>
+    <p class="muted">${esc(fill(SHOP_UI.after, { money: money(S.money - price) }))}</p>
+    <button class="btn pink" data-act="buy-go" data-v="${kind}:${esc(v)}">${SHOP_UI.ok}</button><button class="btn alt" data-act="close">${SHOP_UI.cancel}</button>`);
+}
+function doBuy(kind, v) {
+  closeOverlay();
+  const ok = kind === "learn" ? learn(S, v) : buy(S, itemById(v));
+  if (ok) { shopMsg = fill(SHOP_UI.bought, { name: kind === "learn" ? COURSE.name[v] : itemById(v).name }); save(S); }
+  render(); keepShopScroll();
+}
+let shopScroll = 0;
+function keepShopScroll() { const el = document.getElementById("view"); if (el) el.scrollTop = shopScroll; }
+
+// ---------- Bảng cấp bậc ----------
+function showRanks() {
+  const cur = rankOf(S.followers);
+  overlay(`<div class="h b" style="margin-bottom:5px">${RANK_UI.title}</div>
+    <div class="ranks">${RANKS.map(r => {
+      const on = r === cur, done = S.followers >= r.at;
+      return `<div class="rk ${on ? "on" : ""} ${done ? "done" : ""}"><span class="rk-f num">${fmt(r.at)}</span><div class="rk-b"><div class="h">${r.name}${on ? ` <span class="chip new">${RANK_UI.you}</span>` : ""}</div>
+        <div class="muted">${esc(RANK_PERKS[r.name] || "")}</div></div></div>`;
+    }).join("")}</div>
+    <button class="btn alt" data-act="close">Đóng</button>`);
 }
 
 const VIEWS = { chat: chatView, trend: trendView, lich: calView, anh: photosView, thongke: statsView, caidat: settingsView,
-  vi: () => soonView("vi"), shop: () => soonView("shop") };
+  vi: walletView, shop: shopView };
 
 // ---------- Tạo tài khoản (màn đăng ký Innex) ----------
 function slug(t) {
@@ -630,13 +762,15 @@ function overlay(html, cls = "") {
 }
 function closeOverlay() { screen.querySelectorAll(".overlay").forEach(o => o.remove()); }
 
+const expiring = () => pendingEvents(S).filter(m => m.exp < 1e8).length;
 function askSleep() {
   const sum = daySummary(S);
   const line = !sum.posts ? NIGHT_LINES.rest : sum.gained >= 50 || (sum.best && sum.best.viral) ? NIGHT_LINES.great : sum.gained >= 5 ? NIGHT_LINES.good : NIGHT_LINES.quiet;
   overlay(`<div class="h b">Hết ngày ${S.day}</div><p class="muted" style="margin:2px 0 0">${line}</p>
     <div class="rows"><div class="bx"><b class="num" style="color:var(--teal)">+${fmt(sum.gained)}</b><span class="muted">follower hôm nay</span></div><div class="bx"><b class="num">${fmt(sum.likes)}</b><span class="muted">lượt thích</span></div>
       <div class="bx"><b class="num">${sum.posts}</b><span class="muted">bài đã đăng</span></div><div class="bx"><b class="num">${S.today.startHot} → ${S.hot}</b><span class="muted">độ hot</span></div></div>
-    ${pendingEvents(S).length ? `<p style="color:var(--pink-d)">${fill(EVENT_UI.sleepWarn, { n: pendingEvents(S).length })}</p>` : ""}
+    ${sum.ads ? `<p><span class="gold">+${money(sum.ads)}</span> ${WALLET_UI.what.ads.toLowerCase()} về ví tối nay.</p>` : ""}
+    ${expiring() ? `<p style="color:var(--pink-d)">${fill(EVENT_UI.sleepWarn, { n: expiring() })}</p>` : ""}
     ${S.energy ? `<p class="muted">Còn ${S.energy} năng lượng chưa dùng. Ngủ sớm thì mai tâm trạng tốt hơn.</p>` : ""}
     <p class="muted">Qua đêm độ hot nguội bớt, trend cũ có thể hết, trend mới lên.</p>
     <button class="btn" data-act="sleep-go">Ngủ thôi</button><button class="btn alt" data-act="close">Chưa, quay lại</button>`);
@@ -708,9 +842,14 @@ screen.addEventListener("click", e => {
     case "thread": chatWith = v; S.inbox.forEach(m => { if (m.from === v) { m.read = true; m.open = true; } }); save(S); render(); toBottom(); return;
     case "chat-list": chatWith = null; keepScroll = false; break;
     case "ev-pick": { const [id, i] = v.split(":").map(Number), m = S.inbox.find(x => x.id === id);
-      if (m && answerEvent(S, m, i)) { m.ans.lv = S.levelUps.slice(); save(S); }
+      if (m && answerEvent(S, m, i)) { m.ans.lv = S.levelUps.slice(); if (S.rankUp) { m.ans.rank = S.rankUp; S.rankUp = null; } save(S); }
       render(); toBottom(); return; }
     case "like": liked.has(v) ? liked.delete(v) : liked.add(v); break;
+    case "stab": shopTab = v; keepScroll = false; break;
+    case "buy": case "learn": shopScroll = document.getElementById("view")?.scrollTop || 0; askBuy(act, v); return;
+    case "buy-go": { const [k, id] = v.split(":"); doBuy(k, id); return; }
+    case "ranks": showRanks(); return;
+    case "open-chat": closeOverlay(); openApp("chat"); return;
     case "ptab": profileTab = v; break;
     case "story": showStory(+v); return;
     case "story-new": innexTab = "post"; draft.type = "story"; keepScroll = false; break;
