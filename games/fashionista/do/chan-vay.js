@@ -50,10 +50,10 @@ function tier(cv, c, y0, y1, w0, w1, { p = 2.6, a = 0.9, dip = 1, group = "tier"
   return s;
 }
 // viền ren ở gấu: dải màu c2 lượn sóng, lỗ ren chấm thưa
-function lace(cv, s, c2, h = 3.5, a = 1.1, p = 2.4, group = "lace") {
+function lace(cv, s, c2, h = 3.5, a = 1.1, p = 2.4, group = "lace", holes = true) {
   const m = area((x, y) => { const hy = s.hemAt(x); return Math.abs(x - 36) <= s.w(y, x > 36) + 0.3 && y > hy - h && y <= hy + a * Math.sqrt(Math.abs(Math.sin((Math.PI * (x - 36)) / p))); });
   paint(cv, m, c2, { R: 2, group });
-  ink(cv, and(m, area((x, y) => { const hy = s.hemAt(x); return y < hy && y > hy - h + 1.2 && (Math.floor(x) + Math.floor(y * 1.3)) % 3 === 0; })), c2, 1);
+  if (holes) ink(cv, and(m, area((x, y) => { const hy = s.hemAt(x); return y < hy && y > hy - h + 1.2 && (Math.floor(x) + Math.floor(y * 1.3)) % 3 === 0; })), c2, 1);
   return m;
 }
 // nơ nhỏ ở cạp hoặc giữa váy
@@ -239,14 +239,16 @@ export const skirts = {
     },
   },
   cascade: {
-    name: "Cascade skirt", colors: ["#eeeaf4", "#e9b8c4"], tags: tag("rare", ["elegant", "cute"], ["wedding", "party"]),
+    name: "Cascade skirt", colors: ["#f7f1ea", "#e9b8c4"], tags: tag("rare", ["elegant", "cute"], ["wedding", "party"]),
     draw(cv, [c, c2]) {
-      // gấu chữ V ngược: giữa ngắn, hai bên rủ dài, mép bèo màu c2 chạy theo gấu
-      const hemFn = scal((x) => 87 + Math.abs(x - 36) * 1.05, 2.6, 1);
-      const s = shape({ hem: 104, hw: 15.6, bulge: 0.3, hemFn });
-      const L = []; for (const k of [3, 7, 11]) for (const sg of [-1, 1]) for (let y = 74; y < 87 + k * 1.05 - 2; y++) L.push([Math.round(36 + sg * (k * (y - 71) / (16 + k))), y, 2]);
+      // lớp lót màu c2 ló ra ở giữa; lớp ngoài gấu cong chữ U (giữa ngắn, hai bên rủ dài), mép bèo chạy theo gấu
+      const lin = shape({ hem: 94, hw: 13.4, dip: 0.6, hemFn: scal(curve(94, 13.4, 13.4, 0.6), 2.4, 0.9) });
+      paint(cv, lin.m, c2, { R: 3, group: "lining", lines: folds(lin, [-0.3, 0.3], { a: 10 }) });
+      const u = (x) => Math.min(1, Math.abs(x - 36) / 15.4);
+      const s = shape({ hem: 98, hw: 15.4, bulge: 0.6, hemFn: scal((x) => 86.5 + 10 * u(x) ** 2, 2.6, 1) });
+      const L = []; for (const k of [0.25, 0.5, 0.75]) for (const sg of [-1, 1]) for (let y = 75; ; y++) { const x = 36 + sg * k * s.w(y, sg > 0); if (y > s.hemAt(x) - 2) break; L.push([Math.round(x), y, 2]); }
       paint(cv, s.m, c, { R: 4, group: "bottom", lines: L });
-      lace(cv, s, c2, 2.4, 1.2, 2.2, "frill");
+      lace(cv, s, c, 2.2, 1.1, 2.2, "frill", false);
       band(cv, c);
       bowAt(cv, c2, 36, 72.6, 0.9);
     },
@@ -254,11 +256,15 @@ export const skirts = {
   petal: {
     name: "Petal skirt", colors: ["#f6cdd6", "#8a7fa8"], tags: tag("rare", ["cute", "fantasy"], ["party", "date"]),
     draw(cv, [c, c2]) {
-      const s = shape({ hem: 90, hw: 14.6, bulge: 0.4, hemFn: (x) => 88 + 2.6 * Math.abs(Math.cos((Math.PI * (x - 36)) / 7.2)) });
-      // mép các cánh chồng lên nhau: nét cong từ cạp xuống chỗ gấu nhọn lên
-      const L = []; for (const x0 of [32.4, 39.6, 25.2, 46.8]) for (let y = 75; y < 89; y++) L.push([Math.round(x0 + Math.sin((y - 75) / 9) * 1.4), y, 2]);
-      paint(cv, s.m, c, { R: 4, group: "bottom", lines: L });
-      ink(cv, and(s.m, area((x, y) => (Math.floor(x) * 3 + Math.floor(y) * 7) % 13 === 0 && y > 77 && y < 87)), c2, 4);
+      // 5 cánh hoa tròn đầu chồng lên nhau: hai cánh sau, hai cánh giữa, một cánh trước
+      paint(cv, shape({ hem: 84, hw: 12, dip: 0 }).m, c, { R: 3, group: "pbase", bias: -0.2 });
+      const leaf = (x0, hw, yb, ym = 83) => area((x, y) => {
+        if (y < 71 || y > yb) return false;
+        const w = y <= ym ? hw * (0.6 + (0.4 * (y - 71)) / (ym - 71)) : hw * Math.sqrt(Math.max(0, 1 - ((y - ym) / (yb - ym)) ** 2));
+        return Math.abs(x - x0) <= w;
+      });
+      const P = [[25.6, 5.4, 89, -0.15], [46.4, 5.4, 89, -0.15], [30.4, 5.6, 91, -0.05], [41.6, 5.6, 91, -0.05], [36, 5.8, 92.5, 0.05]];
+      P.forEach(([x0, hw, yb, b], k) => paint(cv, leaf(x0, hw, yb), c, { R: 4, group: "petal" + k, bias: b, lines: vl(Math.round(x0), 78, Math.round(yb) - 3, 4, 2) }));
       band(cv, c);
       bowAt(cv, c2, 36, 72.4, 0.9);
     },
