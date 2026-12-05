@@ -4,6 +4,7 @@ import { START, advance, sleep, morningDue, clockText, makeClock, norm, skyAt, M
 import { dateOf, seasonOf, eventOn, nextEvent, sunMin, isWeekEnd, EVENTS, SEASON_DAYS, SUN } from "./lich.js";
 import { giftFor, takeGift, startOwned, codesInLook, COINS, ALL_OWNED_COINS } from "./qua.js";
 import { stockFor, shelfToday, styleFor, isLimited, buy, isOpen, priceOf, PRICE, SHELF, SHOP_STYLES } from "./cua-hang.js";
+import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, tasteOf, talk, dialog, cleanFriends, LINES, MAX_HEARTS } from "./npc.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote } from "./luu.js";
 
 let pass = 0, fail = 0;
@@ -55,11 +56,11 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null });
-eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {} });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {} });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {} });
 const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]) });
-eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null });
+eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {} });
 const s5 = makeSave(look, closet, { day: 8, min: 600 }, { coins: 5, owned: [], place: { where: "street", x: 412.6 }, shop: { day: 8, style: "cute", codes: ["top/a", 3] } });
 eq("ván v5 giữ chỗ đứng và kệ cửa hàng", [readSave(JSON.parse(JSON.stringify(s5))).place, readSave(JSON.parse(JSON.stringify(s5))).shop], [{ where: "street", x: 413 }, { day: 8, style: "cute", codes: ["top/a"] }]);
 eq("chỗ lạ thì về nhà", readSave({ ...s5, place: { where: "moon" } }).place, { where: "home", x: null });
@@ -153,6 +154,46 @@ eq("tiệm mở 9:00, đóng 21:00", [isOpen(8 * 60 + 59), isOpen(9 * 60), isOpe
 const limCat = [{ code: "x/fan", rarity: "common", styles: ["fantasy"], themes: [] }, { code: "x/hal", rarity: "common", styles: [], themes: ["halloween"] }, { code: "x/ok", rarity: "common", styles: ["cute"], themes: [] }];
 let limGift = false; for (let w = 1; w <= 50; w++) if (giftFor(w * 7, new Set(), limCat).code !== "x/ok") limGift = true;
 eq("quà Chủ nhật không ra đồ giới hạn; chỉ còn đồ giới hạn thì bù xu", [limGift, giftFor(7, new Set(["x/ok"]), limCat)], [false, { kind: "coins", n: ALL_OWNED_COINS }]);
+
+// ---- NPC có giờ giấc (Mốc 4) ----
+const mira = npcById("mira"), rose = npcById("rose"), kai = npcById("kai");
+eq("Mira 8:00 thứ Hai ở quán", whereIs(mira, { day: 1, min: 480 }), { at: "cafe", x: 772 });
+eq("Mira 15:00 sang ghế công viên (giờ cuối khung trước thuộc khung sau)", whereIs(mira, { day: 1, min: 900 }).at, "bench");
+eq("Mira 21:00 về nhà", whereIs(mira, { day: 1, min: 1260 }), null);
+eq("Rose 12:30 ở trong tiệm, không đứng trên phố", [whereIs(rose, { day: 2, min: 750 }).at, onStreet({ day: 2, min: 750 }).some((o) => o.npc.id === "rose"), inShop({ day: 2, min: 750 }).map((n) => n.id)], ["shop", false, ["rose"]]);
+eq("Kai Chủ nhật 11:00 không ra biển, 14:00 ở quán", [whereIs(kai, { day: 7, min: 660 }), whereIs(kai, { day: 7, min: 840 }).at], [null, "cafe"]);
+eq("Kai thứ Bảy 11:00 ở biển", whereIs(kai, { day: 6, min: 660 }).at, "sea");
+eq("3:00 sáng phố vắng", onStreet({ day: 3, min: 180 }).length, 0);
+let gap = false; for (const n of NPCS) for (const sc of n.schedule) if (!(sc.from < sc.to) || (sc.at !== "shop" && !(sc.x > 0))) gap = true;
+eq("bảng giờ hợp lệ (từ < đến, đứng phố thì có chỗ)", gap, false);
+eq("bộ đồ đổi theo mùa", [npcLook(mira, 1).top.id, npcLook(mira, 8).dress.id, npcLook(mira, 22).other.id], ["striped", "sundress", "muffler"]);
+let linesOk = true;
+for (const n of NPCS) for (const k of ["intro", "morning", "afternoon", "evening", "spring", "summer", "autumn", "winter", "love", "like", "meh", "again", "m5", "m10", "newYear", "beachDay", "halloween", "christmas"]) {
+  const v = LINES[n.id][k]; if (!v || !v.en?.length || v.en.length !== v.vi?.length) linesOk = false;
+}
+eq("đủ câu thoại hai thứ tiếng cho mọi NPC", linesOk, true);
+const NCAT = [{ slot: "top", id: "c1", styles: ["cute"] }, { slot: "skirt", id: "c2", styles: ["cute", "casual"] }, { slot: "shoes", id: "e1", styles: ["elegant"] }, { slot: "hair", id: "h", styles: ["cute"] }];
+const lookCute = { hair: { id: "h" }, top: { id: "c1" }, skirt: { id: "c2" }, shoes: { id: "e1" }, skin: "#fff" };
+eq("gu: 2/3 món dễ thương thì Mira mê", tasteOf(mira, lookCute, NCAT), { n: 3, hit: 2, verdict: "love" });
+eq("gu: 1 món sang trọng thì Rose khen vừa", tasteOf(rose, lookCute, NCAT).verdict, "like");
+eq("gu: không món nào hợp thì Kai chê nhẹ", tasteOf(kai, lookCute, NCAT).verdict, "meh");
+let fr = {}, res = talk(fr, "mira", { day: 4, min: 500 }, lookCute, NCAT);
+eq("lần đầu gặp: +1 tim nói chuyện +1 tim hợp gu", [res.first, res.gained, res.hearts], [true, 2, 2]);
+res = talk(res.friends, "mira", { day: 4, min: 600 }, lookCute, NCAT);
+eq("cùng ngày nói lại: không thêm tim", [res.first, res.again, res.gained, res.hearts], [false, true, 0, 2]);
+res = talk(res.friends, "mira", { day: 5, min: 600 }, { top: { id: "e1" } }, NCAT);
+eq("ngày mới, đồ không hợp gu: chỉ +1", [res.gained, res.hearts], [1, 3]);
+fr = { kai: { hearts: 9, met: true, talkDay: 1, likeDay: 0 } };
+res = talk(fr, "kai", { day: 2, min: 700 }, lookCute, NCAT);
+eq("tim tối đa 10, chạm mốc 10", [res.hearts, res.milestone], [MAX_HEARTS, 10]);
+eq("dọn dữ liệu bạn bè lạ", cleanFriends({ mira: { hearts: 99, met: 1 }, ghost: { hearts: 3 } }), { mira: { hearts: 10, met: true, talkDay: 0, likeDay: 0 } });
+const first = talk({}, "rose", { day: 1, min: 600 }, lookCute, NCAT);
+eq("thoại lần đầu: giới thiệu 2 câu + nhận xét đồ", dialog("rose", first, { day: 1, min: 600 }, "vi", () => 0).length, 3);
+eq("thoại ngày lễ: Tết thì chúc Tết", dialog("mira", { verdict: "meh", gained: 1 }, { day: 1, min: 600 }, "en", () => 0)[0], LINES.mira.newYear.en[0]);
+eq("nói lại cùng ngày không thêm tim: chỉ 1 câu", dialog("kai", { again: true, gained: 0, verdict: "love" }, { day: 3, min: 600 }, "en", () => 0).length, 1);
+const s6 = makeSave(look, closet, { day: 9, min: 600 }, { friends: res.friends });
+eq("ván v6 giữ tim thân thiết", readSave(JSON.parse(JSON.stringify(s6))).friends.kai.hearts, 10);
+eq("ván v5 cũ chưa có bạn", readSave({ ...s5 }).friends, {});
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----
