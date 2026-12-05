@@ -2,7 +2,7 @@
 // 12 quần tất, 12 kiểu đặc biệt (ống chân len, ống bọc ren/voan, giáp, dây đai). Ô "No socks" của tấm tham khảo
 // là nút bỏ tất có sẵn trong game, nên tấm này có 59 món.
 // Knee socks, Thigh-highs là đồ khởi đầu (giữ mã cũ, đổi tên hiển thị).
-// Lớp: mọi món ở lớp 10 (dưới quần váy, dưới giày). Tất có bàn chân: ghi màu vào ctx.foot để giày thấp, sandal
+// Lớp: mọi món ở lớp 10 (dưới quần váy, dưới giày), trừ ống bọc ren/voan ở lớp 31 (trùm lên mũi giày, xem overShoe). Tất có bàn chân: ghi màu vào ctx.foot để giày thấp, sandal
 // tô mu bàn chân theo màu tất thay cho màu da (bareFoot trong giay.js).
 import { mask, ellipse, poly, paint, L2, union, ink, legPart, sym } from "../dang.js";
 import { minus, XF, W, H } from "../hd.js";
@@ -96,6 +96,19 @@ const knot = (x, y, r = 0.7) => { const m = ellipse(mask(), x, y, r, r); return 
 const net = (m, p = 3) => { const o = mask(); for (let i = 0; i < m.length; i++) { if (!m[i]) continue; const x = i % W, y = (i / W) | 0, X = x < 36 ? x : 71 - x; if (md(X + y, p) === 0 || md(X - y, p) === 0) o[i] = 1; } return o; };
 // dây đeo thẳng (dây nịt tất kéo lên dưới váy)
 const strapUp = (x0, y0, y1, w = 0.9) => zone((x, y) => y >= y0 && y <= y1 && Math.abs(x - (x0 + (legAt(y)[0] - 30.6))) <= w / 2);
+// ống bọc trùm lên mũi giày (lớp 31, trên giày): không vẽ đè lên quần váy đã mặc; phần dưới y127 chỉ vẽ
+// khi phía trên là chân hay tất (giày thấp), để không trùm lên boot cao cổ hay váy dài
+const FREE = (cv, o) => o < 0 || ["legs", "skin"].includes(cv.pieces[o].group) || String(cv.pieces[o].group).startsWith("sock");
+function overShoe(cv, m) {
+  const yS = Math.floor(XF.fwd(36, 127)[1]), [cL, yA] = XF.fwd(30.4, 123).map(Math.floor), o = mask();
+  const low = (x) => { const own = cv.owner[yA * W + (x < 36 ? cL : 71 - cL)]; return own >= 0 && FREE(cv, own); };   // giữa ống chân ở y123 còn là chân/tất
+  for (let i = 0; i < m.length; i++) {
+    if (!m[i]) continue;
+    const x = i % W, y = (i / W) | 0;
+    if (y >= yS ? low(x) : FREE(cv, cv.owner[i])) o[i] = 1;
+  }
+  return o;
+}
 // đồ kim loại nhỏ (khoen, khoá, tim): tô sáng, viền tối
 const metal = (cv, m, c, g = "metal") => paint(cv, m, c, { R: 1, group: g, bias: 0.15 });
 
@@ -265,17 +278,21 @@ export const socks = {
   ringGarter: {
     name: "Ring garter", colors: ["#2b2632", "#d8d4cc"], tags: tag("common", ["street"], ["concert"]),
     draw(cv, [c, c2]) {
-      paint(cv, ringM(G, 1.3), c, { R: 1, group: "garter" });
-      const o = minus(union(ellipse(mask(), 30.6, G + 0.6, 1.4, 1.4), ellipse(mask(), 41.4, G + 0.6, 1.4, 1.4)), union(ellipse(mask(), 30.6, G + 0.6, 0.6, 0.6), ellipse(mask(), 41.4, G + 0.6, 0.6, 0.6)));
+      paint(cv, ringM(G, 1.4), c, { R: 1, group: "garter" });
+      // khoen tròn to ở giữa mặt trước đùi, lỗ giữa thấy da
+      const cx = legAt(G)[0], o = minus(knot(cx, G + 0.7, 2), knot(cx, G + 0.7, 0.95));
       metal(cv, o, c2);
     },
   },
   buckleGarter: {
     name: "Buckle garter", colors: ["#3a2a24", "#d8c070"], tags: tag("common", ["street", "fantasy"], ["concert", "halloween"]),
     draw(cv, [c, c2]) {
-      paint(cv, ringM(G, 1.5), c, { R: 1, group: "garter" });
-      const b = poly(mask(), [[29.4, G - 0.6], [32, G - 0.6], [32, G + 2.2], [29.4, G + 2.2]]);
-      metal(cv, minus(union(b, flipXm(b)), union(ellipse(mask(), 30.7, G + 0.8, 0.5, 0.6), ellipse(mask(), 41.3, G + 0.8, 0.5, 0.6))), c2);
+      paint(cv, ringM(G, 1.6), c, { R: 1, group: "garter" });
+      // khoá vuông to: khung kim loại, lỗ giữa thấy dây, chốt dọc ở giữa
+      const cx = legAt(G)[0], b = poly(mask(), [[cx - 1.9, G - 1.1], [cx + 1.9, G - 1.1], [cx + 1.9, G + 2.7], [cx - 1.9, G + 2.7]]);
+      const hole = poly(mask(), [[cx - 0.9, G - 0.1], [cx + 0.9, G - 0.1], [cx + 0.9, G + 1.7], [cx - 0.9, G + 1.7]]);
+      metal(cv, minus(union(b, flipXm(b)), union(hole, flipXm(hole))), c2);
+      ink(cv, area((x, y) => Math.abs(lx(x) - cx) < 0.5 && y > G - 0.1 && y < G + 1.7), c2, 2);
     },
   },
   ribbonGarter: {
@@ -368,21 +385,20 @@ export const socks = {
     name: "Lace tights", colors: ["#3a2a2c"], tags: tag("super", ["elegant", "vintage"], ["party", "wedding"]),
     draw(cv, [c], ctx) {
       // nền mỏng, hoa ren đậm theo hàng so le
-      const m = tights(cv, ctx, c, { a: 0.45 });
-      // hoa ren: mỗi ô trám một bông (chấm giữa + vòng cánh), các ô nối bằng đường trám
-      pat(cv, m, c, (x, y) => {
-        const p = 6, a = lx(x) - legAt(y)[0] + 30, b = y - 92, i = Math.round((a + b) / p), j = Math.round((a - b) / p);
-        const ca = ((i + j) * p) / 2, cb = ((i - j) * p) / 2, d = Math.hypot(a - ca, b - cb);
-        return d < 0.75 || (d > 1.6 && d < 2.3 && md(Math.round(Math.atan2(b - cb, a - ca) * 2.6), 2) === 0) || Math.abs(md(a + b + p / 2, p) - p / 2) < 0.35 && d > 2.6;
+      // nền ren đậm, hoa ren thưa lộ màu da (so le từng hàng)
+      const m = tights(cv, ctx, c, { a: 0.85 });
+      pat(cv, m, mix(ctx.skin || "#ffe1cf", c, 0.35), (x, y) => {
+        if (y > 127) return false;
+        const r = Math.floor((y - 92) / 6), dy = md(y - 92, 6) - 3, dx = md(lx(x) - legAt(y)[0] + (r % 2) * 2.5 + 20, 5) - 2.5;
+        return Math.abs(dx) + Math.abs(dy) * 0.9 < 1.7 && !(Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5);
       });
-      ctx.foot = c;
     },
   },
   fishnet: {
     name: "Fishnet tights", colors: ["#2b2632"], tags: tag("rare", ["street", "y2k"], ["concert", "halloween"]),
     draw(cv, [c], ctx) {
       // chỉ có lưới, da lộ qua mắt lưới; viền trên gấu váy không cần
-      ink(cv, net(tightsM(), 5), c, 2);
+      ink(cv, net(tightsM(), 6), c, 2);
     },
   },
   // ===== Đặc biệt =====
@@ -408,8 +424,9 @@ export const socks = {
   ruffleWarmers: {
     name: "Ruffled leg warmers", colors: ["#fbf6f2"], tags: tag("rare", ["cute", "fantasy"], ["party", "concert"]),
     draw(cv, [c], ctx) {
+      // ba tầng bèo, tầng dưới xoè hơn; mép giáp giữa các tầng tự có nét bóng
       paint(cv, bunchM(109, 132, 0.6), c, { R: 3, group: "warmer" });
-      for (const [y, o] of [[109, 1.4], [116.5, 1.9], [124, 2.4]]) paint(cv, frillM(y, 6, o, 1.3), c, { R: 3, group: "ruf" + y, lines: L2([[27, y + 3, 2], [31, y + 4, 2]]) });
+      for (const [y, o] of [[109, 1.2], [116.5, 1.8], [124, 2.4]]) paint(cv, frillM(y, 6.2, o, 1.1), c, { R: 3, group: "ruf" + y });
       ctx.foot = c;
     },
   },
@@ -422,22 +439,21 @@ export const socks = {
     },
   },
   laceCovers: {
-    name: "Lace leg covers", colors: ["#fbf8f4"], tags: tag("rare", ["elegant", "cute", "vintage"], ["wedding", "date"]),
-    draw(cv, [c], ctx) {
-      // ống loe dần xuống, gấu răng cưa, lỗ ren ở nửa dưới
-      const m = and(bunchM(111, 136, 0.5, { k: 0, flare: 2.6 }), zone((x, y) => y <= 134.6 + 0.9 * Math.abs(Math.sin((x - legAt(y)[0]) * 1.3))));
+    name: "Lace leg covers", colors: ["#fbf8f4"], tags: tag("rare", ["elegant", "cute", "vintage"], ["wedding", "date"]), layer: 31,
+    draw(cv, [c]) {
+      // ống loe dần xuống, trùm lên mu giày, gấu răng cưa, lỗ ren ở nửa dưới
+      const m = overShoe(cv, and(bunchM(111, 136.5, 0.5, { k: 0, flare: 3 }), zone((x, y) => y <= 135 + 0.9 * Math.abs(Math.sin((x - legAt(y)[0]) * 1.3)))));
       paint(cv, m, c, { R: 3, group: "cover", lines: ribL(113, 126, [-2, 2], 2) });
       ink(cv, holes(m, 124, 134), c, 2);
-      paint(cv, ringM(110.6, 1.1, 0.6), c, { R: 1, group: "coverT" });
-      ctx.foot = c;
+      paint(cv, overShoe(cv, ringM(110.6, 1.1, 0.6)), c, { R: 1, group: "coverT" });
     },
   },
   sheerCovers: {
-    name: "Sheer leg covers", colors: ["#f6e6e4", "#e8b8c0"], tags: tag("super", ["elegant", "fantasy"], ["wedding", "party"]),
+    name: "Sheer leg covers", colors: ["#f6e6e4", "#e8b8c0"], tags: tag("super", ["elegant", "fantasy"], ["wedding", "party"]), layer: 31,
     draw(cv, [c, c2]) {
-      // voan phủ: nhìn xuyên thấy chân và giày phía dưới
-      veil(cv, bunchM(108, 134.5, 0.6, { k: 0, flare: 2.6 }), c, 0.62);
-      paint(cv, union(ringM(107.6, 1.2, 0.8), bowBig(26.6, 108.6, 0.9)), c2, { R: 1, group: "cbow" });
+      // voan phủ trùm lên mu giày: nhìn xuyên thấy chân và giày phía dưới
+      veil(cv, overShoe(cv, bunchM(108, 136, 0.6, { k: 0, flare: 3 })), c, 0.62);
+      paint(cv, overShoe(cv, union(ringM(107.6, 1.2, 0.8), bowBig(26.6, 108.6, 0.9))), c2, { R: 1, group: "cbow" });
     },
   },
   armored: {
@@ -472,7 +488,7 @@ export const socks = {
     name: "Layered legwear", colors: ["#fbf8f4"], tags: tag("rare", ["cute", "fantasy"], ["party", "concert"]),
     draw(cv, [c], ctx) {
       sock(cv, ctx, c, 100);
-      for (const [y, o] of [[100, 1.2], [105.5, 1.5], [111, 1.8], [116.5, 2.1], [122, 2.3]]) paint(cv, frillM(y, 3.8, o, 1.4), c, { R: 2, group: "lay" + y, lines: L2([[27, y + 4, 2], [30, y + 5, 2], [33, y + 4, 2]]) });
+      for (const [y, o] of [[100, 0.9], [107, 1.3], [114, 1.7], [121, 2.1]]) paint(cv, frillM(y, 6.4, o, 1.1), c, { R: 3, group: "lay" + y });
     },
   },
 };
