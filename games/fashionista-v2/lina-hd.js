@@ -132,6 +132,7 @@ function extent(k, it) {
   return longMemo.get(key);
 }
 // quần/váy dài chạm tới giày thì phủ lên giày; boot có cổ cao hơn FEET thì nằm dưới mọi quần váy
+export { extent as codeExtent };                 // mac-anh.js dùng: món vẽ code dài tới đâu thì ảnh vẽ dài tới đó
 const reachesFeet = (k, it) => extent(k, it)[1] >= XF.fwd(36, FEET)[1];
 const tallBoot = (it) => extent("shoes", it)[0] < XF.fwd(36, FEET)[1];
 export function layerOf(k, it) {

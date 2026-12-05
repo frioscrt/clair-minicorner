@@ -23,6 +23,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px max(
 @media(min-width:860px){main{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.stage{position:sticky;top:12px}}
 .stage{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 6px 0 var(--line)}
 #scene{display:block;width:100%;aspect-ratio:96/152;max-height:72vh;object-fit:contain;image-rendering:pixelated;border-radius:12px;background:#ffcf9e}
+#scene.drawn{image-rendering:auto}
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--soft)}
+.mode button{min-height:38px;font-size:13px;padding:0 12px;border-radius:99px}
+.mode button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
@@ -59,6 +63,12 @@ h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
 <main>
   <section class="stage" aria-label="Lina">
     <canvas id="scene" width="96" height="152"></canvas>
+    <!-- THỬ NGHIỆM: Lina mặc thẳng ảnh vẽ (mac-anh.js) thay cho đồ vẽ bằng code -->
+    <div class="mode" id="mode">Outfit:
+      <button data-m="code" aria-pressed="true">Pixel</button>
+      <button data-m="drawn" aria-pressed="false">Drawn (test)</button>
+      <button data-m="hair" aria-pressed="false" hidden>+ drawn hair</button>
+    </div>
     <div class="acts">
       <button class="main" id="save">Save look</button>
       <button id="rand">Surprise me</button>
@@ -81,6 +91,7 @@ h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
 import { W, H } from "./hd.js";
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook } from "./lina-hd.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF } from "./kho.js";
+import { drawDrawn, bareLook, loadBoxes } from "./mac-anh.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
@@ -149,8 +160,26 @@ const bg = (() => {
   g.fillStyle = "#fff4e6"; g.fillRect(0, 101, 96, 2);
   return c;
 })();
+// chế độ mặc: "code" = đồ vẽ bằng code; "drawn" = mặc thẳng icon vẽ sẵn (thử nghiệm); drawnHair = tóc cũng dùng ảnh
+let mode = { drawn: false, hair: false }, boxesReady = false;
+try { mode = { ...mode, ...JSON.parse(localStorage.getItem("fashionista-v2-mode") || "{}") }; } catch (e) {}
+const DS = 5;                                       // chế độ ảnh: vẽ sân khấu to gấp 5 để ảnh không vỡ hạt
 function drawScene() {
-  const buf = drawLina(look), cv = $("scene"), g = cv.getContext("2d");
+  const cv = $("scene");
+  if (mode.drawn && boxesReady) {
+    if (cv.width !== 96 * DS) { cv.width = 96 * DS; cv.height = 152 * DS; }
+    cv.classList.add("drawn");
+    const g = cv.getContext("2d");
+    const paint = () => {
+      g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0, cv.width, cv.height);
+      g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(48 * DS, 145 * DS, 16 * DS, 3 * DS, 0, 0, 7); g.fill();
+      drawDrawn(g, look, drawLina(bareLook(look, mode.hair)), DS, 12 * DS, 4 * DS, paint, { drawnHair: mode.hair });
+    };
+    paint(); return;
+  }
+  if (cv.width !== 96) { cv.width = 96; cv.height = 152; }
+  cv.classList.remove("drawn");
+  const buf = drawLina(look), g = cv.getContext("2d");
   g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0);
   g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(48, 145, 16, 3, 0, 0, 7); g.fill();
   const tmp = document.createElement("canvas"); toCanvas(buf, tmp);
@@ -214,6 +243,23 @@ function markPicked() {
   $("items").querySelectorAll(".item").forEach((b) => b.setAttribute("aria-pressed", b.dataset.i === cur));
   renderColors();
 }
+function renderMode() {
+  $("mode").querySelectorAll("button").forEach((b) => {
+    const m = b.dataset.m;
+    b.setAttribute("aria-pressed", m === "hair" ? mode.hair : (m === "drawn") === mode.drawn);
+    if (m === "hair") b.hidden = !mode.drawn;
+  });
+}
+$("mode").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-m]"); if (!b) return;
+  if (b.dataset.m === "hair") mode.hair = !mode.hair; else mode.drawn = b.dataset.m === "drawn";
+  try { localStorage.setItem("fashionista-v2-mode", JSON.stringify(mode)); } catch (e) {}
+  renderMode();
+  if (mode.drawn && !boxesReady) { try { await loadBoxes(); boxesReady = true; } catch (e) { toast("Could not load drawn items"); } }
+  drawScene();
+});
+renderMode();
+if (mode.drawn) loadBoxes().then(() => { boxesReady = true; drawScene(); }).catch(() => {});
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-g]"); if (!b) return;
   group = b.dataset.g; tab = group === "face" ? "face" : (lastSlot[group] || slotsOf(group)[0].k);
