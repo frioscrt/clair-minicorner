@@ -216,6 +216,10 @@ img.pxi { height: 1.15em; width: auto; vertical-align: -.2em; margin: 0 .08em; }
 .who .av { border-radius: 0; box-shadow: inset 0 0 0 3px #f0c870; }
 .tbtn:active, .btn:active, .pcard:active, .card:active { transform: translateY(3px); }
 .tbtn { gap: 2px; }
+.tbtn.snd { min-width: 56px; }
+.tbtn.off { opacity: .55; }
+.tbtn.off b { position: relative; }
+.tbtn.off[data-act="music"] b::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 4px; background: #ff7373; transform: rotate(-35deg); border-radius: 2px; }
 
 /* whole page is one screen on iPad: top bar, then the farm scene fills the rest */
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
@@ -569,6 +573,8 @@ function render() {
       <button class="tbtn" data-act="friends"><b>👫</b>Friends</button>
       <button class="tbtn" data-act="mail"><b>📬</b>Mail${inbox ? `<span class="badge">${inbox}</span>` : ""}</button>
       <button class="tbtn" data-act="switch"><b>🔁</b>Switch</button>
+      <button class="tbtn snd${window.Sound && !Sound.sfx ? " off" : ""}" data-act="sfx" aria-label="Sound"><b>${window.Sound && !Sound.sfx ? "🔇" : "🔊"}</b>${window.Sound && !Sound.sfx ? "Off" : "Sound"}</button>
+      <button class="tbtn snd${window.Sound && !Sound.music ? " off" : ""}" data-act="music" aria-label="Music"><b>🎵</b>${window.Sound && !Sound.music ? "Off" : "Music"}</button>
       <div class="net" id="net">${esc(Store.label)}</div>
     </div>
     ${visiting ? `<div class="visit"><div class="t">${pxEm(f.av, 0, "av-s")} You're visiting <b>${esc(f.name)}</b>'s farm · Lv ${L}<br><small style="font-family:var(--body);font-size:14px">Tap a 💧 thirsty plant to help. Tap a ✨ ready one to sneak a pick 🤭</small></div>
@@ -673,6 +679,8 @@ document.addEventListener("click", ev => {
     home: () => { viewing = me; render(); window.scrollTo(0, 0); },
     gift: () => openGift(viewing),
     buyplot: buyPlot, buypen: buyPen, close: closeModal,
+    sfx: () => { if (window.Sound) { Sound.toggleSfx(); render(); } },
+    music: () => { if (window.Sound) { Sound.toggleMusic(); render(); } },
   }[a] || (() => {}))(ev, t);
 });
 
@@ -1021,5 +1029,6 @@ try { localStorage.removeItem("minicorner-sunnyfarm:font"); } catch (e) {}
 <script src="market.js"></script>
 <script src="orders.js"></script>
 <script src="icons.js"></script>
+<script src="sound.js"></script>
 </body>
 </html>
