@@ -8,7 +8,6 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 Thứ tự làm, **mỗi dòng một phiên**:
 
-- [ ] 05/12 · Clair xem PR Phiên 1 (phòng thử đồ ô mới + trang kho), nói "gộp" nếu ổn · Claude
 - [ ] 05/12 · Phiên 2: vẽ tóc (`tham-khao/toc.png`, 36 kiểu; bỏ hàng "View Reference" nhìn nghiêng/sau) · Clair
 - [ ] 05/12 · Phiên 3: vẽ áo (`ao.png`, 60 món) · Clair
 - [ ] 05/12 · Phiên 4: vẽ quần (`quan.png`, 48 món) · Clair
@@ -77,7 +76,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Bàn giao gần nhất
 
-- 05/12 · **Phiên 1 xong, chờ Clair duyệt PR.** Ô "Extras" tách thành 13 ô riêng (mũ, băng đô, kẹp, nơ, dây buộc, khuyên tai, dây chuyền, vòng/nhẫn, kính, túi, khác, sau lưng), đeo chồng được. Tab trong game gom thành 6 nhóm (Hair, Clothes, Legs & feet, Head, Jewelry, Extras) + Face, mỗi nhóm có hàng ô nhỏ bên dưới. Ô sau lưng vẽ sau cả tóc. Ván lưu bản cũ tự đổi sang ô mới khi mở (đã thử bằng ván giả). Thêm trang **kho đồ** (`kho.html`, nút "All items" trên game): đếm tiến độ 30/~514, lọc theo nhóm, độ hiếm, style, đề, đồ khởi đầu, tìm tên/mã; bấm món xem to kèm nhãn. Dây buộc của kiểu Twin tails tách thành món riêng (Plain hair tie). Vẽ thêm 11 món thử ô: Star clip, Scrunchie, Hoop earrings, Heart necklace, Bangle, Round glasses, Crossbody bag, Striped scarf, Cape, Angel wings, Overall shorts. Các món này vẽ nhanh để thử lớp, phiên vẽ tấm tương ứng có thể vẽ lại cho đẹp (nhất là cánh). Sau đó Clair xem mẫu 3 kiểu dáng, chọn nửa chibi; đã đưa vào game cùng PR (mặt mới, đầu to, thân ngắn, mọi món tự khớp). Phiên sau: Phiên 2 (tóc).
+- 05/12 · **Phiên 1 xong, đã gộp vào main (PR #4).** Ô "Extras" tách thành 13 ô riêng (mũ, băng đô, kẹp, nơ, dây buộc, khuyên tai, dây chuyền, vòng/nhẫn, kính, túi, khác, sau lưng), đeo chồng được. Tab trong game gom thành 6 nhóm (Hair, Clothes, Legs & feet, Head, Jewelry, Extras) + Face, mỗi nhóm có hàng ô nhỏ bên dưới. Ô sau lưng vẽ sau cả tóc. Ván lưu bản cũ tự đổi sang ô mới khi mở (đã thử bằng ván giả). Thêm trang **kho đồ** (`kho.html`, nút "All items" trên game): đếm tiến độ 30/~514, lọc theo nhóm, độ hiếm, style, đề, đồ khởi đầu, tìm tên/mã; bấm món xem to kèm nhãn. Dây buộc của kiểu Twin tails tách thành món riêng (Plain hair tie). Vẽ thêm 11 món thử ô: Star clip, Scrunchie, Hoop earrings, Heart necklace, Bangle, Round glasses, Crossbody bag, Striped scarf, Cape, Angel wings, Overall shorts. Các món này vẽ nhanh để thử lớp, phiên vẽ tấm tương ứng có thể vẽ lại cho đẹp (nhất là cánh). Sau đó Clair xem mẫu 3 kiểu dáng, chọn nửa chibi; đã đưa vào game cùng PR (mặt mới, đầu to, thân ngắn, mọi món tự khớp). Phiên sau: Phiên 2 (tóc).
 - 05/12 · Phiên bàn hướng đi (chưa sửa code). Clair gửi 9 tấm hình tham khảo (~500 món), chốt vẽ hết vào kho đồ, chốt các cách nhận đồ, chuyển kế hoạch từ `game-phoi-do` sang đây. Game hiện là phòng thử đồ: 17 món (3 tóc, 3 áo, 3 quần/váy, 1 váy liền, 2 tất, 3 giày, 3 phụ kiện), đổi màu, Surprise me, Undo, lưu 24 look. 17 món này dùng làm đồ khởi đầu. Phiên sau: làm "Phiên 1" ở Đang treo.
 
 ## Đã bác
