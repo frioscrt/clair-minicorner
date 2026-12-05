@@ -2,6 +2,6 @@
 
 Góc game nhỏ của Clair: trang chính liệt kê các game, mỗi game một thư mục trong `games/`.
 
-- `index.html` — trang Mini Corner (trang tạm).
+- `index.html` — trang Mini Corner (góc phòng pixel).
 - `games/fashionista/` — Fashionista, chép nguyên từ artifact bên acc Claude khác (05/12/2026). Kế hoạch và bàn giao: `games/fashionista/VIEC-TREO.md`; hình tham khảo trong `games/fashionista/tham-khao/`.
 - `games/sunny-farm/` — Sunny Farm, chép từ `Teaching-tools/farm` (05/12/2026). Chỗ lưu đổi tên thành `minicorner-sunnyfarm:*` để không đụng ván thật của bản ở msclair (cùng địa chỉ frioscrt.github.io).

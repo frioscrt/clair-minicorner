@@ -7,57 +7,96 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff6ea;--ink:#2d2a32;--muted:#7a7380;--card:#fff;--line:#f1dfc8;--pink:#ff7aa0;--green:#7cc35a;--amber:#f2b33d}
+:root{--ink:#3b2f3a;--muted:#6e6170;--wood:#a8693f;--wood-dark:#8a5a38;--paper:#fffaf2}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;
-  background-image:radial-gradient(#f3e2cc 1.5px,transparent 1.5px);background-size:22px 22px}
-main{max-width:860px;margin:0 auto;padding:40px 16px 56px}
-h1{font:700 clamp(32px,7vw,48px)/1.05 "Pixelify Sans",monospace;margin:0;color:var(--ink)}
-h1 span{color:var(--pink)}
-.sub{color:var(--muted);margin:8px 0 28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-a.game{display:flex;flex-direction:column;background:var(--card);border-radius:20px;text-decoration:none;color:inherit;
-  border:2px solid var(--line);box-shadow:0 6px 0 var(--line);overflow:hidden;transition:transform .12s}
-a.game:hover,a.game:focus-visible{transform:translateY(-3px)}
-a.game:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-.thumb{height:170px;display:grid;place-items:center}
-.thumb img,.thumb canvas{image-rendering:pixelated}
-.thumb img{width:112px;height:112px;border-radius:24px}
-.thumb canvas{height:160px;width:80px}
-.farm{background:linear-gradient(#bfe8ff 60%,#9bd67a 60%)}
-.fashion{background:linear-gradient(#ffc29a,#ffe6c2 55%,#3aa3b0 55%,#3aa3b0 75%,#c98d5e 75%)}
-.info{padding:14px 16px 16px}
-.info b{font:700 22px "Pixelify Sans",monospace;display:block}
-.info p{margin:4px 0 10px;color:var(--muted);font-size:15px}
-.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px}
-.tag.mid{background:#e6f5dc;color:#3f7a24}
-.tag.early{background:#fff0d6;color:#9a6512}
-footer{margin-top:36px;color:var(--muted);font-size:14px;text-align:center}
-@media(prefers-reduced-motion:reduce){a.game{transition:none}}
+canvas{image-rendering:pixelated}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;
+  background:repeating-linear-gradient(90deg,#fde9d6 0 28px,#fbe0c8 28px 56px)}
+/* sàn gỗ */
+.floor{position:relative;flex:none;height:64px;margin-top:40px;border-top:6px solid var(--wood-dark);
+  background:repeating-linear-gradient(90deg,#c98d5e 0 80px,#b97d50 80px 82px)}
+main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:28px 16px 0}
+/* biển gỗ treo tên */
+.sign{display:inline-block;position:relative;margin:22px 0 6px;padding:14px 26px;background:var(--wood);color:#fff6ea;
+  box-shadow:0 -4px 0 var(--wood-dark),0 4px 0 var(--wood-dark),-4px 0 0 var(--wood-dark),4px 0 0 var(--wood-dark),0 10px 0 #0002}
+.sign::before,.sign::after{content:"";position:absolute;top:-26px;width:4px;height:22px;background:#6b4a33}
+.sign::before{left:22px}.sign::after{right:22px}
+h1{margin:0;font:700 clamp(28px,6vw,44px)/1 "Pixelify Sans",monospace;letter-spacing:1px}
+h1 span{color:#ffd36b}
+/* mèo chào */
+.hi{display:flex;align-items:flex-end;gap:10px;margin:18px 0 28px}
+.hi canvas{width:60px;flex:none}
+.bubble{margin:0;font:500 17px/1.35 "Pixelify Sans",monospace;background:#fff;padding:8px 14px;
+  box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
+/* thẻ game */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:28px}
+.card{display:block;background:var(--paper);color:inherit;text-decoration:none;transition:transform .12s;
+  box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),8px 8px 0 #3b2f3a33}
+a.card:hover,a.card:focus-visible{transform:translateY(-4px)}
+a.card:focus-visible{outline:3px dashed #ff7aa0;outline-offset:8px}
+.th{height:160px;display:grid;place-items:center;position:relative;border-bottom:4px solid var(--ink)}
+.th img{width:104px;height:104px;image-rendering:pixelated}
+.th #lina{width:75px;height:150px}
+.farm{background:linear-gradient(#bfe8ff 62%,#9bd67a 62%)}
+.fash{background:linear-gradient(#ffd0ad 70%,#3aa3b0 70%)}
+.soon{background:repeating-linear-gradient(45deg,#efe2d2 0 12px,#f6ecdf 12px 24px)}
+.soon b{font:700 54px "Pixelify Sans",monospace;color:#c9b49c}
+.in{padding:12px 16px 16px}
+.in b{display:block;font:700 22px "Pixelify Sans",monospace}
+.in p{margin:2px 0 4px;font-size:15px;color:var(--muted)}
+.badge{position:absolute;top:10px;right:-8px;padding:3px 10px;color:#fff;font:700 13px "Pixelify Sans",monospace;box-shadow:3px 3px 0 var(--ink)}
+.ok{background:#4f9a2c}.wip{background:#c77d0f}.next{background:#8a7f90}
+.plant{position:absolute;bottom:100%;margin-bottom:6px;right:max(20px,calc(50% - 420px));width:60px}
+footer{margin-top:40px;text-align:center;font:500 14px "Pixelify Sans",monospace;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Clair's <span>Mini Corner</span></h1>
-  <p class="sub">Mấy game nhỏ tớ tự làm, để chơi một mình, chơi với bạn, hoặc cho các bé ở nhà.</p>
-  <div class="grid">
-    <a class="game" href="games/sunny-farm/">
-      <div class="thumb farm"><img src="assets/sunny-farm.png" alt=""></div>
-      <div class="info"><b>Sunny Farm</b><p>Nông trại nhỏ: trồng cây, nuôi thú, ghé trại nhau, tặng quà.</p><span class="tag mid">Đang làm · khá nhiều rồi</span></div>
-    </a>
-    <a class="game" href="games/fashionista/">
-      <div class="thumb fashion"><canvas id="lina" width="72" height="144" aria-hidden="true"></canvas></div>
-      <div class="info"><b>Fashionista</b><p>Phòng thử đồ của Lina ở bến cảng Port Lumi: phối đồ, đổi màu, lưu tủ.</p><span class="tag early">Mới bắt đầu</span></div>
-    </a>
+  <div class="sign"><h1>Clair's <span>Mini Corner</span></h1></div>
+  <div class="hi">
+    <canvas data-sprite="cat" aria-hidden="true"></canvas>
+    <p class="bubble">Chào, tớ là Cle! Mấy game nhỏ tớ tự làm nè, chọn một cái đi.</p>
   </div>
-  <footer>Trang tạm · sẽ thêm game dần</footer>
+  <div class="grid">
+    <a class="card" href="games/sunny-farm/">
+      <div class="th farm"><img src="assets/sunny-farm.png" alt=""><span class="badge ok">Chơi được</span></div>
+      <div class="in"><b>Sunny Farm</b><p>Nông trại nhỏ: trồng cây, nuôi thú, ghé trại nhau, tặng quà.</p></div>
+    </a>
+    <a class="card" href="games/fashionista/">
+      <div class="th fash"><canvas id="lina" width="72" height="144" aria-hidden="true"></canvas><span class="badge wip">Đang làm</span></div>
+      <div class="in"><b>Fashionista</b><p>Phòng thử đồ của Lina ở bến cảng Port Lumi: phối đồ, đổi màu, lưu tủ.</p></div>
+    </a>
+    <div class="card" aria-label="Game tiếp theo, sắp có">
+      <div class="th soon"><b aria-hidden="true">?</b><span class="badge next">Sắp có</span></div>
+      <div class="in"><b>Game tiếp theo</b><p>Đang nghĩ…</p></div>
+    </div>
+  </div>
+  <footer>Cle tự làm · sẽ thêm game dần</footer>
 </main>
+<div class="floor" aria-hidden="true"><canvas class="plant" data-sprite="plant"></canvas></div>
+<script>
+// hình pixel nhỏ: mỗi chữ là một ô màu, dấu chấm là trong suốt
+const SPRITES = {
+  cat: [["..k......k..",".kok....kok.",".kook..kook.",".koooookooo.","kooooooooook","kowkoooowkok",
+         "koookppkoook","kooooooooook",".koooooooook",".kooooooook.","..kkkkkkkk.."],
+        {k:"#3b2f3a",o:"#f2a65a",w:"#fff",p:"#ff7aa0"}],
+  plant: [["...g..g...","..ggg.gg..",".gGgggGgg.","..gGgGgg..","...ggg....","....g.....",
+           "..bbbbbb..","..BbbbbB..","...bbbb...","...bbbb..."],
+          {g:"#6fb04a",G:"#3f7a24",b:"#d9824b",B:"#b4643a"}]
+};
+document.querySelectorAll("canvas[data-sprite]").forEach(cv => {
+  const [rows, pal] = SPRITES[cv.dataset.sprite], c = cv.getContext("2d");
+  cv.width = rows[0].length; cv.height = rows.length;
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { c.fillStyle = pal[ch]; c.fillRect(x, y, 1, 1); } }));
+});
+</script>
 <script type="module">
 import { W, H } from "./games/fashionista/hd.js";
 import { drawLina } from "./games/fashionista/lina-hd.js";
 try {
-  const cv = document.getElementById("lina"), buf = drawLina();
-  cv.getContext("2d").putImageData(new ImageData(buf, W, H), 0, 0);
+  const cv = document.getElementById("lina");
+  cv.getContext("2d").putImageData(new ImageData(drawLina(), W, H), 0, 0);
 } catch (e) {}
 </script>
 </body>
