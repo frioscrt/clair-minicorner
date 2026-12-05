@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kho đồ · Fashionista V2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Trang xem kho cho Clair duyệt: mọi món đã vẽ, kèm nhãn. Cùng bảng màu với phòng thử đồ. */
+:root{color-scheme:light dark;--bg:light-dark(#fff4e6,#10232b);--card:light-dark(#ffffff,#183640);--ink:light-dark(#20323a,#f4ece2);--soft:light-dark(#6a7c84,#a9bcc2);--coral:#ff6f61;--sea:#0f6e7a;--line:light-dark(#f0dcc6,#24505c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,14px);background:var(--sea);color:#fff4e6}
+h1{font:800 24px/1 Nunito,sans-serif;margin:0}
+header a{color:inherit;font-weight:800;font-size:14px}
+main{max-width:1100px;margin:auto;padding:14px max(4vw,14px) 48px}
+.sum{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 6px 0 var(--line)}
+.sum b.big{font:800 28px Nunito,sans-serif;color:var(--coral)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--coral)}
+.note{color:var(--soft);font-size:13px;margin:4px 0 0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:800;font-size:14px}
+.prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 14px;margin-top:6px;font-size:14px}
+.prog span{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line)}
+.f{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.row button,.row select,input{flex:none;font:800 14px Nunito,sans-serif;min-height:40px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.row button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+input{width:100%;border-radius:12px;cursor:text;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.count{color:var(--soft);font-size:14px;margin:10px 0 6px}
+h2{font:800 18px Nunito,sans-serif;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:4px}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;background:light-dark(#fff8ef,#14303a);border-radius:10px}
+.card b{font-size:15px;line-height:1.2}
+.code{font:500 12px ui-monospace,monospace;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:light-dark(#eef5f6,#20444f);color:light-dark(#2b5f68,#bfe0e6)}
+.r-common{background:light-dark(#efe9e1,#2c3e44);color:light-dark(#6b5c4c,#d8cbbd)}
+.r-rare{background:#dcecff;color:#1f5ca8}.r-super{background:#ffe0f0;color:#a8226b}
+.starter{background:#e6f5dc;color:#3f7a24}
+.empty{color:var(--soft)}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,25,.55)}
+.dlg{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;padding:14px}
+.dlg canvas{width:100%;image-rendering:pixelated;background:#ffcf9e;border-radius:12px}
+.dlg h3{font:800 20px Nunito,sans-serif;margin:0 40px 4px 0}
+.dlg dl{margin:8px 0;font-size:14px}.dlg dt{color:var(--soft);font-size:12px;font-weight:800;margin-top:6px}.dlg dd{margin:0}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);vertical-align:middle;margin-right:4px}
+.close{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:var(--coral);color:#fff;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Kho đồ</h1><a href="./">← Phòng thử đồ</a></header>
+<main>
+  <section class="sum" aria-label="Tiến độ">
+    <div><b class="big" id="total">0</b> món đã vẽ / khoảng <span id="target">0</span> món trong hình tham khảo</div>
+    <div class="bar"><i id="barfill"></i></div>
+    <details><summary>Từng ô</summary><div class="prog" id="prog"></div></details>
+    <p class="note">Ảnh nhỏ là icon vẽ sẵn (màu mặc định). Bấm vào món để xem Lina mặc món đó và đủ nhãn.</p>
+  </section>
+  <section class="f" aria-label="Lọc">
+    <input id="q" type="search" placeholder="Tìm theo tên hoặc mã (vd: bow, hair/long)">
+    <div class="row" id="groups"></div>
+    <div class="row">
+      <select id="rarity" aria-label="Độ hiếm"></select>
+      <select id="style" aria-label="Style"></select>
+      <select id="theme" aria-label="Hợp đề"></select>
+      <button id="starter" aria-pressed="false">Chỉ đồ khởi đầu</button>
+    </div>
+  </section>
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+</main>
+<dialog id="dlg"><button class="close" id="close" aria-label="Đóng">×</button><div class="dlg" id="dlgBody"></div></dialog>
+<script type="module">
+import { W, H } from "./hd.js";
+import { drawLina, DEFAULT_LOOK } from "./lina-hd.js";
+import { SLOTS, SLOT, GROUPS, CATALOG, STYLES, THEMES } from "./kho.js";
+const $ = (id) => document.getElementById(id);
+const RVI = { common: "Thường", rare: "Hiếm", super: "Rất hiếm" };
+// đồ nền cho ảnh nhỏ: bỏ hết phụ kiện để món đang xem nổi lên
+const BASE = { ...JSON.parse(JSON.stringify(DEFAULT_LOOK)), headband: null };
+const lookFor = (e) => ({ ...BASE, [e.slot]: { ...(BASE[e.slot] || {}), id: e.id }, ...(e.slot === "top" || e.slot === "bottom" || e.slot === "skirt" ? { dress: null } : {}), ...(e.slot === "bottom" ? { skirt: null } : e.slot === "skirt" ? { bottom: null } : {}) });
+
+function toCanvas(buf, cv, [sx, sy, sw, sh] = [0, 0, W, H]) {
+  cv.width = sw; cv.height = sh;
+  const img = new ImageData(sw, sh);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const s = ((y + sy) * W + x + sx) * 4, d = (y * sw + x) * 4;
+    for (let k = 0; k < 4; k++) img.data[d + k] = buf[s + k];
+  }
+  cv.getContext("2d").putImageData(img, 0, 0);
+}
+
+// ---- tiến độ ----
+const target = SLOTS.reduce((a, s) => a + s.target, 0);
+$("total").textContent = CATALOG.length; $("target").textContent = target;
+$("barfill").style.width = Math.min(100, (CATALOG.length / target) * 100) + "%";
+$("prog").innerHTML = SLOTS.map((s) => `<span>${s.vi}<b>${Object.keys(s.set).length}/${s.target}</b></span>`).join("");
+
+// ---- bộ lọc ----
+const F = { g: "", rarity: "", style: "", theme: "", starter: false, q: "" };
+$("groups").innerHTML = [{ k: "", vi: "Tất cả" }, ...GROUPS].map((g) => `<button data-g="${g.k}" aria-pressed="${g.k === ""}">${g.vi}</button>`).join("");
+const opts = (all, map) => `<option value="">${all}</option>` + Object.entries(map).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+$("rarity").innerHTML = opts("Mọi độ hiếm", RVI);
+$("style").innerHTML = opts("Mọi style", STYLES);
+$("theme").innerHTML = opts("Mọi đề", THEMES);
+$("groups").addEventListener("click", (e) => { const b = e.target.closest("[data-g]"); if (!b) return; F.g = b.dataset.g;
+  $("groups").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); render(); });
+for (const k of ["rarity", "style", "theme"]) $(k).addEventListener("change", (e) => { F[k] = e.target.value; render(); });
+$("starter").addEventListener("click", (e) => { F.starter = !F.starter; e.currentTarget.setAttribute("aria-pressed", F.starter); render(); });
+$("q").addEventListener("input", (e) => { F.q = e.target.value.trim().toLowerCase(); render(); });
+
+const chips = (e) => `<span class="chip r-${e.rarity}">${RVI[e.rarity]}</span>` + (e.starter ? `<span class="chip starter">Khởi đầu</span>` : "") +
+  e.styles.map((s) => `<span class="chip">${STYLES[s]}</span>`).join("");
+
+
+function render() {
+  const plain = !F.q && !F.rarity && !F.style && !F.theme && !F.starter;
+  const hit = CATALOG.filter((e) => (!F.g || e.group === F.g) && (!F.rarity || e.rarity === F.rarity) && (!F.style || e.styles.includes(F.style)) &&
+    (!F.theme || e.themes.includes(F.theme)) && (!F.starter || e.starter) && (!F.q || e.name.toLowerCase().includes(F.q) || e.code.includes(F.q)));
+  $("count").textContent = `${hit.length} món`;
+  const html = SLOTS.map((s) => {
+    const items = hit.filter((e) => e.slot === s.k);
+    if (!items.length) return F.g === s.g && plain ? `<h2>${s.vi}</h2><p class="empty">Chưa vẽ món nào.</p>` : "";
+    return `<h2>${s.vi} <small class="code">${items.length}</small></h2><div class="grid">` + items.map((e) =>
+      `<button class="card" data-code="${e.code}"><img src="icon/${e.code}.webp" alt="" loading="lazy" decoding="async"><b>${e.name}</b><span class="code">${e.code}</span><span class="chips">${chips(e)}</span></button>`).join("") + `</div>`;
+  }).join("");
+  $("list").innerHTML = html || `<p class="empty">Không có món nào khớp bộ lọc.</p>`;
+}
+$("list").addEventListener("click", (ev) => {
+  const c = ev.target.closest(".card"); if (!c) return;
+  const e = CATALOG.find((x) => x.code === c.dataset.code), s = SLOT[e.slot];
+  $("dlgBody").innerHTML = `<canvas></canvas><div><h3>${e.name}</h3><span class="code">${e.code}</span>
+    <dl><dt>Ô mặc</dt><dd>${s.vi} (${GROUPS.find((g) => g.k === s.g).vi})</dd>
+    <dt>Độ hiếm</dt><dd>${RVI[e.rarity]}${e.starter ? " · đồ khởi đầu của Lina" : ""}</dd>
+    <dt>Style</dt><dd>${e.styles.map((x) => STYLES[x]).join(", ") || "—"}</dd>
+    <dt>Hợp đề</dt><dd>${e.themes.map((x) => THEMES[x]).join(", ") || "—"}</dd>
+    <dt>Màu gốc (đổi được)</dt><dd>${e.colors.length ? e.colors.map((c) => `<span class="sw" style="background:${c}"></span>`).join("") : "theo màu tóc"}</dd></dl></div>`;
+  toCanvas(drawLina(lookFor(e)), $("dlgBody").querySelector("canvas"));
+  $("dlg").showModal();
+});
+$("close").addEventListener("click", () => $("dlg").close());
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+render();
+</script>
+</body>
+</html>
