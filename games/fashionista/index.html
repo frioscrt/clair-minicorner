@@ -102,9 +102,7 @@ button:disabled{opacity:.45;cursor:default}
 .item{--f:var(--cream);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;font:800 13px/1.15 Nunito,sans-serif;position:relative}
 .item canvas{width:72px;height:72px;image-rendering:pixelated;object-fit:contain;background:#fff;box-shadow:0 0 0 2px var(--pink2);border-radius:6px}
 .item[aria-pressed=true]{--f:var(--pink2)}
-.item.locked{color:var(--ink2)}
-.item.locked canvas{filter:grayscale(1) brightness(.75) contrast(.8);opacity:.55}
-.item.locked::before{content:"🔒";position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:22px;z-index:1}
+.grid .more{grid-column:1/-1;margin:4px 0 0;text-align:center;font:700 14px var(--pxf);color:var(--ink2)}
 /* ---- tấm quà buổi sáng (Mốc 2) ---- */
 .gift{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:6px 0 10px}
 .gift .pic{width:96px;height:96px;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:10px}
@@ -479,14 +477,13 @@ function renderItems() {
   if (tab === "closet") { grid.innerHTML = ""; renderCloset(); return; }
   $("colors").classList.remove("looks");
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
-  const s = SLOT[tab], all = Object.keys(s.set);
-  // đồ đã có lên trước, đồ chưa có (khoá) xếp sau
-  const ids = [...all.filter((id) => has(tab, id)), ...all.filter((id) => !has(tab, id))];
+  // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá); bật "Mở hết đồ" thì hiện cả kho
+  const s = SLOT[tab], ids = Object.keys(s.set).filter((id) => has(tab, id));
   if (!s.need) ids.unshift("");
-  grid.innerHTML = ids.length ? ids.map((id) => {
-    const on = (look[tab]?.id || "") === id, lock = !has(tab, id);
-    return `<button class="item${lock ? " locked" : ""}" aria-pressed="${on}" data-i="${id}"${lock ? ` aria-label="${s.set[id].name} · ${tr("lockedShort")}"` : ""}><canvas></canvas>${id ? s.set[id].name : tr("none")}</button>`;
-  }).join("") : "";
+  grid.innerHTML = ids.map((id) => {
+    const on = (look[tab]?.id || "") === id;
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : tr("none")}</button>`;
+  }).join("") + (freeAll || ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
     const l = lookWith(tab, b.dataset.i);
@@ -539,7 +536,6 @@ $("subtabs").addEventListener("click", (e) => {
 });
 $("items").addEventListener("click", (e) => {
   const b = e.target.closest("[data-i]"); if (!b) return;
-  if (!has(tab, b.dataset.i)) { toast(tr("locked")); return; }
   change(() => { look = lookWith(tab, b.dataset.i); }, true);
 });
 $("colors").addEventListener("click", (e) => {
