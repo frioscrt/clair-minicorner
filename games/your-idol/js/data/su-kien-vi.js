@@ -57,7 +57,8 @@ export const EVENTS = [
     title: "Shop này lấy ảnh cậu kìa",
     msgs: ["Ơ cậu ơi", "Có shop quần áo lấy ảnh cậu làm ảnh bán hàng nè", "Còn che mặt cậu bằng cái logo to đùng"],
     choices: [
-      { label: "Đăng bài bóc shop", me: ["Cảm ơn cậu nha, để tớ đăng bài"], ok: { say: ["Bài cậu lên xu hướng rồi kìa", "Shop xoá ảnh rồi"], fx: { hot: 10, fol: 0.015, rep: 1 } } },
+      { label: "Đăng bài bóc shop", me: ["Cảm ơn cậu nha, để tớ đăng bài"], ok: { say: ["Bài cậu lên xu hướng rồi kìa", "Shop xoá ảnh rồi"], fx: { hot: 10, fol: 0.015, rep: 1 } },
+        later: { ev: "shop-moi-mau", p: 0.4, days: [3, 5] } },
       { label: "Nhắn riêng đòi gỡ", me: ["Để tớ nhắn shop gỡ ảnh"], ok: { say: ["Shop xin lỗi rồi gỡ liền đó", "Cậu xử lý văn minh ghê"], fx: { rep: 2, mood: 2 } } },
       { label: "Kệ, ảnh thôi mà", ok: { say: ["Ờ ha, tuỳ cậu"], fx: { mood: -4 } } },
     ],
@@ -68,7 +69,7 @@ export const EVENTS = [
     msgs: ["Ê mai quay chung một video không", "Kênh tớ với kênh cậu cùng có lời", "Đại đại đi, nghĩ chi nhiều"], // lóng
     choices: [
       { label: "Nhận, quay chung", me: ["Ok chốt, mai gặp"], energy: 1, p: 0.8,
-        ok: { say: ["Video lên rồi nha", "Fan hai bên qua lại follow quá trời"], fx: { fol: 0.03, hot: 8, mood: 3 } },
+        ok: { say: ["Video lên rồi nha", "Fan hai bên qua lại follow quá trời"], fx: { fol: 0.03, hot: 8, mood: 3 }, later: { ev: "fan-ghep-doi", p: 0.4, days: [2, 4] } },
         bad: { say: ["Ê xin lỗi nha, tớ kẹt lịch đột xuất", "Cho tớ bùng kèo bữa nay nha"], fx: { mood: -6 } } }, // lóng
       { label: "Rủ live chung thay vì quay", me: ["Live chung đi, đỡ phải dựng video"], risk: "talk",
         ok: { say: ["Ý hay đó", "Live xong ai cũng khen hai đứa hợp nhau"], fx: { fol: 0.02, hot: 6, money: 300000 } },
@@ -82,7 +83,7 @@ export const EVENTS = [
     msgs: ["Cậu ơi tớ xin lỗi nhắn đột ngột", "Hôm nay tớ bị bạn cùng lớp chê ảnh", "Tớ buồn ghê, không muốn đăng gì nữa"],
     choices: [
       { label: "Nhắn dài động viên", me: ["Hồi đầu ảnh tớ còn tệ hơn nhiều", "Cứ đăng thứ cậu thích, người hợp sẽ tự tới"],
-        ok: { say: ["Cảm ơn cậu nhiều lắm", "Tớ khoe tin nhắn này với cả nhóm rồi", "Thua Phật mỗi cái áo cà sa"], fx: { rep: 3, mood: 3, fol: 0.005, hot: 3 } } }, // lóng
+        ok: { say: ["Cảm ơn cậu nhiều lắm", "Tớ khoe tin nhắn này với cả nhóm rồi", "Thua Phật mỗi cái áo cà sa"], fx: { rep: 3, mood: 3, fol: 0.005, hot: 3 } }, later: { ev: "fan-nho-tiep", p: 0.5, days: [5, 8] } }, // lóng
       { label: "Gửi sticker ôm", ok: { say: ["Hihi cảm ơn cậu"], fx: { rep: 1 } } },
       { label: "Xem rồi để đó", ok: { fx: { rep: -1 } } },
     ],
@@ -141,7 +142,7 @@ export const EVENTS = [
     choices: [
       { label: "Nghỉ ngơi một buổi", me: ["Ừ, chắc tớ nghỉ một buổi"], energy: 1, ok: { say: ["Ngoan", "Ngủ sớm đi nha"], fx: { mood: 20 } } },
       { label: "Rủ đi ăn", me: ["Đi ăn lẩu không, tớ bao"], ok: { say: ["Đi liền!"], fx: { money: -150000, mood: 12 } } },
-      { label: "Kệ, cày tiếp", me: ["Không sao, cày tiếp thôi"], ok: { say: ["Ờ, đừng quá sức là được"], fx: { mood: -5 } } },
+      { label: "Kệ, cày tiếp", me: ["Không sao, cày tiếp thôi"], ok: { say: ["Ờ, đừng quá sức là được"], fx: { mood: -5 } }, later: { ev: "om-vi-cay", p: 0.6, days: [2, 3] } },
     ],
   },
   {
@@ -150,7 +151,7 @@ export const EVENTS = [
     msgs: ["Cậu xem kênh @copy.y.chang chưa", "Đăng y chang ý tưởng bài hôm trước của cậu", "View còn cao hơn cậu nữa"],
     choices: [
       { label: "Bóc công khai", me: ["Để tớ đăng ảnh so sánh"], p: 0.6,
-        ok: { say: ["Dân mạng đứng về phía cậu hết", "Bên kia xin lỗi rồi"], fx: { hot: 10, fol: 0.015, rep: 1 } },
+        ok: { say: ["Dân mạng đứng về phía cậu hết", "Bên kia xin lỗi rồi"], fx: { hot: 10, fol: 0.015, rep: 1 }, later: { ev: "copy-xin-loi", p: 0.5, days: [2, 4] } },
         bad: { say: ["Ơ, người ta nói cậu làm lố", "Cãi nhau tưng bừng dưới bình luận"], fx: { hot: 10, rep: -4, mood: -4 } } },
       { label: "Làm bản xịn hơn", me: ["Thôi, tớ làm bản khác xịn hơn"], energy: 1, ok: { say: ["Bản của cậu đỉnh hơn hẳn", "Giờ ai cũng biết ai là bản gốc"], fx: { fol: 0.015, mood: 2, xp: { video: 3, photo: 3 } } } },
       { label: "Kệ", ok: { say: ["Ờ, tuỳ cậu"], fx: { mood: -3 } } },
@@ -181,7 +182,7 @@ export const EVENTS = [
     title: "Đăng giùm quán tớ nha",
     msgs: ["Tớ mới mở quán trà sữa nhỏ đầu hẻm", "Cậu đăng giùm một bài nha", "Bạn bè mà, free nha"],
     choices: [
-      { label: "Đăng giùm", me: ["Ok, mai tớ ghé chụp"], energy: 1, ok: { say: ["Khách kéo tới quá trời", "Cảm ơn cậu nhiều"], fx: { rep: 2, mood: 4, fol: 0.005 } } },
+      { label: "Đăng giùm", me: ["Ok, mai tớ ghé chụp"], energy: 1, ok: { say: ["Khách kéo tới quá trời", "Cảm ơn cậu nhiều"], fx: { rep: 2, mood: 4, fol: 0.005 } }, later: { ev: "quan-ban-tiep", p: 1, days: [6, 9] } },
       { label: "Đòi tiền cho rõ ràng", me: ["Tớ lấy giá bạn bè 300 nghìn nha"], ok: { say: ["Ô kê con dê", "Bạn bè mà tính toán dữ"], fx: { money: 300000, mood: -3 } } }, // lóng
       { label: "Từ chối khéo", me: ["Tuần này tớ kín lịch rồi, xin lỗi nha"], ok: { say: ["Ờ, không sao"], fx: { mood: -2 } } },
     ],
@@ -191,7 +192,7 @@ export const EVENTS = [
     title: "Bài của cậu được đề cử",
     msgs: ["Chúc mừng! Một bài của cậu được đề cử Bài đăng của tuần", "Bình chọn mở tới hết ngày mai"],
     choices: [
-      { label: "Kêu gọi fan bình chọn", ok: { say: ["Cậu về nhì tuần này. Bài được đẩy lên trang khám phá."], fx: { hot: 10, fol: 0.01 } } },
+      { label: "Kêu gọi fan bình chọn", ok: { say: ["Cậu về nhì tuần này. Bài được đẩy lên trang khám phá."], fx: { hot: 10, fol: 0.01 } }, later: { ev: "mua-binh-chon", p: 0.4, days: [1, 2] } },
       { label: "Để tự nhiên", ok: { say: ["Cậu về thứ năm. Fan khen cậu không ham giải."], fx: { rep: 2, mood: 2 } } },
     ],
   },
@@ -223,7 +224,7 @@ export const EVENTS = [
     title: "Mời review trà sữa",
     msgs: ["Hi bạn, tiệm mình mới ra vị trà sữa khoai môn", "Gửi bạn ba ly và {pay} cho một bài review", "Khen chê gì cũng được, miễn thật lòng"],
     choices: [
-      { label: "Nhận, review thật", me: ["Deal nha, mai mình chụp"], energy: 1, ok: { say: ["Bài lên là khách tới liền", "Cảm ơn bạn nhiều"], fx: { pay: 1, rep: 1, fol: 0.005, xp: { photo: 2 } } } },
+      { label: "Nhận, review thật", me: ["Deal nha, mai mình chụp"], energy: 1, ok: { say: ["Bài lên là khách tới liền", "Cảm ơn bạn nhiều"], fx: { pay: 1, rep: 1, fol: 0.005, xp: { photo: 2 } } }, later: { ev: "dai-su-tra-sua", p: 0.4, days: [4, 7] } },
       { label: "Đòi giá gấp đôi", me: ["Giá này hơi thấp, gấp đôi được không"], risk: "talk",
         ok: { say: ["Ừm... thôi được, chốt nha"], fx: { pay: 2, rep: 1 } },
         bad: { say: ["Dạ thôi, chắc bên mình tìm bạn khác"], fx: { mood: -2 } } },
@@ -254,7 +255,7 @@ export const EVENTS = [
     title: "Brief gấp, nộp trước 6h sáng",
     msgs: ["Chào bạn, bên mình có deal quay video quảng cáo nước tăng lực", "Thù lao {pay}", "Brief: sửa tối đa 10 lần, nộp trước 6 giờ sáng mai"],
     choices: [
-      { label: "Nhận, thức trắng", me: ["Ok, mình làm"], energy: 1, ok: { say: ["Bản cuối duyệt rồi, cảm ơn bạn"], fx: { pay: 1, mood: -15, xp: { video: 3 } } } },
+      { label: "Nhận, thức trắng", me: ["Ok, mình làm"], energy: 1, ok: { say: ["Bản cuối duyệt rồi, cảm ơn bạn"], fx: { pay: 1, mood: -15, xp: { video: 3 } } }, later: { ev: "agency-khach-quen", p: 0.4, days: [3, 6] } },
       { label: "Xin dời sang tối mai", me: ["Cho mình tới tối mai được không, mình làm kỹ hơn"], risk: "talk",
         ok: { say: ["Ok, tối mai cũng được"], fx: { pay: 1, mood: -4, xp: { video: 3 } } },
         bad: { say: ["Không được bạn ơi, bên mình tìm người khác"] } },
@@ -281,6 +282,99 @@ export const EVENTS = [
         ok: { say: ["Ok, bên mình tin bạn", "Bài của bạn hiệu quả nhất đợt này"], fx: { pay: 1.3, rep: 2, hot: 6, fol: 0.005 } },
         bad: { say: ["Bên mình vẫn cần làm theo kịch bản", "Giảm chút phí vì sửa nhiều nha"], fx: { pay: 0.8, mood: -3 } } },
       { label: "Từ chối", me: ["Cảm ơn, đợt này mình kín lịch"], ok: { say: ["Tiếc ghê, hẹn dịp khác"] } },
+    ],
+  },
+
+  // ---------- Nối tiếp thêm (06/12, Clair nhờ) ----------
+  {
+    id: "shop-moi-mau", kind: "tiep", from: ["shop.ao.xinh.xinh"],
+    title: "Shop lấy ảnh hôm trước nhắn nè",
+    msgs: ["Dạ chào bạn, bên em là shop lấy ảnh bạn hôm trước", "Em xin lỗi lần nữa ạ", "Bên em muốn mời bạn chụp mẫu thật, trả đàng hoàng 800 nghìn một buổi"],
+    choices: [
+      { label: "Nhận, chụp một buổi", me: ["Ok, lần này làm đàng hoàng nha"], energy: 1, ok: { say: ["Ảnh đẹp quá trời", "Bên em đăng có ghi tên bạn nha"], fx: { money: 800000, rep: 2, fol: 0.01, xp: { photo: 3 } } } },
+      { label: "Từ chối", me: ["Thôi, mình chưa tin shop lắm"], ok: { say: ["Dạ em hiểu ạ"], fx: { mood: 1 } } },
+    ],
+  },
+  {
+    id: "fan-ghep-doi", kind: "tiep", from: ["ban.than.nhat"],
+    title: "Fan đang ghép đôi cậu kìa",
+    msgs: ["Video quay chung hôm trước đó", "Fan hai bên đang ghép đôi cậu với bạn kia", "Còn lập hẳn một trang fan riêng cho hai đứa"],
+    choices: [
+      { label: "Quay thêm video chung", me: ["Fan muốn thì chiều fan"], energy: 1, ok: { say: ["Trang fan hai đứa lên một nghìn người theo dõi rồi"], fx: { hot: 12, fol: 0.02, rep: -1 } } },
+      { label: "Đăng nói chỉ là bạn", me: ["Tớ đăng nói rõ là bạn thân thôi"], ok: { say: ["Fan hơi tiếc mà vẫn thương"], fx: { rep: 2, hot: -3 } } },
+      { label: "Kệ cho fan vui", ok: { say: ["Ờ, để vậy cũng vui"], fx: { hot: 5 } } },
+    ],
+  },
+  {
+    id: "fan-nho-tiep", kind: "tiep", from: ["chua.hoc.bai", "tram.cam.nhe", "nhim.xu.xi"],
+    title: "Tớ đăng lại rồi nè",
+    msgs: ["Cậu còn nhớ tớ không", "Bữa tớ buồn vì bị chê ảnh đó", "Nghe cậu xong tớ đăng lại, giờ có 300 người theo dõi rồi", "Tớ làm video cảm ơn cậu, cho tớ gắn tên cậu nha"],
+    choices: [
+      { label: "Gắn đi, tớ chia sẻ luôn", me: ["Gắn đi, tớ chia sẻ cho mọi người xem"], ok: { say: ["Video được chia sẻ quá trời", "Ai cũng khen cậu"], fx: { rep: 4, hot: 6, fol: 0.01, mood: 6 } } },
+      { label: "Cảm ơn, không cần gắn", me: ["Vui cho cậu lắm, không cần gắn tên tớ đâu"], ok: { say: ["Cậu khiêm tốn ghê"], fx: { rep: 2, mood: 5 } } },
+    ],
+  },
+  {
+    id: "om-vi-cay", kind: "tiep", from: ["ban.than.nhat"],
+    title: "Cậu sốt hả",
+    msgs: ["Nghe nói cậu sốt", "Hết hồn con chồn", "Cày tới mức đó luôn hả"], // lóng
+    choices: [
+      { label: "Nghỉ hẳn hôm nay", me: ["Ừ, hôm nay tớ tắt máy ngủ"], energy: 2, ok: { say: ["Ngoan, tối tớ mang cháo qua"], fx: { mood: 25 } } },
+      { label: "Uống thuốc rồi cày tiếp", me: ["Uống thuốc rồi, vẫn đăng bài được"], ok: { say: ["Cậu lì ghê", "Caption hôm nay nghe mệt lắm luôn"], fx: { mood: -10, rep: -1 } } },
+    ],
+    ignore: { fx: { mood: -8 } },
+  },
+  {
+    id: "copy-xin-loi", kind: "tiep", from: ["copy.y.chang"],
+    title: "Mình xin lỗi chuyện hôm trước",
+    msgs: ["Chào bạn, mình là kênh bị bóc hôm trước", "Mình sai, mình gỡ video rồi", "Nếu bạn đồng ý, mình muốn làm chung một video ghi rõ ý tưởng của bạn"],
+    choices: [
+      { label: "Đồng ý làm chung", me: ["Ok, làm chung cho đẹp"], energy: 1, ok: { say: ["Video chung được khen là cách làm hoà văn minh nhất năm"], fx: { rep: 3, fol: 0.015, hot: 6 } } },
+      { label: "Nhận lời xin lỗi thôi", me: ["Mình nhận lời xin lỗi, còn làm chung thì thôi"], ok: { say: ["Dạ, cảm ơn bạn"], fx: { rep: 1, mood: 2 } } },
+      { label: "Không trả lời", ok: { fx: {} } },
+    ],
+  },
+  {
+    id: "quan-ban-tiep", kind: "tiep", from: ["ban.than.nhat"],
+    title: "Quán tớ đông khách rồi",
+    msgs: ["Từ bữa cậu đăng, quán tớ đông hẳn", "Tớ mới làm một món đặt tên theo cậu", "Mai khai trương món mới, cậu ghé không"],
+    choices: [
+      { label: "Ghé, quay video luôn", me: ["Ghé chứ, quay luôn cho"], energy: 1, ok: { say: ["Món mang tên cậu bán hết trong một buổi"], fx: { fol: 0.01, hot: 6, mood: 8 } } },
+      { label: "Ghé chơi, không quay", me: ["Tớ ghé uống thôi, nay nghỉ quay"], ok: { say: ["Ok, ly này tớ mời"], fx: { mood: 10 } } },
+      { label: "Bận, hẹn bữa khác", me: ["Mai tớ kẹt, bữa khác nha"], ok: { say: ["Ờ, nhớ đó"], fx: { mood: -1 } } },
+    ],
+  },
+  {
+    id: "mua-binh-chon", kind: "tiep", from: ["soi.ky.lam"],
+    title: "Bình chọn của cậu đáng ngờ",
+    msgs: ["Bài của cậu tăng ba nghìn lượt bình chọn trong một tiếng", "Toàn tài khoản không ảnh đại diện", "Mua bình chọn hả"],
+    choices: [
+      { label: "Đưa bằng chứng", me: ["Đây, ảnh nhóm fan rủ nhau bình chọn"], risk: "talk",
+        ok: { say: ["Ờ, vậy là fan cậu chăm thật"], fx: { rep: 2, hot: 4 } },
+        bad: { say: ["Ảnh này ai chụp chẳng được"], fx: { rep: -3, hot: 6, mood: -3 } } },
+      { label: "Lờ đi", ok: { fx: { rep: -2, hot: 3 } } },
+    ],
+    ignore: { fx: { rep: -2 } },
+  },
+  {
+    id: "dai-su-tra-sua", kind: "tiep", from: ["tiem.tra.sua.meo"], pay: 3000000,
+    title: "Mời làm gương mặt của tiệm",
+    msgs: ["Hi bạn, từ bài review của bạn tiệm mình đông hẳn", "Tiệm muốn mời bạn làm gương mặt đại diện một tháng", "Thù lao {pay}, mỗi tuần một tin 24h"],
+    choices: [
+      { label: "Nhận", me: ["Nhận nha, mình thích trà sữa tiệm thật mà"], ok: { say: ["Hợp đồng gửi bạn rồi nha"], fx: { pay: 1, rep: 1 } } },
+      { label: "Từ chối", me: ["Cảm ơn tiệm, mình chưa muốn gắn với một nhãn hàng"], ok: { say: ["Ok bạn, lúc nào cần cứ ghé"] } },
+    ],
+  },
+  {
+    id: "agency-khach-quen", kind: "tiep", from: ["agency.chay.deal"], pay: 5000000,
+    title: "Bên mình có deal nữa nè",
+    msgs: ["Lần trước bạn làm nhanh quá, khách khen lắm", "Bên mình có thêm một deal, thù lao {pay}", "Lần này cũng hơi gấp, nộp trước trưa mai"],
+    choices: [
+      { label: "Nhận tiếp", me: ["Ok, gửi brief đi"], energy: 1, ok: { say: ["Duyệt rồi, cảm ơn bạn"], fx: { pay: 1, mood: -10, xp: { video: 3 } } } },
+      { label: "Nhận nếu dời được hạn", me: ["Lần này cho mình thêm một ngày nha"], risk: "talk",
+        ok: { say: ["Ok, khách đồng ý"], fx: { pay: 1, mood: -3, xp: { video: 3 } } },
+        bad: { say: ["Khách không chịu, bên mình nhờ người khác nha"] } },
+      { label: "Từ chối", me: ["Đợt này mình xin nghỉ"], ok: { say: ["Ok bạn, có deal thong thả mình báo"] } },
     ],
   },
 ];

@@ -26,7 +26,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
-- [ ] 06/12 · Clair duyệt chữ 22 sự kiện Phiên 3 (bản in dễ đọc: thư mục dự án `your-idol/phien-3/su-kien-de-duyet.md`) và 8 câu lóng mới.
+- [ ] 06/12 · Clair duyệt chữ 31 sự kiện Phiên 3 (bản in dễ đọc: thư mục dự án `your-idol/phien-3/su-kien-de-duyet.md`) và 9 câu lóng mới.
 - [ ] 05/12 · Phiên 4: tiền, cửa hàng, cấp bậc, chương truyện 1–2.
 - [ ] 05/12 · Phiên 5: chương 3–4, các kết thúc, mùa 60 ngày + chơi tiếp, trang sưu tập.
 - [ ] 05/12 · Phiên 6: đánh bóng pixel art, âm thanh, đổi nhãn thành "Chơi được".
@@ -38,9 +38,10 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 - **Cách chơi:** từ ngày 2, mỗi sáng ~75% có một tin nhắn sự kiện trong app Tin nhắn (icon có số đỏ, danh sách ghi "Cần trả lời"). Mở ra là các tin người kia nhắn thành từng bong bóng, dưới có 2–3 nút trả lời. Bấm là tin của cậu hiện bên phải (bong bóng tím), người kia nhắn lại, rồi dòng kết quả: tiền, follower, uy tín, tâm trạng, độ hot, điểm luyện kỹ năng. Nút ghi "Ăn nói N" / "Viết caption N" là liều (kỹ năng càng cao càng dễ thành), "Hên xui" là tỉ lệ cố định, "−1 năng lượng" là tốn năng lượng (không đủ thì nút mờ).
 - **Hết hạn:** trả lời trước khi đi ngủ tối hôm sau; quá hạn thì tin đóng lại, vài tin bị trừ điểm vì làm ngơ (fan nhờ, bị bóc phốt...). Màn Đi ngủ nhắc nếu còn tin chưa trả lời.
 - **22 sự kiện:** 14 lẻ (anti-fan chửi, bị lấy ảnh, KOL rủ quay chung, fan buồn nhờ động viên, bị đào ảnh cũ, tin đồn hẹn hò, clip lỡ lời trên live, bạn thân hỏi khi tâm trạng thấp, bị copy ý tưởng, fan xin địa chỉ, bạn mở quán nhờ đăng, được đề cử bài của tuần...) + 8 deal (kem trộn, trà sữa, app vay tiền, deadline gắt, máy ảnh mini, giày chạy bộ dài hạn...). Có sự kiện **nối tiếp**: khen kem trộn → 30% bị bóc phốt 2–4 ngày sau; nhận quảng cáo app vay → 60% fan bị đòi nợ nhắn trách; cho fan địa chỉ nhà → 50% có người tới chụp trước cổng; úp mở tin đồn → 50% người bị đồn nhắn.
+- **Thêm 9 sự kiện nối tiếp** (Clair nhờ 06/12, tổng 31): bóc shop lấy ảnh → shop mời chụp mẫu thật · quay chung với KOL → fan ghép đôi · động viên fan → fan đăng lại, xin gắn tên cảm ơn · cày khi tâm trạng thấp → bị sốt · bóc kênh copy thành công → kênh đó xin lỗi, rủ làm chung · đăng giùm quán bạn → quán đông, mời ghé món mang tên mình · kêu gọi bình chọn → bị nghi mua bình chọn · review trà sữa thật → mời làm gương mặt tiệm · nhận deal deadline gắt → agency quay lại với deal mới.
 - **Chữ:** toàn bộ ở `js/data/su-kien-vi.js` (đầu file có hướng dẫn thêm/sửa sự kiện), cách chạy ở `js/events.js`. Ván chỉ lưu id + lựa chọn, sửa chữ thì ván cũ cũng thấy chữ mới. Ván cũ của Phiên 2 mở bình thường.
 - **Tiền deal** tính theo follower (gốc ở 1K, nhân căn bậc hai, tối đa ×30), tiền tạm, Phiên 4 cân lại cùng cửa hàng. Chạy thử 60 ngày (Node, 6 ván, chỉ đăng ảnh/video): khoảng 40–48 tin sự kiện mỗi mùa, deal cộng 100–450 triệu nếu nhận hết.
-- **Câu lóng mới chờ Clair duyệt** (đánh 🟡 trong bản in): "Bái bai con nai" (anti-fan bỏ đi) · "Đại đại đi, nghĩ chi nhiều" (KOL rủ) · "Cho tớ bùng kèo bữa nay nha" (KOL huỷ) · "Thua Phật mỗi cái áo cà sa" (fan được động viên) · "Thấy ảnh xong chị đơ cái mặt chị ra luôn" (ảnh cũ) · "Tòa không chơi, tòa không hiểu được đâu" (kêu oan clip live) · "Ô kê con dê" (bạn mở quán) · "Hơn cả khu tự trị" (từ chối deadline gắt; đùa đen, chuyện vặt nên tớ nghĩ hợp, cậu xem lại).
+- **Câu lóng mới chờ Clair duyệt** (đánh 🟡 trong bản in): "Bái bai con nai" (anti-fan bỏ đi) · "Đại đại đi, nghĩ chi nhiều" (KOL rủ) · "Cho tớ bùng kèo bữa nay nha" (KOL huỷ) · "Thua Phật mỗi cái áo cà sa" (fan được động viên) · "Thấy ảnh xong chị đơ cái mặt chị ra luôn" (ảnh cũ) · "Tòa không chơi, tòa không hiểu được đâu" (kêu oan clip live) · "Ô kê con dê" (bạn mở quán) · "Hơn cả khu tự trị" (từ chối deadline gắt; đùa đen, chuyện vặt nên tớ nghĩ hợp, cậu xem lại) · "Hết hồn con chồn" (bạn thân nghe tin mình sốt).
 - Câu lóng Phiên 1b và Phiên 2 vẫn chờ duyệt: "Chưa đủ wow", "Đủ wow rồi đó", "Ra đường tớ nể mỗi cậu", "Vừa mở app là gặp bài này. Mới niệm Phật cái phước tới liền", "Câu view vượt mức pickleball rồi đó", "Đăng đồ ăn giờ này? Anh nhắc em", "Tào lao bí đao mà tớ cười quá trời", "Màu mè ba lá hẹ", "Xịt keo luôn", "Đỉnh nóc kịch trần", "Slay quá trời", "Bốc trúng secret!", "+1 máy hối hận trong em", "Cạn phước thật rồi", "nạn nhân của mua sắm".
 - Phiên sau: Phiên 4 (tiền, cửa hàng, cấp bậc, chương truyện 1–2). Ví vẫn khoá: tiền deal đã cộng vào ván, Phiên 4 mở Ví để xem.
 
@@ -51,7 +52,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đã xong
 
-- [x] 06/12 · Phiên 3: sự kiện trong Tin nhắn (22 sự kiện, có nối tiếp) + deal nhãn hàng.
+- [x] 06/12 · Phiên 3: sự kiện trong Tin nhắn (31 sự kiện, có nối tiếp) + deal nhãn hàng.
 - [x] 06/12 · Phiên 2: comment dân mạng, video ngắn, livestream có tình huống, kỹ năng.
 - [x] 05/12 · Phiên 1b: giao diện toàn pixel, giả lập điện thoại có 9 app + Đi ngủ.
 - [x] 05/12 · Phiên 1: khung điện thoại + một ngày chơi được, thẻ trên trang Mini Corner.
