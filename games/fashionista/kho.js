@@ -3,6 +3,7 @@
 import { hair } from "./do/toc.js";
 import { top } from "./do/ao.js";
 import { bottom } from "./do/quan.js";
+import { skirts } from "./do/chan-vay.js";
 import { dress } from "./do/vay-lien.js";
 import { socks } from "./do/tat.js";
 import { shoes } from "./do/giay.js";
@@ -25,8 +26,8 @@ export const GROUPS = [
 export const SLOTS = [
   { k: "hair", g: "hair", name: "Hair", vi: "Tóc", set: hair, need: true, target: 36, crop: [8, 0, 56, 56] },
   { k: "top", g: "clothes", name: "Tops", vi: "Áo", set: top, need: true, target: 60, crop: [8, 44, 56, 56] },
-  { k: "bottom", g: "clothes", name: "Bottoms", vi: "Quần, chân váy", set: bottom, need: true, target: 92, crop: [8, 66, 56, 56] },
-  { k: "dress", g: "clothes", name: "One-pieces", vi: "Váy liền, yếm, jumpsuit", set: dress, target: 52, crop: [4, 46, 64, 64] },
+  { k: "bottom", g: "clothes", name: "Bottoms", vi: "Quần, chân váy", set: { ...bottom, ...skirts }, need: true, target: 90, crop: [8, 66, 56, 56] },
+  { k: "dress", g: "clothes", name: "One-pieces", vi: "Váy liền, yếm, jumpsuit", set: dress, target: 54, crop: [4, 46, 64, 64] },
   { k: "socks", g: "legs", name: "Socks", vi: "Tất", set: socks, target: 60, crop: [12, 88, 48, 52] },
   { k: "shoes", g: "legs", name: "Shoes", vi: "Giày", set: shoes, target: 60, crop: [16, 112, 40, 32] },
   { k: "hat", g: "head", name: "Hats & crowns", vi: "Mũ, vương miện", set: hat, target: 23, crop: [6, 0, 60, 40] },
