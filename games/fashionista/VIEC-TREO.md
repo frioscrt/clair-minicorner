@@ -8,7 +8,6 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 Thứ tự làm, **mỗi dòng một phiên**:
 
-- [ ] 05/12 · Phiên 2: vẽ tóc (`tham-khao/toc.png`, 36 kiểu; bỏ hàng "View Reference" nhìn nghiêng/sau) · Clair
 - [ ] 05/12 · Phiên 3: vẽ áo (`ao.png`, 60 món) · Clair
 - [ ] 05/12 · Phiên 4: vẽ quần (`quan.png`, 48 món) · Clair
 - [ ] 05/12 · Phiên 5: vẽ chân váy (`chan-vay.png`, 48 món) · Clair
@@ -30,6 +29,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - Mỗi món: `name` (tiếng Anh), `colors` (tối đa 3), `tags: tag(độ hiếm, [style], [đề], khởi đầu?)`, `draw()`; món có phần sau lưng thì thêm `back()`. Đồ liền mặc chồng ngoài áo (quần yếm) thì `overTop: true`. Chữ style/đề nằm ở `the.js`, gõ sai là báo lỗi.
 - Danh sách 18 ô, số món mục tiêu, khung cắt ảnh nhỏ: `kho.js`. Thứ tự lớp khi mặc: `drawLina` trong `lina-hd.js`.
 - Đồ đội đầu đặc biệt (vương miện, khăn voan…) vào ô Mũ. Đồ nhỏ (khuyên, vòng) vẽ to.
+- Tóc (từ Phiên 2): `toc.js` có sẵn khuôn dựng: `mass` (khối tóc sau), `snug` (bó sát đầu cho tóc búi/tém), `hairFront` (mái: WISPY, MESSY, SWEPT, CURTAIN, SHORTF, mái bằng `blunt`, lọn mai cắt bằng `hime`), `braid`, `bun`, `tail`, `wave`. `ties` là chỗ dây buộc đeo vào; `deco` là món đi kèm kiểu tóc (nơ của Ribbon Updo, kẹp càng cua của Claw Clip Up), đeo dây buộc khác thì món đi kèm ẩn.
 
 ## Phương án đã chốt
 
@@ -99,11 +99,13 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Bàn giao gần nhất
 
+- 05/12 · **Phiên 2 xong, đã gộp vào main (PR #7).** Vẽ đủ 36 kiểu tóc theo `tham-khao/toc.png`: 9 ngắn, 9 ngang vai, 9 dài, 9 đặc biệt (bím, búi, vương miện bím, nơ). Giữ mã 3 kiểu cũ (`long`, `bob`, `twintail`) để ván lưu không hỏng, chỉ đổi tên hiển thị thành Straight Long / Short Bob / Twin Tails; 3 kiểu này vẫn là đồ khởi đầu, 33 kiểu mới để mở khoá sau (rare: Asymmetrical, Wolf Cut, Hime Cut, Curly Long, Hime Long, Side Braid, Twisted Half-Up; super rare: Crown Braid, Ribbon Updo). Đã thử đeo dây buộc, mũ, băng đô, kẹp, kính, khuyên với tóc mới. Hình xem nhanh ở thư mục dự án `fashionista/phien-2/`. Clair chê bím xấu và chỏm tóc u lên trên đầu ở các kiểu mái hất lệch: đã vẽ lại bím (thân thon, nếp chéo chữ V, chùm đuôi dưới chỗ buộc; Clair muốn bím buông sau lưng, ló ra hai bên vai, không che mặt) và chặn lọn mái to không nhô khỏi chỏm. Còn có thể chỉnh sau: kẹp càng cua trông như cái lược, búi cao thò lên trên mũ nồi. Phiên sau: Phiên 3 (áo).
 - 05/12 · **Phiên 1 xong, đã gộp vào main (PR #4).** Ô "Extras" tách thành 13 ô riêng (mũ, băng đô, kẹp, nơ, dây buộc, khuyên tai, dây chuyền, vòng/nhẫn, kính, túi, khác, sau lưng), đeo chồng được. Tab trong game gom thành 6 nhóm (Hair, Clothes, Legs & feet, Head, Jewelry, Extras) + Face, mỗi nhóm có hàng ô nhỏ bên dưới. Ô sau lưng vẽ sau cả tóc. Ván lưu bản cũ tự đổi sang ô mới khi mở (đã thử bằng ván giả). Thêm trang **kho đồ** (`kho.html`, nút "All items" trên game): đếm tiến độ 30/~514, lọc theo nhóm, độ hiếm, style, đề, đồ khởi đầu, tìm tên/mã; bấm món xem to kèm nhãn. Dây buộc của kiểu Twin tails tách thành món riêng (Plain hair tie). Vẽ thêm 11 món thử ô: Star clip, Scrunchie, Hoop earrings, Heart necklace, Bangle, Round glasses, Crossbody bag, Striped scarf, Cape, Angel wings, Overall shorts. Các món này vẽ nhanh để thử lớp, phiên vẽ tấm tương ứng có thể vẽ lại cho đẹp (nhất là cánh). Sau đó Clair xem mẫu 3 kiểu dáng, chọn nửa chibi; đã đưa vào game cùng PR (mặt mới, đầu to, thân ngắn, mọi món tự khớp). Phiên sau: Phiên 2 (tóc).
 - 05/12 · Phiên bàn hướng đi (chưa sửa code). Clair gửi 9 tấm hình tham khảo (~500 món), chốt vẽ hết vào kho đồ, chốt các cách nhận đồ, chuyển kế hoạch từ `game-phoi-do` sang đây. Game hiện là phòng thử đồ: 17 món (3 tóc, 3 áo, 3 quần/váy, 1 váy liền, 2 tất, 3 giày, 3 phụ kiện), đổi màu, Surprise me, Undo, lưu 24 look. 17 món này dùng làm đồ khởi đầu. Phiên sau: làm "Phiên 1" ở Đang treo.
 
 ## Đã bác
 
+- 05/12 · Tô lại toàn bộ tóc cho mượt (gộp mái thành một khối, viền nhạt): Clair thấy tóc cũ ổn, chỉ bím và chỏm u là xấu. Bản thử nằm ở nhánh `claude/fashionista-toc-muot-…`, không dùng.
 - 05/12 · Dáng chibi hẳn (~2,4 đầu) và giữ dáng cũ chỉ đổi mặt: Clair chọn nửa chibi.
 - 05/12 · Cách nhận đồ số 4 "bán lại đồ không cần lấy tiền" và số 11 "đổi đồ với NPC": Clair không chọn.
 - 05/12 · Chỉ vẽ 40–50 món cơ bản (cách A) hoặc chỉ vẽ món Clair khoanh (cách B): Clair chọn vẽ hết để lưu sẵn.
@@ -111,6 +113,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Đã xong
 
+- [x] 05/12 · Phiên 2: vẽ 36 kiểu tóc.
 - [x] 05/12 · Phiên 1: tách ô tủ đồ (18 ô), lớp sau lưng, yếm mặc như váy liền chồng ngoài áo, kho đồ có nhãn, trang xem kho.
 - [x] 05/12 · Phòng thử đồ chơi được (17 món, đổi màu, lưu look) — làm ở `game-phoi-do`, chép sang đây.
 - [x] 05/12 · Chốt nét vẽ pixel anime bằng code, tên Port Lumi, Lina.

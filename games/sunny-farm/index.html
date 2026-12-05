@@ -307,6 +307,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
 <script src="config.js"></script>
 <script src="pixel.js"></script>
 <script src="pixel2.js"></script>
+<script src="pixel3.js"></script>
 <script src="fx.js"></script>
 <script>
 /* Sunny Farm. Pure-fun farm game for a few friends.
@@ -330,6 +331,11 @@ const CROPS = [
   { id: "eggplant",   em: "🍆", name: "Eggplant",   lvl: 6,  cost: 30, sell: 85,  time: 480,  xp: 14 },
   { id: "pumpkin",    em: "🎃", name: "Pumpkin",    lvl: 8,  cost: 50, sell: 160, time: 900,  xp: 25 },
   { id: "watermelon", em: "🍉", name: "Watermelon", lvl: 10, cost: 80, sell: 260, time: 1500, xp: 40 },
+  { id: "cherry",      em: "🍒", name: "Cherry",         lvl: 11, cost: 100, sell: 320,  time: 1800, xp: 48 },
+  { id: "blueberry",   em: "🫐", name: "Blueberry",      lvl: 12, cost: 120, sell: 380,  time: 2100, xp: 56 },
+  { id: "dragonfruit", em: "🐉", name: "Dragon fruit",   lvl: 14, cost: 160, sell: 520,  time: 2700, xp: 72 },
+  { id: "rainbowcorn", em: "🍭", name: "Rainbow corn",   lvl: 16, cost: 220, sell: 720,  time: 3600, xp: 95 },
+  { id: "goldpumpkin", em: "🏅", name: "Golden pumpkin", lvl: 18, cost: 300, sell: 1000, time: 5400, xp: 130 },
 ];
 const ANIMALS = [
   { id: "chicken", em: "🐔", name: "Chicken", lvl: 2,  cost: 60,  prod: "egg",   time: 60,  xp: 4 },
@@ -337,11 +343,16 @@ const ANIMALS = [
   { id: "sheep",   em: "🐑", name: "Sheep",   lvl: 6,  cost: 350, prod: "wool",  time: 300, xp: 14 },
   { id: "pig",     em: "🐖", name: "Pig",     lvl: 8,  cost: 500, prod: "truffle", time: 480, xp: 20 },
   { id: "bee",     em: "🐝", name: "Bees",    lvl: 10, cost: 700, prod: "honey", time: 600, xp: 30 },
+  { id: "llama",   em: "🦙", name: "Llama",   lvl: 12, cost: 1000, prod: "yarn",     time: 900,  xp: 40 },
+  { id: "peacock", em: "🦚", name: "Peacock", lvl: 15, cost: 1500, prod: "feather",  time: 1200, xp: 55 },
+  { id: "unicorn", em: "🦄", name: "Unicorn", lvl: 20, cost: 2500, prod: "stardust", time: 1800, xp: 80 },
 ];
 const PRODUCTS = {
   egg: { em: "🥚", name: "Egg", sell: 18 }, milk: { em: "🥛", name: "Milk", sell: 45 },
   wool: { em: "🧶", name: "Wool", sell: 80 }, truffle: { em: "🍄", name: "Truffle", sell: 130 },
   honey: { em: "🍯", name: "Honey", sell: 200 },
+  yarn: { em: "🧵", name: "Yarn", sell: 280 }, feather: { em: "🪶", name: "Feather", sell: 400 },
+  stardust: { em: "💫", name: "Stardust", sell: 700 },
 };
 const DECOR = [
   { id: "tulips", em: "🌷", name: "Tulips", cost: 25 },
@@ -618,7 +629,7 @@ function penHTML(p, i, now, visiting) {
   if (info.hungry) { cls += " hungry"; foot = `<span class="tag thirsty">🌽 Feed me</span>`; }
   else if (info.ready) { cls += " ready"; top = icon(info.an.prod, 0).replace('class="px ', 'class="px prod '); foot = `<span class="tag">Collect!</span>`; }
   else { cls += " busy"; foot = `<span class="prog"><i style="width:${Math.round(info.frac * 100)}%"></i></span>`; }
-  return `<button class="${cls}" data-pen="${i}">${top}${pxEm(info.an.em, 0, "em")}${foot}</button>`;
+  return `<button class="${cls}" data-pen="${i}">${top}${anPx(info.an, 0, "em")}${foot}</button>`;
 }
 function renderNet() { const n = $("#net"); if (n) n.textContent = Store.label; }
 
@@ -813,7 +824,7 @@ function openShop(tab, penIndex) {
       body = `<p class="sub">${free < 0 ? "All your pens are full. Buy a new pen on your farm first." : "Your new animal goes into an empty pen."}</p><div class="grid">${ANIMALS.map(a => {
         const lock = a.lvl > L, pr = PRODUCTS[a.prod];
         return `<button class="card ${lock || a.cost > f.coins || free < 0 ? "off" : ""}" data-animal="${a.id}" ${lock || free < 0 ? "disabled" : ""}>
-          <div class="ic">${lock ? "🔒" : pxEm(a.em, 48)}</div><div class="n">${a.name}</div>
+          <div class="ic">${lock ? "🔒" : anPx(a, 48)}</div><div class="n">${a.name}</div>
           <div class="d">${lock ? "Level " + a.lvl : `${COIN()}${a.cost}<br>Gives ${icon(a.prod, 22)} every ${fmt(a.time * 1000)}`}</div></button>`; }).join("")}</div>`;
     }
     if (shopTab === "decor") body = `<p class="sub">Make your farm pretty! Friends see it when they visit.</p><div class="grid">${DECOR.map(d =>
