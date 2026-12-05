@@ -1,16 +1,20 @@
 # Sunny Farm: việc treo
 
-Game nông trại pixel cho các bé chơi trên iPad (để ngang). Chữ trong game bằng tiếng Anh. Mỗi file js lo một phần: `index.html` (luật chơi chính), `pixel.js` + `pixel2.js` (hình pixel), `icons.js` (icon nút), `market.js` (chợ Beary), `orders.js` (bảng đơn hàng), `sound.js` (âm thanh), `sky.js` (trời), `sw.js` (bộ nhớ đệm offline).
+Game nông trại pixel cho các bé chơi trên iPad (để ngang). Chữ trong game bằng tiếng Anh. Mỗi file js lo một phần: `index.html` (luật chơi chính), `pixel.js` + `pixel2.js` + `pixel3.js` (hình pixel; `pixel3.js` là cây và thú sau cấp 10), `icons.js` (icon nút), `market.js` (chợ Beary), `orders.js` (bảng đơn hàng), `sound.js` (âm thanh), `sky.js` (trời), `sw.js` (bộ nhớ đệm offline).
 
 ## Đang treo
 
-Clair chưa chọn làm cái nào trước. Còn 2 ý lớn, cả hai cần bàn chi tiết với Clair trước khi làm:
-1. **Nội dung sau cấp 10**: thêm cây, thú và đơn hàng mới để chơi lâu không chán. Hiện tại thứ cuối cùng mở khoá là Ong ở cấp 10.
-2. **Tự đặt đồ trang trí**: mua đồ trang trí xong thì kéo thả đặt ở đâu tuỳ ý trên trại. Phải lưu vị trí và làm cho chạm trên iPad chạy ổn.
+- [ ] 05/12 · **Tự đặt đồ trang trí**: mua đồ trang trí xong thì kéo thả đặt ở đâu tuỳ ý trên trại. Phải lưu vị trí và làm cho chạm trên iPad chạy ổn. Cần bàn chi tiết với Clair trước khi làm
+- [ ] 05/12 · Sự kiện Giáng sinh: tuyết, cây thông, quà, đồ trang trí mùa đông · Claude đề xuất
+- [ ] 05/12 · Bấm cây/con vật nghe đọc tên tiếng Anh, bảng đơn hàng đọc to · Claude đề xuất
+- [ ] 05/12 · Lưu online (Firebase) để mỗi bạn chơi máy riêng mà vẫn thăm trại nhau; Clair phải tự tạo tài khoản Firebase · Claude đề xuất
+- [ ] 05/12 · Kiểm trang đăng có phải bản mới không: nhánh mặc định trên GitHub đang là nhánh cũ `claude/project-thread-pky5gm`, việc thật nằm ở `main` · Clair kiểm
 
 ## Bàn giao gần nhất (05/12/2026)
 
-Làm xong và đã gộp vào `main` 6 PR trong repo này:
+**PR #8** (chờ Clair gộp): nội dung sau cấp 10, Clair chọn hướng "món lạ cho vui" (đã bác hướng từ vựng Cambridge YLE). Thêm cây Cherry (11), Blueberry (12), Dragon fruit (14), Rainbow corn (16), Golden pumpkin (18); thú Llama cho Yarn (12), Peacock cho Feather (15), Unicorn cho Stardust (20). Có hình pixel, dáng cây non, Llama và Unicorn chớp mắt, ba con mới có tiếng kêu. Đã kiểm bằng Playwright trên trại thử cấp 20, chưa kiểm trên iPad thật. Lưu ý khi thêm món: chữ `N` trong bảng màu đã bị `sky.js` dùng; emoji của món phải không trùng emoji nào khác vì `icons.js` đổi emoji trong chữ thành hình.
+
+Trước đó, làm xong và đã gộp vào `main` 6 PR trong repo này:
 - **#1** Mang trại cũ sang, thêm sao lưu bằng file, sửa lỗi iPad, đổi sang font Pixelify, mở quầy chợ của **Beary** (gấu đeo tạp dề xanh, nói trong bong bóng, không gọi là "Mr."). Nút Shop và Barn đều mở chợ. Có thể mua hạt để dành.
 - **#2** Thêm icon pixel và khung pixel, dồn trại về một cảnh có hàng rào, chuồng lót rơm, con vật đi qua đi lại.
 - **#3** Bảng đơn hàng mỗi ngày: 5 đơn từ các bạn thú, trả giá gấp 1,5 lần giá bán, xong cả 5 đơn thì được hộp quà, mỗi ngày đổi được 1 đơn, không đếm giờ. Màn đơn hàng là bảng gỗ bần có giấy màu pastel ghim lên.
@@ -18,7 +22,7 @@ Làm xong và đã gộp vào `main` 6 PR trong repo này:
 - **#5** Âm thanh: 2 nút Sound và Music trên thanh trên cùng, nhạc nền kiểu hộp nhạc, chạm vào con vật thì nó kêu. Tất cả âm thanh tạo bằng Web Audio, không dùng file.
 - **#6** Trời: ngày/đêm theo giờ thật (bình minh 5–7h, hoàng hôn 17–19h, đêm có sao và trăng), thỉnh thoảng có mưa (cứ 40 phút thì có 30% khả năng mưa 7 phút; cây khát trên trại mình được tưới miễn phí, có tiếng mưa), thú chớp mắt (trừ ong).
 
-Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v11`. Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
+Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v12` (từ PR #8). Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
 
 ## Luật phải giữ
 
@@ -30,7 +34,7 @@ Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v11`. Đổi hay thê
 
 ## Đã bác
 
-(chưa có)
+- 05/12 · Món sau cấp 10 theo từ vựng Cambridge YLE (Onion, Bean, Lemon…) · Clair chọn món lạ cho vui
 
 ## Đã xong
 
