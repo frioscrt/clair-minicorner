@@ -59,7 +59,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 ### Bộ biểu cảm (vẽ sẵn 05/12, chưa gắn vào game)
 
 - Clair gửi bảng 48 biểu cảm (`tham-khao/bieu-cam.png`), muốn vẽ sẵn để dành, chưa chốt dùng vào đâu. Ảnh xem trước ở thư mục dự án `fashionista/bieu-cam/`.
-- Code ở `bieu-cam.js`: mắt (18 kiểu), lông mày (6), miệng (18), phần phụ (34: má đỏ, nước mắt, mồ hôi, dấu ! ? tim, Zzz...) ghép tự do, kèm 48 biểu cảm có tên. Gọi bằng `drawLina({ ...look, expr: "happy" })`; không có `expr` thì mặt mặc định y như cũ (đã so 83 bộ đồ, giống từng điểm ảnh).
+- Code ở `bieu-cam.js`: mắt (18 kiểu), lông mày (6), miệng (18), phần phụ (32: má đỏ, nước mắt, mồ hôi, dấu ! ? tim, Zzz...) ghép tự do, kèm 48 biểu cảm có tên. Gọi bằng `drawLina({ ...look, expr: "happy" })`; không có `expr` thì mặt mặc định y như cũ (đã so 83 bộ đồ, giống từng điểm ảnh).
 - Dấu hiệu trên đầu vẽ đè cả tóc và mũ qua `over()` trong `hd.js`.
 - Chưa vẽ: tư thế tay (chống cằm, ôm má, che miệng như Thinking, Touched, Adorable, Sleepy, Bored trong bảng), góc nghiêng 3/4 và mặt nghiêng.
 
