@@ -154,7 +154,27 @@ const Sound = (() => {
     else if (ctx) { ctx.resume().catch(() => {}); startMusic(); }
   });
 
+  // soft rain patter: looping filtered noise, only while it rains and sound is on
+  let rainOn = false, rainNode = null;
+  function rainSync() {
+    const want = rainOn && st.sfx && ctx && ctx.state === "running" && !document.hidden;
+    if (want && !rainNode) {
+      const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.002 ? 3 : 0.5);   // hiss + odd drip
+      const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; src.loop = true; fl.type = "bandpass"; fl.frequency.value = 1800; fl.Q.value = 0.6;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 2);
+      src.connect(fl).connect(g).connect(ctx.destination); src.start();
+      rainNode = { src, g };
+    } else if (!want && rainNode) {
+      const n = rainNode; rainNode = null;
+      try { n.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); n.src.stop(ctx.currentTime + 2); } catch (e) {}
+    }
+  }
+  setInterval(rainSync, 1000);
+
   return {
+    setRain(on) { rainOn = !!on; rainSync(); },
     get sfx() { return st.sfx; }, get music() { return st.music; },
     animal,
     toggleSfx() { st.sfx = !st.sfx; keep(); if (st.sfx) { audio(); beep("coin"); } },
