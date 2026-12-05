@@ -8,7 +8,6 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 Thứ tự làm, **mỗi dòng một phiên**:
 
-
 - [ ] 05/12 · Phiên 2: vẽ tóc (`tham-khao/toc.png`, 36 kiểu; bỏ hàng "View Reference" nhìn nghiêng/sau) · Clair
 - [ ] 05/12 · Phiên 3: vẽ áo (`ao.png`, 60 món) · Clair
 - [ ] 05/12 · Phiên 4: vẽ quần (`quan.png`, 48 món) · Clair
