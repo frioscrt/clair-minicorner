@@ -11,10 +11,12 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap">
 <style>
+/* Pixelify Sans lives in fonts/ (SIL Open Font License, fonts/OFL.txt) so it works without wifi. */
+@font-face { font-family: "Pixelify Sans"; font-weight: 400 700; font-display: swap; src: url(fonts/pixelify-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; font-weight: 400 700; font-display: swap; src: url(fonts/pixelify-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 :root {
   color-scheme: light;
   --sky1: #bfe8ff; --sky2: #e9f8ff;
@@ -29,6 +31,10 @@
 [hidden] { display: none !important; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; min-height: 100%; }
+/* no "fi"/"fl" joined letters (Pixelify draws "fi" like "A"), no Save Image menu on long press */
+html { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+body, img { -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; user-drag: none; }
 html { touch-action: manipulation; }
 body {
   min-height: 100vh;
@@ -531,8 +537,8 @@ function startScreen() {
     <div class="players">${PLAYER_IDS.map(id => { const f = farms[id] || newFarm(id); return `
       <button class="pcard" data-pick="${id}"><div class="av">${pxEm(f.av)}</div><div class="nm">${esc(f.name)}</div>
       <div class="d">Lv ${levelOf(f.xp)} · ${COIN()}${f.coins}</div></button>`; }).join("")}</div>
-    <button class="btn s" data-act="settings">⚙️ Names & settings</button>
-    <p style="font-size:13px;color:#2f5a1c;margin-top:18px">${esc(Store.label)}</p>
+    <button class="btn s" data-act="settings">⚙️ Names, backup & settings</button>
+    <p style="font-size:13px;color:#2f5a1c;margin-top:18px">${esc(Store.label)} · ${backupNote()}</p>
   </div>`;
 }
 
@@ -768,6 +774,15 @@ function openSettings() {
       <div class="avs">${AVATARS.map(a => `<button class="${a === f.av ? "on" : ""}" data-av="${a}">${pxEm(a)}</button>`).join("")}</div>
       <div class="row" style="margin-top:14px"><button class="btn g" data-savename>Save</button></div>
       <hr style="border:0;border-top:3px dashed var(--line);margin:20px 0">
+      <h3 style="font-size:19px">💾 Backup</h3>
+      <div class="sub">Save all 4 farms as a file (keep it in Files or iCloud). If the iPad loses the game, open the file here to get the farms back.<br>${backupNote()}</div>
+      <div class="row"><button class="btn b" data-backup>Save a backup file</button><button class="btn s" data-restore>Open a backup file</button>
+        <input type="file" id="rf" accept=".json,application/json,text/plain" hidden></div>
+      ${oldFarms() ? `<hr style="border:0;border-top:3px dashed var(--line);margin:20px 0">
+      <h3 style="font-size:19px">🚚 Old Sunny Farm</h3>
+      <div class="sub">Farms from the old Sunny Farm link were found on this iPad: ${esc(oldFarms().names)}. Copy them here? The farms here now will be replaced. The old game stays as it is.</div>
+      <div class="row"><button class="btn" data-old>${oldAsk ? "Tap again to copy" : "Copy old farms here"}</button></div>` : ""}
+      <hr style="border:0;border-top:3px dashed var(--line);margin:20px 0">
       <div class="sub">Start this farm again from zero. Type RESET to confirm.</div>
       <div class="row"><input type="text" id="rs" placeholder="RESET" style="max-width:160px"><button class="btn sm" style="background:var(--bad);box-shadow:0 3px 0 #94142b" data-reset>Reset ${esc(f.name)}'s farm</button></div>
       <p class="sub" style="margin-top:18px">${esc(Store.label)}${Store.online ? "" : " · Farms are not shared with other iPads yet."}</p>`);
@@ -779,6 +794,15 @@ function openSettings() {
       Store.patch(edit, "name", nm); Store.patch(edit, "av", av);
       farms[edit].name = nm; farms[edit].av = av; toast("Saved ✅"); render(); modalFn();
     };
+    document.querySelector("[data-backup]").onclick = saveBackup;
+    const rf = $("#rf");
+    document.querySelector("[data-restore]").onclick = () => rf.click();
+    rf.onchange = () => { const file = rf.files[0]; rf.value = ""; if (file) openBackup(file); };
+    const ob = document.querySelector("[data-old]");
+    if (ob) ob.onclick = () => {
+      if (!oldAsk) { oldAsk = true; modalFn(); setTimeout(() => { if (oldAsk) { oldAsk = false; if (modalFn) modalFn(); } }, 5000); return; }
+      oldAsk = false; const o = oldFarms(); if (o) putAll(o.all, "Old farms copied here ✅");
+    };
     document.querySelector("[data-reset]").onclick = () => {
       if ($("#rs").value.trim().toUpperCase() !== "RESET") return toast("Type RESET first");
       const fresh = newFarm(edit); fresh.name = farms[edit].name; fresh.av = farms[edit].av;
@@ -786,6 +810,72 @@ function openSettings() {
     };
   });
 }
+
+// ---------------- backup + old farms ----------------
+// The old Sunny Farm (msclair/farm, Teaching-tools/farm) saved under "sunnyfarm:v1" on the same site,
+// so its farms can be read from here. We only read it, never change it.
+const OLD_KEY = "sunnyfarm:v1", BACKUP_AT = ROOT + ":backup-at";
+let oldAsk = false;
+function cleanAll(all) {             // keep only the 4 player farms that look like farms
+  if (!all || typeof all !== "object") return null;
+  const out = {};
+  PLAYER_IDS.forEach(id => { const f = all[id]; if (f && typeof f === "object" && (f.plots || f.name)) out[id] = fixFarm(JSON.parse(JSON.stringify(f)), id); });
+  return Object.keys(out).length ? out : null;
+}
+function oldFarms() {
+  let all; try { all = cleanAll(JSON.parse(localStorage.getItem(OLD_KEY))); } catch (e) { return null; }
+  if (!all) return null;
+  return { all, names: Object.values(all).map(f => f.name).join(", ") };
+}
+function putAll(all, msg) {          // replace every farm with these ones
+  PLAYER_IDS.forEach(id => { farms[id] = all[id] || newFarm(id); });
+  if (Store === LocalStore) { LocalStore.write(farms); LocalStore.onData(LocalStore.read()); }
+  else PLAYER_IDS.forEach(id => { Store.saveFarm(id, farms[id]); Store.patch(id, "inbox", farms[id].inbox && Object.keys(farms[id].inbox).length ? farms[id].inbox : null); });
+  beep("level"); toast(msg); render(); if (modalFn) modalFn();
+}
+const daysAgo = ts => Math.floor((Date.now() - ts) / 864e5);
+function backupNote() {
+  let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
+  if (!at) return `<b style="color:var(--accent)">No backup yet.</b>`;
+  const d = daysAgo(at);
+  return `Last backup: ${d === 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"}${d >= 7 ? ` · <b style="color:var(--accent)">time for a new one</b>` : ""}.`;
+}
+async function saveBackup() {
+  const data = JSON.stringify({ game: "sunny-farm", version: 1, saved: new Date().toISOString(), farms }, null, 1);
+  const d = new Date(), name = `sunny-farm-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+  const file = new File([data], name, { type: "application/json" });
+  const done = () => { try { localStorage.setItem(BACKUP_AT, Date.now()); } catch (e) {} if (modalFn) modalFn(); };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Sunny Farm backup" }); done(); toast("Backup saved ✅"); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  done(); toast("Backup file saved ✅");
+}
+function openBackup(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    let all = null;
+    try { const j = JSON.parse(r.result); all = cleanAll(j && j.farms ? j.farms : j); } catch (e) {}
+    if (!all) { beep("no"); return toast("This is not a Sunny Farm backup file."); }
+    openModal(() => sheet("💾 Open this backup?", "",
+      `<div class="sub">Farms in the file: ${esc(Object.values(all).map(f => `${f.name} (Lv ${levelOf(f.xp)})`).join(", "))}.<br>The farms on this iPad now will be replaced.</div>
+      <div class="row"><button class="btn g" data-yes>Yes, use the backup</button><button class="btn s" data-no>No</button></div>`));
+    document.querySelector("[data-yes]").onclick = () => { closeModal(); putAll(all, "Backup opened ✅"); };
+    document.querySelector("[data-no]").onclick = () => { closeModal(); openSettings(); };
+  };
+  r.readAsText(file);
+}
+// first time this game opens on an iPad that has the old game: bring those farms over by itself
+function firstOpenImport() {
+  try { if (localStorage.getItem(LocalStore.key) !== null) return false; } catch (e) { return false; }
+  const o = oldFarms(); if (!o) return false;
+  LocalStore.write(o.all); return o.names;
+}
+// pictures: no long-press menu, no dragging
+document.addEventListener("contextmenu", e => { if (e.target.closest("img, button")) e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (e.target.tagName === "IMG") e.preventDefault(); });
 
 // Font is Pixelify Sans for everyone (Ms Clair picked it 05/12). Forget the old "try a font" choice.
 try { localStorage.removeItem("minicorner-sunnyfarm:font"); } catch (e) {}
@@ -803,8 +893,10 @@ try { localStorage.removeItem("minicorner-sunnyfarm:font"); } catch (e) {}
     } catch (e) { toast("Offline: playing on this iPad only"); }
   }
   PLAYER_IDS.forEach(id => farms[id] = newFarm(id));
+  const brought = Store === LocalStore ? firstOpenImport() : false;
   render();
   Store.start(onData);
+  if (brought) setTimeout(() => toast(`🚚 Farms from the old Sunny Farm are here: ${brought}`), 400);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
