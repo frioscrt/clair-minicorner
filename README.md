@@ -4,4 +4,4 @@ Góc game nhỏ của Clair: trang chính liệt kê các game, mỗi game một
 
 - `index.html` — trang Mini Corner (trang tạm).
 - `games/fashionista/` — Fashionista, chép nguyên từ artifact bên acc Claude khác (05/12/2026).
-- Sunny Farm: thẻ đang trỏ sang bản ở `msclair/farm/`. Clair làm xong bản đó rồi mới chép về đây.
+- `games/sunny-farm/` — Sunny Farm, chép từ `Teaching-tools/farm` (05/12/2026). Chỗ lưu đổi tên thành `minicorner-sunnyfarm:*` để không đụng ván thật của bản ở msclair (cùng địa chỉ frioscrt.github.io).
