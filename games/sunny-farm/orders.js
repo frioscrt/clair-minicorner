@@ -29,6 +29,21 @@ const ORDER_LINES = [
   rect(10, 4, 6, 9, "k"); rect(11, 5, 4, 7, "Y"); rect(12, 7, 2, 1, "u"); rect(12, 9, 2, 1, "u"); rect(12, 4, 2, 1, "z");
   rect(17, 3, 4, 7, "k"); rect(18, 4, 2, 5, "W"); rect(18, 6, 2, 1, "l"); rect(18, 3, 2, 1, "p");
   ART.board = "\n" + g.map(r => r.join("")).join("\n");
+  const pin = `
+..kkkk..
+.kRrrrk.
+kRWrrrek
+kRrrrrek
+krrrreek
+.keeeek.
+..kkkk..
+...kk...
+...kk...
+....k...`;
+  ART.pin_r = pin;
+  ART.pin_b = pin.replace(/R/g, "A").replace(/r/g, "a").replace(/e/g, "z");
+  ART.pin_g = pin.replace(/R/g, "G").replace(/r/g, "g").replace(/e/g, "h");
+  ART.pin_p = pin.replace(/R/g, "P").replace(/r/g, "p").replace(/e/g, "v");
 })();
 
 document.head.insertAdjacentHTML("beforeend", `<style>
@@ -40,26 +55,44 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .board.can img.px { animation: hop 1.4s steps(4) infinite; }
 .board.can::after { content: ""; position: absolute; top: -10px; left: -6px; width: 21px; height: 21px; background: var(--t-sparkle) 0 0 / 100% 100%; image-rendering: pixelated; animation: twinkle 1.2s infinite; }
 .board:active { transform: translateY(3px); }
-.sheet:has(.orders) { width: min(720px, 100%); }
-.orders .li { align-items: center; gap: 12px; }
-.orders .li.done { opacity: .6; }
-.orders .cust { width: 56px; text-align: center; flex: none; }
-.orders .cust img.px { width: 50px; }
-.orders .cust .cn { font-family: var(--display); font-size: 14px; }
-.orders .quote { font-size: 14px; color: var(--ink-soft); margin-bottom: 4px; }
-.orders .need { display: flex; gap: 12px; flex-wrap: wrap; }
-.orders .need span { font-family: var(--display); font-size: 18px; display: flex; align-items: center; gap: 4px; }
-.orders .need img.px { width: 32px; }
-.orders .need .ok { color: var(--good); }
-.orders .need .no { color: var(--bad); }
-.orders .rw { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 120px; text-align: center; }
-.orders .rw .pay { font-family: var(--display); font-size: 16px; }
-.orders .swap { font-size: 13px; padding: 4px 8px; }
-.orders .boxrow { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px; background: #fff3c4; box-shadow: var(--pxf); }
-.orders .boxrow .t { flex: 1; font-family: var(--display); font-size: 17px; }
-.orders .boxrow .big { font-size: 40px; }
-.orders .boxrow .big img.pxi { height: 44px; }
-@media (max-width: 600px) { .orders .li { flex-wrap: wrap; } .orders .rw { flex-direction: row; width: 100%; justify-content: space-between; } }
+/* the order screen: a cork board in a wooden frame, each order a paper note with a pin */
+.cork { position: relative; width: min(1000px, 100%); max-height: 94vh; overflow: auto; padding: 18px 22px 22px; image-rendering: pixelated;
+  background: radial-gradient(circle, #b98552 1px, transparent 1.6px) 0 0 / 10px 10px, radial-gradient(circle, #e8c089 1px, transparent 1.6px) 5px 6px / 13px 13px, #d6a670;
+  box-shadow: inset 0 0 0 4px #5b3b2f, inset 0 0 0 14px #c99a6a, inset 0 0 0 18px #9e6e44, inset 0 -6px 0 18px rgba(91,59,47,.25), 0 0 0 4px #5b3b2f, 0 10px 0 4px rgba(0,0,0,.18); }
+.cork .x { top: 22px; right: 24px; }
+.cork-head { display: flex; align-items: center; justify-content: center; margin: 8px 60px 4px; }
+.cork-title { position: relative; background: #fffdf4; padding: 8px 22px 6px; font-family: var(--display); font-size: 24px; transform: rotate(-1.5deg);
+  box-shadow: var(--pxf); display: flex; align-items: center; gap: 8px; }
+.cork-title small { font-family: var(--body); font-size: 13px; color: var(--ink-soft); }
+.tape { position: absolute; top: -9px; width: 46px; height: 16px; background: rgba(255,243,168,.85); box-shadow: 0 0 0 2px rgba(91,59,47,.25); }
+.tape.l { left: -14px; transform: rotate(-24deg); } .tape.r { right: -14px; transform: rotate(22deg); }
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; padding: 22px 6px 6px; }
+@media (max-width: 760px) { .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.note { position: relative; background: var(--paper, #fff3a8); padding: 20px 12px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 230px;
+  transform: rotate(var(--tilt, 0deg)); box-shadow: 0 -3px 0 0 var(--fr), 0 3px 0 0 var(--fr), -3px 0 0 0 var(--fr), 3px 0 0 0 var(--fr), 5px 8px 0 0 rgba(60,35,15,.28);
+  background-image: repeating-linear-gradient(transparent 0 25px, rgba(91,59,47,.10) 25px 27px); background-position: 0 44px; }
+.note::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px;    /* folded corner */
+  background: linear-gradient(135deg, var(--paper, #fff3a8) 50%, rgba(0,0,0,.18) 50%); box-shadow: -3px -3px 0 0 var(--fr) inset; }
+.note .pin { position: absolute; top: -12px; left: 50%; width: 21px; transform: translateX(-50%); z-index: 2; filter: drop-shadow(2px 3px 0 rgba(60,35,15,.3)); }
+.note .nw { display: flex; align-items: center; gap: 8px; }
+.note .nw img.px { width: 46px; }
+.note .nw b { font-family: var(--display); font-size: 18px; }
+.note .quote { font-size: 14px; color: var(--ink-soft); line-height: 1.35; min-height: 38px; }
+.note .need { display: flex; gap: 12px; flex-wrap: wrap; }
+.note .need span { font-family: var(--display); font-size: 19px; display: flex; align-items: center; gap: 4px; }
+.note .need img.px { width: 34px; }
+.note .need .ok { color: var(--good); } .note .need .no { color: var(--bad); }
+.note .pay { font-family: var(--display); font-size: 16px; margin-top: auto; }
+.note .acts { display: flex; gap: 6px; align-items: center; }
+.note .acts .btn { flex: 1; }
+.note .swap { font-size: 12px; padding: 6px 7px; flex: none !important; }
+.note.done > :not(.pin):not(.stamp) { opacity: .45; }
+.stamp { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg); font-family: var(--display); font-size: 30px; color: #d63650;
+  padding: 2px 12px; box-shadow: 0 0 0 4px #d63650; background: rgba(255,253,244,.6); z-index: 1; pointer-events: none; }
+.note.gift { align-items: center; justify-content: center; text-align: center; }
+.note.gift .big img.pxi { height: 64px; }
+.note.gift .t { font-family: var(--display); font-size: 17px; }
+.note.gift .btn { align-self: stretch; }
 </style>`);
 
 // ---------------- data ----------------
@@ -118,30 +151,37 @@ render = function () {
 };
 document.addEventListener("click", ev => { if (ev.target.closest("[data-orders]")) openOrders(); });
 
-// ---------------- the order sheet ----------------
+// ---------------- the order board screen ----------------
+const PAPERS = ["#fff3a8", "#ffd9e4", "#d9f0ff", "#dff5c8", "#fffdf4", "#ecdcff"];
+const TILTS = ["-2deg", "1.5deg", "-1deg", "2deg", "-1.5deg", "1deg"];
+const PINS = ["pin_r", "pin_b", "pin_g", "pin_p", "pin_r", "pin_b"];
+const noteStyle = i => `--paper:${PAPERS[i % 6]};--tilt:${TILTS[i % 6]}`;
 function openOrders() {
   openModal(() => {
-    const f = mine(), o = ordersOf(f), left = ordersLeft(o);
-    const rows = o.list.map((x, i) => {
+    const f = mine(), o = ordersOf(f), left = ordersLeft(o), total = o.list.length;
+    const notes = o.list.map((x, i) => {
       const need = Object.entries(x.items).map(([k, n]) => {
         const have = f.barn[k] || 0;
-        return `<span class="${x.done ? "" : have >= n ? "ok" : "no"}">${icon(k, 32)} ${x.done ? n : `${Math.min(have, n)}/${n}`}</span>`;
+        return `<span class="${x.done ? "" : have >= n ? "ok" : "no"}">${icon(k, 34)} ${x.done ? n : `${Math.min(have, n)}/${n}`}</span>`;
       }).join("");
       const ready = !x.done && hasAll(f, x);
-      return `<div class="li ${x.done ? "done" : ""}">
-        <div class="cust">${pxEm(x.who)}<div class="cn">${esc(x.name)}</div></div>
-        <div class="grow"><div class="quote">“${esc(x.line)}”</div><div class="need">${need}</div></div>
-        <div class="rw"><div class="pay">${COIN()}+${x.coins} · ⭐+${x.xp}</div>
-          ${x.done ? `<div class="pay">✅ Delivered</div>` : `<button class="btn g" data-deliver="${i}" ${ready ? "" : "disabled"}>Deliver</button>
-          ${o.swapped ? "" : `<button class="btn s swap" data-swap="${i}">New order (1 a day)</button>`}`}</div></div>`;
+      return `<div class="note ${x.done ? "done" : ""}" style="${noteStyle(i)}">${px(PINS[i % 6], 0, "pin")}
+        <div class="nw">${pxEm(x.who)}<b>${esc(x.name)}</b></div>
+        <div class="quote">“${esc(x.line)}”</div>
+        <div class="need">${need}</div>
+        <div class="pay">${COIN()}+${x.coins} · ⭐+${x.xp}</div>
+        ${x.done ? `<div class="stamp">DONE!</div>` : `<div class="acts"><button class="btn g" data-deliver="${i}" ${ready ? "" : "disabled"}>Deliver</button>
+          ${o.swapped ? "" : `<button class="btn s swap" data-swap="${i}" aria-label="New order">🔁 Swap</button>`}</div>`}</div>`;
     }).join("");
-    const done = o.list.length - left;
-    const box = !left && !o.box
-      ? `<div class="boxrow"><div class="big">🎁</div><div class="t">All orders done! Open your gift box.</div><button class="btn" data-openbox>Open</button></div>`
-      : o.box ? `<div class="boxrow"><div class="big">🎉</div><div class="t">You did all the orders today! New orders come tomorrow.</div></div>`
-      : `<div class="boxrow"><div class="big">🎁</div><div class="t">Deliver all ${o.list.length} orders to open a gift box. (${done}/${o.list.length})</div></div>`;
-    sheet(`${px("board", 34)} Today's orders`, "Friends need things from your barn. Delivering pays more than selling!",
-      `<div class="orders"><div class="list">${rows}</div>${box}</div>`);
+    const gi = total;
+    const gift = !left && !o.box
+      ? `<div class="big">🎁</div><div class="t">All orders done!</div><button class="btn" data-openbox>Open gift box</button>`
+      : o.box ? `<div class="big">🎉</div><div class="t">Great job today!<br>New orders come tomorrow.</div>`
+      : `<div class="big">🎁</div><div class="t">Do all ${total} orders<br>to open a gift box!</div><div class="pay" style="margin:0">${total - left} / ${total} done</div>`;
+    $("#modal").innerHTML = `<div class="veil" data-veil><div class="cork"><button class="x" data-act="close">✕</button>
+      <div class="cork-head"><div class="cork-title"><span class="tape l"></span><span class="tape r"></span>${px("board", 30)} Today's orders
+        <small>Delivering pays more than selling!${o.swapped ? "" : " You can swap 1 order a day."}</small></div></div>
+      <div class="notes">${notes}<div class="note gift" style="${noteStyle(gi)}">${px(PINS[gi % 6], 0, "pin")}${gift}</div></div></div></div>`;
     document.querySelectorAll("[data-deliver]").forEach(b => b.onclick = ev => deliver(+b.dataset.deliver, ev));
     document.querySelectorAll("[data-swap]").forEach(b => b.onclick = () => swapOrder(+b.dataset.swap));
     const ob = document.querySelector("[data-openbox]"); if (ob) ob.onclick = ev => openBox(ev);
