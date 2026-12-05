@@ -44,7 +44,7 @@ const en = {
   winSeason: { spring: "Cherry blossoms everywhere!", summer: "So sunny and warm!", autumn: "The leaves are turning gold.", winter: "Snow is falling outside." },
   // Mốc 3: ra phố, cửa hàng
   hint: "Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep · tap the door to go out",
-  hintStreet: "Tap to walk · tap people to chat · tap the boutique to shop · tap the blue door to go home",
+  hintStreet: "Tap to walk · tap people to chat · tap the boutique to shop · tap the blue door to go home · the sign leads to Maple Lane",
   streetLabel: "A street in Port Lumi. Tap to walk, the boutique to shop, the blue door to go home.",
   goHome: "Home", goingOut: "Off to Port Lumi!", backHome: "Home sweet home",
   cafeT: ["Mmm, fresh croissants…", "The café smells amazing.", "So cozy in here…"],
@@ -64,6 +64,19 @@ const en = {
   hearts: "Friendship",
   styleName: { casual: "Casual", cute: "Cute", vintage: "Vintage", y2k: "Y2K", office: "Office", boho: "Boho", elegant: "Elegant", sporty: "Sporty", street: "Street" },
   theme: { date: "Date", interview: "Interview", beach: "Beach day", party: "Party", school: "School", picnic: "Picnic", winter: "Winter", rainy: "Rainy day", concert: "Concert", wedding: "Wedding", halloween: "Halloween", holiday: "Holiday", travel: "Travel", sports: "Sports day" },
+  // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
+  decorate: "Decorate", decoHint: "Tap a piece of furniture to change its style", decoDone: "Done ✓",
+  decoPick: "Choose a style", decoOnly: "Only Cozy so far. Find more styles at Lumi Home on Maple Lane.", decoMore: "More styles at Lumi Home on Maple Lane",
+  inUse: "In use", useIt: "Use it", changed: "Room updated!",
+  slotName: { bed: "Bed", nightstand: "Bedside lamp", plant: "Plant", vanity: "Vanity", wardrobe: "Wardrobe", picture: "Painting", shelf: "Wall shelf", clock: "Wall clock", rug: "Rug", curtains: "Curtains" },
+  setOf: "{n}/{all} pieces",
+  hintLane: "Tap to walk · tap Lumi Home to shop for furniture · tap the sign to go back",
+  laneLabel: "Maple Lane in Port Lumi. Tap to walk, Lumi Home to shop for furniture, the sign to go back.",
+  toLane: "Off to Maple Lane!", toStreet: "Back on the main street",
+  furni: "Lumi Home", furniP: "Buy a style, then tap \"Use it\" to put it in Lina's room. Change it any time with Decorate at home.",
+  furniClosed: "Lumi Home is closed. It opens at {t}.", boughtF: "Bought! Tap \"Use it\" to put it in your room.",
+  soon: ["This building is still closed…", "Coming soon! I wonder what it will be."],
+  sayLamp: ["So warm and cozy."], sayPlant: ["Lina waters the plant.", "Growing nicely!"], sayPicture: ["Such a pretty painting."], sayClock: "It's {t}.",
 };
 const vi = {
   wardrobe: "Tủ đồ", menu: "Menu", day: "Ngày {n}",
@@ -105,7 +118,7 @@ const vi = {
   winSeason: { spring: "Hoa anh đào nở khắp nơi!", summer: "Nắng ấm quá!", autumn: "Lá vàng hết rồi.", winter: "Ngoài trời có tuyết rơi." },
   // Mốc 3: ra phố, cửa hàng
   hint: "Chạm sàn để đi · chạm tủ để thay đồ · chạm giường để ngủ · chạm cửa để ra phố",
-  hintStreet: "Chạm để đi · chạm người để trò chuyện · chạm cửa hàng để mua đồ · chạm cửa xanh để về nhà",
+  hintStreet: "Chạm để đi · chạm người để trò chuyện · chạm cửa hàng để mua đồ · chạm cửa xanh để về nhà · biển chỉ đường dẫn sang Maple Lane",
   streetLabel: "Một con phố ở Port Lumi. Chạm để đi, chạm cửa hàng để mua đồ, chạm cửa xanh để về nhà.",
   goHome: "Về nhà", goingOut: "Ra phố thôi!", backHome: "Về tới nhà rồi",
   cafeT: ["Thơm mùi bánh sừng bò ghê…", "Quán cà phê thơm quá.", "Quán ấm cúng ghê…"],
@@ -125,6 +138,19 @@ const vi = {
   hearts: "Độ thân",
   styleName: { casual: "Thường ngày", cute: "Dễ thương", vintage: "Cổ điển", y2k: "Y2K", office: "Công sở", boho: "Boho", elegant: "Thanh lịch", sporty: "Thể thao", street: "Đường phố" },
   theme: { date: "Hẹn hò", interview: "Phỏng vấn", beach: "Đi biển", party: "Tiệc", school: "Đến trường", picnic: "Dã ngoại", winter: "Mùa đông", rainy: "Ngày mưa", concert: "Đi concert", wedding: "Đám cưới", halloween: "Halloween", holiday: "Lễ hội", travel: "Du lịch", sports: "Thể thao" },
+  // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
+  decorate: "Trang trí", decoHint: "Chạm vào đồ đạc để đổi kiểu", decoDone: "Xong ✓",
+  decoPick: "Chọn kiểu", decoOnly: "Mới có kiểu Cozy. Kiểu khác có bán ở Lumi Home, phố Maple Lane.", decoMore: "Thêm kiểu ở Lumi Home, phố Maple Lane",
+  inUse: "Đang dùng", useIt: "Dùng", changed: "Phòng mới rồi!",
+  slotName: { bed: "Giường", nightstand: "Đèn đầu giường", plant: "Chậu cây", vanity: "Bàn trang điểm", wardrobe: "Tủ quần áo", picture: "Tranh", shelf: "Kệ treo tường", clock: "Đồng hồ", rug: "Thảm", curtains: "Rèm" },
+  setOf: "{n}/{all} món",
+  hintLane: "Chạm để đi · chạm Lumi Home để mua nội thất · chạm biển chỉ đường để quay lại",
+  laneLabel: "Phố Maple Lane ở Port Lumi. Chạm để đi, chạm Lumi Home để mua nội thất, chạm biển chỉ đường để quay lại.",
+  toLane: "Sang phố Maple Lane!", toStreet: "Về phố chính rồi",
+  furni: "Lumi Home", furniP: "Mua kiểu mới rồi bấm \"Dùng\" để đặt vào phòng Lina. Ở nhà bấm Trang trí để đổi lại lúc nào cũng được.",
+  furniClosed: "Lumi Home đóng cửa rồi. {t} mới mở.", boughtF: "Mua rồi! Bấm \"Dùng\" để đặt vào phòng.",
+  soon: ["Toà này còn đóng cửa…", "Sắp mở! Không biết sẽ là tiệm gì nhỉ."],
+  sayLamp: ["Ấm cúng ghê."], sayPlant: ["Lina tưới cây.", "Cây lớn nhanh ghê!"], sayPicture: ["Tranh đẹp quá."], sayClock: "Bây giờ là {t}.",
 };
 export const STRINGS = { en, vi };
 

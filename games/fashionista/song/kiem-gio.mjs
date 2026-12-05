@@ -5,6 +5,8 @@ import { dateOf, seasonOf, eventOn, nextEvent, sunMin, isWeekEnd, EVENTS, SEASON
 import { giftFor, takeGift, startOwned, codesInLook, COINS, ALL_OWNED_COINS } from "./qua.js";
 import { stockFor, shelfToday, styleFor, isLimited, buy, isOpen, priceOf, PRICE, SHELF, SHOP_STYLES } from "./cua-hang.js";
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, tasteOf, talk, dialog, cleanFriends, LINES, MAX_HEARTS } from "./npc.js";
+import { SLOTS, SETS, defaultHome, cleanHome, buyStyle, useStyle, owns, slotAt, setCount, priceOfStyle } from "./noi-that.js";
+import { DX } from "./phong.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote } from "./luu.js";
 
 let pass = 0, fail = 0;
@@ -56,11 +58,11 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {} });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {} });
-eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {} });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome() });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome() });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome() });
 const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]) });
-eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {} });
+eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome() });
 const s5 = makeSave(look, closet, { day: 8, min: 600 }, { coins: 5, owned: [], place: { where: "street", x: 412.6 }, shop: { day: 8, style: "cute", codes: ["top/a", 3] } });
 eq("ván v5 giữ chỗ đứng và kệ cửa hàng", [readSave(JSON.parse(JSON.stringify(s5))).place, readSave(JSON.parse(JSON.stringify(s5))).shop], [{ where: "street", x: 413 }, { day: 8, style: "cute", codes: ["top/a"] }]);
 eq("chỗ lạ thì về nhà", readSave({ ...s5, place: { where: "moon" } }).place, { where: "home", x: null });
@@ -194,6 +196,30 @@ eq("nói lại cùng ngày không thêm tim: chỉ 1 câu", dialog("kai", { agai
 const s6 = makeSave(look, closet, { day: 9, min: 600 }, { friends: res.friends });
 eq("ván v6 giữ tim thân thiết", readSave(JSON.parse(JSON.stringify(s6))).friends.kai.hearts, 10);
 eq("ván v5 cũ chưa có bạn", readSave({ ...s5 }).friends, {});
+
+// ---- Mốc 5: đồ đạc đổi kiểu ----
+const hm0 = defaultHome();
+eq("phòng mặc định: 10 chỗ, đều kiểu Cozy", [SLOTS.length, Object.values(hm0.use).every((k) => k === "cozy")], [10, true]);
+eq("mỗi chỗ đủ 4 kiểu", SLOTS.every((s) => SETS.every((k) => s.v[k] && typeof s.v[k].draw === "function")), true);
+let bf = buyStyle("bed", "princess", 150, hm0);
+eq("thiếu xu thì không mua được giường", [bf.ok, bf.why, bf.coins], [false, "coins", 150]);
+bf = buyStyle("bed", "princess", 250, hm0);
+eq("đủ xu: trừ đúng giá, có món, dùng luôn", [bf.ok, bf.coins, owns(bf.home, "bed", "princess"), bf.home.use.bed], [true, 250 - priceOfStyle("bed", "princess"), true, "princess"]);
+eq("mua lại món đã có: không cho", buyStyle("bed", "princess", 999, bf.home).why, "owned");
+eq("kiểu Cozy không bán", buyStyle("bed", "cozy", 999, hm0).why, "gone");
+eq("đổi lại kiểu Cozy", useStyle(bf.home, "bed", "cozy").use.bed, "cozy");
+eq("không đổi sang kiểu chưa có", useStyle(hm0, "rug", "mint").use.rug, "cozy");
+eq("đếm món của bộ", [setCount(bf.home, "princess"), setCount(bf.home, "cozy")], [1, 10]);
+eq("dọn home lạ: bỏ món lạ, kiểu chưa mua quay về Cozy", cleanHome({ use: { bed: "mint", rug: "vintage", ghost: "x" }, own: ["rug/vintage", "sofa/mint", "bed/cozy"] }),
+  { use: { ...hm0.use, rug: "vintage" }, own: ["rug/vintage"] });
+eq("home hỏng thì về phòng mặc định", cleanHome("x"), hm0);
+eq("chạm giữa tủ quần áo ra chỗ tủ", slotAt(DX + 300, 100)?.id, "wardrobe");
+eq("chạm sàn trống: không trúng món nào", slotAt(DX + 190, 170), null);
+eq("chạm đồng hồ treo tường", slotAt(DX + 104, 56)?.id, "clock");
+const s7 = makeSave(look, closet, { day: 9, min: 600 }, { home: bf.home, place: { where: "lane", x: 500 } });
+const r7 = readSave(JSON.parse(JSON.stringify(s7)));
+eq("ván v7 giữ kiểu đồ đạc + đứng ở Maple Lane", [s7.v, r7.home.use.bed, r7.home.own, r7.place.where], [7, "princess", ["bed/princess"], "lane"]);
+eq("ván v6 cũ: phòng mặc định", readSave(JSON.parse(JSON.stringify(s6))).home, hm0);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----
