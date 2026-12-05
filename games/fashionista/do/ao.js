@@ -76,9 +76,11 @@ export function lapels(cv, c, c2, d = 64, wide = 1) {
   paint(cv, sym(poly(mask(), [[32.4, 48.8], [36, d], [34.6, d + 0.5], [30 - wide, 54], [29.8 - wide, 51.5]])), c, { R: 2, group: "lapel", bias: 0.06 });
 }
 
+// tuck: true = áo đóng thùng được (quần váy phủ lên gấu áo) khi nút "Tuck in" bật (look.tuck, mặc định bật).
+// Không có = luôn mặc ngoài quần váy (áo khoác, hoodie, cardigan, măng tô, áo choàng...).
 export const top = {
   sailor: {
-    name: "Sailor blouse", colors: ["#f4f1ec", "#33416e", "#e0485e"], tags: tag("common", ["cute"], ["school"], true),
+    name: "Sailor blouse", tuck: true, colors: ["#f4f1ec", "#33416e", "#e0485e"], tags: tag("common", ["cute"], ["school"], true),
     draw(cv, [c, c2, c3]) {
       const tl = [[36, 60, 2], [36, 66, 2], [36, 72, 2]];
       for (let y = 56; y <= 74; y++) tl.push([37, y, 2]);
@@ -97,7 +99,7 @@ export const top = {
     },
   },
   tee: {
-    name: "T-shirt", colors: ["#ffffff", "#ff7aa0"], tags: tag("common", ["casual", "cute"], ["picnic", "beach"], true),
+    name: "T-shirt", tuck: true, colors: ["#ffffff", "#ff7aa0"], tags: tag("common", ["casual", "cute"], ["picnic", "beach"], true),
     draw(cv, [c, c2]) {
       const t = torsoMask(77, 0.6);
       const neck = ellipse(mask(), 36, 49.5, 4.2, 3); for (let i = 0; i < t.length; i++) if (neck[i]) t[i] = 0;
@@ -109,7 +111,7 @@ export const top = {
     },
   },
   sweater: {
-    name: "Knit sweater", colors: ["#f2c6a0"], tags: tag("common", ["casual", "vintage"], ["winter", "date"], true),
+    name: "Knit sweater", tuck: true, colors: ["#f2c6a0"], tags: tag("common", ["casual", "vintage"], ["winter", "date"], true),
     draw(cv, [c]) {
       const tl = [];
       for (let y = 52; y <= 76; y++) for (const x of [32, 36, 40]) if (y % 3 !== 0) tl.push([x, y, 2]);   // vân len dọc
@@ -123,14 +125,14 @@ export const top = {
   },
   // ===== Cơ bản =====
   crop: {
-    name: "Crop top", colors: ["#ffffff"], tags: tag("common", ["casual", "y2k"], ["beach", "concert"]),
+    name: "Crop top", tuck: true, colors: ["#ffffff"], tags: tag("common", ["casual", "y2k"], ["beach", "concert"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 66, neck: NECK.wide(), lines: hl(65) });
       arms(cv, c, { r0: 5.6, r1: 5, t: 0.4 });
     },
   },
   polo: {
-    name: "Polo shirt", colors: ["#ffffff", "#33416e"], tags: tag("common", ["casual", "sporty"], ["school", "sports", "picnic"]),
+    name: "Polo shirt", tuck: true, colors: ["#ffffff", "#33416e"], tags: tag("common", ["casual", "sporty"], ["school", "sports", "picnic"]),
     draw(cv, [c, c2]) {
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: [...vl(36, 52, 59, 2), ...btnLines(37, [54, 57], 1), ...hl(75)] });
       arms(cv, c, { r0: 5.6, r1: 5, t: 0.42, cuff: 2.5, cuffC: c2 });
@@ -139,21 +141,21 @@ export const top = {
     },
   },
   henley: {
-    name: "Henley", colors: ["#f4ece0"], tags: tag("common", ["casual", "vintage"], ["picnic", "travel"]),
+    name: "Henley", tuck: true, colors: ["#f4ece0"], tags: tag("common", ["casual", "vintage"], ["picnic", "travel"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: [...vl(35, 52, 60, 2), ...vl(37, 52, 60, 2), ...btnLines(36, [54, 56.5, 59], 1), ...hl(75)] });
       arms(cv, c, { r0: 5.2, r1: 4.4, t: 0.62, cuff: 2 });
     },
   },
   longtee: {
-    name: "Long sleeve T-shirt", colors: ["#ffffff"], tags: tag("common", ["casual"], ["picnic", "travel", "school"]),
+    name: "Long sleeve T-shirt", tuck: true, colors: ["#ffffff"], tags: tag("common", ["casual"], ["picnic", "travel", "school"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: hl(75) });
       arms(cv, c, { r0: 5, r1: 4, t: 1, cuff: 2 });
     },
   },
   striped: {
-    name: "Striped top", colors: ["#f4f1ec", "#33416e"], tags: tag("common", ["casual", "vintage"], ["beach", "travel", "picnic"]),
+    name: "Striped top", tuck: true, colors: ["#f4f1ec", "#33416e"], tags: tag("common", ["casual", "vintage"], ["beach", "travel", "picnic"]),
     draw(cv, [c, c2]) {
       const band = (x, y) => y > 55 && Math.floor((y - 55) / 2.6) % 2 === 0;
       torso(cv, c, { hem: 76, neck: NECK.crew(), band, c2 });
@@ -161,14 +163,14 @@ export const top = {
     },
   },
   raglan: {
-    name: "Raglan tee", colors: ["#ffffff", "#33416e"], tags: tag("common", ["casual", "sporty"], ["sports", "picnic"]),
+    name: "Raglan tee", tuck: true, colors: ["#ffffff", "#33416e"], tags: tag("common", ["casual", "sporty"], ["sports", "picnic"]),
     draw(cv, [c, c2]) {
       arms(cv, c2, { r0: 5, r1: 4, t: 1, cuff: 2 });
       torso(cv, c, { hem: 76, neck: NECK.crew(), band: (x, y) => y < 60 && Math.abs(x - 36) > 3.4 + (y - 49) * 0.45, c2, lines: hl(75) });
     },
   },
   tank: {
-    name: "Tank top", colors: ["#ffffff"], tags: tag("common", ["casual", "sporty"], ["beach", "sports"]),
+    name: "Tank top", tuck: true, colors: ["#ffffff"], tags: tag("common", ["casual", "sporty"], ["beach", "sports"]),
     draw(cv, [c]) {
       const b = sym(poly(mask(), [[29.3, 55], [32.4, 55], [36, 57.5], [36, 75], [29.5, 75], [30.5, 66], [29.6, 59]]));
       sym(poly(b, [[29.8, 50], [31.6, 50], [32.8, 56], [30, 56]]));
@@ -176,7 +178,7 @@ export const top = {
     },
   },
   halter: {
-    name: "Halter top", colors: ["#ffffff"], tags: tag("common", ["casual", "y2k"], ["beach", "party"]),
+    name: "Halter top", tuck: true, colors: ["#ffffff"], tags: tag("common", ["casual", "y2k"], ["beach", "party"]),
     draw(cv, [c]) {
       const b = sym(poly(mask(), [[29.2, 57.5], [34.2, 49], [36, 49.5], [36, 74], [29.5, 74], [30.5, 66]]));
       torso(cv, c, { body: b, lines: [...vl(36, 53, 72, 2), ...hl(73)] });
@@ -184,7 +186,7 @@ export const top = {
     },
   },
   offshoulder: {
-    name: "Off-shoulder top", colors: ["#ffffff"], tags: tag("common", ["cute", "boho"], ["beach", "date", "picnic"]),
+    name: "Off-shoulder top", tuck: true, colors: ["#ffffff"], tags: tag("common", ["cute", "boho"], ["beach", "date", "picnic"]),
     draw(cv, [c]) {
       torso(cv, c, { body: sym(poly(mask(), [[25, 57], [36, 57], [36, 75], [29.5, 75], [30.5, 66], [29, 60]])), lines: hl(74) });
       const r = sym(poly(mask(), [[20.5, 55.5], [36, 55.5], [36, 61], [21.5, 62]]));
@@ -194,20 +196,20 @@ export const top = {
     },
   },
   tube: {
-    name: "Tube top", colors: ["#ffffff"], tags: tag("common", ["y2k", "casual"], ["beach", "party"]),
+    name: "Tube top", tuck: true, colors: ["#ffffff"], tags: tag("common", ["y2k", "casual"], ["beach", "party"]),
     draw(cv, [c]) {
       torso(cv, c, { body: sym(poly(mask(), [[29.3, 56.5], [36, 56], [36, 70], [30.2, 70], [30.6, 65]])), lines: [...hl(57.5, 30, 42, 4), ...hl(69, 30, 42, 2)], R: 4 });
     },
   },
   bandeau: {
-    name: "Bandeau", colors: ["#2b2b3a"], tags: tag("common", ["y2k", "sporty"], ["beach", "concert"]),
+    name: "Bandeau", tuck: true, colors: ["#2b2b3a"], tags: tag("common", ["y2k", "sporty"], ["beach", "concert"]),
     draw(cv, [c]) {
       torso(cv, c, { body: sym(poly(mask(), [[29.4, 56.5], [36, 57], [36, 64.5], [30.4, 64.5], [30, 60]])), lines: hl(60, 30, 42, 2), R: 3 });
     },
   },
   // ===== Sơ mi, blouse =====
   buttonup: {
-    name: "Button-up shirt", colors: ["#ffffff"], tags: tag("common", ["office", "casual"], ["interview", "school"]),
+    name: "Button-up shirt", tuck: true, colors: ["#ffffff"], tags: tag("common", ["office", "casual"], ["interview", "school"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 76, neck: NECK.v(54, 3.4), lines: [...vl(36, 54, 75, 2), ...btnLines(37, [57, 61, 65, 69, 73], 1), ...L2([[31, 59, 2], [32, 59, 2], [33, 59, 2], [31, 62, 2], [33, 62, 2]]), ...hl(75)] });
       arms(cv, c, { r0: 5, r1: 4.2, t: 1, cuff: 2.5, lines: [[19, 81, 2]] });
@@ -215,7 +217,7 @@ export const top = {
     },
   },
   blouse: {
-    name: "Blouse", colors: ["#fbf3e6"], tags: tag("common", ["cute", "office"], ["date", "interview"]),
+    name: "Blouse", tuck: true, colors: ["#fbf3e6"], tags: tag("common", ["cute", "office"], ["date", "interview"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 75, neck: NECK.v(55, 3.6), lines: [...vl(34, 57, 72, 2, 2), ...vl(38, 57, 72, 2, 2), ...hl(74)] });
       arms(cv, c, { r0: 5.4, r1: 5, t: 0.45, puff: 0.95, cuff: 1.5 });
@@ -223,7 +225,7 @@ export const top = {
     },
   },
   ribbonblouse: {
-    name: "Ribbon blouse", colors: ["#ffffff", "#d83a4a"], tags: tag("common", ["cute", "office"], ["school", "date", "interview"]),
+    name: "Ribbon blouse", tuck: true, colors: ["#ffffff", "#d83a4a"], tags: tag("common", ["cute", "office"], ["school", "date", "interview"]),
     draw(cv, [c, c2]) {
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: [...vl(36, 57, 75, 2), ...btnLines(37, [62, 67, 72], 1), ...hl(75)] });
       arms(cv, c, { r0: 5, r1: 4.2, t: 1, cuff: 2.5 });
@@ -232,7 +234,7 @@ export const top = {
     },
   },
   frill: {
-    name: "Frill blouse", colors: ["#fdf6ee"], tags: tag("common", ["cute", "vintage"], ["date", "party"]),
+    name: "Frill blouse", tuck: true, colors: ["#fdf6ee"], tags: tag("common", ["cute", "vintage"], ["date", "party"]),
     draw(cv, [c]) {
       const fl = []; for (let y = 52; y <= 72; y++) fl.push([y % 3 === 0 ? 34 : 35, y, 2], [y % 3 === 0 ? 38 : 37, y, 2], [36, y, y % 3 === 1 ? 4 : 3]);
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: [...fl, ...hl(75)] });
@@ -244,7 +246,7 @@ export const top = {
     },
   },
   puffblouse: {
-    name: "Puff sleeve blouse", colors: ["#fffaf2", "#e7b9c2"], tags: tag("common", ["cute", "vintage"], ["date", "picnic"]),
+    name: "Puff sleeve blouse", tuck: true, colors: ["#fffaf2", "#e7b9c2"], tags: tag("common", ["cute", "vintage"], ["date", "picnic"]),
     draw(cv, [c, c2]) {
       torso(cv, c, { hem: 75, neck: NECK.sq(), lines: [...hl(74), ...vl(33, 57, 71, 2, 2), ...vl(39, 57, 71, 2, 2)] });
       arms(cv, c, { r0: 5.6, r1: 5.2, t: 0.36, puff: 1.25, lines: [[21, 58, 2], [22, 59, 2], [25, 57, 2], [25, 58, 2]] });
@@ -253,7 +255,7 @@ export const top = {
     },
   },
   peterpan: {
-    name: "Peter Pan collar blouse", colors: ["#ffffff", "#ffffff"], tags: tag("common", ["cute", "vintage"], ["school", "date"]),
+    name: "Peter Pan collar blouse", tuck: true, colors: ["#ffffff", "#ffffff"], tags: tag("common", ["cute", "vintage"], ["school", "date"]),
     draw(cv, [c, c2]) {
       torso(cv, c, { hem: 75, neck: NECK.crew(), lines: [...btnLines(36, [58, 62, 66, 70], 1), ...hl(74)] });
       arms(cv, c, { r0: 5.5, r1: 5, t: 0.42, puff: 0.9, cuff: 1.5 });
@@ -261,7 +263,7 @@ export const top = {
     },
   },
   bowtieshirt: {
-    name: "Bow tie shirt", colors: ["#ffffff", "#2b3358"], tags: tag("common", ["office", "cute"], ["school", "interview", "party"]),
+    name: "Bow tie shirt", tuck: true, colors: ["#ffffff", "#2b3358"], tags: tag("common", ["office", "cute"], ["school", "interview", "party"]),
     draw(cv, [c, c2]) {
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: [...vl(36, 56, 75, 2), ...btnLines(37, [59, 64, 69], 1), ...hl(75)] });
       arms(cv, c, { r0: 5, r1: 4.2, t: 1, cuff: 2.5 });
@@ -271,7 +273,7 @@ export const top = {
     },
   },
   ruffle: {
-    name: "Ruffle shirt", colors: ["#ffffff"], tags: tag("common", ["elegant", "vintage"], ["party", "date"]),
+    name: "Ruffle shirt", tuck: true, colors: ["#ffffff"], tags: tag("common", ["elegant", "vintage"], ["party", "date"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: hl(75) });
       arms(cv, c, { r0: 5, r1: 4.2, t: 1, cuff: 2.5 });
@@ -284,7 +286,7 @@ export const top = {
     },
   },
   lace: {
-    name: "Lace blouse", colors: ["#f7e3d4"], tags: tag("rare", ["elegant", "vintage"], ["date", "wedding", "party"]),
+    name: "Lace blouse", tuck: true, colors: ["#f7e3d4"], tags: tag("rare", ["elegant", "vintage"], ["date", "wedding", "party"]),
     draw(cv, [c]) {
       const ll = []; for (let y = 53; y <= 72; y += 3) for (let x = 30 + (y % 2); x <= 42; x += 3) ll.push([x, y, 4], [x + 1, y + 1, 2]);
       torso(cv, c, { hem: 75, neck: NECK.crew(), lines: ll });
@@ -293,7 +295,7 @@ export const top = {
     },
   },
   victorian: {
-    name: "Victorian blouse", colors: ["#f3e8d6", "#7a4a3a", "#d9a441"], tags: tag("super", ["vintage", "elegant"], ["party", "wedding"]),
+    name: "Victorian blouse", tuck: true, colors: ["#f3e8d6", "#7a4a3a", "#d9a441"], tags: tag("super", ["vintage", "elegant"], ["party", "wedding"]),
     draw(cv, [c, c2, c3]) {
       const vb = []; for (let y = 55; y <= 73; y++) vb.push([33, y, 2], [39, y, 2]);
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: [...vb, ...hl(75)] });
@@ -304,7 +306,7 @@ export const top = {
     },
   },
   qipao: {
-    name: "Qipao top", colors: ["#f8f2ea", "#c0392b"], tags: tag("rare", ["elegant", "vintage"], ["party", "holiday", "travel"]),
+    name: "Qipao top", tuck: true, colors: ["#f8f2ea", "#c0392b"], tags: tag("rare", ["elegant", "vintage"], ["party", "holiday", "travel"]),
     draw(cv, [c, c2]) {
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: hl(75) });
       arms(cv, c, { r0: 5.4, r1: 5, t: 0.3, cuff: 1.6, cuffC: c2 });
@@ -316,7 +318,7 @@ export const top = {
   },
   // ===== Len =====
   vneck: {
-    name: "V-neck sweater", colors: ["#2f3a62", "#f4f1ec"], tags: tag("common", ["casual", "office"], ["school", "winter"]),
+    name: "V-neck sweater", tuck: true, colors: ["#2f3a62", "#f4f1ec"], tags: tag("common", ["casual", "office"], ["school", "winter"]),
     draw(cv, [c, c2]) {
       torso(cv, c, { hem: 78, wide: 1, neck: NECK.v(60, 4.6), lines: [...hl(76), ...hl(77, 29, 43, 1)] });
       arms(cv, c, { r0: 5.6, r1: 4.6, t: 1, cuff: 2.5 });
@@ -324,7 +326,7 @@ export const top = {
     },
   },
   turtleneck: {
-    name: "Turtleneck", colors: ["#2b3050"], tags: tag("common", ["casual", "elegant"], ["winter", "interview", "date"]),
+    name: "Turtleneck", tuck: true, colors: ["#2b3050"], tags: tag("common", ["casual", "elegant"], ["winter", "interview", "date"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 78, wide: 0.5, lines: [...hl(76), ...hl(77, 29, 43, 1)] });
       arms(cv, c, { r0: 5.2, r1: 4.2, t: 1, cuff: 3 });
@@ -332,7 +334,7 @@ export const top = {
     },
   },
   mockneck: {
-    name: "Mock neck top", colors: ["#f6e7d3"], tags: tag("common", ["casual", "office"], ["winter", "interview"]),
+    name: "Mock neck top", tuck: true, colors: ["#f6e7d3"], tags: tag("common", ["casual", "office"], ["winter", "interview"]),
     draw(cv, [c]) {
       torso(cv, c, { hem: 77, lines: [...hl(76)] });
       arms(cv, c, { r0: 5, r1: 4.2, t: 1, cuff: 2 });
@@ -340,7 +342,7 @@ export const top = {
     },
   },
   cable: {
-    name: "Cable knit sweater", colors: ["#f4dcb8"], tags: tag("rare", ["vintage", "casual"], ["winter", "holiday"]),
+    name: "Cable knit sweater", tuck: true, colors: ["#f4dcb8"], tags: tag("rare", ["vintage", "casual"], ["winter", "holiday"]),
     draw(cv, [c]) {
       const cl = [];
       for (const cx of [32, 36, 40]) for (let y = 53; y <= 76; y++) { const k = (y - 53) % 6, o = k < 3 ? k - 1 : 4 - k; cl.push([cx + o, y, 2], [cx - o, y, k === 2 || k === 5 ? 4 : 2]); }
@@ -351,7 +353,7 @@ export const top = {
     },
   },
   ribbed: {
-    name: "Ribbed knit", colors: ["#f7cfd6"], tags: tag("common", ["cute", "casual"], ["date", "school"]),
+    name: "Ribbed knit", tuck: true, colors: ["#f7cfd6"], tags: tag("common", ["cute", "casual"], ["date", "school"]),
     draw(cv, [c]) {
       const rl = []; for (let x = 30; x <= 42; x += 2) for (let y = 52; y <= 76; y++) rl.push([x, y, 2]);
       torso(cv, c, { hem: 77, neck: NECK.crew(), lines: rl });
@@ -360,7 +362,7 @@ export const top = {
     },
   },
   oversized: {
-    name: "Oversized sweater", colors: ["#f4ecdc", "#2f3a62"], tags: tag("common", ["casual", "street"], ["winter", "travel"]),
+    name: "Oversized sweater", tuck: true, colors: ["#f4ecdc", "#2f3a62"], tags: tag("common", ["casual", "street"], ["winter", "travel"]),
     draw(cv, [c, c2]) {
       const band = (x, y) => y > 56 && y < 74 && Math.floor((y - 56) / 4) % 2 === 0;
       torso(cv, c, { hem: 82, wide: 2.6, neck: NECK.crew(), band, c2, lines: [...hl(80, 27, 45, 2), ...hl(81, 27, 45, 1)] });
@@ -368,7 +370,7 @@ export const top = {
     },
   },
   sweatervest: {
-    name: "Sweater vest", colors: ["#2f3a62", "#ffffff"], tags: tag("common", ["office", "vintage"], ["school", "interview"]),
+    name: "Sweater vest", tuck: true, colors: ["#2f3a62", "#ffffff"], tags: tag("common", ["office", "vintage"], ["school", "interview"]),
     draw(cv, [c, c2]) {
       torso(cv, c2, { hem: 76, neck: NECK.crew() });
       arms(cv, c2, { r0: 5, r1: 4.2, t: 1, cuff: 2.5 });
@@ -379,7 +381,7 @@ export const top = {
     },
   },
   knitvest: {
-    name: "Argyle knit vest", colors: ["#f4ecdc", "#2f3a62", "#ffffff"], tags: tag("rare", ["vintage", "office", "cute"], ["school", "date"]),
+    name: "Argyle knit vest", tuck: true, colors: ["#f4ecdc", "#2f3a62", "#ffffff"], tags: tag("rare", ["vintage", "office", "cute"], ["school", "date"]),
     draw(cv, [c, c2, c3]) {
       torso(cv, c3, { hem: 76, neck: NECK.crew() });
       arms(cv, c3, { r0: 5, r1: 4.2, t: 1, cuff: 2.5 });

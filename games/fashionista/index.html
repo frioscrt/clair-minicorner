@@ -105,6 +105,9 @@ h2::before{content:"✦ ";color:var(--pink)}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rotate{display:grid}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:10px 16px;font:700 15px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8}
+.tuck{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:500 16px var(--pxf);cursor:pointer;width:max-content}
+.tuck input{width:22px;height:22px;accent-color:var(--pink);margin:0}
+.tuck.off{opacity:.45;cursor:default}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast,#fade{transition:none}#rotate .phone{animation:none;transform:rotate(-90deg)}}
 </style>
@@ -134,6 +137,7 @@ h2::before{content:"✦ ";color:var(--pink)}
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="tabs sub" role="tablist" id="subtabs"></div>
     <div class="panel px">
+      <div id="opts"></div>
       <div class="grid" id="items"></div>
       <div id="colors"></div>
     </div>
@@ -386,6 +390,7 @@ function renderTabs() {
 function renderItems() {
   if ($("dress").hidden) return;
   const grid = $("items");
+  renderOpts(tab === "top" && look.top && SLOT.top.set[look.top.id]);
   if (tab === "closet") { grid.innerHTML = ""; renderCloset(); return; }
   $("colors").classList.remove("looks");
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
@@ -405,6 +410,7 @@ function renderItems() {
 const swatches = (list, val, attr) => `<div class="sw">${list.map((c) => `<button style="background:${c}" aria-label="colour ${c}" aria-pressed="${c === val}" data-${attr}="${c}"></button>`).join("")}</div>`;
 function renderColors() {
   const box = $("colors");
+  renderOpts(tab === "top" && look.top && SLOT.top.set[look.top.id]);
   if (tab === "face") {
     box.innerHTML = `<p class="slot">${tr("skin")}</p>${swatches(SKINS, look.skin, "skin")}<p class="slot">${tr("eyes")}</p>${swatches(EYES, look.eye, "eye")}`;
     return;
@@ -415,6 +421,13 @@ function renderColors() {
   const names = [tr("col0"), tr("col1"), tr("col2")];
   box.innerHTML = `<h2>${tr("colour")}</h2>` + item.colors.map((d, i) =>
     `<p class="slot">${names[i]}</p>${swatches(PAL, (sel.colors && sel.colors[i]) || d, "c" + i)}`).join("");
+}
+// nút đóng thùng ở đầu tab Áo: mờ khi áo đang mặc luôn mặc ngoài (áo khoác...) hoặc đang mặc váy liền che áo
+function renderOpts(item) {
+  const box = $("opts");
+  if (tab !== "top") { box.innerHTML = ""; return; }
+  const can = item && item.tuck && !look.dress;
+  box.innerHTML = `<label class="tuck${can ? "" : " off"}"><input type="checkbox" id="tuck"${look.tuck !== false ? " checked" : ""}${can ? "" : " disabled"}> ${tr("tuckIn")}</label>`;
 }
 // keepThumbs: chỉ đổi món trong ô đang mở, các hình nhỏ của ô này không đổi nên khỏi vẽ lại (vẽ lại cả bảng rất chậm)
 function change(fn, keepThumbs = false) {
@@ -454,6 +467,9 @@ $("colors").addEventListener("click", (e) => {
     }
   });
 });
+$("opts").addEventListener("change", (e) => {
+  if (e.target.id === "tuck") change(() => { look.tuck = e.target.checked; });
+});
 $("undo").addEventListener("click", () => {
   if (!history.length) return; look = history.pop(); $("undo").disabled = !history.length; drawScene(); renderTabs(); renderItems(); persist();
 });
@@ -468,6 +484,7 @@ $("rand").addEventListener("click", () => change(() => {
     l[s.k] = has ? { id: pick(s.set), colors: [any(PAL), any(PAL), any(PAL)] } : null;
   }
   if (l.bottom && l.skirt) l[Math.random() < 0.5 ? "bottom" : "skirt"] = null;
+  if (look.tuck === false) l.tuck = false;
   look = l;
 }));
 // tủ look đã lưu: giờ là tab "My closet" (màn ngang không đủ chỗ để dưới hình Lina như trước)
