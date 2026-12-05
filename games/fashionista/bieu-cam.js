@@ -11,7 +11,7 @@ const shade = (c, k) => (k <= 1 ? c.map((v) => Math.round(v * k)) : c.map((v) =>
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const AX = 71;                                     // trục đối xứng: x -> 71 - x
 
-// ---------- mắt (8 rộng × 12 cao) ----------
+// ---------- mắt (8 rộng × 12 cao; mẫu 10 rộng có dx: -1 để nở đều hai bên) ----------
 // g mi · U mống trên · D con ngươi · B viền mống · k mống · S sáng · L sáng nhất · W trắng
 // p/P hồng (mắt tim) · t/T nước mắt · s nếp mí (màu da tối)
 export const EYES = {
@@ -24,33 +24,17 @@ export const EYES = {
   sleepy: { vi: "Buồn ngủ", rows: [
     "........", "........", "........", "........", "........", "........",
     "ssssss..", "gggggggg", "BUDDDDUB", ".kSSSSk.", "..BBBB..", "........"] },
-  closed: { vi: "Nhắm", rows: [
-    "........", "........", "........", "........", "........", "........",
-    "........", "g.......", "gg....gg", ".gggggg.", "........", "........"] },
-  smile: { vi: "Cười híp (^ ^)", rows: [
-    "........", "........", "........", "........", "..gggg..", ".gg..gg.",
-    "gg....gg", "g......g", "........", "........", "........", "........"] },
-  squeeze: { vi: "Nhắm tịt (> <)", rows: [
-    "........", "........", "........", "gg......", ".ggg....", "...gggg.",
-    ".ggg....", "gg......", "........", "........", "........", "........"] },
-  sadClosed: { vi: "Nhắm buồn", rows: [
-    "........", "........", "........", "........", "........", "........",
-    ".gggggg.", "gg....gg", "g......g", "........", "........", "........"] },
-  wide: { vi: "Mở to (O O)", rows: [
-    "..gggg..", ".gWWWWg.", "gWWWWWWg", "gWWUUWWg", "BWkDDkWB", "BWkDDkWB",
-    "BWWSSWWB", "BWWWWWWB", ".BWWWWB.", "..BBBB..", "........", "........"] },
-  dot: { vi: "Đờ (chấm nhỏ)", rows: [
-    "..gggg..", ".gWWWWg.", "gWWWWWWg", "gWWWWWWg", "BWWWDWWB", "BWWWWWWB",
-    "BWWWWWWB", ".BWWWWB.", "..BBBB..", "........", "........", "........"] },
+  closed: { vi: "Nhắm", dx: -1, rows: ["..........", "..........", "..........", "..........", "..........", "g.........", "gg......gg", "ggg....ggg", ".gggggggg.", "..gggggg.."] },
+  smile: { vi: "Cười híp (^ ^)", dx: -1, rows: ["..........", "..........", "..........", "...gggg...", "..gggggg..", ".ggg..ggg.", "ggg....ggg", "gg......gg", "g........g"] },
+  squeeze: { vi: "Nhắm tịt (> <)", dx: -1, rows: ["..........", "..........", "gg........", "gggg......", ".ggggg....", "....gggggg", ".ggggg....", "gggg......", "gg........"] },
+  sadClosed: { vi: "Nhắm buồn", dx: -1, rows: ["..........", "..........", "..........", "..........", "..........", "..........", "..gggggg..", ".gggggggg.", "ggg....ggg", "gg......gg"] },
+  wide: { vi: "Mở to (O O)", dx: -1, rows: ["..gggggg..", ".gggggggg.", "gWWUUUUWWg", "BWWkDDkWWB", "BWWkDWkWWB", "BWWkDDkWWB", "BWWSSSSWWB", ".BWWWWWWB.", "..BBBBBB.."] },
+  dot: { vi: "Đờ (chấm nhỏ)", dx: -1, rows: ["..gggggg..", ".gggggggg.", "gWWWWWWWWg", "BWWWWWWWWB", "BWWWDDWWWB", "BWWWDDWWWB", "BWWWWWWWWB", ".BWWWWWWB.", "..BBBBBB.."] },
   sparkle: { vi: "Lấp lánh", rows: [
     "..gggg..", ".gggggg.", "gggUWggg", "gUUUWUgg", "gUWWWWWg", "BkkkWkkB",
     "BkDkWkkB", "BkDDDDkB", "BSSSSWSB", ".SSSWWW.", ".BLLLWL.", "..BBBB.."] },
-  heart: { vi: "Mắt tim", rows: [
-    "........", "........", ".PP..PP.", "PppPPppP", "PWpppppP", "PppppppP",
-    ".PppppP.", "..PppP..", "...PP...", "........", "........", "........"] },
-  swirl: { vi: "Mắt xoáy", rows: [
-    "..gggg..", ".gWWWWg.", "gWUUUUWg", "gUWWWWUg", "BUWUUWUB", "BUWUWWUB",
-    "BUWWUUWB", ".BUWWWB.", "..BUUUB.", "........", "........", "........"] },
+  heart: { vi: "Mắt tim", dx: -1, rows: ["..........", ".PPP..PPP.", "PpppPPpppP", "PpWppppppP", "PWWppppppP", "PppppppppP", ".PppppppP.", "..PppppP..", "...PppP...", "....PP...."] },
+  swirl: { vi: "Mắt xoáy", dx: -1, rows: ["..gggggg..", ".gWWWWWWg.", "gWWUUUUWWg", "BWUWWWWUWB", "BUWWUUWWUB", "BUWUWWUWUB", "BUWUWUUWUB", "BUWWUWWWUB", ".BUWWUUUB.", "..BBBBBB.."] },
   tearful: { vi: "Rưng rưng", rows: [
     "..gggg..", ".gggggg.", "gggUUggg", "gUUUWWgg", "gUUUWWUg", "BkDDWWkB",
     "BkDDDDkB", "BtWtttWB", "TtttttWT", "TWttttTT", ".TTTTTT.", "........"] },
@@ -324,9 +308,9 @@ export function drawFace(cv, { eye, skin, hair }, expr) {
   const br = pick(BROWS, ex.brows, "normal");
   for (const s of [false, true]) stamp(cv, br.rows, A.eyeX + 2, A.browY, { b: shade(hc, 0.6) }, s);
   const eL = pick(EYES, ex.eyes, "normal"), eR = pick(EYES, ex.eyesR || ex.eyes, "normal");
-  stamp(cv, eL.rows, A.eyeX, A.eyeY, EP, false);
-  if (eR.same) stamp(cv, eR.rows, AX - A.eyeX - 7, A.eyeY, EP, false);
-  else stamp(cv, eR.rows, A.eyeX, A.eyeY, EP, true);
+  stamp(cv, eL.rows, A.eyeX + (eL.dx || 0), A.eyeY, EP, false);
+  if (eR.same) stamp(cv, eR.rows, AX - A.eyeX - (eR.dx || 0) - eR.rows[0].length + 1, A.eyeY, EP, false);
+  else stamp(cv, eR.rows, A.eyeX + (eR.dx || 0), A.eyeY, EP, true);
   // miệng
   const mo = pick(MOUTHS, ex.mouth, "neutral");                      // miệng to nhích lên 1 điểm để khỏi chạm cằm
   stamp(cv, mo.rows, 32, A.mouthY - (mo.up || 0), MP, false);
