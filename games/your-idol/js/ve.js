@@ -88,3 +88,69 @@ export function drawChart(canvas, W, H, values) {
     if (h > 1) R(x, i * (bw + 1), H - 1 - h, bw, 1, last ? "#ffb6c9" : "#a897ff");
   });
 }
+
+// ---------- Khung pixel bo tròn cho thẻ, nút, ô chọn (Phiên 1b, vòng 2) ----------
+// Trả về url(data:svg) dùng làm border-image 9 mảnh. Hình vẽ bằng ô vuông nên phóng nguyên lần vẫn sắc.
+export function mix(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const x = p(a), y = p(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
+function svgURI(w, h, px) {
+  const r = px.map(([x, y, c]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`).join("");
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`)}")`;
+}
+
+// Khung lớn 10×11: viền bo 2 bậc, vệt sáng trên, vệt tối dưới, bóng dưới. border-image-slice 4 4 5.
+export function frameLg({ fill, border, hi = fill, shade = fill, drop = null }) {
+  const px = [];
+  for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) {
+    const edge = (y === 0 || y === 9) ? x >= 2 && x <= 7 : (y === 1 || y === 8) ? x === 1 || x === 8 : x === 0 || x === 9;
+    const inside = (y === 1 || y === 8) ? x >= 2 && x <= 7 : (y >= 2 && y <= 7) ? x >= 1 && x <= 8 : false;
+    if (edge) px.push([x, y, border]);
+    else if (inside) px.push([x, y, y === 1 ? hi : y === 8 ? shade : fill]);
+  }
+  px.push([1, 1, border], [8, 1, border], [1, 8, border], [8, 8, border]);
+  if (drop) { for (let x = 2; x <= 7; x++) px.push([x, 10, drop]); px.push([1, 9, drop], [8, 9, drop]); }
+  return svgURI(10, 11, px);
+}
+
+// Khung nhỏ 6×7: viền khuyết góc 1 chấm, bóng dưới. border-image-slice 2 2 3.
+export function frameSm({ fill, border, drop = null }) {
+  const px = [];
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) {
+    const corner = (x === 0 || x === 5) && (y === 0 || y === 5);
+    if (corner) continue;
+    px.push([x, y, x === 0 || x === 5 || y === 0 || y === 5 ? border : fill]);
+  }
+  if (drop) for (let x = 1; x <= 4; x++) px.push([x, 6, drop]);
+  return svgURI(6, 7, px);
+}
+
+// Hoạ tiết nền chấm 6×6.
+export function dotPattern(bg, dot) { return svgURI(6, 6, [[0, 0, bg], [1, 0, bg], [2, 0, bg], [3, 0, bg], [4, 0, bg], [5, 0, bg], ...[1, 2, 3, 4, 5].flatMap(y => [0, 1, 2, 3, 4, 5].map(x => [x, y, (x === 1 && y === 1) || (x === 4 && y === 4) ? dot : bg]))]); }
+// Dải chấm chuyển màu 2×2 (mép dưới thanh app).
+export function checker(c) { return svgURI(2, 2, [[0, 0, c], [1, 1, c]]); }
+
+// Bộ biến CSS cho một màu app.
+export function theme(color) {
+  const ink = "#4a3f6b", dark = mix(color, "#2d2a32", 0.45), light = mix(color, "#ffffff", 0.82), pale = mix(color, "#ffffff", 0.92);
+  return {
+    "--app": color, "--app-d": dark, "--app-l": light, "--app-p": pale,
+    "--f-card": frameLg({ fill: "#ffffff", border: ink, shade: "#fbf3f7", drop: mix(color, "#ffffff", 0.6) }),
+    "--f-mine": frameLg({ fill: "#ffffff", border: dark, shade: pale, drop: mix(color, "#ffffff", 0.45) }),
+    "--f-btn": frameLg({ fill: color, border: dark, hi: mix(color, "#ffffff", 0.4), shade: mix(color, "#2d2a32", 0.18), drop: mix(color, "#2d2a32", 0.6) }),
+    "--f-pink": frameLg({ fill: "#ff7aa0", border: "#a8365c", hi: "#ffb6c9", shade: "#e05a84", drop: "#7a2a46" }),
+    "--f-alt": frameLg({ fill: "#ffffff", border: ink, hi: "#ffffff", shade: "#f1e6ee", drop: mix(color, "#ffffff", 0.55) }),
+    "--f-off": frameLg({ fill: "#eee4ea", border: "#b9a9b5", hi: "#f6eff3", shade: "#e2d6de", drop: "#d6c8d1" }),
+    "--f-opt": frameSm({ fill: "#ffffff", border: mix(color, "#ffffff", 0.55), drop: mix(color, "#ffffff", 0.75) }),
+    "--f-opt-on": frameSm({ fill: light, border: dark, drop: mix(color, "#ffffff", 0.45) }),
+    "--f-cell": frameSm({ fill: "#ffffff", border: mix(color, "#ffffff", 0.6) }),
+    "--f-g1": frameSm({ fill: "#e7f7ef", border: "#a9dcc0" }),
+    "--f-g2": frameSm({ fill: "#bfead3", border: "#6fc597" }),
+    "--f-g3": frameSm({ fill: "#7fd3a6", border: "#3f9a6a" }),
+    "--bg-pat": dotPattern(pale, mix(color, "#ffffff", 0.75)),
+    "--edge": checker(color),
+  };
+}

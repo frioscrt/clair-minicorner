@@ -8,7 +8,7 @@ import { rankOf, nextRank, fmt } from "./followers.js";
 import { unread } from "./inbox.js";
 import { character } from "./character.js";
 import { svg, ICONS, drawPostArt } from "./sprites.js";
-import { drawAppIcon, drawWallpaper, drawBigText, drawChart } from "./ve.js";
+import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme } from "./ve.js";
 
 const fitEl = document.getElementById("fit"), phone = document.getElementById("phone");
 const screen = document.getElementById("screen"), app = document.getElementById("app");
@@ -59,7 +59,15 @@ export async function start() {
 }
 
 // ---------- Vẽ chung ----------
+let themed = null;
+function setTheme(color) {
+  if (themed === color) return;
+  themed = color;
+  for (const [k, v] of Object.entries(theme(color))) screen.style.setProperty(k, v);
+}
+
 function render(anim = false) {
+  setTheme(S && route.app ? appInfo(route.app).color : "#7b61ff");
   if (!S) { renderSetup(); return; }
   app.innerHTML = route.app ? appScreen(route.app, anim) : homeScreen();
   paint(app);
@@ -141,7 +149,7 @@ function appScreen(id, anim) {
     title = `<span class="title h b">${esc(chatWith)}</span>`; back = "chat-list"; body = threadView();
   } else body = VIEWS[id]();
   const origin = anim && openFrom ? `transform-origin:${openFrom};` : "";
-  return `<div class="appwin ${anim ? "open" : ""}" style="--app:${a.color};${origin}">
+  return `<div class="appwin ${anim ? "open" : ""}" style="${origin}">
     ${statusBar(true, a.color)}
     <div class="appbar"><button class="backbtn" data-act="${back}" aria-label="Quay lại">${svg(ICONS.back)}</button>${title}</div>
     <div class="view" id="view">${body}</div>${tabs}</div>
@@ -149,7 +157,7 @@ function appScreen(id, anim) {
 }
 
 // Bề rộng nội dung trong .view (padding 7 mỗi bên, thẻ chừa 1 chấm cho viền)
-const contentW = () => SW - 16;
+const contentW = () => SW - 18; // .view padding 5 mỗi bên + khung thẻ 4
 
 // ---------- Innex: bảng tin ----------
 function captionFor(p) {
@@ -237,7 +245,7 @@ function publish() {
   save(S);
   draft = { ...freshDraft(), type: canPost(S, choice.type) ? "photo" : choice.type, topic: choice.topic, slot: choice.slot, caption: choice.caption };
   const w = SW - 18;
-  overlay(`${art(post.topic, post.id, w, Math.round(w * 0.6), "art bx")}
+  overlay(`${art(post.topic, post.id, w, Math.round(w * 0.6), "art")}
     <div class="big h b">${r.rating.label}</div><p class="muted" style="margin:0">${r.rating.line}</p>
     <div class="rows"><div class="bx"><b class="num">${fmt(r.reach)}</b><span class="muted">lượt xem</span></div><div class="bx"><b class="num">${fmt(r.likes)}</b><span class="muted">lượt thích</span></div>
       <div class="bx"><b class="num">${fmt(r.comments)}</b><span class="muted">bình luận</span></div><div class="bx"><b class="num" style="color:var(--teal)">+${fmt(r.gained)}</b><span class="muted">follower mới</span></div></div>
@@ -354,7 +362,7 @@ function bar(label, v, max, txt) {
 }
 
 function statsView() {
-  const w = contentW() - 14, best = S.posts.slice().sort((a, b) => b.likes - a.likes)[0];
+  const w = contentW() - 6, best = S.posts.slice().sort((a, b) => b.likes - a.likes)[0];
   return `<div class="card bx"><div class="h">Follower theo ngày</div>
       ${canvasPx(`data-chart data-w="${w}" data-h="60"`, w, 60)}
       <div class="muted" style="margin-top:3px;display:flex;justify-content:space-between"><span>ngày 1</span><span style="color:var(--pink)">■ hôm nay: ${fmt(S.followers)}</span></div></div>
@@ -393,7 +401,7 @@ function renderSetup() {
   const d = setupDraft;
   const ok = d.name.trim() && d.niche;
   app.innerHTML = `<canvas class="wall" data-wall style="width:${SW}px;height:${SH}px"></canvas>
-    <div class="appwin" style="background:transparent;--app:#7b61ff"><div class="view setup">
+    <div class="appwin" style="background:transparent"><div class="view setup">
     <div class="big-logo">${bigText("innex", '700 30px "Pixelify Sans"', "#7b61ff", "#ffffff")}</div>
     <p class="intro" style="color:#5a4f8a">Mạng xã hội nơi ai cũng có thể thành idol.<br>Tạo tài khoản để bắt đầu nhé.</p>
     <div class="card bx">
@@ -440,7 +448,7 @@ function askSleep() {
       <div class="bx"><b class="num">${sum.posts}</b><span class="muted">bài đã đăng</span></div><div class="bx"><b class="num">${S.today.startHot} → ${S.hot}</b><span class="muted">độ hot</span></div></div>
     ${S.energy ? `<p class="muted">Còn ${S.energy} năng lượng chưa dùng. Ngủ sớm thì mai tâm trạng tốt hơn.</p>` : ""}
     <p class="muted">Qua đêm độ hot nguội bớt, trend cũ có thể hết, trend mới lên.</p>
-    <button class="btn" data-act="sleep-go" style="--app:#4a3f8f">Ngủ thôi</button><button class="btn alt" data-act="close">Chưa, quay lại</button>`);
+    <button class="btn" data-act="sleep-go">Ngủ thôi</button><button class="btn alt" data-act="close">Chưa, quay lại</button>`);
 }
 
 function doSleep() {
