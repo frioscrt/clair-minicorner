@@ -3,6 +3,7 @@
 import { START, advance, sleep, morningDue, clockText, makeClock, norm, skyAt, MAX_STEP_MS } from "./dong-ho.js";
 import { dateOf, seasonOf, eventOn, nextEvent, sunMin, isWeekEnd, EVENTS, SEASON_DAYS, SUN } from "./lich.js";
 import { giftFor, takeGift, startOwned, codesInLook, COINS, ALL_OWNED_COINS } from "./qua.js";
+import { stockFor, shelfToday, styleFor, isLimited, buy, isOpen, priceOf, PRICE, SHELF, SHOP_STYLES } from "./cua-hang.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote } from "./luu.js";
 
 let pass = 0, fail = 0;
@@ -54,11 +55,14 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [] });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null });
-eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null });
 const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]) });
-eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"] });
+eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null });
+const s5 = makeSave(look, closet, { day: 8, min: 600 }, { coins: 5, owned: [], place: { where: "street", x: 412.6 }, shop: { day: 8, style: "cute", codes: ["top/a", 3] } });
+eq("ván v5 giữ chỗ đứng và kệ cửa hàng", [readSave(JSON.parse(JSON.stringify(s5))).place, readSave(JSON.parse(JSON.stringify(s5))).shop], [{ where: "street", x: 413 }, { day: 8, style: "cute", codes: ["top/a"] }]);
+eq("chỗ lạ thì về nhà", readSave({ ...s5, place: { where: "moon" } }).place, { where: "home", x: null });
 eq("không phải ván", readSave({ v: 9 }), null);
 eq("file sao lưu đọc lại được", parseBackup(backupText(s3))?.life.day, 5);
 eq("file của game khác bị từ chối", parseBackup(JSON.stringify({ game: "sunny-farm", v: 3 })), null);
@@ -115,6 +119,40 @@ eq("Chủ nhật liên tiếp không ra món trùng, hết đồ thì thôi", [s
 let rare = 0; const many = Array.from({ length: 400 }, (_, i) => ({ code: "x/" + i, rarity: i < 300 ? "common" : i < 390 ? "rare" : "super" }));
 for (let w = 1; w <= 2000; w++) if (many.find((c) => c.code === giftFor(w * 7, new Set(), many).code).rarity === "super") rare++;
 eq("món siêu hiếm ra ít (khoảng 3%)", rare > 20 && rare < 120, true);
+
+// ---- cửa hàng (Mốc 3) ----
+const ST = ["casual", "cute", "vintage", "y2k", "office", "boho", "elegant", "sporty", "street", "fantasy"];
+const SHOP = Array.from({ length: 300 }, (_, i) => ({ code: "s/" + i, rarity: i % 10 < 7 ? "common" : i % 10 < 9 ? "rare" : "super", styles: [ST[Math.floor(i / 30)]], themes: i === 3 ? ["halloween"] : [] }));
+const it = (code) => SHOP.find((c) => c.code === code), rarOf = (code) => it(code).rarity;
+const st = stockFor(3, SHOP);
+eq("kệ có 8 món, không trùng, cùng một style", [st.codes.length, new Set(st.codes).size, st.codes.every((c) => it(c).styles[0] === st.style)], [SHELF, SHELF, true]);
+let mixOk = true, supers = 0, lim = false, repeat = false, styles = new Set();
+for (let d = 1; d <= 400; d++) {
+  const k = stockFor(d, SHOP), rr = k.codes.map(rarOf), n = (x) => rr.filter((y) => y === x).length;
+  if (n("common") !== 6 || n("rare") + n("super") !== 2 || n("super") > 1) mixOk = false;
+  supers += n("super"); styles.add(k.style);
+  if (k.codes.some((c) => isLimited(it(c)))) lim = true;
+  if (d > 1 && k.style === styleFor(d - 1)) repeat = true;
+}
+eq("mỗi kệ: 6 thường, 1 hiếm, 1 hiếm hoặc rất hiếm (400 ngày)", mixOk, true);
+eq("rất hiếm ra khoảng 30% số ngày", supers > 80 && supers < 160, true);
+eq("không bán đồ giới hạn (fantasy, Halloween), style nào cũng có ngày bán", [lim, styles.has("fantasy"), styles.size], [false, false, SHOP_STYLES.length]);
+eq("không bán cùng style hai ngày liền", repeat, false);
+eq("cùng một ngày cùng một kệ", stockFor(3, SHOP), st);
+eq("style ít món thì lấy thêm món ngoài style cho đủ 8", stockFor(3, SHOP.filter((c) => c.styles[0] !== st.style || c.code === st.codes[0])).codes.length, SHELF);
+eq("kệ đã lưu cùng ngày thì giữ nguyên", shelfToday(3, { day: 3, style: st.style, codes: st.codes }, SHOP).codes, st.codes);
+eq("sang ngày mới thì xếp kệ mới", shelfToday(4, { day: 3, style: st.style, codes: st.codes }, SHOP), { day: 4, ...stockFor(4, SHOP) });
+eq("giá theo độ hiếm", [priceOf({ rarity: "common" }), priceOf({ rarity: "rare" }), priceOf({ rarity: "super" })], [PRICE.common, PRICE.rare, PRICE.super]);
+const b1 = buy("s/0", 100, new Set(), SHOP);
+eq("mua món thường: trừ xu, thêm vào đồ đã có", [b1.ok, b1.coins, b1.owned.has("s/0")], [true, 100 - PRICE.common, true]);
+eq("không đủ xu thì không mua", buy("s/9", 100, new Set(), SHOP).why, "coins");
+eq("đã có rồi thì không mua lại", buy("s/0", 100, b1.owned, SHOP).why, "owned");
+eq("đúng giá thì mua được, còn 0 xu", buy("s/7", PRICE.rare, new Set(), SHOP).coins, 0);
+eq("tiệm mở 9:00, đóng 21:00", [isOpen(8 * 60 + 59), isOpen(9 * 60), isOpen(20 * 60 + 59), isOpen(21 * 60)], [false, true, true, false]);
+
+const limCat = [{ code: "x/fan", rarity: "common", styles: ["fantasy"], themes: [] }, { code: "x/hal", rarity: "common", styles: [], themes: ["halloween"] }, { code: "x/ok", rarity: "common", styles: ["cute"], themes: [] }];
+let limGift = false; for (let w = 1; w <= 50; w++) if (giftFor(w * 7, new Set(), limCat).code !== "x/ok") limGift = true;
+eq("quà Chủ nhật không ra đồ giới hạn; chỉ còn đồ giới hạn thì bù xu", [limGift, giftFor(7, new Set(["x/ok"]), limCat)], [false, { kind: "coins", n: ALL_OWNED_COINS }]);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

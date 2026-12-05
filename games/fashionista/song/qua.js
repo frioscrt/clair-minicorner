@@ -1,8 +1,9 @@
 // Quà mỗi sáng và đồ đã có (Mốc 2 cuộc sống). Chỉ là phép tính, để kiểm bằng máy (song/kiem-gio.mjs).
-// Clair chốt 05/12 (kiểu C): sáng thứ Hai tới thứ Bảy được xu, sáng Chủ nhật được 1 món chưa có.
+// Clair chốt 05/12 (kiểu C): sáng thứ Hai tới thứ Bảy được xu, sáng Chủ nhật được 1 món chưa có (không phải đồ giới hạn).
 // Quà tính theo ngày trong game, mỗi sáng ngủ dậy một lần (lastMorning trong ván).
 // Đồ đã có = đồ khởi đầu + đồ nhận được + đồ đang mặc/nằm trong My closet lúc đổi ván cũ sang.
 import { dateOf, WEEK } from "./lich.js";
+import { isLimited } from "./cua-hang.js";
 
 export const COINS = [30, 30, 40, 40, 50, 60];      // thứ Hai .. thứ Bảy
 export const ALL_OWNED_COINS = 150;                 // Chủ nhật mà đã có đủ đồ thì bù bằng xu
@@ -32,7 +33,8 @@ function rng(seed) {
 export function giftFor(day, owned, catalog) {
   const d = dateOf(day);
   if (d.weekday < WEEK - 1) return { kind: "coins", n: COINS[d.weekday] };
-  const left = catalog.filter((c) => !owned.has(c.code));
+  // Clair chốt 06/12: đồ giới hạn (fantasy, theo mùa, Halloween) không ra trong quà, chỉ có qua sự kiện, thi đấu
+  const left = catalog.filter((c) => !owned.has(c.code) && !isLimited(c));
   if (!left.length) return { kind: "coins", n: ALL_OWNED_COINS };
   const r = rng(day * 2654435761), byRar = {};
   for (const c of left) (byRar[c.rarity] ||= []).push(c);

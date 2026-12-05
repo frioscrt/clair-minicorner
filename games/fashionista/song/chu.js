@@ -42,6 +42,21 @@ const en = {
   giftNext: "Sunday's gift is a new item.", giftAll: "You already own every item, so here are coins!", yay: "Yay!",
   moreItems: "More items come in the Sunday gift 🎁",
   winSeason: { spring: "Cherry blossoms everywhere!", summer: "So sunny and warm!", autumn: "The leaves are turning gold.", winter: "Snow is falling outside." },
+  // Mốc 3: ra phố, cửa hàng
+  hint: "Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep · tap the door to go out",
+  hintStreet: "Tap to walk · tap the boutique to shop · tap the blue door to go home",
+  streetLabel: "A street in Port Lumi. Tap to walk, the boutique to shop, the blue door to go home.",
+  goHome: "Home", goingOut: "Off to Port Lumi!", backHome: "Home sweet home",
+  cafeT: ["Mmm, fresh croissants…", "The café smells amazing.", "Maybe someone nice comes here…"],
+  benchT: ["What a lovely view of the sea.", "A little rest on the bench.", "The sea breeze feels nice."],
+  seaT: ["Port Lumi's sea is so blue!", "I can see a sailboat!"],
+  closedT: "The boutique is closed. It opens at {t}.",
+  shop: "Lumi Boutique", shopToday: "Today's style: {th}", leave: "Leave", buy: "Buy · {p}", owned: "Owned",
+  needMore: "Need {n} more", bought: "Bought {name}! It's in your wardrobe now.", wearIt: "Wear it ✓", wearNow: "Wearing it now!",
+  tapItem: "Tap an item to try it on.", shopNote: "New items every morning · open {o}–{c}",
+  shopLabel: "Lumi Boutique. Tap an item to try it on, then buy it with coins.",
+  styleName: { casual: "Casual", cute: "Cute", vintage: "Vintage", y2k: "Y2K", office: "Office", boho: "Boho", elegant: "Elegant", sporty: "Sporty", street: "Street" },
+  theme: { date: "Date", interview: "Interview", beach: "Beach day", party: "Party", school: "School", picnic: "Picnic", winter: "Winter", rainy: "Rainy day", concert: "Concert", wedding: "Wedding", halloween: "Halloween", holiday: "Holiday", travel: "Travel", sports: "Sports day" },
 };
 const vi = {
   wardrobe: "Tủ đồ", menu: "Menu", day: "Ngày {n}",
@@ -81,6 +96,21 @@ const vi = {
   giftNext: "Quà Chủ nhật là một món đồ mới.", giftAll: "Lina có đủ đồ rồi, nên quà là xu nhé!", yay: "Yay!",
   moreItems: "Đồ mới sẽ đến trong quà Chủ nhật 🎁",
   winSeason: { spring: "Hoa anh đào nở khắp nơi!", summer: "Nắng ấm quá!", autumn: "Lá vàng hết rồi.", winter: "Ngoài trời có tuyết rơi." },
+  // Mốc 3: ra phố, cửa hàng
+  hint: "Chạm sàn để đi · chạm tủ để thay đồ · chạm giường để ngủ · chạm cửa để ra phố",
+  hintStreet: "Chạm để đi · chạm cửa hàng để mua đồ · chạm cửa xanh để về nhà",
+  streetLabel: "Một con phố ở Port Lumi. Chạm để đi, chạm cửa hàng để mua đồ, chạm cửa xanh để về nhà.",
+  goHome: "Về nhà", goingOut: "Ra phố thôi!", backHome: "Về tới nhà rồi",
+  cafeT: ["Thơm mùi bánh sừng bò ghê…", "Quán cà phê thơm quá.", "Chắc sẽ có ai dễ thương ghé đây…"],
+  benchT: ["Ngắm biển đẹp ghê.", "Ngồi nghỉ chút xíu.", "Gió biển mát quá."],
+  seaT: ["Biển Port Lumi xanh quá!", "Có thuyền buồm kìa!"],
+  closedT: "Cửa hàng đóng cửa rồi. {t} mới mở.",
+  shop: "Lumi Boutique", shopToday: "Style hôm nay: {th}", leave: "Ra ngoài", buy: "Mua · {p}", owned: "Đã có",
+  needMore: "Thiếu {n} xu", bought: "Đã mua {name}! Món này nằm trong tủ đồ rồi.", wearIt: "Mặc luôn ✓", wearNow: "Đang mặc rồi!",
+  tapItem: "Chạm vào món để mặc thử.", shopNote: "Mỗi sáng có đồ mới · mở cửa {o}–{c}",
+  shopLabel: "Lumi Boutique. Chạm vào món để mặc thử rồi mua bằng xu.",
+  styleName: { casual: "Thường ngày", cute: "Dễ thương", vintage: "Cổ điển", y2k: "Y2K", office: "Công sở", boho: "Boho", elegant: "Thanh lịch", sporty: "Thể thao", street: "Đường phố" },
+  theme: { date: "Hẹn hò", interview: "Phỏng vấn", beach: "Đi biển", party: "Tiệc", school: "Đến trường", picnic: "Dã ngoại", winter: "Mùa đông", rainy: "Ngày mưa", concert: "Đi concert", wedding: "Đám cưới", halloween: "Halloween", holiday: "Lễ hội", travel: "Du lịch", sports: "Thể thao" },
 };
 export const STRINGS = { en, vi };
 

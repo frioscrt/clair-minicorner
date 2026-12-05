@@ -4,17 +4,19 @@
 import { skyAt, DAY } from "./dong-ho.js";
 import { sunMin, SEASON_TINT } from "./lich.js";
 
-export const RH = 200, BASE_W = 360, B = 190;   // B: đường sàn dưới chân
+// Mốc 3: phòng rộng thêm 40 về bên trái để có cửa ra phố; đồ đạc cũ dời sang phải DX (toạ độ cũ giữ nguyên + DX).
+export const RH = 200, DX = 40, BASE_W = 360 + DX, B = 190;   // B: đường sàn dưới chân
 export const roomWidth = (aspect) => Math.max(BASE_W, Math.min(440, Math.round(RH * aspect)));
 
 // vùng chạm của đồ đạc (toạ độ trong dải 360); go = chỗ Lina đứng để dùng
 export const SPOTS = {
-  bed:      { x0: 6,   x1: 106, y0: B - 82,  go: 70 },
-  vanity:   { x0: 216, x1: 262, y0: B - 100, go: 240 },
-  wardrobe: { x0: 266, x1: 352, y0: B - 152, go: 309 },
-  window:   { x0: 140, x1: 212, y0: 30, y1: 116, go: 176 },
+  door:     { x0: 2,        x1: 44,        y0: B - 104, go: 26 },
+  bed:      { x0: DX + 6,   x1: DX + 106, y0: B - 82,  go: DX + 70 },
+  vanity:   { x0: DX + 216, x1: DX + 262, y0: B - 100, go: DX + 240 },
+  wardrobe: { x0: DX + 266, x1: DX + 352, y0: B - 152, go: DX + 309 },
+  window:   { x0: DX + 140, x1: DX + 212, y0: 30, y1: 116, go: DX + 176 },
 };
-export const WINDOW = { x: 150, y: 38, w: 52, h: 70 };   // kính cửa sổ
+export const WINDOW = { x: DX + 150, y: 38, w: 52, h: 70 };   // kính cửa sổ (toạ độ trong dải BASE_W)
 
 function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 
@@ -33,6 +35,19 @@ export function drawStatic(width, season = "spring") {
   for (let y = 172; y < RH; y += 6) R(g, 0, y, width, 1, "#b27a4f");
   for (let y = 167, k = 0; y < RH; y += 6, k++) for (let x = (k * 23) % 47; x < width; x += 47) R(g, x, y, 1, 6, "#b27a4f");
   g.translate(ox, 0);
+
+  // cửa ra phố (Mốc 3): khung gỗ, cánh cửa xanh biển có ô kính tròn, tay nắm vàng, thảm chùi chân
+  R(g, 4, B - 102, 40, 102, "#a8704a"); R(g, 4, B - 102, 40, 2, "#c4895d");
+  R(g, 8, B - 96, 32, 96, "#3aa3b0"); R(g, 8, B - 96, 32, 2, "#6cc4cf"); R(g, 38, B - 96, 2, 96, "#2b7f8c");
+  R(g, 12, B - 56, 24, 22, "#2f8f9b"); R(g, 12, B - 56, 24, 1, "#2b7f8c"); R(g, 12, B - 24, 24, 18, "#2f8f9b");
+  g.fillStyle = "#fff6ee"; g.beginPath(); g.arc(24, B - 76, 9, 0, 7); g.fill();
+  g.fillStyle = "#cfeaf5"; g.beginPath(); g.arc(24, B - 76, 7, 0, 7); g.fill();
+  R(g, 20, B - 81, 2, 4, "#f2fbff");
+  R(g, 32, B - 48, 4, 4, "#f2d36b"); R(g, 33, B - 47, 2, 2, "#fff4b0");
+  R(g, 2, B - 2, 44, 4, "#ff9fb8"); for (let x = 5; x < 44; x += 5) R(g, x, B - 1, 2, 2, "#fff0f4");
+  // móc treo túi cạnh cửa
+  R(g, 46, B - 92, 2, 6, "#8f5f3c"); R(g, 44, B - 86, 8, 10, "#ffd86b"); R(g, 44, B - 86, 8, 1, "#e0a030"); R(g, 46, B - 90, 4, 1, "#e0a030");
+  g.translate(DX, 0);
 
   // tranh treo tường
   R(g, 38, 44, 40, 36, "#8f5f3c"); R(g, 41, 47, 34, 30, "#bfe3d0");
@@ -206,17 +221,17 @@ export function drawLight(g, width, ox, min, season = "spring") {
   g.fillStyle = `rgba(22,26,66,${d})`; g.fillRect(0, 0, width, RH);
   g.restore();
   if (d > 0.2) {
-    const lx = ox + 118, ly = B - 50, k = Math.min(1, (d - 0.2) * 3);
+    const lx = ox + DX + 118, ly = B - 50, k = Math.min(1, (d - 0.2) * 3);
     g.save(); g.globalCompositeOperation = "lighter";
     const gr = g.createRadialGradient(lx, ly, 2, lx, ly, 70);
     gr.addColorStop(0, `rgba(255,190,110,${0.42 * k})`); gr.addColorStop(1, "rgba(255,190,110,0)");
     g.fillStyle = gr; g.fillRect(lx - 70, ly - 70, 140, 140);
     g.restore();
-    g.fillStyle = `rgba(255,236,170,${k})`; g.fillRect(ox + 111, B - 56, 14, 12);
+    g.fillStyle = `rgba(255,236,170,${k})`; g.fillRect(ox + DX + 111, B - 56, 14, 12);
   }
 }
 // chụp đèn (vẽ trước lớp tối, để ban ngày đèn tắt)
 export function drawLampShade(g, ox) {
-  g.fillStyle = "#ffd6e2"; g.fillRect(ox + 111, B - 56, 14, 12);
-  g.fillStyle = "#ffb8cc"; g.fillRect(ox + 111, B - 45, 14, 1);
+  g.fillStyle = "#ffd6e2"; g.fillRect(ox + DX + 111, B - 56, 14, 12);
+  g.fillStyle = "#ffb8cc"; g.fillRect(ox + DX + 111, B - 45, 14, 1);
 }
