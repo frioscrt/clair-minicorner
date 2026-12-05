@@ -1,4 +1,4 @@
-// Quần (ô "bottom"). Chân váy (Phiên 5) cùng ô nhưng nằm riêng ở chan-vay.js, dùng chung khuôn ở đây.
+// Quần (ô "bottom", tab Pants). Chân váy ở ô riêng "skirt" (chan-vay.js), dùng chung khuôn ở đây.
 // Quần yếm, jumpsuit, quần dây đeo của tấm quần nằm ở vay-lien.js (ô "dress", mặc chồng ngoài áo).
 import { mask, ellipse, poly, paint, sym, L2, union, legPart, stroke, ink } from "../dang.js";
 import { minus } from "../hd.js";
@@ -100,19 +100,6 @@ export function patch(cv, m, c, x0, y0, x1, y1) {
 }
 
 export const bottom = {
-  pleated: {
-    name: "Pleated skirt", colors: ["#3d4f86"], tags: tag("common", ["cute"], ["school"], true),
-    draw(cv, [c]) {
-      const m = poly(mask(), [[29, 71], [43, 71], [51, 98], [21, 98]]);
-      const sk = [];
-      for (let k = -3; k <= 3; k++) for (let y = 74; y <= 97; y++) {
-        const x = Math.round(36 + k * (2.2 + ((y - 72) / 26) * 2));
-        sk.push([x, y, 1], k % 2 === 0 ? [x + 1, y, 2] : [x - 1, y, 4]);
-      }
-      for (let x = 29; x <= 43; x++) sk.push([x, 73, 2]);
-      paint(cv, m, c, { R: 4, group: "bottom", lines: sk });
-    },
-  },
   // ===== Quần short =====
   shorts: {
     name: "Basic shorts", colors: ["#f2d36b"], tags: tag("common", ["casual", "sporty"], ["beach", "picnic"], true),

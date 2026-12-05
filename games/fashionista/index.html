@@ -79,7 +79,7 @@ h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
 <script type="module">
 import { W, H } from "./hd.js";
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook } from "./lina-hd.js";
-import { SLOTS, SLOT, GROUPS, cropFor } from "./kho.js";
+import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor } from "./kho.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
@@ -159,7 +159,8 @@ function lookWith(k, id) {
   const l = clone(look);
   if (!id) { l[k] = null; return l; }
   l[k] = { ...(l[k] || {}), id };
-  if (k === "top" || k === "bottom") l.dress = null;
+  if (ONE_OF[k]) l[ONE_OF[k]] = null;
+  if (k === "top" || ONE_OF[k]) l.dress = null;
   return l;
 }
 
@@ -251,6 +252,7 @@ $("rand").addEventListener("click", () => change(() => {
     const has = Object.keys(s.set).length && (s.need || Math.random() < (CHANCE[s.k] ?? 0.3));
     l[s.k] = has ? { id: pick(s.set), colors: [any(PAL), any(PAL), any(PAL)] } : null;
   }
+  if (l.bottom && l.skirt) l[Math.random() < 0.5 ? "bottom" : "skirt"] = null;
   look = l;
 }));
 

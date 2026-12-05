@@ -1,5 +1,5 @@
-// Chân váy (Phiên 5, tấm tham-khao/chan-vay.png). Cùng ô "bottom" với quần, kho.js gộp hai file lại.
-// Món Pleated skirt (đồ khởi đầu) nằm sẵn ở quan.js. Chân váy có yếm/dây đeo (Suspender skirt,
+// Chân váy (Phiên 5, tấm tham-khao/chan-vay.png), ô "skirt" (tab Skirts). Mặc chân váy thì cởi quần và ngược lại.
+// Pleated skirt là đồ khởi đầu. Chân váy có yếm/dây đeo (Suspender skirt,
 // Overall skirt) nằm ở vay-lien.js vì mặc chồng ngoài áo như quần yếm.
 import { mask, ellipse, poly, paint, L2, union, stroke, ink } from "../dang.js";
 import { minus, ramp, dot, W, H } from "../hd.js";
@@ -81,6 +81,19 @@ export function veil(cv, m, hex, a = 0.5, tone = 4) {
 export const dots = (m, fn) => and(m, area(fn));
 
 export const skirts = {
+  pleated: {
+    name: "Pleated skirt", colors: ["#3d4f86"], tags: tag("common", ["cute"], ["school"], true),
+    draw(cv, [c]) {
+      const m = poly(mask(), [[29, 71], [43, 71], [51, 98], [21, 98]]);
+      const sk = [];
+      for (let k = -3; k <= 3; k++) for (let y = 74; y <= 97; y++) {
+        const x = Math.round(36 + k * (2.2 + ((y - 72) / 26) * 2));
+        sk.push([x, y, 1], k % 2 === 0 ? [x + 1, y, 2] : [x - 1, y, 4]);
+      }
+      for (let x = 29; x <= 43; x++) sk.push([x, 73, 2]);
+      paint(cv, m, c, { R: 4, group: "bottom", lines: sk });
+    },
+  },
   // ===== Cơ bản =====
   mini: {
     name: "Mini skirt", colors: ["#4a4e6a", "#3a2a24", "#d9b45a"], tags: tag("common", ["casual", "y2k"], ["party", "concert", "date"]),
