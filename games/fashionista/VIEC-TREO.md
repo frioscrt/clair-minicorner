@@ -26,7 +26,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - Giày (từ Phiên 7): khuôn ở đầu `do/giay.js`: `shape` (cổ giày `top`, ống theo chân, mũi `toe`, đế `sole`, độ vuông mũi `k`, mép trên giày thấp `vamp`), `shoe` / `boot` / `low` (giày thấp lộ mu chân) / `heel` (cao gót, gót ló ra mép ngoài), `bareFoot` (mu chân trần cho sandal, tô theo màu da), `strapM` (quai), `laces`, `heelPost`, `bowM`. Món nhận màu da qua `ctx.skin`.
 - Tất (từ Phiên 8): khuôn ở đầu `do/tat.js`: `sock` (ống + bàn chân, ghi màu vào `ctx.foot`), `tights` (cả chân, hông, bàn chân; `a` < 1 là quần tất mỏng trộn màu da), `ringM` (vòng quanh chân: cổ tất, nịt đùi, dây đai), `bunchM` (ống phồng nhún, `rough` cho lông), `frillM` (bèo), `mix` (trộn màu). Tất có bàn chân thì giày thấp và sandal tô mu bàn chân theo màu tất (`bareFoot` trong `giay.js` đọc `ctx.foot`). Mọi món tất ở lớp 10.
 - Đồ đội đầu đặc biệt (vương miện, khăn voan…) vào ô Mũ. Đồ nhỏ (khuyên, vòng) vẽ to.
-- Đồ trên đầu (từ Phiên 9): khuôn ở đầu `do/dau.js`: `ARC`/`band` (dải vòng qua đầu, cắt theo tóc), `scallops` (bèo/ren dọc dải), `drawBow`/`bowM` (nơ), `flower`, `heart`, `down(dy, fn)` (dời cả món xuống), `hatParts` (tô mũ và giấu tóc nhô lên trên mũ bằng `capHair`), `veilBack`/`veilFront` (voan). Mũ đội trên chóp (vương miện, tiara) thì `paint` thẳng, không qua `hatParts`.
+- Đồ trên đầu (từ Phiên 9): khuôn ở đầu `do/dau.js`: `ARC`/`band` (dải vòng qua đầu, cắt theo tóc), `scallops` (bèo/ren dọc dải), `drawBow`/`bowM` (nơ), `flower`, `heart`, `down(dy, fn, sx)` (dời cả món xuống, nới ngang), `cover(dy, fn)` (mũ trùm đầu: nhích cao 4,5 để lộ tóc phồng), `hatParts` (tô mũ và giấu tóc nhô lên trên mũ bằng `capHair`), `veilBack`/`veilFront` (voan). Mũ đội trên chóp (vương miện, tiara) thì `paint` thẳng, không qua `hatParts`.
 - Phụ kiện (từ Phiên 10): khuôn ở đầu `do/phu-kien.js`: `bead` (hạt nhỏ có viền), `gemM` (mảnh nhỏ tô thẳng có viền), `chain`, `beadsAlong`, `NECK(y)` (đường dây chuyền thấp nhất tới y), `frames` (gọng kính từ hình mắt kính), `glaze`/`darkLens` (tròng kính màu, kính râm), `drawBowTie`, `edgeBand` (dải mép để viền màu khác). Ngoài `draw()` và `back()`, món ô Túi/Khác có thể có `onHand()` (vẽ sau bàn tay: găng, quạt) và `afterHair()` (vẽ sau cùng, đè lên tóc: cán ô); kính có `overHair: true` thì đeo sau tóc mái (kính bảo hộ trên trán). Vòng, nhẫn đeo tay trái; túi cầm tay bên nào tuỳ món.
 - Tóc (từ Phiên 2): `toc.js` có sẵn khuôn dựng: `mass` (khối tóc sau), `snug` (bó sát đầu cho tóc búi/tém), `hairFront` (mái: WISPY, MESSY, SWEPT, CURTAIN, SHORTF, mái bằng `blunt`, lọn mai cắt bằng `hime`), `braid`, `bun`, `tail`, `wave`. `ties` là chỗ dây buộc đeo vào; `deco` là món đi kèm kiểu tóc (nơ của Ribbon Updo, kẹp càng cua của Claw Clip Up), đeo dây buộc khác thì món đi kèm ẩn.
 
@@ -120,6 +120,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Đã bác
 
+- 05/12 · Mũ đội thấp, ôm sát đầu, giấu hết tóc trên vành: Clair chê dễ sót, không đẹp; mũ đè nhiều tóc thì nhích lên cho lộ tóc phồng.
 - 05/12 · Tô lại toàn bộ tóc cho mượt (gộp mái thành một khối, viền nhạt): Clair thấy tóc cũ ổn, chỉ bím và chỏm u là xấu. Bản thử nằm ở nhánh `claude/fashionista-toc-muot-…`, không dùng.
 - 05/12 · Dáng chibi hẳn (~2,4 đầu) và giữ dáng cũ chỉ đổi mặt: Clair chọn nửa chibi.
 - 05/12 · Cách nhận đồ số 4 "bán lại đồ không cần lấy tiền" và số 11 "đổi đồ với NPC": Clair không chọn.
@@ -127,6 +128,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 - 05/12 · Nhờ AI vẽ hình rồi đưa thẳng vào game: không làm. AI chỉ vẽ hình tham khảo.
 
 ## Đã xong
+- [x] 05/12 · Mũ đội (Clair báo boater + Shaggy Medium trông buồn cười): 8 mũ trùm đầu (newsboy, lưỡi trai, bucket, boater, vành rộng, floppy, phù thuỷ, chóp cao) nhích cao hơn để lộ tóc phồng dưới vành (Clair thử nhiều mức, chọn mức D = cao hơn số gốc 4,5; beret giữ độ cao cũ; phù thuỷ, chóp cao chỉ nhích 3 vì chạm đỉnh khung); mẩu tóc lẻ dưới 6 điểm ảnh quanh mũ bị xoá; lọn tóc vểnh lạc cạnh vành; đuôi ngựa chui ra dưới vành mũ (Clair chọn), chỗ tóc bị cắt có viền đậm và tóc kẹt trong khe chóp mũ phù thuỷ được giấu. Tiara, vương miện, mũ tiệc, voan, mũ mini giữ nguyên. Chỉ sửa V1 (Clair chốt không áp sang V2).
 - [x] 05/12 · Phiên 10: vẽ 85 món phụ kiện. Xong kế hoạch 10 phiên vẽ đồ (514 món).
 - [x] 05/12 · Phiên 9: vẽ 69 món đồ đội đầu.
 - [x] 05/12 · Phiên 8: vẽ 59 món tất.
