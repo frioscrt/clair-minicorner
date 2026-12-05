@@ -34,7 +34,7 @@
   <label>Độ nhạy nền <input type="range" id="tol" min="5" max="120" value="40"></label>
   <label>Cỡ icon <select id="size"><option>128</option><option selected>256</option><option>512</option></select></label>
   <button id="zip" disabled>Tải zip</button>
-  <span class="note">Ảnh có nền trong suốt thì dùng luôn; nền trắng/phẳng thì trang tự xoá nền từ mép ảnh vào.</span>
+  <span class="note">Ảnh có nền trong suốt thì dùng luôn; nền trắng/phẳng thì trang tự xoá nền từ mép ảnh vào. Nền tối hoặc loang màu mà món bị ăn mất một phần thì kéo độ nhạy nền xuống gần hết.</span>
 </div>
 <div id="msg"></div>
 <div id="grid"></div>
@@ -74,13 +74,16 @@ function opaqueMask(d, w, h, tol) {
   for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
   const med = [0, 1, 2].map((k) => { const v = edge.map((i) => d[i * 4 + k]).sort((a, b) => a - b); return v[v.length >> 1]; });
   const near = (i) => Math.abs(d[i * 4] - med[0]) + Math.abs(d[i * 4 + 1] - med[1]) + Math.abs(d[i * 4 + 2] - med[2]) <= tol;
+  // nền loang màu (ChatGPT đôi khi tô nền xám chuyển dần): đi tiếp khi màu đổi rất ít so với điểm vừa đi qua;
+  // viền đậm quanh món đổi màu đột ngột nên chặn được
+  const step = (i, j) => Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]) <= 9;
   A.fill(1);
   const st = [];
   for (const i of edge) if (A[i] && near(i)) { A[i] = 0; st.push(i); }
   while (st.length) {
     const i = st.pop(), x = i % w, y = (i / w) | 0;
     for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1])
-      if (j >= 0 && A[j] && near(j)) { A[j] = 0; st.push(j); }
+      if (j >= 0 && A[j] && (near(j) || step(i, j))) { A[j] = 0; st.push(j); }
   }
   return A;
 }
