@@ -85,6 +85,22 @@ function opaqueMask(d, w, h, tol) {
     for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1])
       if (j >= 0 && A[j] && (near(j) || step(i, j))) { A[j] = 0; st.push(j); }
   }
+  // lỗ nền bị viền bao kín (trong quai túi, lòng vòng tay, khe giữa đôi tất): vùng trắng phẳng, gần như không màu
+  // thì xoá; phần trắng của món (ngọc trai, ren, lông) có bóng đổ nên độ màu cao hơn, được giữ lại
+  const wh = (i) => Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) >= 245;
+  const seen = new Uint8Array(w * h);
+  for (let s = 0; s < w * h; s++) {
+    if (!A[s] || seen[s] || !wh(s)) continue;
+    const reg = [s], q = [s]; seen[s] = 1; let sm = 0, sc = 0;
+    while (q.length) {
+      const i = q.pop(), x = i % w, y = (i / w) | 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1])
+        if (j >= 0 && A[j] && !seen[j] && wh(j)) { seen[j] = 1; q.push(j); reg.push(j); }
+    }
+    if (reg.length < 600) continue;
+    for (const i of reg) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; sm += Math.min(r, g, b); sc += Math.max(r, g, b) - Math.min(r, g, b); }
+    if (sm / reg.length > 250.5 && sc / reg.length < 0.8) for (const i of reg) A[i] = 0;
+  }
   return A;
 }
 // ---- gom các mảng liền nhau; mảng thuộc ô nào là theo tâm của nó (món tràn ô vẫn đi đúng ô) ----
