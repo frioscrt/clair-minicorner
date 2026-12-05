@@ -12,9 +12,9 @@ import { tag } from "../the.js";
 // midi ~112–115, maxi ~126 (giày che phần dưới). hw = nửa bề rộng ở gấu (tính từ giữa x36).
 // bulge > 0: sườn phồng ra trước rồi mới tới gấu (váy xoè chuông, váy bóng). dip: gấu giữa võng xuống.
 const bodyW = (y, y0) => (y <= 82 ? 36 - WAIST(y0) + (10.2 - (36 - WAIST(y0))) * Math.max(0, y - y0) / (82 - y0) : y <= 104 ? 10.2 : 9.6);
-const curve = (hem, hw, hwR = hw, dip = 1.2) => (x) => { const u = (x - 36) / (x < 36 ? hw : hwR); return hem + dip * (1 - Math.min(1, u * u)); };
+export const curve = (hem, hw, hwR = hw, dip = 1.2) => (x) => { const u = (x - 36) / (x < 36 ? hw : hwR); return hem + dip * (1 - Math.min(1, u * u)); };
 // gấu lượn sóng (bèo): p = độ dài một sóng, a = độ sâu
-const scal = (base, p = 2.6, a = 1) => (x) => base(x) + a * Math.sqrt(Math.abs(Math.sin((Math.PI * (x - 36)) / p)));
+export const scal = (base, p = 2.6, a = 1) => (x) => base(x) + a * Math.sqrt(Math.abs(Math.sin((Math.PI * (x - 36)) / p)));
 export function shape({ y0 = 71, hem = 92, hw = 13, hwR, top, topR, bulge = 0, dip = 1.2, hemFn, fit = true } = {}) {
   hwR ??= hw; top ??= 36 - WAIST(y0); topR ??= top;
   const hemAt = hemFn || curve(hem, hw, hwR, dip);
@@ -27,7 +27,7 @@ export function shape({ y0 = 71, hem = 92, hw = 13, hwR, top, topR, bulge = 0, d
   return { m, y0, hem, hw, hwR, hemAt, w, out: (y) => 36 - w(y, false) };
 }
 // nếp dọc theo dáng váy: u = vị trí (-1 mép trái … 0 giữa … 1 mép phải)
-function folds(s, us, { t = 2, hi = 0, a = 3, b = 1, step = 1 } = {}) {
+export function folds(s, us, { t = 2, hi = 0, a = 3, b = 1, step = 1 } = {}) {
   const L = [];
   for (const u of us) for (let y = s.y0 + a; ; y += step) {
     const x = 36 + u * s.w(y, u > 0); if (y >= s.hemAt(x) - b) break;
@@ -35,13 +35,13 @@ function folds(s, us, { t = 2, hi = 0, a = 3, b = 1, step = 1 } = {}) {
   }
   return L;
 }
-const spread = (n, k = 0.9) => Array.from({ length: n }, (_, i) => -k + (2 * k * i) / (n - 1));
+export const spread = (n, k = 0.9) => Array.from({ length: n }, (_, i) => -k + (2 * k * i) / (n - 1));
 // đường chỉ sáng chạy theo gấu
-function hemLine(s, up = 1.6, t = 4, step = 1) { const L = []; for (let x = Math.ceil(36 - s.hw); x <= 36 + s.hwR; x += step) L.push([x, Math.round(s.hemAt(x) - up), t]); return L; }
+export function hemLine(s, up = 1.6, t = 4, step = 1) { const L = []; for (let x = Math.ceil(36 - s.hw); x <= 36 + s.hwR; x += step) L.push([x, Math.round(s.hemAt(x) - up), t]); return L; }
 // cạp váy: một dải riêng màu c (mặc định cùng màu váy)
-function band(cv, c, y0 = 71, h = 2.4, lines = []) { paint(cv, rect(WAIST(y0) - 0.3, y0, 72 - WAIST(y0) + 0.3, y0 + h), c, { R: 1, group: "sband", lines }); }
+export function band(cv, c, y0 = 71, h = 2.4, lines = []) { paint(cv, rect(WAIST(y0) - 0.3, y0, 72 - WAIST(y0) + 0.3, y0 + h), c, { R: 1, group: "sband", lines }); }
 // một tầng váy (váy tầng, bèo): rộng w0 ở trên, w1 ở gấu, gấu lượn sóng, nếp nhún ở mép trên
-function tier(cv, c, y0, y1, w0, w1, { p = 2.6, a = 0.9, dip = 1, group = "tier" + y0, R = 3, n = 0, gathers = true, lines = [] } = {}) {
+export function tier(cv, c, y0, y1, w0, w1, { p = 2.6, a = 0.9, dip = 1, group = "tier" + y0, R = 3, n = 0, gathers = true, lines = [] } = {}) {
   const s = shape({ y0, hem: y1, top: w0, hw: w1, dip, fit: false, hemFn: scal(curve(y1, w1, w1, dip), p, a) });
   const L = [...lines];
   if (gathers) for (let x = Math.ceil(36 - w0) + 1; x < 36 + w0; x += 2) L.push([x, y0 + 1, 2], [x, y0 + 2, 2]);
@@ -50,27 +50,27 @@ function tier(cv, c, y0, y1, w0, w1, { p = 2.6, a = 0.9, dip = 1, group = "tier"
   return s;
 }
 // viền ren ở gấu: dải màu c2 lượn sóng, lỗ ren chấm thưa
-function lace(cv, s, c2, h = 3.5, a = 1.1, p = 2.4, group = "lace", holes = true) {
+export function lace(cv, s, c2, h = 3.5, a = 1.1, p = 2.4, group = "lace", holes = true) {
   const m = area((x, y) => { const hy = s.hemAt(x); return Math.abs(x - 36) <= s.w(y, x > 36) + 0.3 && y > hy - h && y <= hy + a * Math.sqrt(Math.abs(Math.sin((Math.PI * (x - 36)) / p))); });
   paint(cv, m, c2, { R: 2, group });
   if (holes) ink(cv, and(m, area((x, y) => { const hy = s.hemAt(x); return y < hy && y > hy - h + 1.2 && (Math.floor(x) + Math.floor(y * 1.3)) % 3 === 0; })), c2, 1);
   return m;
 }
 // nơ nhỏ ở cạp hoặc giữa váy
-function bowAt(cv, c, x = 36, y = 72, s = 1) {
+export function bowAt(cv, c, x = 36, y = 72, s = 1) {
   const b = poly(mask(), [[x, y], [x - 3.4 * s, y - 2 * s], [x - 3.4 * s, y + 2.2 * s]]);
   poly(b, [[x, y], [x + 3.4 * s, y - 2 * s], [x + 3.4 * s, y + 2.2 * s]]);
   poly(b, [[x - 0.6, y + 0.4], [x - 2.2 * s, y + 5 * s], [x - 0.6 * s, y + 4.4 * s]]); poly(b, [[x + 0.6, y + 0.4], [x + 2.2 * s, y + 5 * s], [x + 0.6 * s, y + 4.4 * s]]);
   paint(cv, b, c, { R: 1.5, group: "sbow" }); paint(cv, ellipse(mask(), x, y + 0.2, 1.1 * s, 1.1 * s), c, { R: 1, group: "sbowK" });
 }
 // caro: sọc ngang dọc màu c2 cách đều p, chỉ mảnh màu c3
-function plaid(cv, m, c2, c3, grp = "bottom", p = 5) {
+export function plaid(cv, m, c2, c3, grp = "bottom", p = 5) {
   const md = (v) => ((v % p) + p) % p;
   tint(cv, and(m, area((x, y) => md(x - 34.5) < 1.1 || md(y - 72) < 1.1)), c2, grp);
   if (c3) tint(cv, and(m, area((x, y) => md(x - 37) < 0.5 || md(y - 74.6) < 0.5)), c3, grp);
 }
 // vải voan mỏng: phủ màu lên mọi thứ bên dưới (nhìn xuyên thấy chân, váy lót), viền đậm ở mép
-function veil(cv, m, hex, a = 0.5, tone = 4) {
+export function veil(cv, m, hex, a = 0.5, tone = 4) {
   const r = ramp(hex), at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (!m[y * W + x]) continue;
@@ -78,7 +78,7 @@ function veil(cv, m, hex, a = 0.5, tone = 4) {
     dot(cv, x, y, edge ? r[1] : r[tone], edge ? 1 : cv.owner[y * W + x] >= 0 ? a : 0.85);
   }
 }
-const dots = (m, fn) => and(m, area(fn));
+export const dots = (m, fn) => and(m, area(fn));
 
 export const skirts = {
   // ===== Cơ bản =====
