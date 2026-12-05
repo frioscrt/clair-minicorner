@@ -5,12 +5,12 @@ import { tag } from "../the.js";
 
 // ---------- khuôn dựng áo (Phiên 3) ----------
 // Toạ độ gốc như mọi món: cổ x33–39, vai (27,51), eo x30.5 ở y66, cạp váy y71, nách tay ARM.
-const area = (fn) => { const m = mask(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [sx, sy] = XF.inv(x + 0.5, y + 0.5); if (fn(sx, sy)) m[y * W + x] = 1; } return m; };
-const and = (a, b) => { const m = mask(); for (let i = 0; i < m.length; i++) m[i] = a[i] && b[i] ? 1 : 0; return m; };
-const hl = (y, x0 = 29, x1 = 43, t = 2) => { const a = []; for (let x = x0; x <= x1; x++) a.push([x, y, t]); return a; };
-const vl = (x, y0, y1, t = 2, step = 1) => { const a = []; for (let y = y0; y <= y1; y += step) a.push([x, y, t]); return a; };
+export const area = (fn) => { const m = mask(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [sx, sy] = XF.inv(x + 0.5, y + 0.5); if (fn(sx, sy)) m[y * W + x] = 1; } return m; };
+export const and = (a, b) => { const m = mask(); for (let i = 0; i < m.length; i++) m[i] = a[i] && b[i] ? 1 : 0; return m; };
+export const hl = (y, x0 = 29, x1 = 43, t = 2) => { const a = []; for (let x = x0; x <= x1; x++) a.push([x, y, t]); return a; };
+export const vl = (x, y0, y1, t = 2, step = 1) => { const a = []; for (let y = y0; y <= y1; y += step) a.push([x, y, t]); return a; };
 // tô lại màu một vùng của mảnh đã vẽ (sọc, phối màu) mà giữ nguyên khối sáng tối
-function tint(cv, m, hex, grp) {
+export function tint(cv, m, hex, grp) {
   const id = cv.pieces.length; cv.pieces.push({ ramp: ramp(hex), group: grp, m });
   for (let i = 0; i < m.length; i++) { const o = cv.owner[i]; if (m[i] && o >= 0 && cv.pieces[o].group === grp) cv.owner[i] = id; }
 }
