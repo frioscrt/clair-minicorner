@@ -1,10 +1,12 @@
 // Lina bản lớn: thân, mặt, và thứ tự mặc đồ theo lớp. Đồ nằm ở do/, danh sách ô ở kho.js.
 // look = { skin, eye, hair:{id,color}, top, bottom, dress, socks, shoes, hat, headband, clip, bow, tie,
 //          earrings, necklace, bracelet, glasses, bag, other, back }  mỗi ô là {id, colors:[...]} hoặc null.
+//          expr (không bắt buộc): biểu cảm, tên trong bieu-cam.js ("happy") hoặc {eyes, mouth, brows, extras}. Không có thì mặt mặc định.
 // Có dress thì bỏ quần/váy; dress không có overTop thì bỏ cả áo. Thứ tự lớp quần áo: xem layerOf.
 import { W, H, mask, ellipse, poly, stroke, flipX, union, canvas, paint, castShadow, dot, render, XF, ramp } from "./hd.js";
 import { ARM, HAND, legPart, sym, torsoMask } from "./dang.js";
 import { SLOT, item } from "./kho.js";
+import { drawFace } from "./bieu-cam.js";
 export { SLOTS, SLOT, GROUPS, CATALOG } from "./kho.js";
 
 // ---------- thân, mặt ----------
@@ -34,7 +36,9 @@ function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   return k <= 1 ? c.map((v) => Math.round(v * k)) : c.map((v) => Math.round(v + (255 - v) * (k - 1)));
 }
+let EXPR = null;                                   // biểu cảm đang vẽ (look.expr), xem bieu-cam.js
 function face(cv, eye, skin, hair) {
+  if (EXPR) return drawFace(cv, { eye, skin, hair }, EXPR);
   // mặt kiểu reference: mắt bầu dục cao, cách xa nhau, nằm thấp; viền nâu mềm; má hồng; miệng nhỏ
   const ec = shade(eye, 1), U = shade(eye, 0.45), D = shade(eye, 0.3), S = shade(eye, 1.5), L = shade(eye, 1.75), B = shade(eye, 0.6);
   const lash = [74, 44, 40], brow = shade(hair, 0.6);
@@ -146,6 +150,7 @@ const cols = (it, sel) => (it.colors || []).map((d, i) => (sel && sel.colors && 
 
 export function drawLina(look = DEFAULT_LOOK) {
   const lk = { ...DEFAULT_LOOK, ...look };
+  EXPR = lk.expr || null;
   const cv = canvas();
   const hair = item("hair", lk.hair.id) || item("hair", "long"), hc = lk.hair.color;
   const ctx = { hair, hairColor: hc, hairMask: null, skin: lk.skin };

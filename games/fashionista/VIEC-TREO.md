@@ -56,6 +56,13 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 - Mặt theo reference: mặt tròn, mắt bầu dục cao cách xa nhau, mi trên nâu đậm, hai chấm sáng, má hồng, miệng nhỏ.
 - Cách làm: món đồ vẫn vẽ theo **toạ độ gốc** (dáng cũ 72×144, cao 3,5 đầu). `XF` trong `hd.js` tự đổi sang dáng nửa chibi, nên đồ cũ không phải vẽ lại và đồ mới cứ vẽ theo toạ độ gốc như cũ. Hệ số ở cuối `lina-hd.js` (`setStyle(1.17, 0.9, 0.98)`).
 
+### Bộ biểu cảm (vẽ sẵn 05/12, chưa gắn vào game)
+
+- Clair gửi bảng 48 biểu cảm (`tham-khao/bieu-cam.png`), muốn vẽ sẵn để dành, chưa chốt dùng vào đâu. Ảnh xem trước ở thư mục dự án `fashionista/bieu-cam/`.
+- Code ở `bieu-cam.js`: mắt (18 kiểu), lông mày (6), miệng (18), phần phụ (34: má đỏ, nước mắt, mồ hôi, dấu ! ? tim, Zzz...) ghép tự do, kèm 48 biểu cảm có tên. Gọi bằng `drawLina({ ...look, expr: "happy" })`; không có `expr` thì mặt mặc định y như cũ (đã so 83 bộ đồ, giống từng điểm ảnh).
+- Dấu hiệu trên đầu vẽ đè cả tóc và mũ qua `over()` trong `hd.js`.
+- Chưa vẽ: tư thế tay (chống cằm, ôm má, che miệng như Thinking, Touched, Adorable, Sleepy, Bored trong bảng), góc nghiêng 3/4 và mặt nghiêng.
+
 ### Kho đồ (chốt 05/12)
 
 - **Vẽ hết khoảng 500 món** theo 9 tấm hình tham khảo Clair nhờ ChatGPT vẽ (lưu ở `tham-khao/`, bản gốc cỡ lớn ở thư mục dự án `fashionista/tham-khao/`). Claude nhìn hình rồi **tự vẽ lại bằng code** theo nét của Lina. Hình AI không đưa thẳng vào game.
