@@ -6,7 +6,7 @@
 //   deco(cv)          món đi kèm kiểu tóc (nơ, kẹp càng cua); đeo dây buộc khác thì món này ẩn
 // Toạ độ gốc: đầu tâm (36, 28), đỉnh đầu y≈12, cằm y≈46, vai y≈54, ngực y≈62, eo y≈75.
 import { W, mask, ellipse, poly, stroke, flipX, clip, paint, get, union } from "../dang.js";
-import { XF } from "../hd.js";
+import { XF, paintHair } from "../hd.js";
 import { tag } from "../the.js";
 
 // ---------- hình học ----------
@@ -99,7 +99,9 @@ function hairFront(cv, c, ids, o = {}) {
     for (const x of [26, 31, 36, 41, 46]) for (let y = o.blunt - 4; y < o.blunt; y++) ln.push([x, y, 1]);
     lockIds.push(paint(cv, b, c, { R: 4, group: "hair", maxTone: 3, lines: ln }));
   }
-  for (const [p, r0, r1] of o.locks || (o.blunt ? [] : WISPY)) lockIds.push(paint(cv, path(mask(), p, r0, r1), c, { R: 3, group: "hair", innerLine: 1, maxTone: 3 }));
+  const head = ellipse(mask(), 36, 25.5, 17.8, 16.8);     // lọn to không được nhô lên khỏi chỏm (chỉ sợi tóc con mới vểnh)
+  const inHead = (m) => { for (let i = 0; i < m.length; i++) if (m[i] && !head[i] && XF.inv((i % W) + 0.5, ((i / W) | 0) + 0.5)[1] < 20) m[i] = 0; return m; };
+  for (const [p, r0, r1] of o.locks || (o.blunt ? [] : WISPY)) lockIds.push(paint(cv, r0 >= 2.5 ? inHead(path(mask(), p, r0, r1)) : path(mask(), p, r0, r1), c, { R: 3, group: "hair", innerLine: 1, maxTone: 3 }));
   ids.push(...lockIds);
   const [sl, sr, ol, or] = o.side || [0, 0, 0, 0];
   for (const [len, off, f] of [[sl, ol, (p) => p], [sr, or, MX]]) {
@@ -118,17 +120,29 @@ function hairFront(cv, c, ids, o = {}) {
 }
 
 // ---------- bím, búi, đuôi ----------
-// bím tóc dọc theo đường pts: n đốt xoắn so le, to r0 nhỏ dần r1
-function braid(cv, c, pts, n, r0, r1, group = "braid") {
-  const P = sample(pts, n * 4), ids = [];
+// bím tóc dọc theo đường pts: thân bím thon đều (mép hơi gợn theo từng múi), bên trong kẻ nếp chéo
+// so le trái/phải thành hình chữ V nối nhau, mỗi múi có chấm sáng. n múi, to r0 nhỏ dần r1.
+// tuft: chùm đuôi nhỏ dưới chỗ buộc.
+function braid(cv, c, pts, n, r0, r1, group = "braid", tuft = false) {
+  const P = sample(pts, n * 4), m = path(mask(), pts, r0, r1), crease = mask(), shine = mask();
   for (let i = 0; i < n; i++) {
-    const a = P[i * 4], b = P[i * 4 + 4], mid = P[i * 4 + 2], r = r0 + ((r1 - r0) * i) / n;
-    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), s = i % 2 ? 1 : -1;
-    const ox = -Math.sin(ang) * r * 0.3 * s, oy = Math.cos(ang) * r * 0.3 * s;
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    ids.push(paint(cv, oval(mask(), mid[0] + ox, mid[1] + oy, len * 0.68, r, ang + 0.45 * s), c, { R: 2.5, group: group + i, innerLine: 1, maxTone: 3 }));
+    const a = P[i * 4], b = P[i * 4 + 4], mid = P[i * 4 + 2], r = r0 + ((r1 - r0) * (i + 0.5)) / n;
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(ang), ny = Math.cos(ang), s = i % 2 ? 1 : -1;
+    ellipse(m, mid[0] + nx * r * 0.55 * s, mid[1] + ny * r * 0.55 * s, r * 0.55, r * 0.55);        // múi gợn ra mép
+    // nếp: từ mép (phía s) ở đầu múi chéo xuống giữa ở cuối múi
+    stroke(crease, [a[0] + nx * r * s, a[1] + ny * r * s], [mid[0] + nx * r * 0.3 * s, mid[1] + ny * r * 0.3 * s], [b[0], b[1]], 0.45, 0.45);
+    ellipse(shine, mid[0] + nx * r * 0.45 * s - 0.4, mid[1] + ny * r * 0.45 * s - 0.6, 0.7, 0.7);
   }
-  return ids;
+  if (tuft) {
+    const e = P[P.length - 1], q = P[P.length - 3], ang = Math.atan2(e[1] - q[1], e[0] - q[0]);
+    for (const da of [-0.4, 0, 0.4]) path(m, [e, [e[0] + Math.cos(ang + da) * 3, e[1] + Math.sin(ang + da) * 3], [e[0] + Math.cos(ang + da * 1.4) * 6.5, e[1] + Math.sin(ang + da * 1.4) * 6.5]], r1 * 0.8, 0.5);
+  }
+  const id = paint(cv, m, c, { R: 3, group, maxTone: 3, bias: -0.05 });
+  for (let i = 0; i < m.length; i++) {
+    if (cv.owner[i] !== id || cv.tone[i] === 0) continue;
+    if (crease[i]) cv.tone[i] = 1; else if (shine[i] && cv.tone[i] >= 2) cv.tone[i] = 4;
+  }
+  return [id];
 }
 // búi tròn có đường xoắn
 function bun(cv, c, cx, cy, r, group = "bun", messy = false) {
@@ -399,7 +413,7 @@ export const hair = {
   },
   sidePony: {
     name: "Side Ponytail", tags: tag("common", ["y2k", "cute"], ["party", "concert"]),
-    ties: [[53, 24]], tiesOnTop: true,
+    ties: [[53, 24]],
     back: (cv, c) => snug(cv, c, { base: [36, 27, 19.5, 19.5] }),
     front: (cv, c, ids) => {
       hairFront(cv, c, ids, { locks: SWEPT, side: [26, 0, 0, 0] });
@@ -420,20 +434,20 @@ export const hair = {
   // ---------------- Đặc biệt ----------------
   braidSingle: {
     name: "Single Braid", tags: tag("common", ["cute", "boho"], ["picnic", "school"]),
-    ties: [[29, 82]],
+    ties: [[26, 78]],
     back: (cv, c) => snug(cv, c, { base: [36, 27, 19.5, 20] }),
     front: (cv, c, ids) => {
       hairFront(cv, c, ids, { side: [20, 20, 0, 0] });
-      ids.push(...braid(cv, c, [[24, 42], [22, 58], [29, 80]], 8, 4.2, 2.6));
+      ids.push(...braid(cv, c, [[24, 44], [21.5, 60], [26, 78]], 10, 3.8, 2.4, "braid", true));
     },
   },
   twinBraids: {
     name: "Twin Braids", tags: tag("common", ["cute", "vintage"], ["school", "picnic"]),
-    ties: [[23, 80], [49, 80]],
+    ties: [[21, 75], [51, 75]],
     back: (cv, c) => snug(cv, c, { base: [36, 27, 19.5, 20] }),
     front: (cv, c, ids) => {
       hairFront(cv, c, ids, { side: [16, 16, 0, 0] });
-      ids.push(...braid(cv, c, [[20, 40], [17, 58], [23, 78]], 8, 4, 2.4, "brL"), ...braid(cv, c, [[52, 40], [55, 58], [49, 78]], 8, 4, 2.4, "brR"));
+      ids.push(...braid(cv, c, [[19.5, 40], [17.5, 57], [21, 75]], 10, 3.6, 2.2, "brL", true), ...braid(cv, c, [[52.5, 40], [54.5, 57], [51, 75]], 10, 3.6, 2.2, "brR", true));
     },
   },
   crownBraid: {
@@ -448,11 +462,11 @@ export const hair = {
   },
   sideBraid: {
     name: "Side Braid", tags: tag("rare", ["boho", "elegant"], ["date", "beach"]),
-    ties: [[47, 84]],
+    ties: [[50, 77]],
     back: (cv, c) => snug(cv, c, { base: [36, 27, 19.5, 20] }),
     front: (cv, c, ids) => {
       hairFront(cv, c, ids, { locks: SWEPT, side: [30, 0, 0, 0] });
-      ids.push(...braid(cv, c, [[51, 28], [57, 54], [47, 82]], 9, 5, 2.6, "hair"));
+      ids.push(...braid(cv, c, [[51, 29], [56.5, 52], [50, 77]], 11, 4.4, 2.4, "hair", true));
     },
   },
   bunHigh: {

@@ -30,6 +30,10 @@ const toward = (h, t, a) => h + ((((t - h + 540) % 360) - 180) * a);
 export function ramp(hex, kind) {
   const [h, s, l] = hexToHsl(hex);
   const cool = (a) => toward(h, 265, a), warm = (a) => toward(h, 50, a);
+  if (kind === "hair") return [          // tóc: viền nâu đậm (không gần đen), các sắc gần nhau hơn để mượt
+    hsl(cool(0.15), s * 0.6 + 0.06, Math.max(0.12, l * 0.42)),
+    hsl(cool(0.15), s * 0.8, l * 0.66), hsl(cool(0.08), s * 0.9, l * 0.83), hsl(h, s, l),
+    hsl(warm(0.1), s * 0.95, l + (1 - l) * 0.3), hsl(warm(0.15), s * 0.7, l + (1 - l) * 0.68)];
   if (kind === "skin") return [
     hsl(h - 6, s * 0.45, l * 0.58), hsl(h - 8, s * 0.9, l * 0.8), hsl(h - 5, s * 0.95, l * 0.9), hsl(h, s, l),
     hsl(h + 4, s * 0.9, l + (1 - l) * 0.35), hsl(h + 4, s * 0.6, l + (1 - l) * 0.7)];
@@ -174,4 +178,61 @@ export function render(cv, buf = new Uint8ClampedArray(W * H * 4)) {
     buf[i * 4] = c[0]; buf[i * 4 + 1] = c[1]; buf[i * 4 + 2] = c[2]; buf[i * 4 + 3] = 255;
   }
   return buf;
+}
+
+// ---------- tóc: tô cả mảng như một khối mượt ----------
+// làm mượt mép: lấp khe 1 điểm ảnh, bỏ điểm lẻ (tính trên điểm ảnh màn hình)
+export function smooth(m, n = 2) {
+  for (let k = 0; k < n; k++) {
+    const src = m.slice();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let c = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && get(src, x + dx, y + dy)) c++;
+      const i = y * W + x;
+      if (!src[i] && c >= 6) m[i] = 1;
+      else if (src[i] && c <= 1) m[i] = 0;
+    }
+  }
+  return m;
+}
+// o.parts: các mặt nạ lọn con (lọn sau đè lọn trước); mép giáp giữa hai lọn tô sắc 2 thay cho viền tối.
+// o.strands: mặt nạ sợi tóc (sắc 2). o.dark(sx, sy): vùng tối (toạ độ gốc), ví dụ sau gáy.
+// o.lines như paint. Bóng: mép dưới-phải tối dần, mép trên-trái sáng nhẹ.
+export function paintHair(cv, m, hex, o = {}) {
+  smooth(m);
+  const id = cv.pieces.length, group = o.group ?? "hair";
+  cv.pieces.push({ ramp: ramp(hex, o.ramp ?? "hair"), group, m });
+  const part = o.parts ? new Int16Array(W * H).fill(-1) : null;
+  if (part) o.parts.forEach((pm, k) => { for (let i = 0; i < pm.length; i++) if (pm[i] && m[i]) part[i] = k; });
+  const has = (x, y) => get(m, x, y);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (!m[i]) continue;
+    let t = 3;
+    const edgeN = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => !has(a, b));
+    let bare = false, other = false;
+    for (const [a, b] of edgeN) {
+      const ow = inb(a, b) ? cv.owner[b * W + a] : -1;
+      if (ow < 0) bare = true; else if (cv.pieces[ow].group !== group) other = true;
+    }
+    if (bare) t = 0;
+    else if (other) t = 1;
+    else {
+      if (!has(x + 1, y + 1) || !has(x + 2, y + 2) || !has(x, y + 2)) t = 2;              // mép dưới-phải
+      else if (o.rim !== false && (!has(x - 1, y - 1) || !has(x - 1, y)) && has(x + 1, y + 1)) t = 4;   // mép trên-trái
+      if (t >= 3 && o.dark) { const [sx, sy] = XF.inv(x + 0.5, y + 0.5); if (o.dark(sx, sy)) t = 2; }
+      if (t >= 3) for (const [a, b] of [[x - 2, y], [x + 2, y], [x, y + 2]]) {           // vành bóng cạnh mặt, cạnh người
+        if (has(a, b) || !inb(a, b)) continue;
+        const ow = cv.owner[b * W + a];
+        if (ow >= 0 && cv.pieces[ow].group !== group) { t = 2; break; }
+      }
+      if (o.strands && o.strands[i] && t >= 2) t = o.strandTone ?? 1;
+      if (part && part[i] >= 0) for (const [a, b] of [[x - 1, y], [x + 1, y], [x, y + 1]]) {
+        const q = inb(a, b) ? part[b * W + a] : -1;
+        if (q >= 0 && q < part[i]) { t = XF.inv(x + 0.5, y + 0.5)[1] > 21 ? 1 : 2; break; }
+      }
+    }
+    cv.owner[i] = id; cv.tone[i] = t; cv.fixed.delete(i);
+  }
+  for (const [x0, y0, t] of o.lines || []) { const [X, Y] = XF.fwd(x0 + 0.5, y0 + 0.5), x = Math.floor(X), y = Math.floor(Y); if (get(m, x, y)) cv.tone[y * W + x] = t; }
+  return id;
 }
