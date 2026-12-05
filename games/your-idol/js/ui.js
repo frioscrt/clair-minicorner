@@ -2,11 +2,12 @@
 // Chỉ đọc/ghi ván qua state.js và posts.js; luật chơi không đổi so với Phiên 1.
 import { UI, TOPICS, SLOTS, POST_TYPES, CAPTIONS, SKILLS, NIGHT_LINES, CAPTION_TEXT,
   APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS,
-  COMMENTS, VIDEO_UI, LIVE } from "./noi-dung.js";
+  COMMENTS, VIDEO_UI, LIVE, EVENT_UI } from "./noi-dung.js";
 import { newGame, load, save, wipe, sleep, outing, daySummary } from "./state.js";
 import { canPost, scorePost, applyPost } from "./posts.js";
 import { rankOf, nextRank, fmt } from "./followers.js";
 import { unread } from "./inbox.js";
+import { evById, pendingEvents, answerEvent, canAnswer, chanceOf, fmtMoney } from "./events.js";
 import { character } from "./character.js";
 import { commentsFor, npcComments, colorOf } from "./comments.js";
 import { runLive } from "./live.js";
@@ -176,7 +177,7 @@ function rava(size, who, ring = null) {
   return `<canvas class="rava" data-rava="${w}" data-size="${size}" data-ring="${ring || ""}" style="width:${size}px;height:${size}px"></canvas>`;
 }
 const npcLook = color => ({ hair: color, shirt: mix(color, "#2d2a32", 0.25), bg: mix(color, "#ffffff", 0.8) });
-const senderLook = from => ({ color: from === "Innex" ? "#7b61ff" : (NPCS.find(n => n.handle === from) || { color: "#ff7aa0" }).color });
+const senderLook = from => ({ color: from === "Innex" ? "#7b61ff" : (NPCS.find(n => n.handle === from) || { color: colorOf(from) }).color });
 function paintRava(c) {
   const size = +c.dataset.size, w = c.dataset.rava;
   const look = w === "me" ? (character().looks.find(l => l.id === S.look) || character().looks[0]) : npcLook(w);
@@ -450,9 +451,9 @@ function chatView() {
   return `<div class="searchbar">${svg(ICONS.search)}<span>Tìm kiếm</span></div>
     <div class="sec"><span class="h">Tin nhắn</span></div>
     ${list.length ? list.map(([from, ms]) => {
-      const u = ms.filter(m => !m.read).length;
-      return `<button class="dm ${u ? "unread" : ""}" data-act="thread" data-v="${esc(from)}">${rava(28, senderLook(from))}
-        <span class="dm-t"><span class="nm">${esc(from)}</span><span class="pv">${esc(ms[0].title)} · ngày ${ms[0].day}</span></span>${u ? `<i class="udot"></i>` : ""}</button>`;
+      const u = ms.filter(m => !m.read).length, need = ms.some(m => m.ev && !m.ans && !m.expired);
+      return `<button class="dm ${u || need ? "unread" : ""}" data-act="thread" data-v="${esc(from)}">${rava(28, senderLook(from))}
+        <span class="dm-t"><span class="nm">${esc(from)}</span><span class="pv">${need ? `<b class="need">${EVENT_UI.need}</b> · ` : ""}${esc(ms[0].title)} · ngày ${ms[0].day}</span></span>${u || need ? `<i class="udot"></i>` : ""}</button>`;
     }).join("") : `<div class="hint c">Chưa có tin nhắn nào.</div>`}`;
 }
 
@@ -462,8 +463,47 @@ function threadView() {
   return `<div class="bubbles">${ms.map((m, i) => {
     const line = m.day !== lastDay ? `<div class="dayline">Ngày ${m.day} · ${GAME_CLOCK[3]}</div>` : "";
     lastDay = m.day;
+    if (m.ev) return line + eventBubbles(m);
     return `${line}<div class="brow">${rava(14, senderLook(chatWith))}<div class="bubble"><div class="h">${esc(m.title)}</div>${esc(m.body)}</div></div>`;
   }).join("")}</div>`;
+}
+
+// ---------- Sự kiện trong tin nhắn (Phiên 3) ----------
+const evText = (t, m) => fill(t, { pay: m.pay ? fmtMoney(m.pay) : "", name: S.name });
+function fxChips(fx = {}, lv = []) {
+  const F = EVENT_UI.fx, sg = n => (n > 0 ? "+" : "−") + Math.abs(n), out = [];
+  if (fx.money) out.push([fx.money > 0 ? "up" : "down", `${fx.money > 0 ? "+" : "−"}${fmtMoney(fx.money)}${F.money}`]);
+  if (fx.fol) out.push([fx.fol > 0 ? "up" : "down", `${sg(fx.fol)} ${F.fol}`]);
+  for (const k of ["rep", "mood", "hot"]) if (fx[k]) out.push([fx[k] > 0 ? "up" : "down", `${F[k]} ${sg(fx[k])}`]);
+  if (fx.energy) out.push(["", `${sg(fx.energy)} ${F.energy}`]);
+  for (const [k, v] of Object.entries(fx.xp || {})) out.push(["up", `${SKILLS[k]} +${v} luyện`]);
+  for (const k of lv) out.push(["up", `${SKILLS[k]} lên cấp ${S.skills[k]}!`]);
+  return out.length ? `<div class="fx">${out.map(([c, t]) => `<span class="chip ${c}">${esc(t)}</span>`).join("")}</div>` : "";
+}
+function eventBubbles(m) {
+  const e = evById(m.ev);
+  if (!e) return "";
+  const them = lines => `<div class="brow">${rava(14, senderLook(m.from))}<div class="bstack">${lines.map(t => `<div class="bubble">${esc(evText(t, m))}</div>`).join("")}</div></div>`;
+  let html = them(e.msgs);
+  if (m.ans) {
+    const c = e.choices[m.ans.i], o = m.ans.ok || !c.bad ? c.ok : c.bad;
+    const mine = [].concat(c.me || c.label);
+    html += `<div class="brow me"><div class="bstack">${mine.map(t => `<div class="bubble">${esc(evText(t, m))}</div>`).join("")}</div></div>`;
+    if (o.say?.length) html += them(o.say);
+    html += (m.ans.risky ? `<div class="fx"><span class="chip ${m.ans.ok ? "new" : "bad"}">${m.ans.ok ? EVENT_UI.ok : EVENT_UI.fail}</span></div>` : "") + fxChips(m.ans.fx, m.ans.lv);
+  } else if (m.expired) {
+    html += `<div class="dayline">${EVENT_UI.expired}</div>${fxChips(m.ignoreFx)}`;
+  } else {
+    html += `<div class="qr"><div class="muted c">${EVENT_UI.expires}</div>${e.choices.map((c, i) => {
+      const why = canAnswer(S, m, i), p = chanceOf(S, c), bits = [];
+      if (c.energy) bits.push(fill(EVENT_UI.energy, { n: c.energy }));
+      if (c.risk) bits.push(fill(EVENT_UI.skill, { skill: SKILLS[c.risk], lv: S.skills[c.risk] }));
+      else if (p < 1) bits.push("Hên xui");
+      if (why && c.energy) bits[0] = why;
+      return `<button class="opt" data-act="ev-pick" data-v="${m.id}:${i}" ${why ? "disabled" : ""}>${esc(c.label)}${bits.length ? `<small>${esc(bits.join(" · "))}</small>` : ""}</button>`;
+    }).join("")}</div>`;
+  }
+  return html;
 }
 
 // ---------- Lịch ----------
@@ -596,6 +636,7 @@ function askSleep() {
   overlay(`<div class="h b">Hết ngày ${S.day}</div><p class="muted" style="margin:2px 0 0">${line}</p>
     <div class="rows"><div class="bx"><b class="num" style="color:var(--teal)">+${fmt(sum.gained)}</b><span class="muted">follower hôm nay</span></div><div class="bx"><b class="num">${fmt(sum.likes)}</b><span class="muted">lượt thích</span></div>
       <div class="bx"><b class="num">${sum.posts}</b><span class="muted">bài đã đăng</span></div><div class="bx"><b class="num">${S.today.startHot} → ${S.hot}</b><span class="muted">độ hot</span></div></div>
+    ${pendingEvents(S).length ? `<p style="color:var(--pink-d)">${fill(EVENT_UI.sleepWarn, { n: pendingEvents(S).length })}</p>` : ""}
     ${S.energy ? `<p class="muted">Còn ${S.energy} năng lượng chưa dùng. Ngủ sớm thì mai tâm trạng tốt hơn.</p>` : ""}
     <p class="muted">Qua đêm độ hot nguội bớt, trend cũ có thể hết, trend mới lên.</p>
     <button class="btn" data-act="sleep-go">Ngủ thôi</button><button class="btn alt" data-act="close">Chưa, quay lại</button>`);
@@ -627,6 +668,14 @@ function openApp(id, el) {
   render(true);
 }
 
+// Cuộn khung tin nhắn xuống tin mới nhất (tin cần trả lời nằm cuối).
+function toBottom() {
+  const v = document.getElementById("view");
+  if (!v) return;
+  const q = v.querySelector(".qr");
+  v.scrollTop = q ? Math.max(0, q.offsetTop - v.clientHeight + q.offsetHeight + 6) : v.scrollHeight;
+}
+
 // ---------- Bấm ----------
 screen.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
@@ -656,8 +705,11 @@ screen.addEventListener("click", e => {
       route = { app: "innex" }; innexTab = "post"; openFrom = null; render(true); return; }
     case "publish": publish(); break;
     case "outing": outing(S); save(S); break;
-    case "thread": chatWith = v; S.inbox.forEach(m => { if (m.from === v) { m.read = true; m.open = true; } }); save(S); keepScroll = false; break;
+    case "thread": chatWith = v; S.inbox.forEach(m => { if (m.from === v) { m.read = true; m.open = true; } }); save(S); render(); toBottom(); return;
     case "chat-list": chatWith = null; keepScroll = false; break;
+    case "ev-pick": { const [id, i] = v.split(":").map(Number), m = S.inbox.find(x => x.id === id);
+      if (m && answerEvent(S, m, i)) { m.ans.lv = S.levelUps.slice(); save(S); }
+      render(); toBottom(); return; }
     case "like": liked.has(v) ? liked.delete(v) : liked.add(v); break;
     case "ptab": profileTab = v; break;
     case "story": showStory(+v); return;

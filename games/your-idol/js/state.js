@@ -2,6 +2,7 @@
 import { firstTrends, nextDayTrends } from "./trends.js";
 import { npcFeed } from "./feed.js";
 import { mailForDay } from "./inbox.js";
+import { morningEvents, expireEvents } from "./events.js";
 import { clamp } from "./rand.js";
 
 export const SAVE_KEY = "minicorner-yourIdol-v1";
@@ -13,6 +14,7 @@ export function newGame({ name, handle, niche, look }, rnd = Math.random) {
     skills: { photo: 1, video: 1, talk: 1, caption: 1 },
     xp: { photo: 0, video: 0, talk: 0, caption: 0 },
     trends: [], recentTrends: [], posts: [], inbox: [], feed: [], nextId: 1, levelUps: [],
+    evSeen: {}, later: [], // sự kiện đã gặp (id → ngày) + sự kiện nối tiếp đang chờ { ev, day }
     history: [], // mỗi đêm một dòng { day, followers, gained, posts } cho Lịch + Thống kê
     today: null,
   };
@@ -26,6 +28,7 @@ function startDay(s, rnd) {
     startFollowers: s.followers, startHot: s.hot };
   s.feed = npcFeed(rnd, s.trends, s.followers);
   mailForDay(s);
+  morningEvents(s, rnd);
 }
 
 // Tổng kết hôm nay (hiện trước khi ngủ).
@@ -38,6 +41,7 @@ export function daySummary(s) {
 
 // Đi ngủ: độ hot nguội, hồi năng lượng, tâm trạng về dần mức 60, trend mới, sang ngày sau.
 export function sleep(s, rnd = Math.random) {
+  expireEvents(s);
   if (s.energy > 0) s.mood += 6;
   s.mood = clamp(Math.round(s.mood + (60 - s.mood) * 0.2), 0, 100);
   s.hot = Math.round(s.hot * 0.7);
@@ -59,6 +63,6 @@ export function outing(s) {
 
 export function save(s) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) {} }
 export function load() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s || s.v !== 1) return null; s.history ||= []; return s; } catch (e) { return null; }
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s || s.v !== 1) return null; s.history ||= []; s.evSeen ||= {}; s.later ||= []; return s; } catch (e) { return null; }
 }
 export function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }

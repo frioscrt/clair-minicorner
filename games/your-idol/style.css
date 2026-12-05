@@ -436,3 +436,15 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .live-card .lq{margin-bottom:4px}
 .live-card .opt{color:var(--ink)}
 .overlay{z-index:26}
+
+/* ---------- Phiên 3: sự kiện trong tin nhắn ---------- */
+.bstack{display:flex;flex-direction:column;gap:2px;align-items:flex-start;min-width:0}
+.brow.me{align-self:flex-end;flex-direction:row-reverse}
+.brow.me .bstack{align-items:flex-end}
+.social .brow.me .bubble{background:var(--violet);color:#fff}
+.fx{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:-3px 0 0}
+.chip.up{background:#d8f3ee;color:#13806f}
+.chip.down,.chip.bad{background:#ffe0e6;color:var(--pink-d)}
+.qr{display:flex;flex-direction:column;gap:3px;padding:0 0 2px}
+.qr .opt{width:100%}
+.need{color:var(--pink-d);font-weight:400}
