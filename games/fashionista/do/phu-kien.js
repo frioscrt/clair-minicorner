@@ -72,7 +72,7 @@ function frames(lens, t, { bridgeY = 31.5, temple = 30.8 } = {}) {
 }
 const rrect = (cx, cy, w, h, r) => { const m = poly(mask(), [[cx - w + r, cy - h], [cx + w - r, cy - h], [cx + w, cy - h + r], [cx + w, cy + h - r], [cx + w - r, cy + h], [cx - w + r, cy + h], [cx - w, cy + h - r], [cx - w, cy - h + r]]); return m; };
 // mắt mèo: viền dưới tròn, góc ngoài vểnh lên
-const catLens = (cx) => { const s = cx < 36 ? -1 : 1; return poly(mask(), [[cx - 4.6 * s, 31.4], [cx + 1.5 * s, 30.8], [cx + 5.4 * s, 29.2], [cx + 7 * s, 27.8], [cx + 6.2 * s, 31], [cx + 5 * s, 34], [cx + 2.8 * s, 37.6], [cx - 1.5 * s, 38.4], [cx - 4.4 * s, 36.4], [cx - 5 * s, 33.4]]); };
+const catLens = (cx) => { const s = cx < 36 ? -1 : 1; return poly(mask(), [[cx - 6 * s, 31], [cx + 1.5 * s, 30.4], [cx + 5.8 * s, 29], [cx + 7.6 * s, 27.6], [cx + 6.8 * s, 31], [cx + 5.6 * s, 34.4], [cx + 3 * s, 38], [cx - 2 * s, 38.8], [cx - 5.6 * s, 36.8], [cx - 6.4 * s, 33.4]]); };
 // túi: thân túi tô khối, nắp, quai
 const strap = (cv, pts, c, r = 0.7) => ink(cv, stroke(mask(), ...pts, r, r), c, (x, y) => ((x + y) % 4 ? 2 : 1));
 // dải mép trong của mặt nạ, dày k điểm ảnh màn hình (viền màu khác)
@@ -342,27 +342,27 @@ export const bracelet = {
 
 export const glasses = {
   round: { name: "Round glasses", colors: ["#3a2b2b"], tags: tag("common", ["vintage", "office"], ["interview", "school"]), draw(cv, [c]) {
-    const m = union(ring(27.5, 32.5, 5.2, 4.8, 1), ring(44.5, 32.5, 5.2, 4.8, 1));
+    const m = union(ring(27.4, 33, 6.6, 5.4, 1), ring(44.6, 33, 6.6, 5.4, 1));
     poly(m, [[32, 31], [40, 31], [40, 32], [32, 32]]);
     poly(m, [[20, 30.5], [22.6, 30.5], [22.6, 31.5], [20, 31.5]]); poly(m, [[49.4, 30.5], [52, 30.5], [52, 31.5], [49.4, 31.5]]);
     ink(cv, m, c, 1);
   } },
   square: { name: "Square glasses", colors: ["#3a2b2b"], tags: tag("common", ["office", "casual"], ["interview", "school"]), draw(cv, [c]) {
-    ink(cv, frames((x) => rrect(x, 33.2, 5.1, 4.2, 1), 1).rim, c, 1);
+    ink(cv, frames((x) => rrect(x, 33.4, 6.6, 4.8, 1.2), 1).rim, c, 1);
   } },
   oval: { name: "Oval glasses", colors: ["#8a5a3c"], tags: tag("common", ["vintage", "office"], ["school", "interview"]), draw(cv, [c]) {
-    ink(cv, frames((x) => ellipse(mask(), x, 33.4, 5.4, 3.8), 1).rim, c, 1);
+    ink(cv, frames((x) => ellipse(mask(), x, 33.6, 6.8, 4.4), 1).rim, c, 1);
   } },
   thick: { name: "Thick-frame glasses", colors: ["#2a2430"], tags: tag("common", ["street", "office"], ["school", "concert"]), draw(cv, [c]) {
-    const f = frames((x) => rrect(x, 33.2, 5.4, 4.4, 1.6), 2);
+    const f = frames((x) => rrect(x, 33.4, 6.8, 5, 1.8), 2);
     ink(cv, f.rim, c, (x, y) => (y < XF.fwd(0, 30.4)[1] ? 3 : 1));
   } },
   thin: { name: "Thin-frame glasses", colors: ["#c9a24a"], tags: tag("common", ["elegant", "vintage"], ["interview", "date"]), draw(cv, [c]) {
-    ink(cv, frames((x) => ellipse(mask(), x, 33.4, 5, 4.4), 1).rim, c, 2);
+    ink(cv, frames((x) => ellipse(mask(), x, 33.6, 6.5, 5), 1).rim, c, 2);
   } },
   halfRim: { name: "Half-rim glasses", colors: ["#3a2b2b"], tags: tag("common", ["office", "elegant"], ["interview", "school"]), draw(cv, [c]) {
     // chỉ có gọng trên, nửa dưới không gọng: viền dưới chỉ là nét mờ
-    const f = frames((x) => rrect(x, 33.2, 5.1, 4, 1.4), 1), top = area((x, y) => y < 32.8);
+    const f = frames((x) => rrect(x, 33.4, 6.6, 4.6, 1.6), 1), top = area((x, y) => y < 32.8);
     ink(cv, and(f.rim, top), c, 1);
     glaze(cv, minus(f.rim.slice(), top), "#c8d4e0", 0.35);
   } },
@@ -371,21 +371,21 @@ export const glasses = {
     ink(cv, union(f.rim, and(frames(catLens, 2, { temple: 30 }).rim, area((x, y) => y < 31.4))), c, 1);
   } },
   redFrame: { name: "Red-frame glasses", colors: ["#d83040"], tags: tag("common", ["cute", "y2k"], ["school", "date"]), draw(cv, [c]) {
-    ink(cv, frames((x) => rrect(x, 33.2, 5.2, 4.2, 1.6), 1).rim, c, (x, y) => (y < XF.fwd(0, 30.6)[1] ? 4 : 2));
+    ink(cv, frames((x) => rrect(x, 33.4, 6.7, 4.8, 1.8), 1).rim, c, (x, y) => (y < XF.fwd(0, 30.6)[1] ? 4 : 2));
   } },
   blueLight: { name: "Blue-light glasses", colors: ["#9ab4c8", "#a8d8ff"], tags: tag("common", ["office", "casual"], ["school", "interview"]), draw(cv, [c, c2]) {
-    const f = frames((x) => rrect(x, 33.2, 5.1, 4.2, 1.8), 1);
+    const f = frames((x) => rrect(x, 33.4, 6.6, 4.8, 2), 1);
     glaze(cv, f.lens, c2, 0.28);
     ink(cv, f.rim, c, 2);
   } },
   sunClassic: { name: "Classic sunglasses", colors: ["#1e1a22"], tags: tag("common", ["street", "casual", "y2k"], ["beach", "travel", "concert"]), draw(cv, [c]) {
-    const lens = (x) => poly(mask(), [[x - 5.6, 30.4], [x + 5.6, 30.4], [x + 5, 35.2], [x + 2.6, 37.4], [x - 2.6, 37.4], [x - 5, 35.2]]);
+    const lens = (x) => poly(mask(), [[x - 7, 30.2], [x + 7, 30.2], [x + 6.4, 35.4], [x + 3.4, 38], [x - 3.4, 38], [x - 6.4, 35.4]]);
     const f = frames(lens, 1, { bridgeY: 31 });
     darkLens(cv, f.lens, c, 0.9);
     ink(cv, f.rim, c, 1);
   } },
   sunRound: { name: "Round sunglasses", colors: ["#1e1a22", "#c9a24a"], tags: tag("common", ["vintage", "boho"], ["beach", "concert"]), draw(cv, [c, c2]) {
-    const f = frames((x) => ellipse(mask(), x, 33.6, 4.6, 4.4), 1);
+    const f = frames((x) => ellipse(mask(), x, 33.8, 6.2, 5.2), 1);
     darkLens(cv, f.lens, c, 0.92);
     ink(cv, f.rim, c2, 2);
   } },
@@ -409,10 +409,10 @@ export const glasses = {
     } },
   monocle: { name: "Monocle", colors: ["#c9a24a"], tags: tag("rare", ["vintage", "fantasy"], ["party", "halloween"]), draw(cv, [c]) {
     // một mắt kính bên phải, xích thả xuống má
-    const m = ring(44.6, 34.2, 4.6, 4.6, 1);
-    glaze(cv, ellipse(mask(), 44.6, 34.2, 3.6, 3.6), "#e8f4ff", 0.18);
+    const m = ring(44.6, 34, 5.8, 5.4, 1);
+    glaze(cv, ellipse(mask(), 44.6, 34, 4.8, 4.4), "#e8f4ff", 0.18);
     ink(cv, m, c, (x, y) => (x + y < XF.fwd(44.6, 34.2)[0] + XF.fwd(44.6, 34.2)[1] ? 4 : 2));
-    chain(cv, [[48.6, 36.6], [51.6, 41], [50.6, 47]], c, 0.4);
+    chain(cv, [[49.8, 37], [52.4, 41.4], [51, 47.4]], c, 0.4);
   } },
 };
 
@@ -554,7 +554,7 @@ function parasol({ C, R, t, front = false, ry = 0.7, bow }) {
     const [fx, fy] = rot([0, -R * ry - 1.2]); bead(cv, fx, fy, 0.9, c);
   };
   const shaft = (cv) => {
-    const P = [[50.5, 88.6], bow, rot([0, 0.6])];
+    const E = rot([0, 0.6]), P = [[50.5, 88.6], [(50.5 + E[0]) / 2, (88.6 + E[1]) / 2], E];   // cán thẳng
     ink(cv, stroke(mask(), ...P, 0.95, 0.95), "#5a3a2c", 1);
     ink(cv, stroke(mask(), ...P, 0.4, 0.4), "#f4ead8", 3);
   };
