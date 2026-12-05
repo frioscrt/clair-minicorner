@@ -145,6 +145,7 @@ export function drawLina(look = DEFAULT_LOOK) {
   ctx.hairMask = union(...cv.pieces.filter((p) => p.group === "hair").map((p) => p.m));
   // 5. đồ trên tóc, mũ sau cùng; khuyên tai đè lên lọn mai
   if (worn("tie")) wear("tie");
+  else if (hair.deco) hair.deco(cv);
   else if (hair.tiesOnTop) for (const [x, y] of hair.ties) paint(cv, ellipse(mask(), x, y, 2, 2), hc, { R: 1.5, bias: -0.35, group: "tieH" });
   wear("headband"); wear("clip"); wear("bow"); wear("hat"); wear("earrings");
   return render(cv);
