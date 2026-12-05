@@ -6,7 +6,7 @@
 //   deco(cv)          món đi kèm kiểu tóc (nơ, kẹp càng cua); đeo dây buộc khác thì món này ẩn
 // Toạ độ gốc: đầu tâm (36, 28), đỉnh đầu y≈12, cằm y≈46, vai y≈54, ngực y≈62, eo y≈75.
 import { W, mask, ellipse, poly, stroke, flipX, clip, paint, get, union } from "../dang.js";
-import { XF } from "../hd.js";
+import { XF, paintHair } from "../hd.js";
 import { tag } from "../the.js";
 
 // ---------- hình học ----------
@@ -52,14 +52,17 @@ function mass(cv, c, o = {}) {
   const L = o.L || [], R = o.R || mirL(L), all = [...L, ...R];
   for (const [p, r0, r1] of all) path(m, p, r0, r1);
   if (o.cut) clip(m, o.cut);
-  const id = paint(cv, m, c, { R: o.R0 || 7, group: "hair", bias: -0.18, maxTone: 3 });
-  if (o.strands !== false) for (const [p] of all) {          // sợi tóc tối dọc theo từng lọn
-    const dir = p[0][0] < 36 ? 1 : -1, q = p.map(([x, y]) => [x + 1.5 * dir, y]);
-    q[0] = [q[0][0], q[0][1] + 6]; q[q.length - 1] = [q[q.length - 1][0], q[q.length - 1][1] - 4];
-    const sm = path(mask(), q, 0.5, 0.5);
-    for (let i = 0; i < sm.length; i++) if (sm[i] && cv.owner[i] === id && cv.tone[i] > 1) cv.tone[i] = 1;
+  let strands = null;
+  if (o.strands !== false) {                                // sợi tóc dọc theo từng lọn
+    strands = mask();
+    for (const [p] of all) {
+      const dir = p[0][0] < 36 ? 1 : -1, q = p.map(([x, y]) => [x + 1.5 * dir, y]);
+      q[0] = [q[0][0], q[0][1] + 8]; q[q.length - 1] = [q[q.length - 1][0], q[q.length - 1][1] - 5];
+      path(strands, q, 0.45, 0.45);
+    }
   }
-  return id;
+  // sau gáy tối hơn cho có chiều sâu
+  return paintHair(cv, m, c, { group: "hair", strands, rim: false, dark: (x, y) => y > 38 && Math.abs(x - 36) < 16 });
 }
 // khối tóc bó sát đầu (tóc búi, tóc tém): chỉ viền quanh đầu, gáy ngắn
 const snug = (cv, c, extra = {}) => mass(cv, c, { base: [36, 27.5, 19.6, 19.5], strands: false, ...extra });
@@ -89,46 +92,40 @@ const SHORTF = [   // mái ngắn của tóc tém, hất sang một bên
 // o.locks bộ mái, o.side lọn mai [dài trái, dài phải, đuôi trái lệch, đuôi phải lệch] (lệch âm = hất ra ngoài),
 // o.blunt mái bằng (y mép dưới), o.hime lọn mai cắt bằng (y mép dưới), o.before vẽ sau chỏm trước mái (bím vương miện)
 function hairFront(cv, c, ids, o = {}) {
+  // chỏm trước, mái, lọn mai gộp thành một khối; mép giữa các lọn là nét sắc 2, không phải viền tối
   const cap = clip(ellipse(mask(), 36, 25.5, 17.5, 16.5), (x, y) => y < 18);
-  ids.push(paint(cv, cap, c, { R: 12, group: "hair", maxTone: 3 }));
-  if (o.before) o.before(ids);
-  const lockIds = [];
+  if (o.before) { ids.push(paintHair(cv, cap.slice(), c)); o.before(ids); }
+  const parts = [cap], ln = [];
   if (o.blunt) {
-    const b = clip(ellipse(mask(), 36, 25.5, 17.5, 16.5), (x, y) => y < o.blunt && x > 21 && x < 51);
-    const ln = [];
-    for (const x of [26, 31, 36, 41, 46]) for (let y = o.blunt - 4; y < o.blunt; y++) ln.push([x, y, 1]);
-    lockIds.push(paint(cv, b, c, { R: 4, group: "hair", maxTone: 3, lines: ln }));
+    parts.push(clip(ellipse(mask(), 36, 25.5, 17.5, 16.5), (x, y) => y < o.blunt && x > 21 && x < 51));
+    for (const x of [26, 31, 36, 41, 46]) for (let y = o.blunt - 4; y < o.blunt; y++) ln.push([x, y, 2]);
   }
-  for (const [p, r0, r1] of o.locks || (o.blunt ? [] : WISPY)) lockIds.push(paint(cv, path(mask(), p, r0, r1), c, { R: 3, group: "hair", innerLine: 1, maxTone: 3 }));
-  ids.push(...lockIds);
+  for (const [p, r0, r1] of o.locks || (o.blunt ? [] : WISPY)) parts.push(path(mask(), p, r0, r1));
   const [sl, sr, ol, or] = o.side || [0, 0, 0, 0];
   for (const [len, off, f] of [[sl, ol, (p) => p], [sr, or, MX]]) {
     if (!len) continue;
-    let m;
-    if (o.hime) m = poly(mask(), [[18.5, 18], [25, 21], [25, o.hime], [18, o.hime]].map(f));
-    else m = path(mask(), [[22, 20], [17, 20 + len * 0.45], [19.5 + off, 20 + len]].map(f), 4.5, 1);
-    ids.push(paint(cv, m, c, { R: 3, group: "hair", maxTone: 3, bias: o.hime ? -0.15 : 0, lines: o.hime ? Array.from({ length: o.hime - 26 }, (_, i) => [f([22, 0])[0], 24 + i, 1]) : [] }));
+    if (o.hime) {
+      parts.push(poly(mask(), [[18.5, 18], [25, 21], [25, o.hime], [18, o.hime]].map(f)));
+      for (let y = 26; y < o.hime; y++) ln.push([f([22, 0])[0], y, 2]);
+    } else parts.push(path(mask(), [[22, 20], [17, 20 + len * 0.45], [19.5 + off, 20 + len]].map(f), 4.5, 1));
   }
+  ids.push(paintHair(cv, union(...parts), c, { parts, lines: ln }));
   if (o.after) o.after(ids);
-  for (const id of lockIds) {                       // khe tách giữa các lọn mái
-    const m = cv.pieces[id].m;
-    for (let y = Math.floor(XF.fwd(36, 14)[1]); y < XF.fwd(36, 34)[1]; y++) for (let x = 1; x < W; x++)
-      if (get(m, x, y) && !get(m, x - 1, y) && cv.owner[y * W + x - 1] >= 0) cv.tone[y * W + x] = 1;
-  }
 }
 
 // ---------- bím, búi, đuôi ----------
 // bím tóc dọc theo đường pts: n đốt xoắn so le, to r0 nhỏ dần r1
 function braid(cv, c, pts, n, r0, r1, group = "braid") {
-  const P = sample(pts, n * 4), ids = [];
+  // các đốt chéo so le kiểu chữ V; gộp thành một khối, mép giữa các đốt là nét sắc 2
+  const P = sample(pts, n * 4), parts = [];
   for (let i = 0; i < n; i++) {
     const a = P[i * 4], b = P[i * 4 + 4], mid = P[i * 4 + 2], r = r0 + ((r1 - r0) * i) / n;
     const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), s = i % 2 ? 1 : -1;
-    const ox = -Math.sin(ang) * r * 0.3 * s, oy = Math.cos(ang) * r * 0.3 * s;
+    const ox = -Math.sin(ang) * r * 0.32 * s, oy = Math.cos(ang) * r * 0.32 * s;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    ids.push(paint(cv, oval(mask(), mid[0] + ox, mid[1] + oy, len * 0.68, r, ang + 0.45 * s), c, { R: 2.5, group: group + i, innerLine: 1, maxTone: 3 }));
+    parts.push(oval(mask(), mid[0] + ox, mid[1] + oy, len * 0.75, r * 0.95, ang + 0.6 * s));
   }
-  return ids;
+  return [paintHair(cv, union(...parts), c, { group, parts })];
 }
 // búi tròn có đường xoắn
 function bun(cv, c, cx, cy, r, group = "bun", messy = false) {
@@ -136,18 +133,14 @@ function bun(cv, c, cx, cy, r, group = "bun", messy = false) {
   if (messy) for (let k = 0; k < 5; k++) { const a = -2.4 + k * 0.6; path(m, [[cx + Math.cos(a) * r * 0.6, cy + Math.sin(a) * r * 0.6], [cx + Math.cos(a) * r * 1.2, cy + Math.sin(a) * r * 1.1], [cx + Math.cos(a + 0.3) * r * 1.45, cy + Math.sin(a + 0.3) * r * 1.35]], 1.6, 0.4); }
   const ln = [];
   for (let t = 0.4; t < 5.6; t += 0.12) { const rr = r * (0.75 - t * 0.1); ln.push([Math.round(cx + Math.cos(t + 2.2) * rr - 0.5), Math.round(cy + Math.sin(t + 2.2) * rr * 0.9 - 0.5), 1]); }
-  return paint(cv, m, c, { R: r * 0.9, group, maxTone: 3, lines: ln });
+  return paintHair(cv, m, c, { group, lines: ln.map(([x, y]) => [x, y, 2]) });
 }
 // đuôi tóc: một lọn to kèm vài lọn nhỏ cho đuôi so le
 function tail(cv, c, locks, group = "tail") {
-  const m = mask();
+  const m = mask(), strands = mask();
   for (const [p, r0, r1] of locks) path(m, p, r0, r1);
-  const id = paint(cv, m, c, { R: 5, group, maxTone: 3, bias: -0.08 });
-  for (const [p] of locks.slice(1)) {
-    const sm = path(mask(), p.map(([x, y]) => [x + 1, y]), 0.5, 0.5);
-    for (let i = 0; i < sm.length; i++) if (sm[i] && cv.owner[i] === id && cv.tone[i] > 1) cv.tone[i] = 1;
-  }
-  return id;
+  for (const [p] of locks) path(strands, p.map(([x, y], k) => [x + 1, y + (k ? -3 : 5)]), 0.45, 0.45);
+  return paintHair(cv, m, c, { group, strands });
 }
 const flipLocks = (locks) => mirL(locks);
 
@@ -343,7 +336,7 @@ export const hair = {
     ] }),
     front: (cv, c, ids) => {
       hairFront(cv, c, ids, { locks: CURTAIN });
-      for (const f of [(p) => p, MX]) ids.push(paint(cv, path(mask(), wave([22, 20], 48, 1.8, 4, -3).map(f), 4.5, 1), c, { R: 3, group: "hair", maxTone: 3 }));
+      for (const f of [(p) => p, MX]) ids.push(paintHair(cv, path(mask(), wave([22, 20], 48, 1.8, 4, -3).map(f), 4.5, 1), c));
     },
   },
   curlyLong: {
@@ -355,7 +348,7 @@ export const hair = {
     ] }),
     front: (cv, c, ids) => {
       hairFront(cv, c, ids, { locks: WISPY });
-      for (const f of [(p) => p, MX]) ids.push(paint(cv, path(mask(), wave([22, 20], 46, 2.2, 6, -4).map(f), 4.5, 1.6), c, { R: 3, group: "hair", maxTone: 3 }));
+      for (const f of [(p) => p, MX]) ids.push(paintHair(cv, path(mask(), wave([22, 20], 46, 2.2, 6, -4).map(f), 4.5, 1.6), c));
     },
   },
   layeredLong: {
