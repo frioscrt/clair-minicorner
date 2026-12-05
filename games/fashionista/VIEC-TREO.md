@@ -8,7 +8,6 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 Thứ tự làm, **mỗi dòng một phiên**:
 
-- [ ] 05/12 · Phiên 3: vẽ áo (`ao.png`, 60 món) · Clair
 - [ ] 05/12 · Phiên 4: vẽ quần (`quan.png`, 48 món) · Clair
 - [ ] 05/12 · Phiên 5: vẽ chân váy (`chan-vay.png`, 48 món) · Clair
 - [ ] 05/12 · Phiên 6: vẽ váy liền (`vay-lien.png`, 48 món) · Clair
@@ -76,6 +75,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Bàn giao gần nhất
 
+- 05/12 · **Phiên 3 xong, chờ gộp (PR).** Vẽ đủ 60 áo theo `tham-khao/ao.png` (giữ 3 áo cũ Sailor blouse, T-shirt, Knit sweater; thêm 57): 12 cơ bản (crop, polo, henley, tay dài, sọc, raglan, ba lỗ, yếm cổ, trễ vai, quây, bandeau), 12 sơ mi/blouse (có cổ Peter Pan, nơ, bèo, ren, Victorian, sườn xám), 12 len (cổ lọ, cổ cao, vặn thừng, gân, oversized, gile len, gile trám, cardigan 3 kiểu), 12 hoodie/áo khoác mỏng (hoodie 4 kiểu, half-zip, gió, thể thao, bomber, varsity, bò, túi hộp), 12 áo ngoài (gile vest, blazer, vest công sở, trench, dạ, duffel, phao, parka, măng tô, capelet, áo choàng mũ trùm, poncho). Tên "Cape" của tấm tham khảo đổi thành **Capelet**, "Cloak" thành **Hooded cloak** để khỏi trùng món Cape ở ô sau lưng. Áo dài (măng tô, trench, cardigan dài, áo choàng) phủ qua chân váy, váy xoè vẫn ló hai bên. Khuôn dựng áo nằm đầu `do/ao.js` (`torso`, `arms`, `coatM`, cổ áo, mũ trùm, khoá kéo, ve áo, `tint` để phối màu/sọc giữ khối). Hình xem nhanh ở thư mục dự án `fashionista/phien-3/`. Chưa mở thử trong trình duyệt (máy kiểm bị chặn), chỉ dựng hình bằng node. Phiên sau: Phiên 4 (quần).
 - 05/12 · **Phiên 2 xong, đã gộp vào main (PR #7).** Vẽ đủ 36 kiểu tóc theo `tham-khao/toc.png`: 9 ngắn, 9 ngang vai, 9 dài, 9 đặc biệt (bím, búi, vương miện bím, nơ). Giữ mã 3 kiểu cũ (`long`, `bob`, `twintail`) để ván lưu không hỏng, chỉ đổi tên hiển thị thành Straight Long / Short Bob / Twin Tails; 3 kiểu này vẫn là đồ khởi đầu, 33 kiểu mới để mở khoá sau (rare: Asymmetrical, Wolf Cut, Hime Cut, Curly Long, Hime Long, Side Braid, Twisted Half-Up; super rare: Crown Braid, Ribbon Updo). Đã thử đeo dây buộc, mũ, băng đô, kẹp, kính, khuyên với tóc mới. Hình xem nhanh ở thư mục dự án `fashionista/phien-2/`. Clair chê bím xấu và chỏm tóc u lên trên đầu ở các kiểu mái hất lệch: đã vẽ lại bím (thân thon, nếp chéo chữ V, chùm đuôi dưới chỗ buộc; Clair muốn bím buông sau lưng, ló ra hai bên vai, không che mặt) và chặn lọn mái to không nhô khỏi chỏm. Còn có thể chỉnh sau: kẹp càng cua trông như cái lược, búi cao thò lên trên mũ nồi. Phiên sau: Phiên 3 (áo).
 - 05/12 · **Phiên 1 xong, đã gộp vào main (PR #4).** Ô "Extras" tách thành 13 ô riêng (mũ, băng đô, kẹp, nơ, dây buộc, khuyên tai, dây chuyền, vòng/nhẫn, kính, túi, khác, sau lưng), đeo chồng được. Tab trong game gom thành 6 nhóm (Hair, Clothes, Legs & feet, Head, Jewelry, Extras) + Face, mỗi nhóm có hàng ô nhỏ bên dưới. Ô sau lưng vẽ sau cả tóc. Ván lưu bản cũ tự đổi sang ô mới khi mở (đã thử bằng ván giả). Thêm trang **kho đồ** (`kho.html`, nút "All items" trên game): đếm tiến độ 30/~514, lọc theo nhóm, độ hiếm, style, đề, đồ khởi đầu, tìm tên/mã; bấm món xem to kèm nhãn. Dây buộc của kiểu Twin tails tách thành món riêng (Plain hair tie). Vẽ thêm 11 món thử ô: Star clip, Scrunchie, Hoop earrings, Heart necklace, Bangle, Round glasses, Crossbody bag, Striped scarf, Cape, Angel wings, Overall shorts. Các món này vẽ nhanh để thử lớp, phiên vẽ tấm tương ứng có thể vẽ lại cho đẹp (nhất là cánh). Sau đó Clair xem mẫu 3 kiểu dáng, chọn nửa chibi; đã đưa vào game cùng PR (mặt mới, đầu to, thân ngắn, mọi món tự khớp). Phiên sau: Phiên 2 (tóc).
 - 05/12 · Phiên bàn hướng đi (chưa sửa code). Clair gửi 9 tấm hình tham khảo (~500 món), chốt vẽ hết vào kho đồ, chốt các cách nhận đồ, chuyển kế hoạch từ `game-phoi-do` sang đây. Game hiện là phòng thử đồ: 17 món (3 tóc, 3 áo, 3 quần/váy, 1 váy liền, 2 tất, 3 giày, 3 phụ kiện), đổi màu, Surprise me, Undo, lưu 24 look. 17 món này dùng làm đồ khởi đầu. Phiên sau: làm "Phiên 1" ở Đang treo.
@@ -90,6 +90,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Đã xong
 
+- [x] 05/12 · Phiên 3: vẽ 60 áo.
 - [x] 05/12 · Phiên 2: vẽ 36 kiểu tóc.
 - [x] 05/12 · Phiên 1: tách ô tủ đồ (18 ô), lớp sau lưng, yếm mặc như váy liền chồng ngoài áo, kho đồ có nhãn, trang xem kho.
 - [x] 05/12 · Phòng thử đồ chơi được (17 món, đổi màu, lưu look) — làm ở `game-phoi-do`, chép sang đây.
