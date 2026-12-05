@@ -1,29 +1,42 @@
 // Ván lưu chung của Fashionista (Mốc 1 cuộc sống).
 // v1, v2: chỉ có { look, closet } của phòng thử đồ. v3 (Mốc 1): thêm life = { day, min, lastMorning }.
 // v4 (Mốc 2): thêm coins (xu), owned (mã món đã có, "ô/tên").
+// v5 (Mốc 3): thêm place (Lina đang ở "home" hay "street", và đứng ở x nào) và shop (kệ cửa hàng của ngày: { day, style, codes }).
 // Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1 (v1, v2);
 // ván v1–v3 chưa có owned thì trả owned = null, người gọi tự tính từ đồ khởi đầu + look + tủ look (song/qua.js).
 import { START, norm } from "./dong-ho.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
-export const V = 4;
+export const V = 5;
+export const PLACES = ["home", "street"];
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
   return {
     v: V, look, closet, life: { day: t.day, min: Math.round(t.min * 100) / 100, lastMorning: life?.lastMorning || 0 },
     coins: Math.max(0, Math.floor(+extra.coins || 0)), owned: [...(extra.owned || [])].sort(),
+    place: cleanPlace(extra.place), shop: cleanShop(extra.shop),
   };
+}
+
+function cleanPlace(p) {
+  const where = p && PLACES.includes(p.where) ? p.where : "home";
+  return { where, x: p && p.x != null && Number.isFinite(+p.x) ? Math.round(+p.x) : null };
+}
+function cleanShop(s) {
+  if (!s || !Number.isFinite(+s.day) || !Array.isArray(s.codes)) return null;
+  return { day: Math.floor(+s.day), style: typeof s.style === "string" ? s.style : "", codes: s.codes.filter((c) => typeof c === "string") };
 }
 
 // Trả về { look, closet, life } hoặc null nếu không phải ván Fashionista. look/closet còn thô: người gọi tự migrateLook.
 export function readSave(d) {
-  if (!d || typeof d !== "object" || ![1, 2, 3, 4].includes(d.v)) return null;
+  if (!d || typeof d !== "object" || ![1, 2, 3, 4, 5].includes(d.v)) return null;
   if (d.look != null && typeof d.look !== "object") return null;
   const life = d.v >= 3 && d.life ? { ...norm(d.life), lastMorning: +d.life.lastMorning || 0 } : { ...START, lastMorning: 0 };
   const owned = d.v >= 4 && Array.isArray(d.owned) ? d.owned.filter((c) => typeof c === "string") : null;
-  return { look: d.look || null, closet: Array.isArray(d.closet) ? d.closet : [], life, coins: Math.max(0, Math.floor(+d.coins || 0)), owned };
+  return { look: d.look || null, closet: Array.isArray(d.closet) ? d.closet : [], life, coins: Math.max(0, Math.floor(+d.coins || 0)), owned,
+    place: cleanPlace(d.v >= 5 ? d.place : null), shop: d.v >= 5 ? cleanShop(d.shop) : null };
 }
 
 // ---------- sao lưu ra file / mở file (cách làm lấy từ Sunny Farm) ----------
