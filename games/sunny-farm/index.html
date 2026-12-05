@@ -411,9 +411,9 @@ const DEFAULT_PLAYERS = {
   p1: { name: "Player 1", av: "🐰" }, p2: { name: "Player 2", av: "🐻" },
   p3: { name: "Player 3", av: "🐱" }, teacher: { name: "Ms Clair", av: "👩‍🌾" },
 };
-const START_PLOTS = 6, MAX_PLOTS = 20, START_PENS = 1, MAX_PENS = 6;
+const START_PLOTS = 6, MAX_PLOTS = 20, START_PENS = 1, MAX_PENS = 8;
 const PLOT_COST = [50, 80, 120, 170, 230, 300, 380, 470, 570, 680, 800, 950, 1100, 1300];
-const PEN_COST = [100, 250, 450, 700, 1000];
+const PEN_COST = [100, 250, 450, 700, 1000, 1300, 1600];
 const FEED_COINS = 3;        // feeding uses 1 corn from the barn per animal, or costs this many coins
 const MAX_HERD = 3;          // a pen holds up to 3 animals of the same kind
 const FERT_COST = 10;        // one bag of fertilizer at Beary's Market
@@ -649,7 +649,7 @@ function render() {
       <section class="area paddock">
         <h2>🐾 ${visiting ? "Animals" : "My animals"}</h2>
         <div class="pens">${f.pens.map((p, i) => penHTML(p, i, now, visiting)).join("")}${!visiting && f.pens.length < MAX_PENS ? `<button class="pen empty" data-act="buypen"><span><b>➕</b>New pen<br>${COIN()}${PEN_COST[f.pens.length - START_PENS]}</span></button>` : ""}${future(MAX_PENS - f.pens.length - (!visiting && f.pens.length < MAX_PENS ? 1 : 0), "pen")}</div>
-        ${!visiting ? `<p class="feednote">Each pen holds up to ${MAX_HERD} animals. Feeding uses 1 🌽 corn per animal, or ${FEED_COINS} coins if you have no corn.</p>` : ""}
+        ${!visiting ? `<p class="feednote">Each pen holds up to ${MAX_HERD} animals. Feeding uses 1 🌽 corn per animal, or ${FEED_COINS} coins if you have no corn. Need room? Sell an animal at Beary's Market.</p>` : ""}
       </section>
     </div>
     </div>`;
