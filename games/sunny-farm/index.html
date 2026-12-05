@@ -281,6 +281,7 @@ function fixFarm(f, id) {
   f.pens = arr(f.pens).map(p => p || { a: "" });
   f.decor = arr(f.decor);
   f.barn = f.barn || {};
+  f.seeds = f.seeds || {};             // seed packets bought at the market
   f.inbox = f.inbox || {};
   f.coins = f.coins || 0; f.xp = f.xp || 0; f.helped = f.helped || 0;
   if (!f.plots.length) f.plots = newFarm(id).plots;
@@ -642,14 +643,15 @@ function openSeeds(i) {
     const f = mine(), L = levelOf(f.xp);
     sheet("🌱 Plant a seed", `You have ${COIN()}${f.coins}. Plant, water, wait, harvest!`,
       `<div class="grid">${CROPS.map(c => {
-        const lock = c.lvl > L, poor = c.cost > f.coins;
-        return `<button class="card ${lock || poor ? "off" : ""}" data-seed="${c.id}" ${lock ? "disabled" : ""}>
+        const lock = c.lvl > L, have = (f.seeds || {})[c.id] || 0, poor = !have && c.cost > f.coins;
+        return `<button class="card ${lock || poor ? "off" : ""} ${have ? "pick" : ""}" data-seed="${c.id}" ${lock ? "disabled" : ""}>
           <div class="ic">${lock ? "🔒" : px(c.id, 48)}</div><div class="n">${c.name}</div>
-          <div class="d">${lock ? "Level " + c.lvl : `${COIN()}${c.cost} · ⏱ ${fmt(c.time * 1000)}<br>Sells for ${c.sell}`}</div></button>`;
+          <div class="d">${lock ? "Level " + c.lvl : `${have ? `🌱 You have ${have} · free` : `${COIN()}${c.cost}`} · ⏱ ${fmt(c.time * 1000)}<br>Sells for ${c.sell}`}</div></button>`;
       }).join("")}</div>`);
     document.querySelectorAll("[data-seed]").forEach(b => b.onclick = ev => {
       const c = byId(CROPS, b.dataset.seed);
-      if (!spend(c.cost)) return;
+      if (f.seeds && f.seeds[c.id] > 0) { f.seeds[c.id]--; if (!f.seeds[c.id]) delete f.seeds[c.id]; }
+      else if (!spend(c.cost)) return;
       f.plots[i] = { c: c.id, g: 0, t: Date.now(), w: false };
       closeModal(); beep("plant"); save(); render();
       toast(`${c.em} Planted! Now tap it to water 💧`);
@@ -900,5 +902,6 @@ try { localStorage.removeItem("minicorner-sunnyfarm:font"); } catch (e) {}
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
+<script src="market.js"></script>
 </body>
 </html>
