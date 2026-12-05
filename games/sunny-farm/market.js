@@ -5,7 +5,7 @@
 "use strict";
 
 // ---------------- shopkeeper art (30 x 30, same palette and outline as the rest) ----------------
-const KEEPER = { name: "Mr. Bear", stall: "Mr. Bear's Market" };
+const KEEPER = { name: "Beary", stall: "Beary's Market" };
 (function keeperArt() {
   const base = `
 ....kkkk..............kkkk....
