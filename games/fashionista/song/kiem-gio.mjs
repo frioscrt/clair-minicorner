@@ -150,6 +150,10 @@ eq("đã có rồi thì không mua lại", buy("s/0", 100, b1.owned, SHOP).why, 
 eq("đúng giá thì mua được, còn 0 xu", buy("s/7", PRICE.rare, new Set(), SHOP).coins, 0);
 eq("tiệm mở 9:00, đóng 21:00", [isOpen(8 * 60 + 59), isOpen(9 * 60), isOpen(20 * 60 + 59), isOpen(21 * 60)], [false, true, true, false]);
 
+const limCat = [{ code: "x/fan", rarity: "common", styles: ["fantasy"], themes: [] }, { code: "x/hal", rarity: "common", styles: [], themes: ["halloween"] }, { code: "x/ok", rarity: "common", styles: ["cute"], themes: [] }];
+let limGift = false; for (let w = 1; w <= 50; w++) if (giftFor(w * 7, new Set(), limCat).code !== "x/ok") limGift = true;
+eq("quà Chủ nhật không ra đồ giới hạn; chỉ còn đồ giới hạn thì bù xu", [limGift, giftFor(7, new Set(["x/ok"]), limCat)], [false, { kind: "coins", n: ALL_OWNED_COINS }]);
+
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----
 const caught = !eq("(cố ý sai) 60 giây thật = 2 giờ game", r(advance({ day: 1, min: 0 }, 250)), { day: 1, min: 0.5 });
