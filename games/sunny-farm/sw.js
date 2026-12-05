@@ -1,6 +1,6 @@
 // Sunny Farm: network first, cache as fallback so the game opens without wifi.
-const C = "minicorner-sunnyfarm-v7";
-self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "config.js", "pixel.js", "pixel2.js", "fx.js", "market.js", "fonts/pixelify-latin.woff2", "fonts/pixelify-latin-ext.woff2", "icon.svg", "manifest.webmanifest"]).catch(() => {}))); });
+const C = "minicorner-sunnyfarm-v8";
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(["./", "index.html", "config.js", "pixel.js", "pixel2.js", "fx.js", "market.js", "icons.js", "fonts/pixelify-latin.woff2", "fonts/pixelify-latin-ext.woff2", "icon.svg", "manifest.webmanifest"]).catch(() => {}))); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
