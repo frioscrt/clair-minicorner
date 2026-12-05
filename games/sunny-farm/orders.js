@@ -16,6 +16,8 @@ const ORDER_LINES = [
   "Can you help me, please?", "Grandma is coming for lunch!", "It's my birthday!", "I'm having a picnic!",
 ];
 
+const DISH_LINES = ["Something yummy, please!", "I'm too tired to cook tonight!", "Dinner for my family!", "I heard you cook so well!"];
+
 // ---------------- art: the order board (built from rectangles, same palette) ----------------
 (function boardArt() {
   const W = 24, H = 22, g = Array.from({ length: H }, () => Array(W).fill("."));
@@ -107,7 +109,15 @@ function orderPool(f) {
   ANIMALS.filter(a => kept.has(a.id)).forEach(a => pool.push({ id: a.prod, sell: PRODUCTS[a.prod].sell, xp: a.xp, time: a.time, prod: true }));
   return pool;
 }
+// dishes this farm can cook now: recipe level reached, every ingredient something it grows or keeps
+function dishPool(f) {
+  if (typeof DISHES === "undefined" || !kitchenOpen(f)) return [];
+  const L = levelOf(f.xp), can = new Set(orderPool(f).map(p => p.id));
+  return DISHES.filter(d => d.lvl <= L && Object.keys(d.need).every(k => can.has(k)))
+    .map(d => ({ id: d.id, sell: d.sell, xp: d.xp, dish: true }));
+}
 function howMany(it) {
+  if (it.dish) return 1;
   if (it.prod) return it.id === "egg" ? between(2, 3) : between(1, 2);
   return it.time <= 40 ? between(3, 6) : it.time <= 180 ? between(2, 4) : it.time <= 480 ? between(1, 3) : between(1, 2);
 }
@@ -130,7 +140,14 @@ function ordersOf(f) {
   const used = new Set(), folks = shuffle(CUSTOMERS);
   const taken = [];
   f.orders = o = { d: today(), list: folks.slice(0, ORDERS_PER_DAY).map(w => { const x = makeOrder(f, w, used, taken); taken.push(x.line); return x; }), swapped: false, box: false };
+  // with a kitchen, 1 or 2 of the orders ask for a cooked dish instead
+  const dishes = shuffle(dishPool(f));
+  if (dishes.length) shuffle([0, 1, 2, 3, 4]).slice(0, Math.min(dishes.length, between(1, 2))).forEach((i, n) => { if (o.list[i]) dishOrder(o.list[i], dishes[n]); });
   return o;
+}
+function dishOrder(x, d) {
+  x.items = { [d.id]: 1 }; x.coins = Math.ceil(d.sell * ORDER_BONUS); x.xp = Math.max(2, Math.round(d.xp * .5));
+  x.line = DISH_LINES[rnd(DISH_LINES.length)];
 }
 const hasAll = (f, ord) => Object.entries(ord.items).every(([k, n]) => (f.barn[k] || 0) >= n);
 const ordersLeft = o => o.list.filter(x => !x.done).length;
