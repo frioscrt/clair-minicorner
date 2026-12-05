@@ -434,21 +434,24 @@ export const hair = {
   // ---------------- Đặc biệt ----------------
   braidSingle: {
     name: "Single Braid", tags: tag("common", ["cute", "boho"], ["picnic", "school"]),
-    ties: [[26, 78]],
-    back: (cv, c) => snug(cv, c, { base: [36, 27, 19.5, 20] }),
-    front: (cv, c, ids) => {
-      hairFront(cv, c, ids, { side: [20, 20, 0, 0] });
-      ids.push(...braid(cv, c, [[24, 44], [21.5, 60], [26, 78]], 10, 3.8, 2.4, "braid", true));
+    ties: [[14.5, 78]],
+    back: (cv, c) => {                                    // bím buông sau lưng, ló ra một bên
+      const id = snug(cv, c, { base: [36, 27, 19.5, 20] });
+      braid(cv, c, [[26, 40], [13, 54], [14.5, 78]], 10, 3.8, 2.4, "braid", true);
+      return id;
     },
+    front: (cv, c, ids) => hairFront(cv, c, ids, { side: [20, 20, 0, 0] }),
   },
   twinBraids: {
     name: "Twin Braids", tags: tag("common", ["cute", "vintage"], ["school", "picnic"]),
-    ties: [[21, 75], [51, 75]],
-    back: (cv, c) => snug(cv, c, { base: [36, 27, 19.5, 20] }),
-    front: (cv, c, ids) => {
-      hairFront(cv, c, ids, { side: [16, 16, 0, 0] });
-      ids.push(...braid(cv, c, [[19.5, 40], [17.5, 57], [21, 75]], 10, 3.6, 2.2, "brL", true), ...braid(cv, c, [[52.5, 40], [54.5, 57], [51, 75]], 10, 3.6, 2.2, "brR", true));
+    ties: [[14, 74], [58, 74]],
+    back: (cv, c) => {                                    // hai bím sau vai, ló ra hai bên
+      const id = snug(cv, c, { base: [36, 27, 19.5, 20] });
+      braid(cv, c, [[22, 38], [12.5, 52], [14, 74]], 10, 3.6, 2.2, "brL", true);
+      braid(cv, c, [[50, 38], [59.5, 52], [58, 74]], 10, 3.6, 2.2, "brR", true);
+      return id;
     },
+    front: (cv, c, ids) => hairFront(cv, c, ids, { side: [16, 16, 0, 0] }),
   },
   crownBraid: {
     name: "Crown Braid", tags: tag("super", ["fantasy", "elegant", "boho"], ["wedding", "holiday"]),
@@ -462,12 +465,13 @@ export const hair = {
   },
   sideBraid: {
     name: "Side Braid", tags: tag("rare", ["boho", "elegant"], ["date", "beach"]),
-    ties: [[50, 77]],
-    back: (cv, c) => snug(cv, c, { base: [36, 27, 19.5, 20] }),
-    front: (cv, c, ids) => {
-      hairFront(cv, c, ids, { locks: SWEPT, side: [30, 0, 0, 0] });
-      ids.push(...braid(cv, c, [[51, 29], [56.5, 52], [50, 77]], 11, 4.4, 2.4, "hair", true));
+    ties: [[59, 78]],
+    back: (cv, c) => {                                    // bím to sau vai phải
+      const id = snug(cv, c, { base: [36, 27, 19.5, 20] });
+      braid(cv, c, [[50, 30], [61, 50], [59, 78]], 11, 4.4, 2.4, "braid", true);
+      return id;
     },
+    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: SWEPT, side: [30, 0, 0, 0] }),
   },
   bunHigh: {
     name: "High Bun", tags: tag("common", ["elegant", "sporty"], ["interview", "sports"]),
