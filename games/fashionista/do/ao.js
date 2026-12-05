@@ -14,7 +14,7 @@ export function tint(cv, m, hex, grp) {
   const id = cv.pieces.length; cv.pieces.push({ ramp: ramp(hex), group: grp, m });
   for (let i = 0; i < m.length; i++) { const o = cv.owner[i]; if (m[i] && o >= 0 && cv.pieces[o].group === grp) cv.owner[i] = id; }
 }
-const NECK = {
+export const NECK = {
   crew: () => ellipse(mask(), 36, 49.5, 4.2, 3),
   wide: () => ellipse(mask(), 36, 49.5, 6, 3.8),
   scoop: () => ellipse(mask(), 36, 49, 5, 5.2),
@@ -22,22 +22,22 @@ const NECK = {
   sq: () => poly(mask(), [[31.5, 47], [40.5, 47], [40.5, 55], [31.5, 55]]),
 };
 // thân áo: hem = gấu, wide = độ rộng, neck = lỗ cổ, band = (x,y)=>bool vùng phối màu c2
-function torso(cv, c, { hem = 75, wide = 0, neck, body, lines = [], band, c2, R = 6, group = "top" } = {}) {
+export function torso(cv, c, { hem = 75, wide = 0, neck, body, lines = [], band, c2, R = 6, group = "top" } = {}) {
   const m = body || torsoMask(hem, wide); if (neck) minus(m, neck);
   paint(cv, m, c, { R, group, lines });
   if (band) tint(cv, and(m, area(band)), c2, group);
   return m;
 }
 // áo dài qua hông (khoác, măng tô): xoè dần xuống gấu
-const coatM = (hem = 96, flare = 3.5, wide = 0.8) => sym(poly(mask(), [[27 - wide, 51], [36, 49], [36, hem], [29.5 - flare, hem], [30.2 - wide * 0.4, 70], [28.8 - wide, 58]]));
-function armM(r0, r1, t1, puff) {
+export const coatM = (hem = 96, flare = 3.5, wide = 0.8) => sym(poly(mask(), [[27 - wide, 51], [36, 49], [36, hem], [29.5 - flare, hem], [30.2 - wide * 0.4, 70], [28.8 - wide, 58]]));
+export function armM(r0, r1, t1, puff) {
   const [a, b, e] = ARM, lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
   const m = stroke(mask(), a, lerp(a, b, t1), lerp(lerp(a, b, t1), lerp(b, e, t1), t1), r0, r1);
   if (puff) ellipse(m, 27, 56, 5.5 * puff, 6 * puff);
   return m;
 }
 // tay áo: t = độ dài (1 tới cổ tay), cuff = số đơn vị bo tay màu c2 (hoặc cùng màu nếu không có c2)
-function arms(cv, c, { r0 = 5.2, r1 = 4.2, t = 1, puff = 0, lines = [], band, c2, cuff = 0, cuffC } = {}) {
+export function arms(cv, c, { r0 = 5.2, r1 = 4.2, t = 1, puff = 0, lines = [], band, c2, cuff = 0, cuffC } = {}) {
   const m = armM(r0, r1, t, puff), R = lines.map(([x, y, k]) => [71 - x, y, k]);
   paint(cv, m, c, { R: 4, group: "slL", lines }); const fm = flipX(m);
   paint(cv, fm, c, { R: 4, group: "slR", lines: R });
@@ -49,29 +49,29 @@ function arms(cv, c, { r0 = 5.2, r1 = 4.2, t = 1, puff = 0, lines = [], band, c2
   return m;
 }
 // cổ sơ mi nhọn, cổ tròn Peter Pan, mũ trùm sau gáy, cổ đứng
-const shirtCollar = (cv, c, g = "collar") => paint(cv, sym(poly(mask(), [[31.4, 48.2], [35.8, 51.2], [33.8, 56], [30.2, 52.4]])), c, { R: 2, group: g });
-const roundCollar = (cv, c) => paint(cv, sym(ellipse(mask(), 32.8, 52.4, 3.6, 2.8)), c, { R: 2, group: "collar", lines: [[36, 51, 1], [36, 52, 1], [36, 53, 1]] });
-function hood(cv, c, lines = []) {
+export const shirtCollar = (cv, c, g = "collar") => paint(cv, sym(poly(mask(), [[31.4, 48.2], [35.8, 51.2], [33.8, 56], [30.2, 52.4]])), c, { R: 2, group: g });
+export const roundCollar = (cv, c) => paint(cv, sym(ellipse(mask(), 32.8, 52.4, 3.6, 2.8)), c, { R: 2, group: "collar", lines: [[36, 51, 1], [36, 52, 1], [36, 53, 1]] });
+export function hood(cv, c, lines = []) {
   const m = minus(sym(poly(mask(), [[26.6, 52.5], [28.5, 47.5], [32, 45.2], [36, 44.8], [36, 47], [33, 48.2], [31.6, 52], [31, 56.5], [28, 56]])), poly(mask(), [[34.5, 47], [37.5, 47], [37.5, 53], [34.5, 53]]));
   paint(cv, m, c, { R: 3, group: "hood", lines });
 }
-const standCollar = (cv, c, y0 = 45, lines = []) => paint(cv, poly(mask(), [[32.4, y0], [39.6, y0], [40.4, 51.5], [36, 52.5], [31.6, 51.5]]), c, { R: 2, group: "stand", lines });
-function strings(cv, c, y1 = 61) { const m = stroke(mask(), [34.2, 51], [34, 56], [33.6, y1], 0.55, 0.55); stroke(m, [37.8, 51], [38, 56], [38.4, y1], 0.55, 0.55); ink(cv, m, c, 2); }
-function zipper(cv, c, y0, y1, x = 36) { ink(cv, area((sx, sy) => sx >= x - 0.5 && sx < x + 0.5 && sy >= y0 && sy <= y1), c, 1); }
-const btnLines = (x, ys, t = 1) => ys.map((y) => [x, y, t]);
-function btns(cv, c, pts, r = 0.9) { const m = mask(); for (const [x, y] of pts) ellipse(m, x, y, r, r); paint(cv, m, c, { R: 1, group: "btn" }); }
-function necktie(cv, c, y1 = 64) {
+export const standCollar = (cv, c, y0 = 45, lines = []) => paint(cv, poly(mask(), [[32.4, y0], [39.6, y0], [40.4, 51.5], [36, 52.5], [31.6, 51.5]]), c, { R: 2, group: "stand", lines });
+export function strings(cv, c, y1 = 61) { const m = stroke(mask(), [34.2, 51], [34, 56], [33.6, y1], 0.55, 0.55); stroke(m, [37.8, 51], [38, 56], [38.4, y1], 0.55, 0.55); ink(cv, m, c, 2); }
+export function zipper(cv, c, y0, y1, x = 36) { ink(cv, area((sx, sy) => sx >= x - 0.5 && sx < x + 0.5 && sy >= y0 && sy <= y1), c, 1); }
+export const btnLines = (x, ys, t = 1) => ys.map((y) => [x, y, t]);
+export function btns(cv, c, pts, r = 0.9) { const m = mask(); for (const [x, y] of pts) ellipse(m, x, y, r, r); paint(cv, m, c, { R: 1, group: "btn" }); }
+export function necktie(cv, c, y1 = 64) {
   paint(cv, poly(mask(), [[35.2, 53], [36.8, 53], [37.8, y1 - 2], [36, y1], [34.2, y1 - 2]]), c, { R: 2, group: "tie", lines: [[36, 57, 4]] });
   paint(cv, ellipse(mask(), 36, 52.3, 1.5, 1.1), c, { R: 1, group: "tieK" });
 }
-function ribbon(cv, c, y = 53, s = 1) {
+export function ribbon(cv, c, y = 53, s = 1) {
   const b = poly(mask(), [[36, y], [36 - 5 * s, y - 2.5 * s], [36 - 5 * s, y + 3 * s]]);
   poly(b, [[36, y], [36 + 5 * s, y - 2.5 * s], [36 + 5 * s, y + 3 * s]]);
   poly(b, [[35, y + 0.5], [33.5 - s, y + 7 * s], [35.5, y + 6 * s]]); poly(b, [[37, y + 0.5], [38.5 + s, y + 7 * s], [36.5, y + 6 * s]]);
   paint(cv, b, c, { R: 2, group: "ribbon" }); paint(cv, ellipse(mask(), 36, y + 0.3, 1.5 * s, 1.5 * s), c, { R: 1, group: "ribbonK" });
 }
 // ve áo vest/blazer: lõi sơ mi c2 hình chữ V, ve hai bên màu c
-function lapels(cv, c, c2, d = 64, wide = 1) {
+export function lapels(cv, c, c2, d = 64, wide = 1) {
   paint(cv, poly(mask(), [[32.4, 48.6], [39.6, 48.6], [36, d]]), c2, { R: 2, group: "shirtV" });
   paint(cv, sym(poly(mask(), [[32.4, 48.8], [36, d], [34.6, d + 0.5], [30 - wide, 54], [29.8 - wide, 51.5]])), c, { R: 2, group: "lapel", bias: 0.06 });
 }
