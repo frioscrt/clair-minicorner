@@ -58,7 +58,7 @@ function scallops(arc, off, r, n, m = mask()) {
 // Mũ che chỏm đầu: tóc nhô lên phía trên mũ thì giấu đi, để búi, đuôi ngựa cao, chỏm tóc vểnh không thò lên trên mũ.
 // 1) mảnh tóc phụ (búi, món đi kèm kiểu tóc, dây buộc) nằm trọn phía trên mép dưới của mũ thì giấu cả mảnh;
 // 2) theo từng cột điểm ảnh: phần tóc còn lại nằm trên điểm thấp nhất của mũ bị xoá;
-// 3) ngoài bề ngang mũ, tóc cao hơn mép dưới mũ (lọn vểnh hai bên) cũng bị xoá.
+// 3) ngoài bề ngang mũ, khối tóc chính cao hơn mép dưới mũ (lọn vểnh hai bên) cũng bị xoá; đuôi ngựa, bím thì giữ.
 const HAIRG = /^(hair|bun|tail|braid|crown|deco|tie|tw)/;
 function capHair(cv, m, ctx) {
   let x0 = W, x1 = -1, yb = -1;
@@ -96,7 +96,21 @@ function capHair(cv, m, ctx) {
   // lọn tóc vểnh ra hai bên, cao hơn mép dưới mũ mà nằm ngoài bề ngang mũ: tóc đã bị mũ ép xuống, giấu đi
   for (let x = 0; x < W; x++) {
     if (x >= x0 && x <= x1) continue;
-    for (let y = 0; y < yb; y++) { const i = y * W + x; if (isHair(cv.owner[i])) clear(i); }
+    for (let y = 0; y < yb; y++) { const i = y * W + x, o = cv.owner[i]; if (o >= 0 && cv.pieces[o].group === "hair") clear(i); }
+  }
+  // mẩu tóc lẻ (dưới 6 điểm ảnh, không dính tóc nào khác) còn sót quanh mũ thì xoá nốt
+  const seen = new Uint8Array(W * H);
+  for (let i0 = 0; i0 < W * H; i0++) {
+    if (seen[i0] || !isHair(cv.owner[i0]) || ((i0 / W) | 0) > yb + 2) continue;
+    const comp = [i0], st = [i0]; seen[i0] = 1;
+    while (st.length) {
+      const i = st.pop(), x = i % W, y = (i / W) | 0;
+      for (const [a, b2] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+        const j = b2 * W + a;
+        if (a >= 0 && a < W && b2 >= 0 && b2 < H && !seen[j] && isHair(cv.owner[j])) { seen[j] = 1; comp.push(j); st.push(j); }
+      }
+    }
+    if (comp.length < 6) comp.forEach(clear);
   }
   // lấp chỗ trống mảnh vừa gỡ để lại trên tóc (phía dưới mũ) bằng tóc xung quanh
   for (let pass = 0; pass < 8; pass++) {
@@ -125,8 +139,8 @@ function down(dy, fn, sx = 1) {
   XF.fwd = (x, y) => fwd(36 + (x - 36) * sx, y + dy); XF.inv = (X, Y) => { const [x, y] = inv(X, Y); return [36 + (x - 36) / sx, y - dy]; };
   try { fn(); } finally { XF.fwd = fwd; XF.inv = inv; BASE = outer; }
 }
-// mũ trùm đầu (có hatParts) nhích cao hơn số vẽ gốc 1,5 để lộ một dải tóc phồng dưới vành (Clair chọn 05/12; đã bác kiểu đội thấp ôm sát đầu)
-const cover = (dy, fn) => down(dy - 1.5, fn);
+// mũ trùm đầu (có hatParts) nhích cao hơn số vẽ gốc 3 để lộ tóc phồng dưới vành (Clair chọn 05/12, mức 1,5 còn mất nét tóc; đã bác kiểu đội thấp ôm sát đầu)
+const cover = (dy, fn) => down(dy - 3, fn);
 // vẽ fn theo XF thật, dời xuống S (sang phải SX) điểm ảnh màn hình
 function shiftScreen(S, fn, SX = 0) {
   const { fwd, inv } = XF, b = BASE || { fwd, inv };
@@ -160,7 +174,7 @@ const atTies = (cv, ctx, fn) => (ctx.hair.ties || []).forEach(([x, y], i) => fn(
 // ---------- mũ, vương miện, đồ đội đầu đặc biệt ----------
 export const hat = {
   beret: { name: "Beret", colors: ["#c8475a"], tags: tag("common", ["vintage", "elegant"], ["date", "travel"], true), draw(cv, [c], ctx) {
-    cover(0, () => {
+    cover(3, () => {   // mũ nồi vốn đã đội cao, giữ nguyên độ cao cũ
       const m = ellipse(mask(), 33, 11, 19, 7); ellipse(m, 33, 3.5, 1.6, 1.6);
       hatParts(cv, [[m, c, { R: 5, group: "hat", lines: Array.from({ length: 30 }, (_, i) => [18 + i, 16, 2]) }]], ctx);
     });
