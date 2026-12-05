@@ -26,7 +26,6 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
-- [ ] 05/12 · Phiên 1: khung điện thoại + một ngày chơi được (đăng ảnh, trend, follower, đi ngủ, lưu ván). Thêm thẻ "Your Idol" vào trang Mini Corner, nhãn "Đang làm".
 - [ ] 05/12 · Phiên 2: comment dân mạng, video ngắn, livestream, kỹ năng.
 - [ ] 05/12 · Phiên 3: hộp thư + sự kiện lẻ + deal nhãn hàng (~20 sự kiện đầu, Clair duyệt chữ).
 - [ ] 05/12 · Phiên 4: tiền, cửa hàng, cấp bậc, chương truyện 1–2.
@@ -36,12 +35,19 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Bàn giao gần nhất
 
-- 05/12/2026 · Xong bản thiết kế, Clair chốt hết các câu hỏi. Chưa có code. Phiên sau: đọc file này, làm Phiên 1.
+- 05/12/2026 · Xong Phiên 1. Chơi được: tạo tài khoản (tên, ảnh đại diện 4 kiểu tóc, mảng chính), bảng trend mỗi sáng, đăng Tin 24h / Ảnh / Bài tâm sự (video + live hiện khoá "sắp có"), xem kết quả bài kèm lý do (đúng trend, giờ vàng, mảng chính...), bảng tin có bài dân mạng, hộp thư mẹo ngày 1–7, trang cá nhân (chỉ số, kỹ năng, lưới bài), đi chơi lấy cảm hứng, Đi ngủ + tổng kết ngày, tự lưu, chơi lại từ đầu. Thẻ Your Idol đã có trên trang Mini Corner (nhãn Đang làm).
+- Code ở `js/`: `data/vi.js` (toàn bộ chữ + số liệu), `state.js` (ván, lưu, đi ngủ), `posts.js` (tính điểm bài), `trends.js`, `followers.js` (cấp bậc, tỉ lệ follow), `feed.js` (bài dân mạng), `inbox.js` (hộp thư, phiên 3 thêm sự kiện ở đây), `character.js` (ổ cắm nhân vật, cắm Lina sau này), `sprites.js` (hình pixel), `ui.js` (giao diện). Chữ pixel tự lưu như Sunny Farm, số dùng Jersey 15.
+- Cân bằng (chạy thử 60 ngày bằng máy): chơi khéo ~430 follower ngày 7, ~2.5K ngày 14, ~24K ngày 30, ~270K ngày 60; chơi bừa ~18K ngày 60. Chưa tính video/live; phiên 2 thêm hai loại này thì chỉnh lại.
+- Chưa làm (để đúng phiên): comment dân mạng, tiền + cửa hàng, sự kiện có lựa chọn, kết thúc mùa.
+- Trang Mini Corner bản đang chạy vẫn là bản tạm; PR #23 (góc phòng pixel) chưa gộp, gộp sau thì cần chép thẻ Your Idol sang giao diện mới.
+- Phiên sau: Phiên 2.
 
 ## Đã bác
 
 - 05/12 · Chơi theo ngày thật (mỗi ngày ngoài đời mở một ngày game) · Clair chọn nút "Đi ngủ".
 
 ## Đã xong
+
+- [x] 05/12 · Phiên 1: khung điện thoại + một ngày chơi được, thẻ trên trang Mini Corner.
 
 - [x] 05/12 · Bản thiết kế + chốt tên, ngôn ngữ, cách qua ngày, mùa 60 ngày.
