@@ -2,6 +2,7 @@
 // look = { skin, eye, hair:{id,color}, top, bottom, dress, socks, shoes, hat, headband, clip, bow, tie,
 //          earrings, necklace, bracelet, glasses, bag, other, back }  mỗi ô là {id, colors:[...]} hoặc null.
 //          expr (không bắt buộc): biểu cảm, tên trong bieu-cam.js ("happy") hoặc {eyes, mouth, brows, extras}. Không có thì mặt mặc định.
+//          tuck (không bắt buộc): false = áo mặc ngoài quần váy; không ghi hoặc true = áo nào đóng thùng được thì đóng thùng.
 // Có dress thì bỏ quần/váy; dress không có overTop thì bỏ cả áo. Thứ tự lớp quần áo: xem layerOf.
 import { W, H, mask, ellipse, poly, stroke, flipX, union, canvas, paint, castShadow, dot, render, XF, ramp } from "./hd.js";
 import { ARM, HAND, legPart, sym, torsoMask } from "./dang.js";
@@ -120,9 +121,11 @@ export function migrateLook(old) {
 
 // ---------- lớp quần áo ----------
 // Số nhỏ mặc trước (nằm trong), số lớn mặc sau (nằm ngoài). Món nào cần khác thì ghi layer: số trong món.
-// 10 tất · 15 boot cổ cao (tự nhận) · 20 quần, chân váy, váy liền · 30 giày · 35 quần/váy dài chạm giày (tự nhận) · 40 áo · 50 yếm, quần yếm
+// 10 tất · 15 boot cổ cao (tự nhận) · 18 áo đóng thùng (món có tuck: true, khi look.tuck không phải false) · 20 quần, chân váy, váy liền · 30 giày
+// · 35 quần/váy dài chạm giày (tự nhận) · 40 áo mặc ngoài (khoác, áo dài, oversize) · 50 yếm, quần yếm
 // Clair chốt 05/12: yếm (món overTop) luôn nằm ngoài cùng, kể cả ngoài áo khoác; quần dài luôn phủ lên boot.
-export const LAYER = { socks: 10, boot: 15, bottom: 20, skirt: 20, dress: 20, shoes: 30, long: 35, top: 40, overTop: 50 };
+// Clair muốn 05/12: áo đóng thùng, quần váy phủ lên gấu áo. Tay áo vẫn nằm ngoài quần váy (xem drawLina).
+export const LAYER = { socks: 10, boot: 15, tuck: 18, bottom: 20, skirt: 20, dress: 20, shoes: 30, long: 35, top: 40, overTop: 50 };
 const FEET = 118;                                  // toạ độ gốc: giày thấp, boot cổ ngắn có cổ thấp hơn y118; boot cổ cao vượt lên trên
 const longMemo = new Map();
 // vẽ thử món một mình, lấy hàng điểm ảnh thấp nhất / cao nhất có màu
@@ -138,8 +141,10 @@ function extent(k, it) {
 // quần/váy dài chạm tới giày thì phủ lên giày; boot có cổ cao hơn FEET thì nằm dưới mọi quần váy
 const reachesFeet = (k, it) => extent(k, it)[1] >= XF.fwd(36, FEET)[1];
 const tallBoot = (it) => extent("shoes", it)[0] < XF.fwd(36, FEET)[1];
+let TUCK = true;                                   // look.tuck: nút "Tuck in" (mặc định bật; false = mọi áo mặc ngoài)
 export function layerOf(k, it) {
   if (it.layer != null) return it.layer;
+  if (k === "top" && it.tuck && TUCK) return LAYER.tuck;
   if (k === "dress" && it.overTop) return LAYER.overTop;
   if (k === "shoes" && tallBoot(it)) return LAYER.boot;
   if ((k === "bottom" || k === "skirt" || k === "dress") && reachesFeet(k, it)) return LAYER.long;
@@ -151,6 +156,7 @@ const cols = (it, sel) => (it.colors || []).map((d, i) => (sel && sel.colors && 
 export function drawLina(look = DEFAULT_LOOK) {
   const lk = { ...DEFAULT_LOOK, ...look };
   EXPR = lk.expr || null;
+  TUCK = lk.tuck !== false;
   const cv = canvas();
   const hair = item("hair", lk.hair.id) || item("hair", "long"), hc = lk.hair.color;
   const ctx = { hair, hairColor: hc, hairMask: null, skin: lk.skin };
@@ -166,8 +172,23 @@ export function drawLina(look = DEFAULT_LOOK) {
   const on = ["socks", "shoes"];
   if (dr) on.push("dress"); else on.push("bottom", "skirt");
   if (!dr || dr[0].overTop) on.push("top");
-  on.map((k, n) => [k, worn(k), n]).filter((e) => e[1]).map(([k, w, n]) => [layerOf(k, w[0]), n, w])
-    .sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach(([, , w]) => w[0].draw(cv, w[1], ctx));
+  // áo đóng thùng vẽ dưới quần váy, nhưng phần tay áo (chỗ áo phủ lên cánh tay) được đặt lại lên trên quần váy
+  let sleeve = null;
+  const putSleeve = () => { if (sleeve) for (const [i, o, t, f] of sleeve) { cv.owner[i] = o; cv.tone[i] = t; if (f) cv.fixed.set(i, f); else cv.fixed.delete(i); } sleeve = null; };
+  on.map((k, n) => [k, worn(k), n]).filter((e) => e[1]).map(([k, w, n]) => [layerOf(k, w[0]), n, w, k])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach(([L, , w, k]) => {
+      if (L >= LAYER.top) putSleeve();
+      if (k === "top" && L < LAYER.bottom) {
+        const before = cv.owner.slice(), n0 = cv.pieces.length;
+        w[0].draw(cv, w[1], ctx);
+        sleeve = [];
+        for (let i = 0; i < before.length; i++) {
+          const b = before[i], o = cv.owner[i];
+          if (b >= 0 && o >= n0 && /^arm[LR]$/.test(cv.pieces[b].group)) sleeve.push([i, o, cv.tone[i], cv.fixed.get(i)]);
+        }
+      } else w[0].draw(cv, w[1], ctx);
+    });
+  putSleeve();
   // 3. đeo ngoài áo
   wear("necklace"); wear("other"); wear("back"); wear("bag");
   castShadow(cv, ids.head, { dx: 0, dy: 2 });
