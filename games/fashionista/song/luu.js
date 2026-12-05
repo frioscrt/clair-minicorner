@@ -1,23 +1,29 @@
 // Ván lưu chung của Fashionista (Mốc 1 cuộc sống).
 // v1, v2: chỉ có { look, closet } của phòng thử đồ. v3 (Mốc 1): thêm life = { day, min, lastMorning }.
-// Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1.
+// v4 (Mốc 2): thêm coins (xu), owned (mã món đã có, "ô/tên").
+// Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1 (v1, v2);
+// ván v1–v3 chưa có owned thì trả owned = null, người gọi tự tính từ đồ khởi đầu + look + tủ look (song/qua.js).
 import { START, norm } from "./dong-ho.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
-export const V = 3;
+export const V = 4;
 
-export function makeSave(look, closet, life) {
+export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
-  return { v: V, look, closet, life: { day: t.day, min: Math.round(t.min * 100) / 100, lastMorning: life?.lastMorning || 0 } };
+  return {
+    v: V, look, closet, life: { day: t.day, min: Math.round(t.min * 100) / 100, lastMorning: life?.lastMorning || 0 },
+    coins: Math.max(0, Math.floor(+extra.coins || 0)), owned: [...(extra.owned || [])].sort(),
+  };
 }
 
 // Trả về { look, closet, life } hoặc null nếu không phải ván Fashionista. look/closet còn thô: người gọi tự migrateLook.
 export function readSave(d) {
-  if (!d || typeof d !== "object" || ![1, 2, 3].includes(d.v)) return null;
+  if (!d || typeof d !== "object" || ![1, 2, 3, 4].includes(d.v)) return null;
   if (d.look != null && typeof d.look !== "object") return null;
   const life = d.v >= 3 && d.life ? { ...norm(d.life), lastMorning: +d.life.lastMorning || 0 } : { ...START, lastMorning: 0 };
-  return { look: d.look || null, closet: Array.isArray(d.closet) ? d.closet : [], life };
+  const owned = d.v >= 4 && Array.isArray(d.owned) ? d.owned.filter((c) => typeof c === "string") : null;
+  return { look: d.look || null, closet: Array.isArray(d.closet) ? d.closet : [], life, coins: Math.max(0, Math.floor(+d.coins || 0)), owned };
 }
 
 // ---------- sao lưu ra file / mở file (cách làm lấy từ Sunny Farm) ----------

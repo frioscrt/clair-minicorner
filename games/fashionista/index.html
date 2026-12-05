@@ -6,27 +6,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fashionista</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful, sunny, a girl's first week in a seaside city
    IDEA: Lina's first little apartment in Port Lumi; the wardrobe opens the boutique fitting room
    PICTURE: side view of the room, Lina large, sky in the window turning with the hours
-   COLOUR and TYPE: pastel pixel UI (cream, candy pink, butter, sea teal) with a deep plum outline; Pixelify Sans everywhere, Nunito for long text
+   COLOUR and TYPE: pastel pixel UI (cream, candy pink, butter, sea teal) with a deep plum outline; VT323 (pixel, đủ dấu tiếng Việt) cho mọi chữ, cả Anh lẫn Việt
    LAYOUT: landscape only (portrait shows a rotate prompt); fitting room = stage left, wardrobe right
    KIỂU B (Clair chốt 05/12): mọi khung, nút, tab có viền pixel đậm (góc khuyết), bóng đổ cứng, chữ pixel */
-:root{--pxf:"Pixelify Sans",monospace;color-scheme:light;--ink:#5a3a4a;--ink2:#8a6476;--cream:#fff6ea;--paper:#fffdf8;--pink:#ff8fab;--pink2:#ffc2d1;--butter:#ffd86b;--sea:#3aa3b0;--sea2:#2b7f8c;--lav:#c9b6ff;--shade:rgba(90,58,74,.28)}
-/* font pixel không có dấu tiếng Việt (dấu bị lệch), nên bản tiếng Việt dùng Nunito đậm */
-:root:lang(vi){--pxf:Nunito,system-ui,sans-serif}
-:root:lang(vi) button,:root:lang(vi) .ttl{font-weight:800}
+:root{--pxf:"VT323",monospace;color-scheme:light;--ink:#5a3a4a;--ink2:#8a6476;--cream:#fff6ea;--paper:#fffdf8;--pink:#ff8fab;--pink2:#ffc2d1;--butter:#ffd86b;--sea:#3aa3b0;--sea2:#2b7f8c;--lav:#c9b6ff;--shade:rgba(90,58,74,.28)}
+/* Clair chốt 05/12: mọi chữ (Anh lẫn Việt) dùng VT323, font pixel có đủ dấu tiếng Việt; VT323 chỉ có một nét nên không tô đậm giả */
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#2a1c18;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#2a1c18;color:var(--ink);font:20px/1.3 var(--pxf);font-synthesis:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 a{color:inherit;text-decoration:none}
 /* khung pixel: viền 3px góc khuyết + sáng trên, tối dưới + bóng cứng phía dưới */
 .px,button{--f:var(--paper);background:var(--f);border:3px solid var(--ink);border-radius:10px;
   box-shadow:inset 0 3px 0 0 rgba(255,255,255,.75),inset 0 -3px 0 0 rgba(90,58,74,.14),0 4px 0 0 var(--shade)}
-button{font:500 16px/1 var(--pxf);min-height:42px;padding:0 14px;margin:3px;color:var(--ink);cursor:pointer;letter-spacing:.3px}
+button{font:400 21px/1 var(--pxf);min-height:42px;padding:0 14px;margin:3px;color:var(--ink);cursor:pointer;letter-spacing:.3px}
 button:active{transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
 button:focus-visible{outline:3px dashed var(--sea2);outline-offset:5px}
 button:disabled{opacity:.45;cursor:default}
@@ -40,20 +38,33 @@ button:disabled{opacity:.45;cursor:default}
 #room{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
 .hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
 .hud>*{pointer-events:auto}
-.pill{--f:var(--cream);margin:3px;padding:6px 14px;font:700 22px/1.1 var(--pxf);display:flex;align-items:baseline;gap:10px}
-.pill small{font:700 14px var(--pxf);color:var(--ink2)}
+.pill{--f:var(--cream);margin:3px;padding:6px 14px;font:400 29px/1.1 var(--pxf);display:flex;align-items:baseline;gap:10px}
+.pill small{font:400 18px var(--pxf);color:var(--ink2)}
+#clock{cursor:pointer}
+/* ---- lịch (Mốc 2) ---- */
+.cal{display:grid;grid-template-columns:repeat(7,44px);gap:5px;margin:8px 0 4px;justify-content:center}
+.cal b{font:400 17px var(--pxf);color:var(--ink2);text-align:center}
+.cal span{position:relative;height:40px;display:grid;place-items:center;font:400 23px var(--pxf);background:var(--paper);box-shadow:0 0 0 2px var(--ink);border-radius:6px}
+.cal span.now{background:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.cal span em{position:absolute;top:1px;right:3px;font-style:normal;font-size:17px;line-height:1;color:#e0a030;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.cal-h{text-align:center}
+.cal-h.s-spring{color:#e0608a}.cal-h.s-summer{color:#2f9e55}.cal-h.s-autumn{color:#d0702a}.cal-h.s-winter{color:#4a78b0}
+.cal-p{text-align:center;margin:8px 0 10px}
 .hud-r{display:flex;gap:6px}
-#hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:8px 16px;font:700 14px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
-#fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:700 28px var(--pxf)}
+.hud-l{display:flex;gap:6px;align-items:flex-start}
+.coin-i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffd34a;box-shadow:inset -2px -2px 0 #e0a030,0 0 0 2px var(--ink);vertical-align:-1px;margin-right:6px}
+#coins{font-size:23px;align-items:center}
+#hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:8px 16px;font:400 18px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
+#fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:400 36px var(--pxf)}
 #fade.on{opacity:1;pointer-events:auto}
 
 /* ---- hộp thoại kiểu game (menu, hỏi ngủ, mở sao lưu) ---- */
 #sheet{position:fixed;inset:0;background:rgba(40,22,34,.5);display:grid;place-items:center;padding:16px;z-index:5}
 .card{--f:var(--cream);border-radius:16px;position:relative;padding:36px 22px 18px;max-width:620px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;margin-top:10px}
 .card::before{content:"";position:absolute;inset:5px;border:2px solid var(--pink2);border-radius:10px;pointer-events:none}
-.card .ttl{position:absolute;top:-4px;left:22px;--f:var(--pink);color:#fff;font:700 18px/1 var(--pxf);padding:7px 14px;text-shadow:0 2px 0 rgba(90,58,74,.35)}
-.card h3{font:700 22px var(--pxf);margin:0 0 6px}
-.card p{margin:4px 0 12px;color:var(--ink2);font-size:14px}
+.card .ttl{position:absolute;top:-4px;left:22px;--f:var(--pink);color:#fff;font:400 23px/1 var(--pxf);padding:7px 14px;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.card h3{font:400 29px var(--pxf);margin:0 0 6px}
+.card p{margin:4px 0 12px;color:var(--ink2);font-size:18px}
 .card .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .menu{display:grid;grid-template-columns:minmax(170px,.8fr) 1.2fr;gap:18px}
 .menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -61,9 +72,13 @@ button:disabled{opacity:.45;cursor:default}
 .menu li button::before{content:"▸";position:absolute;left:12px;opacity:0;color:var(--pink)}
 .menu li button:hover::before,.menu li button:focus-visible::before{opacity:1}
 .menu .info{--f:var(--paper);padding:14px 16px;margin:3px;align-self:start}
-.menu .info h4{font:700 17px var(--pxf);margin:0 0 4px}
+.menu .info h4{font:400 22px var(--pxf);margin:0 0 4px}
 .menu .info p{margin:0 0 10px}
-.tag{display:inline-block;font:700 13px var(--pxf);color:var(--sea2)}
+.menu .info .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.menu .info .opts button{font-size:18px;padding:0 10px;min-height:34px}
+.menu li button{min-height:36px}
+.menu .info p{font-size:18px;line-height:1.35}
+.tag{display:inline-block;font:400 17px var(--pxf);color:var(--sea2)}
 
 /* ---- phòng thử đồ (mở từ tủ quần áo) ---- */
 #dress{position:fixed;inset:0;display:grid;grid-template-columns:var(--sw) minmax(0,1fr);gap:16px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));z-index:3;--sw:clamp(190px,calc((100dvh - 130px) * 96 / 152),330px);
@@ -73,39 +88,51 @@ button:disabled{opacity:.45;cursor:default}
 .frame canvas{border-radius:8px}
 #scene{display:block;width:100%;height:auto;max-height:calc(100dvh - 140px);aspect-ratio:96/152;object-fit:contain;image-rendering:pixelated;background:#fff0e0}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
-.acts button{min-height:38px;padding:0 4px;font-size:14px;line-height:1.05}
+.acts button{min-height:38px;padding:0 4px;font-size:18px;line-height:1.05}
 #dress .right{display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;gap:4px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:none;flex:none}
-.tabs button{flex:none;font-size:15px;min-height:38px;--f:var(--cream)}
+.tabs button{flex:none;font-size:20px;min-height:38px;--f:var(--cream)}
 .tabs button[aria-selected=true]{--f:var(--sea);color:#fff;text-shadow:0 2px 0 rgba(20,60,70,.4)}
-.tabs.sub{padding-top:0}.tabs.sub button{min-height:32px;font-size:14px;padding:0 10px}
+.tabs.sub{padding-top:0}.tabs.sub button{min-height:32px;font-size:18px;padding:0 10px}
 .tabs.sub button[aria-selected=true]{--f:var(--pink);text-shadow:0 2px 0 rgba(90,58,74,.35)}
 .panel{--f:var(--paper);border-radius:16px;padding:14px;margin:3px 3px 10px;flex:1;min-height:0;overflow:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 8px}
-.item{--f:var(--cream);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;font:800 13px/1.15 Nunito,sans-serif;position:relative}
+.item{--f:var(--cream);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;font:400 17px/1.15 var(--pxf);position:relative}
 .item canvas{width:72px;height:72px;image-rendering:pixelated;object-fit:contain;background:#fff;box-shadow:0 0 0 2px var(--pink2);border-radius:6px}
 .item[aria-pressed=true]{--f:var(--pink2)}
-.item[aria-pressed=true]::after{content:"✓";position:absolute;top:-8px;right:-8px;width:22px;height:22px;display:grid;place-items:center;background:var(--butter);color:var(--ink);font-size:13px;border:3px solid var(--ink);border-radius:50%}
-h2{font:700 18px var(--pxf);margin:16px 0 6px;color:var(--ink)}
+.grid .more{grid-column:1/-1;margin:4px 0 0;text-align:center;font:400 18px var(--pxf);color:var(--ink2)}
+/* ---- tấm quà buổi sáng (Mốc 2) ---- */
+.gift{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:6px 0 10px}
+.gift .pic{width:96px;height:96px;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:10px}
+.gift .pic img{width:88px;height:88px;image-rendering:pixelated;object-fit:contain}
+.gift .pic .coin-i{width:44px;height:44px;margin:0;box-shadow:inset -5px -5px 0 #e0a030,0 0 0 3px var(--ink)}
+.gift h3{margin:0}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:4px 0 12px}
+.wk span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 4px;background:var(--paper);box-shadow:0 0 0 2px var(--ink);border-radius:6px;font:400 17px var(--pxf)}
+.wk span small{font:400 14px var(--pxf);color:var(--ink2)}
+.wk span.got{opacity:.5}
+.wk span.now{background:var(--butter)}
+.item[aria-pressed=true]::after{content:"✓";position:absolute;top:-8px;right:-8px;width:22px;height:22px;display:grid;place-items:center;background:var(--butter);color:var(--ink);font-size:17px;border:3px solid var(--ink);border-radius:50%}
+h2{font:400 23px var(--pxf);margin:16px 0 6px;color:var(--ink)}
 h2::before{content:"✦ ";color:var(--pink)}
 .sw{display:flex;flex-wrap:wrap;gap:4px}
 .sw button{width:34px;min-height:34px;height:34px;padding:0;margin:2px;border-radius:9px}
 .sw button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 4px 0 0 var(--shade);transform:translateY(-3px)}
-.slot{font:700 14px var(--pxf);color:var(--ink2);margin:10px 0 2px}
+.slot{font:400 18px var(--pxf);color:var(--ink2);margin:10px 0 2px}
 .looks{display:flex;flex-wrap:wrap;gap:12px}
 .look{--f:var(--cream);position:relative;padding:6px;height:auto}
 .look canvas{width:60px;height:120px;image-rendering:pixelated;display:block;background:#fff;border-radius:6px}
-.look .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;display:grid;place-items:center;font:700 14px var(--pxf);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:50%}
-.empty{color:var(--ink2);font:700 14px var(--pxf);margin:4px 0}
+.look .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;display:grid;place-items:center;font:400 18px var(--pxf);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:50%}
+.empty{color:var(--ink2);font:400 18px var(--pxf);margin:4px 0}
 
 /* ---- cầm dọc: bắt xoay máy ---- */
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--sea);color:#fff6ea;place-items:center;text-align:center;padding:24px}
-#rotate b{display:block;font:700 26px var(--pxf);margin:12px 0 6px}
+#rotate b{display:block;font:400 34px var(--pxf);margin:12px 0 6px}
 #rotate .phone{width:48px;height:80px;border:5px solid #fff4e6;border-radius:10px;margin:auto;animation:turn 2s ease-in-out infinite}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rotate{display:grid}}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:10px 16px;font:700 15px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8}
-.tuck{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:500 16px var(--pxf);cursor:pointer;width:max-content}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:10px 16px;font:400 20px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8}
+.tuck{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:400 21px var(--pxf);cursor:pointer;width:max-content}
 .tuck input{width:22px;height:22px;accent-color:var(--pink);margin:0}
 .tuck.off{opacity:.45;cursor:default}
 .toast.on{opacity:1}
@@ -116,7 +143,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 <div id="roomWrap">
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
-    <div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div>
+    <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div></div>
     <div class="hud-r"><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
@@ -152,12 +179,14 @@ h2::before{content:"✦ ";color:var(--pink)}
 <script type="module">
 import { W, H } from "./hd.js";
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook } from "./lina-hd.js";
-import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor } from "./kho.js";
+import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
 import { makeClock, sleep, morningDue, isSleepyTime, skyAt, START, WAKE } from "./song/dong-ho.js";
-import { t as tr, lang, setLang, timeText, backupNoteT } from "./song/chu.js";
+import { t as tr, lang, setLang, timeText, backupNoteT, dateText } from "./song/chu.js";
+import { giftFor, takeGift, startOwned, weekPlan } from "./song/qua.js";
+import { dateOf, seasonOf, eventOn, nextEvent, sunMin, SEASON_DAYS, WEEK } from "./song/lich.js";
 const clockText = (x) => timeText(x.min);
 import { KEY, BACKUP_AT, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
-import { RH, B, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, drawLampShade } from "./song/phong.js";
+import { RH, B, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, drawLampShade, seasonSky } from "./song/phong.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
@@ -168,18 +197,23 @@ const slotsOf = (g) => SLOTS.filter((s) => s.g === g);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let look = clone(DEFAULT_LOOK), group = "hair", tab = "hair", history = [], closet = [], store = null;
 let lastMorning = 0;
+// Mốc 2: xu, đồ đã có ("ô/tên"). Không có nút mở hết đồ (Clair chốt 05/12: đồ chỉ có được qua quà)
+let coins = 0, owned = null;
+const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
+function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
 const clock = makeClock(START);
 const lastSlot = {};
 const $ = (id) => document.getElementById(id);
 
 // ================= căn phòng =================
 const room = $("room"), rg = room.getContext("2d");
-let RW = BASE_W, ox = 0, staticLayer = null;
+let RW = BASE_W, ox = 0, staticLayer = null, staticSeason = "";
+const season = () => seasonOf(clock.t.day);
 function fit() {
   RW = roomWidth(innerWidth / Math.max(1, innerHeight));
   ox = Math.round((RW - BASE_W) / 2);
   room.width = RW; room.height = RH; rg.imageSmoothingEnabled = false;
-  staticLayer = drawStatic(RW);
+  staticSeason = season(); staticLayer = drawStatic(RW, staticSeason);
 }
 // Lina trong phòng: hình vẽ lại chỉ khi đổi đồ hoặc đổi biểu cảm; đi lại chỉ là dời chỗ
 const lina = { x: 190, to: 190, then: null, walk: 0, sprite: null, key: "", foot: H - 1 };
@@ -200,21 +234,22 @@ function linaSprite() {
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
 function drawRoom() {
-  const min = clock.t.min;
+  const min = clock.t.min, se = season();
+  if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
   rg.clearRect(0, 0, RW, RH);
-  drawSky(rg, ox, min);
+  drawSky(rg, ox, min, se, performance.now());
   rg.drawImage(staticLayer, 0, 0);
   drawLampShade(rg, ox);
   const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
   const lx = Math.round(ox + lina.x - W / 2), ly = B + 2 - lina.foot - bob;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, lx, ly);
-  drawLight(rg, RW, ox, min);
+  drawLight(rg, RW, ox, min, se);
 }
 // màu viền trên/dưới (màn iPad rộng hơn phòng) tối theo giờ cho khớp phòng
 let lastDark = -1;
 function tintWrap() {
-  const d = skyAt(clock.t.min).dark;
+  const d = seasonSky(clock.t.min, season()).dark;
   if (Math.abs(d - lastDark) < 0.02) return; lastDark = d;
   const mix = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); const n = [22, 26, 66]; return `rgb(${v.map((c, i) => Math.round(c + (n[i] - c) * d)).join(",")})`; };
   $("roomWrap").style.background = `linear-gradient(${mix("#ffe6d3")} 50%,${mix("#c98d5e")} 50%)`;
@@ -227,7 +262,7 @@ function applyLang() {
   showClock(); renderTabs(); renderItems();
 }
 function showClock() {
-  $("clock").innerHTML = `${clockText(clock.t)} <small>${tr("day", { n: clock.t.day })}</small>`;
+  $("clock").innerHTML = `${clockText(clock.t)} <small>${dateText(clock.t.day)}</small>`;
 }
 
 // chạm phòng: chạm đồ đạc thì Lina đi tới rồi dùng, chạm chỗ khác thì đi tới đó
@@ -261,7 +296,8 @@ function use(k) {
   else if (k === "vanity") { react("happy"); const v = tr("vanity"); toast(v[Math.floor(Math.random() * v.length)]); }
   else if (k === "window") {
     const m = clock.t.min;
-    toast(tr(m < 300 || m >= 1260 ? "winNight" : m < 600 ? "winMorning" : m < 1080 ? "winDay" : "winEve"));
+    const sm = sunMin(m, season());
+    toast(sm >= 600 && sm < 1080 && Math.random() < 0.6 ? tr("winSeason")[season()] : tr(sm < 300 || sm >= 1260 ? "winNight" : sm < 600 ? "winMorning" : sm < 1080 ? "winDay" : "winEve"));
     react("smile");
   }
 }
@@ -270,7 +306,7 @@ function use(k) {
 function askSleep() {
   const late = clock.t.min < 7 * 60;
   sheet(`<div class="ttl px">${tr("bedtime")}</div><h3>${tr("sleepQ")}</h3><p>${tr("sleepP", { t: clockText(clock.t), w: timeText(WAKE), tmr: late ? "" : tr("tomorrow") })}</p>
-    <div class="row"><button class="pink" data-yes>Sleep</button><button data-no>Not yet</button></div>`, "sleep-ask");
+    <div class="row"><button class="pink" data-yes>${tr("sleep")}</button><button data-no>${tr("notYet")}</button></div>`, "sleep-ask");
   $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); goSleep(); };
   $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
 }
@@ -282,13 +318,58 @@ function goSleep() {
     const fresh = morningDue(clock.t, lastMorning);
     if (fresh) lastMorning = clock.t.day;
     persist();
-    f.textContent = `Day ${clock.t.day}`;
+    f.textContent = dateText(clock.t.day);
     setTimeout(() => {
       f.classList.remove("on"); clock.release("sleep"); react("happy", 3500);
-      toast(fresh ? tr("morningDay", { n: clock.t.day }) : tr("morning"));
+      morningNews(fresh);
+      if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
     }, 900);
   }, 1100);
 }
+
+// lời chào buổi sáng: ngày lễ > mùa mới > chào thường
+function morningNews(fresh) {
+  const day = clock.t.day, ev = eventOn(day), d = dateOf(day);
+  if (ev) toast(tr("evGreet")[ev.id]);
+  else if (fresh && d.date === 1 && day > 1) toast(tr("newSeason", { s: tr("seasons")[d.season] }));
+  else toast(fresh ? tr("morningDay", { n: day }) : tr("morning"));
+}
+
+// ---- quà buổi sáng: ngày thường xu, Chủ nhật 1 món chưa có ----
+function morningGift(day) {
+  const g = giftFor(day, owned, CATALOG), got = takeGift(g, coins, owned);
+  coins = got.coins; owned = got.owned; persist(); showCoins();
+  const wd = dateOf(day).weekday, it = g.kind === "item" && CATALOG.find((c) => c.code === g.code);
+  const pic = it ? `<img src="icon/hinh/${it.slot}/${it.id}.png" alt="">` : `<span class="coin-i"></span>`;
+  const head = it ? `<span class="tag">${tr("rarity")[it.rarity] || ""}</span><h3>${it.name}</h3><p>${tr("giftItem")}</p>`
+    : `<h3>${tr("giftCoins", { n: g.n })}</h3><p>${wd === 6 ? tr("giftAll") : tr("giftNext")}</p>`;
+  const wk = weekPlan().map((p) => `<span class="${p.weekday < wd ? "got" : p.weekday === wd ? "now" : ""}">${tr("wd")[p.weekday]}<small>${p.kind === "coins" ? p.n : "🎁"}</small></span>`).join("");
+  sheet(`<div class="ttl px">${tr("giftTitle")}</div>
+    <div class="gift"><div class="pic">${pic}</div><div>${head}</div></div>
+    <div class="wk">${wk}</div>
+    <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "gift");
+  const img = $("sheetCard").querySelector("img"); if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement("span"), { textContent: "🎁", style: "font-size:48px" })); };
+  $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); react("happy"); };
+}
+
+// ---- lịch: chạm đồng hồ hoặc Menu > Calendar ----
+function openCalendar() {
+  const day = clock.t.day, d = dateOf(day), first = day - d.date + 1, lead = dateOf(first).weekday;
+  let cells = tr("wd").map((w) => `<b>${w}</b>`).join("") + "<i></i>".repeat(lead);
+  for (let k = 0; k < SEASON_DAYS; k++) {
+    const dd = first + k, ev = eventOn(dd);
+    cells += `<span class="${dd === day ? "now" : ""}${ev ? " ev" : ""}"${ev ? ` title="${tr("ev")[ev.id]}"` : ""}>${k + 1}${ev ? "<em>★</em>" : ""}</span>`;
+  }
+  const nx = nextEvent(day), evLine = !nx ? "" : nx.inDays === 0 ? tr("evToday", { e: tr("ev")[nx.event.id] })
+    : nx.inDays === 1 ? tr("evTomorrow", { e: tr("ev")[nx.event.id] }) : tr("evIn", { e: tr("ev")[nx.event.id], n: nx.inDays });
+  sheet(`<div class="ttl px">${tr("calendar")}</div>
+    <h3 class="cal-h s-${seasonOf(day)}">${tr("yearSeason", { s: tr("seasons")[d.season], y: d.year })}</h3>
+    <div class="cal">${cells}</div>
+    <p class="cal-p"><span class="tag">${tr("today")}: ${dateText(day, true)}</span><br>${evLine}</p>
+    <div class="row"><button class="pink" data-no>${tr("back")}</button></div>`, "calendar");
+  $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+}
+$("clock").addEventListener("click", () => { if (!clock.reasons.some((k) => k !== "hidden")) openCalendar(); });
 
 // ================= phòng thử đồ (giữ như cũ, mở từ tủ) =================
 function cropImg(buf, sx = 0, sy = 0, sw = W, sh = H) {
@@ -394,12 +475,13 @@ function renderItems() {
   if (tab === "closet") { grid.innerHTML = ""; renderCloset(); return; }
   $("colors").classList.remove("looks");
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
-  const s = SLOT[tab], ids = Object.keys(s.set);
+  // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá)
+  const s = SLOT[tab], ids = Object.keys(s.set).filter((id) => has(tab, id));
   if (!s.need) ids.unshift("");
-  grid.innerHTML = ids.length ? ids.map((id) => {
+  grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
     return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : tr("none")}</button>`;
-  }).join("") : "";
+  }).join("") + (ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
     const l = lookWith(tab, b.dataset.i);
@@ -473,15 +555,17 @@ $("opts").addEventListener("change", (e) => {
 $("undo").addEventListener("click", () => {
   if (!history.length) return; look = history.pop(); $("undo").disabled = !history.length; drawScene(); renderTabs(); renderItems(); persist();
 });
-const pick = (o) => { const ks = Object.keys(o); return ks[Math.floor(Math.random() * ks.length)]; };
+// Surprise me chỉ chọn đồ đã có
+const ownedIds = (k) => Object.keys(SLOT[k].set).filter((id) => owned.has(`${k}/${id}`));
+const pickIn = (k) => { const ks = ownedIds(k); return ks[Math.floor(Math.random() * ks.length)]; };
 const any = (a) => a[Math.floor(Math.random() * a.length)];
 // đồ mặc chính luôn có; phụ kiện mỗi ô có xác suất riêng để không đeo hết cùng lúc
 const CHANCE = { dress: 0.3, socks: 0.7, shoes: 1, hat: 0.2, headband: 0.25, clip: 0.25, bow: 0.2, tie: 0.4, earrings: 0.3, necklace: 0.3, bracelet: 0.25, glasses: 0.15, bag: 0.3, other: 0.15, back: 0.08 };
 $("rand").addEventListener("click", () => change(() => {
-  const l = { skin: look.skin, eye: look.eye, hair: { id: pick(SLOT.hair.set), color: any(HAIRPAL) } };
+  const l = { skin: look.skin, eye: look.eye, hair: { id: pickIn("hair") || look.hair.id, color: any(HAIRPAL) } };
   for (const s of SLOTS) if (s.k !== "hair") {
-    const has = Object.keys(s.set).length && (s.need || Math.random() < (CHANCE[s.k] ?? 0.3));
-    l[s.k] = has ? { id: pick(s.set), colors: [any(PAL), any(PAL), any(PAL)] } : null;
+    const want = ownedIds(s.k).length && (s.need || Math.random() < (CHANCE[s.k] ?? 0.3));
+    l[s.k] = want ? { id: pickIn(s.k), colors: [any(PAL), any(PAL), any(PAL)] } : null;
   }
   if (l.bottom && l.skirt) l[Math.random() < 0.5 ? "bottom" : "skirt"] = null;
   if (look.tuck === false) l.tuck = false;
@@ -524,22 +608,25 @@ function openMenu() {
     <div class="menu">
       <ul>
         <li><button class="pink" data-close>${tr("back")}</button></li>
+        <li><button class="sea" data-cal>${tr("calendar")}</button></li>
         <li><button data-backup>${tr("saveBk")}</button></li>
         <li><button data-restore>${tr("openBk")}</button></li>
-        <li><button class="lav" data-lang>${tr("lang")}</button></li>
         <li><button data-go="kho.html">${tr("allItems")}</button></li>
         <li><button data-go="../../">${tr("home")}</button></li>
       </ul>
       <div class="info px">
         <span class="tag">${tr("paused")}</span>
-        <h4>${tr("day", { n: clock.t.day })} · ${clockText(clock.t)}</h4>
+        <h4>${dateText(clock.t.day)} · ${clockText(clock.t)}</h4>
+        <p><span class="coin-i"></span>${tr("coinsN", { n: coins })} · ${tr("ownedN", { n: owned.size, all: CATALOG.length })}</p>
         <p>${tr("bkInfo")}</p>
         <span class="tag">${backupNoteT(Date.now(), at)}</span>
+        <div class="opts"><button class="lav" data-lang>${tr("lang")}</button></div>
       </div>
     </div>`, "menu");
   const c = $("sheetCard");
   c.querySelector("[data-close]").onclick = closeSheet;
   c.querySelector("[data-backup]").onclick = saveBackup;
+  c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
@@ -573,7 +660,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -585,12 +672,16 @@ function apply(d) {
   if (d.look) look = migrateLook(d.look);
   closet = d.closet.map(migrateLook);
   clock.set(d.life); lastMorning = d.life.lastMorning;
+  coins = d.coins || 0;
+  // ván cũ chưa có owned: đồ khởi đầu + đồ đang mặc + đồ trong My closet đều tính là đã có
+  owned = d.owned && d.owned.length ? new Set(d.owned) : startOwned(CATALOG, [look, ...closet]);
   history = []; $("undo").disabled = true;
-  drawScene(); renderTabs(); renderItems(); showClock();
+  drawScene(); renderTabs(); renderItems(); showClock(); showCoins();
 }
 let fromDisk = null;
 try { fromDisk = readSave(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
 if (fromDisk) apply(fromDisk);
+if (!owned) owned = startOwned(CATALOG, [look]);
 (async () => {
   try {
     if (!window.claude) return;
@@ -629,7 +720,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { clock, get look() { return look; }, lina, openDress, closeDress, goSleep, openMenu };   // để kiểm thử
+window.__fashionista = { clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
 let tt; function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
