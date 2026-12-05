@@ -28,9 +28,11 @@ Trước đó, làm xong và đã gộp vào `main` 6 PR trong repo này:
 - **#5** Âm thanh: 2 nút Sound và Music trên thanh trên cùng, nhạc nền kiểu hộp nhạc, chạm vào con vật thì nó kêu. Tất cả âm thanh tạo bằng Web Audio, không dùng file.
 - **#6** Trời: ngày/đêm theo giờ thật (bình minh 5–7h, hoàng hôn 17–19h, đêm có sao và trăng), thỉnh thoảng có mưa (cứ 40 phút thì có 30% khả năng mưa 7 phút; cây khát trên trại mình được tưới miễn phí, có tiếng mưa), thú chớp mắt (trừ ong).
 
-Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v15`. Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
+Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v16`. Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
 
 ## Luật phải giữ
+
+- Font: chữ là Pixelify Sans, riêng số 0–9 lấy từ Jersey 15 (`fonts/jersey15-latin.woff2`) vì số 2 và 5 của Pixelify khó phân biệt (Clair báo 05/12).
 
 - `sw.js` luôn hỏi GitHub bản mới (`cache: "no-cache"`), vì trước đó trình duyệt giữ bản cũ tới 10 phút sau khi gộp (05/12: Clair không thấy tab Tools).
 
