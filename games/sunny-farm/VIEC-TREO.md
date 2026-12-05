@@ -12,6 +12,9 @@ Game nông trại pixel cho các bé chơi trên iPad (để ngang). Chữ trong
 
 ## Bàn giao gần nhất (05/12/2026)
 
+**Phân bón, thu hoạch nhanh, đào cây, chuồng 3 con** (PR chờ Clair gộp). Trên sân, góc phải có 3 nút: **Fertilizer** (phân bón, mua ở chợ Beary tab Tools, 10 xu một bao; chọn nút rồi chạm cây đang lớn thì cây lớn gấp đôi tốc độ, mỗi cây một bao), **Dig up** (chạm cây chưa từng được tưới thì đào lên, trả lại hạt và bao phân nếu đã bón; đào xong nút tự tắt), **Harvest all** (Clair chọn kiểu này: một nút gom hết cây chín và sản phẩm thú). Mỗi chuồng nuôi tối đa 3 con cùng loại: mua thú thì vào chuồng cùng loại còn chỗ trước, rồi mới tới chuồng trống; cho ăn tốn 1 bắp mỗi con (thiếu bắp thì 3 xu mỗi con), thu được bằng số con. Ván cũ giữ nguyên (chuồng cũ tính là 1 con). Bộ nhớ đệm lên `v14`.
+
+
 **Đồ trang trí có buff nhẹ** (PR chờ Clair gộp, Clair chọn "mỗi món một buff"): Tulips, Oak tree cây lớn nhanh 3%; Pine thú nhanh 3%; Roses bán thêm 3% xu; Dog giữ như cũ (bắt trộm); Cat 10% thu hoạch được thêm 1; Lantern +5% XP; Tractor cây nhanh 5%; Fountain thú nhanh 5%; Rainbow +5% xu và +5% XP. Mua trùng không cộng thêm; xu thêm chỉ tính khi bán ở chợ, không tính đơn hàng/hộp quà. Chạm đồ trang trí trên trại hiện dòng nhắc buff; chợ ghi buff từng món. Bộ nhớ đệm lên `v13`.
 
 
@@ -25,7 +28,7 @@ Trước đó, làm xong và đã gộp vào `main` 6 PR trong repo này:
 - **#5** Âm thanh: 2 nút Sound và Music trên thanh trên cùng, nhạc nền kiểu hộp nhạc, chạm vào con vật thì nó kêu. Tất cả âm thanh tạo bằng Web Audio, không dùng file.
 - **#6** Trời: ngày/đêm theo giờ thật (bình minh 5–7h, hoàng hôn 17–19h, đêm có sao và trăng), thỉnh thoảng có mưa (cứ 40 phút thì có 30% khả năng mưa 7 phút; cây khát trên trại mình được tưới miễn phí, có tiếng mưa), thú chớp mắt (trừ ong).
 
-Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v13`. Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
+Bộ nhớ đệm offline hiện là `minicorner-sunnyfarm-v14`. Đổi hay thêm file nào thì tăng số này và thêm tên file vào danh sách trong `sw.js`.
 
 ## Luật phải giữ
 
