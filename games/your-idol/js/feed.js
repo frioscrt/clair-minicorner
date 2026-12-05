@@ -11,7 +11,8 @@ export function npcFeed(rnd, trends, followers) {
     const tr = trends.find(t => t.topic === n.topic) || (rnd() < 0.35 ? pick(rnd, trends) : null);
     const topic = tr ? tr.topic : n.topic;
     out.push({ handle: n.handle, color: n.color, topic, trendTag: tr ? tr.tag : null,
-      caption: pick(rnd, NPC_CAPTIONS[topic]), likes: randInt(rnd, 40, 400) + Math.round(followers * 0.05) });
+      caption: pick(rnd, NPC_CAPTIONS[topic]), likes: randInt(rnd, 40, 400) + Math.round(followers * 0.05),
+      type: rnd() < 0.3 ? "video" : "photo" });
   }
   return out;
 }
