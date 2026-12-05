@@ -267,7 +267,7 @@ export const EXPRESSIONS = [
   E("situational", "confused", "Confused", "Bối rối", "normal", "wavy", "worried", ["quest", "sweats"]),
   E("situational", "dizzy", "Dizzy", "Chóng mặt", "swirl", "wavy", "worried", ["swirl"]),
   E("situational", "sick", "Sick", "Mệt / Ốm", "half", "wavy", "worried", ["sick", "sweats", "noBlush"]),
-  E("situational", "sleepy", "Sleepy", "Buồn ngủ", "sleepy", "ooh", "flat", ["zzz"]),
+  E("situational", "sleepy", "Sleepy", "Buồn ngủ", "half", "small", "normal", ["zzz"]),   // Clair chọn kiểu A 05/12: lim dim, mỉm nhỏ
   E("situational", "tired", "Tired", "Mệt mỏi", "half", "flat", "worried", ["bags", "puff"]),
   E("situational", "hungry", "Hungry", "Đói", "up", "drool", "up", ["bubble"]),
   E("situational", "full", "Full", "No", "smile", "cat", "normal", ["blush"]),
