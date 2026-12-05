@@ -93,14 +93,45 @@ const lastSlot = {};
 const $ = (id) => document.getElementById(id);
 
 // ---- vẽ ----
-function toCanvas(buf, cv, sx = 0, sy = 0, sw = W, sh = H) {
-  cv.width = sw; cv.height = sh;
+function cropImg(buf, sx = 0, sy = 0, sw = W, sh = H) {
   const img = new ImageData(sw, sh);
   for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
     const s = ((y + sy) * W + x + sx) * 4, d = (y * sw + x) * 4;
     img.data[d] = buf[s]; img.data[d + 1] = buf[s + 1]; img.data[d + 2] = buf[s + 2]; img.data[d + 3] = buf[s + 3];
   }
-  cv.getContext("2d").putImageData(img, 0, 0);
+  return img;
+}
+function toCanvas(buf, cv, sx = 0, sy = 0, sw = W, sh = H) {
+  cv.width = sw; cv.height = sh; cv.getContext("2d").putImageData(cropImg(buf, sx, sy, sw, sh), 0, 0);
+}
+// Hình nhỏ (bảng chọn, tủ look) vẽ dần, mỗi khung hình vài cái, để bấm nút không bị đứng trang.
+// Hình đã vẽ được nhớ lại (theo bộ đồ + khung cắt), lần sau hiện ngay.
+const thumbCache = new Map(), THUMB_MAX = 400;
+let jobs = [], pumping = false;
+function paintLater(cv, l, crop, lane) {
+  const [sx, sy, sw, sh] = crop, key = JSON.stringify(l) + "|" + crop.join(",");
+  if (cv.width !== sw) cv.width = sw;
+  if (cv.height !== sh) cv.height = sh;
+  const hit = thumbCache.get(key);
+  if (hit) { cv.getContext("2d").putImageData(hit, 0, 0); return; }
+  jobs.push({ cv, l, crop, key, lane });
+  if (!pumping) { pumping = true; requestAnimationFrame(pump); }
+}
+function dropJobs(lane) { jobs = jobs.filter((j) => j.lane !== lane); }
+function pump() {
+  const t0 = performance.now();
+  while (jobs.length && performance.now() - t0 < 12) {
+    const j = jobs.shift();
+    if (!j.cv.isConnected) continue;
+    let img = thumbCache.get(j.key);
+    if (!img) {
+      img = cropImg(drawLina(j.l), ...j.crop);
+      thumbCache.set(j.key, img);
+      if (thumbCache.size > THUMB_MAX) thumbCache.delete(thumbCache.keys().next().value);
+    }
+    j.cv.getContext("2d").putImageData(img, 0, 0);
+  }
+  if (jobs.length) requestAnimationFrame(pump); else pumping = false;
 }
 // cảnh bến cảng lúc hoàng hôn, vẽ pixel một lần
 const bg = (() => {
@@ -151,9 +182,10 @@ function renderItems() {
     const on = (look[tab]?.id || "") === id;
     return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : "None"}</button>`;
   }).join("") : "";
+  dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
-    const l = lookWith(tab, b.dataset.i), [sx, sy, sw, sh] = cropFor(tab, l);
-    toCanvas(drawLina(l), b.querySelector("canvas"), sx, sy, sw, sh);
+    const l = lookWith(tab, b.dataset.i);
+    paintLater(b.querySelector("canvas"), l, cropFor(tab, l), "items");
   });
   renderColors();
 }
@@ -227,7 +259,8 @@ function renderCloset() {
   const box = $("closet");
   if (!closet.length) { box.innerHTML = `<p class="empty">Saved looks show up here.</p>`; return; }
   box.innerHTML = closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="Wear look ${i + 1}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="Delete look ${i + 1}">×</span></button>`).join("");
-  box.querySelectorAll(".look").forEach((b, i) => toCanvas(drawLina(closet[i]), b.querySelector("canvas"), 6, 0, 60, 144));
+  dropJobs("closet");
+  box.querySelectorAll(".look").forEach((b, i) => paintLater(b.querySelector("canvas"), closet[i], [6, 0, 60, 144], "closet"));
 }
 $("closet").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
