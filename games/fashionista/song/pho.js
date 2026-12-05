@@ -15,6 +15,7 @@ export const STREET_SPOTS = {
   cafe:  { x0: 686,  x1: 934,  y0: 0,   go: 856 },
   bench: { x0: 1104, x1: 1216, y0: 108, go: 1160 },
   sea:   { x0: 960,  x1: SW,   y0: 0, y1: 116, go: 1080 },
+  lane:  { x0: 0,    x1: 90,   y0: 120, go: 30 },      // Mốc 5: biển chỉ đường sang Maple Lane (khu phố 2)
 };
 export const HOME_X = 140, SHOP_X = 578;
 
@@ -23,7 +24,7 @@ const FONT = {
   A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110", E: "111100110100111",
   F: "111100110100100", I: "111010010010111", L: "100100100100111", M: "1000111011101011000110001", N: "1000111001101011001110001",
   O: "010101101101010", P: "110101110100100", Q: "01101001100110110111", S: "011100010001110", T: "111010010010010",
-  U: "101101101101111", R: "110101110101101", Y: "101101010010010", 1: "010110010010111", 2: "110001010100111", " ": "000000000000000",
+  U: "101101101101111", H: "101101111101101", G: "011100101101011", W: "1000110001101011010101010", K: "101101110101101", V: "101101101101010", R: "110101110101101", Y: "101101010010010", 1: "010110010010111", 2: "110001010100111", " ": "000000000000000",
 };
 export function pixText(g, s, x, y, col, k = 1) {
   g.fillStyle = col;
@@ -35,10 +36,10 @@ export function pixText(g, s, x, y, col, k = 1) {
 }
 export const pixWidth = (s, k = 1) => [...s].reduce((n, ch) => n + ((FONT[ch] || FONT[" "]).length / 5 + 1) * k, 0) - k;
 
-function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+export function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 
 // cửa sổ có khung trắng, hai ô kính, rèm tuỳ màu
-function win(g, x, y, w, h, curtain, box) {
+export function win(g, x, y, w, h, curtain, box) {
   R(g, x - 2, y - 2, w + 4, h + 4, "#fffaf2"); R(g, x, y, w, h, "#9fd0f0");
   R(g, x, y, w, Math.round(h * 0.4), "#bfe3f5"); R(g, x + 2, y + 2, 2, h - 6, "#e6f6ff");
   R(g, x + Math.floor(w / 2) - 1, y, 2, h, "#fffaf2"); R(g, x, y + Math.floor(h / 2) - 1, w, 2, "#fffaf2");
@@ -49,12 +50,12 @@ function win(g, x, y, w, h, curtain, box) {
     for (let i = 0; i < w; i += 5) { R(g, x + i, y + h + 1, 4, 4, "#3fae86"); R(g, x + i + 1, y + h, 2, 2, box); }
   }
 }
-function lamp(g, x) {
+export function lamp(g, x) {
   R(g, x - 2, 22, 4, B - 22, "#3d4f86"); R(g, x - 5, B - 8, 10, 8, "#33416e"); R(g, x - 3, 60, 6, 3, "#33416e");
   R(g, x - 8, 4, 16, 4, "#33416e"); R(g, x - 6, 8, 12, 12, "#fff4d0"); R(g, x - 6, 8, 12, 1, "#33416e"); R(g, x - 4, 20, 8, 3, "#33416e");
 }
 // cây to, tán đổi theo mùa (k: phóng to)
-function tree(g, x, top, season, k = 1) {
+export function tree(g, x, top, season, k = 1) {
   const tw = Math.round(9 * k), ty = top + Math.round(50 * k);
   R(g, x - (tw >> 1), ty, tw, B - ty, "#8f5f3c"); R(g, x - (tw >> 1), ty, 3, B - ty, "#a8704a");
   R(g, x - tw, B - 5, tw * 2 + 1, 5, "#7a4e30");
@@ -72,7 +73,7 @@ function tree(g, x, top, season, k = 1) {
   g.fillStyle = col[2];
   for (let i = 0; i < 40; i++) { const a = i * 2.4, rr = P(6 + (i * 7) % 26); g.fillRect(Math.round(x + Math.cos(a) * rr), Math.round(top + P(24) + Math.sin(a) * rr * 0.8), 3, 3); }
 }
-function snowCap(g, x, y, w) { R(g, x, y - 3, w, 4, "#ffffff"); R(g, x + 2, y + 1, w - 4, 1, "#e6eef8"); }
+export function snowCap(g, x, y, w) { R(g, x, y - 3, w, 4, "#ffffff"); R(g, x + 2, y + 1, w - 4, 1, "#e6eef8"); }
 // ma-nơ-canh mặc váy (to gần nửa Lina)
 function mannequin(g, mx, c1, c2) {
   R(g, mx - 2, 132, 4, 16, "#8f5f3c"); R(g, mx - 9, 147, 18, 3, "#8f5f3c");
@@ -82,7 +83,7 @@ function mannequin(g, mx, c1, c2) {
   g.fillStyle = c1; g.beginPath(); g.moveTo(mx - 9, 99); g.lineTo(mx + 9, 99); g.lineTo(mx + 20, 132); g.lineTo(mx - 20, 132); g.fill();
   R(g, mx - 20, 130, 40, 2, c2); for (let x = mx - 16; x < mx + 16; x += 8) R(g, x, 106 + ((x / 8) & 1) * 10, 3, 3, "#ffffff");
 }
-function pot(g, x, w, winter) {
+export function pot(g, x, w, winter) {
   R(g, x, 138, w, 22, "#e86a3a"); R(g, x - 2, 135, w + 4, 4, "#ff8a5a"); R(g, x + 2, 140, 3, 16, "#ff9f7a");
   const lf = winter ? "#2f7f62" : "#3fae86", c = x + (w >> 1);
   R(g, c - 2, 104, 5, 32, lf); R(g, c - 9, 112, 8, 5, lf); R(g, c + 2, 118, 9, 5, lf); R(g, c - 10, 124, 9, 5, lf); R(g, c + 3, 108, 7, 5, lf);
@@ -212,7 +213,23 @@ export function drawStreet(season = "spring") {
   for (const lx of [1112, 1204]) { R(g, lx, 110, 5, 76, "#33416e"); R(g, lx - 3, 184, 11, 3, "#33416e"); }
   if (winter) { R(g, 1104, 148, 112, 3, "#ffffff"); R(g, 1108, 112, 104, 3, "#ffffff"); }
   lamp(g, 1232);
+  signpost(g, 24, "MAPLE LN", -1);
   return c;
+}
+
+// biển chỉ đường (Mốc 5): cột gỗ, tấm bảng mũi tên; dir = -1 chỉ trái, 1 chỉ phải
+export function signpost(g, x, text, dir, y = 128) {
+  const w = pixWidth(text, 2) + 16, bx = dir < 0 ? x - 12 : x - w + 12;
+  R(g, x - 2, y - 4, 5, B - y + 4, "#8f5f3c"); R(g, x - 2, y - 4, 2, B - y + 4, "#a8704a"); R(g, x - 6, B - 4, 13, 4, "#7a4e30");
+  R(g, bx - 1, y - 1, w + 2, 20, "#5a3a4a");
+  R(g, bx, y, w, 18, "#fff6ea"); R(g, bx, y + 16, w, 2, "#e8b9c6");
+  g.fillStyle = "#5a3a4a"; g.beginPath();
+  if (dir < 0) { g.moveTo(bx, y - 1); g.lineTo(bx - 10, y + 9); g.lineTo(bx, y + 19); } else { g.moveTo(bx + w, y - 1); g.lineTo(bx + w + 10, y + 9); g.lineTo(bx + w, y + 19); }
+  g.fill();
+  g.fillStyle = "#fff6ea"; g.beginPath();
+  if (dir < 0) { g.moveTo(bx, y); g.lineTo(bx - 8, y + 9); g.lineTo(bx, y + 18); } else { g.moveTo(bx + w, y); g.lineTo(bx + w + 8, y + 9); g.lineTo(bx + w, y + 18); }
+  g.fill();
+  pixText(g, text, bx + 8, y + 4, "#3aa3b0", 2);
 }
 
 // cửa sổ (toạ độ phố) sáng đèn ban đêm; cửa hàng chỉ sáng khi đang mở
@@ -300,8 +317,8 @@ export function drawStreetLight(g, cam, vw, min, season, open) {
 }
 
 // biển treo cửa hàng: Open (mở) / Closed (đóng), vẽ đè lên lớp tĩnh
-export function drawShopSign(g, cam, open) {
-  const t = open ? "OPEN" : "CLOSED", w = pixWidth(t, 2), x = 578 - cam - Math.floor((w + 12) / 2), y = 98;
+export function drawShopSign(g, cam, open, at = 578) {
+  const t = open ? "OPEN" : "CLOSED", w = pixWidth(t, 2), x = at - cam - Math.floor((w + 12) / 2), y = 98;
   g.fillStyle = "#5a3a4a"; g.fillRect(x + 8, y - 6, 2, 6); g.fillRect(x + w + 2, y - 6, 2, 6);
   g.fillStyle = open ? "#fff6ea" : "#5a3a4a"; g.fillRect(x, y, w + 12, 16);
   g.fillStyle = open ? "#3aa3b0" : "#ffd86b"; g.fillRect(x, y + 14, w + 12, 2);

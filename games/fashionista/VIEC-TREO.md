@@ -10,7 +10,8 @@ Thứ tự làm, **mỗi dòng một phiên**:
 
 **Kế hoạch 10 phiên vẽ đồ đã xong (05/12, Phiên 10 = PR #26): kho đủ 514/514 món.** Việc tiếp theo, mỗi dòng một phiên:
 
-- [ ] **Mốc 4 cuộc sống** (NPC có giờ giấc): đã làm, PR chờ Clair xem và gộp (xem Bàn giao gần nhất). Mốc 1 (PR #38), Mốc 2 (PR #40), Mốc 3 (PR #41) đã gộp + đăng. Mốc kế: Mốc 5 (trang trí căn hộ), xen kẽ với nhiệm vụ.
+- [ ] **Mốc 5 cuộc sống** (đổi kiểu đồ đạc + tiệm nội thất Lumi Home ở phố Maple Lane): đã làm, PR chờ Clair xem và gộp (xem Bàn giao gần nhất). Mốc 1–4 (PR #38, #40, #41, #43) đã gộp + đăng. Mốc kế: Mốc 6 (nhà riêng), xen kẽ với nhiệm vụ.
+- [ ] 06/12 (Clair): sau này Clair nhờ ChatGPT vẽ riêng từng NPC rồi đưa Claude vẽ lại bằng code để NPC trông khác Lina.
 - [ ] Đợt 1 nhiệm vụ (8–10 màn), rồi Đợt 2, Đợt 3 như "Phương án đã chốt"
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
 
@@ -56,7 +57,9 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 4. NPC có giờ giấc: 2–3 NPC đầu.
    - Chốt 06/12 (A1 B2 C1): **Mira** (phụ quán cà phê, thích cute/casual), **Madame Rose** (chủ Lumi Boutique, elegant/vintage), **Kai** (nhiếp ảnh gia đường phố, street/sporty; sau này dẫn vào nhiệm vụ chụp ảnh Đợt 1). Vẽ bằng `drawLina` với tóc/da/đồ riêng, mỗi người 4 bộ theo mùa. Chạm NPC: hộp thoại kiểu RPG có mặt NPC, câu theo giờ/mùa/lễ + nhận xét bộ Lina đang mặc theo gu + tim thân thiết (mỗi ngày nói lần đầu +1, mặc hợp gu +1, tối đa 10; mốc 5 và 10 có câu riêng). Chưa có thưởng.
    - Giờ giấc: Mira quán 7–15h, ghế công viên 15–18h, ngắm biển 18–20h · Rose trước tiệm 9–12h, trong tiệm 12–21h · Kai (T2–T7) biển 10–13h, quán 13–15h, công viên 16–20h; Chủ nhật quán 13–18h. Ngoài giờ ở nhà.
-5. Trang trí căn hộ: đặt, dời, cất đồ nội thất, có lưu.
+5. Trang trí căn hộ.
+   - Chốt 06/12: đồ đạc **không dời chỗ**. Phòng có 10 chỗ cố định (giường, đèn đầu giường, chậu cây, bàn trang điểm, tủ quần áo, tranh, kệ treo tường, đồng hồ treo tường, thảm, rèm), mỗi chỗ nhiều kiểu vẽ bằng code, mua kiểu nào thì chọn để thay món ở chỗ đó. Kiểu đi theo 4 bộ: Cozy (phòng cũ, có sẵn), Pastel Princess, Mint Modern, Vintage; phối lẻ được.
+   - Mua ở tiệm nội thất **Lumi Home** trên phố mới **Maple Lane** (biển chỉ đường ở đầu trái phố chính). Các toà vẽ rõ chức năng bằng code (tủ kính bày đồ) để nhìn là biết chỗ nào chạm được; toà chưa dùng thì đóng ván, bảng "Coming soon".
 6. Nhà riêng (Claude đề xuất cách mở trước khi làm).
 
 ### Dáng Lina: nửa chibi (chốt 05/12)
@@ -111,6 +114,8 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Bàn giao gần nhất
 
+- 06/12 · **Mốc 5 cuộc sống xong, PR chờ gộp.** Đồ đạc căn hộ tách thành 10 chỗ cố định (`song/noi-that.js`: dữ liệu chỗ, 4 kiểu mỗi chỗ, khuôn vẽ chung giường/tủ/rèm, mua, đổi, vẽ). Kiểu Cozy vẽ y phòng cũ; thêm đồng hồ treo tường (kim chạy theo giờ trong game, chạm thì Lina đọc giờ). Ở nhà có nút **Decorate**: đồng hồ dừng, mọi món nhấp nháy viền, chạm món thì thanh dưới đáy hiện các kiểu đã có để đổi ngay. Phố mới **Maple Lane** (`song/pho-2.js`, rộng 760): góc cây, toà tím đóng ván "Coming soon" (chạm thì Lina nói còn đóng cửa), tiệm **Lumi Home** (bảng xanh, mái hiên bạc hà, tủ kính bày phòng mẫu: sofa, đèn cây, cây, tủ, tranh; biển Open/Closed, mở 9–21h), biển "PORT LUMI" để quay lại. Phố chính thêm biển "MAPLE LN" ở đầu trái. Trong tiệm: bảng theo bộ (tab 4 bộ, đếm n/10), mỗi món có hình, giá, nút Mua / Thiếu n xu / Dùng / Đang dùng; mua xong để trong kho, bấm "Dùng" mới thay. Giá mỗi kiểu: giường 200, tủ 220, bàn trang điểm 140, đèn 80, rèm 60, cây 50, đồng hồ 50, tranh 40, kệ 40, thảm 40 (một bộ 920 xu). Ván v7 = v6 + `home` ({use, own}) + chỗ đứng có thể là "lane". Sửa kèm: từ Mốc 3 khung cửa sổ trong phòng bị lệch 40 điểm ảnh so với ô trời (trời chỉ lộ một nửa), giờ khớp. `kiem-gio.mjs` 118 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/moc-5/`. Thử bằng Playwright (không tải được font nên ảnh dùng chữ thay thế), chưa thử máy thật. Chưa có: chủ tiệm Lumi Home, NPC trên Maple Lane, toà "Coming soon" để dành cho tiệm sau.
+
 - 06/12 · **Mốc 4 cuộc sống xong, PR chờ gộp.** Ba NPC đứng trên phố theo giờ giấc (`song/npc.js`: dữ liệu NPC, bảng giờ, bộ đồ theo mùa, gu, tim, toàn bộ lời thoại Anh/Việt; thêm NPC = thêm một mục). Chưa nói chuyện hôm nay thì trên đầu có bong bóng "…". Chạm NPC: Lina đi tới cạnh rồi mở hộp thoại ở đáy màn (mặt NPC, tên, ♥ n/10, "+n ♥"), chạm để sang câu, đồng hồ dừng khi nói chuyện; Lina đổi mặt theo nhận xét (mê → háo hức, chê → ngượng). Madame Rose trong tiệm (12–21h): nút "Talk to Madame Rose" ở đầu cửa hàng. Menu > Friends: danh sách 3 người (chưa gặp thì "???" và hình tối), tim, gu, thường gặp ở đâu lúc mấy giờ. Ván v6 = v5 + `friends`. `kiem-gio.mjs` 102 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/moc-4/`. Thử bằng Playwright (chạm NPC thật thì mở được hộp thoại), không tải được font nên ảnh dùng chữ thay thế, chưa thử máy thật. Chưa có: NPC đi lại giữa các chỗ (chỉ hiện/ẩn khi đổi khung giờ), quà khi thân, đồ lễ cho NPC.
 
 - 06/12 · **Mốc 3 cuộc sống xong, đã gộp + đăng (PR #41).** Căn hộ thêm cửa xanh bên trái (phòng rộng thêm 40 điểm ảnh, đồ đạc cũ dời sang phải; `DX` trong `song/phong.js`). Chạm cửa là ra phố (màn mờ ngắn), nút góc phải đổi thành "Home"; trên phố chạm cửa nhà số 12 là về. Phố (`song/pho.js`, rộng 800, camera theo Lina): trời, mặt trời/trăng, mây, biển xa có thuyền buồm, cảnh theo mùa (cây đổi màu, tuyết trên mái và mái hiên, hoa/lá/tuyết rơi), tối thì đèn đường và cửa sổ sáng. Quán cà phê, ghế công viên, biển chạm vào chỉ có câu nói (chỗ cho NPC Mốc 4). Cửa hàng (`song/cua-hang.js`): như Phương án đã chốt; kệ của ngày lưu vào ván lần đầu mở tiệm nên mua xong vẫn y kệ. Ván v5 = v4 + `place` (nhà/phố, chỗ đứng) + `shop` ({day, style, codes}); mở lại game Lina đứng đúng chỗ cũ. `kiem-gio.mjs` 79 ca + 1 ca cố ý sai. Clair chốt thêm: quà Chủ nhật cũng không ra đồ giới hạn (`isLimited` trong `song/cua-hang.js`, dùng chung cho tiệm và quà); nhà cửa vẽ to hơn Lina (phố rộng 1240, chỉ thấy tầng trệt, cửa cao hơn đầu Lina, bảng hiệu nằm ngay trên cửa để không bị đồng hồ che). Ảnh ở thư mục dự án `fashionista/moc-3/`. Thử bằng Playwright (không tải được font nên ảnh dùng chữ thay thế), chưa thử máy thật.
@@ -133,6 +138,8 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Đã bác
 
+- 06/12 · Trang trí kiểu kéo thả, dời/cất đồ tự do (A2 B1 C1 lúc đầu): Clair không muốn dời đồ, chỉ đổi kiểu từng món ở chỗ cố định.
+- 06/12 · Catalog mua nội thất ngay trong căn hộ: Clair chọn tiệm nội thất ở khu phố khác.
 - 05/12 · Mũ đội thấp, ôm sát đầu, giấu hết tóc trên vành: Clair chê dễ sót, không đẹp; mũ đè nhiều tóc thì nhích lên cho lộ tóc phồng.
 - 05/12 · Tô lại toàn bộ tóc cho mượt (gộp mái thành một khối, viền nhạt): Clair thấy tóc cũ ổn, chỉ bím và chỏm u là xấu. Bản thử nằm ở nhánh `claude/fashionista-toc-muot-…`, không dùng.
 - 05/12 · Dáng chibi hẳn (~2,4 đầu) và giữ dáng cũ chỉ đổi mặt: Clair chọn nửa chibi.

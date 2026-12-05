@@ -166,6 +166,26 @@ h2::before{content:"✦ ";color:var(--pink)}
 .friend .hs{color:#e0485e;font:400 20px var(--pxf)}
 .friend p{margin:2px 0 0!important;font-size:17px!important;line-height:1.25}
 @media(prefers-reduced-motion:reduce){.talk-box .nx{animation:none}}
+/* ---- trang trí (Mốc 5): thanh chọn kiểu ở đáy màn, tiệm nội thất ---- */
+#deco{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(820px,calc(100% - 28px));--f:var(--cream);border-radius:16px;padding:10px 14px 12px;z-index:2}
+#deco .dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#deco .dh b{--f:var(--pink);color:#fff;font:400 21px/1 var(--pxf);padding:6px 12px;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+#deco .dh span{font:400 19px var(--pxf);color:var(--ink2);flex:1}
+#deco .dh button{min-height:36px;font-size:19px}
+.styles{display:flex;gap:8px;overflow-x:auto;padding:8px 3px 3px;scrollbar-width:none}
+.styles button,.fgrid .fcard{--f:var(--paper);flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 5px;font:400 16px/1.1 var(--pxf);height:auto;position:relative}
+.styles canvas,.fgrid canvas{width:72px;height:72px;image-rendering:pixelated}
+.styles button[aria-pressed=true],.fgrid .fcard.on{--f:var(--mint,#bfe8dc)}
+.styles button[aria-pressed=true]::after{content:"✓";position:absolute;top:-8px;right:-8px;width:22px;height:22px;display:grid;place-items:center;background:var(--butter);color:var(--ink);font-size:17px;border:3px solid var(--ink);border-radius:50%}
+.deco-note{margin:6px 3px 0;font:400 17px var(--pxf);color:var(--ink2)}
+.ftabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
+.ftabs button{min-height:34px;font-size:18px;--f:var(--cream)}
+.ftabs button[aria-selected=true]{--f:var(--sea);color:#fff}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 8px}
+.fgrid .act{min-height:30px;font-size:17px;padding:0 8px;margin-top:3px}
+.fhead{display:flex;align-items:center;gap:12px;margin:0 0 8px}.fhead p{margin:0!important;flex:1;font-size:17px!important}
+.fgrid .price{display:flex;align-items:center;font:400 17px var(--pxf)}
+.fgrid .own{font:400 16px var(--pxf);color:var(--sea2)}
 /* ---- cầm dọc: bắt xoay máy ---- */
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--sea);color:#fff6ea;place-items:center;text-align:center;padding:24px}
 #rotate b{display:block;font:400 34px var(--pxf);margin:12px 0 6px}
@@ -185,10 +205,11 @@ h2::before{content:"✦ ";color:var(--pink)}
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
     <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div></div>
-    <div class="hud-r"><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+    <div class="hud-r"><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
   <div id="fade" aria-hidden="true"></div>
+  <div id="deco" class="px" hidden><div class="dh"><b class="px" id="decoTitle">Decorate</b><span id="decoHint"></span><button class="sea" id="decoDone" data-t="decoDone">Done ✓</button></div><div class="styles" id="decoStyles"></div><p class="deco-note" id="decoNote" hidden></p></div>
 </div>
 
 <div id="dress" hidden aria-label="Fitting room">
@@ -245,7 +266,9 @@ import { giftFor, takeGift, startOwned, weekPlan } from "./song/qua.js";
 import { dateOf, seasonOf, eventOn, nextEvent, sunMin, SEASON_DAYS, WEEK } from "./song/lich.js";
 const clockText = (x) => timeText(x.min);
 import { KEY, BACKUP_AT, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
-import { RH, B, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, drawLampShade, seasonSky } from "./song/phong.js";
+import { RH, B, DX, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, seasonSky } from "./song/phong.js";
+import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHome, owns, buyStyle, useStyle, setCount, priceOfStyle, drawFurniture, drawLive, drawLamp, thumb } from "./song/noi-that.js";
+import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
@@ -264,6 +287,8 @@ let lastMorning = 0;
 let coins = 0, owned = null;
 // Mốc 3: Lina đang ở nhà hay ngoài phố; kệ cửa hàng của ngày (lưu vào ván)
 let place = "home", shelf = null, friends = {};
+// Mốc 5: kiểu đồ đạc trong căn hộ (song/noi-that.js); deco = đang ở chế độ trang trí, chỗ đang chọn
+let home = defaultHome(), deco = null;
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
 const clock = makeClock(START);
@@ -279,7 +304,17 @@ function fit() {
   ox = Math.round((RW - BASE_W) / 2);
   room.width = RW; room.height = RH; rg.imageSmoothingEnabled = false;
   staticSeason = season(); staticLayer = drawStatic(RW, staticSeason);
-  streetSeason = staticSeason; streetLayer = drawStreet(streetSeason);
+  streetSeason = staticSeason; streetLayer = drawStreet(streetSeason); laneLayer = drawLane(streetSeason);
+  furniKey = "";
+}
+let laneLayer = null, furniLayer = null, furniKey = "";
+// lớp đồ đạc: vẽ lại khi đổi kiểu, đổi mùa, đổi cỡ màn
+function furniture() {
+  const key = JSON.stringify(home.use) + "|" + season() + "|" + RW;
+  if (key === furniKey) return furniLayer;
+  const c = document.createElement("canvas"); c.width = RW; c.height = RH;
+  const g = c.getContext("2d"); g.translate(ox, 0); drawFurniture(g, home, season());
+  furniLayer = c; furniKey = key; return c;
 }
 let streetLayer = null, streetSeason = "", cam = 0;
 // Lina trong phòng: hình vẽ lại chỉ khi đổi đồ hoặc đổi biểu cảm; đi lại chỉ là dời chỗ
@@ -303,7 +338,7 @@ function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now()
 // phố: camera theo Lina, cửa hàng treo biển Open/Closed theo giờ
 function drawStreetView() {
   const min = clock.t.min, se = season(), now = performance.now();
-  if (se !== streetSeason) { streetSeason = se; streetLayer = drawStreet(se); }
+  if (se !== streetSeason) { streetSeason = se; streetLayer = drawStreet(se); laneLayer = drawLane(se); }
   cam = Math.round(Math.max(0, Math.min(SW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   drawStreetSky(rg, cam, RW, min, se, now);
@@ -378,17 +413,45 @@ function showShopChat() {
 $("shopChat").addEventListener("click", () => { const r = inShop(clock.t)[0]; if (r) startTalk(r.id); });
 function drawRoom() {
   if (place === "street") { drawStreetView(); return; }
+  if (place === "lane") { drawLaneView(); return; }
   const min = clock.t.min, se = season();
   if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
   rg.clearRect(0, 0, RW, RH);
   drawSky(rg, ox, min, se, performance.now());
   rg.drawImage(staticLayer, 0, 0);
-  drawLampShade(rg, ox);
+  rg.drawImage(furniture(), 0, 0);
+  drawLive(rg, home, ox, min);
+  if (deco) { drawDecoMarks(performance.now()); drawLamp(rg, home, ox, drawLight(rg, RW, ox, min, se) || 0); return; }
   const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
   const lx = Math.round(ox + lina.x - W / 2), ly = B + 2 - lina.foot - bob;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, lx, ly);
-  drawLight(rg, RW, ox, min, se);
+  drawLamp(rg, home, ox, drawLight(rg, RW, ox, min, se) || 0);
+}
+// chế độ trang trí: viền nhấp nháy quanh mọi món, món đang chọn viền hồng đậm
+function drawDecoMarks(now) {
+  const on = Math.floor(now / 450) % 2;
+  for (const s of ROOM_SLOTS) {
+    const [x, y, w, h] = s.box, X = ox + DX + x, sel = deco.slot === s.id;
+    if (!sel && !on) continue;
+    rg.strokeStyle = sel ? "#e0485e" : "rgba(255,255,255,.9)"; rg.lineWidth = sel ? 2 : 1;
+    rg.setLineDash(sel ? [] : [3, 2]); rg.strokeRect(X - 1.5, y - 1.5, w + 3, h + 3); rg.setLineDash([]);
+  }
+}
+// phố 2 (Maple Lane): như phố chính, chưa có NPC
+function drawLaneView() {
+  const min = clock.t.min, se = season(), now = performance.now();
+  if (se !== streetSeason) { streetSeason = se; streetLayer = drawStreet(se); laneLayer = drawLane(se); }
+  cam = Math.round(Math.max(0, Math.min(LW - RW, lina.x - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  drawStreetSky(rg, cam, RW, min, se, now);
+  rg.drawImage(laneLayer, -cam, 0);
+  drawShopSign(rg, cam, isOpen(min), FURNI_SIGN_X);
+  const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
+  drawLaneLight(rg, cam, RW, min, se, isOpen(min));
 }
 // màu viền trên/dưới (màn iPad rộng hơn phòng) tối theo giờ cho khớp phòng
 let lastDark = -1;
@@ -402,9 +465,11 @@ function tintWrap() {
 function applyLang() {
   document.documentElement.lang = lang();
   document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
-  room.setAttribute("aria-label", tr(place === "street" ? "streetLabel" : "roomLabel"));
-  $("hint").textContent = tr(place === "street" ? "hintStreet" : "hint");
-  $("openDress").textContent = tr(place === "street" ? "goHome" : "wardrobe");
+  room.setAttribute("aria-label", tr(place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : "roomLabel"));
+  $("hint").textContent = tr(place === "street" ? "hintStreet" : place === "lane" ? "hintLane" : "hint");
+  $("openDress").textContent = tr(place === "home" ? "wardrobe" : "goHome");
+  $("openDeco").hidden = place !== "home" || !!deco;
+  if (deco) renderDeco();
   showClock(); renderTabs(); renderItems();
 }
 function showClock() {
@@ -417,9 +482,19 @@ function toRoom(e) {
   return [(e.clientX - r.left - (r.width - RW * s) / 2) / s, (e.clientY - r.top - (r.height - RH * s) / 2) / s];
 }
 room.addEventListener("pointerdown", (e) => {
-  if (clock.reasons.some((k) => k !== "hidden")) return;
+  if (clock.reasons.some((k) => k !== "hidden" && k !== "deco")) return;
   const [rx, ry] = toRoom(e), bx = rx - ox;
   $("hint").hidden = true;
+  if (deco) { const s = slotAt(bx, ry); if (s) { deco.slot = s.id; renderDeco(); } return; }
+  if (place === "lane") {
+    const wx = rx + cam;
+    for (const [k, s] of Object.entries(LANE_SPOTS)) {
+      if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
+    }
+    if (wx >= 60 && wx <= 288 && ry < 160) { walkTo(174, "soon"); return; }
+    walkTo(Math.max(LANE_WALK[0], Math.min(LANE_WALK[1], wx)), null);
+    return;
+  }
   if (place === "street") {
     const wx = rx + cam, who = npcAt(wx, ry);
     if (who) {   // Lina đi tới cạnh NPC rồi nói chuyện
@@ -435,6 +510,8 @@ room.addEventListener("pointerdown", (e) => {
   for (const [k, s] of Object.entries(SPOTS)) {
     if (bx >= s.x0 && bx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
   }
+  const sl = slotAt(bx, ry);
+  if (sl) { walkTo(goOf(sl), "slot:" + sl.id); return; }
   walkTo(Math.max(24 - ox, Math.min(BASE_W - 24 + ox, bx)), null);
 });
 function walkTo(x, then) { lina.to = x; lina.then = then; }
@@ -451,6 +528,11 @@ function stepWalk(dt) {
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function use(k) {
   if (k.startsWith("npc:")) startTalk(k.slice(4));
+  else if (k.startsWith("slot:")) useSlot(k.slice(5));
+  else if (k === "lane") moveTo("lane", LANE_IN, tr("toLane"));
+  else if (k === "back") moveTo("street", 40, tr("toStreet"));
+  else if (k === "furni") enterFurni();
+  else if (k === "soon") { toast(pick(tr("soon"))); react("curious"); }
   else if (k === "door") goOut();
   else if (k === "home") goHome();
   else if (k === "shop") enterShop();
@@ -478,6 +560,75 @@ function moveTo(where, x, msg) {
 }
 const goOut = () => moveTo("street", HOME_X, tr("goingOut"));
 const goHome = () => moveTo("home", SPOTS.door.go, tr("backHome"));
+
+// ---- đồ đạc (Mốc 5): chạm món thì dùng; chế độ trang trí đổi kiểu ----
+function useSlot(id) {
+  const s = slotById(id);
+  if (s.use) { use(s.use); return; }
+  if (id === "clock") { toast(tr("sayClock", { t: timeText(clock.t.min) })); react("smile"); return; }
+  const key = { nightstand: "sayLamp", plant: "sayPlant", picture: "sayPicture" }[id];
+  if (key) { toast(pick(tr(key))); react("smile"); }
+}
+function openDeco() {
+  if (place !== "home") return;
+  deco = { slot: null }; clock.hold("deco"); lina.to = lina.x; lina.then = null;
+  $("hint").hidden = true; $("deco").hidden = false; $("openDeco").hidden = true; $("openDress").hidden = true; $("openMenu").hidden = true;
+  renderDeco();
+}
+function closeDeco() {
+  deco = null; clock.release("deco"); $("deco").hidden = true; $("openDress").hidden = false; $("openMenu").hidden = false;
+  applyLang(); persist(); react("happy", 2000);
+}
+function renderDeco() {
+  const SN = tr("slotName"), s = deco.slot && slotById(deco.slot);
+  $("decoTitle").textContent = s ? SN[s.id] : tr("decorate");
+  $("decoHint").textContent = s ? tr("decoPick") : tr("decoHint");
+  const box = $("decoStyles"), note = $("decoNote");
+  if (!s) { box.innerHTML = ""; note.hidden = true; return; }
+  const mine = SETS.filter((k) => owns(home, s.id, k));
+  box.innerHTML = mine.map((k) => `<button data-set="${k}" aria-pressed="${home.use[s.id] === k}"><canvas></canvas>${SET_NAME[k]}</button>`).join("");
+  box.querySelectorAll("[data-set]").forEach((b) => thumb(b.querySelector("canvas"), s.id, b.dataset.set, season()));
+  note.hidden = false; note.textContent = mine.length < 2 ? tr("decoOnly") : mine.length < SETS.length ? tr("decoMore") : "";
+  if (!note.textContent) note.hidden = true;
+}
+$("decoStyles").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-set]"); if (!b || !deco?.slot) return;
+  home = useStyle(home, deco.slot, b.dataset.set); persist(); renderDeco();
+});
+$("openDeco").addEventListener("click", openDeco);
+$("decoDone").addEventListener("click", closeDeco);
+
+// ---- tiệm nội thất Lumi Home (Maple Lane): bảng chọn theo bộ ----
+let furniSet = "princess";
+function enterFurni() {
+  if (!isOpen(clock.t.min)) { toast(tr("furniClosed", { t: timeText(OPEN) })); react("disappointed"); return; }
+  renderFurni();
+}
+function renderFurni() {
+  const SN = tr("slotName");
+  sheet(`<div class="ttl px">${tr("furni")}</div>
+    <div class="fhead"><p>${tr("furniP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
+    <div class="ftabs" role="tablist">${SETS.map((k) => `<button role="tab" data-fs="${k}" aria-selected="${k === furniSet}">${SET_NAME[k]} · ${setCount(home, k)}/${ROOM_SLOTS.length}</button>`).join("")}</div>
+    <div class="fgrid">${ROOM_SLOTS.map((s) => { const mine = owns(home, s.id, furniSet), on = home.use[s.id] === furniSet, p = priceOfStyle(s.id, furniSet);
+      return `<div class="fcard px ${on ? "on" : ""}" data-slot="${s.id}"><canvas></canvas>${SN[s.id]}
+        ${on ? `<span class="own">✓ ${tr("inUse")}</span>` : mine ? `<span class="own">${tr("owned")}</span><button class="act sea" data-use>${tr("useIt")}</button>`
+          : `<button class="act pink" data-buy ${coins < p ? "disabled" : ""}>${coins < p ? tr("needMore", { n: p - coins }) : tr("buy", { p })}</button>`}</div>`; }).join("")}</div>
+    <div class="row"><button class="pink" data-close>${tr("leave")}</button></div>`, "furni");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-slot]").forEach((b) => thumb(b.querySelector("canvas"), b.dataset.slot, furniSet, season()));
+  c.querySelectorAll("[data-fs]").forEach((b) => b.onclick = () => { furniSet = b.dataset.fs; renderFurni(); });
+  c.querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => {
+    const r = buyStyle(b.closest("[data-slot]").dataset.slot, furniSet, coins, home);
+    if (!r.ok) { if (r.why === "coins") react("disappointed"); return; }
+    // mua xong để trong kho; chưa đổi ngay để Lina tự chọn (nút "Dùng")
+    const slot = b.closest("[data-slot]").dataset.slot;
+    coins = r.coins; home = { ...r.home, use: { ...r.home.use, [slot]: home.use[slot] } }; persist(); showCoins(); toast(tr("boughtF")); react("excited"); renderFurni();
+  });
+  c.querySelectorAll("[data-use]").forEach((b) => b.onclick = () => {
+    home = useStyle(home, b.closest("[data-slot]").dataset.slot, furniSet); persist(); toast(tr("changed")); react("happy"); renderFurni();
+  });
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
 
 // ---- cửa hàng ----
 let tryCode = null;
@@ -583,7 +734,7 @@ function askSleep() {
   $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
 }
 function goSleep() {
-  clock.hold("sleep"); lina.to = lina.x = SPOTS.bed.go; lina.then = null;
+  clock.hold("sleep"); lina.to = lina.x = goOf(slotById("bed")); lina.then = null;
   const f = $("fade"); f.textContent = "Z z z…"; f.classList.add("on");
   setTimeout(() => {
     clock.set(sleep(clock.t));
@@ -867,7 +1018,9 @@ function closeDress() {
 $("done").addEventListener("click", closeDress);
 $("openDress").addEventListener("click", () => {
   $("hint").hidden = true;
-  if (place === "street") walkTo(STREET_SPOTS.home.go, "home"); else walkTo(SPOTS.wardrobe.go, "wardrobe");
+  if (place === "street") walkTo(STREET_SPOTS.home.go, "home");
+  else if (place === "lane") walkTo(LANE_SPOTS.back.go, "back");
+  else walkTo(goOf(slotById("wardrobe")), "wardrobe");
 });
 
 // ================= menu, sao lưu =================
@@ -960,7 +1113,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends, home });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -978,9 +1131,10 @@ function apply(d) {
   // Mốc 3: mở lại game thì Lina đứng đúng chỗ cũ (trong nhà hay ngoài phố)
   shelf = d.shop || null;
   friends = d.friends || {};
-  place = d.place?.where === "street" ? "street" : "home";
-  const x0 = d.place?.x ?? (place === "street" ? HOME_X : 230);
-  lina.x = lina.to = place === "street" ? Math.max(WALK[0], Math.min(WALK[1], x0)) : Math.max(24, Math.min(BASE_W - 24, x0));
+  home = d.home || defaultHome(); furniKey = "";
+  place = ["street", "lane"].includes(d.place?.where) ? d.place.where : "home";
+  const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : 230);
+  lina.x = lina.to = place === "street" ? Math.max(WALK[0], Math.min(WALK[1], x0)) : place === "lane" ? Math.max(LANE_WALK[0], Math.min(LANE_WALK[1], x0)) : Math.max(24, Math.min(BASE_W - 24, x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;
   drawScene(); renderTabs(); renderItems(); showClock(); showCoins();
@@ -1027,7 +1181,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get place() { return place; }, startTalk, openFriends, get friends() { return friends; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+window.__fashionista = { get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
