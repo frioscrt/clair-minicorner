@@ -52,9 +52,11 @@ export function soleM(s, { out = 0.4, wave = 0, front = 0 } = {}) {
     return y >= top && y <= G && Math.abs(x - s.cx) <= w && x <= IN + 0.2;
   });
 }
-// mu bàn chân để trần (giày thấp, sandal, cao gót): tô da, cùng nhóm với chân nên không có viền ở chỗ nối
+// mu bàn chân để trần (giày thấp, sandal, cao gót): tô da, cùng nhóm với chân nên không có viền ở chỗ nối.
+// Đang mang tất có bàn chân (tất ghi màu vào ctx.foot, Phiên 8) thì mu bàn chân tô theo màu tất.
 export function bareFoot(cv, ctx, { toe = 4.2, sole = 1, toes = false } = {}) {
   const s = shape({ top: 127, loose: -0.1, toe, sole, k: 3 });
+  if (ctx.foot) { paint(cv, s.m, ctx.foot, { R: 3, group: "sock" }); return; }
   const L = toes ? L2([[28, 138, 2], [30, 138, 2], [32, 138, 2]]) : [];
   paint(cv, s.m, ctx.skin || "#ffe1cf", { kind: "skin", R: 3, group: "legs", lines: L });
 }
