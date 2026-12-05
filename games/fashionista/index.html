@@ -2,101 +2,295 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Fashionista</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: playful, sunny, a girl's first week in a seaside city
-   IDEA: a boutique fitting room on the Port Lumi boardwalk
-   PICTURE: Lina large in pixel art on a sunset pier, the stage
-   COLOUR and TYPE: deep sea teal ground, coral accent, sand cards; Pixelify Sans titles, Nunito body
-   LAYOUT: stage on top, wardrobe tabs and items under it; side by side on wide screens */
-:root{color-scheme:light dark;--bg:light-dark(#fff4e6,#10232b);--card:light-dark(#ffffff,#183640);--ink:light-dark(#20323a,#f4ece2);--soft:light-dark(#6a7c84,#a9bcc2);--coral:#ff6f61;--sea:#0f6e7a;--line:light-dark(#f0dcc6,#24505c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   IDEA: Lina's first little apartment in Port Lumi; the wardrobe opens the boutique fitting room
+   PICTURE: side view of the room, Lina large, sky in the window turning with the hours
+   COLOUR and TYPE: pastel pixel UI (cream, candy pink, butter, sea teal) with a deep plum outline; Pixelify Sans everywhere, Nunito for long text
+   LAYOUT: landscape only (portrait shows a rotate prompt); fitting room = stage left, wardrobe right
+   KIỂU B (Clair chốt 05/12): mọi khung, nút, tab có viền pixel đậm (góc khuyết), bóng đổ cứng, chữ pixel */
+:root{--pxf:"Pixelify Sans",monospace;color-scheme:light;--ink:#5a3a4a;--ink2:#8a6476;--cream:#fff6ea;--paper:#fffdf8;--pink:#ff8fab;--pink2:#ffc2d1;--butter:#ffd86b;--sea:#3aa3b0;--sea2:#2b7f8c;--lav:#c9b6ff;--shade:rgba(90,58,74,.28)}
+/* font pixel không có dấu tiếng Việt (dấu bị lệch), nên bản tiếng Việt dùng Nunito đậm */
+:root:lang(vi){--pxf:Nunito,system-ui,sans-serif}
+:root:lang(vi) button,:root:lang(vi) .ttl{font-weight:800}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,14px);background:var(--sea);color:#fff4e6}
-h1{font:700 26px/1 "Pixelify Sans",monospace;margin:0;letter-spacing:.5px}
-header small{opacity:.85;font-size:13px}
-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px max(4vw,14px) 40px;max-width:1100px;margin:auto}
-@media(min-width:860px){main{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.stage{position:sticky;top:12px}}
-.stage{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 6px 0 var(--line)}
-#scene{display:block;width:100%;aspect-ratio:96/152;max-height:72vh;object-fit:contain;image-rendering:pixelated;border-radius:12px;background:#ffcf9e}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-button.main{background:var(--coral);border-color:var(--coral);color:#fff}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.tabs button{flex:none;font-size:14px}
-.tabs[hidden]{display:none}.tabs.sub{margin-top:6px}.tabs.sub button{min-height:38px;font-size:13px;padding:0 12px;border-radius:99px}
-.tabs.sub button[aria-selected=true]{background:var(--coral);border-color:var(--coral)}
-.hlink{color:#fff4e6;font-weight:800;font-size:14px;border:2px solid rgba(255,244,230,.6);border-radius:99px;padding:6px 14px;text-decoration:none}
-.tabs button[aria-selected=true]{background:var(--sea);border-color:var(--sea);color:#fff}
-.panel{background:var(--card);border-radius:18px;padding:12px;margin-top:10px;box-shadow:0 6px 0 var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
-.item{padding:6px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;font-weight:700;font-size:13px}
-.item canvas{width:72px;height:72px;image-rendering:pixelated;object-fit:contain}
-.item[aria-pressed=true]{border-color:var(--coral);background:light-dark(#fff0ec,#2a3f46)}
-h2{font:700 18px "Pixelify Sans",monospace;margin:14px 0 8px}
-.sw{display:flex;flex-wrap:wrap;gap:6px}
-.sw button{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
-.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral)}
-.slot{font-size:13px;color:var(--soft);margin:8px 0 4px}
-.tuck{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:600;cursor:pointer}
-.tuck input{width:20px;height:20px;accent-color:var(--coral)}
+html,body{height:100%}
+body{margin:0;background:#2a1c18;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+/* khung pixel: viền 3px góc khuyết + sáng trên, tối dưới + bóng cứng phía dưới */
+.px,button{--f:var(--paper);background:var(--f);border:3px solid var(--ink);border-radius:10px;
+  box-shadow:inset 0 3px 0 0 rgba(255,255,255,.75),inset 0 -3px 0 0 rgba(90,58,74,.14),0 4px 0 0 var(--shade)}
+button{font:500 16px/1 var(--pxf);min-height:42px;padding:0 14px;margin:3px;color:var(--ink);cursor:pointer;letter-spacing:.3px}
+button:active{transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
+button:focus-visible{outline:3px dashed var(--sea2);outline-offset:5px}
+button:disabled{opacity:.45;cursor:default}
+.pink{--f:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.butter{--f:var(--butter)}
+.sea{--f:var(--sea);color:#fff;text-shadow:0 2px 0 rgba(20,60,70,.4)}
+.lav{--f:var(--lav)}
+
+/* ---- căn phòng ---- */
+#roomWrap{position:fixed;inset:0;background:linear-gradient(#ffe6d3 50%,#c98d5e 50%)}
+#room{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+.hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.pill{--f:var(--cream);margin:3px;padding:6px 14px;font:700 22px/1.1 var(--pxf);display:flex;align-items:baseline;gap:10px}
+.pill small{font:700 14px var(--pxf);color:var(--ink2)}
+.hud-r{display:flex;gap:6px}
+#hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:8px 16px;font:700 14px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
+#fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:700 28px var(--pxf)}
+#fade.on{opacity:1;pointer-events:auto}
+
+/* ---- hộp thoại kiểu game (menu, hỏi ngủ, mở sao lưu) ---- */
+#sheet{position:fixed;inset:0;background:rgba(40,22,34,.5);display:grid;place-items:center;padding:16px;z-index:5}
+.card{--f:var(--cream);border-radius:16px;position:relative;padding:36px 22px 18px;max-width:620px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;margin-top:10px}
+.card::before{content:"";position:absolute;inset:5px;border:2px solid var(--pink2);border-radius:10px;pointer-events:none}
+.card .ttl{position:absolute;top:-4px;left:22px;--f:var(--pink);color:#fff;font:700 18px/1 var(--pxf);padding:7px 14px;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.card h3{font:700 22px var(--pxf);margin:0 0 6px}
+.card p{margin:4px 0 12px;color:var(--ink2);font-size:14px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.menu{display:grid;grid-template-columns:minmax(170px,.8fr) 1.2fr;gap:18px}
+.menu ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.menu li button{width:calc(100% - 6px);text-align:left;padding-left:30px;position:relative}
+.menu li button::before{content:"▸";position:absolute;left:12px;opacity:0;color:var(--pink)}
+.menu li button:hover::before,.menu li button:focus-visible::before{opacity:1}
+.menu .info{--f:var(--paper);padding:14px 16px;margin:3px;align-self:start}
+.menu .info h4{font:700 17px var(--pxf);margin:0 0 4px}
+.menu .info p{margin:0 0 10px}
+.tag{display:inline-block;font:700 13px var(--pxf);color:var(--sea2)}
+
+/* ---- phòng thử đồ (mở từ tủ quần áo) ---- */
+#dress{position:fixed;inset:0;display:grid;grid-template-columns:var(--sw) minmax(0,1fr);gap:16px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));z-index:3;--sw:clamp(190px,calc((100dvh - 130px) * 96 / 152),330px);
+  background:var(--cream) repeating-conic-gradient(#ffe9ef 0 25%,var(--cream) 0 50%) 0 0/32px 32px}
+#dress .stage{display:flex;flex-direction:column;gap:6px;min-height:0}
+.frame{--f:var(--butter);padding:6px;margin:3px;border-radius:14px}
+.frame canvas{border-radius:8px}
+#scene{display:block;width:100%;height:auto;max-height:calc(100dvh - 140px);aspect-ratio:96/152;object-fit:contain;image-rendering:pixelated;background:#fff0e0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
+.acts button{min-height:38px;padding:0 4px;font-size:14px;line-height:1.05}
+#dress .right{display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:3px 3px 10px;scrollbar-width:none;flex:none}
+.tabs button{flex:none;font-size:15px;min-height:38px;--f:var(--cream)}
+.tabs button[aria-selected=true]{--f:var(--sea);color:#fff;text-shadow:0 2px 0 rgba(20,60,70,.4)}
+.tabs.sub{padding-top:0}.tabs.sub button{min-height:32px;font-size:14px;padding:0 10px}
+.tabs.sub button[aria-selected=true]{--f:var(--pink);text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.panel{--f:var(--paper);border-radius:16px;padding:14px;margin:3px 3px 10px;flex:1;min-height:0;overflow:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 8px}
+.item{--f:var(--cream);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;height:auto;font:800 13px/1.15 Nunito,sans-serif;position:relative}
+.item canvas{width:72px;height:72px;image-rendering:pixelated;object-fit:contain;background:#fff;box-shadow:0 0 0 2px var(--pink2);border-radius:6px}
+.item[aria-pressed=true]{--f:var(--pink2)}
+.item[aria-pressed=true]::after{content:"✓";position:absolute;top:-8px;right:-8px;width:22px;height:22px;display:grid;place-items:center;background:var(--butter);color:var(--ink);font-size:13px;border:3px solid var(--ink);border-radius:50%}
+h2{font:700 18px var(--pxf);margin:16px 0 6px;color:var(--ink)}
+h2::before{content:"✦ ";color:var(--pink)}
+.sw{display:flex;flex-wrap:wrap;gap:4px}
+.sw button{width:34px;min-height:34px;height:34px;padding:0;margin:2px;border-radius:9px}
+.sw button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 4px 0 0 var(--shade);transform:translateY(-3px)}
+.slot{font:700 14px var(--pxf);color:var(--ink2);margin:10px 0 2px}
+.looks{display:flex;flex-wrap:wrap;gap:12px}
+.look{--f:var(--cream);position:relative;padding:6px;height:auto}
+.look canvas{width:60px;height:120px;image-rendering:pixelated;display:block;background:#fff;border-radius:6px}
+.look .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;display:grid;place-items:center;font:700 14px var(--pxf);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:50%}
+.empty{color:var(--ink2);font:700 14px var(--pxf);margin:4px 0}
+
+/* ---- cầm dọc: bắt xoay máy ---- */
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--sea);color:#fff6ea;place-items:center;text-align:center;padding:24px}
+#rotate b{display:block;font:700 26px var(--pxf);margin:12px 0 6px}
+#rotate .phone{width:48px;height:80px;border:5px solid #fff4e6;border-radius:10px;margin:auto;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rotate{display:grid}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:10px 16px;font:700 15px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8}
+.tuck{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:500 16px var(--pxf);cursor:pointer;width:max-content}
+.tuck input{width:22px;height:22px;accent-color:var(--pink);margin:0}
 .tuck.off{opacity:.45;cursor:default}
-.closet{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
-.look{flex:none;position:relative;padding:4px;height:auto}
-.look canvas{width:60px;height:120px;image-rendering:pixelated;display:block}
-.look .x{position:absolute;top:-6px;right:-6px;width:26px;min-height:26px;height:26px;padding:0;border-radius:50%;font-size:14px;background:var(--coral);color:#fff;border:0}
-.empty{color:var(--soft);font-size:14px;margin:4px 0}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast,#fade{transition:none}#rotate .phone{animation:none;transform:rotate(-90deg)}}
 </style>
 </head>
 <body>
-<header><h1>Fashionista</h1><a class="hlink" href="kho.html">All items</a></header>
-<main>
+<div id="roomWrap">
+  <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
+  <div class="hud">
+    <div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div>
+    <div class="hud-r"><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+  </div>
+  <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
+  <div id="fade" aria-hidden="true"></div>
+</div>
+
+<div id="dress" hidden aria-label="Fitting room">
   <section class="stage" aria-label="Lina">
-    <canvas id="scene" width="96" height="152"></canvas>
+    <div class="frame px"><canvas id="scene" width="96" height="152"></canvas></div>
     <div class="acts">
-      <button class="main" id="save">Save look</button>
-      <button id="rand">Surprise me</button>
-      <button id="undo" disabled>Undo</button>
+      <button class="pink" id="save" data-t="saveLook">Save look</button>
+      <button class="butter" id="rand" data-t="surprise">Surprise me</button>
+      <button id="undo" disabled data-t="undo">Undo</button>
+      <button class="sea" id="done" data-t="done">Done ✓</button>
     </div>
-    <h2>My closet</h2>
-    <div class="closet" id="closet"></div>
   </section>
-  <section>
+  <section class="right">
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="tabs sub" role="tablist" id="subtabs"></div>
-    <div class="panel">
+    <div class="panel px">
       <div id="opts"></div>
       <div class="grid" id="items"></div>
       <div id="colors"></div>
     </div>
   </section>
-</main>
+</div>
+
+<div id="sheet" hidden><div class="card px" id="sheetCard" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div id="rotate" role="alert"><div><div class="phone"></div><b data-t="rotateT">Turn your device sideways</b><span data-t="rotateS">Fashionista plays in landscape.</span></div></div>
 <div class="toast" id="toast" role="status"></div>
+
 <script type="module">
 import { W, H } from "./hd.js";
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook } from "./lina-hd.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor } from "./kho.js";
+import { makeClock, sleep, morningDue, isSleepyTime, skyAt, START, WAKE } from "./song/dong-ho.js";
+import { t as tr, lang, setLang, timeText, backupNoteT } from "./song/chu.js";
+const clockText = (x) => timeText(x.min);
+import { KEY, BACKUP_AT, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
+import { RH, B, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, drawLampShade } from "./song/phong.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
 const EYES = ["#4f8fd8","#3fae86","#c0503a","#7b5bd6","#6b4433","#e0a030","#e0485e"];
-// tab trên = nhóm, tab dưới = ô trong nhóm; "face" là tab riêng chỉ có màu da, màu mắt
-const TABS = [...GROUPS, { k: "face", name: "Face" }];
+// tab trên = nhóm, tab dưới = ô trong nhóm; "face" chỉ có màu da, màu mắt; "closet" là tủ look đã lưu
+const TABS = [...GROUPS, { k: "face", name: "Face" }, { k: "closet", name: "My closet" }];
 const slotsOf = (g) => SLOTS.filter((s) => s.g === g);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 let look = clone(DEFAULT_LOOK), group = "hair", tab = "hair", history = [], closet = [], store = null;
+let lastMorning = 0;
+const clock = makeClock(START);
 const lastSlot = {};
 const $ = (id) => document.getElementById(id);
 
-// ---- vẽ ----
+// ================= căn phòng =================
+const room = $("room"), rg = room.getContext("2d");
+let RW = BASE_W, ox = 0, staticLayer = null;
+function fit() {
+  RW = roomWidth(innerWidth / Math.max(1, innerHeight));
+  ox = Math.round((RW - BASE_W) / 2);
+  room.width = RW; room.height = RH; rg.imageSmoothingEnabled = false;
+  staticLayer = drawStatic(RW);
+}
+// Lina trong phòng: hình vẽ lại chỉ khi đổi đồ hoặc đổi biểu cảm; đi lại chỉ là dời chỗ
+const lina = { x: 190, to: 190, then: null, walk: 0, sprite: null, key: "", foot: H - 1 };
+let tempExpr = null, tempUntil = 0;
+function linaExpr() {
+  if (tempExpr && performance.now() < tempUntil) return tempExpr;
+  return isSleepyTime(clock.t.min) ? "sleepy" : null;
+}
+function linaSprite() {
+  const expr = linaExpr(), key = JSON.stringify(look) + "|" + expr;
+  if (key === lina.key) return lina.sprite;
+  const buf = drawLina(expr ? { ...look, expr } : look), c = document.createElement("canvas");
+  c.width = W; c.height = H; const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
+  let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
+  lina.sprite = c; lina.key = key; lina.foot = foot;
+  return c;
+}
+function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
+
+function drawRoom() {
+  const min = clock.t.min;
+  rg.clearRect(0, 0, RW, RH);
+  drawSky(rg, ox, min);
+  rg.drawImage(staticLayer, 0, 0);
+  drawLampShade(rg, ox);
+  const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+  const lx = Math.round(ox + lina.x - W / 2), ly = B + 2 - lina.foot - bob;
+  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
+  rg.drawImage(sp, lx, ly);
+  drawLight(rg, RW, ox, min);
+}
+// màu viền trên/dưới (màn iPad rộng hơn phòng) tối theo giờ cho khớp phòng
+let lastDark = -1;
+function tintWrap() {
+  const d = skyAt(clock.t.min).dark;
+  if (Math.abs(d - lastDark) < 0.02) return; lastDark = d;
+  const mix = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); const n = [22, 26, 66]; return `rgb(${v.map((c, i) => Math.round(c + (n[i] - c) * d)).join(",")})`; };
+  $("roomWrap").style.background = `linear-gradient(${mix("#ffe6d3")} 50%,${mix("#c98d5e")} 50%)`;
+}
+// đổi chữ trên trang theo ngôn ngữ đang chọn (data-t = khoá trong song/chu.js)
+function applyLang() {
+  document.documentElement.lang = lang();
+  document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
+  room.setAttribute("aria-label", tr("roomLabel"));
+  showClock(); renderTabs(); renderItems();
+}
+function showClock() {
+  $("clock").innerHTML = `${clockText(clock.t)} <small>${tr("day", { n: clock.t.day })}</small>`;
+}
+
+// chạm phòng: chạm đồ đạc thì Lina đi tới rồi dùng, chạm chỗ khác thì đi tới đó
+function toRoom(e) {
+  const r = room.getBoundingClientRect(), s = Math.min(r.width / RW, r.height / RH);
+  return [(e.clientX - r.left - (r.width - RW * s) / 2) / s, (e.clientY - r.top - (r.height - RH * s) / 2) / s];
+}
+room.addEventListener("pointerdown", (e) => {
+  if (clock.reasons.some((k) => k !== "hidden")) return;
+  const [rx, ry] = toRoom(e), bx = rx - ox;
+  $("hint").hidden = true;
+  for (const [k, s] of Object.entries(SPOTS)) {
+    if (bx >= s.x0 && bx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
+  }
+  walkTo(Math.max(24 - ox, Math.min(BASE_W - 24 + ox, bx)), null);
+});
+function walkTo(x, then) { lina.to = x; lina.then = then; }
+const SPEED = 70;   // điểm ảnh mỗi giây
+function stepWalk(dt) {
+  const d = lina.to - lina.x;
+  if (Math.abs(d) < 1) {
+    lina.x = lina.to; lina.walk = 0;
+    if (lina.then) { const k = lina.then; lina.then = null; use(k); }
+    return;
+  }
+  lina.x += Math.sign(d) * Math.min(Math.abs(d), SPEED * dt / 1000); lina.walk += dt;
+}
+function use(k) {
+  if (k === "wardrobe") openDress();
+  else if (k === "bed") askSleep();
+  else if (k === "vanity") { react("happy"); const v = tr("vanity"); toast(v[Math.floor(Math.random() * v.length)]); }
+  else if (k === "window") {
+    const m = clock.t.min;
+    toast(tr(m < 300 || m >= 1260 ? "winNight" : m < 600 ? "winMorning" : m < 1080 ? "winDay" : "winEve"));
+    react("smile");
+  }
+}
+
+// ---- ngủ ----
+function askSleep() {
+  const late = clock.t.min < 7 * 60;
+  sheet(`<div class="ttl px">${tr("bedtime")}</div><h3>${tr("sleepQ")}</h3><p>${tr("sleepP", { t: clockText(clock.t), w: timeText(WAKE), tmr: late ? "" : tr("tomorrow") })}</p>
+    <div class="row"><button class="pink" data-yes>Sleep</button><button data-no>Not yet</button></div>`, "sleep-ask");
+  $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); goSleep(); };
+  $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+}
+function goSleep() {
+  clock.hold("sleep"); lina.to = lina.x = SPOTS.bed.go; lina.then = null;
+  const f = $("fade"); f.textContent = "Z z z…"; f.classList.add("on");
+  setTimeout(() => {
+    clock.set(sleep(clock.t));
+    const fresh = morningDue(clock.t, lastMorning);
+    if (fresh) lastMorning = clock.t.day;
+    persist();
+    f.textContent = `Day ${clock.t.day}`;
+    setTimeout(() => {
+      f.classList.remove("on"); clock.release("sleep"); react("happy", 3500);
+      toast(fresh ? tr("morningDay", { n: clock.t.day }) : tr("morning"));
+    }, 900);
+  }, 1100);
+}
+
+// ================= phòng thử đồ (giữ như cũ, mở từ tủ) =================
 function cropImg(buf, sx = 0, sy = 0, sw = W, sh = H) {
   const img = new ImageData(sw, sh);
   for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
@@ -137,22 +331,39 @@ function pump() {
   }
   if (jobs.length) requestAnimationFrame(pump); else pumping = false;
 }
-// cảnh bến cảng lúc hoàng hôn, vẽ pixel một lần
+// phòng thử đồ: tường kem sọc hồng, gương vòm viền vàng sau lưng Lina, rèm hồng hai bên, sàn ô cờ, bục tròn
 const bg = (() => {
   const c = document.createElement("canvas"); c.width = 96; c.height = 152; const g = c.getContext("2d");
-  ["#ffb38a","#ffc29a","#ffd0a8","#ffdcb5","#ffe6c2"].forEach((col, i) => { g.fillStyle = col; g.fillRect(0, i * 17, 96, 17); });
-  g.fillStyle = "#fff1c9"; g.beginPath(); g.arc(72, 64, 11, 0, 7); g.fill();
-  g.fillStyle = "#3aa3b0"; g.fillRect(0, 85, 96, 33);
-  g.fillStyle = "#2b8a98"; for (let y = 87; y < 118; y += 4) for (let x = (y % 8); x < 96; x += 9) g.fillRect(x, y, 4, 1);
-  g.fillStyle = "#ffe9b0"; for (let y = 87; y < 106; y += 3) g.fillRect(66 + ((y * 7) % 9), y, 6, 1);
-  g.fillStyle = "#e86a3a"; g.fillRect(10, 73, 3, 12); g.fillStyle = "#fff4e6"; g.fillRect(9, 71, 5, 2);
-  g.fillStyle = "#c98d5e"; g.fillRect(0, 118, 96, 34);
-  g.fillStyle = "#b27a4f"; for (let y = 118; y < 152; y += 5) g.fillRect(0, y, 96, 1);
-  g.fillStyle = "#8f5f3c"; for (let x = 6; x < 96; x += 22) g.fillRect(x, 102, 2, 16);
-  g.fillStyle = "#fff4e6"; g.fillRect(0, 101, 96, 2);
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  R(0, 0, 96, 152, "#fff0e4");
+  for (let x = 2; x < 96; x += 8) R(x, 0, 3, 118, "#ffe3e8");
+  // gương vòm
+  g.fillStyle = "#e9b949"; g.beginPath(); g.moveTo(22, 116); g.lineTo(22, 40); g.arc(48, 40, 26, Math.PI, 0); g.lineTo(74, 116); g.fill();
+  g.fillStyle = "#ffe08a"; g.beginPath(); g.moveTo(25, 116); g.lineTo(25, 40); g.arc(48, 40, 23, Math.PI, 0); g.lineTo(71, 116); g.fill();
+  const gr = g.createLinearGradient(0, 18, 0, 116); gr.addColorStop(0, "#dff3fb"); gr.addColorStop(1, "#bfe3f0");
+  g.fillStyle = gr; g.beginPath(); g.moveTo(28, 116); g.lineTo(28, 40); g.arc(48, 40, 20, Math.PI, 0); g.lineTo(68, 116); g.fill();
+  R(33, 30, 3, 26, "#f2fbff"); R(38, 24, 2, 10, "#f2fbff");
+  R(46, 12, 4, 4, "#ff8fab"); R(45, 13, 6, 2, "#ff8fab");
+  // rèm hai bên
+  for (const [x0, dir] of [[0, 1], [95, -1]]) {
+    for (let i = 0; i < 14; i++) {
+      const x = x0 + dir * i, top = 0, bot = 124 - Math.round(Math.sin((i / 13) * Math.PI) * 6);
+      R(x, top, 1, bot, i % 4 === 0 ? "#e8607e" : i % 4 === 1 ? "#ff8fab" : i % 4 === 2 ? "#ffa5bc" : "#ff8fab");
+    }
+    R(dir > 0 ? 0 : 82, 70, 14, 3, "#e9b949"); R(dir > 0 ? 0 : 82, 73, 14, 1, "#b8892c");
+  }
+  R(0, 0, 96, 4, "#e8607e"); for (let x = 0; x < 96; x += 6) R(x + 1, 4, 4, 2, "#ff8fab");
+  // sàn ô cờ
+  for (let y = 118; y < 152; y += 6) for (let x = 0; x < 96; x += 6) R(x, y, 6, 6, ((x + y) / 6) % 2 ? "#ffd3dd" : "#fff6ea");
+  R(0, 118, 96, 1, "#e8b9c6");
+  // bục tròn
+  g.fillStyle = "#e9b949"; g.beginPath(); g.ellipse(48, 144, 30, 7, 0, 0, 7); g.fill();
+  g.fillStyle = "#c9b6ff"; g.beginPath(); g.ellipse(48, 143, 28, 6, 0, 0, 7); g.fill();
+  g.fillStyle = "#ddd0ff"; g.beginPath(); g.ellipse(48, 142, 24, 4, 0, 0, 7); g.fill();
   return c;
 })();
 function drawScene() {
+  if ($("dress").hidden) return;
   const buf = drawLina(look), cv = $("scene"), g = cv.getContext("2d");
   g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0);
   g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(48, 145, 16, 3, 0, 0, 7); g.fill();
@@ -167,25 +378,27 @@ function lookWith(k, id) {
   if (k === "top" || ONE_OF[k]) l.dress = null;
   return l;
 }
-
-// ---- giao diện ----
 function renderTabs() {
-  $("tabs").innerHTML = TABS.map((t) => `<button role="tab" aria-selected="${t.k === group}" data-g="${t.k}">${t.name}</button>`).join("");
-  const subs = group === "face" ? [] : slotsOf(group);
+  $("tabs").innerHTML = TABS.map((t) => `<button role="tab" aria-selected="${t.k === group}" data-g="${t.k}">${t.k === "face" || t.k === "closet" ? tr(t.k) : lang() === "vi" ? t.vi : t.name}</button>`).join("");
+  const subs = group === "face" || group === "closet" ? [] : slotsOf(group);
   $("subtabs").hidden = subs.length < 2;
   $("subtabs").innerHTML = subs.map((s) => {
     const on = look[s.k] ? " •" : "";
-    return `<button role="tab" aria-selected="${s.k === tab}" data-t="${s.k}">${s.name}${on}</button>`;
+    return `<button role="tab" aria-selected="${s.k === tab}" data-t="${s.k}">${lang() === "vi" ? s.vi : s.name}${on}</button>`;
   }).join("");
 }
 function renderItems() {
+  if ($("dress").hidden) return;
   const grid = $("items");
+  renderOpts(tab === "top" && look.top && SLOT.top.set[look.top.id]);
+  if (tab === "closet") { grid.innerHTML = ""; renderCloset(); return; }
+  $("colors").classList.remove("looks");
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
   const s = SLOT[tab], ids = Object.keys(s.set);
   if (!s.need) ids.unshift("");
   grid.innerHTML = ids.length ? ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
-    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : "None"}</button>`;
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : tr("none")}</button>`;
   }).join("") : "";
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
@@ -199,14 +412,14 @@ function renderColors() {
   const box = $("colors");
   renderOpts(tab === "top" && look.top && SLOT.top.set[look.top.id]);
   if (tab === "face") {
-    box.innerHTML = `<p class="slot">Skin</p>${swatches(SKINS, look.skin, "skin")}<p class="slot">Eyes</p>${swatches(EYES, look.eye, "eye")}`;
+    box.innerHTML = `<p class="slot">${tr("skin")}</p>${swatches(SKINS, look.skin, "skin")}<p class="slot">${tr("eyes")}</p>${swatches(EYES, look.eye, "eye")}`;
     return;
   }
-  if (tab === "hair") { box.innerHTML = `<h2>Colour</h2>${swatches(HAIRPAL, look.hair.color, "hair")}`; return; }
+  if (tab === "hair") { box.innerHTML = `<h2>${tr("colour")}</h2>${swatches(HAIRPAL, look.hair.color, "hair")}`; return; }
   const sel = look[tab], item = sel && SLOT[tab].set[sel.id];
   if (!item || !item.colors || !item.colors.length) { box.innerHTML = ""; return; }
-  const names = ["Main colour", "Second colour", "Details"];
-  box.innerHTML = `<h2>Colour</h2>` + item.colors.map((d, i) =>
+  const names = [tr("col0"), tr("col1"), tr("col2")];
+  box.innerHTML = `<h2>${tr("colour")}</h2>` + item.colors.map((d, i) =>
     `<p class="slot">${names[i]}</p>${swatches(PAL, (sel.colors && sel.colors[i]) || d, "c" + i)}`).join("");
 }
 // nút đóng thùng ở đầu tab Áo: mờ khi áo đang mặc luôn mặc ngoài (áo khoác...) hoặc đang mặc váy liền che áo
@@ -214,7 +427,7 @@ function renderOpts(item) {
   const box = $("opts");
   if (tab !== "top") { box.innerHTML = ""; return; }
   const can = item && item.tuck && !look.dress;
-  box.innerHTML = `<label class="tuck${can ? "" : " off"}"><input type="checkbox" id="tuck"${look.tuck !== false ? " checked" : ""}${can ? "" : " disabled"}> Tuck in</label>`;
+  box.innerHTML = `<label class="tuck${can ? "" : " off"}"><input type="checkbox" id="tuck"${look.tuck !== false ? " checked" : ""}${can ? "" : " disabled"}> ${tr("tuckIn")}</label>`;
 }
 // keepThumbs: chỉ đổi món trong ô đang mở, các hình nhỏ của ô này không đổi nên khỏi vẽ lại (vẽ lại cả bảng rất chậm)
 function change(fn, keepThumbs = false) {
@@ -230,7 +443,7 @@ function markPicked() {
 }
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-g]"); if (!b) return;
-  group = b.dataset.g; tab = group === "face" ? "face" : (lastSlot[group] || slotsOf(group)[0].k);
+  group = b.dataset.g; tab = group === "face" || group === "closet" ? group : (lastSlot[group] || slotsOf(group)[0].k);
   renderTabs(); renderItems();
 });
 $("subtabs").addEventListener("click", (e) => {
@@ -242,6 +455,9 @@ $("items").addEventListener("click", (e) => {
   change(() => { look = lookWith(tab, b.dataset.i); }, true);
 });
 $("colors").addEventListener("click", (e) => {
+  const del = e.target.closest("[data-del]");
+  if (del) { closet.splice(+del.dataset.del, 1); renderCloset(); persist(); toast(tr("removedLook")); return; }
+  const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = clone(closet[+lk.dataset.l]); }); toast(tr("wearing")); return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   change(() => {
     if (d.skin) look.skin = d.skin; else if (d.eye) look.eye = d.eye;
@@ -271,43 +487,110 @@ $("rand").addEventListener("click", () => change(() => {
   if (look.tuck === false) l.tuck = false;
   look = l;
 }));
-
-// ---- tủ đồ đã lưu ----
+// tủ look đã lưu: giờ là tab "My closet" (màn ngang không đủ chỗ để dưới hình Lina như trước)
 function renderCloset() {
-  const box = $("closet");
-  if (!closet.length) { box.innerHTML = `<p class="empty">Saved looks show up here.</p>`; return; }
-  box.innerHTML = closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="Wear look ${i + 1}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="Delete look ${i + 1}">×</span></button>`).join("");
+  if (tab !== "closet" || $("dress").hidden) return;
+  const box = $("colors"); box.classList.add("looks");
+  if (!closet.length) { box.innerHTML = `<p class="empty">${tr("closetEmpty")}</p>`; return; }
+  box.innerHTML = closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="${tr("wearLook", { n: i + 1 })}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="${tr("delLook", { n: i + 1 })}">×</span></button>`).join("");
   dropJobs("closet");
   box.querySelectorAll(".look").forEach((b, i) => paintLater(b.querySelector("canvas"), closet[i], [6, 0, 60, 144], "closet"));
 }
-$("closet").addEventListener("click", (e) => {
-  const del = e.target.closest("[data-del]");
-  if (del) { closet.splice(+del.dataset.del, 1); renderCloset(); persist(); toast("Look removed"); return; }
-  const b = e.target.closest("[data-l]"); if (b) change(() => { look = clone(closet[+b.dataset.l]); });
-});
 $("save").addEventListener("click", () => {
-  if (closet.length >= 24) { toast("Closet is full: delete a look first"); return; }
-  closet.unshift(clone(look)); renderCloset(); persist(); toast("Saved to your closet");
+  if (closet.length >= 24) { toast(tr("closetFull")); return; }
+  closet.unshift(clone(look)); renderCloset(); persist(); toast(tr("savedLook"));
 });
-let tt; function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1600); }
+function openDress() {
+  clock.hold("wardrobe"); $("dress").hidden = false; $("hint").hidden = true;
+  drawScene(); renderTabs(); renderItems();
+}
+function closeDress() {
+  $("dress").hidden = true; dropJobs("items"); dropJobs("closet");
+  clock.release("wardrobe"); react("happy", 2000); persist();
+}
+$("done").addEventListener("click", closeDress);
+$("openDress").addEventListener("click", () => { $("hint").hidden = true; walkTo(SPOTS.wardrobe.go, "wardrobe"); });
 
-// ---- lưu lại qua các lần mở ----
-// v1: một ô "acc" chung. v2 (05/12/2026): mỗi loại phụ kiện một ô; look cũ được đổi khi mở.
+// ================= menu, sao lưu =================
+function sheet(html, reason) {
+  $("sheetCard").innerHTML = html; $("sheet").hidden = false; $("sheet").dataset.reason = reason;
+  clock.hold("sheet");
+}
+function closeSheet() { $("sheet").hidden = true; clock.release("sheet"); }
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
+function openMenu() {
+  let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
+  sheet(`<div class="ttl px">${tr("menu")}</div>
+    <div class="menu">
+      <ul>
+        <li><button class="pink" data-close>${tr("back")}</button></li>
+        <li><button data-backup>${tr("saveBk")}</button></li>
+        <li><button data-restore>${tr("openBk")}</button></li>
+        <li><button class="lav" data-lang>${tr("lang")}</button></li>
+        <li><button data-go="kho.html">${tr("allItems")}</button></li>
+        <li><button data-go="../../">${tr("home")}</button></li>
+      </ul>
+      <div class="info px">
+        <span class="tag">${tr("paused")}</span>
+        <h4>${tr("day", { n: clock.t.day })} · ${clockText(clock.t)}</h4>
+        <p>${tr("bkInfo")}</p>
+        <span class="tag">${backupNoteT(Date.now(), at)}</span>
+      </div>
+    </div>`, "menu");
+  const c = $("sheetCard");
+  c.querySelector("[data-close]").onclick = closeSheet;
+  c.querySelector("[data-backup]").onclick = saveBackup;
+  c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
+  c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
+  c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
+}
+$("openMenu").addEventListener("click", openMenu);
+async function saveBackup() {
+  persist();
+  const name = backupName(), file = new File([backupText(currentSave())], name, { type: "application/json" });
+  const done = (msg) => { try { localStorage.setItem(BACKUP_AT, Date.now()); } catch (e) {} closeSheet(); toast(msg); };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Fashionista backup" }); done(tr("bkSaved")); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  done(tr("bkFile"));
+}
+$("restoreFile").addEventListener("change", () => {
+  const f = $("restoreFile").files[0]; $("restoreFile").value = ""; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const d = parseBackup(String(r.result));
+    if (!d) { toast(tr("bkBad")); return; }
+    sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.life.day, t: clockText(d.life), n: d.closet.length })}<br>${tr("bkWarn")}</p>
+      <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "restore");
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { apply(d); persist(); closeSheet(); toast(tr("bkOpened")); };
+    $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+  };
+  r.readAsText(f);
+});
+
+// ================= lưu lại qua các lần mở =================
+// Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning });
 let saveTimer;
 function persist() {
-  const data = { look, closet, v: 2 };
-  try { localStorage.setItem("fashionista", JSON.stringify(data)); } catch (e) {}
+  const data = currentSave();
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { if (store) store.set(data).catch(() => {}); }, 600);
 }
-function load(data) {
-  if (!data || (data.v !== 1 && data.v !== 2)) return;
-  if (data.look) look = migrateLook(data.look);
-  if (Array.isArray(data.closet)) closet = data.closet.map(migrateLook);
-  drawScene(); renderTabs(); renderItems(); renderCloset();
+function apply(d) {
+  if (d.look) look = migrateLook(d.look);
+  closet = d.closet.map(migrateLook);
+  clock.set(d.life); lastMorning = d.life.lastMorning;
+  history = []; $("undo").disabled = true;
+  drawScene(); renderTabs(); renderItems(); showClock();
 }
-try { load(JSON.parse(localStorage.getItem("fashionista") || "null")); } catch (e) {}
-renderTabs(); drawScene(); renderItems(); renderCloset();
+let fromDisk = null;
+try { fromDisk = readSave(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
+if (fromDisk) apply(fromDisk);
 (async () => {
   try {
     if (!window.claude) return;
@@ -316,10 +599,38 @@ renderTabs(); drawScene(); renderItems(); renderCloset();
     const id = await user.id();
     store = db.collection("data/users/" + id).doc("save");
     const snap = await store.get();
-    const d = snap && (snap.data ? snap.data() : snap);
-    if (d && (d.v === 1 || d.v === 2)) load(d);
+    const d = readSave(snap && (snap.data ? snap.data() : snap));
+    if (d) apply(d);
   } catch (e) { store = null; }
 })();
+
+// ================= nhịp game =================
+// đồng hồ dừng khi: mở phòng thử đồ, menu/tấm hỏi, đang ngủ, đổi tab/khoá màn hình, cầm dọc
+const portrait = matchMedia("(orientation: portrait)");
+const syncPortrait = () => portrait.matches ? clock.hold("portrait") : clock.release("portrait");
+portrait.addEventListener?.("change", syncPortrait); syncPortrait();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { clock.hold("hidden"); persist(); } else clock.release("hidden");
+});
+if (document.hidden) clock.hold("hidden");
+addEventListener("pagehide", persist);
+addEventListener("resize", fit);
+fit(); applyLang();
+let last = performance.now(), shownMin = -1, sinceSave = 0;
+function frame(now) {
+  const dt = Math.min(250, now - last); last = now;
+  const running = !clock.paused;
+  clock.tick(dt);
+  if (!clock.reasons.includes("wardrobe")) stepWalk(dt);
+  const m = Math.floor(clock.t.min);
+  if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); }
+  if ($("dress").hidden) drawRoom();
+  if (running && (sinceSave += dt) > 5000) { sinceSave = 0; persist(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__fashionista = { clock, get look() { return look; }, lina, openDress, closeDress, goSleep, openMenu };   // để kiểm thử
+let tt; function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
 </body>
