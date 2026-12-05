@@ -1,4 +1,4 @@
-// Quần và chân váy (cùng ô "bottom"). Tấm chân váy (Phiên 5) cũng vào file này.
+// Quần (ô "bottom"). Chân váy (Phiên 5) cùng ô nhưng nằm riêng ở chan-vay.js, dùng chung khuôn ở đây.
 // Quần yếm, jumpsuit, quần dây đeo của tấm quần nằm ở vay-lien.js (ô "dress", mặc chồng ngoài áo).
 import { mask, ellipse, poly, paint, sym, L2, union, legPart, stroke, ink } from "../dang.js";
 import { minus } from "../hd.js";
@@ -8,7 +8,7 @@ import { tag } from "../the.js";
 // ---------- khuôn dựng quần (Phiên 4) ----------
 // Toạ độ gốc: cạp thường y71, cạp cao y65; đáy quần y87; gối y104; gấu quần dài y128–131 (giày che phần dưới).
 // Mép ngoài hông x26. Mỗi ống vẽ bên trái rồi soi gương: o = mép ngoài, i = mép trong, k = ở gối, h = ở gấu.
-const WAIST = (y) => (y < 68 ? 30.4 : y < 71 ? 29.6 : 28.8);
+export const WAIST = (y) => (y < 68 ? 30.4 : y < 71 ? 29.6 : 28.8);
 export function legs({ y0 = 71, crotch = 87, hem = 128, hip = 26, ko = 25.8, ki = 35, ho = 26.2, hi = 34.6 } = {}) {
   const long = hem > 108, p = [[WAIST(y0), y0], [36, y0], [36, crotch]];
   if (long) p.push([ki, 104], [hi, hem], [ho, hem], [ko, 104]); else p.push([hi, hem], [ho, hem]);
@@ -29,7 +29,7 @@ export function slimLegs(r0 = 5.6, r1 = 4, hem = 128, y0 = 71) {
 }
 // chân váy (skort, quần váy): hình thang từ cạp xuống gấu
 const skirtM = (y0 = 71, hem = 92, flare = 6) => poly(mask(), [[29, y0], [43, y0], [43 + flare, hem], [29 - flare, hem]]);
-const rect = (x0, y0, x1, y1) => poly(mask(), [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+export const rect = (x0, y0, x1, y1) => poly(mask(), [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
 // so mép ống: x tính từ mép ngoài ống trái (ống phải soi gương), để vẽ sọc, túi, đường may bám theo ống
 const fromOut = (s, fn) => area((x, y) => fn(x > 36 ? 72 - x : x, y, s.out(y)));
 
@@ -52,14 +52,14 @@ function gather(cv, c, y1 = 128, h = 4, x0 = 26.6, x1 = 34) {
   paint(cv, sym(rect(x0, y1 - h, x1, y1)), c, { R: 2, group: "cuff", lines: ribs });
 }
 // túi hộp ngoài đùi (cargo): x = mép trong của túi, nhô ra ngoài ống một chút
-function cargo(cv, c, s, y = 93, h = 9, w = 5, bulge = 0.8) {
+export function cargo(cv, c, s, y = 93, h = 9, w = 5, bulge = 0.8) {
   const o = s.out(y) - bulge, m = sym(poly(mask(), [[o, y], [o + w, y], [o + w + 0.2, y + h], [s.out(y + h) - bulge, y + h]]));
   const L = []; for (let x = Math.floor(s.out(y)); x <= s.out(y) + w; x++) L.push(...L2([[x, y + 2, 1]]));
   paint(cv, m, c, { R: 2, group: "pocket", lines: L });
 }
-function btns(cv, c, pts, r = 0.8) { const m = mask(); for (const [x, y] of pts) ellipse(m, x, y, r, r); paint(cv, m, c, { R: 1, group: "btn" }); }
+export function btns(cv, c, pts, r = 0.8) { const m = mask(); for (const [x, y] of pts) ellipse(m, x, y, r, r); paint(cv, m, c, { R: 1, group: "btn" }); }
 // thắt lưng + khoá
-function belt(cv, c, c2, y0 = 71, h = 2.4, bx = 36) {
+export function belt(cv, c, c2, y0 = 71, h = 2.4, bx = 36) {
   const loops = []; for (const x of [30, 33]) loops.push(...L2([[x, y0, 1], [x, y0 + 1, 1]]));
   paint(cv, rect(WAIST(y0) - 0.4, y0 - 0.3, 72 - WAIST(y0) + 0.4, y0 + h), c, { R: 1, group: "belt", lines: loops });
   paint(cv, minus(rect(bx - 1.8, y0 - 0.8, bx + 1.8, y0 + h + 0.5), rect(bx - 0.7, y0 + 0.4, bx + 0.7, y0 + h - 0.6)), c2, { R: 1, group: "buckle" });
@@ -82,7 +82,7 @@ function ruffle(cv, c, y, h, xo, xi, group = "ruffle") {
   paint(cv, sym(m), c, { R: 2, group, lines: L });
 }
 // nếp ly của chân váy / quần ống rộng: n đường từ cạp xoè xuống gấu
-function pleatL(n, y0, y1, x0, x1, xb0, xb1, two = true) {
+export function pleatL(n, y0, y1, x0, x1, xb0, xb1, two = true) {
   const a = [];
   for (let k = 0; k <= n; k++) for (let y = y0; y <= y1; y++) {
     const t = (y - y0) / (y1 - y0), x = Math.round(x0 + (x1 - x0) * (k / n) + ((xb0 - x0) + ((xb1 - xb0) - (x1 - x0)) * (k / n)) * t);
@@ -94,7 +94,7 @@ function pleatL(n, y0, y1, x0, x1, xb0, xb1, two = true) {
 const ripHoles = (pts) => { const m = mask(); for (const [x, y, rx, ry] of pts) ellipse(m, x, y, rx, ry); return sym(m); };
 const threads = (cv, holes, c) => ink(cv, and(holes, area((x, y) => Math.floor(y * 1.6) % 2 === 0)), c, 5);
 // mảnh vá, viền chỉ sáng
-function patch(cv, m, c, x0, y0, x1, y1) {
+export function patch(cv, m, c, x0, y0, x1, y1) {
   const p = and(m, rect(x0, y0, x1, y1)); tint(cv, p, c, "bottom");
   ink(cv, and(p, area((x, y) => (Math.abs(x - x0) < 0.6 || Math.abs(x - x1) < 0.6 || Math.abs(y - y0) < 0.6 || Math.abs(y - y1) < 0.6) && Math.floor(x + y) % 2 === 0)), c, 5);
 }

@@ -4,6 +4,7 @@ import { mask, ellipse, poly, paint, sym, L2, union, legPart, sleeves } from "..
 import { minus } from "../hd.js";
 import { legs } from "./quan.js";
 import { hl, vl } from "./ao.js";
+import { shape } from "./chan-vay.js";
 import { tag } from "../the.js";
 
 export const dress = {
@@ -59,6 +60,33 @@ export const dress = {
       paint(cv, s.m, c, { R: 4, group: "dress", lines: L });
       paint(cv, sym(poly(mask(), [[29.6, 50.2], [31, 50.2], [32.8, 67.5], [31.4, 67.5]])), c2, { R: 1, group: "ostrap" });
       const b = ellipse(mask(), 32.1, 67.6, 1.1, 1.1); ellipse(b, 39.9, 67.6, 1.1, 1.1); paint(cv, b, c3, { R: 1, group: "obtn" });
+    },
+  },
+  // ===== từ tấm chân váy (Phiên 5): chân váy có dây đeo, yếm =====
+  suspenderSkirt: {
+    name: "Suspender skirt", colors: ["#3a3850", "#3a3850", "#c9ccd6"], overTop: true, tags: tag("common", ["cute", "vintage"], ["school", "picnic"]),
+    draw(cv, [c, c2, c3]) {
+      const s = shape({ y0: 67, hem: 92, hw: 14.4, dip: 0.6 }), L = [...hl(69, 26, 46)];
+      for (const u of [-0.7, -0.35, 0, 0.35, 0.7]) for (let y = 72; y < 91; y++) L.push([Math.round(36 + u * s.w(y, u > 0)), y, 2], [Math.round(36 + u * s.w(y, u > 0)) + 1, y, 4]);
+      paint(cv, s.m, c, { R: 4, group: "dress", lines: L });
+      paint(cv, sym(poly(mask(), [[29.6, 50.2], [31, 50.2], [32.8, 67.5], [31.4, 67.5]])), c2, { R: 1, group: "ostrap" });
+      const b = ellipse(mask(), 32.1, 67.6, 1.1, 1.1); ellipse(b, 39.9, 67.6, 1.1, 1.1); paint(cv, b, c3, { R: 1, group: "obtn" });
+    },
+  },
+  pinafore: {
+    name: "Overall skirt", colors: ["#56689e", "#d9b45a"], overTop: true, tags: tag("common", ["cute", "casual"], ["picnic", "school"]),
+    draw(cv, [c, c2]) {
+      const s = shape({ y0: 70, hem: 92, hw: 14.6, dip: 0.6 });
+      const bib = poly(mask(), [[30.5, 60], [41.5, 60], [42, 72], [30, 72]]);
+      const L = [];
+      for (let x = 33; x <= 39; x++) L.push([x, 63, 2], [x, 68, 2]);
+      for (const y of [64, 65, 66, 67]) L.push([33, y, 2], [39, y, 2]);
+      for (const u of [-0.72, -0.4, 0.4, 0.72]) for (let y = 74; y < 91; y++) L.push([Math.round(36 + u * s.w(y, u > 0)), y, 2], [Math.round(36 + u * s.w(y, u > 0)) + 1, y, 4]);
+      L.push(...hl(72, 28, 44));
+      paint(cv, union(bib, s.m), c, { R: 4, group: "dress", lines: L });
+      paint(cv, sym(poly(mask(), [[29, 50.5], [31.6, 50.5], [33.2, 61], [30.8, 61]])), c, { R: 1, group: "ostrap" });
+      const btn = ellipse(mask(), 32, 61.5, 1.4, 1.4); ellipse(btn, 40, 61.5, 1.4, 1.4);
+      paint(cv, btn, c2, { R: 1, group: "obtn" });
     },
   },
 };
