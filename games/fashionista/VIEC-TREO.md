@@ -21,6 +21,8 @@ Thứ tự làm, **mỗi dòng một phiên**:
 
 Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
+**Chen trước Phiên 3 (Clair chốt 05/12):** PR #7 (tóc) đã gộp, phiên kế tiếp làm **Mốc 1 cuộc sống**: căn hộ đầu tiên + đồng hồ + ngủ + sao lưu, kèm đổi cả game sang màn ngang. Chi tiết ở "Cuộc sống" trong Phương án đã chốt. Xong Mốc 1 thì quay lại Phiên 3, các mốc cuộc sống sau xen kẽ với phiên vẽ đồ.
+
 ### Cách thêm món khi vẽ (từ Phiên 1)
 
 - Mỗi nhóm một file trong `do/`: `toc.js` (tóc), `ao.js`, `quan.js` (quần + chân váy, cùng ô bottom), `vay-lien.js` (váy liền, yếm, jumpsuit), `tat.js`, `giay.js`, `dau.js` (mũ, băng đô, kẹp, nơ, dây buộc), `phu-kien.js` (khuyên tai, dây chuyền, vòng, kính, túi, khác, sau lưng). Thêm món vào đúng file là game và trang kho tự nhận.
@@ -30,6 +32,27 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - Tóc (từ Phiên 2): `toc.js` có sẵn khuôn dựng: `mass` (khối tóc sau), `snug` (bó sát đầu cho tóc búi/tém), `hairFront` (mái: WISPY, MESSY, SWEPT, CURTAIN, SHORTF, mái bằng `blunt`, lọn mai cắt bằng `hime`), `braid`, `bun`, `tail`, `wave`. `ties` là chỗ dây buộc đeo vào; `deco` là món đi kèm kiểu tóc (nơ của Ribbon Updo, kẹp càng cua của Claw Clip Up), đeo dây buộc khác thì món đi kèm ẩn.
 
 ## Phương án đã chốt
+
+### Cuộc sống: giờ giấc, nhà, NPC (chốt 05/12)
+
+Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6 mốc) ở Claude Doc: https://claude.ai/artifact/8PT5jLa7RdvouQ6qZ2Bsbq
+
+- **Giờ lai:** đồng hồ chạy khi đang chơi, 1 phút thật = 1 giờ trong game, ngày/đêm đủ. Dừng khi mở phòng thử đồ, kho, cửa hàng, menu, khi đổi tab hay khoá màn hình. Tắt game mở lại thì giờ y lúc tắt (không chạy khi vắng). Ngủ là sang sáng hôm sau.
+- **Tự do hoàn toàn:** không lịch bắt buộc, không thanh năng lượng, không phạt khi bỏ việc. NPC có giờ giấc riêng (viết thành danh sách, không viết cứng), lỡ gặp thì hôm sau vẫn gặp được. Chỉ sự kiện đặc biệt mới có hạn.
+- **Màn hình ngang cho cả game**, kể cả phòng thử đồ. Cầm máy dọc thì hiện lời nhắc xoay máy (bắt xoay, không tự xếp lại). Thay luật cũ "ưu tiên màn dọc".
+- **Căn phòng nhìn ngang**, Lina to như trong phòng thử đồ, chạm sàn để đi qua lại, chạm đồ đạc để dùng.
+- **Quà đăng nhập (cách nhận đồ số 7) tính theo ngày trong game:** mỗi sáng ngủ dậy một lần.
+- **Nhà:** căn hộ có từ đầu (giường, tủ quần áo, bàn trang điểm, đồ trang trí). Nhà riêng (phòng ngủ, phòng thay đồ, phòng may, phòng trưng bày, vườn) mở sau, không bắt buộc. Mở bằng gì: tới mốc đó Claude đề xuất để Clair chọn.
+- **Cách làm:** code cuộc sống nằm riêng ở `song/`, không đụng code vẽ đồ; chỉ gọi hình Lina theo bộ đang mặc. Phòng thử đồ hiện tại giữ nguyên, mở ra khi chạm tủ quần áo. Một ván lưu chung (đổi ván cũ v2 sang dạng mới, giữ look và tủ look), thêm sao lưu ra file / mở file như Sunny Farm. Phần tính giờ phải có phép kiểm bằng máy, kèm một ca cố ý sai.
+
+**Các mốc (mỗi mốc một phiên, chơi được rồi mới sang mốc sau):**
+
+1. Căn hộ + đồng hồ: đồng hồ góc màn hình, trời ngoài cửa sổ và ánh sáng phòng đổi theo giờ, chạm sàn Lina đi, chạm tủ mở phòng thử đồ (đồng hồ dừng, đóng lại Lina mặc đúng bộ vừa chọn), đổi tab thì dừng, tắt mở lại giữ giờ, lên giường ngủ sang 7 giờ sáng hôm sau, nút sao lưu ra file. Đổi cả game sang màn ngang và lời nhắc xoay máy.
+2. Lịch: thứ, ngày tháng, 4 mùa, danh sách sự kiện; trời đổi theo mùa; quà mỗi sáng.
+3. Ra phố: khu phố đầu tiên nhìn ngang, cửa căn hộ dẫn ra phố.
+4. NPC có giờ giấc: 2–3 NPC đầu.
+5. Trang trí căn hộ: đặt, dời, cất đồ nội thất, có lưu.
+6. Nhà riêng (Claude đề xuất cách mở trước khi làm).
 
 ### Dáng Lina: nửa chibi (chốt 05/12)
 
@@ -68,7 +91,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - **Tên game Fashionista**, mọi tên trong game dùng tiếng Anh. Thành phố **Port Lumi** (ven biển, nắng, nhiều màu), nhân vật chính **Lina**, blogger mới tới thành phố, đi từ vô danh tới nổi tiếng.
 - Bốn khu phố, mỗi khu một style: chợ vintage, y2k neon, công sở kính, biển boho.
 - **Nét vẽ:** pixel art kiểu anime, vẽ bằng code (`hd.js`, `lina-hd.js`), khung 72×144 (người cao ~134 điểm ảnh; dáng đổi sang nửa chibi 05/12, xem trên), tô khối theo ánh sáng trên trái, viền đậm mép ngoài. Đồ chia lớp, đổi màu được (tối đa 3 vùng màu mỗi món). Chữ tiêu đề Pixelify Sans, chữ thường Nunito. Hiệu ứng lấp lánh, confetti có thể lấy từ repo `pixelfx` (MIT).
-- Giao diện ưu tiên màn hình dọc điện thoại/iPad. Tiến độ phải lưu qua các lần mở.
+- Giao diện ~~ưu tiên màn hình dọc điện thoại/iPad~~ màn hình ngang cho cả game (đổi 05/12, xem "Cuộc sống"). Tiến độ phải lưu qua các lần mở.
 - **Lối chơi, 3 đợt**, mỗi đợt xong phải chơi được trọn vẹn, Clair thử rồi mới sang đợt sau:
   - Đợt 1: phòng phối tự do (đã có) + nhiệm vụ theo chủ đề (đi hẹn hò, phỏng vấn, đi biển…; phối xong chấm điểm theo độ hợp đề, được sao). 1 khu phố mở đầu, 8–10 nhiệm vụ.
   - Đợt 2: đấu với NPC đối thủ, ban giám khảo chấm.

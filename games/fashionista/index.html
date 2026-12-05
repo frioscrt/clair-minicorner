@@ -171,9 +171,17 @@ function renderColors() {
   box.innerHTML = `<h2>Colour</h2>` + item.colors.map((d, i) =>
     `<p class="slot">${names[i]}</p>${swatches(PAL, (sel.colors && sel.colors[i]) || d, "c" + i)}`).join("");
 }
-function change(fn) {
+// keepThumbs: chỉ đổi món trong ô đang mở, các hình nhỏ của ô này không đổi nên khỏi vẽ lại (vẽ lại cả bảng rất chậm)
+function change(fn, keepThumbs = false) {
   history.push(clone(look)); if (history.length > 30) history.shift();
-  fn(); $("undo").disabled = false; drawScene(); renderTabs(); renderItems(); persist();
+  fn(); $("undo").disabled = false; drawScene(); renderTabs();
+  if (keepThumbs) markPicked(); else renderItems();
+  persist();
+}
+function markPicked() {
+  const cur = look[tab]?.id || "";
+  $("items").querySelectorAll(".item").forEach((b) => b.setAttribute("aria-pressed", b.dataset.i === cur));
+  renderColors();
 }
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-g]"); if (!b) return;
@@ -186,7 +194,7 @@ $("subtabs").addEventListener("click", (e) => {
 });
 $("items").addEventListener("click", (e) => {
   const b = e.target.closest("[data-i]"); if (!b) return;
-  change(() => { look = lookWith(tab, b.dataset.i); });
+  change(() => { look = lookWith(tab, b.dataset.i); }, true);
 });
 $("colors").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
