@@ -5,8 +5,7 @@ export const UI = {
   gameName: "Your Idol",
   appName: "innex",
   season: 60,
-  tabs: { feed: "Bảng tin", trend: "Trend", post: "Đăng bài", inbox: "Hộp thư", profile: "Cá nhân" },
-  sleep: "Đi ngủ",
+    sleep: "Đi ngủ",
 };
 
 // Chủ đề bài đăng. best = khung giờ vàng của chủ đề đó.
@@ -94,10 +93,10 @@ export const NPCS = [
 // Caption mẫu của dân mạng theo chủ đề.
 export const NPC_CAPTIONS = {
   fashion: ["Mặc lại đồ cũ mà như đồ mới, ai hiểu không", "Outfit hôm nay chấm mấy điểm nè", "Tủ đồ đầy mà sáng nào cũng không có gì mặc"],
-  food: ["Ăn xong mới nhớ ra chưa chụp", "Quán này ngon mà ít người biết, giữ bí mật giùm tớ", "Lần thứ ba thử làm bánh, lần này cháy ít hơn"],
+  food: ["Ăn xong mới nhớ ra chưa chụp", "Quán này ngon mà ít người biết, giữ bí mật giùm tớ", "Lần thứ ba thử làm bánh, lần này cháy ít hơn", "Ăn hết hộp kem lúc 2h sáng. +1 máy hối hận trong em"],
   travel: ["Dậy 4h sáng chỉ để thấy cảnh này, đáng", "Đi lạc mà lại gặp chỗ đẹp", "Cuối tuần trốn khỏi thành phố một chút"],
-  study: ["Còn 3 chương mà đã 11h đêm", "Bàn học sạch được đúng 1 ngày", "Ai thi chung môn này điểm danh"],
-  funny: ["Tớ mà đi thi hài chắc rớt từ vòng gửi xe", "Mẹ: con ra đây mẹ nhờ tí. Tí của mẹ: 2 tiếng", "Hôm nay không có gì vui, nên tớ tự làm trò"],
+  study: ["Còn 3 chương mà đã 11h đêm", "Bàn học sạch được đúng 1 ngày", "Ai thi chung môn này điểm danh", "Đi thi quên thẻ sinh viên. Cạn phước thật rồi"],
+  funny: ["Tớ mà đi thi hài chắc rớt từ vòng gửi xe", "Mẹ: con ra đây mẹ nhờ tí. Tí của mẹ: 2 tiếng", "Hôm nay không có gì vui, nên tớ tự làm trò", "Bị gọi tên lên bảng mà chưa học bài. Xịt keo luôn"],
   beauty: ["Son mới mua, màu ngoài đời khác màu trên mạng xíu", "Skincare 10 bước nhưng tớ chỉ làm 2", "Trang điểm xong thì hết giờ đi học"],
   pets: ["Boss nhà tớ đòi ăn lúc 5h sáng", "Mèo ngồi lên bàn phím, gửi luôn tin nhắn", "Nó nhìn tớ như tớ vừa làm gì sai"],
   life: ["Một buổi sáng chậm rãi hiếm hoi", "Dọn phòng xong thấy cuộc đời có ý nghĩa hơn", "Trời mưa, ở nhà, ly cacao, đủ rồi"],
@@ -109,13 +108,13 @@ export const RATINGS = [
   { below: 2, label: "Ổn áp", line: "Có người xem, có người thả tim. Ổn." },
   { below: 3.5, label: "Khá hot", line: "Bài chạy tốt, follower mới đang kéo tới." },
   { below: 6, label: "Nổ to!", line: "Bảng tin đang nói về cậu!" },
-  { below: Infinity, label: "Bùng nổ!!", line: "Bài lên top Innex luôn rồi!" },
+  { below: Infinity, label: "Bùng nổ!!", line: "Bốc trúng secret! Bài lên top Innex luôn rồi." },
 ];
 
 // Thư trong hộp thư theo ngày (mẹo cho người mới). {name} thay bằng tên người chơi.
 export const DAY_MAIL = {
-  1: { from: "Innex", title: "Chào mừng đến Innex!", body: "Chào {name}! Mỗi ngày cậu có 3 năng lượng. Sáng ghé tab Trend xem đang hot gì, rồi qua Đăng bài. Hết năng lượng thì bấm Đi ngủ ở góc trên để sang ngày mới. Ván tự lưu sau mỗi lần bấm." },
-  2: { from: "Innex", title: "Mẹo: bắt trend sớm", body: "Trend có nhãn MỚI là vừa lên hôm nay. Đăng đúng chủ đề của nó ngay hôm đó thì điểm nhân đôi." },
+  1: { from: "Innex", title: "Chào mừng đến Innex!", body: "Chào {name}! Mỗi ngày cậu có 3 năng lượng (pin góc trên màn hình). Sáng mở app Trend xem đang hot gì, rồi vào Innex đăng bài. Hết năng lượng thì bấm nút mặt trăng Đi ngủ ở dưới màn hình chính để sang ngày mới. Ván tự lưu sau mỗi lần bấm." },
+  2: { from: "Innex", title: "Mẹo: bắt trend sớm", body: "Trong app Trend, cái có nhãn MỚI là vừa lên hôm nay. Đăng đúng chủ đề của nó ngay hôm đó thì điểm nhân đôi." },
   3: { from: "Innex", title: "Mẹo: mảng chính", body: "Đăng đúng mảng chính của cậu thì bài chạy tốt hơn và người xem dễ follow hơn." },
   4: { from: "Innex", title: "Mẹo: caption câu view", body: "Caption câu view kéo nhiều lượt xem, nhưng uy tín tụt, mà uy tín thấp thì ít người bấm follow." },
   5: { from: "Innex", title: "Mẹo: khung giờ vàng", body: "Mỗi chủ đề có khung giờ vàng riêng. Ăn uống hợp trưa, học tập hợp sáng hoặc khuya. Thử đổi giờ đăng xem sao." },
@@ -135,4 +134,40 @@ export const CAPTION_TEXT = {
   funny: ["Tưởng đăng {topic} sang chảnh ai ngờ thành phim hài.", "Chuyên gia {topic} (tự phong) xin phép lên sóng.", "Đừng hỏi vì sao, hỏi {topic} ấy."],
   classy: ["Một chút {topic} cho ngày thêm xinh.", "Sống chậm, nghĩ nhiều, {topic} đẹp.", "Không cần nhiều, chỉ cần đúng gu {topic}."],
   clickbait: ["KHÔNG AI NGỜ chuyện {topic} hôm nay lại thế này!!!", "Xem tới cuối mới hiểu vì sao {topic} gây sốc", "Bí mật {topic} mà 99% người không biết"],
+};
+
+// ---------- Điện thoại (Phiên 1b) ----------
+// App trên màn hình chính, theo thứ tự lưới 4 cột. color = màu nền icon.
+export const APPS = [
+  { id: "innex",   name: "Innex",    color: "#7b61ff" },
+  { id: "chat",    name: "Tin nhắn", color: "#3fbf7f" },
+  { id: "trend",   name: "Trend",    color: "#ff6b4a" },
+  { id: "vi",      name: "Ví",       color: "#f2b33d" },
+  { id: "shop",    name: "Shop",     color: "#ff7aa0" },
+  { id: "lich",    name: "Lịch",     color: "#6fa8e8" },
+  { id: "anh",     name: "Ảnh",      color: "#4bb8d6" },
+  { id: "thongke", name: "Thống kê", color: "#a07850" },
+  { id: "caidat",  name: "Cài đặt",  color: "#8a8494" },
+];
+export const DOCK = ["innex", "chat", "anh"]; // + nút Đi ngủ ở cuối
+export const SLEEP_APP = { id: "sleep", name: "Đi ngủ", color: "#4a3f8f" };
+
+export const WEEKDAYS = ["Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"];
+export const WEEKDAYS_SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+
+// Giờ trong game theo năng lượng còn lại: 3 → sáng sớm, 0 → tối muộn.
+export const GAME_CLOCK = { 3: "07:00", 2: "11:30", 1: "16:00", 0: "21:30" };
+
+export const INNEX_TABS = { feed: "Bảng tin", post: "Đăng bài", profile: "Cá nhân" };
+
+// App chưa có nội dung.
+export const SOON = {
+  vi:   { title: "Ví đang khoá", lines: ["Tiền từ deal nhãn hàng sẽ về đây.", "Hiện có: {money}đ. Nghèo nhưng vui."], note: "Mở ở bản cập nhật tiền + cửa hàng" },
+  shop: { title: "Shop đang nhập hàng", lines: ["Váy, đèn ring, máy ảnh xịn... đang trên đường giao.", "Chưa mua được, đỡ thành nạn nhân của mua sắm."], note: "Mở ở bản cập nhật tiền + cửa hàng" },
+  sound: "Âm thanh: sắp có",
+};
+
+export const HOME_HINTS = {
+  trendUp: "{tag} đang lên",
+  noTrend: "Chưa có trend mới",
 };

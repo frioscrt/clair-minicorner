@@ -13,6 +13,7 @@ export function newGame({ name, handle, niche, look }, rnd = Math.random) {
     skills: { photo: 1, video: 1, talk: 1, caption: 1 },
     xp: { photo: 0, video: 0, talk: 0, caption: 0 },
     trends: [], recentTrends: [], posts: [], inbox: [], feed: [], nextId: 1, levelUps: [],
+    history: [], // mỗi đêm một dòng { day, followers, gained, posts } cho Lịch + Thống kê
     today: null,
   };
   s.trends = firstTrends(rnd, niche);
@@ -41,6 +42,7 @@ export function sleep(s, rnd = Math.random) {
   s.mood = clamp(Math.round(s.mood + (60 - s.mood) * 0.2), 0, 100);
   s.hot = Math.round(s.hot * 0.7);
   s.energy = 3;
+  (s.history ||= []).push({ day: s.day, followers: s.followers, gained: s.followers - s.today.startFollowers, posts: s.today.posts.length });
   s.recentTrends = [...s.trends.map(t => t.tag), ...s.recentTrends].slice(0, 6);
   s.trends = nextDayTrends(rnd, s.trends, s.recentTrends);
   s.day++;
@@ -57,6 +59,6 @@ export function outing(s) {
 
 export function save(s) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) {} }
 export function load() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 1 ? s : null; } catch (e) { return null; }
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s || s.v !== 1) return null; s.history ||= []; return s; } catch (e) { return null; }
 }
 export function wipe() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }

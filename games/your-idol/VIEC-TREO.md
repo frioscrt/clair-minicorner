@@ -26,11 +26,6 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
-- [ ] 05/12 · **Phiên 1b: làm lại giao diện toàn pixel, giả lập điện thoại có app** (Clair chốt 05/12, làm trước Phiên 2). Làm trên nhánh của PR #36, giữ nguyên phần luật chơi (`state.js`, `posts.js`, `trends.js`, `followers.js`, `feed.js`, `inbox.js`, `data/vi.js`), chỉ thay giao diện.
-  - Kiểu **A · Kẹo ngọt** (mẫu: `thiet-ke/man-hinh-chinh-3-kieu.png`, mã vẽ mẫu `thiet-ke/mau-man-hinh-chinh.html`): vỏ điện thoại hồng viền đen, nền trời pastel chia dải có chấm chuyển màu + mây pixel, đồng hồ to (giờ trong game) + "Thứ … · Ngày X/60", lưới icon 4 cột có tên dưới, ô widget "Hôm nay" (follower, năng lượng, trend đang lên), thanh dưới 4 app (Innex, Tin nhắn, Ảnh, Đi ngủ), vạch home. Đã bác B (điện thoại gập Y2K) và C (đêm neon).
-  - App Clair duyệt: **Innex** (bảng tin, đăng bài, trang cá nhân), **Tin nhắn** (thay Hộp thư: thư bạn bè, nhãn hàng, sự kiện), **Trend**, **Ví** (tiền), **Shop**, **Lịch** (ngày 1–60), **Ảnh** (album bài đã đăng, sau thành sổ sưu tập kết thúc), **Thống kê** (biểu đồ follower), **Cài đặt** (chơi lại, âm thanh sau này), nút **Đi ngủ**. App chưa có nội dung (Ví, Shop) mở ra màn "sắp có" dễ thương.
-  - Mở app: bấm icon thì app phóng ra toàn màn, có nút về màn chính (vạch home / nút ←). Thanh trạng thái pixel trên cùng mọi màn.
-  - **Toàn bộ là pixel**, kể cả chữ. Font: **Galmuri 9 cho chữ thường (10px), Galmuri 11 cho tiêu đề (12px)** (Clair chốt 05/12; file `fonts/Galmuri9.woff2`, `fonts/Galmuri11.woff2`, giấy phép OFL `fonts/OFL-Galmuri.md`, lấy từ gói npm `galmuri`), đủ mọi chữ có dấu tiếng Việt. Vẽ lên canvas độ phân giải thấp, cắt ngưỡng alpha cho nét sắc, rồi phóng nguyên lần (cách làm ở `thiet-ke/mau-man-hinh-chinh.html`: hàm `txt`, chú ý chừa chỗ phía trên cho dấu chồng). Chỗ cần đậm thì vẽ lệch 1 chấm (bản đậm của Galmuri thiếu dấu). Đồng hồ to và chữ số giữ Pixelify + số Jersey 15. Mẫu: `thiet-ke/kieu-a-font-galmuri.png`, so sánh font: `thiet-ke/so-sanh-font.png`. Đã bác: VT323, Handjet, giữ Pixelify (thiếu dấu, chữ nhỏ nhoè).
 - [ ] 05/12 · Phiên 2: comment dân mạng, video ngắn, livestream, kỹ năng.
 - [ ] 05/12 · Phiên 3: hộp thư + sự kiện lẻ + deal nhãn hàng (~20 sự kiện đầu, Clair duyệt chữ).
 - [ ] 05/12 · Phiên 4: tiền, cửa hàng, cấp bậc, chương truyện 1–2.
@@ -40,12 +35,15 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Bàn giao gần nhất
 
-- 05/12/2026 · Xong Phiên 1. Chơi được: tạo tài khoản (tên, ảnh đại diện 4 kiểu tóc, mảng chính), bảng trend mỗi sáng, đăng Tin 24h / Ảnh / Bài tâm sự (video + live hiện khoá "sắp có"), xem kết quả bài kèm lý do (đúng trend, giờ vàng, mảng chính...), bảng tin có bài dân mạng, hộp thư mẹo ngày 1–7, trang cá nhân (chỉ số, kỹ năng, lưới bài), đi chơi lấy cảm hứng, Đi ngủ + tổng kết ngày, tự lưu, chơi lại từ đầu. Thẻ Your Idol đã có trên trang Mini Corner (nhãn Đang làm).
-- Code ở `js/`: `data/vi.js` (toàn bộ chữ + số liệu), `state.js` (ván, lưu, đi ngủ), `posts.js` (tính điểm bài), `trends.js`, `followers.js` (cấp bậc, tỉ lệ follow), `feed.js` (bài dân mạng), `inbox.js` (hộp thư, phiên 3 thêm sự kiện ở đây), `character.js` (ổ cắm nhân vật, cắm Lina sau này), `sprites.js` (hình pixel), `ui.js` (giao diện). Chữ pixel tự lưu như Sunny Farm, số dùng Jersey 15.
-- Cân bằng (chạy thử 60 ngày bằng máy): chơi khéo ~430 follower ngày 7, ~2.5K ngày 14, ~24K ngày 30, ~270K ngày 60; chơi bừa ~18K ngày 60. Chưa tính video/live; phiên 2 thêm hai loại này thì chỉnh lại.
-- Chưa làm (để đúng phiên): comment dân mạng, tiền + cửa hàng, sự kiện có lựa chọn, kết thúc mùa.
-- Trang Mini Corner bản đang chạy vẫn là bản tạm; PR #23 (góc phòng pixel) chưa gộp, gộp sau thì cần chép thẻ Your Idol sang giao diện mới.
-- Clair xem bản này thấy chưa đẹp: muốn toàn pixel + giả lập điện thoại có app. Đã chốt kiểu A, xem Phiên 1b ở Đang treo. Chưa gộp PR #36. Phiên sau: Phiên 1b.
+- 05/12/2026 · Xong Phiên 1b (giao diện điện thoại pixel kiểu A · Kẹo ngọt). Luật chơi không đổi.
+- Màn hình chính: đồng hồ to giờ trong game (07:00 → 11:30 → 16:00 → 21:30 theo năng lượng còn lại), "Thứ … · Ngày X/60", lưới 9 app, ô "Hôm nay" (follower, năng lượng, trend đang lên; bấm vào mở Trend), dock Innex · Tin nhắn · Ảnh · Đi ngủ (nút ngủ nhún khi hết năng lượng). Thanh trạng thái: giờ trong game + **pin = năng lượng** (3 vạch, còn 1 thì cam). Chấm đỏ trên Trend khi có trend MỚI, số trên Tin nhắn khi có tin chưa đọc.
+- App: Innex (3 tab Bảng tin / Đăng bài / Cá nhân), Tin nhắn (danh sách người gửi → bong bóng chat, thay Hộp thư), Trend (nút Bắt trend mở thẳng Đăng bài), Lịch (60 ô, tô xanh theo follower tăng mỗi ngày, bấm ô xem ngày đó, ★ ngày cuối mùa), Ảnh (album, bấm xem bài), Thống kê (biểu đồ follower theo ngày, chỉ số, kỹ năng, bài nhiều tim nhất), Cài đặt (tài khoản, chơi lại), Ví + Shop màn "sắp có". Về màn chính: nút ← hoặc vạch home.
+- Cách làm pixel: mọi thứ trong điện thoại tính bằng "chấm", JS đặt CSS `zoom` nguyên lần (2, máy to thì 3) nên chữ Galmuri vẽ thẳng bằng chữ web mà vẫn sắc (đã chụp kiểm). Chỉ đồng hồ to và logo "innex" vẽ canvas cắt ngưỡng (`js/ve.js`). Chữ "đậm" = lệch 1 chấm, chỉ dùng cho tiêu đề Galmuri 11; chữ 10px không đậm (thử rồi, bị nhoè cục). Số to dùng Pixelify + Jersey; nhãn kết quả bài ("Nổ to!") phải dùng Galmuri vì Pixelify thiếu dấu.
+- Màn thấp (Safari iPhone còn ~330 chấm cao) tự gọn khoảng cách; dưới 322 chấm thì ẩn ô "Hôm nay".
+- Ván cũ vẫn mở được; thêm `history` (mỗi đêm một dòng) cho Lịch + Thống kê, ván cũ bắt đầu ghi từ đêm đầu tiên sau khi cập nhật.
+- Câu lóng (kho ở repo `tools`) đã thêm, chờ Clair duyệt: "Bốc trúng secret!" (bài bùng nổ), "+1 máy hối hận trong em", "Xịt keo luôn", "Cạn phước thật rồi" (bài dân mạng), "nạn nhân của mua sắm" (Shop sắp có).
+- Code: `js/ui.js` (màn chính + mọi app), `js/ve.js` (hình nền, icon app, chữ to, biểu đồ), chữ mới ở cuối `js/data/vi.js` (APPS, GAME_CLOCK, SOON...). Ảnh chụp: thư mục dự án `your-idol/phien-1b/`.
+- Phiên sau: Phiên 2 (comment dân mạng, video ngắn, livestream, kỹ năng). Comment dân mạng nên dùng kho tiếng lóng.
 
 ## Đã bác
 
@@ -53,6 +51,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đã xong
 
+- [x] 05/12 · Phiên 1b: giao diện toàn pixel, giả lập điện thoại có 9 app + Đi ngủ.
 - [x] 05/12 · Phiên 1: khung điện thoại + một ngày chơi được, thẻ trên trang Mini Corner.
 
 - [x] 05/12 · Bản thiết kế + chốt tên, ngôn ngữ, cách qua ngày, mùa 60 ngày.

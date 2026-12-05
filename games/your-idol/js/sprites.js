@@ -68,3 +68,8 @@ export const ICONS = {
   flame:   check("flame", ["..k..", ".kk..", ".kkk.", "kkkkk", "kk.kk", ".kkk."]),
   lock:    check("lock", [".kkk.", "k...k", "k...k", "kkkkk", "kk.kk", "kkkkk"]),
 };
+
+// Icon nhỏ thêm cho điện thoại (Phiên 1b).
+ICONS.back = check("back", ["...k", "..kk", ".kk.", "kk..", ".kk.", "..kk", "...k"]);
+ICONS.sun = check("sun", ["....k....", ".k..k..k.", "..kkkkk..", "..kkkkk..", "kkkkkkkkk", "..kkkkk..", "..kkkkk..", ".k..k..k.", "....k...."]);
+ICONS.chat = check("chat", [".kkkkkkk.", "kkkkkkkkk", "kk.k.k.kk", "kkkkkkkkk", ".kkkkkkk.", "..kk.....", ".kk......"]);
