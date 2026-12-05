@@ -230,13 +230,44 @@ kaWkkkkkkWak
 kaWWWWWWWWak
 kaWkkkkkkWak
 kkkkkkkkkkkk`,
+  i_speaker: `
+.....kk.....
+....kak..k..
+kkkkaak...k.
+kAAaaak.k.k.
+kAAaaak.k.k.
+kAAaaak.k.k.
+kkkkaak...k.
+....kak..k..
+.....kk.....`,
+  i_mute: `
+.....kk.....
+....kak.....
+kkkkaak.r..r
+kAAaaak..rr.
+kAAaaak..rr.
+kAAaaak.r..r
+kkkkaak.....
+....kak.....
+.....kk.....`,
+  i_note: `
+...kkkkkkkk
+...kvvvvvvk
+...kvkkkkvk
+...kvk..kvk
+...kvk..kvk
+...kvk..kvk
+.kkkvk.kkvk
+kpppvk.kppk
+kpppk.kpppk
+.kkk...kkk.`,
 });
 
 // emoji -> picture name, for every emoji the game still writes in its text
 const PX_ICON = {
   "🧺": "i_basket", "🛒": "i_stall", "👫": "i_friends", "📬": "i_mail", "🔁": "i_switch", "🌾": "i_wheat", "🐾": "i_paw",
   "🔒": "i_lock", "➕": "i_plus", "🐣": "i_chick", "🏆": "i_trophy", "🎁": "i_gift", "⚙️": "i_gear", "⚙": "i_gear",
-  "⭐": "i_star", "🌟": "i_star", "⏱": "i_clock", "⏱️": "i_clock", "✅": "i_check", "✓": "i_check", "🎉": "i_party", "🚚": "i_truck", "💾": "i_save",
+  "⭐": "i_star", "🌟": "i_star", "⏱": "i_clock", "⏱️": "i_clock", "✅": "i_check", "✓": "i_check", "🎉": "i_party", "🚚": "i_truck", "💾": "i_save", "🔊": "i_speaker", "🔇": "i_mute", "🎵": "i_note",
   "💧": "drop", "✨": "sparkle", "🌱": "sprout", "🪙": "coin", "🏠": "house2",
 };
 (function addDataEmoji() {
