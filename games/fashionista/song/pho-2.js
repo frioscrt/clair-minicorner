@@ -1,4 +1,5 @@
 // Khu phố 2: Maple Lane (Mốc 5 cuộc sống). Đi qua biển chỉ đường ở đầu trái phố chính.
+// Mốc 6: toà "Coming soon" thành nhà rao bán Maple House (song/nha.js).
 // Clair chốt 06/12: nội thất mua ở một tiệm nội thất bên khu phố khác; các toà vẽ rõ chức năng bằng code
 // (tủ kính bày đồ) để nhìn là biết chỗ nào chạm được. Toà chưa dùng thì đóng ván, treo bảng "Coming soon".
 // Toạ độ như phố chính: rộng LW, cao RH, vỉa hè ở B. Trời, mây, biển xa dùng chung drawStreetSky.
@@ -6,6 +7,7 @@ import { skyAt } from "./dong-ho.js";
 import { sunMin } from "./lich.js";
 import { RH, B } from "./phong.js";
 import { R, win, lamp, tree, snowCap, pot, pixText, pixWidth, signpost } from "./pho.js";
+import { drawHouseFront, HOUSE_FRONT_LIT } from "./nha.js";
 
 export const LW = 760;
 export const LANE_WALK = [24, LW - 24];
@@ -16,7 +18,7 @@ export const LANE_SPOTS = {
 export const LANE_IN = 720;                     // đi từ phố chính sang thì đứng ở đây
 export const FURNI_SIGN_X = 572;
 
-export function drawLane(season = "spring") {
+export function drawLane(season = "spring", bought = false) {
   const c = document.createElement("canvas"); c.width = LW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   // vỉa hè, lòng đường (như phố chính)
@@ -31,21 +33,8 @@ export function drawLane(season = "spring") {
   R(g, 0, 118, 56, 42, winter ? "#e6eef8" : "#7cc46a"); R(g, 0, 118, 56, 2, winter ? "#ffffff" : "#9cd88a");
   tree(g, 22, 10, season, 1.2);
 
-  // ---- toà chưa mở (60–288): tường tím nhạt, cửa sổ đóng ván, bảng Coming soon ----
-  R(g, 60, 0, 228, 160, "#d9cdf2");
-  for (let y = 26; y < 160; y += 7) for (let x = 60 + ((y / 7) % 2) * 7; x < 288; x += 14) R(g, x, y, 12, 1, "#cbbde8");
-  R(g, 60, 18, 228, 7, "#a898d0"); R(g, 60, 18, 228, 2, "#bcaee0"); if (winter) snowCap(g, 60, 18, 228);
-  for (const x of [72, 204]) {
-    R(g, x - 2, 46, 66, 72, "#fffaf2"); R(g, x, 48, 62, 68, "#8a7aa8");
-    for (const [y, t] of [[56, -1], [76, 1], [96, -1]]) { g.save(); g.translate(x + 31, y + 4); g.rotate(t * 0.12); R(g, -34, -5, 68, 10, "#c4895d"); R(g, -34, -5, 68, 2, "#d9a77f"); R(g, -30, -1, 2, 2, "#7a4e30"); R(g, 28, -1, 2, 2, "#7a4e30"); g.restore(); }
-  }
-  R(g, 146, 62, 56, 98, "#fffaf2"); R(g, 150, 66, 48, 94, "#8a7aa8");
-  for (const y of [86, 120]) { R(g, 146, y, 56, 9, "#c4895d"); R(g, 146, y, 56, 2, "#d9a77f"); }
-  // bảng Coming soon trên giá
-  const cs1 = "COMING", cs2 = "SOON", bw = pixWidth(cs1, 2) + 14;
-  R(g, 174 - bw / 2 - 2, 98, bw + 4, 34, "#5a3a4a"); R(g, 174 - bw / 2, 100, bw, 30, "#fff6ea");
-  pixText(g, cs1, 174 - pixWidth(cs1, 2) / 2, 104, "#9f8be0", 2); pixText(g, cs2, 174 - pixWidth(cs2, 2) / 2, 118, "#9f8be0", 2);
-  R(g, 160, 132, 3, 28, "#8f5f3c"); R(g, 185, 132, 3, 28, "#8f5f3c");
+  // ---- toà 60–288 (Mốc 6): nhà rao bán Maple House; mua rồi thì thành nhà của Lina (song/nha.js) ----
+  drawHouseFront(g, season, bought);
 
   lamp(g, 302);
 
@@ -102,7 +91,7 @@ export function drawLane(season = "spring") {
 // cửa sổ sáng ban đêm; tiệm sáng khi đang mở
 const LANE_LIT = [[332, 70, 184, 78], [546, 70, 22, 46], [576, 70, 22, 46]];
 const LANE_LAMPS = [302, 680];
-export function drawLaneLight(g, cam, vw, min, season, open) {
+export function drawLaneLight(g, cam, vw, min, season, open, bought = false) {
   const d = skyAt(sunMin(min, season)).dark;
   if (d <= 0) return;
   g.fillStyle = `rgba(22,26,66,${d * 0.9})`; g.fillRect(0, 0, vw, RH);
@@ -116,6 +105,7 @@ export function drawLaneLight(g, cam, vw, min, season, open) {
     g.fillStyle = gr; g.fillRect(lx - 100, 0, 200, 200);
   }
   g.restore();
+  if (bought) for (const [x, y, w, h] of HOUSE_FRONT_LIT) { g.fillStyle = `rgba(255,214,130,${0.6 * k})`; g.fillRect(x - cam, y, w, h); }
   if (open) for (const [x, y, w, h] of LANE_LIT) { g.fillStyle = `rgba(255,214,130,${0.6 * k})`; g.fillRect(x - cam, y, w, h); }
   for (const x of LANE_LAMPS) { g.fillStyle = `rgba(255,244,190,${k})`; g.fillRect(x - cam - 6, 8, 12, 12); }
 }
