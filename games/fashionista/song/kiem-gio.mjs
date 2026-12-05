@@ -1,6 +1,7 @@
 // Kiểm đồng hồ và ván lưu bằng máy: node games/fashionista/song/kiem-gio.mjs
 // Có một ca cố ý sai ở cuối: máy kiểm phải bắt được nó, nếu không thì chính máy kiểm hỏng.
 import { START, advance, sleep, morningDue, clockText, makeClock, norm, skyAt, MAX_STEP_MS } from "./dong-ho.js";
+import { dateOf, seasonOf, eventOn, nextEvent, sunMin, isWeekEnd, EVENTS, SEASON_DAYS, SUN } from "./lich.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote } from "./luu.js";
 
 let pass = 0, fail = 0;
@@ -60,6 +61,32 @@ eq("file của game khác bị từ chối", parseBackup(JSON.stringify({ game: 
 eq("file hỏng bị từ chối", parseBackup("{abc"), null);
 eq("tên file", backupName(new Date(2026, 11, 5)), "fashionista-backup-2026-12-05.json");
 eq("ghi chú sao lưu", backupNote(10 * 864e5, 1), "Last backup: 9 days ago · time for a new one.");
+
+// ---- lịch (Mốc 2) ----
+eq("ngày 1 = thứ Hai, xuân 1, năm 1", dateOf(1), { year: 1, season: 0, date: 1, weekday: 0 });
+eq("ngày 7 = Chủ nhật, xuân 7", dateOf(7), { year: 1, season: 0, date: 7, weekday: 6 });
+eq("ngày 8 = thứ Hai, hè 1", dateOf(8), { year: 1, season: 1, date: 1, weekday: 0 });
+eq("ngày 28 = đông 7, năm 1", dateOf(28), { year: 1, season: 3, date: 7, weekday: 6 });
+eq("ngày 29 = sang năm 2, xuân 1", dateOf(29), { year: 2, season: 0, date: 1, weekday: 0 });
+eq("mùa dài 28 ngày: ngày 29 = hè 1", dateOf(29, 28), { year: 1, season: 1, date: 1, weekday: 0 });
+eq("ngày hỏng thì coi như ngày 1", dateOf("abc"), dateOf(1));
+eq("mùa của ngày 20", seasonOf(20), "autumn");
+eq("Chủ nhật là cuối tuần", [isWeekEnd(7), isWeekEnd(8), isWeekEnd(14)], [true, false, true]);
+eq("ván Mốc 1 đang ở ngày 5 → thứ Sáu, xuân 5", dateOf(5), { year: 1, season: 0, date: 5, weekday: 4 });
+eq("Tết là xuân 1", eventOn(1)?.id, "newYear");
+eq("Tết năm 2", eventOn(29)?.id, "newYear");
+eq("Halloween là thu 7", eventOn(21)?.id, "halloween");
+eq("ngày thường không có lễ", eventOn(2), null);
+eq("lễ kế tiếp từ ngày 2 là Beach Day sau 9 ngày", [nextEvent(2).event.id, nextEvent(2).inDays], ["beachDay", 9]);
+eq("mọi lễ nằm trong mùa", EVENTS.every((e) => e.date >= 1 && e.date <= SEASON_DAYS && e.season >= 0 && e.season < 4), true);
+eq("xuân giữ đúng giờ trời Mốc 1", [sunMin(600, "spring"), sunMin(0, "spring")], [600, 0]);
+eq("mặt trời mọc mùa nào cũng về 6:00 gốc", Object.keys(SUN).map((k) => Math.round(sunMin(SUN[k][0], k))), [360, 360, 360, 360]);
+eq("mặt trời lặn mùa nào cũng về 19:00 gốc", Object.keys(SUN).map((k) => Math.round(sunMin(SUN[k][1], k))), [1140, 1140, 1140, 1140]);
+eq("đông 18:00 đã tối hơn hè 18:00", skyAt(sunMin(1080, "winter")).dark > skyAt(sunMin(1080, "summer")).dark, true);
+eq("7:00 sáng đông trời còn tối hơn 7:00 sáng hè", skyAt(sunMin(420, "winter")).dark > skyAt(sunMin(420, "summer")).dark, true);
+let mono = true, prev = -1;   // phút gốc luôn tăng dần trong ngày (không giật lùi), trừ chỗ vòng qua nửa đêm
+for (const se of Object.keys(SUN)) { prev = -1; for (let m = 0; m < 1440; m += 5) { const b = (sunMin(m, se) - sunMin(0, se) + 1440) % 1440; if (b < prev) mono = false; prev = b; } }
+eq("giờ trời theo mùa không giật lùi", mono, true);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

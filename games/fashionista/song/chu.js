@@ -26,6 +26,17 @@ const en = {
   bkSaved: "Backup saved", bkFile: "Backup file saved", bkBad: "This is not a Fashionista backup file.",
   bkTitle: "Backup", bkQ: "Open this backup?", bkP: "Day {d}, {t} · {n} saved look(s).", bkWarn: "The game on this device will be replaced by the backup.",
   bkYes: "Yes, use the backup", no: "No", bkOpened: "Backup opened",
+  // Mốc 2: lịch
+  wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  wdLong: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  seasons: ["Spring", "Summer", "Autumn", "Winter"],
+  dateShort: "{w} · {s} {d}", dateLong: "{w}, {s} {d} · Year {y}",
+  calendar: "Calendar", yearSeason: "{s} · Year {y}", today: "Today",
+  evToday: "Today: {e}!", evTomorrow: "Tomorrow: {e}", evIn: "{e} in {n} days",
+  ev: { newYear: "Lunar New Year", beachDay: "Beach Day", halloween: "Halloween", christmas: "Christmas" },
+  evGreet: { newYear: "Happy Lunar New Year!", beachDay: "It's Beach Day!", halloween: "Happy Halloween!", christmas: "Merry Christmas!" },
+  newSeason: "{s} is here!",
+  winSeason: { spring: "Cherry blossoms everywhere!", summer: "So sunny and warm!", autumn: "The leaves are turning gold.", winter: "Snow is falling outside." },
 };
 const vi = {
   wardrobe: "Tủ đồ", menu: "Menu", day: "Ngày {n}",
@@ -50,6 +61,16 @@ const vi = {
   bkSaved: "Đã sao lưu", bkFile: "Đã lưu file sao lưu", bkBad: "File này không phải file sao lưu của Fashionista.",
   bkTitle: "Sao lưu", bkQ: "Mở bản sao lưu này?", bkP: "Ngày {d}, {t} · {n} bộ đồ đã lưu.", bkWarn: "Ván trên máy này sẽ được thay bằng bản sao lưu.",
   bkYes: "Ừ, dùng bản này", no: "Không", bkOpened: "Đã mở bản sao lưu",
+  wd: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+  wdLong: ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"],
+  seasons: ["Xuân", "Hè", "Thu", "Đông"],
+  dateShort: "{w} · {s}, ngày {d}", dateLong: "{w}, ngày {d} mùa {s} · Năm {y}",
+  calendar: "Lịch", yearSeason: "Mùa {s} · Năm {y}", today: "Hôm nay",
+  evToday: "Hôm nay là {e}!", evTomorrow: "Ngày mai: {e}", evIn: "{e}: còn {n} ngày",
+  ev: { newYear: "Tết", beachDay: "Ngày hội biển", halloween: "Halloween", christmas: "Giáng sinh" },
+  evGreet: { newYear: "Chúc mừng năm mới!", beachDay: "Hôm nay là ngày hội biển!", halloween: "Halloween vui vẻ!", christmas: "Giáng sinh an lành!" },
+  newSeason: "Mùa {s} tới rồi!",
+  winSeason: { spring: "Hoa anh đào nở khắp nơi!", summer: "Nắng ấm quá!", autumn: "Lá vàng hết rồi.", winter: "Ngoài trời có tuyết rơi." },
 };
 export const STRINGS = { en, vi };
 
@@ -72,4 +93,10 @@ export function backupNoteT(now, at) {
   if (!at) return t("bkNone");
   const d = Math.floor((now - at) / 864e5);
   return (d <= 0 ? t("bkToday") : d === 1 ? t("bkYest") : t("bkDays", { n: d })) + (d >= 7 ? t("bkOld") : "");
+}
+// ngày trong game ra chữ: "Mon · Spring 3" / "T2 · Xuân, ngày 3"; long thì kèm năm
+import { dateOf } from "./lich.js";
+export function dateText(day, long = false) {
+  const d = dateOf(day);
+  return t(long ? "dateLong" : "dateShort", { w: t(long ? "wdLong" : "wd")[d.weekday], s: t("seasons")[d.season], d: d.date, y: d.year });
 }

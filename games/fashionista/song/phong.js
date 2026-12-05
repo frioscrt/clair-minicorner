@@ -2,6 +2,7 @@
 // Phòng cao RH = 200 điểm ảnh, rộng tuỳ màn hình (tối thiểu 360); đồ đạc nằm ở dải 360 giữa phòng.
 // Lina (khung 72×144 từ drawLina) vẽ đúng cỡ 1:1 nên to gần bằng tủ quần áo.
 import { skyAt, DAY } from "./dong-ho.js";
+import { sunMin, SEASON_TINT } from "./lich.js";
 
 export const RH = 200, BASE_W = 360, B = 190;   // B: đường sàn dưới chân
 export const roomWidth = (aspect) => Math.max(BASE_W, Math.min(440, Math.round(RH * aspect)));
@@ -18,7 +19,7 @@ export const WINDOW = { x: 150, y: 38, w: 52, h: 70 };   // kính cửa sổ
 function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 
 // lớp tĩnh: tường, sàn, đồ đạc; ô kính cửa sổ để trống cho trời vẽ phía sau
-export function drawStatic(width) {
+export function drawStatic(width, season = "spring") {
   const c = document.createElement("canvas"); c.width = width; c.height = RH;
   const g = c.getContext("2d"), ox = Math.round((width - BASE_W) / 2);
   // tường
@@ -59,9 +60,19 @@ export function drawStatic(width) {
 
   // chậu cây
   R(g, 130, B - 16, 12, 16, "#e86a3a"); R(g, 129, B - 18, 14, 3, "#ff8a5a");
-  g.fillStyle = "#3fae86";
+  // lá đổi màu theo mùa; xuân nở hoa hồng, hè hoa vàng, đông có quả đỏ và nơ đỏ trên chậu
+  const leaf = { spring: "#3fae86", summer: "#2f9e6a", autumn: "#e0913a", winter: "#2f7f62" }[season] || "#3fae86";
+  g.fillStyle = leaf;
   for (const [x, y, w, h] of [[134, B - 44, 4, 26], [128, B - 36, 6, 4], [138, B - 40, 6, 4], [126, B - 28, 8, 4], [138, B - 30, 8, 4], [131, B - 48, 3, 6]]) g.fillRect(x, y, w, h);
-  R(g, 135, B - 40, 1, 20, "#2b8a6a");
+  if (season === "summer") for (const [x, y, w, h] of [[124, B - 42, 6, 4], [142, B - 46, 6, 4], [140, B - 22, 6, 3]]) g.fillRect(x, y, w, h);
+  R(g, 135, B - 40, 1, 20, season === "autumn" ? "#a85a24" : "#2b8a6a");
+  if (season === "autumn") { g.fillStyle = "#f2c34a"; for (const [x, y] of [[129, B - 35], [141, B - 39], [127, B - 27], [131, B - 47]]) g.fillRect(x, y, 2, 2); R(g, 145, B - 2, 3, 2, "#e0913a"); }
+  if (season === "spring") for (const [x, y] of [[131, B - 50], [126, B - 38], [143, B - 42], [125, B - 30], [145, B - 32]]) { R(g, x, y, 3, 3, "#ff9fc0"); R(g, x + 1, y + 1, 1, 1, "#fff0a8"); }
+  if (season === "summer") { R(g, 131, B - 52, 5, 5, "#ffd34a"); R(g, 133, B - 50, 1, 1, "#e86a3a"); }
+  if (season === "winter") {
+    for (const [x, y] of [[128, B - 38], [143, B - 42], [126, B - 30], [145, B - 32], [132, B - 49]]) R(g, x, y, 2, 2, "#e0303e");
+    R(g, 129, B - 13, 14, 3, "#e0303e"); R(g, 133, B - 15, 6, 6, "#ff4a5a"); R(g, 135, B - 13, 2, 2, "#b0202e");
+  }
 
   // cửa sổ: khung, bậu, rèm (ô kính trống)
   const { x: wx, y: wy, w: ww, h: wh } = WINDOW;
@@ -111,8 +122,19 @@ export function drawStatic(width) {
 }
 
 // trời ngoài cửa sổ theo phút trong ngày
-export function drawSky(g, ox, min) {
-  const { x, y, w, h } = WINDOW, s = skyAt(min), m = ((min % DAY) + DAY) % DAY;
+// trời theo mùa: giờ mọc/lặn của mùa (sunMin) + sắc trời ban ngày của mùa
+export function seasonSky(min, season = "spring") {
+  const s = skyAt(sunMin(min, season)), t = SEASON_TINT[season];
+  if (!t) return s;
+  const k = t.k * Math.max(0, 1 - s.dark * 3);
+  return { top: mix(s.top, t.top, k), bottom: mix(s.bottom, t.bottom, k), dark: s.dark };
+}
+const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => "#" + hx(a).map((v, i) => Math.round(v + (hx(b)[i] - v) * k).toString(16).padStart(2, "0")).join("");
+
+// now: thời gian thật (ms) cho cánh hoa, lá, tuyết rơi ngoài cửa sổ
+export function drawSky(g, ox, min, season = "spring", now = 0) {
+  const { x, y, w, h } = WINDOW, s = seasonSky(min, season), m = sunMin(min, season);
   const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, s.top); gr.addColorStop(1, s.bottom);
   g.fillStyle = gr; g.fillRect(ox + x, y, w, h);
   // sao ban đêm
@@ -131,14 +153,53 @@ export function drawSky(g, ox, min) {
     g.fillStyle = s.top; g.beginPath(); g.arc(Math.round(cx) + 2, Math.round(cy) - 1, 3.5, 0, 7); g.fill();
   }
   // mái nhà phố xa
+  const ROOFS = [[0, 14, 10], [12, 10, 16], [22, 16, 8], [36, 16, 13]];
   g.fillStyle = s.dark > 0.3 ? "#2a2f55" : "#e8a07a";
-  for (const [bx, bw, bh] of [[0, 14, 10], [12, 10, 16], [22, 16, 8], [36, 16, 13]]) g.fillRect(ox + x + bx, y + h - bh, bw, bh);
+  for (const [bx, bw, bh] of ROOFS) g.fillRect(ox + x + bx, y + h - bh, bw, bh);
+  if (season === "winter") { g.fillStyle = s.dark > 0.3 ? "#9aa6cc" : "#ffffff"; for (const [bx, bw, bh] of ROOFS) g.fillRect(ox + x + bx, y + h - bh, bw, 2); }
   if (s.dark > 0.3) { g.fillStyle = "#ffd36b"; for (const [lx, ly] of [[4, 6], [15, 10], [17, 5], [40, 8], [45, 4]]) g.fillRect(ox + x + lx, y + h - ly, 2, 2); }
+  drawSeasonWindow(g, ox, season, now, s.dark);
+}
+
+// cành cây ló vào góc trên cửa sổ + cánh hoa / lá / tuyết rơi
+function drawSeasonWindow(g, ox, season, now, dark) {
+  const { x, y, w, h } = WINDOW, X = ox + x, nightK = 1 - Math.min(0.6, dark);
+  const shade = (c) => dark > 0.3 ? mix(c, "#1c2148", Math.min(0.7, dark)) : c;
+  g.save(); g.beginPath(); g.rect(X, y, w, h); g.clip();
+  // cành
+  g.fillStyle = shade("#7a4a2e");
+  g.fillRect(X + w - 22, y, 3, 8); g.fillRect(X + w - 30, y + 6, 12, 2); g.fillRect(X + w - 36, y + 9, 8, 2); g.fillRect(X + w - 14, y + 3, 14, 2);
+  const tufts = [[w - 42, 9], [w - 34, 3], [w - 25, 10], [w - 17, 1], [w - 8, 6], [w - 30, 15], [w - 2, 13]];
+  if (season === "winter") {
+    g.fillStyle = shade("#ffffff");
+    g.fillRect(X + w - 30, y + 5, 12, 1); g.fillRect(X + w - 36, y + 8, 8, 1); g.fillRect(X + w - 14, y + 2, 14, 1);
+  } else {
+    const col = { spring: ["#ffb3cf", "#ff8fb8", "#fff0f6"], summer: ["#4fbf6a", "#2f9e55", "#8fe08a"], autumn: ["#f0a030", "#e0603a", "#ffd04a"] }[season];
+    tufts.forEach(([tx, ty], i) => {
+      g.fillStyle = shade(col[i % 2]); g.fillRect(X + tx - 5, y + ty - 3, 11, 7); g.fillRect(X + tx - 3, y + ty - 5, 7, 11);
+      g.fillStyle = shade(col[2]); g.fillRect(X + tx - 2, y + ty - 2, 2, 2); g.fillRect(X + tx + 1, y + ty + 1, 2, 2);
+    });
+  }
+  // rơi: xuân cánh hoa, thu lá, đông tuyết; hè không rơi gì
+  const fall = { spring: ["#ffb3cf", 2, 9], autumn: ["#f0a030", 2, 11], winter: ["#ffffff", 1, 7] }[season];
+  if (fall) {
+    const [c, sz, n] = fall, t = now / 1000;
+    g.globalAlpha = nightK;
+    for (let i = 0; i < n; i++) {
+      const sp = season === "winter" ? 7 + (i % 3) * 2 : 5 + (i % 4);
+      const fy = (i * 23 + t * sp) % (h + 6) - 3;
+      const fx = ((i * 37 + t * (season === "winter" ? 1.5 : 4)) % w) + Math.sin(t * 1.3 + i) * 2;
+      g.fillStyle = season === "autumn" && i % 2 ? "#e0603a" : c;
+      g.fillRect(Math.round(X + fx), Math.round(y + fy), sz, sz === 2 && season !== "winter" ? 1 + (i % 2) : sz);
+    }
+    g.globalAlpha = 1;
+  }
+  g.restore();
 }
 
 // phủ tối cả phòng (trừ ô kính) theo giờ, kèm đèn ngủ toả sáng khi tối
-export function drawLight(g, width, ox, min) {
-  const { x, y, w, h } = WINDOW, d = skyAt(min).dark;
+export function drawLight(g, width, ox, min, season = "spring") {
+  const { x, y, w, h } = WINDOW, d = skyAt(sunMin(min, season)).dark;
   if (d <= 0) return;
   g.save();
   g.beginPath(); g.rect(0, 0, width, RH); g.rect(ox + x + w, y, -w, h); g.clip("evenodd");

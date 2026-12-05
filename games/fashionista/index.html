@@ -42,6 +42,16 @@ button:disabled{opacity:.45;cursor:default}
 .hud>*{pointer-events:auto}
 .pill{--f:var(--cream);margin:3px;padding:6px 14px;font:700 22px/1.1 var(--pxf);display:flex;align-items:baseline;gap:10px}
 .pill small{font:700 14px var(--pxf);color:var(--ink2)}
+#clock{cursor:pointer}
+/* ---- lịch (Mốc 2) ---- */
+.cal{display:grid;grid-template-columns:repeat(7,44px);gap:5px;margin:8px 0 4px;justify-content:center}
+.cal b{font:700 13px var(--pxf);color:var(--ink2);text-align:center}
+.cal span{position:relative;height:40px;display:grid;place-items:center;font:700 18px var(--pxf);background:var(--paper);box-shadow:0 0 0 2px var(--ink);border-radius:6px}
+.cal span.now{background:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.cal span em{position:absolute;top:1px;right:3px;font-style:normal;font-size:13px;line-height:1;color:#e0a030;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.cal-h{text-align:center}
+.cal-h.s-spring{color:#e0608a}.cal-h.s-summer{color:#2f9e55}.cal-h.s-autumn{color:#d0702a}.cal-h.s-winter{color:#4a78b0}
+.cal-p{text-align:center;margin:8px 0 10px}
 .hud-r{display:flex;gap:6px}
 #hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:8px 16px;font:700 14px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
 #fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:700 28px var(--pxf)}
@@ -154,10 +164,11 @@ import { W, H } from "./hd.js";
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook } from "./lina-hd.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor } from "./kho.js";
 import { makeClock, sleep, morningDue, isSleepyTime, skyAt, START, WAKE } from "./song/dong-ho.js";
-import { t as tr, lang, setLang, timeText, backupNoteT } from "./song/chu.js";
+import { t as tr, lang, setLang, timeText, backupNoteT, dateText } from "./song/chu.js";
+import { dateOf, seasonOf, eventOn, nextEvent, sunMin, SEASON_DAYS, WEEK } from "./song/lich.js";
 const clockText = (x) => timeText(x.min);
 import { KEY, BACKUP_AT, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
-import { RH, B, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, drawLampShade } from "./song/phong.js";
+import { RH, B, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, drawLampShade, seasonSky } from "./song/phong.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
@@ -174,12 +185,13 @@ const $ = (id) => document.getElementById(id);
 
 // ================= căn phòng =================
 const room = $("room"), rg = room.getContext("2d");
-let RW = BASE_W, ox = 0, staticLayer = null;
+let RW = BASE_W, ox = 0, staticLayer = null, staticSeason = "";
+const season = () => seasonOf(clock.t.day);
 function fit() {
   RW = roomWidth(innerWidth / Math.max(1, innerHeight));
   ox = Math.round((RW - BASE_W) / 2);
   room.width = RW; room.height = RH; rg.imageSmoothingEnabled = false;
-  staticLayer = drawStatic(RW);
+  staticSeason = season(); staticLayer = drawStatic(RW, staticSeason);
 }
 // Lina trong phòng: hình vẽ lại chỉ khi đổi đồ hoặc đổi biểu cảm; đi lại chỉ là dời chỗ
 const lina = { x: 190, to: 190, then: null, walk: 0, sprite: null, key: "", foot: H - 1 };
@@ -200,21 +212,22 @@ function linaSprite() {
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
 function drawRoom() {
-  const min = clock.t.min;
+  const min = clock.t.min, se = season();
+  if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
   rg.clearRect(0, 0, RW, RH);
-  drawSky(rg, ox, min);
+  drawSky(rg, ox, min, se, performance.now());
   rg.drawImage(staticLayer, 0, 0);
   drawLampShade(rg, ox);
   const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
   const lx = Math.round(ox + lina.x - W / 2), ly = B + 2 - lina.foot - bob;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, lx, ly);
-  drawLight(rg, RW, ox, min);
+  drawLight(rg, RW, ox, min, se);
 }
 // màu viền trên/dưới (màn iPad rộng hơn phòng) tối theo giờ cho khớp phòng
 let lastDark = -1;
 function tintWrap() {
-  const d = skyAt(clock.t.min).dark;
+  const d = seasonSky(clock.t.min, season()).dark;
   if (Math.abs(d - lastDark) < 0.02) return; lastDark = d;
   const mix = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); const n = [22, 26, 66]; return `rgb(${v.map((c, i) => Math.round(c + (n[i] - c) * d)).join(",")})`; };
   $("roomWrap").style.background = `linear-gradient(${mix("#ffe6d3")} 50%,${mix("#c98d5e")} 50%)`;
@@ -227,7 +240,7 @@ function applyLang() {
   showClock(); renderTabs(); renderItems();
 }
 function showClock() {
-  $("clock").innerHTML = `${clockText(clock.t)} <small>${tr("day", { n: clock.t.day })}</small>`;
+  $("clock").innerHTML = `${clockText(clock.t)} <small>${dateText(clock.t.day)}</small>`;
 }
 
 // chạm phòng: chạm đồ đạc thì Lina đi tới rồi dùng, chạm chỗ khác thì đi tới đó
@@ -261,7 +274,8 @@ function use(k) {
   else if (k === "vanity") { react("happy"); const v = tr("vanity"); toast(v[Math.floor(Math.random() * v.length)]); }
   else if (k === "window") {
     const m = clock.t.min;
-    toast(tr(m < 300 || m >= 1260 ? "winNight" : m < 600 ? "winMorning" : m < 1080 ? "winDay" : "winEve"));
+    const sm = sunMin(m, season());
+    toast(sm >= 600 && sm < 1080 && Math.random() < 0.6 ? tr("winSeason")[season()] : tr(sm < 300 || sm >= 1260 ? "winNight" : sm < 600 ? "winMorning" : sm < 1080 ? "winDay" : "winEve"));
     react("smile");
   }
 }
@@ -282,13 +296,40 @@ function goSleep() {
     const fresh = morningDue(clock.t, lastMorning);
     if (fresh) lastMorning = clock.t.day;
     persist();
-    f.textContent = `Day ${clock.t.day}`;
+    f.textContent = dateText(clock.t.day);
     setTimeout(() => {
       f.classList.remove("on"); clock.release("sleep"); react("happy", 3500);
-      toast(fresh ? tr("morningDay", { n: clock.t.day }) : tr("morning"));
+      morningNews(fresh);
     }, 900);
   }, 1100);
 }
+
+// lời chào buổi sáng: ngày lễ > mùa mới > chào thường
+function morningNews(fresh) {
+  const day = clock.t.day, ev = eventOn(day), d = dateOf(day);
+  if (ev) toast(tr("evGreet")[ev.id]);
+  else if (fresh && d.date === 1 && day > 1) toast(tr("newSeason", { s: tr("seasons")[d.season] }));
+  else toast(fresh ? tr("morningDay", { n: day }) : tr("morning"));
+}
+
+// ---- lịch: chạm đồng hồ hoặc Menu > Calendar ----
+function openCalendar() {
+  const day = clock.t.day, d = dateOf(day), first = day - d.date + 1, lead = dateOf(first).weekday;
+  let cells = tr("wd").map((w) => `<b>${w}</b>`).join("") + "<i></i>".repeat(lead);
+  for (let k = 0; k < SEASON_DAYS; k++) {
+    const dd = first + k, ev = eventOn(dd);
+    cells += `<span class="${dd === day ? "now" : ""}${ev ? " ev" : ""}"${ev ? ` title="${tr("ev")[ev.id]}"` : ""}>${k + 1}${ev ? "<em>★</em>" : ""}</span>`;
+  }
+  const nx = nextEvent(day), evLine = !nx ? "" : nx.inDays === 0 ? tr("evToday", { e: tr("ev")[nx.event.id] })
+    : nx.inDays === 1 ? tr("evTomorrow", { e: tr("ev")[nx.event.id] }) : tr("evIn", { e: tr("ev")[nx.event.id], n: nx.inDays });
+  sheet(`<div class="ttl px">${tr("calendar")}</div>
+    <h3 class="cal-h s-${seasonOf(day)}">${tr("yearSeason", { s: tr("seasons")[d.season], y: d.year })}</h3>
+    <div class="cal">${cells}</div>
+    <p class="cal-p"><span class="tag">${tr("today")}: ${dateText(day, true)}</span><br>${evLine}</p>
+    <div class="row"><button class="pink" data-no>${tr("back")}</button></div>`, "calendar");
+  $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+}
+$("clock").addEventListener("click", () => { if (!clock.reasons.some((k) => k !== "hidden")) openCalendar(); });
 
 // ================= phòng thử đồ (giữ như cũ, mở từ tủ) =================
 function cropImg(buf, sx = 0, sy = 0, sw = W, sh = H) {
@@ -524,6 +565,7 @@ function openMenu() {
     <div class="menu">
       <ul>
         <li><button class="pink" data-close>${tr("back")}</button></li>
+        <li><button class="sea" data-cal>${tr("calendar")}</button></li>
         <li><button data-backup>${tr("saveBk")}</button></li>
         <li><button data-restore>${tr("openBk")}</button></li>
         <li><button class="lav" data-lang>${tr("lang")}</button></li>
@@ -532,7 +574,7 @@ function openMenu() {
       </ul>
       <div class="info px">
         <span class="tag">${tr("paused")}</span>
-        <h4>${tr("day", { n: clock.t.day })} · ${clockText(clock.t)}</h4>
+        <h4>${dateText(clock.t.day)} · ${clockText(clock.t)}</h4>
         <p>${tr("bkInfo")}</p>
         <span class="tag">${backupNoteT(Date.now(), at)}</span>
       </div>
@@ -540,6 +582,7 @@ function openMenu() {
   const c = $("sheetCard");
   c.querySelector("[data-close]").onclick = closeSheet;
   c.querySelector("[data-backup]").onclick = saveBackup;
+  c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
@@ -629,7 +672,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { clock, get look() { return look; }, lina, openDress, closeDress, goSleep, openMenu };   // để kiểm thử
+window.__fashionista = { clock, get look() { return look; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar };   // để kiểm thử
 let tt; function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
