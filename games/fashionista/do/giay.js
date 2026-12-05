@@ -516,35 +516,49 @@ export const shoes = {
     draw(cv, [c, c2, c3]) {
       const { s } = boot(cv, c, c2, { top: 106, topFn: (x) => 106 + 1.8 * Math.min(1, Math.abs(x - 30.6) / 4.4), loose: 1, flare: 0.8, toe: 4.7, sole: 1.4, k: 3 }, vline(30, 110, 134, 4));
       sb(cv, both(strapM(s, 106.6, 1.4, 0.4)), c2, "trim");
-      const wing = poly(mask(), [[25.6, 110], [21.6, 106.6], [22.2, 108.6], [20.8, 109.4], [22.6, 110.8], [21.6, 112.2], [25.6, 112.4]]);
-      paint(cv, both(wing), c3, { R: 1.5, group: "wing", lines: L2([[23, 110, 4], [24, 111, 4]]) });
+      // cánh hình quạt toả lên từ mép ngoài cổ boot, mép dưới lượn ba lông vũ; đầu cánh màu c3
+      const wing = poly(mask(), [[26.2, 107.4], [23.6, 104.2], [19.4, 101.8], [20.2, 104.6], [18.8, 105.8], [20.4, 107.4], [19.6, 109], [21.8, 110.2], [21.6, 111.6], [26.2, 112.6]]);
+      paint(cv, both(wing), c, { R: 2, group: "wing", innerLine: 3, lines: L2([[22, 105, 2], [23, 106, 2], [22, 108, 2], [23, 108, 2], [24, 110, 2], [23, 104, 5]]) });
+      tint(cv, both(and(wing, zone((x, y) => x < 21.4))), c3, "wing");
       gem(cv, dotM([[30.4, 120]], 0.9), c3, "star");
     },
   },
   fairy: {
-    name: "Fairy sandals", colors: ["#9cc79a", "#f7b2c4", "#d8c08a"], tags: tag("rare", ["fantasy", "boho", "cute"], ["picnic", "beach", "party"]),
+    name: "Fairy sandals", colors: ["#7fb87d", "#f383a8", "#d8c08a"], tags: tag("rare", ["fantasy", "boho", "cute"], ["picnic", "beach", "party"]),
     draw(cv, [c, c2, c3], ctx) {
       bareFoot(cv, ctx, { toe: 4.2, sole: 1, toes: true });
       const s = shape({ toe: 4.4, sole: 1, loose: 0.2 });
       paint(cv, both(soleM(s, { out: 0.2 })), c3, { R: 1, group: "sole" });
-      const vine = zone((x, y) => y > 119 && y < 138 && Math.abs(Math.abs(x - s.cAt(y)) - Math.abs(((y * 0.55) % 2) - 1) * s.hw(y)) < 0.5);
-      ink(cv, both(vine), c, 2);
-      sb(cv, both(strapM(s, 136, 0.8, 0.1)), c, "vstrap");
-      gem(cv, dotM([[27.4, 129.4], [30.3, 135.2]], 1.1), c2, "flower");
-      gem(cv, dotM([[27.4, 129.4], [30.3, 135.2]], 0.4), c3, "flowerK");
+      // dây ruy băng quấn chéo lên tới giữa bắp chân: mỗi vòng một dải chéo từ mép ngoài sang mép trong
+      const rib = mask();
+      for (const y of [120, 124.5, 129]) {
+        const [x0, r0] = legAt(y), [x1, r1] = legAt(y + 3.4);
+        stroke(rib, [x0 - r0 - 0.2, y], [(x0 + x1) / 2, y + 1.7], [x1 + r1 + 0.2, y + 3.4], 0.55, 0.55);
+      }
+      stroke(rib, [26.2, 136.4], [30.3, 135.2], [34.4, 136.4], 0.6, 0.6);
+      paint(cv, both(and(rib, zone((x, y) => Math.abs(x - s.cAt(y)) <= s.hw(y) + 0.3 && x <= IN))), c, { R: 1, group: "vine", innerLine: 3 });
+      const leaf = mask(); for (const [x, y] of [[26.2, 121.4], [34.2, 126.6], [26.4, 130.4]]) ellipse(leaf, x, y, 1.1, 0.6);
+      paint(cv, both(leaf), c, { R: 1, group: "leaf", innerLine: 2 });
+      const fl = mask(); for (const [dx, dy] of [[-0.9, 0], [0.9, 0], [0, -0.9], [0, 0.9]]) ellipse(fl, 30.3 + dx, 133.4 + dy, 0.95, 0.95);
+      paint(cv, both(fl), c2, { R: 1, group: "flower", innerLine: 4 });
+      gem(cv, dotM([[30.3, 133.4]], 0.5), "#f9e27a", "flowerK");
     },
   },
   geta: {
-    name: "Kimono geta", colors: ["#c9402f", "#c49a6c", "#7a5638"], tags: tag("rare", ["vintage", "seasonal"], ["holiday", "travel"]),
+    name: "Kimono geta", colors: ["#d9382c", "#c49a6c", "#7a5638"], tags: tag("rare", ["vintage", "seasonal"], ["holiday", "travel"]),
     draw(cv, [c, c2, c3], ctx) {
-      bareFoot(cv, ctx, { toe: 4.2, sole: 3.6, toes: true });
-      const s = shape({ toe: 4.6, sole: 3.6 });
-      const board = zone((x, y) => y > 136 && y < 137.6 && Math.abs(x - s.cx) <= 4.9 && x <= IN);
-      const teeth = zone((x, y) => y >= 137.6 && y <= G && Math.abs(x - s.cx) <= 3.6 && Math.abs(x - s.cx) > 0.2 && x <= IN);
+      bareFoot(cv, ctx, { toe: 4.1, sole: 4, toes: true });
+      const s = shape({ toe: 4.6, sole: 4 });
+      // guốc gỗ nhìn từ trước: tấm ván dày, răng gỗ hẹp hơn bên dưới
+      const board = zone((x, y) => y > 135.6 && y < 137.8 && Math.abs(x - s.cx) <= 4.8 && x <= IN);
+      const teeth = zone((x, y) => y >= 137.8 && y <= G && Math.abs(x - s.cx) <= 3.4 && x <= IN);
       paint(cv, both(teeth), c3, { R: 1, group: "teeth" });
-      paint(cv, both(board), c2, { R: 1, group: "board" });
-      const v = stroke(mask(), [26.4, 136], [28.2, 132.6], [30.3, 132.8], 0.6, 0.6); stroke(v, [34.2, 136], [32.4, 132.6], [30.3, 132.8], 0.6, 0.6);
-      paint(cv, both(v), c, { R: 1, group: "hanao" });
+      paint(cv, both(board), c2, { R: 1, group: "board", lines: hline(136, 26, 34, 4) });
+      // quai chữ V dày: từ giữa kẽ ngón chân toả về hai mép ván
+      const v = stroke(mask(), [25.8, 135.8], [27.4, 132], [30.3, 131.6], 0.95, 0.75); stroke(v, [34.8, 135.8], [33.2, 132], [30.3, 131.6], 0.95, 0.75);
+      stroke(v, [30.3, 131.6], [30.3, 133.6], [30.3, 135.6], 0.5, 0.5);
+      paint(cv, both(v), c, { R: 1.5, group: "hanao", innerLine: 3, lines: L2([[27, 133, 4], [28, 132, 4]]) });
+      gem(cv, dotM([[30.3, 131.8]], 0.6), c, "knot");
     },
   },
   zori: {
