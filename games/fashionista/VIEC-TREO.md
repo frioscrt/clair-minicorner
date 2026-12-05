@@ -32,6 +32,12 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Phương án đã chốt
 
+### Dáng Lina: nửa chibi (chốt 05/12)
+
+- Clair xem mẫu 3 kiểu (`fashionista/mau-3-kieu-dang.png` trong thư mục dự án) và chọn **nửa chibi**: cao ~2,9 đầu, đầu to và tròn hơn, chân tay ngắn lại một chút.
+- Mặt theo reference: mặt tròn, mắt bầu dục cao cách xa nhau, mi trên nâu đậm, hai chấm sáng, má hồng, miệng nhỏ.
+- Cách làm: món đồ vẫn vẽ theo **toạ độ gốc** (dáng cũ 72×144, cao 3,5 đầu). `XF` trong `hd.js` tự đổi sang dáng nửa chibi, nên đồ cũ không phải vẽ lại và đồ mới cứ vẽ theo toạ độ gốc như cũ. Hệ số ở cuối `lina-hd.js` (`setStyle(1.17, 0.9, 0.98)`).
+
 ### Kho đồ (chốt 05/12)
 
 - **Vẽ hết khoảng 500 món** theo 9 tấm hình tham khảo Clair nhờ ChatGPT vẽ (lưu ở `tham-khao/`, bản gốc cỡ lớn ở thư mục dự án `fashionista/tham-khao/`). Claude nhìn hình rồi **tự vẽ lại bằng code** theo nét của Lina. Hình AI không đưa thẳng vào game.
@@ -62,7 +68,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - Chỉ lấy cảm hứng **thể loại** từ Fashion Icon (Gameloft): RPG phối đồ của một blogger thời trang. Không chép tên, nhân vật, hình, cốt truyện, bối cảnh Paris của game đó.
 - **Tên game Fashionista**, mọi tên trong game dùng tiếng Anh. Thành phố **Port Lumi** (ven biển, nắng, nhiều màu), nhân vật chính **Lina**, blogger mới tới thành phố, đi từ vô danh tới nổi tiếng.
 - Bốn khu phố, mỗi khu một style: chợ vintage, y2k neon, công sở kính, biển boho.
-- **Nét vẽ:** pixel art kiểu anime, vẽ bằng code (`hd.js`, `lina-hd.js`), khung 72×144 (người cao ~134 điểm ảnh), tô khối theo ánh sáng trên trái, viền đậm mép ngoài. Đồ chia lớp, đổi màu được (tối đa 3 vùng màu mỗi món). Chữ tiêu đề Pixelify Sans, chữ thường Nunito. Hiệu ứng lấp lánh, confetti có thể lấy từ repo `pixelfx` (MIT).
+- **Nét vẽ:** pixel art kiểu anime, vẽ bằng code (`hd.js`, `lina-hd.js`), khung 72×144 (người cao ~134 điểm ảnh; dáng đổi sang nửa chibi 05/12, xem trên), tô khối theo ánh sáng trên trái, viền đậm mép ngoài. Đồ chia lớp, đổi màu được (tối đa 3 vùng màu mỗi món). Chữ tiêu đề Pixelify Sans, chữ thường Nunito. Hiệu ứng lấp lánh, confetti có thể lấy từ repo `pixelfx` (MIT).
 - Giao diện ưu tiên màn hình dọc điện thoại/iPad. Tiến độ phải lưu qua các lần mở.
 - **Lối chơi, 3 đợt**, mỗi đợt xong phải chơi được trọn vẹn, Clair thử rồi mới sang đợt sau:
   - Đợt 1: phòng phối tự do (đã có) + nhiệm vụ theo chủ đề (đi hẹn hò, phỏng vấn, đi biển…; phối xong chấm điểm theo độ hợp đề, được sao). 1 khu phố mở đầu, 8–10 nhiệm vụ.
@@ -71,11 +77,12 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Bàn giao gần nhất
 
-- 05/12 · **Phiên 1 xong, chờ Clair duyệt PR.** Ô "Extras" tách thành 13 ô riêng (mũ, băng đô, kẹp, nơ, dây buộc, khuyên tai, dây chuyền, vòng/nhẫn, kính, túi, khác, sau lưng), đeo chồng được. Tab trong game gom thành 6 nhóm (Hair, Clothes, Legs & feet, Head, Jewelry, Extras) + Face, mỗi nhóm có hàng ô nhỏ bên dưới. Ô sau lưng vẽ sau cả tóc. Ván lưu bản cũ tự đổi sang ô mới khi mở (đã thử bằng ván giả). Thêm trang **kho đồ** (`kho.html`, nút "All items" trên game): đếm tiến độ 30/~514, lọc theo nhóm, độ hiếm, style, đề, đồ khởi đầu, tìm tên/mã; bấm món xem to kèm nhãn. Dây buộc của kiểu Twin tails tách thành món riêng (Plain hair tie). Vẽ thêm 11 món thử ô: Star clip, Scrunchie, Hoop earrings, Heart necklace, Bangle, Round glasses, Crossbody bag, Striped scarf, Cape, Angel wings, Overall shorts. Các món này vẽ nhanh để thử lớp, phiên vẽ tấm tương ứng có thể vẽ lại cho đẹp (nhất là cánh). Phiên sau: Phiên 2 (tóc).
+- 05/12 · **Phiên 1 xong, chờ Clair duyệt PR.** Ô "Extras" tách thành 13 ô riêng (mũ, băng đô, kẹp, nơ, dây buộc, khuyên tai, dây chuyền, vòng/nhẫn, kính, túi, khác, sau lưng), đeo chồng được. Tab trong game gom thành 6 nhóm (Hair, Clothes, Legs & feet, Head, Jewelry, Extras) + Face, mỗi nhóm có hàng ô nhỏ bên dưới. Ô sau lưng vẽ sau cả tóc. Ván lưu bản cũ tự đổi sang ô mới khi mở (đã thử bằng ván giả). Thêm trang **kho đồ** (`kho.html`, nút "All items" trên game): đếm tiến độ 30/~514, lọc theo nhóm, độ hiếm, style, đề, đồ khởi đầu, tìm tên/mã; bấm món xem to kèm nhãn. Dây buộc của kiểu Twin tails tách thành món riêng (Plain hair tie). Vẽ thêm 11 món thử ô: Star clip, Scrunchie, Hoop earrings, Heart necklace, Bangle, Round glasses, Crossbody bag, Striped scarf, Cape, Angel wings, Overall shorts. Các món này vẽ nhanh để thử lớp, phiên vẽ tấm tương ứng có thể vẽ lại cho đẹp (nhất là cánh). Sau đó Clair xem mẫu 3 kiểu dáng, chọn nửa chibi; đã đưa vào game cùng PR (mặt mới, đầu to, thân ngắn, mọi món tự khớp). Phiên sau: Phiên 2 (tóc).
 - 05/12 · Phiên bàn hướng đi (chưa sửa code). Clair gửi 9 tấm hình tham khảo (~500 món), chốt vẽ hết vào kho đồ, chốt các cách nhận đồ, chuyển kế hoạch từ `game-phoi-do` sang đây. Game hiện là phòng thử đồ: 17 món (3 tóc, 3 áo, 3 quần/váy, 1 váy liền, 2 tất, 3 giày, 3 phụ kiện), đổi màu, Surprise me, Undo, lưu 24 look. 17 món này dùng làm đồ khởi đầu. Phiên sau: làm "Phiên 1" ở Đang treo.
 
 ## Đã bác
 
+- 05/12 · Dáng chibi hẳn (~2,4 đầu) và giữ dáng cũ chỉ đổi mặt: Clair chọn nửa chibi.
 - 05/12 · Cách nhận đồ số 4 "bán lại đồ không cần lấy tiền" và số 11 "đổi đồ với NPC": Clair không chọn.
 - 05/12 · Chỉ vẽ 40–50 món cơ bản (cách A) hoặc chỉ vẽ món Clair khoanh (cách B): Clair chọn vẽ hết để lưu sẵn.
 - 05/12 · Nhờ AI vẽ hình rồi đưa thẳng vào game: không làm. AI chỉ vẽ hình tham khảo.

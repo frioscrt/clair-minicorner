@@ -16,7 +16,7 @@ export const hat = {
 
 export const headband = {
   plain: { name: "Plain headband", colors: ["#9fd0f0"], tags: tag("common", ["cute", "casual"], ["school", "picnic"], true), draw(cv, [c], { hairMask }) {
-    const band = clipMask(stroke(mask(), [21, 19], [36, 8.5], [51, 19], 1.1, 1.1), (x, y) => get(hairMask, x, y));
+    const band = clipMask(stroke(mask(), [21, 19], [36, 8.5], [51, 19], 1.1, 1.1), (x, y, X, Y) => get(hairMask, X, Y));
     paint(cv, band, c, { R: 1, group: "headband", noLine: true, maxTone: 3, bias: 0.3 });
   } },
 };

@@ -2,7 +2,7 @@
 // look = { skin, eye, hair:{id,color}, top, bottom, dress, socks, shoes, hat, headband, clip, bow, tie,
 //          earrings, necklace, bracelet, glasses, bag, other, back }  mỗi ô là {id, colors:[...]} hoặc null.
 // Có dress thì bỏ quần/váy; dress không có overTop thì bỏ cả áo.
-import { W, H, mask, ellipse, poly, stroke, flipX, union, canvas, paint, castShadow, dot, render } from "./hd.js";
+import { W, H, mask, ellipse, poly, stroke, flipX, union, canvas, paint, castShadow, dot, render, XF, ramp } from "./hd.js";
 import { ARM, HAND, legPart, sym, torsoMask } from "./dang.js";
 import { SLOT, item } from "./kho.js";
 export { SLOTS, SLOT, GROUPS, CATALOG } from "./kho.js";
@@ -16,7 +16,7 @@ function body(cv, skin) {
   paint(cv, flipX(arm), skin, { kind: "skin", R: 2.5, group: "armR" });
   paint(cv, torsoMask(78, -0.5), skin, { kind: "skin", R: 6, group: "skin", soft: true });
   ids.neck = paint(cv, poly(mask(), [[33, 40], [39, 40], [39, 52], [33, 52]]), skin, { kind: "skin", R: 2, group: "skin", bias: -0.1 });
-  const head = sym(poly(ellipse(mask(), 36, 27, 16, 16.5), [[20.2, 30], [36, 30], [36, 46.5], [33, 45.5], [26, 41], [21.5, 36]]));
+  const head = sym(poly(ellipse(mask(), 36, 28, 16.6, 16), [[19.8, 30], [36, 30], [36, 46], [31, 45.6], [25, 42.8], [20.8, 37]]));
   ids.head = paint(cv, head, skin, { kind: "skin", R: 14, soft: true, group: "skin" });
   castShadow(cv, ids.head, { dx: 0, dy: 3, onto: [ids.neck] });
   return ids;
@@ -35,23 +35,52 @@ function shade(hex, k) {
   return k <= 1 ? c.map((v) => Math.round(v * k)) : c.map((v) => Math.round(v + (255 - v) * (k - 1)));
 }
 function face(cv, eye, skin, hair) {
-  const pal = { L: [42, 24, 38], U: shade(eye, 0.35), D: shade(eye, 0.6), C: shade(eye, 1), S: shade(eye, 1.45), B: shade(eye, 0.5), W: [255, 252, 250] };
-  const put = (x0, flip) => EYE.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) dot(cv, flip ? x0 + 8 - i : x0 + i, 27 + j, pal[ch]); }));
-  put(23, false); put(40, true);
-  for (const x0 of [23, 40]) for (const [dx, dy] of [[4, 3], [5, 3], [4, 4], [5, 4], [6, 7]]) dot(cv, x0 + dx, 27 + dy, [255, 255, 255]);
-  for (const [x, y] of [[25, 24], [26, 24], [27, 23], [28, 23], [29, 23]]) { dot(cv, x, y, shade(hair, 0.55)); dot(cv, 71 - x, y, shade(hair, 0.55)); }
-  dot(cv, 37, 39, shade(skin, 0.82));
-  dot(cv, 35, 43, [196, 96, 104]); dot(cv, 36, 43, [176, 76, 88]); dot(cv, 37, 43, [196, 96, 104]); dot(cv, 36, 44, [236, 160, 160]);
-  for (let x = 23; x <= 29; x++) for (const y of [38, 39]) {
-    const a = 0.45 - Math.abs(x - 26) * 0.08 - (y - 38) * 0.1;
-    dot(cv, x, y, [255, 140, 150], a); dot(cv, 71 - x, y, [255, 140, 150], a);
+  // mặt kiểu reference: mắt bầu dục cao, cách xa nhau, nằm thấp; viền nâu mềm; má hồng; miệng nhỏ
+  const ec = shade(eye, 1), U = shade(eye, 0.45), D = shade(eye, 0.3), S = shade(eye, 1.5), L = shade(eye, 1.75), B = shade(eye, 0.6);
+  const lash = [74, 44, 40], brow = shade(hair, 0.6);
+  const each = (x0, y0, x1, y1, fn) => {
+    const [X0, Y0] = XF.fwd(x0, y0), [X1, Y1] = XF.fwd(x1, y1);
+    for (let y = Math.floor(Y0); y <= Math.ceil(Y1); y++) for (let x = Math.floor(Math.min(X0, X1)); x <= Math.ceil(Math.max(X0, X1)); x++) {
+      const [sx, sy] = XF.inv(x + 0.5, y + 0.5); const c = fn(sx, sy); if (c) dot(cv, x, y, c[0], c[1] ?? 1);
+    }
+  };
+  const RX = 3.3, RY = 4.4, EY = 34.6;
+  for (const [ex, side] of [[27.4, -1], [44.6, 1]]) {
+    each(ex - 6, EY - 7, ex + 6, EY + 6, (sx, sy) => {
+      const u = (sx - ex) / RX, v = (sy - EY) / RY, r = u * u + v * v, uo = u * side;
+      if (v < -0.45 && r >= 0.85 && r <= 1.75 && uo > -1.15) return [lash];                     // mi trên dày
+      if (uo > 0.75 && uo < 1.45 && v > -0.95 && v < -0.35 && r <= 2) return [lash];              // đuôi mi
+      if (r > 1) return null;
+      const h1 = (uo + 0.32) ** 2 + (v + 0.32) ** 2, h2 = (uo - 0.38) ** 2 + (v - 0.45) ** 2;
+      if (h1 < 0.11) return [[255, 255, 255]];
+      if (h2 < 0.035) return [[255, 255, 255]];
+      if (r > 0.72 && v > -0.4) return [B];
+      if (v < -0.3) return [U];
+      if (Math.abs(u) < 0.42 && v < 0.3) return [D];
+      if (v > 0.55) return [L];
+      if (v > 0.2) return [S];
+      return [ec];
+    });
+    each(ex - 4, EY - 9, ex + 4, EY - 6, (sx, sy) => {                                            // lông mày mảnh
+      const by = EY - 7.6 + Math.abs(sx - ex - side * 0.6) * 0.18;
+      return Math.abs(sy - by) < 0.42 && Math.abs(sx - ex) < 2.6 ? [brow] : null;
+    });
+    each(ex + side * 3 - 4, 38, ex + side * 3 + 4, 42, (sx, sy) => {                              // má hồng
+      const cx = ex + side * 2.6, d = ((sx - cx) / 2.9) ** 2 + ((sy - 40.4) / 1.3) ** 2;
+      return d < 1 ? [[255, 130, 140], 0.42 - d * 0.22] : null;
+    });
   }
+  each(35, 39, 38, 40.5, (sx, sy) => (Math.abs(sx - 36.4) < 0.5 && Math.abs(sy - 39.7) < 0.5 ? [shade(skin, 0.82)] : null));
+  each(34, 41.5, 38, 44, (sx, sy) => {                                                            // miệng nhỏ
+    const d = ((sx - 36) / 1.25) ** 2 + ((sy - 42.7) / 0.7) ** 2;
+    return d < 1 ? [sy > 42.9 ? [236, 140, 146] : [176, 86, 96]] : null;
+  });
 }
 function hairShine(cv, ids) {
   for (let x = 24; x <= 49; x++) {
-    const y = Math.round(15 + ((x - 36.5) / 12) ** 2 * 4);
     if ((x + 1) % 5 === 0) continue;
-    for (const yy of [y, y + 1]) { const i = yy * W + x; if (ids.includes(cv.owner[i]) && cv.tone[i] > 1) cv.tone[i] = yy === y ? 5 : 4; }
+    const [X, Y] = XF.fwd(x + 0.5, 15.5 + ((x - 36.5) / 12) ** 2 * 4), y = Math.floor(Y), xx = Math.floor(X);
+    for (const yy of [y, y + 1]) for (const xs of [xx, xx + 1]) { const i = yy * W + xs; if (ids.includes(cv.owner[i]) && cv.tone[i] > 1) cv.tone[i] = yy === y ? 5 : 4; }
   }
 }
 
@@ -121,3 +150,12 @@ export function drawLina(look = DEFAULT_LOOK) {
   return render(cv);
 }
 export { W, H };
+
+// biến đổi tỉ lệ: kH = độ to của đầu, kBy = độ dài thân, kBx = độ bè thân. Chân luôn chạm y=140.
+// Mẫu 05/12: chibi hẳn (1.38, 0.78, 1.06), nửa chibi (1.17, 0.9, 0.98), dáng gốc (1, 1, 1). Clair chọn nửa chibi.
+export function setStyle(kH, kBy, kBx) {
+  const chin = 140 - 93.5 * kBy, kx = (y) => (y < 44 ? kH : y > 54 ? kBx : kH + (kBx - kH) * ((y - 44) / 10));
+  XF.fwd = (x, y) => { const Y = y < 46.5 ? chin - (46.5 - y) * kH : chin + (y - 46.5) * kBy; return [36 + (x - 36) * kx(y), Y]; };
+  XF.inv = (X, Y) => { const y = Y < chin ? 46.5 - (chin - Y) / kH : 46.5 + (Y - chin) / kBy; return [36 + (X - 36) / kx(y), y]; };
+}
+setStyle(1.17, 0.9, 0.98);

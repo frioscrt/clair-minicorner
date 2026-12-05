@@ -9,6 +9,7 @@ import { shoes } from "./do/giay.js";
 import { hat, headband, clip, bow, tie } from "./do/dau.js";
 import { earrings, necklace, bracelet, glasses, bag, other, back } from "./do/phu-kien.js";
 export { RARITY, STYLES, THEMES } from "./the.js";
+import { XF, W, H } from "./hd.js";
 
 // nhóm để gom tab trong game; vi = tên tiếng Việt cho trang kho
 export const GROUPS = [
@@ -48,9 +49,13 @@ export const CATALOG = SLOTS.flatMap((s) => Object.entries(s.set).map(([id, it])
   code: `${s.k}/${id}`, slot: s.k, group: s.g, id, name: it.name, colors: it.colors || [], ...it.tags,
 })));
 export const item = (slot, id) => SLOT[slot] && SLOT[slot].set[id];
+// khung cắt ghi theo toạ độ gốc, đổi sang điểm ảnh thật theo dáng hiện tại
 export function cropFor(slot, look) {
-  const c = SLOT[slot].crop;
-  if (c !== "tie") return c;
-  const h = hair[look && look.hair && look.hair.id] || hair.long, [x, y] = h.ties[0];
-  return [Math.round(x - 14), Math.max(0, Math.round(y - 14)), 28, 28];
+  let c = SLOT[slot].crop;
+  if (c === "tie") { const h = hair[look && look.hair && look.hair.id] || hair.long, [x, y] = h.ties[0]; c = [x - 14, y - 14, 28, 28]; }
+  const P = [[c[0], c[1]], [c[0] + c[2], c[1]], [c[0], c[1] + c[3]], [c[0] + c[2], c[1] + c[3]]].map(([x, y]) => XF.fwd(x, y));
+  const x0 = Math.min(...P.map((p) => p[0])), x1 = Math.max(...P.map((p) => p[0])), y0 = P[0][1], y1 = P[3][1];
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const w = Math.min(W, Math.round(x1 - x0)), h = Math.min(H, Math.round(y1 - y0));
+  return [Math.max(0, Math.min(W - w, Math.round(cx - w / 2))), Math.max(0, Math.min(H - h, Math.round(cy - h / 2))), w, h];
 }

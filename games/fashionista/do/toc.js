@@ -1,5 +1,6 @@
 // Tóc. Mỗi kiểu có back (lớp sau người), front (mái, lọn hai bên) và ties (chỗ buộc dây/chun).
 import { W, mask, ellipse, stroke, flipX, clip, paint, get } from "../dang.js";
+import { XF } from "../hd.js";
 import { tag } from "../the.js";
 
 function hairFront(cv, c, sideLen, ids) {
@@ -18,7 +19,7 @@ function hairFront(cv, c, sideLen, ids) {
   }
   for (const id of lockIds) {                       // khe tách giữa các lọn mái
     const m = cv.pieces[id].m;
-    for (let y = 14; y < 34; y++) for (let x = 1; x < W; x++)
+    for (let y = Math.floor(XF.fwd(36, 14)[1]); y < XF.fwd(36, 34)[1]; y++) for (let x = 1; x < W; x++)
       if (get(m, x, y) && !get(m, x - 1, y) && cv.owner[y * W + x - 1] >= 0) cv.tone[y * W + x] = 1;
   }
 }
