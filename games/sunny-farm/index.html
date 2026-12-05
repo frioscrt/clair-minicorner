@@ -183,6 +183,117 @@ input[type=text] { font: inherit; font-size: 18px; padding: 10px 12px; border-ra
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 </style>
+<style>
+/* ===== pixel look, part 2 (05/12): pixel frames, one farm scene, fenced fields and paddock ===== */
+:root {
+  --fr: #5b3b2f;   /* frame colour = pixel outline */
+  /* notched pixel frame: four one-axis shadows leave the corners empty, plus a soft drop below */
+  --pxf: 0 -3px 0 0 var(--fr), 0 3px 0 0 var(--fr), -3px 0 0 0 var(--fr), 3px 0 0 0 var(--fr), 0 7px 0 0 rgba(91,59,47,.22);
+  --pxf-in: inset 0 -4px 0 rgba(0,0,0,.16);
+}
+img.pxi { height: 1.15em; width: auto; vertical-align: -.2em; margin: 0 .08em; }
+.tbtn b img.pxi { height: 30px; vertical-align: 0; margin: 0; }
+.area h2 img.pxi { height: 24px; }
+
+/* frames: square corners, dark pixel outline */
+.who, .pill, .tbtn, .card, .li, .sheet, .pcard, .tabs button, .x, .visit, .toast, .avs button, .btn {
+  border-radius: 0; box-shadow: var(--pxf);
+}
+.btn, .tabs button.on { box-shadow: var(--pxf), var(--pxf-in); }
+.btn.s { box-shadow: var(--pxf), var(--pxf-in); }
+.card, .li { border: 0; margin: 3px; }
+.card.pick { box-shadow: var(--pxf), inset 0 0 0 3px var(--good); }
+.avs button.on { box-shadow: var(--pxf), inset 0 0 0 3px var(--accent); }
+.sheet { margin: 4px; }
+.visit { border: 0; background: #fff3c4; }
+.toast { background: #fffdf4; color: var(--ink); font-family: var(--display); font-size: 18px; bottom: 30px; }
+.badge { border-radius: 0; box-shadow: 0 -2px 0 0 var(--fr), 0 2px 0 0 var(--fr), -2px 0 0 0 var(--fr), 2px 0 0 0 var(--fr); }
+.xpbar { border-radius: 0; box-shadow: 0 0 0 2px var(--fr); height: 10px; }
+.xpbar i { background: repeating-linear-gradient(90deg, #7bd35a 0 6px, #5fbf4a 6px 8px); }
+.tag, .prog, .prog i { border-radius: 0; }
+.tag { box-shadow: 0 -2px 0 0 var(--fr), 0 2px 0 0 var(--fr), -2px 0 0 0 var(--fr), 2px 0 0 0 var(--fr); }
+.prog { box-shadow: 0 0 0 2px var(--fr); background: #6e4322; }
+.who .av { border-radius: 0; box-shadow: inset 0 0 0 3px #f0c870; }
+.tbtn:active, .btn:active, .pcard:active, .card:active { transform: translateY(3px); }
+.tbtn { gap: 2px; }
+
+/* whole page is one screen on iPad: top bar, then the farm scene fills the rest */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+#app { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.top { width: 100%; }
+.scene { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1180px; margin: 0 auto; min-height: 0; }
+
+/* yard: farmhouse on the left with a dirt path, decorations standing on the grass */
+.yard { position: relative; display: flex; align-items: flex-end; gap: 10px; min-height: 84px; padding: 0 8px 6px; }
+.house { position: relative; top: auto; right: auto; flex: none; z-index: 1; }
+.house img { width: 100px; }
+.path { position: absolute; left: 52px; bottom: -14px; width: 26px; height: 30px; background:
+  repeating-linear-gradient(180deg, #dcaa72 0 6px, #c48f58 6px 8px); box-shadow: -3px 0 0 #a87444, 3px 0 0 #a87444; }
+.decor { flex: 1; max-width: none; margin: 0; padding: 0 0 4px; min-height: 0; gap: 10px; align-items: flex-end; }
+.decor img { width: 46px; }
+.decor span { filter: drop-shadow(0 4px 0 rgba(47,90,28,.25)); }
+
+/* fields and paddock fill the rest of the screen */
+.farm { flex: 1; width: 100%; max-width: none; align-items: stretch; gap: 18px; margin: 0; }
+@media (min-width: 900px) { .farm { grid-template-columns: 1.75fr 1fr; } }
+.area { border-radius: 0; padding: 26px 14px 12px; margin-top: 10px; background: rgba(79,154,88,.16);
+  box-shadow: 0 -4px 0 0 #a87444, 0 4px 0 0 #a87444, -4px 0 0 0 #a87444, 4px 0 0 0 #a87444, 0 10px 0 0 rgba(91,59,47,.18); }
+/* fence pickets along the top edge */
+.area::before { content: ""; position: absolute; left: -4px; right: -4px; top: -16px; height: 16px; pointer-events: none;
+  background: linear-gradient(#a87444, #a87444) 0 5px / 100% 4px no-repeat,
+              repeating-linear-gradient(90deg, transparent 0 10px, #5b3b2f 10px 12px, #e2b97d 12px 18px, #5b3b2f 18px 20px, transparent 20px 34px); }
+/* the title is a little wooden sign on the fence */
+.area h2 { position: absolute; top: -20px; left: 16px; margin: 0; z-index: 2; background: #c99a6a; color: #fffaf0; font-size: 18px; padding: 4px 12px 4px 8px;
+  text-shadow: 0 2px 0 #5b3b2f; box-shadow: var(--pxf); }
+.plots { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+@media (min-width: 900px) and (orientation: landscape) { .plots { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.plot.locked { background: rgba(255,255,255,.3); box-shadow: inset 0 0 0 3px rgba(255,255,255,.75); }
+.plot.locked img.pxi { height: 26px; }
+.plot.future, .pen.future { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
+.pen.future::before { display: none; }
+.feednote { font-size: 13px; color: #2f5a1c; margin: 12px 4px 0; }
+
+/* paddock pens: straw floor inside a little wooden fence */
+.pens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pen { border-radius: 0; overflow: hidden; aspect-ratio: 1.1; place-items: end center; padding-bottom: 10%;
+  background:
+    radial-gradient(circle, #e0bf6a 1px, transparent 1.5px) 0 0 / 9px 9px,
+    radial-gradient(circle, #fff3b8 1px, transparent 1.5px) 4px 5px / 11px 11px,
+    #f3dc8e;
+  box-shadow: 0 -4px 0 0 #8a5a39, 0 4px 0 0 #8a5a39, -4px 0 0 0 #8a5a39, 4px 0 0 0 #8a5a39, 0 9px 0 0 rgba(91,59,47,.2); }
+/* back fence rails + posts inside the pen */
+.pen::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; pointer-events: none;
+  background: linear-gradient(#c99a6a, #c99a6a) 0 28% / 100% 4px no-repeat, linear-gradient(#c99a6a, #c99a6a) 0 70% / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, #a87444 0 6px, transparent 6px 40px), #e9cf86; border-bottom: 3px solid #d4b26a; }
+.pen .em { width: 56%; position: relative; z-index: 1; }
+.pen.empty { box-shadow: inset 0 0 0 3px rgba(255,255,255,.75); background: rgba(255,255,255,.3); place-items: center; padding-bottom: 0; }
+.pen.empty::before { display: none; }
+.pen .tag, .pen .prog { z-index: 2; }
+.prod { z-index: 2; top: 34%; }
+/* animals stroll back and forth while they work, a pixel-step walk with a tiny hop */
+.pen.busy .em { animation: stroll 7s steps(28) infinite; }
+.pen:nth-child(2n).busy .em { animation-duration: 8.5s; animation-delay: -3s; }
+.pen:nth-child(3n).busy .em { animation-duration: 6.2s; animation-delay: -5s; }
+@keyframes stroll {
+  0% { transform: translateX(-16%) scaleX(1); }
+  12% { transform: translateX(-8%) translateY(-3px) scaleX(1); }
+  24% { transform: translateX(0) scaleX(1); }
+  45% { transform: translateX(16%) scaleX(1); }
+  50% { transform: translateX(16%) scaleX(-1); }
+  62% { transform: translateX(8%) translateY(-3px) scaleX(-1); }
+  95% { transform: translateX(-16%) scaleX(-1); }
+  100% { transform: translateX(-16%) scaleX(1); }
+}
+.pen.ready .em { animation: hop 1.4s steps(4) infinite; }
+@keyframes hop { 50% { transform: translateY(-5px); } }
+.pen.hungry .em { animation: none; }
+
+/* phones and portrait: back to one column, scrolling */
+@media (max-width: 899px), (orientation: portrait) {
+  .yard { min-height: 90px; }
+  .house img { width: 96px; }
+}
+</style>
 </head>
 <body>
 
@@ -462,20 +573,25 @@ function render() {
     </div>
     ${visiting ? `<div class="visit"><div class="t">${pxEm(f.av, 0, "av-s")} You're visiting <b>${esc(f.name)}</b>'s farm · Lv ${L}<br><small style="font-family:var(--body);font-size:14px">Tap a 💧 thirsty plant to help. Tap a ✨ ready one to sneak a pick 🤭</small></div>
       <button class="btn" data-act="gift">🎁 Send a gift</button><button class="btn g" data-act="home">🏠 Back home</button></div>` : ""}
-    <div class="decor">${(f.decor || []).map(d => { const x = byId(DECOR, d); return x ? `<span>${pxEm(x.em)}</span>` : ""; }).join("")}</div>
+    <div class="scene">
+    <div class="yard"><div class="house">${pxEm(houseOf(L))}</div><div class="path"></div>
+      <div class="decor">${(f.decor || []).map(d => { const x = byId(DECOR, d); return x ? `<span>${pxEm(x.em)}</span>` : ""; }).join("")}</div></div>
     <div class="farm">
-      <section class="area"><div class="house">${pxEm(houseOf(L))}</div>
+      <section class="area fields">
         <h2>🌾 ${visiting ? esc(f.name) + "'s fields" : "My fields"}</h2>
-        <div class="plots">${f.plots.map((p, i) => plotHTML(p, i, now, visiting)).join("")}${!visiting && f.plots.length < MAX_PLOTS ? `<button class="plot locked" data-act="buyplot"><span><b>➕</b>New plot<br>${COIN()}${PLOT_COST[f.plots.length - START_PLOTS]}</span></button>` : ""}</div>
+        <div class="plots">${f.plots.map((p, i) => plotHTML(p, i, now, visiting)).join("")}${!visiting && f.plots.length < MAX_PLOTS ? `<button class="plot locked" data-act="buyplot"><span><b>➕</b>New plot<br>${COIN()}${PLOT_COST[f.plots.length - START_PLOTS]}</span></button>` : ""}${future(MAX_PLOTS - f.plots.length - (!visiting && f.plots.length < MAX_PLOTS ? 1 : 0), "plot")}</div>
       </section>
-      <section class="area">
+      <section class="area paddock">
         <h2>🐾 ${visiting ? "Animals" : "My animals"}</h2>
-        <div class="pens">${f.pens.map((p, i) => penHTML(p, i, now, visiting)).join("")}${!visiting && f.pens.length < MAX_PENS ? `<button class="pen empty" data-act="buypen"><span><b>➕</b>New pen<br>${COIN()}${PEN_COST[f.pens.length - START_PENS]}</span></button>` : ""}</div>
-        ${!visiting ? `<p style="font-size:13px;color:#2f5a1c;margin:10px 4px 0">Feeding uses 1 🌽 corn from your barn, or ${FEED_COINS} coins if you have none.</p>` : ""}
+        <div class="pens">${f.pens.map((p, i) => penHTML(p, i, now, visiting)).join("")}${!visiting && f.pens.length < MAX_PENS ? `<button class="pen empty" data-act="buypen"><span><b>➕</b>New pen<br>${COIN()}${PEN_COST[f.pens.length - START_PENS]}</span></button>` : ""}${future(MAX_PENS - f.pens.length - (!visiting && f.pens.length < MAX_PENS ? 1 : 0), "pen")}</div>
+        ${!visiting ? `<p class="feednote">Feeding uses 1 🌽 corn from your barn, or ${FEED_COINS} coins if you have none.</p>` : ""}
       </section>
+    </div>
     </div>`;
   lastSig = signature();
 }
+// faint empty spots for plots/pens not bought yet, so the fields look like a real field with room to grow
+const future = (n, cls) => n > 0 ? `<div class="${cls} future" aria-hidden="true"></div>`.repeat(n) : "";
 function plotHTML(p, i, now, visiting) {
   const info = cropInfo(p, now);
   if (!info) return `<button class="plot" data-plot="${i}">${visiting ? "" : `<span class="plus">＋</span>`}</button>`;
@@ -903,5 +1019,6 @@ try { localStorage.removeItem("minicorner-sunnyfarm:font"); } catch (e) {}
 })();
 </script>
 <script src="market.js"></script>
+<script src="icons.js"></script>
 </body>
 </html>
