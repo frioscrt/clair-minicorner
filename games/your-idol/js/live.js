@@ -24,7 +24,7 @@ export function runLive(h, onEnd) {
   h.screen.appendChild(root);
   const W = h.screen.clientWidth, H = h.screen.clientHeight;
   root.innerHTML = `${h.art(h.choice.topic, S.nextId, W, H, "live-bg")}
-    <div class="live-ava">${h.ava(S.look, 64)}</div>
+    <div class="live-ava">${h.rava(64, "me")}</div>
     <div class="live-top">${h.rava(16, "me")}<span class="who">${esc(S.handle)}</span><span class="live-tag">LIVE</span>
       <span class="live-eye">${h.svg(h.ICONS.eye)}<b class="num" id="lv-n"></b></span>
       <button class="live-x" data-l="end" aria-label="${LIVE.end}">${h.svg(h.ICONS.close)}</button></div>

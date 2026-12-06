@@ -1,0 +1,1 @@
+[{"click":"[data-act=close]"},{"shot":"1-home"},{"click":".grid [data-v=innex]"},{"shot":"2-feed"},{"click":"[data-act=itab][data-v=post]"},{"shot":"3-post"},{"click":"[data-act=home]"},{"click":".grid [data-v=chat]"},{"click":".dm"},{"shot":"4-chat"}]
