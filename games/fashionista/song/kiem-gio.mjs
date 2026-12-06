@@ -16,6 +16,8 @@ import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "..
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
 import { ZONES, zoneAt, zoneOf, zoneOpen, MW, MH } from "./ban-do.js";
 import { LEVELS, levelOf, progress, ZONE_LEVEL, GAIN, defaultSocial, cleanSocial, addFollowers, trendsFor, scorePost, makePost, postedToday, commentsFor, short, TREND_STYLES, TREND_THEMES } from "./mang.js";
+import { boutiqueStock, boutiqueToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, shelfSize, sellsHere, BOUTIQUE_SLOTS, RACKS, DISC_OFF, showSet, BT_SPOTS, BTW, BT_WALK } from "./tiem.js";
+import { mustSleep } from "./dong-ho.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
 let pass = 0, fail = 0;
@@ -505,6 +507,43 @@ const rolls = Array.from({ length: 2000 }, (_, d) => planRoll(d + 1, "nina")).fi
 eq("bản vẽ khi thắng lại khoảng 15% (2000 ngày)", rolls > 240 && rolls < 360, true);
 eq("thắng lại: có bản vẽ đúng theo ngày", [rl.plan, rl2.plan], [planRoll(22, "coco"), planRoll(23, "coco")]);
 eq("ván cũ chưa có lv: người đã thắng tính cấp 1", cleanDuels({ day: 3, wins: { coco: 1 }, best: { coco: 21 } }).lv, { coco: 1 });
+
+// ---- phiên 3.3: bên trong tiệm ----
+const stk = (d, lv) => boutiqueStock(d, CATALOG, lv), itm = (c) => CATALOG.find((x) => x.code === c);
+eq("kệ theo cấp: 8 món, mỗi cấp thêm 2", [1, 2, 3, 4, 5, 6].map((lv) => stk(5, lv).codes.length), [8, 10, 12, 14, 16, 18]);
+const days60 = Array.from({ length: 60 }, (_, i) => i + 1);
+eq("Lumi Boutique chỉ bán quần áo, váy, túi, khăn, trang sức, kính (không giày, tất, tóc, đồ cài tóc)", days60.every((d) => stk(d, 6).codes.every((c) => BOUTIQUE_SLOTS.includes(itm(c).slot))), true);
+eq("không bán đồ giới hạn", days60.every((d) => stk(d, 6).codes.every((c) => !limitedC(itm(c)))), true);
+eq("cấp 1–2 không có đồ rất hiếm", days60.every((d) => [1, 2].every((lv) => stk(d, lv).codes.every((c) => itm(c).rarity !== "super"))), true);
+eq("từ cấp 3 ngày nào cũng có đồ rất hiếm", days60.every((d) => stk(d, 3).codes.some((c) => itm(c).rarity === "super")), true);
+eq("không trùng món trên kệ", days60.every((d) => new Set(stk(d, 6).codes).size === stk(d, 6).codes.length), true);
+eq("4 giá thường đều có đồ ở cấp 1 (≥ 90% số ngày)", days60.filter((d) => { const s = { day: d, ...stk(d, 1) }; return ["tops", "bottoms", "dresses", "acc"].every((k) => rackItems(s, k, CATALOG).length); }).length >= 54, true);
+eq("đồ rất hiếm nằm trong tủ đồ hiếm, còn lại theo ô", [rackOf({ slot: "top", rarity: "super" }), rackOf({ slot: "skirt", rarity: "rare" }), rackOf({ slot: "glasses", rarity: "common" }), rackOf({ slot: "dress", rarity: "common" })], ["rare", "bottoms", "acc", "dresses"]);
+eq("tủ đồ hiếm mở từ cấp 3", [1, 2, 3, 6].map((lv) => rackOpen("rare", lv)), [false, false, true, true]);
+const sh1 = boutiqueToday(4, null, CATALOG, 1);
+eq("kệ lưu cùng ngày cùng cấp: giữ y", boutiqueToday(4, { ...sh1, dug: ["tops"] }, CATALOG, 1).codes, sh1.codes);
+eq("lên cấp giữa ngày: kệ to hơn, giữ các giá đã lục", (() => { const s2 = boutiqueToday(4, { ...sh1, dug: ["tops"] }, CATALOG, 2); return [s2.codes.length, s2.dug]; })(), [10, ["tops"]]);
+eq("sang ngày mới: kệ mới, chưa lục giá nào", boutiqueToday(5, { ...sh1, dug: ["tops"] }, CATALOG, 1).dug, []);
+eq("ván cũ (kệ 8 món có giày) xếp lại kệ mới", boutiqueToday(4, { day: 4, style: "cute", codes: ["shoes/sneakers"] }, CATALOG, 1).codes.every((c) => sellsHere(itm(c))), true);
+const dg1 = dig(sh1, "tops"), dg2 = dig(dg1.shelf, "tops");
+eq("lục lần đầu mỗi giá mỗi ngày mới có follower", [dg1.first, dg2.first, dg2.shelf.dug], [true, false, ["tops"]]);
+const discDays = days60.map((d) => ({ day: d, ...stk(d, 1) })).flatMap((s) => ["tops", "bottoms", "dresses", "acc"].map((k) => discountOn(s, k, CATALOG))).filter(Boolean);
+eq("món giảm giá: khoảng 1/3 số giá mỗi ngày", discDays.length > 50 && discDays.length < 120, true);
+const sd = days60.map((d) => ({ day: d, ...stk(d, 3) })).find((s) => discountOn(s, "tops", CATALOG));
+const dc = discountOn(sd, "tops", CATALOG);
+eq("món giảm 30%, món khác giá thường, tủ đồ hiếm không giảm", [priceIn(sd, dc, CATALOG), discountOn(sd, "rare", CATALOG)], [Math.round(PRICE[itm(dc).rarity] * (1 - DISC_OFF)), null]);
+const owned0 = new Set(), two = sd.codes.filter((c) => itm(c).rarity === "common").slice(0, 2);
+const pb = payBasket([...two, two[0]], sd, 1000, owned0, CATALOG);
+eq("trả tiền giỏ: trừ đúng tổng, đồ vào tủ, món trùng tính một lần", [pb.ok, pb.paid.length, pb.coins, two.every((c) => pb.owned.has(c))], [true, 2, 1000 - two.reduce((a, c) => a + priceIn(sd, c, CATALOG), 0), true]);
+eq("trả tiền giỏ: thiếu xu thì không mua gì", [payBasket(two, sd, 10, owned0, CATALOG).ok, payBasket(two, sd, 10, owned0, CATALOG).why], [false, "coins"]);
+eq("trả tiền giỏ: giỏ trống", payBasket([], sd, 999, owned0, CATALOG).why, "empty");
+eq("phòng mẫu Lumi Home xoay 3 bộ theo ngày", [1, 2, 3, 4].map(showSet), ["princess", "mint", "vintage", "princess"]);
+eq("chỗ chạm trong Lumi Boutique nằm trong phòng, Lina đứng được", Object.values(BT_SPOTS).every((s) => s.x1 <= BTW && s.go >= BT_WALK[0] && s.go <= BT_WALK[1] + 20), true);
+// 12 giờ đêm
+eq("12 giờ đêm: bắt ngủ từ 0:00 tới trước 7:00", [{ day: 2, min: 0 }, { day: 2, min: 180 }, { day: 2, min: 419 }, { day: 2, min: 420 }, { day: 1, min: 1439 }].map(mustSleep), [true, true, true, false, false]);
+eq("đồng hồ qua 23:59 thì phải ngủ, ngủ xong dậy 7:00 ngày đó", (() => { const t2 = advance({ day: 3, min: 1439.9 }, 200); return [t2.day, mustSleep(t2), sleep(t2)]; })(), [4, true, { day: 4, min: 420 }]);
+eq("ván lưu nhớ Lina đang trong tiệm", readSave(makeSave({}, [], { day: 2, min: 600 }, { place: { where: "boutique", x: 300 }, shop: { ...sh1, dug: ["acc"] } })).place, { where: "boutique", x: 300 });
+eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave(makeSave({}, [], { day: 4, min: 600 }, { shop: { ...sh1, dug: ["acc"] } })).shop; return [s.lv, s.dug]; })(), [1, ["acc"]]);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

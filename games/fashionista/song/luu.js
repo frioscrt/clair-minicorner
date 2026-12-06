@@ -29,7 +29,9 @@ export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
 export const V = 12;
 export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riêng: chưa mua nhà thì ra Maple Lane
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway"];   // phiên 3.3a: thêm "runway" (sảnh Lumi Runway)
+// phiên 3.3a: thêm "runway" (sảnh Lumi Runway). Phiên 3.3 (vẫn v12): thêm "boutique" (trong Lumi Boutique), "homeshop" (trong Lumi Home);
+//   shop thêm lv (cấp lúc xếp kệ) và dug (các giá đã lục hôm nay).
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop"];
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
@@ -52,7 +54,10 @@ function cleanPlace(p) {
 }
 function cleanShop(s) {
   if (!s || !Number.isFinite(+s.day) || !Array.isArray(s.codes)) return null;
-  return { day: Math.floor(+s.day), style: typeof s.style === "string" ? s.style : "", codes: s.codes.filter((c) => typeof c === "string") };
+  const out = { day: Math.floor(+s.day), style: typeof s.style === "string" ? s.style : "", codes: s.codes.filter((c) => typeof c === "string") };
+  if (Number.isFinite(+s.lv)) out.lv = Math.floor(+s.lv);
+  if (Array.isArray(s.dug)) out.dug = s.dug.filter((c) => typeof c === "string");
+  return out;
 }
 
 // Trả về { look, closet, life } hoặc null nếu không phải ván Fashionista. look/closet còn thô: người gọi tự migrateLook.
