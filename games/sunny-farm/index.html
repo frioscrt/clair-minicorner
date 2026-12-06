@@ -105,6 +105,9 @@ img.coin { width: 20px; vertical-align: -3px; margin-right: 3px; }
 @keyframes twinkle { 50% { opacity: .3; transform: scale(.8); } }
 .tag { position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px; font-size: 12px; font-family: var(--display); background: rgba(255,255,255,.9); color: var(--ink); padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
 .tag.thirsty { background: #dff0ff; color: var(--water); animation: pulse 1s infinite; }
+.tag.buggy { background: #fff0c8; color: #8a5a00; animation: pulse 1s infinite; }
+.bugpx { position: absolute; left: 58%; top: 26%; width: 38%; z-index: 2; animation: wiggle 1.2s steps(4) infinite; pointer-events: none; }
+@keyframes wiggle { 0%, 100% { transform: translateX(-60%); } 50% { transform: translateX(-40%) translateY(-2px); } }
 @keyframes pulse { 50% { transform: translateX(-50%) scale(1.08); } }
 .prog { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 8px; background: rgba(0,0,0,.25); border-radius: 6px; overflow: hidden; }
 .prog i { display: block; height: 100%; background: #9be36b; border-radius: 6px; }
@@ -417,6 +420,10 @@ const PEN_COST = [100, 250, 450, 700, 1000, 1300, 1600];
 const FEED_COINS = 3;        // feeding uses 1 corn from the barn per animal, or costs this many coins
 const MAX_HERD = 3;          // a pen holds up to 3 animals of the same kind
 const FERT_COST = 10;        // one bag of fertilizer at Beary's Market
+const SPRAY_COST = 8;        // one bottle of bug spray at Beary's Market
+// Bugs: now and then a little caterpillar sits on a growing plant and it grows at half speed until sprayed.
+// Only while the farm is open (never while away), from Level 3, at most 2 at a time. Nothing is ever lost.
+const BUG_LVL = 3, BUG_MAX = 2, BUG_EVERY = 60000, BUG_CHANCE = 1 / 45;
 const herd = pen => pen && pen.a ? Math.min(MAX_HERD, pen.n || 1) : 0;   // animals in a pen (old saves: 1)
 const HELP_XP = 1, HELP_COINS = 1;
 
@@ -458,14 +465,14 @@ function fixFarm(f, id) {
 }
 
 // ---------------- crop growth ----------------
-// plot: { c: cropId, g: grown ms, t: last update ts, w: has water, fz: fertilized (grows 2x as fast) }
+// plot: { c: cropId, g: grown ms, t: last update ts, w: has water, fz: fertilized (grows 2x as fast), bug: ts a bug came (grows at half speed) }
 // A crop needs water when planted, and long crops (>= 60 s) get thirsty again at half way.
 // Growth stops while thirsty, so a friend's watering really helps.
 // f: the farm the plot is on (its decorations speed growth up); the farm on screen when left out.
 function cropInfo(p, now, f = farms[viewing]) {
   const crop = byId(CROPS, p.c);
   if (!crop) return null;
-  const speed = (1 + buffOf(f, "grow")) * (p.fz ? 2 : 1);
+  const speed = (1 + buffOf(f, "grow")) * (p.fz ? 2 : 1) * (p.bug ? .5 : 1);   // a bug: half speed until sprayed
   const total = crop.time * 1000, half = crop.time >= 60 ? total / 2 : null;
   let g = p.g || 0, w = !!p.w;
   if (w) {
@@ -474,7 +481,7 @@ function cropInfo(p, now, f = farms[viewing]) {
     if (g >= stop && stop === half) w = false;
   }
   const ready = g >= total;
-  return { crop, g, w, ready, thirsty: !ready && !w, frac: g / total, left: Math.max(0, total - g) / speed };
+  return { crop, g, w, ready, bug: !ready && w && !!p.bug, thirsty: !ready && !w, frac: g / total, left: Math.max(0, total - g) / speed };
 }
 function settle(p, now, f) {       // write the computed growth back into the plot
   const i = cropInfo(p, now, f);
@@ -665,9 +672,10 @@ function plotHTML(p, i, now, visiting) {
   let foot;
   if (info.ready) foot = `<span class="tag">Harvest!</span>`;
   else if (info.thirsty) foot = `<span class="tag thirsty">💧 Water me</span>`;
+  else if (info.bug) foot = `<span class="tag buggy">🧪 Spray me</span>`;
   else foot = `<span class="prog"><i data-prog="${i}" style="width:${Math.round(info.frac * 100)}%"></i></span>`;
   return `<button class="plot ${info.ready ? "ready" : ""} ${info.w ? "wet" : ""}" data-plot="${i}">
-    ${info.w && !info.ready ? px("drop", 0, "drop") : ""}${p.fz && !info.ready ? px("fert", 0, "fzmark") : ""}${em}${foot}</button>`;
+    ${info.w && !info.ready ? px("drop", 0, "drop") : ""}${p.fz && !info.ready ? px("fert", 0, "fzmark") : ""}${em}${p.bug && !info.ready ? px("bug", 0, "bugpx") : ""}${foot}</button>`;
 }
 function penHTML(p, i, now, visiting) {
   const info = animalInfo(p, now);
@@ -743,7 +751,7 @@ let lastSig = "";
 function signature() {
   const f = farms[viewing]; if (!f) return "";
   const now = Date.now();
-  return f.plots.map(p => { const i = cropInfo(p, now); return i ? (i.ready ? "R" : i.thirsty ? "T" : i.frac < .45 ? "0" : "1") : "-"; }).join("") + "|" +
+  return f.plots.map(p => { const i = cropInfo(p, now); return i ? (i.ready ? "R" : i.thirsty ? "T" : i.bug ? "U" : i.frac < .45 ? "0" : "1") : "-"; }).join("") + "|" +
     f.pens.map(p => { const i = animalInfo(p, now); return i ? (i.hungry ? "H" : i.ready ? "R" : "B") : "-"; }).join("");
 }
 setInterval(() => {
@@ -816,12 +824,32 @@ function tapPlot(i, ev) {
     f.plots[i] = { c: "" }; addBarn(f, info.crop.id, n); gainXP(info.crop.xp);
     beep("harvest"); burstAt(ev); fly(`${icon(info.crop.id, 30)} +${n}${n > 1 ? " 🐈" : ""}  ⭐+${info.crop.xp}`, ev); save(); render(); return;
   }
+  if (info.bug) return sprayBug(i, ev);
   if (info.thirsty) {
     settle(p, now); p.w = true; p.t = now;
     beep("water"); splashAt(ev); save(); render(); return;
   }
   toast(`${info.crop.em} ${info.crop.name}: ${fmt(info.left)} to go`);
 }
+function sprayBug(i, ev) {
+  const f = mine(), p = f.plots[i];
+  if (!f.spray) { beep("no"); return toast("🐛 A bug! Buy 🧪 bug spray at Beary's Market (Tools)."); }
+  settle(p, Date.now()); delete p.bug; f.spray--;    // keep the slow growth so far, then normal speed again
+  beep("water"); splashAt(ev); fly("🧪 Bye bye, bug!", ev); save(); render();
+}
+// a bug may come every minute while your own farm is open
+setInterval(() => {
+  if (!me || viewing !== me || document.hidden || !farms[me]) return;
+  const f = mine(), now = Date.now();
+  if (levelOf(f.xp) < BUG_LVL) return;
+  let bugs = f.plots.filter(p => p.bug).length, came = false;
+  f.plots.forEach(p => {
+    if (bugs >= BUG_MAX || p.bug) return;
+    const info = cropInfo(p, now, f);
+    if (info && info.w && !info.ready && info.frac > .1 && Math.random() < BUG_CHANCE) { settle(p, now, f); p.bug = now; bugs++; came = true; }
+  });
+  if (came) { save(); render(); }
+}, BUG_EVERY);
 function helpWater(id, i, ev) {
   const f = farms[id], p = f.plots[i], now = Date.now(), info = cropInfo(p, now);
   if (!info) return toast("This plot is empty.");
