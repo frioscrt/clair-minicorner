@@ -1,7 +1,8 @@
 // Kiểm bằng máy phần tính toán của Lumi Boutique: node games/lumi-boutique/kiem.mjs
 // Có một ca cố ý sai ở cuối (phải báo TRƯỢT) để chắc máy kiểm không "đạt hết" vô tội vạ.
-import { START_STOCK, stockOf, itemOf, complete, score, payFor, levelOf, LEVELS, feasible, bestFor, guestsFor, summary, RACKS } from "./khach.js";
-import { readSave, makeSave, endDay, parseBackup, backupText, NEW_SAVE } from "./luu.js";
+import { START_STOCK, stockOf, itemOf, complete, score, payFor, levelOf, LEVELS, feasible, bestFor, guestsFor, summary, RACKS,
+  SHOP, stockWith, stylesWith, themesWith, canBuy } from "./khach.js";
+import { readSave, makeSave, endDay, buyRack, parseBackup, backupText, NEW_SAVE } from "./luu.js";
 import { DICTS } from "./chu.js";
 
 let pass = 0, fail = 0;
@@ -67,12 +68,38 @@ eq("khách quen có ghé (trong 38 ngày)", regs.length > 5, true);
 // tổng kết, ván
 const sum = summary([{ stars: 3, sales: 30, tip: 20 }, { stars: 1, sales: 20, tip: 0 }]);
 eq("tổng kết ca", sum, { served: 2, sales: 50, tips: 20, stars: 4, total: 70 });
-eq("ván mới", NEW_SAVE, { v: 1, day: 1, coins: 0, xp: 0, served: 0, best: 0 });
-eq("sang ngày: cộng xu, sao thành kinh nghiệm", endDay(NEW_SAVE, sum), { v: 1, day: 2, coins: 70, xp: 4, served: 2, best: 70 });
+eq("ván mới", NEW_SAVE, { v: 1, day: 1, coins: 0, xp: 0, served: 0, best: 0, racks: [] });
+eq("sang ngày: cộng xu, sao thành kinh nghiệm", endDay(NEW_SAVE, sum), { v: 1, day: 2, coins: 70, xp: 4, served: 2, best: 70, racks: [] });
 eq("ván lạ thì bỏ", [readSave({ v: 9 }), readSave(null), readSave("x")], [null, null, null]);
 eq("ván số âm/sai được dọn", readSave({ v: 1, day: -3, coins: "abc", xp: 2.9 }), makeSave({ day: 1, xp: 2 }));
 eq("sao lưu ra file rồi mở lại", parseBackup(backupText(endDay(NEW_SAVE, sum))), endDay(NEW_SAVE, sum));
 eq("file của game khác thì không nhận", parseBackup(JSON.stringify({ game: "lumis-cafe", v: 1, day: 3 })), null);
+
+// giá mở thêm bằng xu
+const codesOf = (r) => RACKS.flatMap((k) => (r.stock[k] || []).map((x) => (k === "acc" ? x : `${k}/${x}`)));
+eq("món nào trên giá mở thêm cũng có trong kho Fashionista", SHOP.flatMap(codesOf).filter((c) => !itemOf(c)), []);
+eq("giá style chỉ có đồ thường mang đúng style đó", SHOP.filter((r) => r.style).every((r) => codesOf(r).every((c) => itemOf(c).rarity === "common" && itemOf(c).styles.includes(r.style))), true);
+eq("giá hiếm / rất hiếm đúng độ hiếm", SHOP.filter((r) => r.rarity).every((r) => codesOf(r).every((c) => itemOf(c).rarity === r.rarity)), true);
+eq("không món nào trùng giữa các giá", (() => { const a = [...RACKS.flatMap((k) => stockOf()[k]), ...SHOP.flatMap(codesOf)]; return a.length === new Set(a).size; })(), true);
+eq("ngày đầu chưa có dịp Tiệc, Concert, chưa có style mới", feasible(st).some((q) => ["party", "concert"].includes(q.theme) || !["casual", "cute", "office", "sporty", "vintage"].includes(q.style)), false);
+const ALL = SHOP.map((r) => r.id);
+for (const id of [...ALL.map((x) => [x]), ALL]) {
+  const s1 = stockOf(stockWith(id)), ok1 = feasible(s1, stylesWith(id), themesWith(id));
+  eq(`mở ${id.join("+")}: yêu cầu nào cũng làm được 3 sao`, ok1.every((q) => bestFor(q, s1).stars === 3), true);
+  const sty = SHOP.find((r) => r.id === id[0]).style;
+  if (id.length === 1 && sty) {
+    let a = 0, b = 0; for (let d = 1; d <= 40; d++) for (const q of guestsFor(d, 6, s1, stylesWith(id), themesWith(id))) { b++; if (q.req.style === sty) a++; }
+    eq(`mở giá ${sty}: khách đòi ${sty} khá thường (≥ 10%)`, a / b >= 0.1, true);
+  }
+}
+eq("mở Thanh lịch thì có khách đi tiệc", feasible(stockOf(stockWith(["elegant"])), stylesWith(["elegant"]), themesWith(["elegant"])).some((q) => q.theme === "party"), true);
+const rich = makeSave({ day: 9, coins: 1000, xp: 20 });
+eq("mua giá Boho: trừ 300 xu, ghi vào ván", buyRack(rich, "boho"), makeSave({ day: 9, coins: 700, xp: 20, racks: ["boho"] }));
+eq("mua lại giá đã mở thì không trừ xu", buyRack(buyRack(rich, "boho"), "boho").coins, 700);
+eq("thiếu xu thì không mua được", [canBuy("boho", makeSave({ coins: 299 }), 1), buyRack(makeSave({ coins: 299 }), "boho").racks], ["coins", []]);
+eq("giá hiếm cần cấp 2, rất hiếm cần cấp 4", [canBuy("rare", rich, 1), canBuy("rare", rich, 2), canBuy("super", makeSave({ coins: 9999 }), 3), canBuy("super", makeSave({ coins: 9999 }), 4)], ["level", "ok", "level", "ok"]);
+eq("ván cũ chưa có racks vẫn mở được, mã lạ bị bỏ", [readSave({ v: 1, day: 3 }).racks, readSave({ v: 1, racks: ["boho", "xx", "boho"] }).racks], [[], ["boho"]]);
+eq("sao lưu giữ cả giá đã mở", parseBackup(backupText(buyRack(rich, "street"))).racks, ["street"]);
 
 // chữ: hai thứ tiếng có cùng khoá
 const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keys(v, p + k + ".") : [p + k])).sort();
