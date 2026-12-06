@@ -26,6 +26,7 @@ import { cleanSew } from "./may.js";
 import { cleanSocial } from "./mang.js";
 import { cleanWork } from "./lam-them.js";
 import { cleanAuction } from "./dau-gia.js";
+import { cleanChest } from "./ruong.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -38,6 +39,8 @@ export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riê
 const withWork = (out, w) => { const v = cleanWork(w); if (v.shift || Object.keys(v.jobs).length) out.work = v; return out; };
 // phiên 3.4b (vẫn v12): auction = { day, won, hazel } (nhà đấu giá, song/dau-gia.js); chỉ ghi khi đã từng vào phiên.
 const withAuction = (out, a) => { const v = cleanAuction(a); if (v.day || v.won.length || v.hazel) out.auction = v; return out; };
+// phiên 3.5b (vẫn v12): chest = { day } (rương ẩn trên bãi Boho Beach, song/ruong.js); chỉ ghi khi đã từng đào.
+const withChest = (out, c) => { const v = cleanChest(c); if (v.day) out.chest = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
 // phiên 3.4 (vẫn v12): thêm "vmarket" (phố Vintage Market), "vclothes" (VELVET ATTIC), "vshoes" (TICK TOCK SHOES); shops thêm vclothes, vshoes.
@@ -62,6 +65,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withShops(out, extra.shops);
   withWork(out, extra.work);
   withAuction(out, extra.auction);
+  withChest(out, extra.chest);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -95,6 +99,7 @@ export function readSave(d) {
   withShops(out, d.v >= 12 ? d.shops : null);
   withWork(out, d.v >= 12 ? d.work : null);
   withAuction(out, d.v >= 12 ? d.auction : null);
+  withChest(out, d.v >= 12 ? d.chest : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

@@ -7,6 +7,8 @@
 import { registerSongs, registerSounds, music } from "../../chung/am-thanh.js";
 
 // phiên 3.4b: búa đấu giá gõ gỗ (i = số lần gõ)
+// phiên 3.5b: xúc cát đào rương (tiếng sột soạt mềm, trầm)
+registerSounds({ dig: (t, i, S) => { for (let k = 0; k < 3; k++) S.noise(t + k * 0.13, { dur: 0.09, vol: 0.22, hp: 300, lp: 1800 }); } });
 registerSounds({ gavel: (t, i, S) => { for (let k = 0; k < (i || 1); k++) { S.noise(t + k * 0.32, { dur: 0.05, vol: 0.4, hp: 80, lp: 1100 }); const o = S.osc(t + k * 0.32, 180, "sine", 0.08, 0.25, S.out); o.frequency.exponentialRampToValueAtTime(90, t + k * 0.32 + 0.07); } } });
 
 registerSongs({

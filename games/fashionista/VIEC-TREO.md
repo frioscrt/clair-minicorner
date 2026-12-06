@@ -35,7 +35,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
     - [x] 3.4b nhà đấu giá AUCTION, Clair chọn kiểu "1 món mỗi phiên" 06/12 (xong cùng Margaret, PR chờ Clair gộp; xem Bàn giao gần nhất).
   - [ ] 3.5 Boho Beach (cấp 3), chia 2 PR như 3.4 (Claude đề xuất 06/12):
     - [x] 3.5a phố + tiệm DRIFTWOOD (quần áo) + SANDY TOES (giày) + NPC Willow (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
-    - [ ] 3.5b đối thủ khu (khung 2 bảng STREET STARS) + rương ẩn. Cách chơi rương: **Clair chọn 06/12 "dò rương trên bãi"**: mỗi ngày 1 rương vùi ở chỗ ngẫu nhiên trên bãi (cố định theo ngày), cát lấp lánh gợi ý chỗ, chạm vào để đào. (Đã gạt: bản đồ kho báu, nhặt vỏ sò đổi rương.)
+    - [x] 3.5b đối thủ khu Sienna (khung 2 bảng STREET STARS) + rương ẩn (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất). Cách chơi rương: **Clair chọn 06/12 "dò rương trên bãi"**: mỗi ngày 1 rương vùi ở chỗ ngẫu nhiên trên bãi (cố định theo ngày), cát lấp lánh gợi ý chỗ, chạm vào để đào. (Đã gạt: bản đồ kho báu, nhặt vỏ sò đổi rương.)
   - [ ] 3.6 Glass Office (cấp 4): phố, tiệm, NPC, đối thủ, hộp quà nhãn hàng.
   - [ ] 3.7 Neon Y2K (cấp 5): phố, tiệm, NPC, đối thủ, sự kiện đêm.
   - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
@@ -215,6 +215,13 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Phiên 3.5b: đối thủ khu Sienna + rương ẩn trên bãi Boho Beach, PR chờ Clair gộp.**
+  - **Sienna** (`ZONE_RIVALS` ở `song/thi.js`, nối sau Margaret): boho lễ hội, đề Concert, đòi Cool (khác Nina boho đi biển, Sweet), 130 xu, thắng lần đầu tặng đồ giới hạn loại fantasy, 200 follower. Mở khi Lina tới cấp 3. Khung thứ hai bảng STREET STARS ở sảnh Runway tự hiện; tấm Lên cấp 3 tự ghi dòng đối thủ mới. Bộ cấp 1 được 24 điểm (cấp 2: 26, cấp 3: 28). **Tên Sienna, lời thoại, số xu là tạm của Claude.**
+  - **Rương** (luật `song/ruong.js`, hình `song/ruong-ve.js`): từ cấp 3, mỗi ngày một rương vùi ở chỗ ngẫu nhiên trên dải cát dưới lối đi gỗ (x 130–1290, cố định theo ngày). Cát lấp lánh ở chỗ vùi (hạt nhỏ luôn nhấp nháy + ngôi sao chớp; Lina càng gần càng chớp nhanh, sáng). Chạm trúng chỗ lấp lánh (lệch ≤ 18) thì Lina đi tới cạnh, đào (cát bắn, tiếng xúc cát `dig` ở `am-nhac.js`), rương nhô lên, bật nắp, quà bay lên, lời báo. Đào xong hố + rương mở nằm đó tới hết ngày; chạm lại thì Lina nói "mai có rương mới". Không hộp thoại.
+  - Quà (số tạm): 45% xu 40–100, 35% món boho thường chưa có, 15% boho hiếm, 5% boho rất hiếm (không đồ giới hạn, không tóc); hết món loại đó thì 120 xu. Ván vẫn v12, thêm `chest = { day }` (chỉ ghi khi đã đào). Quà ghi vào ván ngay lúc bắt đầu đào (tải lại giữa chừng không mất).
+  - `kiem-gio.mjs` 454 ca + ca cố ý sai; thử đổi tầm chạm 18 → 19 thì máy kiểm bắt được. Thử Playwright iPad ngang 1180×820 (Việt) + điện thoại ngang 844×390 (Anh): lấp lánh, đào ra xu, đào ra món (đã vào đồ đã có), chạm lại hố đã đào, sảnh có áp phích Sienna; không lỗi. Ảnh ở thư mục dự án `fashionista/dot-3-5b/`. Chưa thử máy thật.
+  - Chưa có / để Clair quyết: tên Sienna; tỉ lệ và số xu trong rương; ban đêm cát lấp lánh bị tối theo trời (khó thấy hơn); rương vẽ tạm, có ảnh tờ 15 (hàng rương vùi / hé / mở) thì chỉnh lại theo ảnh.
 
 - 06/12 đêm · **Vẽ lại 6 tờ theo bộ ảnh mới `tham-khao/canh-2/`, PR #123 chờ Clair gộp.** Tờ 3 Maple Lane (`song/pho-2-moi.js`), tờ 6 trong Maple House (`song/nha-moi.js`), tờ 7 phòng may (`song/may-moi.js`), tờ 8 trưng bày (`song/trung-bay-moi.js`), tờ 10 sáu phông chụp (`song/anh-moi.js`), tờ 9 ba phông nhỏ (`song/phong-nho-moi.js`; bản cũ `bgOld`, `shopBgOld`, `runwayBgOld` trong index.html). Bản cũ giữ nguyên; Menu > Hình cảnh thêm 6 dòng (lane, house, sewing, gallery, photo, small; hình xem trước ở `ART_PREVIEW` trong index.html). Khuôn chung mới: `pavement`, `at`, `awning`… export từ `pho-moi.js`; `herring`, `wall`, `pendant` từ `nha-moi.js`. Ảnh trước/sau ở thư mục dự án `fashionista/ve-lai-bo-moi/`. Đã thử Playwright, không lỗi; chưa thử máy thật.
   - Chưa làm: tờ 13 (phòng Sparkle/Curl đã đúng thứ tự đồ, chỉ chỉnh nhẹ), tờ 15 chờ Clair gửi ảnh tờ 15b Sandy Toes và chốt tên Driftwood hay Sunny Drift. Tờ 2, 4, 5, 11, 12, 14 không vẽ lại vì đã vẽ theo ảnh cũ gần giống.

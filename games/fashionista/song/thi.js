@@ -64,6 +64,12 @@ export const ZONE_RIVALS = [
       top: { id: "ruffle", colors: ["#fff3e0"] }, skirt: { id: "highwaist", colors: ["#7a2e3a"] }, shoes: { id: "mjHeels", colors: ["#5a2a2a"] },
       hat: { id: "beret", colors: ["#7a2e3a"] }, earrings: { id: "pearlStud" } }),
     tag: { en: "Vintage Market's queen of tea dates. Owns 40 berets.", vi: "Nữ hoàng hẹn hò uống trà của Vintage Market. Có 40 cái mũ nồi." } },
+  // phiên 3.5b: đối thủ khu Boho Beach (tên Claude đặt tạm, chờ Clair). Khác Nina (boho đi biển, Sweet): boho lễ hội, đề Concert, đòi Cool.
+  { id: "sienna", zone: "bbeach", lv: 3, stat: "cool", name: "Sienna", style: "boho", theme: "concert", coins: 130, prize: "fantasy", fans: 200,
+    look: L({ skin: "#d9a074", eye: "#5a8a3a", hair: { id: "shaggyMed", color: "#6a3a22" },
+      top: { id: "crop", colors: ["#f4e2c6"] }, bottom: { id: "patchwork" }, shoes: { id: "western", colors: ["#8a5a32"] },
+      hat: { id: "headchain" }, earrings: { id: "hoop" }, necklace: { id: "layered" }, bracelet: { id: "stacked" }, glasses: { id: "sunRound" } }),
+    tag: { en: "Boho Beach's festival girl. Follows the music up and down the coast.", vi: "Cô nàng lễ hội của Boho Beach. Nhạc ở đâu trên bờ biển là có mặt ở đó." } },
 ];
 export const ZONE_SLOTS = 4;   // hàng áp phích thứ hai: Vintage, Boho, Glass Office, Neon (khu chưa làm thì để trống)
 export const ALL_RIVALS = [...RIVALS, ...ZONE_RIVALS];
@@ -265,6 +271,11 @@ export const DUEL_LINES = {
     hi: { en: "So you're the girl everyone's talking about. Let's see.", vi: "Vậy ra cậu là cô gái cả phố đang bàn tán. Để xem nào." },
     win: { en: "…You beat me. Port Lumi has a new It Girl. Congratulations.", vi: "…Cậu thắng tớ rồi. Port Lumi có It Girl mới. Chúc mừng cậu." },
     lose: { en: "Elegance takes years, darling. Come back when you're ready.", vi: "Thanh lịch cần nhiều năm đấy, cưng. Khi nào sẵn sàng thì quay lại." },
+  },
+  sienna: {
+    hi: { en: "Festival look? Easy. I live in one. Let's dance, Lina!", vi: "Đồ đi lễ hội hả? Dễ ợt. Tớ mặc vậy quanh năm mà. Quẩy thôi, Lina!" },
+    win: { en: "Whoa, you stole the stage. Come jam by the bonfire sometime.", vi: "Ui, cậu cướp sân khấu luôn rồi. Hôm nào ra lửa trại quẩy chung nha." },
+    lose: { en: "Good vibes, but the crowd's still mine. Next song!", vi: "Vibe được đó, mà khán giả vẫn là của tớ. Bài tiếp theo nha!" },
   },
   margaret: {
     hi: { en: "A tea date look? Pour yourself a cup, dear. This won't take long.", vi: "Đồ đi hẹn uống trà hả? Rót cho mình tách trà đi, cưng. Nhanh thôi mà." },
