@@ -11,6 +11,8 @@ import { sunMin } from "./lich.js";
 import { RH, B, DX, WINDOW, seasonSky } from "./phong.js";
 import { SLOTS, SETS } from "./noi-that.js";
 import { R, pixText, pixWidth, tree, snowCap } from "./pho.js";
+import { artOf } from "./ban-ve.js";
+import { drawHouseNew } from "./nha-moi.js";
 
 export const HOUSE_PRICE = 1500;
 export const HW = 1100;
@@ -57,7 +59,9 @@ export const houseHome = (home, house) => ({ use: house.use, own: home.own });
 function O(g, x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }
 
 // lớp tĩnh trong nhà: tường, sàn, cửa, gương, tủ, vườn. Ô kính cửa sổ phòng ngủ và trời trên vườn để trống.
-export function drawHouse(season = "spring") {
+// ver: "new" = bản vẽ lại 06/12 (song/nha-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawHouse(season = "spring", ver = artOf("house")) {
+  if (ver === "new") return drawHouseNew(season, { HW, BX, GX, MANNEQUINS });
   const c = document.createElement("canvas"); c.width = HW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   // sàn gỗ sáng xương cá cho cả trong nhà

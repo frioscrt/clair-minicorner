@@ -7,6 +7,8 @@ import { R, P, E, ramp, box, inset, ball, glass, put } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
 import { at, door, styleSign, mirror, garment, hanger, trinket, RARE_LV, BTW } from "./tiem.js";
 import { SPW, shoeS, sockS, big, heelStand } from "./tiem-2.js";
+import { artOf } from "./ban-ve.js";
+import { drawDriftNew, drawSandyNew } from "./tiem-4-moi.js";
 
 const DRIFT = "#b9a388", BAMBOO = "#c9a46a", STRAW = "#d9b06a", TEAL = "#3fa3a0", CORAL = "#f08a7a", TERRA = "#c9734a", SAGE = "#8fae7a", CREAM = "#fff3e0", ROPE = "#c9a46a";
 
@@ -28,12 +30,12 @@ function bShell(g, w, wall) {
   for (let y = 166; y < RH; y += 7) { R(g, 0, y + 6, w, 1, "#c9a880"); for (let x = ((y / 7) % 3) * 37; x < w; x += 110) R(g, x, y, 1, 6, "#c9a880"); }
 }
 // thảm dệt sọc trên sàn
-function rug(g, x, w) {
+export function rug(g, x, w) {
   for (let i = 0; i < 4; i++) R(g, x + 6 - i * 2, 172 + i * 4, w - 12 + i * 4, 4, [TERRA, CREAM, TEAL, CREAM][i]);
   for (let xx = x; xx < x + w; xx += 3) { R(g, xx, 188, 1, 3, CREAM); }
 }
 // đèn mây treo trần (chao đan hình bầu)
-function rattanLamp(g, x) {
+export function rattanLamp(g, x) {
   R(g, x, 12, 1, 14, "#6a5040");
   at(g, x - 11, 24, () => put(g, 22, 18, (t) => {
     const s = ramp(STRAW); E(t, 11, 9, 11, 9, s.b);
@@ -52,7 +54,7 @@ function driftPlaque(g, cx, y, text, col) {
   }, { drop: true }));
 }
 // mành macramé treo tường
-function macrame(g, x, y, w, h) {
+export function macrame(g, x, y, w, h) {
   at(g, x, y, () => put(g, w, h, (t) => {
     box(t, -4, 0, w + 8, 4, ramp(DRIFT));
     const c = ramp(CREAM);
@@ -62,7 +64,7 @@ function macrame(g, x, y, w, h) {
   }, { drop: true }));
 }
 // chậu cỏ lau pampas
-function pampas(g) {
+export function pampas(g) {
   put(g, 30, 70, (t) => {
     box(t, 7, 46, 16, 24, ramp(TERRA)); R(t, 5, 44, 20, 3, ramp(TERRA).l);
     for (let i = 0; i < 6; i++) { const x = 6 + i * 4, top = 4 + (i % 3) * 6; R(t, x, top + 8, 1, 46 - top - 8, "#b4a07a"); ball(t, x, top + 6, 3, 8, ramp("#efe0c4"), false); }
@@ -71,7 +73,7 @@ function pampas(g) {
 
 // ================= DRIFTWOOD =================
 // giá tre: hai cột tre có đốt, thanh ngang, kệ dưới (áo: thêm khăn gấp)
-function bambooRail(g, w, items, kind) {
+export function bambooRail(g, w, items, kind) {
   const bm = ramp(BAMBOO);
   put(g, w, 112, (t) => {
     for (const x of [3, w - 7]) { R(t, x, 14, 5, 92, bm.b); R(t, x, 14, 1, 92, bm.l); for (let y = 24; y < 104; y += 18) R(t, x, y, 5, 2, bm.d); }
@@ -86,7 +88,7 @@ function bambooRail(g, w, items, kind) {
   items.forEach((it, i) => { const hx = x0 + i * step; hanger(g, hx - 1, 18); garment(g, it, hx - 14, 26); });
 }
 // giá váy bằng cành gỗ trôi dạt treo dây thừng từ trần
-function driftRack(g) {
+export function driftRack(g) {
   const dw = ramp(DRIFT);
   put(g, 126, 150, (t) => {
     for (const x of [8, 116]) for (let y = -30; y < 38; y += 2) P(t, x, y, ROPE);
@@ -153,7 +155,8 @@ function strawShelf(g) {
   }, { drop: true });
 }
 
-export function drawDrift(byRack, lv, style = "") {
+export function drawDrift(byRack, lv, style = "", ver = artOf("bshops")) {
+  if (ver === "new") return drawDriftNew(byRack, lv, style);
   const back = document.createElement("canvas"); back.width = BTW; back.height = RH;
   const g = back.getContext("2d");
   bShell(g, BTW, "#f6f0e6");
@@ -231,7 +234,8 @@ function shellWall(g) {
   }, { drop: true });
 }
 
-export function drawSandy(byRack, lv, style = "") {
+export function drawSandy(byRack, lv, style = "", ver = artOf("bshops")) {
+  if (ver === "new") return drawSandyNew(byRack, lv, style);
   const back = document.createElement("canvas"); back.width = SPW; back.height = RH;
   const g = back.getContext("2d");
   bShell(g, SPW, "#e6f4f2");

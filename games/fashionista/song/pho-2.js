@@ -8,6 +8,8 @@ import { sunMin } from "./lich.js";
 import { RH, B } from "./phong.js";
 import { R, win, lamp, tree, snowCap, pot, pixText, pixWidth, signpost } from "./pho.js";
 import { drawHouseFront, HOUSE_FRONT_LIT } from "./nha.js";
+import { artOf } from "./ban-ve.js";
+import { drawLaneNew } from "./pho-2-moi.js";
 
 export const LW = 1120;                          // Đợt 2: nới phố cho toà Lumi Runway (700–1000), biển chỉ đường dời ra cuối phố
 export const LANE_WALK = [24, LW - 24];
@@ -20,7 +22,9 @@ export const LANE_IN = LW - 40;                 // đi từ phố chính sang th
 export const RUNWAY_SIGN_X = 912;               // biển Open/Closed treo trên cửa Lumi Runway
 export const FURNI_SIGN_X = 572;
 
-export function drawLane(season = "spring", bought = false) {
+// ver: "new" = bản vẽ lại 06/12 (song/pho-2-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawLane(season = "spring", bought = false, ver = artOf("lane")) {
+  if (ver === "new") return drawLaneNew(season, bought);
   const c = document.createElement("canvas"); c.width = LW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   // vỉa hè, lòng đường (như phố chính)

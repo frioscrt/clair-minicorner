@@ -8,6 +8,8 @@ import { skyAt } from "./dong-ho.js";
 import { sunMin } from "./lich.js";
 import { RH, B } from "./phong.js";
 import { R, pixText, pixWidth } from "./pho.js";
+import { artOf } from "./ban-ve.js";
+import { drawGalleryNew } from "./trung-bay-moi.js";
 
 export const GALW = 860;
 export const GAL_WALK = [24, GALW - 24];
@@ -39,7 +41,9 @@ const STAR = ["00100", "01110", "11111", "01110", "01010"];
 export function pixStar(g, x, y, c) { STAR.forEach((row, j) => [...row].forEach((b, i) => { if (b === "1") R(g, x + i, y + j, 1, 1, c); })); }
 
 // entries[i] = { state: "locked" | "empty" | "photo", stars, photo (canvas PW×PH khi state = "photo") }
-export function drawGallery(entries, totalStars = 0) {
+// ver: "new" = bản vẽ lại 06/12 (song/trung-bay-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawGallery(entries, totalStars = 0, ver = artOf("gallery")) {
+  if (ver === "new") return drawGalleryNew(entries, totalStars, { GALW, FW, FH, FY, frameX, CAMERA_X });
   const c = document.createElement("canvas"); c.width = GALW; c.height = RH;
   const g = c.getContext("2d");
   // sàn đá hoa caro pastel

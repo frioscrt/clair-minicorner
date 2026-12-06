@@ -463,6 +463,7 @@ import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE,
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
+import { fitBgNew, shopBgNew, runwayBgNew } from "./song/phong-nho-moi.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
 import { STATS } from "./chi-so.js";
@@ -570,7 +571,7 @@ function fit() {
 let laneLayer = null, laneKey = "", furniLayer = null, furniKey = "";
 // Maple Lane vẽ lại khi đổi mùa hoặc khi vừa mua nhà (toà rao bán thành nhà của Lina)
 function laneNow(se) {
-  const k = se + "|" + !!house.bought;
+  const k = se + "|" + !!house.bought + "|" + artKey();
   if (k !== laneKey) { laneKey = k; laneLayer = drawLane(se, !!house.bought); }
   return laneLayer;
 }
@@ -963,7 +964,7 @@ const curRacks = () => (SHOPS[SHOP_KIND[place]] || SHOPS.boutique).racks;
 
 const shopCache = {};
 function smallShopLayers() {
-  const sh = shopShelf(), kind = SHOP_KIND[place], k = kind + "|" + sh.day + "|" + sh.lv + "|" + sh.codes.join(",");
+  const sh = shopShelf(), kind = SHOP_KIND[place], k = kind + "|" + sh.day + "|" + sh.lv + "|" + sh.codes.join(",") + "|" + artKey();
   if (shopCache[kind]?.k === k) return shopCache[kind].L;
   const by = {}; for (const r of SHOPS[kind].racks) by[r.id] = rackItems(sh, r.id, CATALOG);
   const st = tr("styleName")[sh.style] || sh.style;
@@ -1688,7 +1689,7 @@ function tryLook() {
 }
 function drawShopScene() {
   const buf = drawLina(tryLook()), cv = $("shopScene"), g = cv.getContext("2d");
-  g.imageSmoothingEnabled = false; g.drawImage(shopBg, 0, 0);
+  g.imageSmoothingEnabled = false; g.drawImage(smallBg("shop"), 0, 0);
   g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(48, 145, 16, 3, 0, 0, 7); g.fill();
   const tmp = document.createElement("canvas"); toCanvas(buf, tmp); g.drawImage(tmp, 12, 4);
 }
@@ -1778,7 +1779,7 @@ function openCounter() {
 }
 $("leave").addEventListener("click", leaveShop);
 // nền tiệm: tường sọc bạc hà, giá treo đồ hai bên, đèn chùm, sàn gỗ, thảm hồng
-const shopBg = (() => {
+const shopBgOld = (() => {
   const c = document.createElement("canvas"); c.width = 96; c.height = 152; const g = c.getContext("2d");
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   R(0, 0, 96, 152, "#e9f7f2"); for (let x = 3; x < 96; x += 8) R(x, 0, 3, 118, "#d6efe6");
@@ -1945,7 +1946,7 @@ function pump() {
   if (jobs.length) requestAnimationFrame(pump); else pumping = false;
 }
 // phòng thử đồ: tường kem sọc hồng, gương vòm viền vàng sau lưng Lina, rèm hồng hai bên, sàn ô cờ, bục tròn
-const bg = (() => {
+const bgOld = (() => {
   const c = document.createElement("canvas"); c.width = 96; c.height = 152; const g = c.getContext("2d");
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   R(0, 0, 96, 152, "#fff0e4");
@@ -1975,10 +1976,16 @@ const bg = (() => {
   g.fillStyle = "#ddd0ff"; g.beginPath(); g.ellipse(48, 142, 24, 4, 0, 0, 7); g.fill();
   return c;
 })();
+// phông nhỏ phòng thử đồ / trong Lumi Boutique: bản cũ (bgOld, shopBgOld) hoặc bản vẽ lại 06/12 (song/phong-nho-moi.js)
+const SMALL_NEW = {};
+function smallBg(k) {
+  if (artOf("small") !== "new") return k === "fit" ? bgOld : shopBgOld;
+  return SMALL_NEW[k] || (SMALL_NEW[k] = k === "fit" ? fitBgNew() : shopBgNew());
+}
 function drawScene() {
   if ($("dress").hidden) return;
   const buf = drawLina(look), cv = $("scene"), g = cv.getContext("2d");
-  g.imageSmoothingEnabled = false; g.drawImage(bg, 0, 0);
+  g.imageSmoothingEnabled = false; g.drawImage(smallBg("fit"), 0, 0);
   g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(48, 145, 16, 3, 0, 0, 7); g.fill();
   const tmp = document.createElement("canvas"); toCanvas(buf, tmp);
   g.drawImage(tmp, 12, 4);
@@ -2204,9 +2211,21 @@ function artPreview(cv, scene, ver) {
   const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
   // phố chính: khúc trước cửa nhà Lina tới tiệm (x 120–520), ban ngày
   if (scene === "street") { const cx = 120; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawStreet(se, ver), -cx, 0); drawShopSign(g, cx, true); return; }
+  // cảnh vẽ lại 06/12 tối (bộ canh-2): mỗi cảnh một khúc tiêu biểu, ban ngày
+  if (ART_PREVIEW[scene]) { ART_PREVIEW[scene](g, ver, se); return; }
   drawSky(g, 0, 600, se, 0); g.drawImage(drawStatic(BASE_W, se, vr), 0, 0);
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
+const ART_PREVIEW = {
+  bshops: (g, ver) => { const L = drawDrift({}, 5, "", ver); g.drawImage(L.back, 0, 0); g.drawImage(L.front, 0, 0); },
+  beach: (g, ver, se) => { const cx = 760; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawBeach(se, ver), -cx, 0); },
+  small: (g, ver) => { g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); const o = ver === "new"; g.drawImage(o ? fitBgNew() : bgOld, 20, 24, 96 * 0.9, 152 * 0.9); g.drawImage(o ? shopBgNew() : shopBgOld, 112, 24, 96 * 0.9, 152 * 0.9); const c = document.createElement("canvas"); c.width = DW; c.height = DH; const cg = c.getContext("2d"); if (o) runwayBgNew(cg, DW, DH); else runwayBgOld(cg); g.drawImage(c, 204, 40, 180, 135); },
+  photo: (g, ver, se) => { g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); ["park", "cafe", "sea"].forEach((k, i) => { const c = document.createElement("canvas"); c.width = PW; c.height = PH; drawBackdrop(c.getContext("2d"), k, se, ver); g.drawImage(c, 14 + i * 126, 24); }); },
+  gallery: (g, ver) => { const e = Array.from({ length: 10 }, (_, i) => ({ state: i < 3 ? "empty" : "locked", stars: 0 })); g.drawImage(drawGallery(e, 0, ver), -20, 0); },
+  sewing: (g, ver) => g.drawImage(drawSewing(ver), -40, 0),
+  house: (g, ver, se) => { g.fillStyle = "#bfe8ff"; g.fillRect(0, 0, BASE_W, RH); g.drawImage(drawHouse(se, ver), -20, 0); },
+  lane: (g, ver, se) => { const cx = 300; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawLane(se, !!house.bought, ver), -cx, 0); },
+};
 function openArt() {
   const SN = tr("artScene");
   sheet(`<div class="ttl px">${tr("art")}</div><p>${tr("artP")}</p>
@@ -2215,7 +2234,7 @@ function openArt() {
   const c = $("sheetCard");
   c.querySelectorAll("[data-scene]").forEach((b) => artPreview(b.querySelector("canvas"), b.dataset.scene, b.dataset.ver));
   c.querySelectorAll("[data-scene]").forEach((b) => b.onclick = () => {
-    setArt(b.dataset.scene, b.dataset.ver); fit(); houseFurniKey = ""; houseSeason = ""; openArt();
+    setArt(b.dataset.scene, b.dataset.ver); fit(); houseFurniKey = ""; houseSeason = ""; bbLayer = null; galKey = ""; sewLayer = null; openArt();
   });
   c.querySelector("[data-close]").onclick = closeSheet;
 }
@@ -2879,10 +2898,9 @@ function walkNow() {
 }
 // sân khấu kết quả: Lina bên trái, đối thủ bên phải, người thắng được đèn rọi vàng + vương miện nhỏ
 const DW = 200, DH = 150;
-function paintRunway(cv, lk, r, result, lv = rivalLv()) {
-  cv.width = DW; cv.height = DH;
-  const g = cv.getContext("2d"), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  g.imageSmoothingEnabled = false;
+// nền sân khấu bản cũ (giữ nguyên, Menu > Hình cảnh)
+function runwayBgOld(g) {
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   R(0, 0, DW, DH, "#2e2240");
   for (let x = 30; x < DW - 30; x += 12) R(x, 0, 6, 110, "#36294c");
   for (let i = 0; i < 26; i++) { const c = i % 3 === 0 ? "#c0406a" : "#e0607e", h = 118 - Math.round(Math.sin(i / 25 * Math.PI) * 10); R(i, 0, 1, h, c); R(DW - 1 - i, 0, 1, h, c); }
@@ -2891,6 +2909,13 @@ function paintRunway(cv, lk, r, result, lv = rivalLv()) {
   // sàn catwalk
   R(0, 112, DW, 38, "#ffd6e2"); R(0, 112, DW, 2, "#fff6ea"); for (let y = 118; y < DH; y += 7) R(0, y, DW, 1, "#ffc2d1");
   for (let x = 4; x < DW; x += 12) R(x, 146, 3, 3, "#fff1a8");
+}
+function paintRunway(cv, lk, r, result, lv = rivalLv()) {
+  cv.width = DW; cv.height = DH;
+  const g = cv.getContext("2d"), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  g.imageSmoothingEnabled = false;
+  if (artOf("small") === "new") runwayBgNew(g, DW, DH);   // bản vẽ lại 06/12 (song/phong-nho-moi.js)
+  else runwayBgOld(g);
   const win = result === "win", lose = result === "lose";
   const spot = (cx, gold) => { g.fillStyle = gold ? "rgba(255,236,150,.45)" : "rgba(255,246,220,.18)"; g.beginPath(); g.moveTo(cx - 6, 0); g.lineTo(cx + 6, 0); g.lineTo(cx + 34, 146); g.lineTo(cx - 34, 146); g.fill(); };
   spot(56, win); spot(144, lose);
