@@ -54,13 +54,23 @@ export function score(o, req) {
 }
 
 // ---------- tiền ----------
-// Lina ăn hoa hồng 1/4 giá món bán được (giá như tiệm bên Fashionista: thường 40, hiếm 120, rất hiếm 360) + tip theo sao.
+// Lina ăn hoa hồng 1/4 giá món khách MUA (giá như tiệm bên Fashionista: thường 40, hiếm 120, rất hiếm 360) + tip theo sao.
+// Clair chốt 06/12: khách mua nhiều hay ít tuỳ sao, làm ẩu thì ít tiền.
+//   3 sao: mua hết bộ · 2 sao: chỉ mua món nào hợp đề hoặc hợp style (ít nhất 1 món) · 1 sao: chỉ mua 1 món hợp nhất.
 export const COMMISSION = { common: 10, rare: 30, super: 90 };
 export const TIP = [0, 0, 8, 20];
-export function payFor(o, stars) {
+export function bought(o, stars, req) {
   const codes = [...mainOf(o), o.acc].filter(Boolean);
+  if (stars >= 3 || !req) return codes;
+  const P = (c) => pts(itemOf(c), req);
+  const best = codes.reduce((b, c) => (P(c) > P(b) ? c : b), codes[0]);
+  if (stars === 2) { const hit = codes.filter((c) => P(c) > 0); return hit.length ? hit : [best]; }
+  return [best];
+}
+export function payFor(o, stars, req) {
+  const codes = bought(o, stars, req), all = [...mainOf(o), o.acc].filter(Boolean).length;
   const sales = codes.reduce((n, c) => n + COMMISSION[itemOf(c).rarity], 0);
-  return { sales, tip: TIP[stars] || 0 };
+  return { sales, tip: TIP[stars] || 0, n: codes.length, of: all };
 }
 
 // ---------- cấp (Clair 06/12: số khách mỗi ca mở theo cấp, cấp đầu 4 khách) ----------

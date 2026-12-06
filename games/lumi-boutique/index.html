@@ -279,11 +279,11 @@ $("studio").addEventListener("pointerdown", (e) => { if (e.target === $("studio"
 function finishGuest() {
   const gst = shift.guest, s = score(pickO, gst.req);
   if (!s) return;
-  const pay = payFor(pickO, s.stars);
+  const pay = payFor(pickO, s.stars, gst.req);
   gst.outfit = { ...pickO }; gst.stars = s.stars; gst.state = "pay"; gst.t = 0;
   gst.expr = s.stars === 3 ? "inLove" : s.stars === 2 ? "happy" : "speechless";
-  gst.reply = pick(tr("r" + s.stars));
-  shift.done.push({ stars: s.stars, ...pay });
+  gst.reply = `${pick(tr("r" + s.stars))}<div class="chips"><span class="chip">🛍️ ${tr("boughtN", { n: pay.n, m: pay.of })}</span></div>`;
+  shift.done.push({ stars: s.stars, sales: pay.sales, tip: pay.tip });
   shift.earned += pay.sales + pay.tip;
   const cx = gst.x + W / 2, t0 = performance.now();
   floats.push({ s: "+" + pay.sales, x: cx, y: FLOOR - H - 18, t0: t0 + 300, col: "#ffd86b" });

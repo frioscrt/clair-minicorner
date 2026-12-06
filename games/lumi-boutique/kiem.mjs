@@ -16,6 +16,7 @@ const n = RACKS.reduce((a, k) => a + st[k].length, 0);
 eq("giá đầu có 40 món, món nào cũng có trong kho Fashionista", [n, RACKS.reduce((a, k) => a + START_STOCK[k].length, 0)], [40, 40]);
 eq("giá đầu chỉ có đồ thường", RACKS.flatMap((k) => st[k]).every((c) => itemOf(c).rarity === "common"), true);
 
+const beach = { theme: "beach", style: "casual" };
 // bộ đủ / thiếu
 eq("áo + quần + giày là đủ", complete({ top: "top/tee", bottom: "bottom/jeans", shoes: "shoes/sneakers" }), true);
 eq("đầm + giày là đủ", complete({ dress: "dress/sundress", shoes: "shoes/slides" }), true);
@@ -24,7 +25,6 @@ eq("áo không có quần/váy là chưa đủ", complete({ top: "top/tee", shoe
 eq("chưa đủ thì không chấm", score({ top: "top/tee" }, { theme: "beach", style: "casual" }), null);
 
 // chấm sao
-const beach = { theme: "beach", style: "casual" };
 eq("đi biển casual: áo phông + short + dép lê = 3 sao",
   score({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/slides" }, beach).stars, 3);
 eq("đi biển casual: đồ công sở = 1 sao",
@@ -38,8 +38,13 @@ eq("đầm casual + giày lười đi picnic: 2 sao, phụ kiện hợp nâng l�
   [s2.stars, score({ dress: "dress/tshirtDress", shoes: "shoes/loafers", acc: "bag/tote" }, { theme: "picnic", style: "casual" }).stars], [2, 3]);
 
 // tiền
-eq("tiền công: 3 món thường = 30, tip 3 sao = 20", payFor({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/slides" }, 3), { sales: 30, tip: 20 });
-eq("phụ kiện cũng tính tiền, 1 sao không tip", payFor({ dress: "dress/sundress", shoes: "shoes/slides", acc: "hat/beret" }, 1), { sales: 30, tip: 0 });
+eq("3 sao: mua hết, 3 món thường = 30, tip 20", payFor({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/slides" }, 3, beach), { sales: 30, tip: 20, n: 3, of: 3 });
+const half = { top: "top/tee", skirt: "skirt/pleated", shoes: "shoes/loafers", acc: "hat/beret" };
+eq("2 sao: chỉ mua món hợp đề hoặc style (áo phông), phụ kiện cũng tính", payFor(half, 2, beach), { sales: 10, tip: 8, n: 1, of: 4 });
+eq("2 sao với 2 món hợp: mua 2", payFor({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/loafers" }, 2, beach), { sales: 20, tip: 8, n: 2, of: 3 });
+eq("1 sao: mua đúng 1 món, không tip", payFor({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/slides" }, 1, beach), { sales: 10, tip: 0, n: 1, of: 3 });
+eq("2 sao mà không món nào hợp thì vẫn mua 1 món", payFor({ top: "top/blouse", skirt: "skirt/pleated", shoes: "shoes/loafers" }, 2, beach).n, 1);
+eq("làm ẩu ít tiền hơn làm kỹ", [1, 2, 3].map((k) => { const p = payFor({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/slides" }, k, beach); return p.sales + p.tip; }), [10, 38, 50]);
 
 // cấp
 eq("cấp 1 có 4 khách (Clair chốt)", levelOf(0), { level: 1, guests: 4, from: 0, to: 12 });
