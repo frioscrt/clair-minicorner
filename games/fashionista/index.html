@@ -193,6 +193,12 @@ h2::before{content:"✦ ";color:var(--pink)}
 .ftabs button[aria-selected=true]{--f:var(--sea);color:#fff}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 8px}
 .fgrid .act{min-height:30px;font-size:17px;padding:0 8px;margin-top:3px}
+.artrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.artrow button{--f:var(--paper);height:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}
+.artrow button[aria-pressed=true]{--f:var(--mint,#bfe8dc)}
+.artrow canvas{width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+.artrow .artl{font-size:17px}
+.arth{font-size:19px;line-height:1.2;margin:8px 2px 2px}
 .fhead{display:flex;align-items:center;gap:12px;margin:0 0 8px}.fhead p{margin:0!important;flex:1;font-size:17px!important}
 .fgrid .price{display:flex;align-items:center;font:400 17px var(--pxf)}
 .fgrid .own{font:400 16px var(--pxf);color:var(--sea2)}
@@ -338,6 +344,7 @@ import { dateOf, seasonOf, eventOn, nextEvent, sunMin, SEASON_DAYS, WEEK } from 
 const clockText = (x) => timeText(x.min);
 import { KEY, BACKUP_AT, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
 import { RH, B, DX, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, seasonSky } from "./song/phong.js";
+import { SCENES as ART_SCENES, artOf, setArt, artKey } from "./song/ban-ve.js";
 import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHome, owns, buyStyle, useStyle, setCount, priceOfStyle, drawFurniture, drawLive, drawLamp, thumb } from "./song/noi-that.js";
 import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign } from "./song/pho.js";
@@ -401,7 +408,7 @@ function laneNow(se) {
 }
 // lớp đồ đạc: vẽ lại khi đổi kiểu, đổi mùa, đổi cỡ màn
 function furniture() {
-  const key = JSON.stringify(home.use) + "|" + season() + "|" + RW;
+  const key = JSON.stringify(home.use) + "|" + season() + "|" + RW + "|" + artKey();
   if (key === furniKey) return furniLayer;
   const c = document.createElement("canvas"); c.width = RW; c.height = RH;
   const g = c.getContext("2d"); g.translate(ox, 0); drawFurniture(g, home, season());
@@ -554,7 +561,7 @@ function drawLaneView() {
 // ---- nhà riêng Maple House (Mốc 6): cảnh cuộn ngang 3 phòng, camera theo Lina ----
 let houseLayer = null, houseSeason = "", houseFurni = null, houseFurniKey = "";
 function houseFurniture() {
-  const key = JSON.stringify(house.use) + "|" + season();
+  const key = JSON.stringify(house.use) + "|" + season() + "|" + artKey();
   if (key === houseFurniKey) return houseFurni;
   const c = document.createElement("canvas"); c.width = HW; c.height = RH;
   const g = c.getContext("2d"); g.translate(FO, 0); drawFurniture(g, houseHome(home, house), season());
@@ -1493,7 +1500,7 @@ function openMenu() {
         <p><span class="coin-i"></span>${tr("coinsN", { n: coins })} · ${tr("ownedN", { n: owned.size, all: CATALOG.length })}</p>
         <p>${tr("bkInfo")}</p>
         <span class="tag">${backupNoteT(Date.now(), at)}</span>
-        <div class="opts"><button class="lav" data-lang>${tr("lang")}</button></div>
+        <div class="opts"><button class="lav" data-lang>${tr("lang")}</button><button class="sea" data-art>${tr("art")}</button></div>
       </div>
     </div>`, "menu");
   const c = $("sheetCard");
@@ -1505,9 +1512,31 @@ function openMenu() {
   c.querySelector("[data-duels]").onclick = () => { closeSheet(); openRunway(place === "lane" && isOpenRW(clock.t.min)); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
+  c.querySelector("[data-art]").onclick = () => { closeSheet(); openArt(); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
 }
 $("openMenu").addEventListener("click", openMenu);
+// ---- Hình cảnh: mỗi cảnh vẽ lại có bản cũ và bản mới đặt cạnh nhau, Clair chạm để chọn (song/ban-ve.js) ----
+// Hình xem trước là căn hộ ban ngày với đồ đạc đang dùng; chỉ cảnh đang xét đổi bản, cảnh kia giữ bản đang chọn.
+function artPreview(cv, scene, ver) {
+  const vr = scene === "room" ? ver : artOf("room"), vf = scene === "furni" ? ver : artOf("furni"), se = season();
+  cv.width = BASE_W; cv.height = RH;
+  const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+  drawSky(g, 0, 600, se, 0); g.drawImage(drawStatic(BASE_W, se, vr), 0, 0);
+  drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
+}
+function openArt() {
+  const SN = tr("artScene");
+  sheet(`<div class="ttl px">${tr("art")}</div><p>${tr("artP")}</p>
+    ${ART_SCENES.map((k) => `<div class="arth px">${SN[k]}</div><div class="artrow">${["old", "new"].map((v) => `<button data-scene="${k}" data-ver="${v}" aria-pressed="${artOf(k) === v}"><canvas></canvas><div class="artl px">${tr(v === "old" ? "artOld" : "artNew")}${artOf(k) === v ? " · ✓ " + tr("artIn") : ""}</div></button>`).join("")}</div>`).join("")}
+    <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "art");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-scene]").forEach((b) => artPreview(b.querySelector("canvas"), b.dataset.scene, b.dataset.ver));
+  c.querySelectorAll("[data-scene]").forEach((b) => b.onclick = () => {
+    setArt(b.dataset.scene, b.dataset.ver); fit(); houseFurniKey = ""; houseSeason = ""; openArt();
+  });
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
 // ---- danh sách bạn bè (Mốc 4): tim thân thiết, gu, thường gặp ở đâu ----
 function scheduleText(npc) {
   const P = tr("places"), seen = new Set(), out = [];

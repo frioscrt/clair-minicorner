@@ -3,6 +3,8 @@
 // Lina (khung 72×144 từ drawLina) vẽ đúng cỡ 1:1 nên to gần bằng tủ quần áo.
 import { skyAt, DAY } from "./dong-ho.js";
 import { sunMin, SEASON_TINT } from "./lich.js";
+import { artOf } from "./ban-ve.js";
+import { drawStaticNew } from "./phong-moi.js";
 
 // Mốc 3: phòng rộng thêm 40 về bên trái để có cửa ra phố; đồ đạc cũ dời sang phải DX (toạ độ cũ giữ nguyên + DX).
 export const RH = 200, DX = 40, BASE_W = 360 + DX, B = 190;   // B: đường sàn dưới chân
@@ -19,8 +21,10 @@ export const WINDOW = { x: DX + 150, y: 38, w: 52, h: 70 };   // kính cửa s�
 function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 
 // lớp tĩnh: tường, sàn, đồ đạc; ô kính cửa sổ để trống cho trời vẽ phía sau
-export function drawStatic(width, season = "spring") {
+// ver: "new" = bản vẽ lại 06/12 (song/phong-moi.js), "old" = bản cũ bên dưới (giữ nguyên, Clair chọn ở Menu > Hình cảnh)
+export function drawStatic(width, season = "spring", ver = artOf("room")) {
   const c = document.createElement("canvas"); c.width = width; c.height = RH;
+  if (ver === "new") return drawStaticNew(c, width, { RH, DX, BASE_W, B, WINDOW });
   const g = c.getContext("2d"), ox = Math.round((width - BASE_W) / 2);
   // tường
   R(g, 0, 0, width, RH, "#ffe6d3");
