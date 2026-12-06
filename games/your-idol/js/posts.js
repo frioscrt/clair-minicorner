@@ -54,7 +54,7 @@ export function scorePost(state, choice, rnd = Math.random) {
   // và phần khám phá tăng chậm hơn số follower, nên càng lớn càng khó lớn nhanh.
   const mul = T.reach * (C.reachMul || 1) * contractReach(state) * rand(rnd, 0.75, 1.3);
   const fans = Math.round(state.followers * 0.25 * Math.min(1.5, 0.5 + score * 0.15) * T.reach);
-  const discover = Math.round((40 + 0.35 * Math.pow(state.followers, 0.85) + state.hot * 1.5) * score * mul);
+  const discover = Math.round((40 + 0.38 * Math.pow(state.followers, 0.85) + state.hot * 1.5) * score * mul);
   const reach = fans + discover;
   const likes = Math.round(reach * (0.08 + quality * 0.05));
   const comments = Math.round(likes * rand(rnd, 0.05, 0.12));

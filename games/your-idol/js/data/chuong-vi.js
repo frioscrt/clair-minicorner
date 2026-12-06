@@ -1,4 +1,5 @@
-// Chương truyện (Phiên 4): Chương 1 "Đối thủ cùng mảng" (mở ở 1K follower), Chương 2 "Công ty quản lý" (mở ở 10K).
+// Chương truyện: Chương 1 "Đối thủ cùng mảng" (1K follower), Chương 2 "Công ty quản lý" (10K) (Phiên 4),
+// Chương 3 "Thương hiệu riêng" (100K), Chương 4 "Idol của năm" (1M) (Phiên 5).
 // Viết y như sự kiện trong su-kien-vi.js (cùng các trường msgs, choices, ok, bad, fx, say, later), thêm vài trường riêng:
 //   kind    "chuong" · chap: số chương · step: bước thứ mấy
 //   next    { ev, days: [a, b] } = trả lời xong (chọn gì cũng vậy) thì bước kế tới sau a–b ngày
@@ -8,16 +9,24 @@
 //   pay     tiền gốc như deal (thưởng ký hợp đồng...) · fx.fine: 1 = trả tiền phạt huỷ hợp đồng
 //   pick    bước này có nhiều bản tuỳ chuyện trước đó: "race" (thắng / thua / collab) hoặc danh sách cờ,
 //           lấy bản của cờ đầu tiên đang bật, không cờ nào thì bản "base". Mỗi bản ghi msgs + choices riêng trong variants.
-//   need    lựa chọn chỉ hiện khi cờ này đang bật
+//   need    lựa chọn chỉ hiện khi cờ này đang bật ("brand" = đang có thương hiệu riêng)
+//   cost    lựa chọn cần có sẵn bấy nhiêu tiền (thiếu thì nút mờ); nhớ trừ tiền trong fx.money
+//   Phiên 5 thêm: fx.sale (tiền bán hàng, 1 = một đợt, âm = hoàn tiền) · fx.vote (điểm bình chọn Chương 4)
+//           do: "brand-cheap" / "brand-good" (mở tiệm) · "brand-up" (mở rộng) · "brand-sell" (bán thương hiệu)
+//           "vote" (mở tuần bình chọn) · "rest" (nghỉ, xoá chuỗi ngày cày) · "end-stats" / "end-drama" / "end-boss" / "end-chill" (ra kết thúc)
+//   pick "vote" = bản thắng / thua theo điểm bình chọn · alias { cờ: bản } = cờ này dùng chung chữ với bản kia
 // Tin chương truyện không hết hạn: để đó bao lâu cũng trả lời được.
 //
 // Chữ trong câu: {rival} tên đối thủ · {niche} mảng chính · {me} số follower cậu tăng · {them} số follower đối thủ tăng
 //   {pay} tiền (tính theo follower như deal) · {salary} lương tuần · {fine} tiền phạt huỷ hợp đồng · {name} tên cậu
+//   {product} món hàng của tiệm · {defect} lỗi lô hàng giá rẻ, viết thành câu riêng (theo mảng chính, xem BRANDS)
 // Câu có ghi "lóng" lấy từ kho tiếng lóng (repo tools/kho-tieng-long.md), chờ Clair duyệt.
 
 export const CHAPTERS = {
   1: { at: 1000, title: "Chương 1 · Đối thủ cùng mảng", line: "Một tài khoản mới nổi đang đăng y chang kiểu của cậu.", start: "c1-mo" },
   2: { at: 10000, title: "Chương 2 · Công ty quản lý", line: "Có người muốn biến cậu thành idol chuyên nghiệp. Đọc kỹ trước khi ký.", start: "c2-moi" },
+  3: { at: 100000, title: "Chương 3 · Thương hiệu riêng", line: "Một trăm nghìn người theo dõi. Tới lúc có món hàng mang tên cậu.", start: "c3-mo" },
+  4: { at: 1000000, title: "Chương 4 · Idol của năm", line: "Một triệu follower. Đêm trao giải lớn nhất Innex đang chờ cậu.", start: "c4-mo" },
 };
 
 export const CHAPTER_UI = {
@@ -31,6 +40,18 @@ export const CHAPTER_UI = {
   cut: "Công ty giữ {n}% tiền deal",
   fine: "Phạt huỷ hợp đồng",
   boost: "Công ty đẩy bài: lượt xem +15%",
+  brand: "Tiệm nhà {name}",
+  brandLine: "{product} · xưởng {q}",
+  brandQ: { cheap: "giá rẻ", good: "xịn" },
+  brandPay: "Doanh thu: khoảng {money} / 7 ngày",
+  brandBig: "Đã mở thêm dòng mới: doanh thu ×1,5",
+  vote: "Bình chọn Idol của năm",
+  voteLead: "Cậu đang dẫn đầu",
+  voteBehind: "Cậu đang bám đuổi",
+  voteLeft: "Còn {d} ngày · công bố ở đêm trao giải",
+  voteLast: "Tối nay là đêm trao giải",
+  cost: "−{money}",
+  poor: "Thiếu tiền",
 };
 
 // Tên đối thủ theo mảng chính của cậu (tên tự đặt).
@@ -43,6 +64,26 @@ export const FRIEND = "be.na.2k7";
 
 // Hợp đồng công ty: lương mỗi 7 ngày, phần deal công ty giữ (khi dính điều 7), tiền phạt huỷ. Tính theo follower như deal.
 export const CONTRACT = { salary: 3000000, cutTrap: 0.5, cutClean: 0.15, fine: 12000000, reach: 1.15, mood: -2 };
+
+// Thương hiệu riêng (Chương 3). Món hàng theo mảng chính: {product} tên món, {defect} lỗi của lô hàng giá rẻ.
+export const BRANDS = {
+  fashion: { product: "áo thun in hình", defect: "Giặt một lần là phai màu, hình in bong tróc" },
+  food:    { product: "hũ sốt chấm", defect: "Mới mở nắp đã có mùi lạ" },
+  travel:  { product: "balo du lịch", defect: "Đeo vài hôm đã sứt quai" },
+  study:   { product: "sổ planner", defect: "Giấy mỏng, viết bút gel là lem sang trang sau" },
+  funny:   { product: "móc khoá meme", defect: "Móc chìa lần đầu là gãy" },
+  beauty:  { product: "son kem", defect: "Son tách nước, mùi hơi hắc" },
+  pets:    { product: "pate cho boss", defect: "Hộp móp, có hộp còn phồng nắp" },
+  life:    { product: "nến thơm", defect: "Đốt lên mùi khét chứ không thơm" },
+};
+// sale: tiền một đợt bán = follower × sale × hệ số xưởng (fx.sale = 1 là một đợt). weekly: doanh thu mỗi 7 ngày
+// = follower × weekly × (0,5 + uy tín/100) × hệ số xưởng × hệ số mở rộng. Vốn xưởng ghi ở cost của lựa chọn.
+export const BRAND = { sale: 1500, weekly: 400, q: { cheap: 0.8, good: 1.3 }, up: 1.5, cap: 2000000 }; // cap: tính tối đa 2M follower
+
+// Bình chọn Idol của năm (Chương 4): điểm khởi đầu = uy tín × start, cộng điểm từ các lựa chọn (fx.vote),
+// cộng phần follower tăng trong tuần (tối đa growMax). Từ win điểm trở lên là thắng.
+export const VOTE = { days: 7, start: 0.5, growMax: 25, grow: 250, win: 70 };
+export const FAN0 = "fan.tu.ngay.dau";
 
 export const CHAPTER_EVENTS = [
   // ================= Chương 1: Đối thủ cùng mảng =================
@@ -185,5 +226,241 @@ export const CHAPTER_EVENTS = [
       },
     },
     choices: [],
+  },
+  // ================= Chương 3: Thương hiệu riêng =================
+  {
+    id: "c3-mo", kind: "chuong", chap: 3, step: 1, from: FRIEND,
+    title: "Ra hàng riêng không cậu?",
+    msgs: ["100K follower rồi đó cậu ơi", "Người ta nổi cỡ này là ra hàng riêng hết rồi", "Cậu làm {product} đi, đặt tên Tiệm nhà {name} nghe cũng xinh", "Tớ hỏi được hai xưởng rồi nè", "Xưởng A rẻ, làm nhanh. Xưởng B đắt gấp ba mà hàng chắc tay"],
+    choices: [
+      { label: "Chọn xưởng rẻ", me: ["Lấy xưởng rẻ đi", "Vốn ít lời nhiều"], cost: 40000000,
+        ok: { say: ["Ok, tuần sau có hàng"], fx: { money: -40000000, mood: 4 }, do: "brand-cheap", later: { ev: "c3-ban", days: [2, 2] } } },
+      { label: "Chọn xưởng xịn", me: ["Lấy xưởng xịn", "Bán cho fan thì phải đàng hoàng"], cost: 120000000,
+        ok: { say: ["Chuẩn, để tớ chốt với xưởng"], fx: { money: -120000000, rep: 2, mood: 4 }, do: "brand-good", later: { ev: "c3-ban", days: [2, 2] } } },
+      { label: "Chưa, lo làm nội dung đã", me: ["Chưa đâu", "Tớ muốn lo nội dung trước"],
+        ok: { say: ["Ừa, khi nào muốn thì nói tớ"], fx: { mood: 3 }, set: "nobrand" } },
+    ],
+  },
+  {
+    id: "c3-ban", kind: "chuong", chap: 3, step: 2, from: FRIEND,
+    title: "Hàng về rồi!",
+    msgs: ["Hàng về rồi nè!", "Tớ mở thử một cái, nhìn xinh lắm", "Giờ mở bán kiểu gì đây cậu"],
+    next: { ev: "c3-loi", days: [3, 4] },
+    choices: [
+      { label: "Livestream mở bán", me: ["Tối nay tớ live mở bán luôn"], energy: 2, risk: "talk",
+        ok: { say: ["Chốt đơn không kịp thở luôn cậu ơi", "Hết sạch hàng đợt đầu"], fx: { sale: 1.4, hot: 10, mood: 6, xp: { talk: 3 } } },
+        bad: { say: ["Live lag giữa chừng, người ta thoát ra gần hết", "Bán được nhiêu đó thôi"], fx: { sale: 0.6, mood: -5 } } },
+      { label: "Đăng bài mở bán", me: ["Đăng một bài thôi, ai thích thì mua"],
+        ok: { say: ["Cũng ổn nha, đơn về đều đều"], fx: { sale: 0.9, mood: 3 } } },
+      { label: "Nhờ @{rival} quảng cáo giùm", need: "collab", me: ["Để tớ nhờ @{rival}", "Hồi đó quay chung vui mà"],
+        ok: { say: ["@{rival} đăng rồi nè", "Fan bên đó qua mua quá trời"], fx: { sale: 1.2, fol: 0.02, mood: 4 } } },
+    ],
+  },
+  {
+    id: "c3-loi", kind: "chuong", chap: 3, step: 3, from: FRIEND, pick: ["brandgood", "base"],
+    title: "Có biến với Tiệm",
+    variants: {
+      base: {
+        msgs: ["Cậu ơi có biến", "Mấy khách mua {product} đợt đầu đang than", "{defect}", "Có video bóc phốt hơn 200K lượt xem rồi", "Người ta đang tag cậu khắp nơi"],
+        choices: [
+          { label: "Nhận lỗi, hoàn tiền hết", me: ["Lỗi của tớ", "Ai mua đợt đầu tớ hoàn tiền hết"],
+            ok: { say: ["Tốn thì tốn mà vậy mới đúng", "Khách đang quay qua khen cậu kìa"], fx: { sale: -0.5, rep: 6, mood: -2 }, set: "refund" } },
+          { label: "Đổ cho xưởng", me: ["Xưởng làm ẩu chứ đâu phải tại tớ", "Tòa không chơi, tòa không hiểu được đâu"], risk: "caption", // lóng
+            ok: { say: ["Ờ thì cũng có người tin"], fx: { rep: -2 }, set: "blame" },
+            bad: { say: ["Người ta tìm ra cậu chọn xưởng rẻ nhất", "Giờ còn bị chửi gấp đôi"], fx: { rep: -12, hot: 12, mood: -8 }, set: "blamebad" } },
+          { label: "Im lặng, xoá bình luận", me: ["Xoá hết bình luận đi", "Vài bữa người ta quên"],
+            ok: { say: ["Ờm...", "Người ta chụp màn hình hết rồi đó cậu"], fx: { rep: -10, hot: 15, mood: -4 }, set: "silent" } },
+        ],
+      },
+      brandgood: {
+        msgs: ["Cậu ơi có biến", "Có shop bán {product} nhái y chang Tiệm nhà {name}", "Giá rẻ một nửa, logo cũng chôm luôn", "Có khách mua nhầm, quay qua chửi cậu"],
+        choices: [
+          { label: "Đăng bài chỉ cách phân biệt", me: ["Để tớ đăng bài chỉ cách phân biệt hàng thật"],
+            ok: { say: ["Bài đó được chia sẻ quá trời", "Khách còn rủ nhau báo cáo shop nhái"], fx: { sale: 0.3, rep: 4, fol: 0.01 } } },
+          { label: "Tặng hàng thật cho khách mua nhầm", me: ["Ai lỡ mua nhầm thì nhắn tớ", "Tớ tặng một cái hàng thật"],
+            ok: { say: ["Trời ơi", "Thua Phật mỗi cái áo cà sa"], fx: { sale: -0.3, rep: 8, mood: 4 }, set: "refund" } }, // lóng
+          { label: "Kệ, hàng nhái ai cũng bị", me: ["Kệ đi, nổi thì bị nhái thôi"],
+            ok: { say: ["Ừa, chắc vậy"], fx: { sale: -0.2, rep: -2 } } },
+        ],
+      },
+    },
+    next: { ev: "c3-ket", days: [4, 5] },
+    choices: [],
+  },
+  {
+    id: "c3-ket", kind: "chuong", chap: 3, step: 4, from: FRIEND, pick: ["silent", "blamebad", "base"], alias: { blamebad: "silent" }, pay: 20000000,
+    title: "Tiệm sau tuần đầu",
+    variants: {
+      base: { msgs: ["Tổng kết tuần đầu của Tiệm nè", "Đơn về đều, khách cũ quay lại mua thêm", "Mà có một công ty lớn hỏi mua lại thương hiệu, trả {pay}", "Cậu tính sao?"] },
+      silent: { msgs: ["Tổng kết tuần đầu của Tiệm nè", "Từ sau vụ lô hàng lỗi đơn chậm hẳn", "Nhưng vẫn có một công ty hỏi mua lại thương hiệu, trả {pay}", "Cậu tính sao?"] },
+    },
+    choices: [
+      { label: "Mở thêm dòng mới", me: ["Làm thêm mẫu mới đi"], cost: 80000000,
+        ok: { say: ["Chơi lớn luôn", "Để tớ gọi xưởng"], fx: { money: -80000000, mood: 4 }, do: "brand-up" } },
+      { label: "Giữ nhỏ xinh vậy thôi", me: ["Giữ vậy thôi", "Vừa sức là vui"],
+        ok: { say: ["Ừa, vậy cũng hay"], fx: { mood: 8 } } },
+      { label: "Bán thương hiệu lấy tiền", me: ["Bán đi", "Tớ chỉ muốn làm nội dung thôi"],
+        ok: { say: ["Chốt! Tiền về rồi đó"], fx: { pay: 1, mood: 5 }, do: "brand-sell", set: "sold" } },
+    ],
+  },
+
+  // ================= Chương 4: Idol của năm =================
+  {
+    id: "c4-mo", kind: "chuong", chap: 4, step: 1, from: "Innex",
+    title: "Cậu được đề cử!",
+    msgs: ["Chúc mừng {name}!", "Cậu được đề cử Idol của năm, giải lớn nhất Innex năm nay.", "Bình chọn mở trong 7 ngày, đêm trao giải tổ chức tối ngày cuối.", "Theo dõi bình chọn trong app Trend nhé."],
+    choices: [
+      { label: "Kêu gọi fan bình chọn", me: ["Mọi người ơi bầu cho tớ nhaaa"], ok: { fx: { hot: 10, vote: 5 }, do: "vote" } },
+      { label: "Cảm ơn, được đề cử là vui rồi", me: ["Được đề cử là vui lắm rồi", "Cảm ơn mọi người"], ok: { fx: { rep: 3, mood: 5, vote: 3 }, do: "vote" } },
+    ],
+  },
+  {
+    id: "c4-doi", kind: "chuong", chap: 4, step: 2, from: "{rival}", pick: ["collab", "expose", "shade", "backfire", "base"], alias: { backfire: "shade" },
+    title: "Đối thủ cũng lọt đề cử",
+    variants: {
+      collab: {
+        msgs: ["Ê, tớ cũng lọt đề cử nè", "Từ hồi Gương mặt mới tới giờ ghê ha", "Hay mình kêu fan bầu cho nhau đi, ai thắng cũng khao"],
+        choices: [
+          { label: "Bắt tay kêu gọi chung", me: ["Chốt luôn!"], ok: { say: ["Tớ đăng liền đây"], fx: { vote: 12, mood: 5 } } },
+          { label: "Thôi, ai lo phần nấy", me: ["Thôi mình ai lo phần nấy nha"], ok: { say: ["Ok, chúc may mắn"], fx: { mood: -2 } } },
+        ],
+      },
+      expose: {
+        msgs: ["Chào cậu, lâu rồi ha", "Tớ cũng lọt đề cử nè", "Hồi đó cậu bóc tớ đúng, tớ đổi cách làm từ đó", "Giờ tớ có phong cách riêng rồi. Cảm ơn cậu"],
+        choices: [
+          { label: "Khen một câu", me: ["Ra đường tớ nể mỗi cậu"], ok: { say: ["Haha", "Bầu cho tớ một phiếu là được"], fx: { vote: 4, rep: 2, mood: 4 } } }, // lóng
+          { label: "Chúc may mắn", me: ["Chúc cậu may mắn nha"], ok: { say: ["Cậu cũng vậy"], fx: { vote: 3, rep: 1 } } },
+        ],
+      },
+      shade: {
+        msgs: ["Lâu rồi không nói chuyện ha", "Tớ cũng lọt đề cử", "Mà nói trước, tớ còn giữ ảnh chụp bài cậu đá xéo tớ hồi đó", "Fan tớ mà thấy thì..."],
+        choices: [
+          { label: "Xin lỗi chuyện cũ", me: ["Hồi đó tớ nói hơi quá", "Xin lỗi cậu"], ok: { say: ["...", "Ừ, thôi bỏ qua"], fx: { vote: 6, rep: 4 } } },
+          { label: "Doạ ngược lại", me: ["Đăng đi, tớ cũng còn giữ vài thứ đó"], risk: "talk",
+            ok: { say: ["Thôi được rồi", "Coi như tớ chưa nói gì"], fx: { hot: 5 } },
+            bad: { say: ["Đăng rồi đó"], fx: { vote: -12, rep: -6, hot: 12 } } },
+          { label: "Kệ, muốn đăng thì đăng", me: ["Muốn đăng thì đăng"], ok: { say: ["Đăng thật đó nha"], fx: { vote: -6, hot: 8 } } },
+        ],
+      },
+      base: {
+        msgs: ["Chào cậu, tớ {rival} nè", "Tớ cũng lọt đề cử", "Từ hồi Gương mặt mới tới giờ tớ vẫn xem kênh cậu", "Lần này đua sòng phẳng tiếp nha"],
+        choices: [
+          { label: "Đua sòng phẳng", me: ["Ok, chơi đẹp như hồi đó"], ok: { say: ["Chơi đẹp nha"], fx: { vote: 4, rep: 2 } } },
+          { label: "Rủ live chung kêu gọi bầu", me: ["Hay tối nay live chung đi", "Kêu fan hai bên bầu một lượt"], energy: 1,
+            ok: { say: ["Ok luôn! Tối nay nha"], fx: { vote: 10, hot: 10, fol: 0.01 } } },
+        ],
+      },
+    },
+    next: { ev: "c4-cty", days: [2, 2] },
+    choices: [],
+  },
+  {
+    id: "c4-cty", kind: "chuong", chap: 4, step: 3, from: AGENCY, pick: ["drama", "base"], pay: 15000000,
+    title: "Sao Mai nhắn",
+    variants: {
+      drama: {
+        msgs: ["Chào {name}, lâu rồi không gặp", "Nghe nói bạn đang tranh giải Idol của năm", "Bên mình vẫn giữ kịch bản vụ drama giả hồi đó", "Ký lại với công ty một năm thì kịch bản đó sẽ nằm yên trong ổ cứng"],
+        choices: [
+          { label: "Ký lại cho yên chuyện", me: ["Thôi được, mình ký"], ok: { say: ["Hợp tác vui vẻ nha"], fx: { mood: -10 }, do: "sign-trap" } },
+          { label: "Tự kể trước với fan", me: ["Mình sẽ tự kể với fan trước"], risk: "caption",
+            ok: { say: ["...", "Bạn chơi vậy là hết đường rồi đó"], fx: { vote: 10, rep: 8, hot: 15, mood: 5 } },
+            bad: { say: ["Bên mình cũng đăng bản của bên mình rồi nha"], fx: { vote: -8, rep: -6, hot: 15, mood: -6 } } },
+          { label: "Kệ, doạ thôi", me: ["Bên bạn không dám đâu"], p: 0.5,
+            ok: { say: ["..."], fx: {} },
+            bad: { say: ["Đã gửi kịch bản cho mấy trang tin"], fx: { vote: -15, rep: -12, hot: 20 } } },
+        ],
+      },
+      base: {
+        msgs: ["Chào {name}, bên mình là Sao Mai", "Bên mình có đội chuyên chạy bình chọn", "Chỉ cần {pay}, bảo đảm bạn lên top 1 trong ba ngày", "Phiếu ảo mà nhìn y như thật, không ai biết đâu"],
+        choices: [
+          { label: "Mua phiếu", me: ["Ok, mình chuyển khoản"], p: 0.6,
+            ok: { say: ["Chạy liền nha bạn"], fx: { pay: -1, vote: 20 } },
+            bad: { say: ["Innex phát hiện phiếu ảo rồi", "Bên mình không chịu trách nhiệm đâu nha"], fx: { pay: -1, vote: -10, rep: -15, hot: 20 } } },
+          { label: "Từ chối", me: ["Thắng bằng phiếu ảo thì thắng làm gì"], ok: { say: ["Tuỳ bạn"], fx: { vote: 2, rep: 3 } } },
+          { label: "Chụp màn hình đăng lên", me: ["Để mọi người cùng xem lời mời này"], risk: "caption",
+            ok: { say: ["Bạn làm gì vậy!"], fx: { vote: 8, rep: 6, hot: 12 } },
+            bad: { say: ["Bên mình có nói gì đâu", "Bạn cắt ghép đó"], fx: { hot: 8, rep: -2 } } },
+        ],
+      },
+    },
+    next: { ev: "c4-khach", days: [1, 1] },
+    choices: [],
+  },
+  {
+    id: "c4-khach", kind: "chuong", chap: 4, step: 4, from: FRIEND, pick: ["refund", "silent", "blamebad", "base"], alias: { blamebad: "silent" },
+    title: "Tuần bình chọn",
+    variants: {
+      refund: {
+        msgs: ["Cậu ơi lên mạng coi nè", "Mấy khách được Tiệm nhà {name} hoàn tiền với tặng hàng hồi đó", "Rủ nhau quay video kêu gọi bầu cho cậu", "Có người nói vì vụ đó mà tin cậu tới giờ"],
+        choices: [
+          { label: "Đăng lại cảm ơn", me: ["Để tớ chia sẻ lại cảm ơn mọi người"], ok: { say: ["Lượt chia sẻ đang tăng vù vù"], fx: { vote: 12, rep: 4, mood: 8 } } },
+          { label: "Nhắn cảm ơn từng người", me: ["Tớ nhắn cảm ơn từng người"], ok: { say: ["Cậu đúng là..."], fx: { vote: 8, rep: 2, mood: 10 } } },
+        ],
+      },
+      silent: {
+        msgs: ["Cậu ơi có biến", "Có người đào lại vụ {product} lỗi hồi đó", "Bài đó lên top tìm kiếm đúng tuần bình chọn"],
+        choices: [
+          { label: "Xin lỗi, hoàn tiền dù muộn", me: ["Hồi đó tớ sai", "Giờ tớ hoàn tiền cho ai còn giữ hoá đơn"], ok: { say: ["Muộn còn hơn không"], fx: { sale: -0.5, rep: 5, vote: 2 } } },
+          { label: "Im lặng chờ qua tuần", me: ["Kệ, qua tuần là hết"], ok: { say: ["Hừm..."], fx: { vote: -12, rep: -6 } } },
+          { label: "Đổ cho anti-fan", me: ["Anti-fan dựng chuyện thôi"], risk: "talk",
+            ok: { say: ["Cũng có người tin"], fx: { vote: -2 } },
+            bad: { say: ["Khách cũ đăng luôn hoá đơn rồi kìa"], fx: { vote: -15, rep: -10, hot: 15 } } },
+        ],
+      },
+      base: {
+        msgs: ["Cậu ơi", "Có bạn fan từ hồi cậu mới mấy trăm follower nhắn tớ", "Bạn đó lập hẳn nhóm bầu cho cậu, giờ hơn hai chục nghìn người", "Bạn nhờ tớ hỏi cậu còn nhớ bạn không"],
+        choices: [
+          { label: "Nhắn cảm ơn, nhớ chứ", me: ["Nhớ chứ!", "Cảm ơn bạn nhiều lắm"], ok: { say: ["Bạn đó khóc luôn rồi kìa"], fx: { vote: 8, rep: 2, mood: 10 } } },
+          { label: "Live cảm ơn nhóm bầu", me: ["Tối nay tớ live cảm ơn cả nhóm"], energy: 2,
+            ok: { say: ["Nhóm bầu nổ tung luôn"], fx: { vote: 12, hot: 10, fol: 0.01, mood: 6 } } },
+        ],
+      },
+    },
+    choices: [],
+  },
+  {
+    id: "c4-ket", kind: "chuong", chap: 4, step: 5, from: "Innex", pick: "vote",
+    title: "Đêm trao giải",
+    variants: {
+      win: {
+        msgs: ["Đêm trao giải Idol của năm!", "Người dẫn mở phong bì...", "Idol của năm là {name}!", "Mời cậu lên sân khấu phát biểu."],
+        choices: [
+          { label: "Cảm ơn, kể hành trình thật", me: ["Cảm ơn mọi người", "Hồi mới lập tài khoản tớ có 0 follower với một cái điện thoại", "Tớ đứng đây là nhờ mọi người"],
+            ok: { fx: { rep: 5, mood: 10, fol: 0.03 }, do: "end-stats" } },
+          { label: "Cà khịa đối thủ trên sân khấu", me: ["Cảm ơn ban tổ chức có mắt nhìn", "Mấy người kia năm sau cố lên nha"],
+            ok: { fx: { hot: 30, rep: -20, fol: 0.05 }, do: "end-drama" } },
+          { label: "Cảm ơn khách của Tiệm", need: "brand", me: ["Cảm ơn mọi người đã tin Tiệm nhà {name}", "Giải này là của tất cả khách hàng"],
+            ok: { fx: { sale: 1, rep: 3 }, do: "end-boss" } },
+          { label: "Tuyên bố nghỉ", me: ["Có giải này là đủ rồi", "Tớ xin nghỉ một thời gian, sống chậm lại"],
+            ok: { fx: { mood: 30 }, do: "end-chill" } },
+        ],
+      },
+      lose: {
+        msgs: ["Đêm trao giải Idol của năm!", "Người dẫn mở phong bì...", "Idol của năm là @{rival}!", "Camera quay sang cậu..."],
+        choices: [
+          { label: "Vỗ tay chúc mừng", me: ["Chúc mừng @{rival}!", "Năm nay cậu xứng đáng lắm"],
+            ok: { fx: { rep: 6, mood: 4 }, do: "end-stats" } },
+          { label: "Bỏ về, đăng story than", me: ["Giải này dàn xếp hết rồi"],
+            ok: { fx: { hot: 25, rep: -15 }, do: "end-drama" } },
+          { label: "Cảm ơn khách của Tiệm", need: "brand", me: ["Không có giải thì vẫn có khách của Tiệm nhà {name}", "Cảm ơn mọi người"],
+            ok: { fx: { sale: 1, rep: 3 }, do: "end-boss" } },
+          { label: "Tuyên bố nghỉ", me: ["Tới đây là đủ rồi", "Tớ xin nghỉ một thời gian, sống chậm lại"],
+            ok: { fx: { mood: 30 }, do: "end-chill" } },
+        ],
+      },
+    },
+    choices: [],
+  },
+
+  // ================= Tâm trạng chạm đáy (không thuộc chương nào) =================
+  {
+    id: "kt-met", kind: "chuong", chap: 0, step: 1, from: FRIEND,
+    title: "Cậu ổn không?",
+    msgs: ["Dạo này tớ thấy cậu đăng bài mà nhìn mệt lắm", "Story toàn ba giờ sáng", "Cậu có muốn nghỉ một chút không"],
+    choices: [
+      { label: "Nghỉ hẳn, sống chill", me: ["Chắc tớ nghỉ thật", "Tắt app, đi ngủ, về ăn cơm mẹ nấu"], ok: { say: ["Ừa, tớ ủng hộ cậu"], do: "end-chill" } },
+      { label: "Nghỉ vài ngày rồi quay lại", me: ["Tớ nghỉ vài ngày thôi"], ok: { say: ["Vậy mới đúng chứ"], fx: { mood: 35, hot: -20 }, do: "rest" } },
+      { label: "Tớ ổn mà", me: ["Tớ ổn mà"], ok: { say: ["Ừa...", "Có gì nói tớ nha"], fx: { mood: 5 } } },
+    ],
   },
 ];

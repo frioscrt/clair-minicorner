@@ -2,8 +2,10 @@
 // Chỉ đọc/ghi ván qua state.js và posts.js; luật chơi không đổi so với Phiên 1.
 import { UI, TOPICS, SLOTS, POST_TYPES, CAPTIONS, SKILLS, NIGHT_LINES, CAPTION_TEXT,
   APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS,
-  COMMENTS, VIDEO_UI, LIVE, EVENT_UI, CHAPTERS, CHAPTER_UI, CONTRACT, SHOP, COURSE, SHOP_UI, WALLET_UI, ADS, RANKS, RANK_PERKS, RANK_UI, ITEM_ART } from "./noi-dung.js";
-import { raceNow, raceActive } from "./chapters.js";
+  COMMENTS, VIDEO_UI, LIVE, EVENT_UI, CHAPTERS, CHAPTER_UI, CONTRACT, SHOP, COURSE, SHOP_UI, WALLET_UI, ADS, RANKS, RANK_PERKS, RANK_UI, ITEM_ART,
+  BRANDS, ENDINGS, ENDING_ORDER, ENDING_UI, END_ART, END_PAL } from "./noi-dung.js";
+import { raceNow, raceActive, brandWeekly, voteActive, voteWin, voteLeft } from "./chapters.js";
+import { loadAlbum, albumCount, keepPlaying, bonusSkills } from "./season.js";
 import { canBuy, buy, canLearn, learn, coursePrice, ledgerText, todayFlow, itemById } from "./money.js";
 import { newGame, load, save, wipe, sleep, outing, daySummary } from "./state.js";
 import { canPost, scorePost, applyPost } from "./posts.js";
@@ -78,7 +80,8 @@ function render(anim = false) {
   if (!S) { renderSetup(); return; }
   app.innerHTML = route.app ? appScreen(route.app, anim) : homeScreen();
   paint(app);
-  if (S.chapIntro && !route.app) chapterIntro();
+  if (S.ended && !S.ended.seen && !S.ended.wait) endingScreen();
+  else if (S.chapIntro && !route.app) chapterIntro();
 }
 
 function paint(root) {
@@ -97,6 +100,10 @@ function paint(root) {
   root.querySelectorAll("canvas[data-item]").forEach(c => {
     const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
     paintRows(x, ITEM_ART[c.dataset.item], ITEM_PAL, 0, 0, Math.floor(c.width / 12));
+  });
+  root.querySelectorAll("canvas[data-end]").forEach(c => {
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
+    paintRows(x, END_ART[c.dataset.end], END_PAL, 0, 0, Math.floor(c.width / 12));
   });
   root.querySelectorAll("canvas[data-ava]").forEach(c => character().draw(c, c.dataset.ava));
   root.querySelectorAll("canvas[data-chart]").forEach(c => {
@@ -453,7 +460,7 @@ function flames(n) { return `<span class="flames" aria-label="Độ nóng ${n}/5
 function trendView() {
   const list = S.trends.slice().sort((a, b) => (a.age - b.age) || (b.heat - a.heat));
   return `<div class="searchbar">${svg(ICONS.search)}<span>Tìm trên Innex</span></div>
-    ${raceCard()}
+    ${raceCard()}${voteCard()}
     <div class="sec h">Đang thịnh hành</div>
     ${list.map((t, i) => `<div class="tr-row">
       <div class="tr-main"><div class="muted">${i + 1} · ${topicName(t.topic)} · ${t.age === 0 ? `<span class="new-t">Mới lên</span>` : "Đang thịnh hành"}</div>
@@ -472,6 +479,15 @@ function raceCard() {
     <div class="race-r"><span>${esc(S.handle)}</span><span class="track"><i style="width:${Math.round(r.me / max * 100)}%"></i></span><b>+${fmt(r.me)}</b></div>
     <div class="race-r them"><span>${esc(r.rival)}</span><span class="track"><i style="width:${Math.round(r.them / max * 100)}%"></i></span><b>+${fmt(r.them)}</b></div>
     <div class="muted">${r.left > 0 ? fill(CHAPTER_UI.raceLine, { d: r.left, me: fmt(r.me), them: fmt(r.them), rival: r.rival }).replace(/ · cậu.*$/, "") : CHAPTER_UI.raceLast}</div></div>`;
+}
+
+// Bình chọn Idol của năm (Chương 4) hiện trên đầu app Trend. Không hiện điểm số, chỉ dẫn hay đuổi.
+function voteCard() {
+  if (!voteActive(S)) return "";
+  const lead = voteWin(S), left = voteLeft(S);
+  return `<div class="race vote"><div class="h">${CHAPTER_UI.vote}</div>
+    <div class="vote-r ${lead ? "lead" : ""}">${svg(ICONS.flame)}<span>${lead ? CHAPTER_UI.voteLead : CHAPTER_UI.voteBehind}</span></div>
+    <div class="muted">${left > 0 ? fill(CHAPTER_UI.voteLeft, { d: left }) : CHAPTER_UI.voteLast}</div></div>`;
 }
 
 // ---------- Tin nhắn (kiểu hộp thư riêng) ----------
@@ -504,7 +520,7 @@ function threadView() {
 }
 
 // ---------- Sự kiện trong tin nhắn (Phiên 3) ----------
-const evText = (t, m) => fill(t, { pay: m.pay ? fmtMoney(m.pay) : "", name: S.name, ...(m.vars || {}),
+const evText = (t, m) => fill(t, { pay: m.pay ? fmtMoney(m.pay) : "", name: S.name, handle: S.handle, ...(m.vars || {}),
   salary: m.vars ? fmtMoney(m.vars.salary) : "", fine: m.vars ? fmtMoney(m.vars.fine) : "" });
 function fxChips(fx = {}, lv = []) {
   const F = EVENT_UI.fx, sg = n => (n > 0 ? "+" : "−") + Math.abs(n), out = [];
@@ -513,6 +529,7 @@ function fxChips(fx = {}, lv = []) {
   if (fx.fol) out.push([fx.fol > 0 ? "up" : "down", `${sg(fx.fol)} ${F.fol}`]);
   for (const k of ["rep", "mood", "hot"]) if (fx[k]) out.push([fx[k] > 0 ? "up" : "down", `${F[k]} ${sg(fx[k])}`]);
   if (fx.energy) out.push(["", `${sg(fx.energy)} ${F.energy}`]);
+  if (fx.vote) out.push([fx.vote > 0 ? "up" : "down", `${sg(fx.vote)} ${F.vote}`]);
   for (const [k, v] of Object.entries(fx.xp || {})) out.push(["up", `${SKILLS[k]} +${v} luyện`]);
   for (const k of lv) out.push(["up", `${SKILLS[k]} lên cấp ${S.skills[k]}!`]);
   return out.length ? `<div class="fx">${out.map(([c, t]) => `<span class="chip ${c}">${esc(t)}</span>`).join("")}</div>` : "";
@@ -524,7 +541,7 @@ function eventBubbles(m) {
   let html = them(e.msgs);
   if (m.ans) {
     const c = e.choices[m.ans.i], o = m.ans.ok || !c.bad ? c.ok : c.bad;
-    const mine = [].concat(c.me || c.label);
+    const mine = [].concat(c.me || evText(c.label, m));
     html += `<div class="brow me"><div class="bstack">${mine.map(t => `<div class="bubble">${esc(evText(t, m))}</div>`).join("")}</div></div>`;
     if (o.say?.length) html += them(o.say);
     html += (m.ans.risky ? `<div class="fx"><span class="chip ${m.ans.ok ? "new" : "bad"}">${m.ans.ok ? EVENT_UI.ok : EVENT_UI.fail}</span></div>` : "") + fxChips(m.ans.fx, m.ans.lv)
@@ -534,11 +551,13 @@ function eventBubbles(m) {
   } else {
     html += `<div class="qr">${m.exp < 1e8 ? `<div class="muted c">${EVENT_UI.expires}</div>` : ""}${e.choices.map((c, i) => {
       const why = canAnswer(S, m, i), p = chanceOf(S, c), bits = [];
+      if (why === "need") return "";
+      if (c.cost) bits.push(why === CHAPTER_UI.poor ? why : fill(CHAPTER_UI.cost, { money: fmtMoney(c.cost) }));
       if (c.energy) bits.push(fill(EVENT_UI.energy, { n: c.energy }));
       if (c.risk) bits.push(fill(EVENT_UI.skill, { skill: SKILLS[c.risk], lv: S.skills[c.risk] }));
       else if (p < 1) bits.push("Hên xui");
-      if (why && c.energy) bits[0] = why;
-      return `<button class="opt" data-act="ev-pick" data-v="${m.id}:${i}" ${why ? "disabled" : ""}>${esc(c.label)}${bits.length ? `<small>${esc(bits.join(" · "))}</small>` : ""}</button>`;
+      if (why && c.energy && !c.cost) bits[0] = why;
+      return `<button class="opt" data-act="ev-pick" data-v="${m.id}:${i}" ${why ? "disabled" : ""}>${esc(evText(c.label, m))}${bits.length ? `<small>${esc(bits.join(" · "))}</small>` : ""}</button>`;
     }).join("")}</div>`;
   }
   return html;
@@ -562,12 +581,13 @@ function calView() {
   const sel = calSel || S.day, h = hist.get(sel);
   const info = sel === S.day ? `Hôm nay, ${weekday(sel).toLowerCase()}. ${S.today.posts.length} bài, +${fmt(S.followers - S.today.startFollowers)} follower tới giờ.`
     : h ? `Ngày ${sel} (${weekday(sel).toLowerCase()}): ${h.posts} bài, +${fmt(h.gained)} follower, tổng ${fmt(h.followers)}.`
-    : sel === UI.season ? `Ngày ${sel}: ngày cuối mùa. Cuối mùa sẽ có kết thúc theo chỉ số (sắp có).`
+    : sel === UI.season && S.day <= UI.season ? fill(ENDING_UI.seasonCal, { d: sel })
     : sel > S.day ? `Ngày ${sel}: chưa tới.` : `Ngày ${sel}: không có ghi chép.`;
   return `<div class="card bx"><div class="h">Mùa 1 · ${dayLabel()}</div>
       <div class="cal">${WEEKDAYS_SHORT.map(w => `<span class="wd">${w}</span>`).join("")}${cells.join("")}</div>
       <div class="legend"><span><i style="background:#e7f7ef"></i>ít</span><span><i style="background:#7fd3a6"></i>nhiều follower</span><span><i style="background:#ffe3ec;box-shadow:0 0 0 1px var(--pink)"></i>hôm nay</span><span>★ cuối mùa</span></div></div>
-    <div class="card bx">${info}</div>`;
+    <div class="card bx">${info}</div>
+    ${S.over && S.endings?.length ? `<div class="card bx">${esc(fill(ENDING_UI.seasonDone, { title: S.endings.map(id => ENDINGS[id].title).join(", ") }))}</div>` : ""}`;
 }
 
 // ---------- Ảnh ----------
@@ -605,6 +625,7 @@ function statsView() {
 function settingsView() {
   return `<div class="card bx"><div class="prof">${ava(S.look, 32)}<div><div class="h">${esc(S.name)}</div><div class="muted">@${esc(S.handle)} · ${topicName(S.niche)}</div></div></div></div>
     <div class="card bx"><div>${SOON.sound}</div><div class="sep"></div><div class="muted">Ván tự lưu trên máy này sau mỗi lần bấm.</div></div>
+    <button class="btn" data-act="album">${fill(ENDING_UI.albumN, { n: albumCount(), total: ENDING_ORDER.length })}</button>
     <button class="btn alt" data-act="reset-ask">Chơi lại từ đầu</button>
     <p class="muted c" style="margin-top:12px">Your Idol · Mini Corner<br>Chữ pixel: Galmuri (giấy phép OFL)</p>`;
 }
@@ -638,6 +659,9 @@ function walletView() {
     ${S.contract ? `<div class="card bx"><div class="h">${esc(fill(CHAPTER_UI.contract, { who: S.contract.who }))}</div>
       <div>${CHAPTER_UI.salary}: ${money(payFor(CONTRACT.salary, S.followers))} / 7 ngày</div>
       <div class="muted">${fill(CHAPTER_UI.cut, { n: Math.round(S.contract.cut * 100) })} · ${CHAPTER_UI.boost}</div></div>` : ""}
+    ${S.brand?.alive ? `<div class="card bx"><div class="h">${esc(fill(CHAPTER_UI.brand, { name: S.name }))}</div>
+      <div>${esc(fill(CHAPTER_UI.brandPay, { money: money(brandWeekly(S)) }))}</div>
+      <div class="muted">${esc(fill(CHAPTER_UI.brandLine, { product: (BRANDS[S.niche] || BRANDS.life).product, q: CHAPTER_UI.brandQ[S.brand.q] }).replace(/^./, ch => ch.toUpperCase()))}${S.brand.up ? " · " + CHAPTER_UI.brandBig : ""}</div></div>` : ""}
     <div class="sec h">${W.history}</div>
     <div class="card bx tx-list">${hist || `<div class="muted">${W.empty}</div>`}</div>`;
 }
@@ -720,12 +744,14 @@ function slug(t) {
 
 function renderSetup() {
   setupDraft = setupDraft || { name: "", handle: "", handleTouched: false, look: character().looks[0].id, niche: null };
+  if (setupDraft.bonus === undefined) setupDraft.bonus = null;
   const d = setupDraft;
   const ok = d.name.trim() && d.niche;
   app.innerHTML = `<canvas class="wall" data-wall style="width:${SW}px;height:${SH}px"></canvas>
     <div class="appwin" style="background:transparent"><div class="view setup">
     <div class="big-logo">${bigText("innex", '700 30px "Pixelify Sans"', "#7b61ff", "#ffffff")}</div>
     <p class="intro" style="color:#5a4f8a">Mạng xã hội nơi ai cũng có thể thành idol.<br>Tạo tài khoản để bắt đầu nhé.</p>
+    ${d.bonus ? `<div class="card bx bonus">${esc(fill(ENDING_UI.bonusSetup, { list: skillList(d.bonus) }))}</div>` : ""}
     <div class="card bx">
     <div class="step"><div class="lbl">Tên hiển thị</div>
       <input class="field" id="f-name" maxlength="16" placeholder="Ví dụ: Cle" value="${esc(d.name)}" autocomplete="off"></div>
@@ -749,6 +775,51 @@ function renderSetup() {
   handle.addEventListener("input", () => { d.handleTouched = true; d.handle = handle.value.replace(/[^a-zA-Z0-9._]/g, "").toLowerCase(); handle.value = d.handle; });
 }
 
+// ---------- Kết thúc, bộ sưu tập (Phiên 5) ----------
+const skillList = sk => Object.entries(sk).map(([k, lv]) => `${SKILLS[k]} ${lv}`).join(", ");
+const endArt = (id, s = 36) => canvasPx(`data-end="${END_ART[ENDINGS[id].art] ? ENDINGS[id].art : "star"}"`, s, s);
+const endFill = t => fill(t, { name: S.name, handle: S.handle, followers: fmt(S.followers) });
+
+function endingScreen() {
+  const id = S.ended.id, E = ENDINGS[id], U = ENDING_UI;
+  const chaps = Object.keys(S.chap || {}).filter(n => CHAPTERS[n]).map(n => CHAPTERS[n].title.split(" · ")[1]);
+  const keep = id === "taychay" ? [U.keepBan, U.keepBanNote] : id === "chill" ? [U.keepChill, U.keepChillNote] : [fill(U.keep, { handle: S.handle }), U.keepNote];
+  const bonus = bonusSkills(S);
+  overlay(`<div class="ending" style="--end:${E.color}">
+      <div class="end-k">${fill(U.kicker, { d: S.ended.day })}</div>
+      <div class="end-art">${endArt(id, 48)}</div>
+      <div class="end-t h b">${esc(E.title)}</div>
+      ${S.ended.isNew ? `<span class="chip new">${U.newOne}</span>` : ""}
+      <div class="end-head">${esc(endFill(E.head))}</div>
+      <p class="end-d">${esc(endFill(E.desc))}</p></div>
+    <div class="rows"><div class="bx"><b class="num">${fmt(S.followers)}</b><span class="muted">${U.stats.followers}</span></div><div class="bx"><b class="num">${S.rep}</b><span class="muted">${U.stats.rep}</span></div>
+      <div class="bx"><b>${fmtMoney(S.money)}</b><span class="muted">${U.stats.money}</span></div><div class="bx"><b class="num">${S.posts.length}</b><span class="muted">${U.stats.posts}</span></div></div>
+    <p class="muted">${esc(chaps.length ? fill(U.chapters, { list: chaps.join(", ") }) : U.noChapter)}</p>
+    <button class="btn pink" data-act="end-keep">${esc(keep[0])}</button><p class="muted end-note">${esc(keep[1])}</p>
+    <button class="btn" data-act="end-again">${U.again}</button><p class="muted end-note">${esc(fill(U.againNote, { list: skillList(bonus) }))}</p>
+    <button class="btn alt" data-act="album">${fill(U.albumN, { n: albumCount(), total: ENDING_ORDER.length })}</button>`, "end-sheet");
+}
+
+function askAgain() {
+  const U = ENDING_UI;
+  overlay(`<div class="h b">${U.againAsk}</div><p class="muted">${esc(fill(U.againWarn, { handle: S.handle }))}</p>
+    <p>${esc(fill(U.againNote, { list: skillList(bonusSkills(S)) }))}</p>
+    <button class="btn pink" data-act="again-go">${U.againGo}</button><button class="btn alt" data-act="${S.ended && !S.ended.seen ? "end-back" : "close"}">Thôi</button>`);
+}
+
+function showAlbum() {
+  const a = loadAlbum(), U = ENDING_UI, n = albumCount(a), total = ENDING_ORDER.length;
+  overlay(`<div class="h b" style="margin-bottom:2px">${U.album}</div>
+    <p class="muted" style="margin:0 0 5px">${fill(U.albumLine, { n, total })}</p>
+    <div class="endlist">${ENDING_ORDER.map(id => {
+      const E = ENDINGS[id], got = a[id];
+      return got ? `<div class="el got" style="--end:${E.color}">${endArt(id, 24)}<div class="el-b"><div class="h">${esc(E.title)}</div>
+          <div class="muted">${esc(fill(U.firstBy, { handle: got.handle, d: got.day }))}${got.n > 1 ? " · " + fill(U.times, { n: got.n }) : ""}</div></div></div>`
+        : `<div class="el"><span class="el-q">?</span><div class="el-b"><div class="h">${U.locked}</div><div class="muted">${esc(E.how)}</div></div></div>`;
+    }).join("")}</div>
+    <button class="btn alt" data-act="${S && S.ended && !S.ended.seen ? "end-back" : "close"}">Đóng</button>`);
+}
+
 // ---------- Lớp phủ ----------
 function overlay(html, cls = "") {
   closeOverlay();
@@ -757,7 +828,7 @@ function overlay(html, cls = "") {
   o.innerHTML = `<div class="sheet ${cls}" role="dialog">${html}</div>`;
   screen.appendChild(o);
   paint(o);
-  o.addEventListener("click", e => { if (e.target === o) closeOverlay(); });
+  if (cls !== "end-sheet") o.addEventListener("click", e => { if (e.target === o) closeOverlay(); });
   o.querySelector("button")?.focus({ preventScroll: true });
 }
 function closeOverlay() { screen.querySelectorAll(".overlay").forEach(o => o.remove()); }
@@ -771,7 +842,8 @@ function askSleep() {
       <div class="bx"><b class="num">${sum.posts}</b><span class="muted">bài đã đăng</span></div><div class="bx"><b class="num">${S.today.startHot} → ${S.hot}</b><span class="muted">độ hot</span></div></div>
     ${sum.ads ? `<p><span class="gold">+${money(sum.ads)}</span> ${WALLET_UI.what.ads.toLowerCase()} về ví tối nay.</p>` : ""}
     ${expiring() ? `<p style="color:var(--pink-d)">${fill(EVENT_UI.sleepWarn, { n: expiring() })}</p>` : ""}
-    ${S.energy ? `<p class="muted">Còn ${S.energy} năng lượng chưa dùng. Ngủ sớm thì mai tâm trạng tốt hơn.</p>` : ""}
+    ${S.energy ? `<p class="muted">Còn ${S.energy} năng lượng chưa dùng. Ngủ sớm thì mai tâm trạng tốt hơn.</p>` : (S.grind || 0) >= 3 && !S.today.outing ? `<p style="color:var(--pink-d)">${fill(ENDING_UI.sleepGrind, { n: S.grind + 1 })}</p>` : ""}
+    ${S.day === UI.season && !S.over ? `<p class="h" style="color:var(--violet-d)">${ENDING_UI.sleepLast}</p>` : ""}
     <p class="muted">Qua đêm độ hot nguội bớt, trend cũ có thể hết, trend mới lên.</p>
     <button class="btn" data-act="sleep-go">Ngủ thôi</button><button class="btn alt" data-act="close">Chưa, quay lại</button>`);
 }
@@ -820,7 +892,7 @@ screen.addEventListener("click", e => {
     if (act === "look") d.look = v;
     if (act === "niche") d.niche = v;
     if (act === "create") {
-      S = newGame({ name: d.name.trim().slice(0, 16), handle: d.handle || slug(d.name), niche: d.niche, look: d.look });
+      S = newGame({ name: d.name.trim().slice(0, 16), handle: d.handle || slug(d.name), niche: d.niche, look: d.look, bonus: d.bonus || null });
       save(S); draft = freshDraft(); route = { app: null }; render(); return;
     }
     const y = app.querySelector(".view")?.scrollTop || 0;
@@ -843,7 +915,11 @@ screen.addEventListener("click", e => {
     case "chat-list": chatWith = null; keepScroll = false; break;
     case "ev-pick": { const [id, i] = v.split(":").map(Number), m = S.inbox.find(x => x.id === id);
       if (m && answerEvent(S, m, i)) { m.ans.lv = S.levelUps.slice(); if (S.rankUp) { m.ans.rank = S.rankUp; S.rankUp = null; } save(S); }
-      render(); toBottom(); return; }
+      const ending = S.ended && !S.ended.seen;
+      if (ending) S.ended.wait = true; // đọc xong tin trả lời rồi mới hiện màn kết thúc
+      render(); toBottom();
+      if (ending) setTimeout(() => { if (S?.ended?.wait) { S.ended.wait = false; endingScreen(); } }, 1600);
+      return; }
     case "like": liked.has(v) ? liked.delete(v) : liked.add(v); break;
     case "stab": shopTab = v; keepScroll = false; break;
     case "buy": case "learn": shopScroll = document.getElementById("view")?.scrollTop || 0; askBuy(act, v); return;
@@ -864,6 +940,13 @@ screen.addEventListener("click", e => {
     case "sleep-go": doSleep(); return;
     case "close": closeOverlay(); return;
     case "close-feed": closeOverlay(); closeReel(); route = { app: "innex" }; innexTab = "feed"; keepScroll = false; break;
+    case "album": showAlbum(); return;
+    case "end-keep": keepPlaying(S); save(S); closeOverlay(); route = { app: null }; render(); return;
+    case "end-again": askAgain(); return;
+    case "again-go": { const bonus = bonusSkills(S); closeOverlay(); wipe(); S = null;
+      setupDraft = { name: "", handle: "", handleTouched: false, look: character().looks[0].id, niche: null, bonus };
+      route = { app: null }; innexTab = "feed"; renderSetup(); return; }
+    case "end-back": endingScreen(); return;
     case "reset-ask":
       overlay(`<div class="h b">Chơi lại từ đầu?</div><p class="muted">Tài khoản @${esc(S.handle)} và mọi bài đã đăng sẽ mất hẳn.</p>
         <button class="btn pink" data-act="reset-go">Xoá và chơi lại</button><button class="btn alt" data-act="close">Thôi</button>`); return;

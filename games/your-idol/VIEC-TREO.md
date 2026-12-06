@@ -27,35 +27,33 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 ## Đang treo
 
 - [ ] 06/12 · Clair duyệt chữ 31 sự kiện Phiên 3 (bản in dễ đọc: thư mục dự án `your-idol/phien-3/su-kien-de-duyet.md`) và 9 câu lóng mới.
-- [ ] 05/12 · Phiên 5: chương 3–4, các kết thúc, mùa 60 ngày + chơi tiếp, trang sưu tập.
+- [ ] 06/12 · Clair duyệt chữ Phiên 5 (bản in: thư mục dự án `your-idol/phien-5/chu-de-duyet.md`), 3 câu lóng mới, và kết thúc thứ sáu "Ngôi sao đang lên" tớ thêm vào.
 - [ ] 05/12 · Phiên 6: đánh bóng pixel art, âm thanh, đổi nhãn thành "Chơi được".
 - [ ] Sau phiên 6 · Nối với Fashionista (khi Fashionista vẽ xong tủ đồ).
   - 06/12 Clair nhắc: sự kiện Your Idol không bê thẳng sang được. Lúc nối thì máy chạy sự kiện (`js/events.js`) dùng lại nguyên, còn danh sách sự kiện phải lọc lại: giữ / sửa cho hợp chuyện thời trang / bỏ, rồi viết thêm sự kiện thời trang (bị chê đồ, tuần lễ thời trang, nhãn hàng gửi đồ).
 
 ## Bàn giao gần nhất
 
-- 06/12/2026 · Xong Phiên 4 (tiền, Ví, Shop, cấp bậc, Chương 1–2). Ảnh chụp: thư mục dự án `your-idol/phien-4/`. Phiên 3 đã gộp vào main (PR #44).
-- **Ví:** số dư, thu chi hôm nay, lịch sử giao dịch theo ngày (tiền tiết kiệm 300 nghìn lúc tạo tài khoản, quà live, deal, mua sắm, tiền quảng cáo, lương công ty). Nút nhanh: Đi Shop, Cấp bậc, Thống kê. Ván cũ giữ số dư, lịch sử bắt đầu từ giờ.
-- **Shop** (kiểu app mua sắm, 3 tab): **Đồ nghề** 8 món mua một lần dùng mãi, cộng % chất lượng bài theo loại (đèn ring 450 nghìn → laptop dựng video 40 triệu; vài món mở theo follower). **Khoá học** mỗi kỹ năng một khoá, lên 1 cấp ngay, 300 nghìn ở cấp 1 và gấp đôi mỗi cấp, mỗi ngày một khoá. **Chăm bản thân** 4 món dùng liền, mỗi món mỗi ngày một lần (nước tăng lực +1 năng lượng, cà phê, spa, du lịch cuối tuần). Món trên 1 triệu có bước "Chốt đơn".
-- **Cấp bậc:** bấm chữ hạng ở trang cá nhân hoặc nút Cấp bậc trong Ví ra bảng 6 hạng + quyền lợi. Lên hạng thì màn kết quả bài báo; từ Micro trở lên Innex nhắn thư. **Tiền quảng cáo** từ 10K: mỗi tối = lượt xem hôm đó × 15đ × (0,5 + uy tín/100), màn Đi ngủ báo số tiền.
-- **Chương 1 · Đối thủ cùng mảng** (Clair chọn 06/12, mở ở 1K): bạn báo có acc nhái (kệ / xem / đá xéo) → Innex mở **cuộc đua Gương mặt mới 7 ngày**, app Trend hiện thanh đua (đối thủ tăng bằng trung bình 5 ngày gần nhất của cậu ×1,15) → giữa tuần đối thủ nhắn (bản hiền hoặc bản giận nếu cậu đá xéo): rủ quay chung / chơi đẹp / bóc đạo nhái → kết quả thắng, thua hoặc "cả hai cùng được chọn" nếu đã quay chung.
-- **Chương 2 · Công ty quản lý** (mở ở 10K): Sao Mai Entertainment mời ký (ký luôn / đọc kỹ / từ chối). Đọc kỹ thì bạn thân chỉ ra **điều 7** (công ty giữ 50% deal, phạt huỷ): đòi bỏ (dựa Ăn nói: thành thì hợp đồng sạch, giữ 15%) / kệ ký / thôi. Có hợp đồng: lương mỗi 7 ngày, lượt xem +15%, tâm trạng −2 mỗi tối, công ty giữ phần deal. 5 ngày sau công ty bắt dựng drama giả; vài ngày sau nữa: hợp đồng sạch thì mời gia hạn hoặc ra riêng, dính điều 7 thì doạ phạt (ở lại / trả phạt / đăng bài kể hết).
-- Tin chương truyện **không hết hạn**. Ván cũ đã quá 1K/10K thì sáng hôm sau mở chương luôn (mỗi sáng một chương).
-- **Chữ:** chương ở `js/data/chuong-vi.js`, tiền/Shop/cấp bậc ở `js/data/tien-vi.js` (đầu mỗi file có hướng dẫn). Máy chạy: `js/chapters.js`, `js/money.js`.
-- **Cân tiền** (chạy thử 60 ngày bằng máy, 6 ván, chỉ đăng ảnh/video): không mua gì thì cuối mùa 95K–620K follower, 0,4–0,9 tỷ; mua hết đồ nghề + khoá học sớm thì 330K–2M follower (mua sắm đẩy mạnh, Phiên 5 xem lại khi làm kết thúc). Quà live vẫn theo công thức Phiên 2, chưa đổi.
-- **Clair đã duyệt 06/12** chữ 2 chương + Shop và 3 câu lóng: "Anh nhắc em" (bạn thân khi cậu đòi đăng bài đá xéo) · "Đại đại đi, nghĩ chi nhiều" (đối thủ đồng ý quay chung, câu này đã chờ duyệt từ Phiên 3) · "Đọc tới đó chị đơ cái mặt chị ra luôn" (bạn thân đọc điều 7). Bỏ câu "nạn nhân của mua sắm" vì màn Shop đang khoá đã thay bằng Shop thật. Các câu lóng Phiên 1b–3 vẫn chờ duyệt như ghi ở bản Phiên 3 (xem lịch sử git file này).
-- Phiên sau: Phiên 5 (chương 3–4, các kết thúc, mùa 60 ngày + chơi tiếp, trang sưu tập). Hạng Macro ghi "thương hiệu riêng" là chỗ nối Chương 3.
+- 06/12/2026 · Xong Phiên 5 (chương 3–4, kết thúc mùa, chơi tiếp / chơi lại có thưởng, bộ sưu tập, cân lại độ khó). Ảnh chụp: thư mục dự án `your-idol/phien-5/`. Phiên 4 đã gộp vào main (PR #47).
+- **Chương 3 · Thương hiệu riêng** (mở ở 100K): bạn thân rủ ra hàng riêng tên "Tiệm nhà {tên}", món theo mảng chính (áo thun, sốt chấm, son kem...). Chọn xưởng rẻ 40 triệu / xưởng xịn 120 triệu / chưa làm → mở bán (live, đăng bài, hoặc nhờ đối thủ nếu Chương 1 đã quay chung) → xưởng rẻ thì lô hàng lỗi (nhận lỗi hoàn tiền / đổ cho xưởng / im lặng xoá bình luận), xưởng xịn thì bị làm nhái → tổng kết tuần đầu: mở rộng (×1,5 doanh thu) / giữ nhỏ / bán thương hiệu. Tiệm có doanh thu mỗi 7 ngày, hiện trong Ví.
+- **Chương 4 · Idol của năm** (mở ở 1M, Clair chọn 06/12): được đề cử, tuần bình chọn 7 ngày (thẻ "dẫn đầu / bám đuổi" trong app Trend). Trong tuần đối thủ Chương 1, Sao Mai (Chương 2), khách của Tiệm (Chương 3) lần lượt quay lại, bản tin nhắn theo lựa chọn cũ. Đêm trao giải thắng hay thua theo điểm, rồi lời phát biểu chọn kết thúc: kể thật (theo chỉ số) / cà khịa (drama) / cảm ơn khách của Tiệm (Bà chủ) / tuyên bố nghỉ (sống chill).
+- **Kết thúc** (`js/season.js`, chữ ở `js/data/ket-thuc-vi.js`): uy tín về 0 → Bị tẩy chay ngay. Tâm trạng tối chạm đáy (≤15) → sáng sau bạn thân nhắn "cậu ổn không", chọn nghỉ hẳn → Bỏ mạng sống chill. Hết ngày 60: 1M + uy tín ≥60 → Idol quốc dân; có tiệm + ≥1 tỷ → Bà chủ; ≥100K mà uy tín <30 → Ngôi sao drama; còn lại → **Ngôi sao đang lên** (kết thúc thứ sáu, tớ thêm vì phần lớn ván không khớp 5 cái trong thiết kế, chờ Clair duyệt). Đang tuần bình chọn ở ngày 60 thì chờ đêm trao giải. Mỗi kết thúc tính một lần mỗi tài khoản.
+- **Màn kết thúc** kiểu bản tin: hình pixel, tít, số liệu, chương đã qua. Nút **Chơi tiếp** (mùa khép, chơi mãi; tẩy chay thì uy tín về 15, chill thì tâm trạng về 70), **Chơi lại có thưởng** (tài khoản mới giữ nửa phần cấp kỹ năng: cấp 7 → 4), **Bộ sưu tập** (6 ô, ô chưa gặp ghi gợi ý cách gặp; lưu riêng ở `minicorner-yourIdol-endings`, chơi lại không mất). Bộ sưu tập cũng mở từ Cài đặt.
+- **Cày liên tục:** từ ngày thứ 5 liền dùng hết năng lượng mà không đi chơi, mỗi tối tâm trạng tụt thêm; màn Đi ngủ cảnh báo từ ngày thứ 4.
+- **Cân lại** (máy chạy thử `kiem-thu/can-bang.mjs`, 8 ván mỗi kiểu, tới ngày 60): đồ nghề cộng còn 60%, khoá học đắt dần ×2,4 mỗi cấp (trước ×2), tiền quảng cáo 10đ/lượt xem (trước 15đ), người lạ khám phá bài tăng nhẹ. Kết quả: chơi bừa 100–340K (giữa 214K), chơi khéo không mua 245–465K, chơi khéo + mua sắm 800K–2,2M (giữa 1,2M, chạm 1M khoảng ngày 52–58). Kiểm luật kết thúc: `kiem-thu/ket-thuc.mjs` (12 ca, có ca cố ý sai).
+- **Chữ mới chờ duyệt:** 3 câu lóng: "Tòa không chơi, tòa không hiểu được đâu" (cậu đổ lỗi cho xưởng), "Thua Phật mỗi cái áo cà sa" (bạn thân khi cậu tặng hàng thật cho khách mua nhầm), "Ra đường tớ nể mỗi cậu" (cậu khen đối thủ đã đổi phong cách). Các câu lóng Phiên 1b–3 vẫn chờ như cũ.
+- Phiên sau: Phiên 6 (đánh bóng pixel art, âm thanh, đổi nhãn "Chơi được"). Lúc chơi thử nhớ để ý: bot chơi luôn được uy tín 100, nên Ngôi sao drama và Bị tẩy chay chỉ gặp khi chơi kiểu câu view, đá xéo; nếu thấy khó gặp quá thì cân lại uy tín.
 
 ## Đã bác
 
+- 06/12 · Chương 4 kiểu show thực tế 5 ngày, hoặc chuyện kiệt sức sau 1 triệu · Clair chọn Lễ trao giải Idol của năm.
 - 06/12 · Livestream tự chạy (xem chat, quà rồi ra kết quả, không phải chọn) · Clair chọn live có tình huống.
 - 05/12 · Chơi theo ngày thật (mỗi ngày ngoài đời mở một ngày game) · Clair chọn nút "Đi ngủ".
 
 ## Đã xong
 
+- [x] 06/12 · Phiên 5: chương 3 (thương hiệu riêng), chương 4 (Idol của năm), 6 kết thúc, chơi tiếp / chơi lại có thưởng, bộ sưu tập, cân lại độ khó.
 - [x] 06/12 · Clair duyệt chữ Phiên 4 (2 chương, Shop, 3 câu lóng).
 - [x] 06/12 · Phiên 4: tiền, Ví, Shop, cấp bậc, tiền quảng cáo, Chương 1 (đối thủ) + Chương 2 (công ty quản lý).
 - [x] 06/12 · Phiên 3: sự kiện trong Tin nhắn (31 sự kiện, có nối tiếp) + deal nhãn hàng.
 - [x] 06/12 · Phiên 2: comment dân mạng, video ngắn, livestream có tình huống, kỹ năng.
-- [x] 05/12 · Phiên 1b: giao diện toàn pixel, giả lập điện thoại có 9 app + Đi ngủ.
-- [x] 05/12 · Phiên 1: khung điện thoại + một ngày chơi được, thẻ trên trang Mini Corner.

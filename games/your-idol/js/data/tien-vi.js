@@ -17,21 +17,21 @@ export const START_MONEY = 300000; // tiền tiết kiệm lúc tạo tài kho�
 export const SHOP = [
   // ---------- Đồ nghề ----------
   { id: "den-ring", tab: "gear", name: "Đèn ring", price: 450000, icon: "ring",
-    desc: "Mặt sáng đều, hết bị chê ảnh tối.", boost: { photo: 0.08, story: 0.08, live: 0.05 } },
+    desc: "Mặt sáng đều, hết bị chê ảnh tối.", boost: { photo: 0.05, story: 0.05, live: 0.03 } },
   { id: "mic-cai-ao", tab: "gear", name: "Mic cài áo", price: 700000, icon: "mic",
-    desc: "Tiếng rõ, live với video nghe sướng tai.", boost: { live: 0.1, video: 0.05 } },
+    desc: "Tiếng rõ, live với video nghe sướng tai.", boost: { live: 0.06, video: 0.03 } },
   { id: "dien-thoai-moi", tab: "gear", name: "Điện thoại camera xịn", price: 6500000, icon: "phone",
-    desc: "Camera ba mắt, chụp gì cũng nét.", boost: { photo: 0.12, story: 0.1, video: 0.06 } },
+    desc: "Camera ba mắt, chụp gì cũng nét.", boost: { photo: 0.07, story: 0.06, video: 0.04 } },
   { id: "goc-phong", tab: "gear", name: "Góc phòng xinh", price: 2500000, icon: "room",
-    desc: "Cây, đèn ngủ, kệ sách. Nền ảnh đời thường xịn hẳn.", boost: { all: 0.08, topics: ["life", "fashion", "beauty", "study"] } },
+    desc: "Cây, đèn ngủ, kệ sách. Nền ảnh đời thường xịn hẳn.", boost: { all: 0.05, topics: ["life", "fashion", "beauty", "study"] } },
   { id: "gimbal", tab: "gear", name: "Gimbal chống rung", price: 3500000, icon: "gimbal", minF: 500,
-    desc: "Video đi bộ mà không rung như động đất.", boost: { video: 0.12 } },
+    desc: "Video đi bộ mà không rung như động đất.", boost: { video: 0.07 } },
   { id: "phong-nen", tab: "gear", name: "Phông nền + đèn studio", price: 12000000, icon: "studio", minF: 3000,
-    desc: "Biến góc phòng thành studio mini.", boost: { photo: 0.08, video: 0.08, live: 0.08 } },
+    desc: "Biến góc phòng thành studio mini.", boost: { photo: 0.05, video: 0.05, live: 0.05 } },
   { id: "may-anh", tab: "gear", name: "Máy ảnh không gương lật", price: 28000000, icon: "camera", minF: 10000,
-    desc: "Ảnh có chiều sâu, nhìn là biết dân có nghề.", boost: { photo: 0.18 } },
+    desc: "Ảnh có chiều sâu, nhìn là biết dân có nghề.", boost: { photo: 0.11 } },
   { id: "laptop", tab: "gear", name: "Laptop dựng video", price: 40000000, icon: "laptop", minF: 10000,
-    desc: "Dựng video không giật, xuất file không treo máy.", boost: { video: 0.18 } },
+    desc: "Dựng video không giật, xuất file không treo máy.", boost: { video: 0.11 } },
 
   // ---------- Chăm bản thân ----------
   { id: "nuoc-tang-luc", tab: "self", name: "Nước tăng lực", price: 25000, icon: "can", daily: true,
@@ -46,7 +46,7 @@ export const SHOP = [
 
 // Khoá học: mua xong kỹ năng lên 1 cấp ngay. Giá = base × grow^(cấp hiện tại − 1). Mỗi ngày học được một khoá.
 export const COURSE = {
-  base: 300000, grow: 2,
+  base: 300000, grow: 2.4,
   name: { photo: "Khoá chụp ảnh", video: "Khoá dựng video", talk: "Khoá ăn nói", caption: "Khoá viết caption" },
   desc: "Học xong lên 1 cấp ngay. Mỗi ngày học một khoá thôi, học nhiều nhức đầu.",
 };
@@ -78,11 +78,11 @@ export const WALLET_UI = {
   shop: "Đi Shop",
   day: "Ngày {d}",
   // tên từng loại giao dịch
-  what: { start: "Tiền tiết kiệm", live: "Quà livestream", ads: "Tiền quảng cáo", buy: "Mua {name}", course: "Học {name}", event: "{title}", salary: "Lương công ty" },
+  what: { start: "Tiền tiết kiệm", live: "Quà livestream", ads: "Tiền quảng cáo", buy: "Mua {name}", course: "Học {name}", event: "{title}", salary: "Lương công ty", brand: "Doanh thu Tiệm" },
 };
 
 // Tiền quảng cáo mỗi tối (từ hạng Micro): lượt xem hôm đó × rate × (0,5 + uy tín/100).
-export const ADS = { at: 10000, rate: 15 };
+export const ADS = { at: 10000, rate: 10 };
 
 // Quyền lợi của từng cấp bậc (hiện trong bảng cấp bậc và thư báo lên hạng).
 export const RANK_PERKS = {
@@ -90,8 +90,8 @@ export const RANK_PERKS = {
   "Tân binh": "Mở video ngắn",
   "Nano": "Mở livestream, nhãn hàng bắt đầu nhắn, Chương 1",
   "Micro": "Tiền quảng cáo mỗi tối, Chương 2",
-  "Macro": "Thương hiệu riêng, Chương 3 (sắp có)",
-  "Ngôi sao": "Chương cuối (sắp có)",
+  "Macro": "Thương hiệu riêng, Chương 3",
+  "Ngôi sao": "Chương 4: đêm trao giải Idol của năm",
 };
 
 export const RANK_UI = {

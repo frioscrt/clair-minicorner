@@ -1,6 +1,8 @@
-// Chương truyện (Phiên 4): mở chương khi chạm mốc follower, cờ cho bước sau, cuộc đua 7 ngày (Chương 1),
-// hợp đồng công ty (Chương 2). Chữ ở js/data/chuong-vi.js. Máy chạy tin nhắn dùng chung với events.js.
-import { CHAPTERS, CHAPTER_EVENTS, RIVALS, CONTRACT, AGENCY, TOPICS } from "./noi-dung.js";
+// Chương truyện: mở chương khi chạm mốc follower, cờ cho bước sau, cuộc đua 7 ngày (Chương 1),
+// hợp đồng công ty (Chương 2) (Phiên 4); thương hiệu riêng (Chương 3), bình chọn Idol của năm (Chương 4) (Phiên 5).
+// Chữ ở js/data/chuong-vi.js. Máy chạy tin nhắn dùng chung với events.js.
+import { CHAPTERS, CHAPTER_EVENTS, RIVALS, CONTRACT, AGENCY, TOPICS, BRANDS, BRAND, VOTE } from "./noi-dung.js";
+import { endWith, statsEnding } from "./season.js";
 import { payFor } from "./events.js";
 import { earn } from "./money.js";
 import { fmt } from "./followers.js";
@@ -29,7 +31,9 @@ function variantOf(s, e) {
     if (s.flags?.collab) return "collab";
     return r && r.me >= r.them ? "win" : "lose";
   }
-  return e.pick.find(f => f === "base" || s.flags?.[f]) || "base";
+  if (e.pick === "vote") return voteWin(s) ? "win" : "lose";
+  const f = e.pick.find(f => f === "base" || s.flags?.[f]) || "base";
+  return e.alias?.[f] || f;
 }
 
 // Gắn thêm vào tin nhắn lúc gửi: tên người gửi, bản, các số để điền vào câu.
@@ -39,6 +43,7 @@ export function dressChapter(s, e, m) {
     rival: RIVALS[s.niche] || RIVALS.life, niche: TOPICS[s.niche].name.toLowerCase(),
     me: r ? fmt(r.me) : "", them: r ? fmt(r.them) : "",
     salary: payFor(CONTRACT.salary, s.followers), fine: payFor(CONTRACT.fine, s.followers),
+    product: (BRANDS[s.niche] || BRANDS.life).product, defect: (BRANDS[s.niche] || BRANDS.life).defect,
   };
   if (e.from === "{rival}") m.from = m.vars.rival;
   m.fine = m.vars.fine;
@@ -79,17 +84,62 @@ function sign(s, clean) {
   (s.later ||= []).push({ ev: "c2-ep", day: s.day + 5 });
 }
 
+// ---------- Thương hiệu riêng (Chương 3) ----------
+const brandQ = s => BRAND.q[s.brand?.q] || BRAND.q.cheap;
+// Tiền một đợt bán hàng (fx.sale = 1), làm tròn 100 nghìn.
+export const saleFor = (s, k) => Math.round(k * Math.min(s.followers, BRAND.cap) * BRAND.sale * brandQ(s) / 100000) * 100000;
+// Doanh thu mỗi 7 ngày khi tiệm còn chạy.
+export function brandWeekly(s) {
+  const b = s.brand;
+  if (!b?.alive) return 0;
+  return Math.round(Math.min(s.followers, BRAND.cap) * BRAND.weekly * (0.5 + s.rep / 100) * brandQ(s) * (b.up ? BRAND.up : 1) / 100000) * 100000;
+}
+function openBrand(s, q) {
+  s.brand = { q, since: s.day, nextPay: s.day + 7, alive: true, up: false };
+  (s.flags ||= {}).brand = true;
+  if (q === "good") s.flags.brandgood = true;
+}
+
+// ---------- Bình chọn Idol của năm (Chương 4) ----------
+export const voteActive = s => !!s.vote && !s.vote.done;
+// Điểm hiện tại: uy tín + điểm từ lựa chọn + phần follower tăng trong tuần.
+export function votePts(s) {
+  const v = s.vote;
+  if (!v) return 0;
+  const grow = Math.min(VOTE.growMax, Math.max(0, (s.followers - v.f0) / Math.max(1, v.f0)) * VOTE.grow);
+  return Math.round(v.rep0 * VOTE.start + v.pts + grow);
+}
+export const voteWin = s => votePts(s) >= VOTE.win;
+export const voteLeft = s => s.vote ? Math.max(0, s.vote.start + VOTE.days - s.day) : 0;
+
 // Việc đặc biệt trong kết quả một lựa chọn.
 export function runDo(s, what) {
   if (what === "race") { startRace(s); s.later.push({ ev: "c1-ket", day: s.day + RACE_DAYS }); }
   if (what === "sign") sign(s, true);
   if (what === "sign-trap") sign(s, false);
   if (what === "unsign") s.contract = null;
+  if (what === "brand-cheap") openBrand(s, "cheap");
+  if (what === "brand-good") openBrand(s, "good");
+  if (what === "brand-up" && s.brand) s.brand.up = true;
+  if (what === "brand-sell" && s.brand) { s.brand.alive = false; delete s.flags.brand; }
+  if (what === "vote") {
+    s.vote = { start: s.day, f0: s.followers, rep0: s.rep, pts: 0 };
+    s.later.push({ ev: "c4-doi", day: s.day + 2 }, { ev: "c4-ket", day: s.day + VOTE.days });
+  }
+  if (what === "rest") s.grind = 0;
+  if (what === "end-stats") endWith(s, statsEnding(s)) || endWith(s, "danglen");
+  if (what === "end-drama") endWith(s, "drama");
+  if (what === "end-boss") endWith(s, "bachu");
+  if (what === "end-chill") endWith(s, "chill");
+  if (what.startsWith("end-") && s.chap?.[4]) { if (s.vote) s.vote.done = true; }
 }
 
 // Gọi mỗi tối trước khi sang ngày: lương công ty, đóng cuộc đua.
 export function chapterNight(s) {
   if (s.race && !s.race.done && s.day >= s.race.start + RACE_DAYS) s.race.done = true;
+  if (s.vote && !s.vote.done && s.day >= s.vote.start + VOTE.days + 3) s.vote.done = true; // quên trả lời đêm trao giải
+  const b = s.brand;
+  if (b?.alive && s.day + 1 >= b.nextPay) { earn(s, brandWeekly(s), { k: "brand" }); b.nextPay += 7; }
   const c = s.contract;
   if (!c) return;
   s.mood = clamp(s.mood + CONTRACT.mood, 0, 100);
