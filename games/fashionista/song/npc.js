@@ -65,6 +65,23 @@ export const NPCS = [
       { days: [6], from: 13 * 60, to: 18 * 60, at: "cafe", x: 706 },
     ],
   },
+  // phiên 3.4: bạn mới ở Vintage Market (mở cấp 2). street: "vmarket" = đứng trên phố Vintage Market (song/pho-3.js), không phải phố chính.
+  {
+    id: "hazel", name: "Hazel", likes: ["vintage", "boho"], zone: "vmarket",
+    base: { skin: "#f3d2b8", eye: "#3fae86", hair: { id: "curlyLong", color: "#c95a4a" }, hat: { id: "beret", colors: ["#8a3a4a"] }, glasses: { id: "round" } },
+    looks: {
+      spring: { top: { id: "peterpan", colors: ["#fff3e0"] }, skirt: { id: "midiAline", colors: ["#7f9a6a"] }, socks: { id: "ribbed", colors: ["#fff3e0"] }, shoes: { id: "maryjane", colors: ["#7a4e30"] } },
+      summer: { dress: { id: "puffSleeveDress", colors: ["#e9c27a"] }, shoes: { id: "tStrap", colors: ["#7a4e30"] }, bag: { id: "rattan" } },
+      autumn: { top: { id: "cardigan", colors: ["#c9803a"] }, skirt: { id: "kilt", colors: ["#8a3a4a"] }, socks: { id: "argyle" }, shoes: { id: "loafers" } },
+      winter: { top: { id: "peacoat", colors: ["#7a4e30"] }, skirt: { id: "maxiStraight", colors: ["#4a3a3a"] }, socks: { id: "opaque", colors: ["#5a3a4a"] }, shoes: { id: "laceUp", colors: ["#3a2a2a"] }, other: { id: "scarf", colors: ["#8a3a4a"] } },
+    },
+    // bán sạp đồ cổ dưới cổng chợ; chiều tối ngồi cạnh đài phun nước. Thứ Hai chợ nghỉ: chỉ ra đài phun nước buổi chiều.
+    schedule: [
+      { days: [1, 2, 3, 4, 5, 6], from: 9 * 60, to: 18 * 60, at: "stall", x: 200, street: "vmarket" },
+      { days: [1, 2, 3, 4, 5, 6], from: 18 * 60, to: 20 * 60, at: "fountain", x: 648, street: "vmarket" },
+      { days: [0], from: 14 * 60, to: 18 * 60, at: "fountain", x: 648, street: "vmarket" },
+    ],
+  },
 ];
 export const npcById = (id) => NPCS.find((n) => n.id === id) || null;
 
@@ -79,13 +96,13 @@ export function whereIs(npc, t) {
   const wd = dateOf(t.day).weekday, m = t.min;
   for (const s of npc.schedule) {
     if (s.days && !s.days.includes(wd)) continue;
-    if (m >= s.from && m < s.to) return { at: s.at, x: s.x ?? null };
+    if (m >= s.from && m < s.to) return { at: s.at, x: s.x ?? null, street: s.street || "street" };
   }
   return null;
 }
-// mọi NPC đang đứng trên phố: [{ npc, x }]
-export function onStreet(t) {
-  return NPCS.map((npc) => ({ npc, w: whereIs(npc, t) })).filter((o) => o.w && o.w.at !== "shop").map((o) => ({ npc: o.npc, x: o.w.x, at: o.w.at }));
+// mọi NPC đang đứng trên phố `street` ("street" = phố chính, "vmarket" = Vintage Market): [{ npc, x }]
+export function onStreet(t, street = "street") {
+  return NPCS.map((npc) => ({ npc, w: whereIs(npc, t) })).filter((o) => o.w && o.w.at !== "shop" && o.w.street === street).map((o) => ({ npc: o.npc, x: o.w.x, at: o.w.at }));
 }
 export const inShop = (t) => NPCS.filter((npc) => whereIs(npc, t)?.at === "shop");
 
@@ -191,6 +208,27 @@ export const LINES = {
     m5: { en: ["I've got a lot of photos of you. You're a natural."], vi: ["Tớ có nhiều ảnh cậu lắm rồi. Cậu ăn ảnh thật."] },
     m10: { en: ["Someday I want to do a whole photo series with you. Deal?"], vi: ["Mai mốt tớ muốn chụp nguyên bộ ảnh với cậu. Chịu không?"] },
   },
+};
+
+LINES.hazel = {
+  intro: { en: ["Oh! A new customer? Hi, I'm Hazel.", "Everything on this stall has a story. Ask me about any of it!"], vi: ["Ơ! Khách mới hả? Chào cậu, tớ là Hazel.", "Món nào trên sạp này cũng có một câu chuyện. Cậu hỏi món nào tớ kể món đó!"] },
+  morning: { en: ["I come early to get the best finds before anyone else.", "This clock is a hundred years old and it still ticks!"], vi: ["Tớ ra sớm để giành đồ đẹp trước mọi người.", "Cái đồng hồ này trăm tuổi rồi mà vẫn chạy tích tắc!"] },
+  afternoon: { en: ["Someone sold me a whole trunk of old hats today!", "The gramophone only plays one song. I love that song."], vi: ["Hôm nay có người bán cho tớ nguyên một rương mũ cũ!", "Cái máy hát chỉ chơi được một bài. Mà tớ mê bài đó."] },
+  evening: { en: ["Market's closed. I like listening to the fountain now.", "The string lights make the old street feel like a film."], vi: ["Chợ đóng rồi. Giờ này tớ thích ngồi nghe tiếng đài phun nước.", "Dây đèn làm con phố cũ như trong phim vậy."] },
+  spring: { en: ["Spring cleaning season! People sell the best things."], vi: ["Mùa dọn nhà đầu xuân! Người ta bán ra toàn đồ quý."] },
+  summer: { en: ["Linen and straw. Summer done the old way."], vi: ["Vải lanh với mũ cói. Mùa hè kiểu ngày xưa."] },
+  autumn: { en: ["Tweed weather! My favourite season, hands down."], vi: ["Trời mặc vải tweed! Mùa tớ thích nhất luôn."] },
+  winter: { en: ["Wool coats from the attic smell like cedar. Cozy."], vi: ["Áo khoác len lấy trên gác xép thơm mùi gỗ tuyết tùng. Ấm ghê."] },
+  newYear: { en: ["Happy New Year! Old things, new luck!"], vi: ["Chúc mừng năm mới! Đồ cũ, may mới!"] },
+  beachDay: { en: ["Beach Day! I found a 1950s swimsuit for it."], vi: ["Beach Day! Tớ tìm được bộ đồ bơi kiểu thập niên 50 nè."] },
+  halloween: { en: ["Halloween! I'm going as a ghost from a Victorian painting."], vi: ["Halloween! Tớ hoá thành con ma trong tranh thời Victoria."] },
+  christmas: { en: ["Merry Christmas! I wrapped gifts in old sheet music."], vi: ["Giáng sinh vui vẻ! Tớ gói quà bằng giấy nhạc cũ đó."] },
+  love: { en: ["Oh my, that outfit belongs in an old photo album. I mean it nicely!", "You wear old things like they were made for you."], vi: ["Trời ơi, bộ này đáng lên album ảnh xưa luôn. Khen thật đó!", "Cậu mặc đồ xưa mà như may riêng cho cậu vậy."] },
+  like: { en: ["Cute! Add one old-fashioned piece and it's perfect.", "I spy something vintage. Good eye!"], vi: ["Xinh đó! Thêm một món cổ cổ nữa là hoàn hảo.", "Tớ thấy có món vintage nha. Mắt tinh đó!"] },
+  meh: { en: ["Very new and shiny! The opposite of my stall, haha.", "Hmm, have you tried a beret? Everyone looks good in a beret."], vi: ["Mới tinh, bóng loáng! Ngược hẳn với sạp tớ, haha.", "Hừm, cậu thử đội mũ nồi chưa? Ai đội mũ nồi cũng xinh."] },
+  again: { en: ["Back already? I haven't found anything new yet!", "Want to hear the gramophone again?"], vi: ["Quay lại rồi hả? Tớ chưa kịp tìm thêm món mới!", "Nghe lại cái máy hát không?"] },
+  m5: { en: ["I saved this old brooch for you. Just kidding… or am I?"], vi: ["Tớ để dành cái ghim cài áo cổ này cho cậu. Đùa thôi… mà chắc không đùa đâu."] },
+  m10: { en: ["When the auction house opens, let's go together. I'll teach you how to bid!"], vi: ["Khi nào nhà đấu giá mở, mình đi chung nha. Tớ chỉ cậu cách trả giá!"] },
 };
 
 // chọn câu (hàm r(n) trả số ngẫu nhiên 0..n-1, để máy kiểm cố định được). Trả về mảng câu theo ngôn ngữ lang.

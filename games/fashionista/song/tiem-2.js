@@ -67,9 +67,9 @@ function wallShelf(g, w, items, kind, col) {
   });
 }
 // bục bậc thang trắng có tấm thảm hồng cho giày cao gót
-function heelStand(g, items) {
+function heelStand(g, items, mat = "#ffd6e2") {
   put(g, 120, 96, (t) => {
-    const w = ramp("#fff6ea"), pk = ramp("#ffd6e2");
+    const w = ramp("#fff6ea"), pk = ramp(mat);
     box(t, 0, 66, 120, 30, w); box(t, 12, 36, 96, 30, w); box(t, 30, 6, 60, 30, w);
     R(t, 2, 66, 116, 3, pk.b); R(t, 14, 36, 92, 3, pk.b); R(t, 32, 6, 56, 3, pk.b);
   }, { floor: [0, 120] });
@@ -87,9 +87,9 @@ function sockTree(g, items) {
   items.slice(0, spots.length).forEach((it, i) => big(g, spots[i][0], spots[i][1], 12, 17, (t) => sockS(t, it), 1.5));
 }
 // ghế đôn thử giày + gương soi chân
-function bench(g) {
+function bench(g, cushion = "#c9b6ff") {
   put(g, 70, 90, (t) => {
-    const gd = ramp(C.gold), cu = ramp("#c9b6ff");
+    const gd = ramp(C.gold), cu = ramp(cushion);
     E(t, 50, 20, 13, 20, gd.b); E(t, 50, 20, 10, 17, "#dff3fb"); for (let i = 0; i < 8; i++) P(t, 45 + i, 12 + i * 2, "#ffffff");
     R(t, 49, 40, 3, 40, gd.d); box(t, 42, 80, 16, 4, gd);
     ball(t, 22, 62, 20, 9, cu); R(t, 4, 62, 36, 16, cu.b); R(t, 4, 62, 36, 2, cu.l); box(t, 6, 78, 6, 8, gd); box(t, 32, 78, 6, 8, gd);
@@ -97,13 +97,13 @@ function bench(g) {
   }, { floor: [4, 60] });
 }
 // quầy kính trang sức tím (giống tiệm của chị Juno trong game nhỏ)
-function sparkleCounter(g) {
-  const lv = ramp("#c9b6ff"), cr = ramp("#fff6ea");
+function sparkleCounter(g, body = "#c9b6ff", foot = "#8f7ad8") {
+  const lv = ramp(body), cr = ramp("#fff6ea");
   put(g, 164, 62, (t) => {
     box(t, 0, 0, 164, 8, cr); glass(t, 4, 8, 156, 18, "#eaf6ff");
     for (let x = 12; x < 150; x += 20) { R(t, x, 18, 6, 4, ["#ff8fab", "#ffd86b", "#9fd0f0", "#c9b6ff"][(x / 20) % 4 | 0]); }
     box(t, 4, 26, 156, 36, lv); for (let x = 12; x < 148; x += 38) inset(t, x, 32, 32, 24, ramp(lv.l));
-    box(t, 4, 56, 156, 6, ramp("#8f7ad8"));
+    box(t, 4, 56, 156, 6, ramp(foot));
   }, { floor: [0, 164] });
 }
 // bảng ghim trend bằng bần (trang trí, như game nhỏ)
@@ -117,19 +117,22 @@ function corkBoard(g) {
 }
 
 // byRack: { sneak: [món], boots, heels, socks, srare }; lv: cấp Lina; style: tên style hôm nay
-export function drawShoeShop(byRack, lv, style = "") {
+// th (phiên 3.4): đổi màu tường, kệ, quầy, bảng tên cho tiệm giày ở khu khác (TICK TOCK SHOES), giữ nguyên chỗ đặt kệ (vùng chạm)
+export const SP_THEME = { wall: "#f1ecff", stripe: "#e2d9fb", trim: "#8f7ad8", wains: "#e4dafc", door: "#8f7ad8", sign: "LUMI SPARKLE", signCol: "#8f7ad8", signX: 486,
+  shelf1: "#ffd6e2", shelf2: "#d9ccf5", counter: "#c9b6ff", counterD: "#8f7ad8", bench: "#c9b6ff", heel: "#ffd6e2" };
+export function drawShoeShop(byRack, lv, style = "", th = SP_THEME) {
   const back = document.createElement("canvas"); back.width = SPW; back.height = RH;
   const g = back.getContext("2d");
-  shell(g, SPW, "#f1ecff", "#e2d9fb", "#8f7ad8", "#e4dafc");
-  at(g, 2, B - 128, () => door(g, 0, "#8f7ad8"));
+  shell(g, SPW, th.wall, th.stripe, th.trim, th.wains);
+  at(g, 2, B - 128, () => door(g, 0, th.door));
   hangingPlant(g, 50);
   for (const x of [150, 300, 600, 870]) hangingLamp(g, x);
-  signBoard(g, 486, 18, "LUMI SPARKLE", "#8f7ad8");
+  signBoard(g, th.signX, 18, th.sign, th.signCol);
   if (style) styleSign(g, 330, 40, style);
-  at(g, 62, B - 128, () => wallShelf(g, 120, byRack.sneak || [], 0, "#ffd6e2"));
-  at(g, 196, B - 128, () => wallShelf(g, 120, byRack.boots || [], 1, "#d9ccf5"));
-  at(g, 330, B - 90, () => bench(g));
-  at(g, 410, B - 96, () => heelStand(g, byRack.heels || []));
+  at(g, 62, B - 128, () => wallShelf(g, 120, byRack.sneak || [], 0, th.shelf1));
+  at(g, 196, B - 128, () => wallShelf(g, 120, byRack.boots || [], 1, th.shelf2));
+  at(g, 330, B - 90, () => bench(g, th.bench));
+  at(g, 410, B - 96, () => heelStand(g, byRack.heels || [], th.heel));
   at(g, 546, B - 136, () => sockTree(g, byRack.socks || []));
   const open = lv >= RARE_LV;
   at(g, 646, B - 108, () => rareCase(g, open));
@@ -137,7 +140,7 @@ export function drawShoeShop(byRack, lv, style = "") {
   at(g, 744, 30, () => corkBoard(g));
   const front = document.createElement("canvas"); front.width = SPW; front.height = RH;
   const f = front.getContext("2d");
-  at(f, 712, B - 62, () => sparkleCounter(f));
+  at(f, 712, B - 62, () => sparkleCounter(f, th.counter, th.counterD));
   at(f, 818, B - 88, () => counterBack(f));
   at(f, 718, B - 92, () => vase(f));
   return { back, front };

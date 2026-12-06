@@ -1,8 +1,9 @@
 // Điện thoại của Lina (Đợt 3 phiên 3.3c): hộp tin nhắn + bảng tin Innex. Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
 // Phần nhìn lấy từ Your Idol (song/dien-thoai-ui.js). Ván riêng của Fashionista, không đọc ván Your Idol.
 
-export const PEOPLE = ["mira", "rose", "kai", "juno", "suri"];   // juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm)
-const POSTERS = ["mira", "rose", "kai"];                            // người đăng bài trên Innex
+export const PEOPLE = ["mira", "rose", "kai", "juno", "suri", "hazel"];   // juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm); hazel: phiên 3.4
+const POSTERS = ["mira", "rose", "kai", "hazel"];                            // người đăng bài trên Innex (thêm ở cuối để bài của người cũ không đổi)
+export const POSTER_LV = { hazel: 2 };                                       // bài của bạn ở khu mới chỉ hiện khi Lina tới cấp mở khu đó
 export const INBOX_MAX = 60;
 
 // ---------- tin nhắn ----------
@@ -55,9 +56,11 @@ export const SPOTS = {
   mira: [{ at: "cafe", x: 772, h: [8, 14] }, { at: "bench", x: 1150, h: [15, 18] }, { at: "sea", x: 1000, h: [18, 20] }],
   rose: [{ at: "shopFront", x: 636, h: [9, 12] }, { at: "shopFront", x: 600, h: [9, 12] }],
   kai: [{ at: "sea", x: 1206, h: [10, 13] }, { at: "park", x: 1062, h: [16, 20] }, { at: "cafe", x: 706, h: [13, 15] }],
+  // street: ảnh chụp trên phố Vintage Market (song/pho-3.js) thay cho phố chính
+  hazel: [{ at: "stall", x: 200, h: [9, 17], street: "vmarket" }, { at: "fountain", x: 648, h: [18, 20], street: "vmarket" }],
 };
-export const SELFIE = { mira: true, rose: true, kai: false };
-export const CHANCE = { mira: 0.75, rose: 0.55, kai: 0.7 };
+export const SELFIE = { mira: true, rose: true, kai: false, hazel: true };
+export const CHANCE = { mira: 0.75, rose: 0.55, kai: 0.7, hazel: 0.6 };
 export const CAPTIONS = 3;   // mỗi chỗ có 3 câu (chữ ở chu.js: feedCap[người][chỗ][i])
 
 // số ngẫu nhiên cố định theo hạt (cùng ngày ra cùng bài)
@@ -70,13 +73,16 @@ export function postsOn(day) {
     const r = rnd(day * 31 + k * 7 + 3);
     if (r() >= CHANCE[who]) return;
     const sp = SPOTS[who][Math.floor(r() * SPOTS[who].length)], [h0, h1] = sp.h;
-    out.push({ who, day, min: Math.floor((h0 + r() * (h1 - h0)) * 60), at: sp.at, x: sp.x, cap: Math.floor(r() * CAPTIONS), likes: 40 + Math.floor(r() * 260) + day * 3, selfie: SELFIE[who] });
+    const p = { who, day, min: Math.floor((h0 + r() * (h1 - h0)) * 60), at: sp.at, x: sp.x, cap: Math.floor(r() * CAPTIONS), likes: 40 + Math.floor(r() * 260) + day * 3, selfie: SELFIE[who] };
+    if (sp.street) p.street = sp.street;
+    out.push(p);
   });
   return out;
 }
 // bảng tin tới giờ t: bài mấy ngày gần nhất (back ngày), bài hôm nay chỉ khi đã tới giờ đăng; mới nhất lên đầu
-export function feedAt(t, back = 3) {
+// lv: cấp Lina (bạn ở khu chưa mở thì chưa thấy bài)
+export function feedAt(t, back = 3, lv = 99) {
   const out = [];
-  for (let d = t.day; d >= Math.max(1, t.day - back + 1); d--) for (const p of postsOn(d)) if (d < t.day || p.min <= t.min) out.push(p);
+  for (let d = t.day; d >= Math.max(1, t.day - back + 1); d--) for (const p of postsOn(d)) if ((d < t.day || p.min <= t.min) && lv >= (POSTER_LV[p.who] || 1)) out.push(p);
   return out.sort((a, b) => (b.day * 1440 + b.min) - (a.day * 1440 + a.min));
 }

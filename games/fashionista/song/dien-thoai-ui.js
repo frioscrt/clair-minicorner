@@ -146,7 +146,7 @@ export function makePhone(api) {
   function feedView() {
     const t = api.now(), s = api.social();
     const trs = api.trends(t.day).map((x) => `<span class="chip ${x.age === 0 ? "new" : ""}">#${esc(api.trendName(x))} <span class="fl">${svg(ICONS.flame).repeat(x.heat)}</span></span>`).join("");
-    const npc = feedAt(t).map((p) => ({ k: p.day * 1440 + p.min, html: npcPost(p) }));
+    const npc = feedAt(t, 3, api.level ? api.level() : 99).map((p) => ({ k: p.day * 1440 + p.min, html: npcPost(p) }));
     const mine = s.posts.filter((q) => q.day >= t.day - 2).map((q) => ({ k: q.day * 1440 + 1439, html: minePost(q) }));
     const all = [...npc, ...mine].sort((a, b) => b.k - a.k).map((x) => x.html).join("");
     const hire = api.hiring().map(hirePost).join("");
@@ -172,7 +172,7 @@ export function makePhone(api) {
     const w = SW, h = Math.round(SW * 0.8), cap = (tr("feedCap")[p.who]?.[p.at] || [""])[p.cap] || "";
     const tag = api.npcTag(p.who);
     return `<article class="ig"><div class="ph"><canvas class="rava" width="18" height="18" data-face="${p.who}"></canvas><span class="who">${esc(api.npcName(p.who))}</span><span class="muted">· ${esc(whenText(p.day, p.min))}</span></div>
-      <canvas class="art" width="${w}" height="${h}" style="width:${w}px;height:${h}px" data-photo='${JSON.stringify({ who: p.who, x: p.x, min: p.min, day: p.day, selfie: p.selfie })}'></canvas>
+      <canvas class="art" width="${w}" height="${h}" style="width:${w}px;height:${h}px" data-photo='${JSON.stringify({ who: p.who, x: p.x, min: p.min, day: p.day, selfie: p.selfie, street: p.street })}'></canvas>
       <div class="pacts"><span class="act">${svg(ICONS.heartO)}</span><span class="act">${svg(ICONS.comment)}</span><span class="act">${svg(ICONS.share)}</span><span class="sp"></span><span class="act">${svg(ICONS.save)}</span></div>
       <div class="likes">${esc(tr("likesN", { n: api.short(p.likes) }))}</div>
       <div class="cap"><span class="who">${esc(api.npcName(p.who))}</span> ${esc(cap)} <span class="htag">#${esc(tag)}</span></div></article>`;

@@ -176,7 +176,7 @@ eq("quà Chủ nhật không ra đồ giới hạn; chỉ còn đồ giới hạ
 
 // ---- NPC có giờ giấc (Mốc 4) ----
 const mira = npcById("mira"), rose = npcById("rose"), kai = npcById("kai");
-eq("Mira 8:00 thứ Hai ở quán", whereIs(mira, { day: 1, min: 480 }), { at: "cafe", x: 772 });
+eq("Mira 8:00 thứ Hai ở quán", whereIs(mira, { day: 1, min: 480 }), { at: "cafe", x: 772, street: "street" });
 eq("Mira 15:00 sang ghế công viên (giờ cuối khung trước thuộc khung sau)", whereIs(mira, { day: 1, min: 900 }).at, "bench");
 eq("Mira 21:00 về nhà", whereIs(mira, { day: 1, min: 1260 }), null);
 eq("Rose 12:30 ở trong tiệm, không đứng trên phố", [whereIs(rose, { day: 2, min: 750 }).at, onStreet({ day: 2, min: 750 }).some((o) => o.npc.id === "rose"), inShop({ day: 2, min: 750 }).map((n) => n.id)], ["shop", false, ["rose"]]);
@@ -589,7 +589,9 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.3c: bài Innex cố định theo ngày", JSON.stringify(postsOn(12)) === JSON.stringify(postsOn(12)), true);
   const all = []; for (let d = 1; d <= 200; d++) all.push(...postsOn(d));
   eq("3.3c: bài đăng đúng chỗ, đúng khung giờ của chỗ đó", all.every((p) => { const sp = SPOTS[p.who].find((s) => s.x === p.x); return sp && p.min >= sp.h[0] * 60 && p.min < sp.h[1] * 60; }), true);
-  eq("3.3c: ai cũng có đăng, không ngày nào quá 3 bài", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 3], [true, true]);
+  eq("3.3c: ai cũng có đăng, không ngày nào quá 4 bài (3.4 thêm Hazel)", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 4], [true, true]);
+  eq("3.4: bài của Mira, Rose, Kai không đổi khi thêm Hazel", postsOn(12).filter((p) => p.who !== "hazel").map((p) => p.who + p.min).join(), "mira705");
+  eq("3.4: bài Hazel chụp ở Vintage Market, chỉ hiện từ cấp 2", [all.filter((p) => p.who === "hazel").every((p) => p.street === "vmarket"), feedAt({ day: 30, min: 1439 }, 30, 1).some((p) => p.who === "hazel"), feedAt({ day: 30, min: 1439 }, 30, 2).some((p) => p.who === "hazel")], [true, false, true]);
   eq("3.3c: bài hôm nay chưa tới giờ thì chưa hiện", feedAt({ day: 30, min: 7 * 60 }).some((p) => p.day === 30), false);
   eq("3.3c: bảng tin chỉ lấy 3 ngày gần nhất, mới nhất lên đầu", (() => { const f = feedAt({ day: 30, min: 23 * 60 }); return [f.every((p) => p.day >= 28), f.every((p, i) => i === 0 || f[i - 1].day * 1440 + f[i - 1].min >= p.day * 1440 + p.min)]; })(), [true, true]);
 }
@@ -650,6 +652,27 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   box = addMsg(box, { from: "mira", day: 6, min: 600, k: "ask", me: true });
   eq("làm thêm: xin ca hai ngày khác nhau là hai tin; tin Lina gửi không tính chưa đọc", [box.length, unreadCount(box), box[0].me], [2, 0, true]);
   eq("làm thêm: tin việc làm thêm qua được ván", cleanInbox([{ from: "mira", day: 6, k: "noshow", n: 30 }, { from: "mira", day: 6, k: "ask", me: true, read: true }]).map((m) => [m.k, m.n, !!m.me]), [["noshow", 30, false], ["ask", 0, true]]);
+}
+
+// ---- phiên 3.4: Vintage Market ----
+{
+  const vz = ZONES.find((z) => z.id === "vintage");
+  eq("3.4: Vintage Market mở ở cấp 2, đi tới phố vmarket", [vz.place, zoneOpen(vz, 1), zoneOpen(vz, 2)], ["vmarket", false, true]);
+  eq("3.4: ghim bản đồ nằm trong khu Vintage", zoneAt(vz.pin[0], vz.pin[1])?.id, "vintage");
+  const va = shopStock("vclothes", 9, CATALOG, 3), vt = shopStock("vshoes", 9, CATALOG, 3);
+  const all = (st, k) => st.codes.map((c) => CATALOG.find((x) => x.code === c)).filter(Boolean).every((c) => sellsIn(k, c));
+  eq("3.4: hai tiệm luôn style vintage, mỗi ngày", [1, 2, 5, 13].map((d) => [shopStock("vclothes", d, CATALOG).style, shopStock("vshoes", d, CATALOG).style]), [1, 2, 5, 13].map(() => ["vintage", "vintage"]));
+  eq("3.4: Velvet Attic bán quần áo, Tick Tock bán giày tất, đủ món theo cấp", [all(va, "vclothes"), all(vt, "vshoes"), va.codes.length, vt.codes.length], [true, true, 12, 12]);
+  const vin = (st) => st.codes.filter((c) => CATALOG.find((x) => x.code === c).styles.includes("vintage")).length;
+  eq("3.4: phần lớn món trên kệ là đồ vintage", [vin(va) >= 10, vin(vt) >= 10], [true, true]);
+  eq("3.4: kệ vintage khác kệ Lumi Boutique cùng ngày", va.codes.join() === shopStock("boutique", 9, CATALOG, 3).codes.join(), false);
+  const hz = npcById("hazel");
+  eq("3.4: Hazel ở sạp 10:00 thứ Ba, trên phố Vintage, không hiện ở phố chính", [whereIs(hz, { day: 2, min: 600 }), onStreet({ day: 2, min: 600 }).some((o) => o.npc.id === "hazel"), onStreet({ day: 2, min: 600 }, "vmarket").map((o) => o.npc.id)],
+    [{ at: "stall", x: 200, street: "vmarket" }, false, ["hazel"]]);
+  eq("3.4: thứ Hai chợ nghỉ, Hazel chỉ ra đài phun nước buổi chiều", [whereIs(hz, { day: 1, min: 600 }), whereIs(hz, { day: 1, min: 900 })?.at], [null, "fountain"]);
+  eq("3.4: Hazel có đủ lời thoại hai thứ tiếng", ["intro", "morning", "afternoon", "evening", "love", "like", "meh", "again", "m5", "m10"].every((k) => LINES.hazel[k]?.en?.length && LINES.hazel[k]?.vi?.length), true);
+  const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "vshoes", x: 300 }, shops: { vshoes: shopToday("vshoes", 9, null, CATALOG, 3) } }))));
+  eq("3.4: lưu ván trong Tick Tock Shoes, mở lại giữ chỗ và kệ", [sv.place.where, sv.place.x, sv.shops.vshoes.codes.length], ["vshoes", 300, 12]);
 }
 
 const real = { pass, fail };
