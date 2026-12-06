@@ -17,7 +17,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - Cách làm đã dựng (06/12, tờ 4+5): bản cũ để nguyên; bản mới nằm file riêng (`song/phong-moi.js` căn hộ, `song/noi-that-moi.js` 40 món). Chọn bản ở Menu > Hình cảnh (`song/ban-ve.js`, lưu trên máy như ngôn ngữ, mặc định bản mới), bảng chọn đặt hình cũ/mới cạnh nhau. Khuôn vẽ chung `song/ve.js`: `ramp()` 6 sắc, `put()` vẽ vật rồi tự viền mép ngoài theo màu vật. Cảnh sau: thêm một dòng vào `SCENES` trong `ban-ve.js` + chữ `artScene` ở `chu.js`. Chậu xương rồng Cozy vẫn đổi theo mùa (hoa hồng xuân, vàng hè, cam thu, tuyết + nơ đỏ đông).
 - [ ] 06/12 (Clair): **bản đồ** đã gộp (PR #71, xem "Bản đồ Port Lumi" trong Phương án đã chốt). Còn để sau: khu mới mở thì đổi `open` trong `ZONES` (`song/ban-do.js`) và vẽ phố cho khu đó; bản đồ chưa có ban đêm.
 - [ ] **Đợt 3** (Clair chốt 06/12, xem "Đợt 3: lên cấp, follower, mở 4 khu" trong Phương án đã chốt). Mỗi dòng một phiên, làm theo thứ tự:
-  - [ ] 3.1 Follower + cấp + Đăng bài ở gương + bảng trend mỗi sáng; follower từ việc cũ.
+  - [ ] 3.1 Follower + cấp + Đăng bài (tạm một nút, app điện thoại làm ở 3.3c) + bảng trend mỗi sáng; follower từ việc cũ.
   - [ ] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày.
   - [ ] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp.
   - [ ] 3.3b Tiệm giày + salon ở trung tâm (Lumi Boutique chỉ còn bán quần áo).
