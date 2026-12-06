@@ -290,3 +290,28 @@ STYLE RULES (follow strictly):
 (For this sheet only, ignore the card grid: use the panels described above, each with a short English label under it, plus the title bar on top.)
 (For this sheet only, ignore the card grid: use the panel described above plus the row of cards below it, each with a short English label under it, plus the title bar on top.)
 ```
+
+---
+
+## Tờ 12 · Bên trong Lumi Boutique và Lumi Home (phiên 3.3, 06/12)
+
+Phiên 3.3 đã vẽ tạm hai phòng này bằng code (ảnh ở thư mục dự án `fashionista/dot-3-3/`) để chơi được ngay; tờ này để vẽ lại cho đẹp như các cảnh khác. Gửi kèm ảnh `lumi-boutique/mo-gia/tham-khao-ke.png` (các giá theo style, tủ đồ hiếm) cho ChatGPT giữ cùng nét. Phải giữ đúng thứ tự đồ từ trái sang phải vì đó là chỗ chạm trong game.
+
+```
+Draw a reference sheet titled "Lumi Boutique & Lumi Home — Interiors (Pixel)". Two shop interiors, each seen straight from the front as a side-view 2D game room (like a cozy side-scrolling game interior, the floor is a strip along the bottom, about 3.5:1 wide). No people or animals anywhere (characters are drawn separately and stand in front of the counter and racks).
+
+Panel 1 "Lumi Boutique" (a small clothing boutique; mint-and-white striped wallpaper, pink ceiling trim, cream wainscot, light herringbone wood floor, small warm pendant lamps), left to right: a mint-teal entrance door · a long wooden clothing rail with tops on hangers · a lavender metal rail with pants and skirts on hangers · a tall oval standing mirror with a gold frame and a small "TODAY'S STYLE" sign on the wall above it · an arched cream-and-gold dress rack with long dresses hanging · a pink glass display cabinet with handbags on the top shelf and jewelry, glasses and scarves on the lower shelf · a small potted plant · a gold-framed glass treasure case with a little crown on top holding one special outfit · a pink checkout counter with a heart on the front, a pastel cash register, a vase of pink roses, and a wall shelf of gift boxes behind it. A pink "LUMI BOUTIQUE" sign on the upper wall.
+
+Panel 2 "Lumi Home" (a cozy furniture showroom; butter-cream striped wallpaper, mint ceiling trim, cream wainscot, wood floor), left to right: a pink entrance door · a model bedroom display: bed with headboard, nightstand with lamp, potted plant, wall picture and wall clock, a window with curtains, a vanity table with mirror, a tall wardrobe, a rug · a standing swatch board titled "SETS" with four sample cards (pink princess, lavender, mint modern, warm vintage wood) · a mint checkout counter with a vase of flowers and a small brass bell. A mint "LUMI HOME" sign on the upper wall.
+
+Bottom row of cards "Shop props": Tops Rail · Pants & Skirts Rail · Dress Arch Rack · Accessory Cabinet · Treasure Case (open) · Treasure Case (locked: covered with a pink cloth and a gold heart padlock) · Boutique Counter · Swatch Board · Home Counter
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the card grid for the top: use the two panels described above plus the row of cards below them, each with a short English label under it, plus the title bar on top.)
+```

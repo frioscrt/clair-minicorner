@@ -19,7 +19,8 @@ Thứ tự làm, **mỗi dòng một phiên**:
 - [ ] **Đợt 3** (Clair chốt 06/12, xem "Đợt 3: lên cấp, follower, mở 4 khu" trong Phương án đã chốt). Mỗi dòng một phiên, làm theo thứ tự:
   - [x] 3.1 Follower + cấp + Đăng bài trong điện thoại (11A) + bảng trend mỗi sáng; follower từ việc cũ. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
   - [x] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
-  - [ ] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp.
+  - [x] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
+  - [ ] 06/12 (Claude đề xuất): vẽ lại hai phòng tiệm cho đẹp theo Tờ 12 trong `thiet-ke/prompt-fashionista-canh.md` khi Clair có ảnh ChatGPT (bản 3.3 vẽ tạm bằng code).
   - [ ] 3.3a Sảnh Lumi Runway (Clair dặn 06/12): cần ảnh tham khảo trước, Clair nhờ ChatGPT vẽ theo Tờ 11 trong `thiet-ke/prompt-fashionista-canh.md`, có ảnh rồi Claude vẽ lại bằng code. Chạm Runway thì Lina vào sảnh (bảng áp phích đối thủ, cửa sân khấu vào thi, tủ cúp, quầy lễ tân, cửa ra phố) thay vì hiện thẳng bảng chọn đối thủ.
   - [ ] 3.3b Tiệm giày + salon ở trung tâm (Lumi Boutique chỉ còn bán quần áo).
   - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm ở quán cà phê (chép từ Lumis Cafe). Clair dặn 06/12: giao diện điện thoại, app Đăng bài, Trang cá nhân của 3.1 còn chưa đẹp; phiên này lấy phần nhìn từ Your Idol sang cho đẹp.
@@ -197,6 +198,17 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Đợt 3 phiên 3.3 xong (vào trong Lumi Boutique và Lumi Home, 12 giờ đêm bắt ngủ), PR chờ Clair gộp.** Code `song/tiem.js` (kệ theo cấp, giá, giảm giá, lục, trả tiền giỏ, vẽ hai phòng), giao diện trong `index.html` (chỗ đứng "boutique", "homeshop"; bảng món của giá dùng lại khung cửa hàng cũ; quầy), `mustSleep` ở `song/dong-ho.js`, chữ ở `chu.js`.
+  - Clair đổi kế hoạch 4A: lục giá tốn **3 giây thật** (`DIG_MS`), Lina lắc người, bong bóng chấm đầy dần; đồng hồ game vẫn chạy khi đi trong tiệm và khi lục (3 giây ≈ 3 phút game). Mở bảng món, quầy thì đồng hồ dừng như phòng thử đồ.
+  - Lumi Boutique (rộng 900): cửa ra · giá áo · giá quần + chân váy · gương + bảng style hôm nay · giá váy vòm · tủ kính phụ kiện (túi, khăn, trang sức, kính) · tủ đồ hiếm (cấp 1–2 phủ khăn hồng có ổ khoá tim, từ cấp 3 mở) · quầy có Madame Rose (12–21h; trước 12h bà ở ngoài tưới hoa, Lina rung chuông vẫn trả tiền được). Món trên giá vẽ thành hình áo/quần/váy nhỏ theo màu thật của món.
+  - Chỉ bán quần áo, váy, túi, khăn, trang sức, kính (9A). **Giày, tất, tóc, đồ cài tóc tạm không bán ở đâu** cho tới phiên 3.3b (tiệm giày + salon). Kệ: cấp 1 có 8 món, mỗi cấp +2 (cấp 6: 18); rất hiếm từ cấp 3 (cấp 5+ hai món). Tiệm quần áo chỉ có **5 món rất hiếm** trong cả kho (Victorian top, Patchwork pants, Patchwork skirt, Kimono dress, Cheongsam), style hôm nay không có thì tủ đồ hiếm lấy món rất hiếm style khác. Lên cấp giữa ngày thì xếp lại kệ to hơn, giữ các giá đã lục.
+  - Chạm giá → lục → bảng món của giá: chạm món để mặc thử, "Bỏ vào giỏ" (món đã có thì "Mặc luôn"). Lục lần đầu mỗi giá mỗi ngày +5 follower. ~1/3 số giá mỗi ngày có 1 món -30% (không giảm đồ rất hiếm). Quầy: giỏ đồ, bỏ bớt, tổng, Trả tiền, xong có "Mặc luôn"; nói chuyện với Rose ở quầy. Ra khỏi tiệm mà chưa trả thì đồ trả lại giá. Giỏ không lưu vào ván.
+  - Lumi Home (rộng 820): cửa ra · phòng mẫu 10 chỗ đồ đạc theo bộ của ngày (xoay Pastel Princess → Mint Modern → Vintage) · bảng mẫu SETS · quầy có chủ tiệm. Chạm món trưng → bảng 4 kiểu của chỗ đó (mua / dùng); bảng mẫu hoặc quầy → bảng cả bộ cũ. **Chủ tiệm Lumi Home chưa có tên**, vẽ tạm bằng drawLina (tóc bob nâu, áo len bạc hà, kính tròn); Clair đặt tên, gu, giờ giấc sau.
+  - 21:00 tiệm đóng: đang trong tiệm thì tự ra phố (Boutique ra Main Street, Lumi Home ra Maple Lane).
+  - **12 giờ đêm (Clair):** từ 0:00 tới trước 7:00 mà Lina còn thức thì màn tối "12 giờ đêm rồi… Lina buồn ngủ quá, về nhà ngủ thôi", đóng mọi bảng, về nhà ngủ (đang ở Maple House/phòng may/trưng bày hoặc đã có nhà thì về Maple House, chưa có nhà thì căn hộ), dậy 7:00, quà sáng như thường. Ván cũ lưu lúc 0–7h mở lại cũng bị bắt ngủ.
+  - Ván vẫn v12: `place.where` thêm "boutique", "homeshop"; `shop` thêm `lv`, `dug`. `kiem-gio.mjs` 307 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-3-3/`. Thử bằng Playwright cỡ iPad ngang và điện thoại ngang (vào tiệm, lục, bỏ giỏ, trả tiền, cấp 3, Lumi Home, 21h đuổi ra, nửa đêm, mở lúc 3h sáng; không lỗi), chưa thử máy thật.
+  - Hai phòng vẽ tạm bằng code chưa có ảnh tham khảo; prompt ChatGPT Tờ 12 đã viết sẵn.
 
 - 06/12 · **Đợt 3 phiên 3.2 xong (chỉ số đồ, Sức hút, đối thủ lên cấp), PR chờ Clair gộp.** Code `chi-so.js` (tính chỉ số, bảng sửa tay `STAT_FIX`, 3 món chỉ có fantasy xếp tay ở `STYLE_FIX`: váy phù thuỷ + mũ phù thuỷ = Chic, tất giáp = Cool), `song/thi.js` (Sức hút, cấp đối thủ, bộ đồ theo cấp, thưởng), ô đồ trong `index.html`, trang kho hiện chỉ số.
   - Dữ liệu món: `CATALOG` chỉ **thêm** `stats` {sweet, chic, cool} và `dreamy`, các trường cũ giữ nguyên (Lumi Boutique đọc được). Tổng mỗi món cố định theo mã: thường 2–4, hiếm 5–7, rất hiếm 8–10. Dreamy = đúng 85 món giới hạn, không cộng điểm.

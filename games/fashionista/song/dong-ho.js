@@ -33,6 +33,10 @@ export function sleep(t) {
 
 // Quà buổi sáng (Mốc 2 mới phát quà, Mốc 1 chỉ ghi nhận): mỗi ngày game một lần, sau khi ngủ dậy.
 // lastMorning = ngày gần nhất đã nhận. Trả về true nếu sáng nay chưa nhận.
+// Clair chốt 06/12 (phiên 3.3): ngày kết thúc lúc 12 giờ đêm. Từ 0:00 tới trước 7:00 mà Lina còn thức
+// (chưa ngủ) thì game bắt về nhà ngủ: ngủ lúc này dậy 7:00 cùng ngày (sleep ở trên).
+export const mustSleep = (t) => norm(t).min < WAKE;
+
 export const morningDue = (t, lastMorning) => norm(t).day > (lastMorning || 0);
 
 export function clockText(t) {
