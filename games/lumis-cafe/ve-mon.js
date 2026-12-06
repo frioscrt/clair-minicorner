@@ -43,15 +43,20 @@ const MUG = [
 const MUG_PAL = { o: INK, w: "#fdf6ee", W: "#ffffff", c: "#efe0d0", s: "#dcc6b2", p: "#ffc2d1", P: "#ff9fb8", d: "#ef7f9c" };
 
 function mug(g, x, y, parts, t) {
-  const shot = parts.includes("shot"), milk = parts.includes("milk");
-  const L = shot && milk ? "#c98d5e" : shot ? "#5a3020" : milk ? "#fffaf0" : "#efe3d4";
-  const l = shot && milk ? "#a8703f" : shot ? "#a0603a" : milk ? "#e8dccb" : "#ddccb8";
+  const shot = parts.includes("shot"), milk = parts.includes("milk"), cocoa = parts.includes("cocoa"), tea = parts.includes("tea");
+  let L = shot && milk ? "#c98d5e" : shot ? "#5a3020" : milk ? "#fffaf0" : "#efe3d4";
+  let l = shot && milk ? "#a8703f" : shot ? "#a0603a" : milk ? "#e8dccb" : "#ddccb8";
+  if (!shot && cocoa) { L = milk ? "#6b3826" : "#4a2418"; l = milk ? "#54281a" : "#3a1a12"; }
+  else if (!shot && tea) { L = milk ? "#e0b58a" : "#d98b3a"; l = milk ? "#c49464" : "#b86f28"; }
   sprite(g, x, y + 4, MUG, { ...MUG_PAL, L, l });
   const Y = y + 4;
   const dots = (c, pts) => { g.fillStyle = c; for (const [i, j] of pts) g.fillRect(x + i, Y + j, 1, 1); };
   if (shot && !milk) dots("#a0603a", [[5, 4], [16, 4], [4, 5], [17, 5], [8, 5], [13, 4]]);                     // vành crema
   if (shot && milk) dots("#fffaf2", [[9, 4], [10, 4], [12, 4], [13, 4], [9, 5], [10, 5], [11, 5], [12, 5], [13, 5], [10, 6], [11, 6], [12, 6]]);   // trái tim latte art
-  if (shot) {   // khói
+  if (cocoa && milk && !shot) {   // kẹo dẻo hồng trắng nổi trên socola
+    for (const [i, j, c] of [[5, 3, "#ffffff"], [9, 4, "#ffc2d1"], [13, 3, "#ffffff"], [11, 2, "#ffc2d1"]]) { g.fillStyle = c; g.fillRect(x + i, Y + j, 3, 3); g.fillStyle = "#e8dde2"; g.fillRect(x + i, Y + j + 2, 3, 1); }
+  }
+  if (shot || cocoa || tea) {   // khói
     const k = Math.floor((t || 0) / 300) % 2;
     g.fillStyle = "rgba(255,255,255,.85)";
     for (const [i, j] of [[8, 2], [9 - k, 1], [8 + k, 0], [13, 2], [14 - k, 1], [13 + k, 0]]) g.fillRect(x + i, y + j - 1, 1, 1);
@@ -74,7 +79,11 @@ const LID_PAL = { o: INK, q: "#ff8fab", Q: "#e0708f", H: "#f4fcff", K: "#ffffff"
 
 function iced(g, x, y, parts, lid = true) {
   const shot = parts.includes("shot"), milk = parts.includes("milk"), ice = parts.includes("ice");
-  const liq = shot ? (milk ? ["#c98d5e", "#a8703f", "#dcae7e"] : ["#7a4a2a", "#5e3520", "#9a6a48"]) : milk ? ["#fffaf0", "#eadfce", "#ffffff"] : null;
+  const tea = parts.includes("tea"), cocoa = parts.includes("cocoa");
+  const liq = shot ? (milk ? ["#c98d5e", "#a8703f", "#dcae7e"] : ["#7a4a2a", "#5e3520", "#9a6a48"])
+    : tea ? (milk ? ["#e6bf94", "#c99a6a", "#f4d8b4"] : ["#e0913a", "#bd722a", "#f4b060"])
+    : cocoa ? (milk ? ["#8a4f35", "#6e3a26", "#a8684a"] : ["#5a2e20", "#46221a", "#7a4632"])
+    : milk ? ["#fffaf0", "#eadfce", "#ffffff"] : null;
   if (lid) sprite(g, x, y, LID, LID_PAL);
   const top = y + 9, rows = 17;
   for (let i = 0; i < rows; i++) {
@@ -102,6 +111,11 @@ function iced(g, x, y, parts, lid = true) {
       g.globalAlpha = 1;
     }
   }
+  if (tea && milk) {   // trân châu đen dưới đáy trà sữa
+    for (const [i, j] of [[7, 14], [10, 15], [13, 14], [9, 13], [12, 12], [15, 13]]) {
+      g.fillStyle = "#3a2a2a"; g.fillRect(x + i, top + j, 2, 2); g.fillStyle = "#6a5050"; g.fillRect(x + i, top + j, 1, 1);
+    }
+  }
   // nhãn trái tim hồng giữa ly
   g.fillStyle = "#ffc2d1"; g.fillRect(x + 9, top + 9, 6, 4);
   g.fillStyle = "#ff6f91"; for (const [i, j] of [[10, 10], [12, 10], [10, 11], [11, 11], [12, 11], [11, 12]]) g.fillRect(x + i, top + j - 0, 1, 1);
@@ -109,9 +123,51 @@ function iced(g, x, y, parts, lid = true) {
   if (ice) { g.fillStyle = "rgba(255,255,255,.9)"; for (const [i, j] of [[16, 4], [6, 13], [17, 9]]) g.fillRect(x + i, top + j, 1, 1); }
 }
 
+// ---------- bánh trên đĩa (Mốc 2), cũng trong khung 24 × 28 ----------
+const CROISSANT = [
+  "....oooooooooo....",
+  "..ooAAaAAAaAAAoo..",
+  ".oAAaBBaBBBaBBAAo.",
+  "oAAaBBBaBBBaBBBAAo",
+  "oAaBBBBaBBBaBBBBao",
+  ".oaaBBBaBBBaBBBaao",
+  "..ooaaaaaaaaaaaoo.",
+  "....oooooooooo....",
+];
+const CROI_PAL = { o: INK, A: "#e8a04a", a: "#b8702a", B: "#f6c069" };
+const CAKE = [
+  "........r.......",
+  ".......rRr......",
+  "......orRro.....",
+  "....ooWWWWWoo...",
+  "..ooWWWWWWWWWoo.",
+  "ooWWWWWWWWWWWWWo",
+  "oSSSSSSSSSSSSSSo",
+  "oPPPPPPPPPPPPPPo",
+  "oSSSSSSSSSSSSSSo",
+  "oPPPPPPPPPPPPPPo",
+  "oSSSSSSSSSSSSSSo",
+  "oooooooooooooooo",
+];
+const CAKE_PAL = { o: INK, r: "#e0485e", R: "#ff6f7f", W: "#ffffff", S: "#fff0dc", P: "#ff9fb8" };
+function plateBase(g, x, y) {
+  sprite(g, x, y + 20, [
+    "..oooooooooooooooooooo..",
+    ".oWWWWWWWWWWWWWWWWWWWWo.",
+    ".occcccccccccccccccccco.",
+    "..oooooooooooooooooooo..",
+  ], { o: INK, W: "#ffffff", c: "#d8eef6" });
+}
+function plate(g, x, y, parts) {
+  plateBase(g, x, y);
+  if (parts.includes("croissant")) sprite(g, x + 3, y + 13, CROISSANT, CROI_PAL);
+  if (parts.includes("cake")) sprite(g, x + 4, y + 9, CAKE, CAKE_PAL);
+}
+export const pastryIcon = (g, id, x, y) => plate(g, x, y, [id]);
+
 export function drawDrink(g, x, y, cup, t = 0) {
   if (!cup) return;
-  if (cup.cup === "hot") mug(g, x, y, cup.parts, t); else iced(g, x, y, cup.parts);
+  if (cup.cup === "hot") mug(g, x, y, cup.parts, t); else if (cup.cup === "plate") plate(g, x, y, cup.parts); else iced(g, x, y, cup.parts);
 }
 export function drinkIcon(g, id, x, y, t = 0) {
   const d = DRINKS[id];
