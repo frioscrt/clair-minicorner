@@ -1,3 +1,4 @@
+import { drawScene } from "./canh.js";
 // Hình pixel vẽ bằng chuỗi ký tự: mỗi ký tự là một ô, "." là trong suốt.
 export const INK = "#2d2a32";
 
@@ -44,16 +45,8 @@ export const TOPIC_ART = {
 };
 for (const [k, v] of Object.entries(TOPIC_ART)) check(k, v);
 
-// Vẽ "ảnh" của một bài: nền màu chủ đề, hoạ tiết chấm, hình chủ đề ở giữa.
-export function drawPostArt(canvas, topicKey, bg, seed = 0) {
-  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
-  ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "rgba(255,255,255,.55)";
-  for (let y = 2; y < H; y += 6) for (let x = (y / 6 + seed) % 2 ? 2 : 5; x < W; x += 6) ctx.fillRect(x, y, 1, 1);
-  const art = TOPIC_ART[topicKey], s = Math.floor(Math.min(W, H) / 20);
-  paint(ctx, art, PAL, Math.round((W - 12 * s) / 2), Math.round((H - 12 * s) / 2), s);
-}
+// Vẽ "ảnh" của một bài: từ Phiên 6 là cảnh nền pixel theo chủ đề (js/canh.js), đổi nhẹ theo seed.
+export function drawPostArt(canvas, topicKey, bg, seed = 0) { drawScene(canvas, topicKey, seed); }
 
 // Icon thanh dưới (9×9).
 export const ICONS = {

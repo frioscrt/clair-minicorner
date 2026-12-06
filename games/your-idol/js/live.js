@@ -2,6 +2,7 @@
 // Không đụng vào ván: chạy xong gọi onEnd({ mul, rep, hot, mood, gift, peak, log }) để ui.js tính điểm và lưu.
 import { LIVE, FANS, ANTIS } from "./noi-dung.js";
 import { pick, randInt } from "./rand.js";
+import { sfx } from "./sound.js";
 
 const TICK = 850, GAP = 3; // mỗi nhịp chat; số nhịp giữa hai tình huống
 
@@ -40,6 +41,7 @@ export function runLive(h, onEnd) {
 
   function showEvent() {
     pending = true;
+    sfx("msg");
     const e = events[idx];
     $card.innerHTML = `<div class="live-card"><div class="lq">${esc(texts[idx])}</div>
       <div class="opts">${e.choices.map((c, i) => `<button class="opt" data-l="pick" data-v="${i}">${esc(c.label)}${c.risk ? `<small>Ăn nói ${S.skills.talk}</small>` : ""}</button>`).join("")}</div></div>`;
@@ -52,6 +54,7 @@ export function runLive(h, onEnd) {
     res.mul *= o.mul || 1; res.rep += o.rep || 0; res.hot += o.hot || 0; res.mood += o.mood || 0; res.gift *= o.gift || 1;
     res.log.push({ id: events[idx].id, choice: i, ok });
     if (c.risk) toast = { ok, t: ok ? LIVE.ok : LIVE.fail };
+    sfx(c.risk && !ok ? "bad" : "good");
     $card.innerHTML = "";
     say(pick(rnd, FANS), o.say);
     pending = false; idx++; next = tick + GAP;
@@ -66,7 +69,7 @@ export function runLive(h, onEnd) {
     if (toast && tick >= next) toast = null;
     const r = rnd();
     if (r < 0.2) say(pick(rnd, FANS), LIVE.joinLine, "join");
-    else if (r < 0.38) { const g = pick(rnd, LIVE.gifts.slice(0, viewers > 200 ? 4 : 3)); say(pick(rnd, FANS), LIVE.giftLine.replace("{n}", randInt(rnd, 1, 5)).replace("{gift}", g.name), "gift"); }
+    else if (r < 0.38) { const g = pick(rnd, LIVE.gifts.slice(0, viewers > 200 ? 4 : 3)); sfx("coin"); say(pick(rnd, FANS), LIVE.giftLine.replace("{n}", randInt(rnd, 1, 5)).replace("{gift}", g.name), "gift"); }
     else say(pick(rnd, FANS), pick(rnd, LIVE.chatter));
     if (!pending && idx < events.length && tick >= next) showEvent();
     if (!pending && idx >= events.length && tick >= next) finish();
@@ -83,6 +86,7 @@ export function runLive(h, onEnd) {
   root.addEventListener("click", e => {
     const b = e.target.closest("[data-l]");
     if (!b) return;
+    if (b.dataset.l !== "pick") sfx(b.dataset.l === "end-go" ? "back" : "tap");
     if (b.dataset.l === "pick" && pending) pickChoice(+b.dataset.v);
     if (b.dataset.l === "end") {
       if (idx >= events.length) { finish(); return; }

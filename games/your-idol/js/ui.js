@@ -1,7 +1,7 @@
 // Giao diện điện thoại pixel (Phiên 1b): màn hình chính có app, bấm icon là app phóng ra toàn màn.
 // Chỉ đọc/ghi ván qua state.js và posts.js; luật chơi không đổi so với Phiên 1.
 import { UI, TOPICS, SLOTS, POST_TYPES, CAPTIONS, SKILLS, NIGHT_LINES, CAPTION_TEXT,
-  APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOON, HOME_HINTS,
+  APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOUND_UI, HOME_HINTS,
   COMMENTS, VIDEO_UI, LIVE, EVENT_UI, CHAPTERS, CHAPTER_UI, CONTRACT, SHOP, COURSE, SHOP_UI, WALLET_UI, ADS, RANKS, RANK_PERKS, RANK_UI, ITEM_ART,
   BRANDS, ENDINGS, ENDING_ORDER, ENDING_UI, END_ART, END_PAL } from "./noi-dung.js";
 import { raceNow, raceActive, brandWeekly, voteActive, voteWin, voteLeft } from "./chapters.js";
@@ -17,6 +17,7 @@ import { commentsFor, npcComments, colorOf } from "./comments.js";
 import { runLive } from "./live.js";
 import { seeded } from "./rand.js";
 import { svg, ICONS, drawPostArt, paint as paintRows } from "./sprites.js";
+import { sfx, initSound, soundOpt, setSound } from "./sound.js";
 import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme, drawRoundAva, mix } from "./ve.js";
 
 const fitEl = document.getElementById("fit"), phone = document.getElementById("phone");
@@ -57,6 +58,7 @@ function fit() {
 
 export async function start() {
   fit();
+  initSound(screen);
   try {
     await Promise.all([document.fonts.load("10px Galmuri9", "Đây"), document.fonts.load("12px Galmuri11", "Đây"),
       document.fonts.load('700 30px "Pixelify Sans"', "07:00")]);
@@ -356,6 +358,9 @@ function finishPost(choice, r, live = null) {
   save(S);
   draft = { ...freshDraft(), type: canPost(S, choice.type) ? "photo" : choice.type, topic: choice.topic, slot: choice.slot, caption: choice.caption };
   const w = SW - 18;
+  sfx(r.viral || r.tier >= 3 ? "viral" : r.tier === 2 ? "good" : r.tier === 1 ? "meh" : "flop", 0.15);
+  if (S.levelUps.length) sfx("level", r.viral || r.tier >= 3 ? 1.1 : 0.7);
+  if (S.rankUp) sfx("rank", 1.5);
   overlay(`${art(post.topic, post.id, w, Math.round(w * 0.6), "art")}
     <div class="big h b">${r.rating.label}</div><p class="muted" style="margin:0">${r.rating.line}</p>
     <div class="rows"><div class="bx"><b class="num">${fmt(r.reach)}</b><span class="muted">lượt xem</span></div><div class="bx"><b class="num">${fmt(r.likes)}</b><span class="muted">lượt thích</span></div>
@@ -366,6 +371,38 @@ function finishPost(choice, r, live = null) {
     ${S.levelUps.map(k => `<p class="h" style="margin:0 0 6px;color:var(--violet)">Kỹ năng ${SKILLS[k]} lên cấp ${S.skills[k]}!</p>`).join("")}
     ${rankUpLine()}
     <button class="btn" data-act="close-feed">Xem bảng tin</button>`);
+  celebrate(r.viral ? 14 : r.tier >= 3 ? 10 : r.tier === 2 ? 5 : 0);
+}
+
+// Chuyển động nhỏ ở màn kết quả (Phiên 6): số chạy lên, tim bay khi bài chạy tốt.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function celebrate(hearts) {
+  const sheet = screen.querySelector(".overlay .sheet");
+  if (!sheet || calm()) return;
+  sheet.querySelectorAll(".rows .num").forEach(el => {
+    const m = el.textContent.match(/^([+]?)([\d.,]+)([KMB]?)(đ?)$/);
+    if (!m) return;
+    const end = m[3] ? parseFloat(m[2]) : parseInt(m[2].replace(/[.,]/g, ""), 10);
+    if (!(end > 0)) return;
+    const t0 = performance.now(), dur = 700;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), v = end * (1 - Math.pow(1 - k, 3));
+      el.textContent = k < 1 ? m[1] + (m[3] ? v.toFixed(1) : Math.round(v)) + m[3] + m[4] : m.input;
+      if (k < 1) requestAnimationFrame(step); };
+    el.textContent = m[1] + "0" + m[4]; requestAnimationFrame(step);
+  });
+  const box = sheet.querySelector("canvas.art");
+  if (!box || !hearts) return;
+  const wrap = document.createElement("div"); wrap.className = "hearts";
+  for (let i = 0; i < hearts; i++) {
+    const h = document.createElement("span");
+    h.innerHTML = svg(ICONS.heartF);
+    h.style.left = (10 + Math.random() * 80).toFixed(0) + "%";
+    h.style.animationDelay = (Math.random() * 0.8).toFixed(2) + "s";
+    h.style.color = ["#ff7aa0", "#e0435c", "#ffb6c9"][i % 3];
+    wrap.appendChild(h);
+  }
+  box.insertAdjacentElement("afterend", wrap);
+  setTimeout(() => wrap.remove(), 2600);
 }
 
 function rankUpLine() {
@@ -624,7 +661,8 @@ function statsView() {
 // ---------- Cài đặt, Ví, Shop ----------
 function settingsView() {
   return `<div class="card bx"><div class="prof">${ava(S.look, 32)}<div><div class="h">${esc(S.name)}</div><div class="muted">@${esc(S.handle)} · ${topicName(S.niche)}</div></div></div></div>
-    <div class="card bx"><div>${SOON.sound}</div><div class="sep"></div><div class="muted">Ván tự lưu trên máy này sau mỗi lần bấm.</div></div>
+    <div class="card bx">${["sfx", "music"].map(k => `<button class="tog" data-act="snd" data-v="${k}" aria-pressed="${soundOpt()[k]}"><span>${SOUND_UI[k]}</span><span class="sw ${soundOpt()[k] ? "on" : ""}"><i></i></span></button>`).join("")}
+      <div class="muted">${SOUND_UI.note}</div><div class="sep"></div><div class="muted">Ván tự lưu trên máy này sau mỗi lần bấm.</div></div>
     <button class="btn" data-act="album">${fill(ENDING_UI.albumN, { n: albumCount(), total: ENDING_ORDER.length })}</button>
     <button class="btn alt" data-act="reset-ask">Chơi lại từ đầu</button>
     <p class="muted c" style="margin-top:12px">Your Idol · Mini Corner<br>Chữ pixel: Galmuri (giấy phép OFL)</p>`;
@@ -715,6 +753,7 @@ function askBuy(kind, v) {
 function doBuy(kind, v) {
   closeOverlay();
   const ok = kind === "learn" ? learn(S, v) : buy(S, itemById(v));
+  sfx(ok ? "coin" : "bad");
   if (ok) { shopMsg = fill(SHOP_UI.bought, { name: kind === "learn" ? COURSE.name[v] : itemById(v).name }); save(S); }
   render(); keepShopScroll();
 }
@@ -785,6 +824,7 @@ function endingScreen() {
   const chaps = Object.keys(S.chap || {}).filter(n => CHAPTERS[n]).map(n => CHAPTERS[n].title.split(" · ")[1]);
   const keep = id === "taychay" ? [U.keepBan, U.keepBanNote] : id === "chill" ? [U.keepChill, U.keepChillNote] : [fill(U.keep, { handle: S.handle }), U.keepNote];
   const bonus = bonusSkills(S);
+  sfx(id === "taychay" ? "flop" : "ending");
   overlay(`<div class="ending" style="--end:${E.color}">
       <div class="end-k">${fill(U.kicker, { d: S.ended.day })}</div>
       <div class="end-art">${endArt(id, 48)}</div>
@@ -850,6 +890,8 @@ function askSleep() {
 
 function doSleep() {
   closeOverlay();
+  const u0 = unread(S);
+  sfx("sleep");
   sleep(S);
   save(S);
   draft = { ...freshDraft(), slot: draft.slot, caption: draft.caption };
@@ -859,6 +901,8 @@ function doSleep() {
   n.innerHTML = `<div>${svg(ICONS.moon)}<span class="h b">${weekday(S.day)} · Ngày ${S.day}</span><small>Trend mới đã lên</small></div>`;
   screen.appendChild(n);
   render();
+  sfx("morning", 0.9);
+  if (unread(S) > u0) sfx("msg", 1.5);
   setTimeout(() => n.remove(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 1100);
 }
 
@@ -883,10 +927,21 @@ function toBottom() {
 }
 
 // ---------- Bấm ----------
+// Tiếng cho mỗi lần bấm; các tiếng riêng (đăng bài, mua, đi ngủ...) phát ở chỗ xử lý.
+const BACK_ACTS = new Set(["home", "close", "close-render", "reel-close", "chat-list", "close-feed", "end-back"]);
+const QUIET_ACTS = new Set(["publish", "buy-go", "sleep-go", "snd"]);
+function clickSound(act) {
+  if (QUIET_ACTS.has(act)) { if (act === "publish") sfx("send"); return; }
+  if (act === "open" || act === "thread" || act === "reel" || act === "photo" || act === "story") sfx("open");
+  else if (BACK_ACTS.has(act)) sfx("back");
+  else if (["type", "topic", "slot", "caption", "trend", "look", "niche", "ev-pick", "like", "catch"].includes(act)) sfx("pick");
+  else sfx("tap");
+}
 screen.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
   if (!b || b.disabled) return;
   const v = b.dataset.v, act = b.dataset.act;
+  clickSound(act);
   if (!S) { // màn tạo tài khoản
     const d = setupDraft;
     if (act === "look") d.look = v;
@@ -925,6 +980,7 @@ screen.addEventListener("click", e => {
     case "buy": case "learn": shopScroll = document.getElementById("view")?.scrollTop || 0; askBuy(act, v); return;
     case "buy-go": { const [k, id] = v.split(":"); doBuy(k, id); return; }
     case "ranks": showRanks(); return;
+    case "snd": setSound(v, !soundOpt()[v]); break;
     case "open-chat": closeOverlay(); openApp("chat"); return;
     case "ptab": profileTab = v; break;
     case "story": showStory(+v); return;

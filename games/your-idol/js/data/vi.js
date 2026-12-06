@@ -161,8 +161,10 @@ export const GAME_CLOCK = { 3: "07:00", 2: "11:30", 1: "16:00", 0: "21:30" };
 export const INNEX_TABS = { feed: "Bảng tin", post: "Đăng bài", profile: "Cá nhân" };
 
 // Chữ cho phần chưa làm.
-export const SOON = {
-  sound: "Âm thanh: sắp có",
+export const SOUND_UI = {
+  sfx: "Tiếng bấm, thông báo",
+  music: "Nhạc nền",
+  note: "Nhạc bắt đầu từ lần chạm đầu tiên. Máy để im lặng thì có thể không nghe.",
 };
 
 export const HOME_HINTS = {
