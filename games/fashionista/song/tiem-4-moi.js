@@ -27,14 +27,14 @@ function shell(g, w, c1, c2) {
 // vỏ sò quạt nhỏ
 function shellS(t, x, y, c = "#f6b8a8", s = 1) { const r = ramp(c); for (let i = 0; i < 7 * s; i++) { const h = Math.round((4 + Math.sin(i / (7 * s - 1) * Math.PI) * 3) * s); R(t, x + i, y + 7 * s - h, 1, h, i % 2 ? r.b : r.l); } R(t, x + 2 * s, y + 7 * s, 3 * s, 2, r.d); }
 // bảng tên mép lượn có vỏ sò hai đầu (tờ: SUNNY DRIFT / SANDY TOES)
-function scallopSign(g, cx, y, text, col) {
-  const tw = pixWidth(text, 2), w = tw + 40, x = Math.round(cx - w / 2);
+function scallopSign(g, cx, y, text, col, pad = 40) {
+  const tw = pixWidth(text, 2), w = tw + pad, x = Math.round(cx - w / 2);
   g.save(); g.translate(x, y);
   put(g, w, 24, (t) => {
     const c = ramp("#fff3e6"), co = ramp(col);
     box(t, 0, 0, w, 24, ramp(co.l)); box(t, 2, 2, w - 4, 20, c); E(t, 0, 12, 4, 9, ramp(co.l).b); E(t, w, 12, 4, 9, ramp(co.l).b);
-    shellS(t, 6, 7, col); shellS(t, w - 13, 7, col);
-    pixText(t, text, 20, 8, co.dd, 2); pixText(t, text, 20, 7, co.d, 2);
+    const sx = pad >= 40 ? 6 : 3; shellS(t, sx, 7, col); shellS(t, w - sx - 7, 7, col);
+    pixText(t, text, pad / 2, 8, co.dd, 2); pixText(t, text, pad / 2, 7, co.d, 2);
   }, { drop: true });
   g.restore();
 }
@@ -103,7 +103,7 @@ export function drawDriftNew(byRack, lv, style = "") {
   at(g, 300, 0, () => { const r = ramp("#efc8a8"); put(g, 200, RH, (t) => { E(t, 100, 182, 96, 9, r.b); E(t, 100, 182, 84, 6, ramp(CREAM).b); E(t, 100, 182, 70, 3, ramp(TERRA).l); }, { outline: false }); });
   at(g, 2, B - 128, () => door(g, 0, TEAL));
   for (const x of [150, 300, 700, 870]) rattanLamp(g, x);
-  scallopSign(g, 580, 22, "DRIFTWOOD", "#3f8a86");
+  scallopSign(g, 605, 22, "SUNNY DRIFTWOOD", "#3f8a86", 30);
   macrame(g, 220, 22, 60, 60);
   if (style) styleSign(g, 326, 40, style);
   at(g, 62, B - 112, () => bambooRail(g, 120, byRack.tops || [], "tops"));

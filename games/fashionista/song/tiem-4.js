@@ -163,7 +163,7 @@ export function drawDrift(byRack, lv, style = "", ver = artOf("bshops")) {
   rug(g, 300, 200);
   at(g, 2, B - 128, () => door(g, 0, TEAL));
   for (const x of [150, 300, 700, 870]) rattanLamp(g, x);
-  driftPlaque(g, 560, 18, "DRIFTWOOD", "#3f6a6a");
+  driftPlaque(g, 604, 18, "SUNNY DRIFTWOOD", "#3f6a6a");
   macrame(g, 220, 22, 60, 60);
   if (style) styleSign(g, 326, 40, style);
   at(g, 62, B - 112, () => bambooRail(g, 120, byRack.tops || [], "tops"));

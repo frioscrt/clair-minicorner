@@ -37,7 +37,7 @@ function driftwoodNew(g, season) {
   planks(g, 334, 40, 306, 120, "#f8efe2");
   thatch(g, 324, 650, 4, 40, winter);
   // bảng tên gỗ trôi dạt có vỏ sò, treo dưới mái
-  const s = "DRIFTWOOD", sw = pixWidth(s, 2), w = sw + 30, x = Math.round(DRIFT_SIGN_X - w / 2);
+  const s = "SUNNY DRIFTWOOD", sw = pixWidth(s, 2), w = sw + 30, x = Math.round(DRIFT_SIGN_X - w / 2);
   at(g, x, 44, w, 26, (t) => {
     const dw = ramp(DRIFT); box(t, 0, 2, w, 22, dw); E(t, 0, 13, 4, 9, dw.b); E(t, w, 13, 4, 9, dw.b);
     for (let i = 8; i < w - 6; i += 13) R(t, i, 6 + (i % 4), 6, 1, dw.d);

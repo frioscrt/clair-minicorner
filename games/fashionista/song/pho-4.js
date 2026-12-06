@@ -184,7 +184,7 @@ function driftwood(g, season) {
   // cửa sổ tròn trên mái
   E(g, 487, 22, 10, 10, ramp(DRIFT).o); E(g, 487, 22, 9, 9, ramp(DRIFT).b); E(g, 487, 22, 6, 6, "#bfe0ea"); R(g, 486, 16, 2, 13, ramp(DRIFT).b); R(g, 481, 21, 13, 2, ramp(DRIFT).b); P(g, 484, 19, "#ffffff");
   // bảng tên trên tấm gỗ trôi dạt
-  const s = "DRIFTWOOD", sw = pixWidth(s, 2), w = sw + 24, x = Math.round(DRIFT_SIGN_X - w / 2), dw = ramp(DRIFT);
+  const s = "SUNNY DRIFTWOOD", sw = pixWidth(s, 2), w = sw + 24, x = Math.round(DRIFT_SIGN_X - w / 2), dw = ramp(DRIFT);
   R(g, x - 2, 48, w + 4, 22, dw.o); R(g, x, 49, w, 20, dw.b); R(g, x, 49, w, 1, dw.l); for (let i = 6; i < w; i += 13) R(g, x + i, 54 + (i % 4), 6, 1, dw.d);
   E(g, x - 3, 59, 4, 8, dw.b); E(g, x + w + 3, 59, 4, 8, dw.b);
   pixText(g, s, x + 12, 53, "#3f6a6a", 2);
