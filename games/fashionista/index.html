@@ -445,7 +445,7 @@ import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HE
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
-import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
+import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
 import { STATS } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
@@ -2177,7 +2177,7 @@ function showLevelUp() {
   const zl = L.zone === "week" ? tr("lvUpWeek") : zone ? tr(zone.place ? "lvUpZone" : "lvUpZoneSoon", { z: zone.name }) : "";
   sheet(`<div class="ttl px">${tr("lvUpT")}</div><h3>🎉 ${tr("lvUpH", { n, name: tr("lvName")[L.id] })}</h3>
     <div class="lvup"><canvas width="56" height="56" data-face="${from.id}"></canvas><p class="say px"><b>${from.name}:</b> ${tr("lvMsg")[L.from][n]}</p></div>
-    <p>🗺️ ${zl}</p>
+    <p>🗺️ ${zl}</p>${ZONE_RIVALS.filter((z) => z.lv === n).map((z) => `<p>${ic("chat")} ${tr("lvUpRival", { name: z.name })}</p>`).join("")}
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "levelup");
   faceOf(from, $("sheetCard").querySelector("[data-face]"));
   $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
@@ -2550,6 +2550,12 @@ function stageDoor() {
   openRunway(true);
 }
 function tapPoster(i) {
+  if (i >= RIVALS.length) {   // bảng STREET STARS: đối thủ khu (phiên 3.4b)
+    const z = ZONE_RIVALS[i - RIVALS.length];
+    if (!z) { toast(tr("posterZoneSoon")); react("curious"); return; }
+    if (!zoneRivalOpen(z, myLv())) { toast(tr("posterZoneLocked", { n: z.lv })); react("curious"); return; }
+    openRunway(isOpenRW(clock.t.min), z.id); return;
+  }
   const r = RIVALS[i];
   if (!r || i >= unlockedRivals(duels)) { toast(tr("posterLocked")); react("curious"); return; }
   openRunway(isOpenRW(clock.t.min), r.id);
@@ -2557,11 +2563,13 @@ function tapPoster(i) {
 // lớp tĩnh của sảnh: vẽ lại khi đối thủ mở thêm, thắng thêm, hay đối thủ lên cấp (áp phích đổi đồ)
 let lobbyLayer = null, lobbyKey = "";
 function lobbyNow() {
-  const n = unlockedRivals(duels), lv = rivalLv(), wins = RIVALS.map((r) => !!duels.wins[r.id]);
-  const key = n + "|" + lv + "|" + wins.join("");
+  const n = unlockedRivals(duels), lv = rivalLv(), my = myLv(), wins = RIVALS.map((r) => !!duels.wins[r.id]);
+  const zs = ZONE_RIVALS.map((z) => zoneRivalOpen(z, my)), zw = ZONE_RIVALS.map((z) => !!duels.wins[z.id]);
+  const key = n + "|" + lv + "|" + wins.join("") + "|" + zs.join("") + zw.join("");
   if (key !== lobbyKey) {
     lobbyKey = key;
-    lobbyLayer = drawLobby(RIVALS.map((r, i) => ({ img: i < n ? rivalSprite(r, null, lv) : null, won: wins[i], name: r.name })), wins);
+    const zone = [0, 1, 2, 3].map((k) => { const z = ZONE_RIVALS[k]; return !z ? {} : zs[k] ? { img: rivalSprite(z, null, lv), won: zw[k], name: z.name } : { need: "LV " + z.lv }; });
+    lobbyLayer = drawLobby([...RIVALS.map((r, i) => ({ img: i < n ? rivalSprite(r, null, lv) : null, won: wins[i], name: r.name })), ...zone], wins);
   }
   return lobbyLayer;
 }
@@ -2578,7 +2586,7 @@ function drawRunwayView() {
 // bảng chọn đối thủ: here = đang đứng ở Lumi Runway trong giờ mở cửa (mới có nút thi)
 function openRunway(here, pick) {
   const n = unlockedRivals(duels), today = duelToday(duels, clock.t);
-  const sel = rivalById(pick) && isRivalOpen(duels, pick) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
+  const my = myLv(), sel = rivalById(pick) && isRivalOpen(duels, pick, my) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
   const lv = rivalLv(), them = rivalScore(sel, CATALOG, lv).total, mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
   const statName = (k) => `${statIcon(k, "m")} ${tr("statName")[k]}`, beatLv = duels.lv[sel.id] || 0;
   const judges = JUDGES.map((id) => { const j = npcById(id); return `<span class="jg"><canvas width="40" height="40" data-face="${id}"></canvas><span><b>${j.name}</b><br>♥ ${j.likes.map(styleT).join(", ")}</span></span>`; }).join("");
@@ -2586,9 +2594,9 @@ function openRunway(here, pick) {
   sheet(`<div class="ttl px">${tr("runway")}</div>
     <p>${tr("runwayP")}</p>
     <div class="rw-vs"><span>VS</span></div>
-    <div class="rivals">${RIVALS.map((r, i) => i < n
+    <div class="rivals">${ALL_RIVALS.map((r, i) => isRivalOpen(duels, r.id, my)
       ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)} · ${statIcon(r.stat, "m")}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
-      : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${tr("rivalLocked")}</span></div>`).join("")}</div>
+      : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${r.zone ? tr("rivalLockedLv", { n: r.lv }) : tr("rivalLocked")}</span></div>`).join("")}</div>
     <div class="rv-pick frame px"><div>
       <h3>${sel.name} <span class="tag">${tr("rivalLv", { n: lv })}</span> <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
       <p>${LL(sel.tag)}</p>
@@ -2614,7 +2622,7 @@ function openRunway(here, pick) {
   c.querySelector("[data-no]").onclick = closeSheet;
 }
 function startDuel(id) {
-  if (!isRivalOpen(duels, id) || duelToday(duels, clock.t)) return;
+  if (!isRivalOpen(duels, id, myLv()) || duelToday(duels, clock.t)) return;
   duel = id; job = null; openDress(); toast(LL(DUEL_LINES[id].hi));
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
@@ -2635,7 +2643,7 @@ function walkNow() {
   }
   duels = res.duels; coins = res.coins; owned = res.owned; showCoins();
   // thắng lại ở cấp mới: follower nhân thêm theo cấp đối thủ (phiên 3.2)
-  const fan0 = GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
+  const fan0 = r.fans || GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
   res.fans = gainFans(res.result === "win" ? Math.round(fan0 * (res.newLv ? 1 + FANS_LV * (res.lv - 1) : 1)) : GAIN.duelOther);
   res.fabric = duelFabric(r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
   // bản vẽ món siêu hiếm (dùng ở phòng may): thắng lần đầu chắc chắn có; thắng lại 15% (phiên 3.2, Clair chốt 06/12)

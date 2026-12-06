@@ -11,7 +11,7 @@ import { makeSave, readSave, parseBackup, backupText, backupName, backupNote, V 
 import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, scoreLook, finishShoot, giftForShoot, totalStars, STAR_COINS, GIFT_FALLBACK } from "./viec.js";
 import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
-import { RIVALS, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
+import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
 import { ZONES, zoneAt, zoneOf, zoneOpen, MW, MH } from "./ban-do.js";
@@ -673,6 +673,28 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.4: Hazel có đủ lời thoại hai thứ tiếng", ["intro", "morning", "afternoon", "evening", "love", "like", "meh", "again", "m5", "m10"].every((k) => LINES.hazel[k]?.en?.length && LINES.hazel[k]?.vi?.length), true);
   const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "vshoes", x: 300 }, shops: { vshoes: shopToday("vshoes", 9, null, CATALOG, 3) } }))));
   eq("3.4: lưu ván trong Tick Tock Shoes, mở lại giữ chỗ và kệ", [sv.place.where, sv.place.x, sv.shops.vshoes.codes.length], ["vshoes", 300, 12]);
+}
+
+// ---- phiên 3.4b: đối thủ khu Margaret ----
+{
+  const mg = rivalById("margaret"), D0 = defaultDuels();
+  eq("3.4b: Margaret là đối thủ khu Vintage, mở cấp 2, vintage, đòi Chic, đề hẹn hò", [mg.zone, mg.lv, mg.style, mg.stat, mg.theme], ["vmarket", 2, "vintage", "chic", "date"]);
+  eq("3.4b: 5 đối thủ chính giữ nguyên thứ tự, Margaret nối cuối", ALL_RIVALS.map((r) => r.id), ["coco", "nina", "vivi", "jade", "bella", "margaret"]);
+  eq("3.4b: bộ đồ Margaret toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(mg.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.margaret[k].en && DUEL_LINES.margaret[k].vi) && !!mg.tag.vi], [true, true]);
+  eq("3.4b: Margaret cấp 1 mạnh cỡ giữa Nina và Vivi", rivalScore(mg, CATALOG).total, 25);
+  eq("3.4b: Lina cấp 1 chưa đấu được Margaret, cấp 2 thì được dù chưa thắng ai", [isRivalOpen(D0, "margaret", 1), isRivalOpen(D0, "margaret", 2), openRivals(D0, 2).map((r) => r.id)], [false, true, ["coco", "margaret"]]);
+  eq("3.4b: Margaret không chen vào chuỗi 5 người (thắng Margaret không mở Nina)", unlockedRivals({ day: 1, wins: { margaret: 1 }, best: {}, lv: {} }), 1);
+  const lk = LKD({}); for (const [k, id] of [["hair", "flip"], ["top", "ruffle"], ["skirt", "highwaist"], ["shoes", "mjHeels"], ["hat", "beret"], ["earrings", "pearlStud"], ["glasses", "catEye"], ["bag", "shoulder"], ["socks", "wine"]]) lk[k] = { id };
+  const own = new Set();
+  const m1 = finishDuel(D0, "margaret", { day: 3, min: 700 }, lk, CATALOG, 0, own, 1);
+  eq("3.4b: Lina cấp 1 đấu Margaret bị chặn", [m1.ok, m1.why], [false, "locked"]);
+  const m2 = finishDuel(D0, "margaret", { day: 3, min: 700 }, lk, CATALOG, 0, own, 2);
+  const pz = m2.prize && CATALOG.find((c) => c.code === m2.prize);
+  eq("3.4b: thắng Margaret lần đầu: xu, 1 món giới hạn, ghi thắng", [m2.ok, m2.result, m2.earned, !!pz && pz.styles.includes("seasonal"), m2.duels.wins.margaret, m2.first], [true, "win", mg.coins, true, 1, true]);
+  eq("3.4b: ván lưu giữ trận thắng Margaret", cleanDuels(JSON.parse(JSON.stringify(m2.duels))).wins.margaret, 1);
+  eq("3.4b: hạt giống quà của 5 người cũ không đổi", prizeFor(RIVALS[0], 6, new Set(), CATALOG), prizeFor(ALL_RIVALS[0], 6, new Set(), CATALOG));
+  eq("3.4b: bảng Street Stars đủ 4 khung, chưa quá số khu", ZONE_SLOTS >= ZONE_RIVALS.length && ZONE_SLOTS === 4, true);
+  eq("3.4b: Margaret lên cấp theo ngày như người khác, bộ cấp sau mạnh hơn", [2, 3, 4].every((lv) => rivalScore(mg, CATALOG, lv).total > rivalScore(mg, CATALOG, lv - 1).total), true);
 }
 
 const real = { pass, fail };

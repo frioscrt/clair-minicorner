@@ -141,7 +141,7 @@ const en = {
   midnight: "It's midnight… Lina is too sleepy. Time to go home to bed.",
   fsP: "Every style for this spot. Buy one, then use it at home.", fsAll: "See all sets", backBtn: "Back",
 
-  fansUp: "+{n} followers", lvUpT: "Level up!", lvUpH: "Level {n} · {name}", lvUpZone: "{z} is now open on the map!", lvUpZoneSoon: "{z} is open on the map. Its street is still being built: coming soon!", lvUpWeek: "Port Lumi Fashion Week is coming soon!",
+  fansUp: "+{n} followers", lvUpT: "Level up!", lvUpH: "Level {n} · {name}", lvUpZone: "{z} is now open on the map!", lvUpZoneSoon: "{z} is open on the map. Its street is still being built: coming soon!", lvUpWeek: "Port Lumi Fashion Week is coming soon!", lvUpRival: "New rival at Lumi Runway: {name} has a poster on the Street Stars board!",
   lvMsg: {
     rose: { 2: "Darling, everyone at the boutique is talking about your posts! Have you been to Vintage Market yet? Treasures everywhere.", 4: "Influencer! I always knew you had an eye. The Glass Office crowd will love you.", 6: "Port Lumi Icon. Fashion Week has saved you a seat on the runway, my dear." },
     kai: { 3: "Your feed is getting good! Boho Beach just opened, I'm bringing my camera.", 5: "Style Star, huh? Neon Y2K lights up at night. Let's shoot there sometime!" },
@@ -181,6 +181,7 @@ const en = {
   hintRunway: "Tap a poster to see that rival · STAGE door = compete · trophy cabinet = your wins · EXIT to go back to Maple Lane",
   toRunway: "Welcome to Lumi Runway!", leaveRunway: "Back to Maple Lane",
   posterLocked: "A mystery rival… win more battles to find out who!",
+  posterZoneLocked: "A Vintage Market star… opens when Lina reaches level {n}!", posterZoneSoon: "A star from another district… coming soon!",
   cabinetT: "Lina's trophies: {n}/{all} rivals beaten!", cabinetNone: "No trophies yet. The first cup is waiting!",
   deskT: ["Ding! The front desk wishes Lina good luck.", "Lina signs the guest book with a little heart."],
   sofaT: ["So soft… the perfect spot to plan an outfit.", "Lina rests for a second before the show."],
@@ -217,7 +218,7 @@ const en = {
   rivalStyle: "Style: {s}", rivalScoreT: "Her score: {n}", myBestT: "Your best: {n}",
   rivalLv: "Lv {n}", rivalNewLv: "Beat her at Lv {n}: bonus coins + followers!", needStat: "This show needs <b>{s}</b>: every point of it on your outfit adds Charm.",
   charm: "Charm", statName: { sweet: "Sweet", chic: "Chic", cool: "Cool" }, rivalWins: "Beaten ×{n}",
-  rivalNew: "NEW", rivalLocked: "Beat the one before", rivalPrize: "First win: a limited item!",
+  rivalNew: "NEW", rivalLocked: "Beat the one before", rivalLockedLv: "Opens at level {n}", rivalPrize: "First win: a limited item!",
   judgesT: "Judges", judgeLikes: "{name} loves {s}", judgeRule: "Each judge gives up to 10: 4 for the theme, 6 for their taste. Wear at least 4 pieces for full marks. Then Charm is added: the stat the show needs, from every piece (hair too), divided by 3. Rivals level up every 7 days.",
   duelGo: "Get ready! 👠", duelLater: "Not now", duelToday: "One show a day. Come back tomorrow!", duelDone: "You've beaten every rival!",
   duelBar: "VS {name} · {th} · needs {s}", duelPts: "You: {n} ({s} +{c})", duelVs: "{name}: {n}", duelTip: "= fits the theme",
@@ -402,7 +403,7 @@ const vi = {
   midnight: "12 giờ đêm rồi… Lina buồn ngủ quá, về nhà ngủ thôi.",
   fsP: "Mọi kiểu cho chỗ này. Mua xong về nhà chọn dùng.", fsAll: "Xem cả bộ", backBtn: "Quay lại",
 
-  fansUp: "+{n} người theo dõi", lvUpT: "Lên cấp!", lvUpH: "Cấp {n} · {name}", lvUpZone: "{z} đã mở trên bản đồ!", lvUpZoneSoon: "{z} đã mở trên bản đồ. Phố bên trong còn đang xây, sắp có!", lvUpWeek: "Port Lumi Fashion Week sắp tới rồi!",
+  fansUp: "+{n} người theo dõi", lvUpT: "Lên cấp!", lvUpH: "Cấp {n} · {name}", lvUpZone: "{z} đã mở trên bản đồ!", lvUpZoneSoon: "{z} đã mở trên bản đồ. Phố bên trong còn đang xây, sắp có!", lvUpWeek: "Port Lumi Fashion Week sắp tới rồi!", lvUpRival: "Đối thủ mới ở Lumi Runway: {name} đã có áp phích trên bảng Street Stars!",
   lvMsg: {
     rose: { 2: "Cưng ơi, cả tiệm đang bàn về bài đăng của cưng đó! Ghé Vintage Market chưa? Toàn báu vật thôi.", 4: "Influencer! Ta biết ngay cưng có mắt thẩm mỹ mà. Dân Glass Office sẽ mê cưng cho xem.", 6: "Port Lumi Icon. Fashion Week đã chừa cho cưng một chỗ trên sàn diễn rồi đó." },
     kai: { 3: "Trang của cậu đẹp lên rồi đó! Boho Beach vừa mở, tớ mang máy ảnh theo nha.", 5: "Style Star cơ à? Neon Y2K về đêm sáng rực luôn. Hôm nào ra đó chụp nhé!" },
@@ -442,6 +443,7 @@ const vi = {
   hintRunway: "Chạm áp phích để xem đối thủ · cửa STAGE = vào thi · tủ cúp = các trận đã thắng · cửa EXIT để ra Maple Lane",
   toRunway: "Chào mừng tới Lumi Runway!", leaveRunway: "Ra lại Maple Lane",
   posterLocked: "Đối thủ bí ẩn… thắng thêm trận để biết là ai!",
+  posterZoneLocked: "Ngôi sao của Vintage Market… Lina lên cấp {n} là mở!", posterZoneSoon: "Ngôi sao của khu phố khác… sắp có!",
   cabinetT: "Tủ cúp của Lina: đã thắng {n}/{all} đối thủ!", cabinetNone: "Chưa có cúp nào. Cúp đầu tiên đang chờ Lina đó!",
   deskT: ["Ting! Quầy lễ tân chúc Lina thi tốt.", "Lina ký sổ khách kèm một trái tim nhỏ."],
   sofaT: ["Êm quá… chỗ lý tưởng để nghĩ bộ đồ.", "Lina ngồi nghỉ một chút trước giờ diễn."],
@@ -478,7 +480,7 @@ const vi = {
   rivalStyle: "Style: {s}", rivalScoreT: "Điểm của cô ấy: {n}", myBestT: "Điểm cao nhất của cậu: {n}",
   rivalLv: "Cấp {n}", rivalNewLv: "Thắng cô ấy ở cấp {n}: thêm xu + follower!", needStat: "Buổi diễn này cần <b>{s}</b>: điểm chỉ số đó trên bộ đồ cộng vào Sức hút.",
   charm: "Sức hút", statName: { sweet: "Sweet", chic: "Chic", cool: "Cool" }, rivalWins: "Đã thắng ×{n}",
-  rivalNew: "MỚI", rivalLocked: "Thắng người trước để mở", rivalPrize: "Thắng lần đầu: tặng 1 món đồ giới hạn!",
+  rivalNew: "MỚI", rivalLocked: "Thắng người trước để mở", rivalLockedLv: "Mở ở cấp {n}", rivalPrize: "Thắng lần đầu: tặng 1 món đồ giới hạn!",
   judgesT: "Giám khảo", judgeLikes: "{name} mê {s}", judgeRule: "Mỗi giám khảo chấm tối đa 10: 4 điểm hợp đề, 6 điểm hợp gu. Mặc ít nhất 4 món mới đủ điểm. Cộng thêm Sức hút: chỉ số buổi diễn cần của mọi món (cả tóc) chia 3. Cứ 7 ngày đối thủ lên một cấp.",
   duelGo: "Chuẩn bị! 👠", duelLater: "Để sau", duelToday: "Mỗi ngày một buổi diễn. Mai quay lại nha!", duelDone: "Cậu thắng hết các đối thủ rồi!",
   duelBar: "Đấu {name} · {th} · cần {s}", duelPts: "Cậu: {n} ({s} +{c})", duelVs: "{name}: {n}", duelTip: "= hợp đề",
