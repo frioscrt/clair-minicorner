@@ -78,6 +78,13 @@ button[disabled]{opacity:.5;cursor:default}
 .item .nm{position:absolute;bottom:3px;left:4px;right:4px;font-size:8.5px;line-height:1;text-align:center;color:var(--ink2)}
 .item.right{outline:2px solid #5bbf7f;outline-offset:-2px;background:rgba(143,220,154,.25)}
 .item.wrong{outline:2px solid #e0708f;outline-offset:-2px;background:rgba(255,159,184,.25)}
+.item.crossed{opacity:.45;filter:grayscale(.7)}
+.item.crossed::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:2px;background:#c9617f;transform:rotate(-18deg)}
+.ti{width:9px;height:9px;image-rendering:pixelated;vertical-align:-1px}
+.note .e .ti{width:16px;height:16px}
+.item .ti{width:9px;height:9px;filter:none;transition:none;transform:none}
+.item .stamp .ti{width:14px;height:14px}
+.lives .ti{width:8px;height:8px;vertical-align:0}
 .item .stamp{position:absolute;top:3px;right:4px;font-size:16px}
 .item.rare::before,.item.super::before{content:"";position:absolute;top:4px;left:5px;width:6px;height:6px;border-radius:50%;background:var(--lav2);box-shadow:0 0 0 1px #fff}
 .item.super::before{background:#e0a030}
@@ -130,6 +137,12 @@ button[disabled]{opacity:.5;cursor:default}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.6) rotate(-2deg);opacity:0}100%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1}}
 .shot{animation:pop .25s ease-out}
 @media (orientation:portrait){#rotate{display:grid}}
+/* màn Nâng cấp & trang trí dùng chung nằm ngoài sân khấu 480 × 270 nên không được phóng to: nút cỡ thật */
+.gt{--gt-bg:#2e2238;font-size:17px}
+.gt button{font-size:18px;min-height:34px;padding:0 12px;border-width:2px;border-radius:8px}
+.gt .pill{font-size:20px;padding:4px 10px;border-width:2px;border-radius:8px}
+.gt .coin-i{width:12px;height:12px}
+.gt .px{border-width:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -154,6 +167,11 @@ import { cardItems, newBoard, flip, hide, gridFor } from "./lat-hinh.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup } from "./luu.js";
 import { tr, getLang, setLang } from "./chu.js";
 import { linaPic, junoPic, thumb, iconUrl, H } from "./nguoi.js";
+import { CORNER, withBonus, missWith, hintFor } from "./goc.js";
+import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
+import { openCorner } from "../chung/goc-tiem-ui.js";
+import { iconURL } from "./icon.js";
+import { tagImg } from "./icon-trend.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"), layer = $("layer"), g = $("cv").getContext("2d");
@@ -172,6 +190,9 @@ addEventListener("resize", fit); fit();
 let save = NEW_SAVE;
 try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+// góc Nâng cấp & trang trí: đồ đã mua, đồ đang đặt, hiệu ứng (sai thêm, gạch món sai, lộ thẻ, xu thêm mỗi màn)
+let corner = cornerOf(save.corner, CORNER), fx = effects(corner, CORNER);
+function setCorner(c) { corner = c; fx = effects(corner, CORNER); }
 
 // ---------- ca làm ----------
 // day = { plan, lv, st, answers: [[mã món…] cho từng bộ], results: [{ right, of, pass }], ads: [true/false…] }
@@ -186,14 +207,15 @@ const imgOf = (code) => iconUrl(code);
 // icon chưa có (hoặc tải hỏng) thì thay bằng ảnh cắt từ người mẫu
 document.addEventListener("error", (e) => { const im = e.target; if (im.tagName === "IMG" && im.dataset.code && !im.dataset.fb) { im.dataset.fb = 1; im.src = thumb(im.dataset.code).toDataURL(); } }, true);
 const tagName = (t) => tr("tag." + t);
-const tagChip = (t, hit) => `<span class="chip${hit ? " hit" : ""}">${EMOJI[t] || ""} ${tagName(t)}</span>`;
+const tagChip = (t, hit) => `<span class="chip${hit ? " hit" : ""}">${EMOJI[t] ? tagImg(t) : ""} ${tagName(t)}</span>`;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const tagsOf = (code) => { const it = itemOf(code); return [...new Set([...it.styles, ...it.themes])].filter((t) => EMOJI[t]); };
 const trendText = (tags) => tags.map((t) => "#" + tagName(t)).join(" + ");
 function scene(kind, people = []) {
   stage.className = kind;
   g.clearRect(0, 0, QW, QH);
-  if (kind === "shop") drawShop(g); else if (kind === "shelf") drawShelf(g); else drawStudio(g);
+  const decor = decorOf(corner, CORNER);
+  if (kind === "shop") drawShop(g, decor); else if (kind === "shelf") drawShelf(g, decor); else drawStudio(g);
   for (const [pic, x, y] of people) g.drawImage(pic, x, y);
   if (kind === "shop") drawCounter(g);
   layer.innerHTML = "";
@@ -223,7 +245,7 @@ function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on
 
 // bảng trend ghim trên tường tiệm
 function board(marks = []) {
-  const notes = day.plan.collections.map((c, i) => `<div class="note ${marks[i] || ""}"><span class="e">${c.tags.map((t) => EMOJI[t]).join("")}</span>${c.tags.map((t) => "#" + tagName(t)).join("<br>")}</div>`).join("");
+  const notes = day.plan.collections.map((c, i) => `<div class="note ${marks[i] || ""}"><span class="e">${c.tags.map((t) => tagImg(t)).join("")}</span>${c.tags.map((t) => "#" + tagName(t)).join("<br>")}</div>`).join("");
   el(`<h4>${tr("boardT")}</h4><div class="notes">${notes}</div>`, "board", { left: BOARD.x, top: BOARD.y, width: BOARD.w, height: BOARD.h });
 }
 
@@ -235,8 +257,27 @@ function showOpen() {
   const first = save.day === 1;
   const b = el(`${tr(first ? "junoHi" : "junoHi2")}${first ? `<small>${tr("rules")}</small>` : ""}
     <small>${tr("lv", { n: day.lv.level })} · ${day.lv.to ? tr("xpTo", { a: save.xp - day.lv.from, b: day.lv.to - day.lv.from }) : tr("xpMax")}</small>
-    <div class="row"><button class="pink" data-go>${tr("startBtn")} ▸</button></div>`, "bub px left", { left: 96, top: 148, width: first ? 246 : 200, "--tailY": "8px" });
+    <div class="row"><button class="pink" data-go>${tr("startBtn")} ▸</button><button class="lavb" data-corner>${tr("cornerBtn")}</button></div>`, "bub px left", { left: 96, top: 148, width: first ? 246 : 200, "--tailY": "8px" });
   b.querySelector("[data-go]").onclick = () => quiz(0, 0);
+  b.querySelector("[data-corner]").onclick = showCorner;
+}
+
+// ---------- góc Nâng cấp & trang trí (màn toàn cảnh dùng chung, ../chung/goc-tiem-ui.js) ----------
+function drawShopScene(c2, decor, cn, now, thumb) {
+  drawShop(c2, decor);
+  if (thumb) return;
+  c2.drawImage(junoPic("happy"), JUNO_X, FLOOR - H - 12);
+  c2.drawImage(linaPic("smile"), 350, FLOOR - H);
+  drawCounter(c2);
+}
+function showCorner() {
+  openCorner({
+    cat: CORNER, corner, coins: save.coins, lv: levelOf(save.xp).level, QW, QH, drawScene: drawShopScene,
+    t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
+    icon: (id) => iconURL(id),
+    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); hud(); },
+    onClose: () => showOpen(),
+  });
 }
 
 // ---------- 2. quiz: cận cảnh kệ trưng bày, 4 món, chạm món hợp trend ----------
@@ -257,13 +298,15 @@ function quiz(ci, qi) {
     layer.appendChild(b);
     return b;
   });
+  // sổ tay trend: gạch sẵn một món sai
+  if (fx.hint) { const h = items.find((x) => x.dataset.code === hintFor(q, day.plan.seed + ci * 7 + qi)); if (h) { h.classList.add("crossed"); h.disabled = true; h.title = tr("hintT"); } }
   let done = false;
   items.forEach((b) => b.onclick = async () => {
     if (done) return; done = true;
     const code = b.dataset.code, ok = code === q.answer;
     day.answers[ci][qi] = code;
     b.classList.add(ok ? "right" : "wrong");
-    b.insertAdjacentHTML("beforeend", `<span class="stamp">${ok ? "✅" : "❌"}</span>`);
+    b.insertAdjacentHTML("beforeend", `<span class="stamp">${tagImg(ok ? "right" : "wrong")}</span>`);
     if (!ok) items.find((x) => x.dataset.code === q.answer).classList.add("right");
     // mỗi ô hiện nhãn của món để người chơi hiểu vì sao đúng/sai (nhãn của trend tô hồng)
     for (const x of items) x.insertAdjacentHTML("beforeend", `<span class="tg">${tagsOf(x.dataset.code).sort((a, b) => col.tags.includes(b) - col.tags.includes(a)).slice(0, 2).map((t) => tagChip(t, col.tags.includes(t))).join("")}</span>`);
@@ -282,7 +325,7 @@ function collectionDone(ci) {
   // bày lại 4 món đúng của bộ lên kệ
   col.questions.forEach((q, i) => {
     const c = CUBBY(i), it = itemOf(q.answer), mine = day.answers[ci][i] === q.answer;
-    el(`<img alt="" data-code="${q.answer}" src="${imgOf(q.answer)}"><span class="stamp">${mine ? "✅" : "❌"}</span><span class="nm">${it.name}</span>`, "item " + it.rarity,
+    el(`<img alt="" data-code="${q.answer}" src="${imgOf(q.answer)}"><span class="stamp">${tagImg(mine ? "right" : "wrong")}</span><span class="nm">${it.name}</span>`, "item " + it.rarity,
       { left: c.x, top: c.y, width: c.w, height: c.h });
   });
   const last = ci + 1 >= COLLECTIONS;
@@ -304,7 +347,7 @@ function studio(ci) {
   const col = day.plan.collections[ci], lv = day.lv;
   const passed = day.results.map((r, i) => (r.pass ? i : -1)).filter((i) => i >= 0), n = passed.indexOf(ci) + 1;
   const seed = day.plan.seed + ci * 131;
-  const codes = cardItems(col, day.st, lv.pairs, seed), b = newBoard(codes, lv.miss, seed + 1);
+  const codes = cardItems(col, day.st, lv.pairs, seed), b = newBoard(codes, missWith(lv.miss, fx), seed + 1);
   scene("studio", [[linaPic("motivated"), 10, FLOOR - H]]);
   const [cols, rows] = gridFor(codes.length), gap = 6;
   const cw = Math.min(62, Math.floor((TABLE.w - gap * (cols - 1)) / cols)), ch = Math.min(70, Math.floor((TABLE.h - gap * (rows - 1)) / rows));
@@ -322,10 +365,12 @@ function studio(ci) {
   });
   const paint = () => {
     b.cards.forEach((c, i) => { els[i].classList.toggle("open", c.open); els[i].classList.toggle("done", c.done); });
-    side.innerHTML = `${tr("pairsLeft")}: ${b.found}/${b.pairs}<br>${tr("missLeft")}<div class="lives">${Array.from({ length: b.miss }, (_, k) => `<i class="${k < b.missed ? "gone" : ""}">💗</i>`).join("")}</div>`;
+    side.innerHTML = `${tr("pairsLeft")}: ${b.found}/${b.pairs}<br>${tr("missLeft")}<div class="lives">${Array.from({ length: b.miss }, (_, k) => `<i class="${k < b.missed ? "gone" : ""}">${tagImg("life")}</i>`).join("")}</div>`;
   };
   paint();
   let busy = false;
+  // đèn studio: mọi thẻ lộ mặt 1,5 giây rồi úp lại
+  if (fx.peek) { busy = true; els.forEach((x) => x.classList.add("open")); wait(1500).then(() => { els.forEach((x) => x.classList.remove("open")); busy = false; }); }
   grid.onclick = async (e) => {
     const d = e.target.closest(".card"); if (!d || busy) return;
     const i = +d.dataset.i, ev = flip(b, i);
@@ -354,7 +399,7 @@ async function adDone(ci, win, passed, col) {
 // ---------- 4. hết ca: về tiệm, hoá đơn trên quầy ----------
 function showSummary() {
   const cols = day.results.filter((r) => r.pass).length, ads = day.ads.filter(Boolean).length;
-  const pay = payFor(ads);
+  const pay = withBonus(payFor(ads), ads, fx);   // màn LED: thêm xu mỗi màn quảng cáo
   const before = levelOf(save.xp), after = levelOf(save.xp + ads), best = pay.total > save.best && save.day > 1;
   scene("shop", [[junoPic(ads ? "happy" : "smile"), JUNO_X, FLOOR - H - 12], [linaPic(ads ? "happy" : "smile"), 220, FLOOR - H]]);
   board(day.results.map((r, i) => (day.ads[i] ? "done" : "miss")));
@@ -363,7 +408,7 @@ function showSummary() {
   const r = el(`<h4>${tr("sumT")} · ${tr("day", { n: save.day })}</h4><div class="l">
       <span>${tr("sumCols")}</span><b>${cols}/${COLLECTIONS}</b><span>${tr("sumAds")}</span><b>${ads}/${cols}</b>
       <span>${tr("wage")}</span><b>${pay.wage}</b><span>${tr("commission")}</span><b>${pay.commission}</b>
-      ${pay.bonus ? `<span>${tr("bonus")}</span><b>${pay.bonus}</b>` : ""}
+      ${pay.bonus ? `<span>${tr("bonus")}</span><b>${pay.bonus}</b>` : ""}${pay.led ? `<span>${tr("corner.names.ledBoard")}</span><b>${pay.led}</b>` : ""}
       <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${pay.total}</b></div>
       ${best ? `<p>★ ${tr("best")}</p>` : ""}${lvNote}
       <div class="row" style="display:flex;justify-content:center;margin-top:4px"><button class="pink" data-next>${tr("nextDay")} ▸</button></div>`, "receipt", { left: 330, top: 60, width: 140 });
@@ -403,7 +448,7 @@ $("restoreFile").addEventListener("change", () => {
     if (!d) { toast(tr("bkBad")); return; }
     $("box").innerHTML = `<p><b>${tr("bkQ")}</b></p><p>${tr("bkP", { d: d.day, c: d.coins })} ${tr("midShift")}</p>
       <button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button>`;
-    $("box").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); $("sheet").hidden = true; toast(tr("bkOpened")); showOpen(); };
+    $("box").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); setCorner(cornerOf(save.corner, CORNER)); $("sheet").hidden = true; toast(tr("bkOpened")); showOpen(); };
     $("box").querySelector("[data-no]").onclick = () => ($("sheet").hidden = true);
   };
   rd.readAsText(f);

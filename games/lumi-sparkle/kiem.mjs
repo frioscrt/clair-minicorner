@@ -4,6 +4,10 @@ import { dayPlan, grade, payFor, levelOf, levelInfo, LEVELS, stockFor, itemOf, f
 import { cardItems, newBoard, flip, hide, gridFor } from "./lat-hinh.js";
 import { makeSave, readSave, endDay, NEW_SAVE, parseBackup, backupText } from "./luu.js";
 import { DICTS } from "./chu.js";
+import { CORNER, withBonus, missWith, hintFor } from "./goc.js";
+import { ICONS } from "./icon.js";
+import { TAG_ICONS } from "./icon-trend.js";
+import { cornerOf, whyNot, buy, place, decorOf, effects, slotAt, checkCatalog } from "../chung/goc-tiem.js";
 
 let pass = 0, fail = 0;
 function eq(name, got, want, expectFail = false) {
@@ -123,6 +127,39 @@ eq("file game khác không mở", parseBackup(JSON.stringify({ game: "lumi-bouti
 const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keys(v, p + k + ".") : [p + k])).sort();
 eq("tiếng Anh và tiếng Việt cùng khoá", keys(DICTS.en).filter((k) => !keys(DICTS.vi).includes(k)).concat(keys(DICTS.vi).filter((k) => !keys(DICTS.en).includes(k))), []);
 eq("có tên cho mọi nhãn trend", [...TREND_STYLES, ...TREND_THEMES].filter((t) => !DICTS.vi.tag[t] || !DICTS.en.tag[t]), []);
+
+// ---------- góc Nâng cấp & trang trí ----------
+eq("danh mục góc tiệm không lỗi (id trùng, thiếu đồ mặc định, giá)", checkCatalog(CORNER), []);
+const cIds = [...CORNER.upgrades.map((u) => u.id), ...CORNER.slots.flatMap((x) => x.items.map((d) => d.id))];
+eq("mọi món, mọi chỗ có tên Anh/Việt, nâng cấp có mô tả và icon 16 × 16", [...cIds.filter((id) => !DICTS.vi.corner.names[id] || !DICTS.en.corner.names[id]),
+  ...CORNER.slots.map((x) => x.id).filter((id) => !DICTS.vi.corner.slots[id]), ...CORNER.upgrades.map((u) => u.id).filter((id) => !DICTS.vi.corner.desc[id]),
+  ...CORNER.upgrades.map((u) => u.id).filter((id) => !ICONS[id] || ICONS[id].length !== 16 || ICONS[id].some((r) => r.length !== 16))], []);
+const C0 = cornerOf(readSave({ v: 1, day: 4, coins: 50 }).corner, CORNER);
+eq("ván cũ chưa có góc tiệm: trống, tiệm như bản đầu", [C0, decorOf(C0, CORNER)],
+  [{ owned: [], decor: {} }, { wall: "wallMint", floor: "floorHoney", lamp: "lampStar", sign: "signLav", plant: "plantNone", rug: "rugNone" }]);
+eq("thiếu xu / chưa đủ cấp thì không mua được", [whyNot(C0, CORNER, { coins: 150, lv: 1 }, "camera"), whyNot(C0, CORNER, { coins: 999, lv: 2 }, "ledBoard")], ["coins", "level"]);
+let CB = buy(C0, CORNER, { coins: 230, lv: 1 }, "camera");
+eq("mua máy ảnh: trừ xu, chụp quảng cáo sai thêm 2 lần", [CB.ok, CB.coins, missWith(levelInfo(1).miss, effects(CB.corner, CORNER))], [true, 30, 12]);
+CB = buy(CB.corner, CORNER, { coins: 300, lv: 2 }, "floorTerrazzo");
+eq("mua sàn đá mài: đặt vào tiệm luôn; đổi về sàn gỗ được, sàn đá vẫn còn", [decorOf(CB.corner, CORNER).floor, decorOf(place(CB.corner, CORNER, "floorHoney"), CORNER).floor, place(CB.corner, CORNER, "floorHoney").owned.includes("floorTerrazzo")],
+  ["floorTerrazzo", "floorHoney", true]);
+eq("ván có id lạ / đặt đồ chưa mua: bỏ đi", cornerOf({ owned: ["xyz", "rugLav"], decor: { rug: "rugCheck", wall: "lampGlobe" } }, CORNER), { owned: ["rugLav"], decor: {} });
+const FX = effects({ owned: CORNER.upgrades.map((u) => u.id), decor: {} }, CORNER);
+eq("đủ 4 nâng cấp: hiệu ứng cộng đúng", FX, { miss: 2, hint: 1, peek: 1, perAd: 10 });
+eq("màn LED: 3 màn xong được 230 + 30 xu, không màn nào thì vẫn 50", [withBonus(payFor(3), 3, FX).total, withBonus(payFor(3), 3, FX).led, withBonus(payFor(0), 0, FX).total], [260, 30, 50]);
+eq("chưa mua gì thì tiền và lượt sai y như cũ", [withBonus(payFor(2), 2, effects(C0, CORNER)).total, missWith(9, effects(C0, CORNER))], [payFor(2).total, 9]);
+let hb = [];
+for (let d = 1; d <= 30; d++) for (const c of dayPlan(d, levelOf(0)).collections) for (const q of c.questions) {
+  const h = hintFor(q, d);
+  if (!h || h === q.answer || !q.options.includes(h) || hintFor(q, d) !== h) hb.push([d, q]);
+}
+eq("sổ tay trend: luôn gạch một món sai (không bao giờ gạch món đúng), chơi lại gạch y vậy", hb.slice(0, 2), []);
+eq("chạm bảng hiệu, cây, thảm, đèn, tường trống chọn đúng chỗ", [slotAt(CORNER, 70, 70).id, slotAt(CORNER, 147, 170).id, slotAt(CORNER, 254, 250).id, slotAt(CORNER, 300, 26).id, slotAt(CORNER, 330, 100).id],
+  ["sign", "plant", "rug", "lamp", "wall"]);
+eq("góc tiệm đi theo file sao lưu, xong ca vẫn giữ", [parseBackup(backupText(makeSave({ day: 3, corner: CB.corner }))).corner, endDay(makeSave({ corner: CB.corner }), { cols: 1, ads: 1, pay: payFor(1) }).corner], [CB.corner, CB.corner]);
+eq("CA CỐ Ý SAI: mua được bóng disco khi mới cấp 1", buy(C0, CORNER, { coins: 9999, lv: 1 }, "lampDisco").ok, true, true);
+
+eq("mọi nhãn trend + tim, đúng, sai có icon pixel 16 × 16", [...TREND_STYLES, ...TREND_THEMES, "life", "right", "wrong"].filter((t) => !TAG_ICONS[t] || TAG_ICONS[t].length !== 16 || TAG_ICONS[t].some((r) => r.length !== 16)), []);
 
 // ca cố ý sai: 2/4 mà đòi đạt
 eq("CA CỐ Ý SAI: 2/4 phải đạt", grade(col, [W[0], W[1], A[2], A[3]]).pass, true, true);
