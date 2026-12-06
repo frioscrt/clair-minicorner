@@ -2210,6 +2210,8 @@ function artPreview(cv, scene, ver) {
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
 const ART_PREVIEW = {
+  photo: (g, ver, se) => { g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); ["park", "cafe", "sea"].forEach((k, i) => { const c = document.createElement("canvas"); c.width = PW; c.height = PH; drawBackdrop(c.getContext("2d"), k, se, ver); g.drawImage(c, 14 + i * 126, 24); }); },
+  gallery: (g, ver) => { const e = Array.from({ length: 10 }, (_, i) => ({ state: i < 3 ? "empty" : "locked", stars: 0 })); g.drawImage(drawGallery(e, 0, ver), -20, 0); },
   sewing: (g, ver) => g.drawImage(drawSewing(ver), -40, 0),
   house: (g, ver, se) => { g.fillStyle = "#bfe8ff"; g.fillRect(0, 0, BASE_W, RH); g.drawImage(drawHouse(se, ver), -20, 0); },
   lane: (g, ver, se) => { const cx = 300; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawLane(se, !!house.bought, ver), -cx, 0); },
@@ -2222,7 +2224,7 @@ function openArt() {
   const c = $("sheetCard");
   c.querySelectorAll("[data-scene]").forEach((b) => artPreview(b.querySelector("canvas"), b.dataset.scene, b.dataset.ver));
   c.querySelectorAll("[data-scene]").forEach((b) => b.onclick = () => {
-    setArt(b.dataset.scene, b.dataset.ver); fit(); houseFurniKey = ""; houseSeason = ""; sewLayer = null; openArt();
+    setArt(b.dataset.scene, b.dataset.ver); fit(); houseFurniKey = ""; houseSeason = ""; galKey = ""; sewLayer = null; openArt();
   });
   c.querySelector("[data-close]").onclick = closeSheet;
 }

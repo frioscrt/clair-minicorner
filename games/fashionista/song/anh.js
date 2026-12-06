@@ -1,5 +1,7 @@
 // Phông nền tấm ảnh chụp với Kai (Đợt 1 nhiệm vụ). Vẽ bằng code, kiểu pixel, khung PW×PH; Lina (72×144) đứng giữa.
 // at: "park" | "street" | "cafe" | "sea" | "night" | "garden" (xem SHOOTS trong song/viec.js).
+import { artOf } from "./ban-ve.js";
+import { SCENES_NEW } from "./anh-moi.js";
 export const PW = 120, PH = 150;
 const LEAF = { spring: ["#7cc576", "#ffc4d8"], summer: ["#4fa85a", "#3d8f4a"], autumn: ["#e0913a", "#c9603a"], winter: ["#dfe8f0", "#b8c6d6"] };
 
@@ -86,9 +88,11 @@ const SCENES = {
 };
 
 // vẽ phông vào g (đã cỡ PW×PH)
-export function drawBackdrop(g, at, season) {
+// ver: "new" = bản vẽ lại 06/12 (song/anh-moi.js), "old" = bản cũ (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawBackdrop(g, at, season, ver = artOf("photo")) {
   g.imageSmoothingEnabled = false;
-  (SCENES[at] || SCENES.street)(g, season);
+  const S = ver === "new" ? SCENES_NEW : SCENES;
+  (S[at] || S.street)(g, season);
 }
 // góc ảnh: Lina đứng ở đâu, đứng tới chân y nào
 export const STAND = { x: (PW - 72) / 2, foot: 142 };
