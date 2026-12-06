@@ -1601,6 +1601,8 @@ function artPreview(cv, scene, ver) {
   const vr = scene === "room" ? ver : artOf("room"), vf = scene === "furni" ? ver : artOf("furni"), se = season();
   cv.width = BASE_W; cv.height = RH;
   const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+  // phố chính: khúc trước cửa nhà Lina tới tiệm (x 120–520), ban ngày
+  if (scene === "street") { const cx = 120; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawStreet(se, ver), -cx, 0); drawShopSign(g, cx, true); return; }
   drawSky(g, 0, 600, se, 0); g.drawImage(drawStatic(BASE_W, se, vr), 0, 0);
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
