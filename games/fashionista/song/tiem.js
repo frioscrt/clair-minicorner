@@ -68,6 +68,8 @@ SHOPS.vshoes = { ...SHOPS.shoes, id: "vshoes", seed: 503, style: "vintage" };
 // Phiên 3.5a: Boho Beach: DRIFTWOOD (quần áo) + SANDY TOES (giày), luôn style boho.
 SHOPS.bclothes = { ...SHOPS.boutique, id: "bclothes", seed: 601, style: "boho" };
 SHOPS.bshoes = { ...SHOPS.shoes, id: "bshoes", seed: 709, style: "boho" };
+// Phiên 3.6a: Glass Office: THE TAILORED (quần áo, luôn style office). Tiệm giày của khu là Lumi Sparkle cũ (vẫn xoay style theo ngày).
+SHOPS.gclothes = { ...SHOPS.boutique, id: "gclothes", seed: 811, style: "office" };
 const cfgOf = (k) => typeof k === "string" ? SHOPS[k] || SHOPS.boutique : k || SHOPS.boutique;
 export const sellsIn = (k, c) => !!c && cfgOf(k).slots.includes(c.slot) && !isLimited(c);
 export const sellsHere = (c) => sellsIn("boutique", c);

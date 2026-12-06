@@ -591,8 +591,8 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.3c: bài Innex cố định theo ngày", JSON.stringify(postsOn(12)) === JSON.stringify(postsOn(12)), true);
   const all = []; for (let d = 1; d <= 200; d++) all.push(...postsOn(d));
   eq("3.3c: bài đăng đúng chỗ, đúng khung giờ của chỗ đó", all.every((p) => { const sp = SPOTS[p.who].find((s) => s.x === p.x); return sp && p.min >= sp.h[0] * 60 && p.min < sp.h[1] * 60; }), true);
-  eq("3.3c: ai cũng có đăng, không ngày nào quá 5 bài (3.4 thêm Hazel, 3.5a thêm Willow)", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 5], [true, true]);
-  eq("3.4: bài của Mira, Rose, Kai không đổi khi thêm Hazel", postsOn(12).filter((p) => p.who !== "hazel" && p.who !== "willow").map((p) => p.who + p.min).join(), "mira705");
+  eq("3.3c: ai cũng có đăng, mỗi người tối đa 1 bài một ngày (3.4 thêm Hazel, 3.5a Willow, 3.6a Audrey: tối đa 6)", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 6], [true, true]);
+  eq("3.4: bài của Mira, Rose, Kai không đổi khi thêm Hazel", postsOn(12).filter((p) => !["hazel", "willow", "audrey"].includes(p.who)).map((p) => p.who + p.min).join(), "mira705");
   eq("3.4: bài Hazel chụp ở Vintage Market, chỉ hiện từ cấp 2", [all.filter((p) => p.who === "hazel").every((p) => p.street === "vmarket"), feedAt({ day: 30, min: 1439 }, 30, 1).some((p) => p.who === "hazel"), feedAt({ day: 30, min: 1439 }, 30, 2).some((p) => p.who === "hazel")], [true, false, true]);
   eq("3.3c: bài hôm nay chưa tới giờ thì chưa hiện", feedAt({ day: 30, min: 7 * 60 }).some((p) => p.day === 30), false);
   eq("3.3c: bảng tin chỉ lấy 3 ngày gần nhất, mới nhất lên đầu", (() => { const f = feedAt({ day: 30, min: 23 * 60 }); return [f.every((p) => p.day >= 28), f.every((p, i) => i === 0 || f[i - 1].day * 1440 + f[i - 1].min >= p.day * 1440 + p.min)]; })(), [true, true]);
@@ -763,6 +763,25 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.5a: lưu ván trong Driftwood, mở lại giữ chỗ và kệ", [sv.place.where, sv.place.x, sv.shops.bclothes.codes.length], ["bclothes", 300, 12]);
   const sb = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "bbeach", x: 1100 } }))));
   eq("3.5a: lưu ván trên phố Boho Beach, mở lại giữ chỗ", [sb.place.where, sb.place.x], ["bbeach", 1100]);
+}
+
+// ---- phiên 3.6a: Glass Office ----
+{
+  const gz = ZONES.find((z) => z.id === "glass");
+  eq("3.6a: Glass Office mở ở cấp 4, đi tới phố goffice, ghim nằm trong khu", [gz.place, zoneOpen(gz, 3), zoneOpen(gz, 4), zoneAt(gz.pin[0], gz.pin[1])?.id], ["goffice", false, true, "glass"]);
+  const gc = shopStock("gclothes", 9, CATALOG, 4);
+  eq("3.6a: The Tailored luôn style office, bán quần áo, đủ món theo cấp", [[1, 2, 5, 13].every((d) => shopStock("gclothes", d, CATALOG).style === "office"), gc.codes.map((c) => CATALOG.find((x) => x.code === c)).every((c) => sellsIn("gclothes", c)), gc.codes.length], [true, true, 14]);
+  const au = npcById("audrey");
+  eq("3.6a: Audrey sáng thứ Hai ở quầy cà phê Glass Office, không hiện ở phố khác", [whereIs(au, { day: 1, min: 500 }), onStreet({ day: 1, min: 500 }, "goffice").map((o) => o.npc.id), onStreet({ day: 1, min: 500 }).some((o) => o.npc.id === "audrey")],
+    [{ at: "kiosk", x: 1100, street: "goffice" }, ["audrey"], false]);
+  eq("3.6a: Audrey trưa ở ghế, tối ở đài phun nước; Chủ nhật đọc sách trên ghế", [whereIs(au, { day: 2, min: 750 })?.at, whereIs(au, { day: 3, min: 1100 })?.at, whereIs(au, { day: 7, min: 700 })?.at, whereIs(au, { day: 7, min: 1100 })], ["bench", "fountain", "bench", null]);
+  eq("3.6a: Audrey thích office, đủ lời thoại hai thứ tiếng, có trong danh bạ", [au.likes.includes("office"), ["intro", "morning", "afternoon", "evening", "love", "like", "meh", "again", "m5", "m10", "beachDay"].every((k) => LINES.audrey[k]?.en?.length && LINES.audrey[k]?.vi?.length), PEOPLE.includes("audrey")], [true, true, true]);
+  const aw = []; for (let d = 1; d <= 200; d++) aw.push(...postsOn(d).filter((p) => p.who === "audrey"));
+  eq("3.6a: bài Audrey chụp ở Glass Office, chỉ hiện từ cấp 4", [aw.length > 30, aw.every((p) => p.street === "goffice"), feedAt({ day: 30, min: 1439 }, 30, 3).some((p) => p.who === "audrey"), feedAt({ day: 30, min: 1439 }, 30, 4).some((p) => p.who === "audrey")], [true, true, false, true]);
+  const sg = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "gclothes", x: 300 }, shops: { gclothes: shopToday("gclothes", 9, null, CATALOG, 4) } }))));
+  eq("3.6a: lưu ván trong The Tailored, mở lại giữ chỗ và kệ", [sg.place.where, sg.place.x, sg.shops.gclothes.codes.length], ["gclothes", 300, 14]);
+  const sp = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "goffice", x: 1200 } }))));
+  eq("3.6a: lưu ván trên phố Glass Office, mở lại giữ chỗ", [sp.place.where, sp.place.x], ["goffice", 1200]);
 }
 
 // ---- phiên 3.5b: đối thủ khu Sienna + rương ẩn trên bãi ----

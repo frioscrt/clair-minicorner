@@ -36,7 +36,9 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [ ] 3.5 Boho Beach (cấp 3), chia 2 PR như 3.4 (Claude đề xuất 06/12):
     - [x] 3.5a phố + tiệm DRIFTWOOD (quần áo) + SANDY TOES (giày) + NPC Willow (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
     - [x] 3.5b đối thủ khu Sienna (khung 2 bảng STREET STARS) + rương ẩn (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất). Cách chơi rương: **Clair chọn 06/12 "dò rương trên bãi"**: mỗi ngày 1 rương vùi ở chỗ ngẫu nhiên trên bãi (cố định theo ngày), cát lấp lánh gợi ý chỗ, chạm vào để đào. (Đã gạt: bản đồ kho báu, nhặt vỏ sò đổi rương.)
-  - [ ] 3.6 Glass Office (cấp 4): phố, tiệm, NPC, đối thủ, hộp quà nhãn hàng.
+  - [ ] 3.6 Glass Office (cấp 4), chia 2 PR như 3.4/3.5:
+    - [x] 3.6a phố + THE TAILORED (quần áo công sở) + Lumi Sparkle dời lên phố + NPC Audrey (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
+    - [ ] 3.6b đối thủ khu (khung 3 bảng STREET STARS, mở cấp 4) + hộp quà nhãn hàng ở tủ gửi đồ sảnh Lumi Tower. Cách chơi hộp quà: **Clair chọn 06/12 "nhãn hàng nhờ đăng bài"**: nhãn hàng nhắn tin (app Tin nhắn) nhờ đăng bài mặc ≥2 món style của nhãn; đăng đạt thì sáng hôm sau có hộp quà ở tủ gửi đồ sảnh Lumi Tower (`LOCKER` ở `song/pho-5.js`), chạm để mở ra món. (Đã gạt: hộp bất ngờ theo follower, thẻ nhãn hàng sưu tầm.) Số nhãn, tần suất lời nhờ, quà ra gì: Claude đặt mặc định khi làm.
   - [ ] 3.7 Neon Y2K (cấp 5): phố, tiệm, NPC, đối thủ, sự kiện đêm.
   - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
   - Khu nào quá to cho một phiên (vẽ phố + vào trong tiệm + trò riêng) thì chia đôi.
@@ -215,6 +217,13 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Phiên 3.6a: phố Glass Office, PR chờ Clair gộp.**
+  - Phố `song/pho-5.js` (rộng 1500, theo bố cục prompt tờ 16): biển MAP · cổng GLASS OFFICE · toà **LUMI SPARKLE** (tiệm giày cũ, nay đứng trên phố này; ra cửa tiệm thì về phố Glass Office, 21h đóng cửa cũng ra phố này; chấm Lumi Sparkle trên bản đồ vẫn giữ làm lối tắt) · bồn cây + ghế dài · **THE TAILORED** (quần áo, kệ luôn style office; bên trong dùng phòng Lumi Boutique đổi màu công sở `TAILOR_THEME`, có ảnh tờ 16 thì vẽ riêng) · quầy cà phê · sảnh **Lumi Tower** + tủ gửi đồ (chỗ để hộp quà 3.6b, `LOCKER`) · đài phun nước tượng ruy băng · trạm xe buýt. Đêm: toà kính sáng lấm tấm, đèn đường.
+  - NPC **Audrey** (PR nhãn hàng trong Lumi Tower, gu office + elegant): T2–T6 quầy cà phê 8–10h, ghế 12–14h, đài phun nước 18–20h; T7 quầy 10–13h, đài phun nước 15–19h; CN ghế 11–16h. Gặp lần đầu nhắn số; đăng Innex từ cấp 4. Chủ The Tailored: Ivy. **Tên Audrey, Ivy, The Tailored, Lumi Tower là tạm của Claude.**
+  - Sửa kèm: bảng TODAY trong tiệm vẽ bằng chữ điểm ảnh không dấu, bản Việt ra "C NG S" → nay luôn ghi tên style tiếng Anh.
+  - `kiem-gio.mjs` 462 ca + ca cố ý sai (giới hạn bài Innex/ngày nâng 5 → 6 vì thêm Audrey). Thử Playwright iPad ngang (Việt) + điện thoại ngang (Anh): bản đồ, phố, vào/ra Lumi Sparkle, vào The Tailored, quầy cà phê, đêm; không lỗi. Ảnh ở thư mục dự án `fashionista/dot-3-6/`. Chưa thử máy thật.
+  - Phiên sau: 3.6b (đối thủ khu + hộp quà nhãn hàng), cần Clair chọn cách chơi hộp quà trước.
 
 - 06/12 · **Phiên 3.5b: đối thủ khu Sienna + rương ẩn trên bãi Boho Beach, PR chờ Clair gộp.**
   - **Sienna** (`ZONE_RIVALS` ở `song/thi.js`, nối sau Margaret): boho lễ hội, đề Concert, đòi Cool (khác Nina boho đi biển, Sweet), 130 xu, thắng lần đầu tặng đồ giới hạn loại fantasy, 200 follower. Mở khi Lina tới cấp 3. Khung thứ hai bảng STREET STARS ở sảnh Runway tự hiện; tấm Lên cấp 3 tự ghi dòng đối thủ mới. Bộ cấp 1 được 24 điểm (cấp 2: 26, cấp 3: 28). **Tên Sienna, lời thoại, số xu là tạm của Claude.**
