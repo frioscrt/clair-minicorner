@@ -614,3 +614,35 @@ button.rank{border:0;font:inherit;cursor:pointer}
 .badge{background:#f2647e;box-shadow:0 -1px #a8344f,0 1px #a8344f,-1px 0 #a8344f,1px 0 #a8344f,inset 0 1px #ff9db0}
 .badge.dot{box-shadow:0 -1px #a8344f,0 1px #a8344f,-1px 0 #a8344f,1px 0 #a8344f,inset 1px 1px #ffb3c2}
 .icon:active canvas,.wal-a:active canvas{transform:translateY(1px);filter:brightness(.9)}
+
+/* ---------- Vẽ lại tờ 1 (06/12/2026): vỏ máy hồng tô khối + viền kem (canvas, js/dien-thoai.js), hình nền trời chia dải,
+   đồng hồ kem/tím oải hương, ô Hôm nay cạnh Cài đặt (Clair chọn), dock hồng mờ. Bỏ viền mực gần đen. ---------- */
+.shell-art{position:absolute;left:-2px;top:0;pointer-events:none}
+.bare .shell-art{display:none}
+.shell{position:relative}
+.shell,.shell-pink,.bezel{background:none;clip-path:none}
+.shell{padding:1px}.shell-pink{padding:7px}.bezel{padding:3px}
+.bare .shell,.bare .shell-pink,.bare .bezel{padding:0}
+.notch{display:none}
+.status{color:#5a3a4a}
+.batt i{background:#6fc597}
+.batt i.off{box-shadow:inset 0 0 0 1px #a58c9b66}
+.batt .bk{box-shadow:0 -1px #7a5a6e,0 1px #7a5a6e,-1px 0 #7a5a6e,1px 0 #7a5a6e}
+.batt .tip{background:#7a5a6e}
+.batt .low{background:#ff8f6b}
+.clock{margin-top:4px}
+.date{display:flex;align-items:center;gap:4px;color:#6b4a6e;margin-top:2px;text-shadow:1px 0 #ffffffaa,-1px 0 #ffffffaa,0 1px #ffffffaa}
+.date i{width:5px;height:5px;background:#ff9fb8;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.icon span{color:#4a3a52}
+.widget{grid-column:span 3;align-self:start;margin:3px 4px 0 2px;width:auto;height:30px;padding:0 6px;display:flex;align-items:center;gap:4px;
+  background:none;box-shadow:none;clip-path:none;border-style:solid;border-color:transparent;border-width:4px 4px 5px;
+  border-image-slice:4 4 5 fill;border-image-width:4px 4px 5px;border-image-source:var(--p-widget)}
+.widget .num{font-size:14px;line-height:14px;color:#5a3a4a}
+.widget .sep{width:1px;height:14px;background:#e3c9b8;margin:0 2px}
+.widget .bolts{display:flex;gap:2px}
+.widget:active{transform:translateY(1px);filter:brightness(.96)}
+.dock{background:none;clip-path:none;border-style:solid;border-color:transparent;border-width:4px 4px 5px;
+  border-image-slice:4 4 5 fill;border-image-width:4px 4px 5px;border-image-source:var(--p-dock);padding:2px 0 0;margin-bottom:1px}
+.homebar i{background:#9a6f88}
+.home.compact .widget{margin-top:1px}
+.home{padding:0 1px}

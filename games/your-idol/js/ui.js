@@ -1,7 +1,7 @@
 // Giao diện điện thoại pixel (Phiên 1b): màn hình chính có app, bấm icon là app phóng ra toàn màn.
 // Chỉ đọc/ghi ván qua state.js và posts.js; luật chơi không đổi so với Phiên 1.
 import { UI, TOPICS, SLOTS, POST_TYPES, CAPTIONS, SKILLS, NIGHT_LINES, CAPTION_TEXT,
-  APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOUND_UI, HOME_HINTS,
+  APPS, DOCK, SLEEP_APP, NPCS, NPC_CAPTIONS, WEEKDAYS, WEEKDAYS_SHORT, GAME_CLOCK, INNEX_TABS, SOUND_UI,
   COMMENTS, VIDEO_UI, LIVE, EVENT_UI, CHAPTERS, CHAPTER_UI, CONTRACT, SHOP, COURSE, SHOP_UI, WALLET_UI, ADS, RANKS, RANK_PERKS, RANK_UI, ITEM_ART,
   BRANDS, ENDINGS, ENDING_ORDER, ENDING_UI, END_ART, END_PAL } from "./noi-dung.js";
 import { raceNow, raceActive, brandWeekly, voteActive, voteWin, voteLeft } from "./chapters.js";
@@ -19,10 +19,12 @@ import { seeded } from "./rand.js";
 import { svg, ICONS, drawPostArt, paint as paintRows } from "./sprites.js";
 import { sfx, initSound, soundOpt, setSound } from "./sound.js";
 import { linaBody, onLinaReady, HEAD, newSeed } from "./lina-ava.js";
-import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme, drawRoundAva, mix } from "./ve.js";
+import { drawShell, drawWallpaper, drawClock, drawMini, panel, PANELS } from "./dien-thoai.js";
+import { drawAppIcon, drawBigText, drawChart, theme, drawRoundAva, mix } from "./ve.js";
 
 const fitEl = document.getElementById("fit"), phone = document.getElementById("phone");
-const screen = document.getElementById("screen"), app = document.getElementById("app");
+const screen = document.getElementById("screen"), app = document.getElementById("app"), shellArt = document.getElementById("shellArt");
+for (const [k, v] of Object.entries(PANELS)) screen.style.setProperty(k, panel(v));
 
 let S = null, setupDraft = null, draft = null;
 let route = { app: null };           // app đang mở (null = màn hình chính)
@@ -55,6 +57,7 @@ function fit() {
   phone.classList.toggle("bare", !shell);
   phone.style.zoom = k;
   phone.style.width = pw + "px"; phone.style.height = ph + "px";
+  if (shell) { drawShell(shellArt, pw, ph); shellArt.style.width = pw + 6 + "px"; shellArt.style.height = ph + 2 + "px"; }
 }
 
 export async function start() {
@@ -62,7 +65,7 @@ export async function start() {
   initSound(screen);
   try {
     await Promise.all([document.fonts.load("10px Galmuri9", "Đây"), document.fonts.load("12px Galmuri11", "Đây"),
-      document.fonts.load('700 30px "Pixelify Sans"', "07:00")]);
+      document.fonts.load('700 40px "Pixelify Sans"', "07:00")]);
   } catch (e) {}
   S = load();
   if (S) draft = freshDraft();
@@ -94,6 +97,10 @@ function paint(root) {
     drawAppIcon(c, a.id, a.color, sz);
     c.style.width = sz + "px"; c.style.height = sz + 2 + "px";
   });
+  root.querySelectorAll("canvas[data-clock]").forEach(c => {
+    drawClock(c, c.dataset.clock, c.dataset.font); c.style.width = c.width + "px"; c.style.height = c.height + "px";
+  });
+  root.querySelectorAll("canvas[data-mini]").forEach(c => { drawMini(c, c.dataset.mini); c.style.width = c.width + "px"; c.style.height = c.height + "px"; });
   root.querySelectorAll("canvas[data-big]").forEach(c => {
     drawBigText(c, c.dataset.big, c.dataset.font, c.dataset.color, c.dataset.shadow);
     c.style.width = c.width + "px"; c.style.height = c.height + "px";
@@ -144,18 +151,17 @@ function iconBtn(id, withLabel = true, extra = "") {
 }
 
 function homeScreen() {
-  const hot = S.trends.slice().sort((a, b) => (a.age - b.age) || (b.heat - a.heat))[0];
-  const bolts = [0, 1, 2].map(i => svg(ICONS.bolt, "pix" + (i < S.energy ? "" : " off"))).join("");
-  const showWidget = SH >= 322, compact = SH < 370;
+  const bolts = [0, 1, 2].map(i => `<canvas data-mini="${i < S.energy ? "bolt" : "boltOff"}"></canvas>`).join("");
+  const compact = SH < 370, clock = GAME_CLOCK[S.energy] || GAME_CLOCK[0];
+  // Ô Hôm nay nằm cạnh Cài đặt ở hàng cuối lưới, như tờ tham khảo 1 (Clair chọn 06/12).
+  const widget = `<button class="widget" data-act="open" data-v="trend" aria-label="Hôm nay: ${fmt(S.followers)} follower, ${S.energy}/3 năng lượng">
+      <canvas data-mini="heart"></canvas><b class="num">${fmt(S.followers)}</b><i class="sep"></i><span class="bolts">${bolts}</span></button>`;
   return `<canvas class="wall" data-wall style="width:${SW}px;height:${SH}px"></canvas>
     ${statusBar()}
     <div class="home ${compact ? "compact" : ""}">
-      ${bigText(GAME_CLOCK[S.energy] || GAME_CLOCK[0], '700 30px "Pixelify Sans"', "#7b61ff", "#ffffff", "clock")}
-      <div class="date">${weekday(S.day)} · ${dayLabel()}</div>
-      <div class="grid">${APPS.map(a => iconBtn(a.id)).join("")}</div>
-      ${showWidget ? `<button class="widget" data-act="open" data-v="trend">
-        <div class="row"><span class="h">Hôm nay</span><span class="muted">·</span><span class="heart">♥</span> ${fmt(S.followers)} <span class="muted">·</span> <span style="display:inline-flex;gap:2px">${bolts}</span></div>
-        <div class="tr">${hot ? esc(fill(HOME_HINTS.trendUp, { tag: hot.tag })) : HOME_HINTS.noTrend}</div></button>` : ""}
+      <canvas class="clock" data-clock="${clock}" data-font='700 ${compact ? 34 : 40}px "Pixelify Sans"' aria-label="${clock}"></canvas>
+      <div class="date"><i></i>${weekday(S.day)} · ${dayLabel()}<i></i></div>
+      <div class="grid">${APPS.map(a => iconBtn(a.id)).join("")}${widget}</div>
       <div class="spacer"></div>
       <div class="dock">${DOCK.map(id => iconBtn(id, false)).join("")}${iconBtn("sleep", false, S.energy === 0 ? "sleep-glow" : "")}</div>
     </div>

@@ -30,21 +30,6 @@ function ctx2d(canvas) { const x = canvas.getContext("2d"); x.imageSmoothingEnab
 // Icon app: vẽ lại theo tờ tham khảo 2, ở js/icon-app.js. Canvas sz × (sz+2).
 export function drawAppIcon(canvas, glyphId, color, sz = 30) { drawIconTile(canvas, glyphId, color, sz); }
 
-function dither(x, a, b, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) % 2 === 0) R(x, a + i, b + j, 1, 1, c); }
-function cloud(x, a, b) { R(x, a + 4, b, 10, 3, "#fff"); R(x, a, b + 3, 22, 4, "#fff"); R(x, a + 2, b + 7, 18, 2, "#fff"); R(x, a + 12, b - 2, 6, 2, "#fff"); }
-
-// Hình nền kiểu Kẹo ngọt: trời pastel chia dải, chấm chuyển màu giữa các dải, mây pixel.
-export function drawWallpaper(canvas, W, H) {
-  canvas.width = W; canvas.height = H;
-  const x = ctx2d(canvas);
-  const bands = ["#bfe3ff", "#cfe9ff", "#dff0ff", "#ffe3ef", "#ffd3e4"], bh = Math.ceil(H / bands.length);
-  bands.forEach((c, i) => R(x, 0, i * bh, W, bh + 1, c));
-  for (let i = 1; i < bands.length; i++) dither(x, 0, i * bh - 2, W, 2, bands[i]);
-  cloud(x, Math.round(W * 0.1), Math.round(H * 0.26));
-  cloud(x, Math.round(W * 0.68), Math.round(H * 0.19));
-  cloud(x, Math.round(W * 0.4), Math.round(H * 0.7));
-}
-
 // Chữ to sắc nét: vẽ chữ ra canvas phụ, giữ chấm nào đủ đậm (cắt ngưỡng alpha), có bóng lệch 1 chấm.
 export function drawBigText(canvas, text, font, color, shadow) {
   const m = document.createElement("canvas").getContext("2d");
