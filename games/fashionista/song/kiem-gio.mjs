@@ -291,6 +291,7 @@ eq("ván v8 cũ: chưa chụp buổi nào", readSave(JSON.parse(JSON.stringify(s
 eq("ảnh đẹp nhất nhớ ngày chụp", fs.jobs.best.picnic.day, T1.day);
 eq("dọn jobs: giữ day hợp lệ, bỏ day rác", cleanJobs({ day: 2, best: { picnic: { stars: 2, day: 7 }, school: { stars: 1, day: "x" } } }).best, { picnic: { stars: 2, look: null, day: 7 }, school: { stars: 1, look: null } });
 eq("dọn jobs: giữ dáng chụp hợp lệ, bỏ dáng rác", cleanJobs({ best: { picnic: { stars: 2, pose: "wave" }, school: { stars: 1, pose: "<b>x</b>" }, date: { stars: 1, pose: 7 } } }).best, { picnic: { stars: 2, look: null, pose: "wave" }, school: { stars: 1, look: null }, date: { stars: 1, look: null } });
+eq("dọn jobs: giữ biểu cảm chụp hợp lệ, bỏ biểu cảm rác", cleanJobs({ best: { picnic: { stars: 2, expr: "inLove" }, school: { stars: 1, expr: "x y" } } }).best, { picnic: { stars: 2, look: null, expr: "inLove" }, school: { stars: 1, look: null } });
 const hb = { ...defaultHouse(), bought: 3 };
 eq("đứng trong phòng trưng bày: lưu và đọc lại", readSave(JSON.parse(JSON.stringify(makeSave(look, closet, { day: 5, min: 600 }, { house: hb, place: { where: "gallery", x: 300 } })))).place, { where: "gallery", x: 300 });
 eq("phòng trưng bày khi chưa mua nhà: ra Maple Lane", makeSave(look, closet, { day: 5, min: 600 }, { place: { where: "gallery", x: 300 } }).place, { where: "lane", x: null });

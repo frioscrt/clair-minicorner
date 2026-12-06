@@ -60,6 +60,7 @@ export function cleanJobs(j) {
     out.best[s.id] = { stars, look: b.look && typeof b.look === "object" ? b.look : null };
     const d = Math.floor(+b.day || 0); if (d > 0) out.best[s.id].day = d;
     if (typeof b.pose === "string" && /^[a-z]{2,12}$/.test(b.pose)) out.best[s.id].pose = b.pose;   // dáng chụp (06/12, POSES trong lina-hd.js)
+    if (typeof b.expr === "string" && /^[a-zA-Z]{2,14}$/.test(b.expr)) out.best[s.id].expr = b.expr;   // biểu cảm chụp (06/12, bieu-cam.js)
   }
   return out;
 }
