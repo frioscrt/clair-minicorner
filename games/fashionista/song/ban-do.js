@@ -13,7 +13,7 @@ export const MW = 300, MH = 200;   // cỡ bản đồ (điểm ảnh), tỉ l�
 export const ZONES = [
   { id: "main", name: "Main Street", open: true, place: "street", box: [78, 98, 200, 150], plate: [138, 155], pin: [96, 99] },
   { id: "maple", name: "Maple Lane", open: true, place: "lane", box: [80, 20, 200, 84], plate: [139, 89], pin: [107, 36] },
-  { id: "vintage", lv: 2, name: "Vintage Market", open: false, box: [6, 26, 66, 82], plate: [41, 89] },
+  { id: "vintage", lv: 2, name: "Vintage Market", open: false, place: "vmarket", box: [6, 26, 66, 82], plate: [41, 89], pin: [30, 34] },   // phiên 3.4
   { id: "neon", lv: 5, name: "Neon Y2K", open: false, box: [212, 32, 274, 82], plate: [243, 89] },
   { id: "glass", lv: 4, name: "Glass Office", open: false, box: [6, 98, 66, 146], plate: [38, 141] },
   { id: "boho", lv: 3, name: "Boho Beach", open: false, box: [212, 98, 278, 162], plate: [245, 166] },

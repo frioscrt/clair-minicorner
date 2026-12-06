@@ -61,6 +61,10 @@ export const SHOPS = {
     ],
   },
 };
+// Phiên 3.4: tiệm ở các khu style (9A). Mỗi khu một tiệm quần áo + một tiệm giày, dùng lại giá của tiệm trung tâm
+// nhưng luôn bán style của khu (style cố định, không xoay theo ngày). Vintage Market: VELVET ATTIC + TICK TOCK SHOES.
+SHOPS.vclothes = { ...SHOPS.boutique, id: "vclothes", seed: 401, style: "vintage" };
+SHOPS.vshoes = { ...SHOPS.shoes, id: "vshoes", seed: 503, style: "vintage" };
 const cfgOf = (k) => typeof k === "string" ? SHOPS[k] || SHOPS.boutique : k || SHOPS.boutique;
 export const sellsIn = (k, c) => !!c && cfgOf(k).slots.includes(c.slot) && !isLimited(c);
 export const sellsHere = (c) => sellsIn("boutique", c);
@@ -88,7 +92,7 @@ function shuffle(list, r) {
 // kệ của ngày `day` ở cấp `lv`: { style, lv, codes }. Style theo ngày như cũ (cua-hang.js), ba tiệm cùng style trong ngày.
 // Món thường chia đều cho các giá thường để giá nào cũng có đồ.
 export function shopStock(k, day, catalog, lv = 1) {
-  const cfg = cfgOf(k), L = lvOk(lv), r = rng(day * 7919 + cfg.seed), style = styleFor(day), sell = catalog.filter((c) => sellsIn(cfg, c));
+  const cfg = cfgOf(k), L = lvOk(lv), r = rng(day * 7919 + cfg.seed), style = cfg.style || styleFor(day), sell = catalog.filter((c) => sellsIn(cfg, c));
   const inStyle = shuffle(sell.filter((c) => (c.styles || []).includes(style)), r), rest = shuffle(sell, r);
   const out = [], N = shelfSize(L);
   const take = (pool, ok) => { const c = pool.find((x) => ok(x) && !out.includes(x.code)); if (c) out.push(c.code); return !!c; };
@@ -333,13 +337,13 @@ export function rareCase(g, open) {
   }
 }
 // quầy thu ngân hồng: mặt kem, ô tim giữa, hai ô bên (lớp trước: che chân người đứng sau quầy)
-function counterFront(g) {
-  const pk = ramp("#ffc2d1"), cr = ramp("#fff6ea");
+function counterFront(g, body = "#ffc2d1", foot = "#e88aa4", mark = "#ff8fab") {
+  const pk = ramp(body), cr = ramp("#fff6ea");
   put(g, 164, 62, (t) => {
     box(t, 0, 0, 164, 8, cr); box(t, 4, 8, 156, 54, pk);
     inset(t, 12, 16, 40, 36, ramp(pk.l)); inset(t, 112, 16, 40, 36, ramp(pk.l));
-    box(t, 60, 14, 44, 40, cr); heart(t, 72, 23, 9, "#ff8fab", "#ffe4ec");
-    box(t, 4, 56, 156, 6, ramp("#e88aa4"));
+    box(t, 60, 14, 44, 40, cr); heart(t, 72, 23, 9, mark, "#ffe4ec");
+    box(t, 4, 56, 156, 6, ramp(foot));
   }, { floor: [0, 164] });
 }
 // máy tính tiền màn hình xám tím
@@ -398,14 +402,17 @@ export function styleSign(g, x, y, style) {
 }
 
 // lớp sau (tường, giá, đồ trên giá) và lớp trước (quầy). byRack: { tops: [món], ... }; lv: cấp Lina
-export function drawBoutique(byRack, lv, style = "") {
+// th (phiên 3.4): đổi màu tường, cửa, bảng tên cho tiệm quần áo ở khu khác (VELVET ATTIC), giữ nguyên chỗ đặt giá (vùng chạm)
+export const BT_THEME = { wall: C.wall, stripe: "#cdeee3", trim: C.trim, wains: "#ffd9e3", door: "#6cc4b8", sign: "LUMI BOUTIQUE", signCol: "#ff8fab", signX: 520,
+  counter: "#ffc2d1", counterD: "#e88aa4", mark: "#ff8fab" };
+export function drawBoutique(byRack, lv, style = "", th = BT_THEME) {
   const back = document.createElement("canvas"); back.width = BTW; back.height = RH;
   const g = back.getContext("2d");
-  shell(g, BTW, C.wall, "#cdeee3", C.trim);
-  at(g, 2, B - 128, () => door(g, 0, "#6cc4b8"));
+  shell(g, BTW, th.wall, th.stripe, th.trim, th.wains);
+  at(g, 2, B - 128, () => door(g, 0, th.door));
   hangingPlant(g, 50);
   for (const x of [150, 300, 600, 870]) hangingLamp(g, x);
-  signBoard(g, 520, 22, "LUMI BOUTIQUE", "#ff8fab");
+  signBoard(g, th.signX, 22, th.sign, th.signCol);
   if (style) styleSign(g, 326, 40, style);
   at(g, 62, B - 112, () => rail(g, 62, 120, byRack.tops || [], "tops"));
   at(g, 196, B - 112, () => rail(g, 196, 120, byRack.bottoms || [], "bottoms"));
@@ -428,7 +435,7 @@ export function drawBoutique(byRack, lv, style = "") {
   }, { drop: true }));
   const front = document.createElement("canvas"); front.width = BTW; front.height = RH;
   const f = front.getContext("2d");
-  at(f, 712, B - 62, () => counterFront(f));
+  at(f, 712, B - 62, () => counterFront(f, th.counter, th.counterD, th.mark));
   at(f, 818, B - 88, () => counterBack(f));
   at(f, 718, B - 92, () => vase(f));
   return { back, front };

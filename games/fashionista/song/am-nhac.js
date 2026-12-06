@@ -45,15 +45,16 @@ registerSongs({
   },
 });
 
-const SONG_OF = { home: "nha", house: "nha", sewing: "nha", gallery: "nha", street: "pho", lane: "pho", boutique: "tiem", homeshop: "tiem", shoeshop: "tiem", salon: "tiem", runway: "tiem" };
+const SONG_OF = { home: "nha", house: "nha", sewing: "nha", gallery: "nha", street: "pho", lane: "pho", boutique: "tiem", homeshop: "tiem", shoeshop: "tiem", salon: "tiem", runway: "tiem",
+  vmarket: "pho", vclothes: "tiem", vshoes: "tiem" };   // phiên 3.4: Vintage Market dùng tạm nhạc phố, hai tiệm dùng nhạc tiệm
 /** Gọi mỗi khung hình: chọn bài theo nơi Lina đứng và giờ trong game (phút từ 0:00). */
 export function musicFor(place, min) {
   const m = ((min % 1440) + 1440) % 1440;
   music(SONG_OF[place] || "nha", m >= 19 * 60 || m < 6 * 60 ? "night" : "day");
 }
 // mặt đường dưới chân Lina
-const FLOOR = { street: "concrete", lane: "concrete", boutique: "carpet", runway: "carpet" };
-export const floorOf = (place, season) => (place === "street" || place === "lane") && season === "winter" ? "snow" : FLOOR[place] || "wood";
-const INDOOR = new Set(["home", "house", "sewing", "gallery", "boutique", "homeshop", "shoeshop", "salon", "runway"]);
+const FLOOR = { street: "concrete", lane: "concrete", vmarket: "concrete", boutique: "carpet", vclothes: "carpet", runway: "carpet" };
+export const floorOf = (place, season) => (place === "street" || place === "lane" || place === "vmarket") && season === "winter" ? "snow" : FLOOR[place] || "wood";
+const INDOOR = new Set(["home", "house", "sewing", "gallery", "boutique", "homeshop", "shoeshop", "salon", "runway", "vclothes", "vshoes"]);
 /** Đi qua cửa (trong nhà ↔ ngoài phố) thì có tiếng mở/đóng cửa. */
 export const throughDoor = (from, to) => INDOOR.has(from) !== INDOOR.has(to);

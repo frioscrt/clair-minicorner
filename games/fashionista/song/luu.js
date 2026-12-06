@@ -36,10 +36,12 @@ export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riê
 //   chỉ ghi khi đã từng nhận ca (ván cũ giữ y như trước).
 const withWork = (out, w) => { const v = cleanWork(w); if (v.shift || Object.keys(v.jobs).length) out.work = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon"];
-const cleanShops = (s) => ({ shoes: cleanShop(s && s.shoes), salon: cleanShop(s && s.salon) });
-// chỉ ghi shops khi đã vào một trong hai tiệm (ván cũ giữ y như trước)
-const withShops = (out, s) => { const v = cleanShops(s); if (v.shoes || v.salon) out.shops = v; return out; };
+// phiên 3.4 (vẫn v12): thêm "vmarket" (phố Vintage Market), "vclothes" (VELVET ATTIC), "vshoes" (TICK TOCK SHOES); shops thêm vclothes, vshoes.
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes"];
+export const SHOP_KEYS = ["shoes", "salon", "vclothes", "vshoes"];
+const cleanShops = (s) => Object.fromEntries(SHOP_KEYS.map((k) => [k, cleanShop(s && s[k])]));
+// chỉ ghi shops khi đã vào một trong các tiệm đó (ván cũ giữ y như trước)
+const withShops = (out, s) => { const v = cleanShops(s); if (SHOP_KEYS.some((k) => v[k])) out.shops = v; return out; };
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
