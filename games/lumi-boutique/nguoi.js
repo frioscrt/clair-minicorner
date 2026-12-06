@@ -5,6 +5,7 @@ import { NPCS } from "../fashionista/song/npc.js";
 import { cropFor } from "../fashionista/kho.js";
 import { W, H } from "../fashionista/hd.js";
 import { rng } from "./khach.js";
+import { linaFace } from "../chung/ca-lam.js";
 export { W, H };
 
 const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null,
@@ -22,7 +23,7 @@ export function toCanvas(buf, [sx, sy, sw, sh] = [0, 0, W, H], cv = document.cre
 }
 
 // ---------- Lina: bộ mặc định của Fashionista, thêm bảng tên hồng trên ngực ----------
-const LINA = { ...DEFAULT_LOOK, headband: null, bow: { id: "big", colors: ["#ff8fab"] } };
+let LINA = { ...DEFAULT_LOOK, headband: null, bow: { id: "big", colors: ["#ff8fab"] } };
 function badge(buf) {
   const put = (x, y, c) => { const i = (y * W + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
   const O = [164, 80, 110], B = [255, 194, 209], L = [255, 230, 238], T = [164, 80, 110];
@@ -32,6 +33,8 @@ function badge(buf) {
 const cache = new Map();
 function pic(key, make) { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); }
 export const linaPic = (expr = "smile") => pic("lina:" + expr, () => { const b = drawLina({ ...LINA, expr }); badge(b); return toCanvas(b); });
+// chế độ ca bên Fashionista: Lina giữ tóc, da, mắt của ván Fashionista, vẫn mặc đồ đi làm + nơ + bảng tên của tiệm
+export function setLinaFace(face) { LINA = linaFace(LINA, face); for (const k of [...cache.keys()]) if (k.startsWith("lina:")) cache.delete(k); }
 
 // ---------- Madame Rose đứng quầy (bộ mùa xuân của Rose bên Fashionista) ----------
 const npc = (id) => NPCS.find((n) => n.id === id);

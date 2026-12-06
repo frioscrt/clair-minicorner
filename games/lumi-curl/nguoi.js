@@ -4,6 +4,7 @@ import { drawLina, DEFAULT_LOOK, CATALOG, SKINS } from "../fashionista/lina-hd.j
 import { W, H } from "../fashionista/hd.js";
 import { COLORS, showId } from "./dich-vu.js";
 import { rng } from "./khach.js";
+import { linaFace } from "../chung/ca-lam.js";
 export { W, H };
 
 const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null,
@@ -23,8 +24,10 @@ const cache = new Map();
 function pic(key, make) { if (!cache.has(key)) { if (cache.size > 400) cache.clear(); cache.set(key, make()); } return cache.get(key); }
 
 // Lina: bộ mặc định của Fashionista, tóc buộc gọn khi đi làm, tạp dề hồng
-const LINA = { ...DEFAULT_LOOK, headband: null, hair: { id: "highPony", color: "#b9805a" }, tie: { id: "scrunchie", colors: ["#ff8fab"] } };
+let LINA = { ...DEFAULT_LOOK, headband: null, hair: { id: "highPony", color: "#b9805a" }, tie: { id: "scrunchie", colors: ["#ff8fab"] } };
 export const linaPic = (expr = "smile") => pic("lina:" + expr, () => toCanvas(drawLina({ ...LINA, expr })));
+// chế độ ca bên Fashionista: Lina giữ da, mắt, tóc của ván Fashionista (tóc vẫn buộc đuôi ngựa cao khi đi làm, chỉ lấy màu tóc)
+export function setLinaFace(face) { LINA = linaFace(LINA, face, true); for (const k of [...cache.keys()]) if (k.startsWith("lina:")) cache.delete(k); }
 
 // Suri: thợ tóc tóc hồng bob lệch, áo sơ mi trắng, quần đen, kẹp sao (NPC mới của Lumi Curl)
 export const SURI = { ...BLANK, skin: "#f6cdb2", eye: "#7a4a2a", hair: { id: "sideBob", color: "#ff8fb8" },

@@ -13,6 +13,9 @@ const en = {
   junoHi: "Morning, Lina! Three trends are hot today. Build a collection for each, then we shoot the ads.",
   junoHi2: "Hey Lina! New day, new trends. Let's sell some sparkle.",
   startBtn: "Start the shift",
+  shiftTtl: "Part-time shift", shiftHi: "Hey Lina, welcome to your shift! Three trends today: one collection each, then we shoot the ads. Job level {l}.", shiftN: "Shift {n}",
+  shiftRules: "Each trend = one collection of 4 pieces. Pick the piece that fits the trend: 3 of 4 right and the collection is in. Every collection that's in becomes one ad shoot. Each ad adds a bonus to your wage.",
+  shiftBonus: "Ad bonus", shiftOut: "Clock out", shiftSay: "Thanks for the help today! Your wage is waiting on your phone.",
   rules: "Each trend = one collection of 4 pieces. Pick the piece that fits the trend: 3 of 4 right and the collection is in. Every collection that's in becomes one ad shoot (a card-matching round). Pay: 50 coins a day, plus 50 for each ad, plus 30 if all three ads are done.",
   colN: "Collection {a}/{b}",
   ask: "Which {c} fits {t}?",
@@ -60,6 +63,9 @@ const vi = {
   junoHi: "Chào Lina! Hôm nay có ba trend đang hot. Gom cho chị mỗi trend một bộ sưu tập, rồi mình chụp quảng cáo nhé.",
   junoHi2: "Lina ơi, ngày mới trend mới. Mình đi bán chút lấp lánh nào.",
   startBtn: "Bắt đầu ca",
+  shiftTtl: "Ca làm thêm", shiftHi: "Lina ơi, vào ca thôi! Hôm nay ba trend: mỗi trend một bộ sưu tập, rồi mình chụp quảng cáo. Cấp việc {l}.", shiftN: "Ca {n}",
+  shiftRules: "Mỗi trend là một bộ sưu tập 4 món. Chọn món hợp trend: đúng 3/4 là bộ đạt. Mỗi bộ đạt mở một màn chụp quảng cáo, mỗi màn xong được thưởng thêm vào lương ca.",
+  shiftBonus: "Thưởng quảng cáo", shiftOut: "Tan ca", shiftSay: "Cảm ơn em hôm nay nha! Lương chị gửi qua điện thoại rồi.",
   rules: "Mỗi trend là một bộ sưu tập 4 món. Chọn món hợp trend: đúng 3/4 là bộ đạt. Mỗi bộ đạt mở một màn chụp quảng cáo (lật hình tìm cặp). Lương: 50 xu mỗi ngày, mỗi màn quảng cáo xong thêm 50, xong cả 3 màn thưởng thêm 30.",
   colN: "Bộ sưu tập {a}/{b}",
   ask: "{c} nào hợp {t}?",
@@ -101,6 +107,8 @@ export const DICTS = { en, vi };
 let lang = "en";
 try { const s = localStorage.getItem(LKEY); if (LANGS.includes(s)) lang = s; } catch (e) {}
 export const getLang = () => lang;
+// chế độ ca bên Fashionista: theo ngôn ngữ Fashionista, không ghi đè lựa chọn ngôn ngữ của game nhỏ
+export function useLang(l) { lang = LANGS.includes(l) ? l : lang; }
 export function setLang(l) { lang = LANGS.includes(l) ? l : "en"; try { localStorage.setItem(LKEY, lang); } catch (e) {} }
 export function tr(k, vars) {
   let v = k.split(".").reduce((o, p) => (o == null ? o : o[p]), DICTS[lang]);

@@ -129,6 +129,9 @@ export function grade(col, answers) {
 export const WAGE = 50;             // tiền công ngày nào cũng có
 export const PER_AD = 50;           // hoa hồng mỗi màn quảng cáo làm xong (chờ Clair chốt 4A)
 export const ALL_BONUS = 30;        // xong cả 3 màn thưởng thêm
+// chế độ ca bên Fashionista (3.3c): lương ca do Fashionista trả theo cấp việc; game nhỏ chỉ tính thưởng mỗi màn quảng cáo (tớ đặt tạm)
+export const SHIFT_PER_AD = 20, SHIFT_ALL = 10;
+export const shiftBonus = (ads) => ads * SHIFT_PER_AD + (ads >= COLLECTIONS ? SHIFT_ALL : 0);
 export function payFor(adsDone, adsTotal = COLLECTIONS) {
   const commission = adsDone * PER_AD, bonus = adsDone >= adsTotal && adsTotal === COLLECTIONS ? ALL_BONUS : 0;
   return { wage: WAGE, commission, bonus, total: WAGE + commission + bonus };

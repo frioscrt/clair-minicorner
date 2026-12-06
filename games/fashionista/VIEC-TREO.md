@@ -26,7 +26,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [ ] 3.3c chia 3 PR (Clair chốt 06/12, chọn cách A: vào ca là mở chính game nhỏ ở "chế độ ca" trong Fashionista, cấp việc lấy từ ván Fashionista, không đụng ván game nhỏ):
     - [x] PR 1 điện thoại mới kiểu Your Idol + 4 app Innex, Đăng bài, Tin nhắn, Trang cá nhân + 5 ô icon app vẽ lại (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
     - [x] PR 2 hệ thống ca + Lumis Café (cấp 1) (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
-    - [ ] PR 3 Lumi Boutique (cấp 2), Lumi Sparkle (cấp 4), salon Lumi Curl (cấp 5).
+    - [x] PR 3 Lumi Boutique (cấp 2), Lumi Sparkle (cấp 4), salon Lumi Curl (cấp 5). (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
   - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm part-time ở quán cà phê (chép từ Lumis Cafe), có nhận ca, nhắc ca, đi muộn, xin nghỉ, cấp việc theo tiệm. Các tiệm khác (Lumi Boutique, Lumi Sparkle, salon) thêm việc part-time khi làm tiệm đó. Clair dặn 06/12: giao diện điện thoại, app Đăng bài, Trang cá nhân của 3.1 còn chưa đẹp; phiên này lấy phần nhìn từ Your Idol sang cho đẹp.
   - [ ] 3.4 Vintage Market (cấp 2): phố, tiệm, NPC, đối thủ, đấu giá.
   - [ ] 3.5 Boho Beach (cấp 3): phố, tiệm, NPC, đối thủ, rương ẩn.
@@ -209,6 +209,18 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Phiên 3.3c PR 3: ca làm thêm ở Lumi Boutique, Lumi Sparkle, salon Lumi Curl, PR chờ Clair gộp.**
+  - Cả 4 tiệm đều tuyển: Innex ghim tin tuyển của tiệm đã tới cấp (Boutique cấp 2, Sparkle cấp 4, Curl cấp 5), nút nhắn chủ tiệm. Juno, Suri vào danh sách nhắn tin (`PEOPLE` ở `song/dien-thoai.js`; chỉ nhắn chuyện ca, không đăng bài Innex, chưa là NPC có tim); mặt tròn lấy từ hình đứng quầy ở `tiem-2.js`. Lời từng chủ tiệm (nhận ca, xin nghỉ, nhắc sáng, trả lương, bỏ ca) ở `chu.js` `jobMsg`, có câu Lina nhắn riêng cho Rose (em/ạ), Juno, Suri (chị).
+  - Vào ca: Boutique hỏi khi chạm cửa tiệm trên phố hoặc quầy trong tiệm; tiệm giày, salon hỏi khi chọn trên bản đồ hoặc chạm quầy. "Để sau" thì vào làm khách / mở quầy như thường; tới sớm thì vào làm khách, nhắc giờ ca.
+  - Game nhỏ ở chế độ ca (`?shift=1&xp=&n=&lang=&lina=`; phần chung ở `games/chung/ca-lam.js`): Lina giữ da, mắt, tóc của ván Fashionista (salon: tóc buộc đuôi ngựa cao, lấy màu tóc), mặc đồ đi làm của tiệm; không Menu, không Kệ đồ, không góc trang trí; không đọc, không ghi ván game nhỏ (đã kiểm: sau 3 ca chỉ có ván Fashionista). Tiền đồ / tiền công là của tiệm, ô xu chỉ đếm tip.
+    - Boutique: số khách theo cấp việc; kệ mở theo cấp việc thay cho mua bằng xu (`SHIFT_RACKS` ở `khach.js`: cấp 2 Boho+Street, 3 thêm Y2K+Thanh lịch, 4 thêm đồ hiếm, 5 thêm rất hiếm; tớ đặt tạm).
+    - Sparkle: trend, quiz, lật hình như game; hoá đơn cuối ca chỉ ghi thưởng quảng cáo (20 xu mỗi màn, đủ 3 màn +10; tạm), "Tan ca" gửi về.
+    - Curl: dịch vụ mở theo cấp việc như game (cấp 1 gội/cắt/sấy…).
+  - Cấp việc (`song/lam-them.js` `jobLevel`) dùng đúng mốc của game nhỏ: Boutique, Curl theo tổng sao; Sparkle theo số màn quảng cáo. Ván thêm `xp` cho mỗi tiệm trong `work.jobs` (ván cũ đọc ra 0). Tấm Tan ca: Boutique, Curl có thêm dòng sao; Sparkle ghi "Quảng cáo đã chụp" + "Thưởng quảng cáo".
+  - Lương, giờ ca vẫn là số tạm của PR 2 (Boutique 80–140 lúc 12–16h, Sparkle 100–160 lúc 13–17h, Curl 120–180 lúc 14–18h).
+  - `kiem-gio.mjs` 376 ca + ca cố ý sai. Thử bằng Playwright iPad ngang + điện thoại ngang, tiếng Anh + Việt: xin ca Juno, nhắc sáng, vào ca muộn 40 phút ở cả 3 tiệm, chơi hết ca (máy tự làm khách ở `?speed=`), tan ca, bỏ ca, "Để sau"; không lỗi. Mở riêng 4 game nhỏ vẫn như cũ. Ảnh ở thư mục dự án `fashionista/dot-3-3c-ca-3/`. Chưa thử máy thật.
+  - Chưa có: xong ca Lina vẫn đứng chỗ cũ (nếu vào ca từ bản đồ thì chưa vào tiệm); Juno, Suri chưa có giờ giấc, tim.
 
 - 06/12 · **Phiên 3.3c PR 2: hệ thống ca làm thêm + ca ở Lumis Cafe, PR chờ Clair gộp.**
   - Luật ở `song/lam-them.js` (chỉ phép tính, `kiem-gio.mjs` 364 ca + ca cố ý sai; thử đổi cách tính trễ thì 3 ca bắt được). `JOBS`: Café cấp 1 (9:00–13:00, Mira), Boutique cấp 2 (12–16, Rose), Sparkle cấp 4 (13–17, Juno), salon cấp 5 (14–18, Suri); ba tiệm sau `ready: false`, PR 3 bật. Giờ ca, lương (Café 60/75/90/105/120 theo cấp việc) là số tạm tớ đặt.

@@ -23,6 +23,9 @@ const en = {
   roseHi: "Darling, the shop opens soon. Make our customers shine.",
   openT: "Day {n} at Lumi Boutique", openP: "Lina helps out at Madame Rose's boutique. {g} customers are booked today.",
   openBtn: "Open the shop", rules: "Each customer asks for an occasion and a style. Dress them from the racks: matching items earn stars. You get a cut of what they buy, plus tips. Happy customers buy the whole outfit; 2 stars, only the pieces that fit; 1 star, just one piece.",
+  shiftTtl: "Part-time shift", shiftT: "Lina's shift at Lumi Boutique", shiftP: "Madame Rose pins a name tag on Lina. Job level {l}: {g} customers to dress, then the shift is over. Customers still buy and tip, but the sales go to the shop: Lina keeps the tips.",
+  shiftRules: "Each customer asks for an occasion and a style. Dress them from the racks: matching items earn stars and bigger tips. Higher job level, more customers and more racks.",
+  shiftBtn: "Start the shift", shiftN: "Shift {n}", shiftDone: "Last customer done! Clocking out…",
   boughtN: "Bought {n}/{m}",
   sumT: "Closed for today", sumP: "Day {n} is done. Madame Rose counts the till.",
   served: "Customers styled", sales: "Your cut of sales", tips: "Tips", stars: "Stars", total: "Total today",
@@ -77,6 +80,9 @@ const vi = {
   roseHi: "Cưng à, tiệm sắp mở cửa. Làm khách của chúng ta toả sáng nhé.",
   openT: "Ngày {n} ở Lumi Boutique", openP: "Lina làm thêm ở tiệm của Madame Rose. Hôm nay có {g} khách đặt lịch.",
   openBtn: "Mở cửa tiệm", rules: "Mỗi khách nói dịp họ sắp đi và style họ thích. Lấy đồ trên kệ phối cho khách: món càng hợp càng nhiều sao. Cậu được phần trăm tiền đồ khách mua, cộng tip. Khách 3 sao mua cả bộ; 2 sao chỉ mua mấy món hợp; 1 sao mua đúng 1 món.",
+  shiftTtl: "Ca làm thêm", shiftT: "Ca của Lina ở Lumi Boutique", shiftP: "Madame Rose gắn bảng tên cho Lina. Cấp việc {l}: phối đồ đủ {g} khách là tan ca. Khách vẫn mua đồ và tip, tiền đồ là của tiệm, Lina giữ tip.",
+  shiftRules: "Mỗi khách nói dịp họ sắp đi và style họ thích. Lấy đồ trên kệ phối cho khách: món càng hợp càng nhiều sao, tip càng to. Cấp việc càng cao càng nhiều khách, nhiều kệ.",
+  shiftBtn: "Vào ca", shiftN: "Ca {n}", shiftDone: "Xong khách cuối rồi! Tan ca thôi…",
   boughtN: "Mua {n}/{m} món",
   sumT: "Hôm nay đóng cửa", sumP: "Ngày {n} xong rồi. Madame Rose đếm tiền trong két.",
   served: "Khách đã phối đồ", sales: "Phần trăm tiền đồ", tips: "Tiền tip", stars: "Sao", total: "Tổng hôm nay",
@@ -115,6 +121,8 @@ const DICT = { en, vi };
 let lang = "en";
 try { const s = localStorage.getItem(LKEY); if (LANGS.includes(s)) lang = s; } catch (e) {}
 export const getLang = () => lang;
+// chế độ ca bên Fashionista: theo ngôn ngữ Fashionista, không ghi đè lựa chọn ngôn ngữ của game nhỏ
+export function useLang(l) { lang = LANGS.includes(l) ? l : lang; }
 export function setLang(l) { lang = LANGS.includes(l) ? l : "en"; try { localStorage.setItem(LKEY, lang); } catch (e) {} }
 export function tr(k, vars) {
   let v = k.split(".").reduce((o, p) => (o == null ? o : o[p]), DICT[lang]);

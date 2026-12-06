@@ -138,6 +138,9 @@ export function levelOf(xp) {
   const next = LEVELS[i + 1] || null;
   return { level: i + 1, guests: LEVELS[i].guests, from: LEVELS[i].xp, to: next ? next.xp : null };
 }
+// chế độ ca bên Fashionista (3.3c): Lina không mua kệ bằng xu, kệ mở theo cấp việc (tớ đặt tạm, cùng thứ tự với cấp mở trong SHOP)
+export const SHIFT_RACKS = [[], ["boho", "street"], ["boho", "street", "y2k", "elegant"], ["boho", "street", "y2k", "elegant", "rare"], ["boho", "street", "y2k", "elegant", "rare", "super"]];
+export const shiftRacks = (level) => SHIFT_RACKS[Math.max(1, Math.min(SHIFT_RACKS.length, level)) - 1];
 
 // ---------- ngẫu nhiên có hạt giống (mỗi ngày một chuỗi, chơi lại ngày đó vẫn ra cùng khách) ----------
 export function rng(seed) {

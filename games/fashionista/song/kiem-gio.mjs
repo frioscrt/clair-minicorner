@@ -21,7 +21,10 @@ import { boutiqueStock, boutiqueToday, rackOf, rackItems, discountOn, priceIn, d
 import { mustSleep } from "./dong-ho.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
-import { JOBS, jobById, openJobs, defaultWork, cleanWork, jobLevel, book, cancel, canCancel, shiftNow, latePct, payFor, finishShift, afterShift, settle, charge, endOf } from "./lam-them.js";
+import { shiftQuery, linaFace } from "../../chung/ca-lam.js";
+import { shiftRacks } from "../../lumi-boutique/khach.js";
+import { shiftBonus } from "../../lumi-sparkle/bo-suu-tap.js";
+import { JOBS, jobById, jobAtPlace, jobPoints, openJobs, defaultWork, cleanWork, jobLevel, book, cancel, canCancel, shiftNow, latePct, payFor, finishShift, afterShift, settle, charge, endOf } from "./lam-them.js";
 import { PEOPLE, cleanInbox, addMsg, unreadCount, markRead, threadsOf, seedInbox, postsOn, feedAt, SPOTS, INBOX_MAX } from "./dien-thoai.js";
 let pass = 0, fail = 0;
 function eq(name, got, want) {
@@ -586,7 +589,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.3c: bài Innex cố định theo ngày", JSON.stringify(postsOn(12)) === JSON.stringify(postsOn(12)), true);
   const all = []; for (let d = 1; d <= 200; d++) all.push(...postsOn(d));
   eq("3.3c: bài đăng đúng chỗ, đúng khung giờ của chỗ đó", all.every((p) => { const sp = SPOTS[p.who].find((s) => s.x === p.x); return sp && p.min >= sp.h[0] * 60 && p.min < sp.h[1] * 60; }), true);
-  eq("3.3c: ai cũng có đăng, không ngày nào quá 3 bài", [PEOPLE.every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 3], [true, true]);
+  eq("3.3c: ai cũng có đăng, không ngày nào quá 3 bài", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 3], [true, true]);
   eq("3.3c: bài hôm nay chưa tới giờ thì chưa hiện", feedAt({ day: 30, min: 7 * 60 }).some((p) => p.day === 30), false);
   eq("3.3c: bảng tin chỉ lấy 3 ngày gần nhất, mới nhất lên đầu", (() => { const f = feedAt({ day: 30, min: 23 * 60 }); return [f.every((p) => p.day >= 28), f.every((p, i) => i === 0 || f[i - 1].day * 1440 + f[i - 1].min >= p.day * 1440 + p.min)]; })(), [true, true]);
 }
@@ -600,7 +603,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   const b = book(w0, t5, "cafe", 1);
   eq("làm thêm: xin ca là ca ngày mai", [b.ok, b.work.shift.job, b.work.shift.day], [true, "cafe", 6]);
   eq("làm thêm: đang có ca thì không xin thêm", book(b.work, t5, "cafe", 1).why, "busy");
-  eq("làm thêm: tiệm chưa có chế độ ca thì không xin được", book(w0, t5, "boutique", 6).ok, false);
+  eq("làm thêm: Lina chưa tới cấp của tiệm thì không xin được", [book(w0, t5, "boutique", 1).why, book(w0, t5, "curl", 4).why, book(w0, t5, "curl", 5).ok], ["locked", "locked", true]);
   eq("làm thêm: xin nghỉ trước một ngày thì được, không phạt", [canCancel(b.work, t5), cancel(b.work, t5).work.shift], [true, null]);
   eq("làm thêm: tới ngày có ca thì không xin nghỉ được", canCancel(b.work, { day: 6, min: 7 * 60 }), false);
   eq("làm thêm: trễ ≤15 phút không trừ; 16 → 5%; 30 → 5%; 31 → 10%; 61 → 15%", [0, 15, 16, 30, 31, 61].map(latePct), [0, 0, 5, 5, 10, 15]);
@@ -613,7 +616,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("làm thêm: lương = lương cấp + tip, không lấy tiền món", payFor(b.work, "cafe", res, 0), { wage: 60, tips: 12, pct: 0, cut: 0, total: 72, fans: 8 });
   eq("làm thêm: muộn 40 phút trừ 10% cả lương lẫn tip", payFor(b.work, "cafe", res, 40).total, 65);
   const f = finishShift(b.work, "cafe", res, 40);
-  eq("làm thêm: xong ca ghi số ca, khách, lần muộn, bỏ ca đang giữ", [f.work.jobs.cafe, f.work.shift], [{ n: 1, served: 6, late: 1, miss: 0 }, null]);
+  eq("làm thêm: xong ca ghi số ca, khách, lần muộn, bỏ ca đang giữ", [f.work.jobs.cafe, f.work.shift], [{ n: 1, served: 6, xp: 0, late: 1, miss: 0 }, null]);
   eq("làm thêm: cấp việc quán theo bậc Lumis Café (20 khách lên cấp 2)", [jobLevel({ jobs: { cafe: { served: 19 } } }, "cafe").level, finishShift({ jobs: { cafe: { n: 3, served: 18 } }, shift: null }, "cafe", res, 0).up], [1, 2]);
   eq("làm thêm: cấp 2 lương 75", payFor({ jobs: { cafe: { served: 20 } } }, "cafe", { tips: 0 }, 0).wage, 75);
   eq("làm thêm: tan ca đồng hồ nhảy tới 13:00 (vào sớm hay muộn đều vậy)", [afterShift({ day: 6, min: 500 }, JOBS[0]), afterShift({ day: 6, min: 620 }, JOBS[0])], [{ day: 6, min: 780 }, { day: 6, min: 780 }]);
@@ -624,7 +627,24 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("làm thêm: phạt không làm xu âm", charge(10, 30), 0);
   eq("làm thêm: ván lưu giữ ca đã nhận + cấp việc", readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 6, min: 0 }, { work: f.work })))).work, f.work);
   eq("làm thêm: ván chưa từng nhận ca không có trường work", "work" in makeSave({}, [], { day: 6, min: 0 }, {}), false);
-  eq("làm thêm: ván hỏng được dọn", cleanWork({ jobs: { cafe: { n: "3", served: -2 }, pizza: { n: 9 } }, shift: { job: "pizza", day: 3 } }), { jobs: { cafe: { n: 3, served: 0, late: 0, miss: 0 } }, shift: null });
+  eq("làm thêm: ván hỏng được dọn", cleanWork({ jobs: { cafe: { n: "3", served: -2 }, pizza: { n: 9 } }, shift: { job: "pizza", day: 3 } }), { jobs: { cafe: { n: 3, served: 0, xp: 0, late: 0, miss: 0 } }, shift: null });
+  // ---- phiên 3.3c PR 3: ca ở Lumi Boutique, Lumi Sparkle, salon Lumi Curl ----
+  eq("PR 3: cả 4 tiệm đều có chế độ ca, mỗi tiệm một game nhỏ", JOBS.map((j) => [j.ready, j.game]), [[true, "lumis-cafe"], [true, "lumi-boutique"], [true, "lumi-sparkle"], [true, "lumi-curl"]]);
+  eq("PR 3: đứng trong tiệm nào thì biết ca tiệm đó", ["boutique", "shoeshop", "salon", "street"].map((p) => jobAtPlace(p)?.id || null), ["boutique", "sparkle", "curl", null]);
+  // cấp việc dùng đúng mốc của game nhỏ: Boutique 12 sao lên cấp 2, Curl 9 sao, Sparkle 6 màn quảng cáo
+  const lvAt = (id, xp) => jobLevel({ jobs: { [id]: { xp } } }, id).level;
+  eq("PR 3: cấp việc theo mốc game nhỏ", [lvAt("boutique", 11), lvAt("boutique", 12), lvAt("curl", 9), lvAt("sparkle", 5), lvAt("sparkle", 6), lvAt("sparkle", 50)], [1, 2, 2, 1, 2, 5]);
+  const fb = finishShift({ jobs: { boutique: { n: 2, served: 9, xp: 10 } }, shift: { job: "boutique", day: 4 } }, "boutique", { served: 4, xp: 9, tips: 28 }, 0);
+  eq("PR 3: xong ca Boutique cộng sao vào cấp việc, báo lên cấp 2", [fb.work.jobs.boutique, fb.up], [{ n: 3, served: 13, xp: 19, late: 0, miss: 0 }, 2]);
+  eq("PR 3: quán cà phê gửi số khách, tiệm khác gửi điểm cấp việc", [jobPoints({ jobs: { cafe: { served: 7, xp: 0 } } }, "cafe"), jobPoints({ jobs: { sparkle: { served: 2, xp: 4 } } }, "sparkle")], [7, 4]);
+  eq("PR 3: lương Sparkle cấp 1 = 100 + thưởng quảng cáo", payFor(defaultWork(), "sparkle", { tips: 70 }, 0).total, 170);
+  eq("PR 3: tham số chế độ ca", (({ xp, n, day, lang }) => [xp, n, day, lang])(shiftQuery("?shift=1&xp=12&n=3&lang=vi")), [12, 3, 4, "vi"]);
+  eq("PR 3: không có ?shift=1 là game thường; tóc hỏng thì bỏ qua", [shiftQuery("?xp=3"), shiftQuery("?shift=1&lina=%7Bx").lina], [null, null]);
+  const base = { skin: "#a", eye: "#b", hair: { id: "highPony", color: "#c" } };
+  eq("PR 3: Lina giữ da, mắt, tóc của Fashionista; salon chỉ lấy màu tóc", [linaFace(base, { skin: "#1", eye: "#2", hair: { id: "bob", color: "#3" } }).hair, linaFace(base, { hair: { id: "bob", color: "#3" } }, true).hair, linaFace(base, null)], [{ id: "bob", color: "#3" }, { id: "highPony", color: "#3" }, base]);
+  eq("PR 3: kệ Boutique mở theo cấp việc", [shiftRacks(1).length, shiftRacks(2), shiftRacks(9).includes("super")], [0, ["boho", "street"], true]);
+  eq("PR 3: thưởng quảng cáo Sparkle 0/1/3 màn", [0, 1, 3].map(shiftBonus), [0, 20, 70]);
+  eq("PR 3: Juno, Suri nhắn tin được, nhưng không đăng bài Innex", [PEOPLE.includes("juno"), PEOPLE.includes("suri"), postsOn(5).every((p) => p.who !== "juno" && p.who !== "suri")], [true, true, true]);
   // tin nhắn việc làm thêm: mỗi ngày gửi lại được, tin Lina gửi đã đọc
   let box = addMsg([], { from: "mira", day: 5, min: 600, k: "ask", me: true });
   box = addMsg(box, { from: "mira", day: 6, min: 600, k: "ask", me: true });

@@ -1,7 +1,8 @@
 // Điện thoại của Lina (Đợt 3 phiên 3.3c): hộp tin nhắn + bảng tin Innex. Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
 // Phần nhìn lấy từ Your Idol (song/dien-thoai-ui.js). Ván riêng của Fashionista, không đọc ván Your Idol.
 
-export const PEOPLE = ["mira", "rose", "kai"];
+export const PEOPLE = ["mira", "rose", "kai", "juno", "suri"];   // juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm)
+const POSTERS = ["mira", "rose", "kai"];                            // người đăng bài trên Innex
 export const INBOX_MAX = 60;
 
 // ---------- tin nhắn ----------
@@ -65,7 +66,7 @@ function rnd(seed) { let s = (seed * 2654435761) >>> 0; return () => { s = (s + 
 // bài của một ngày: [{ who, day, min, at, x, cap, likes, selfie }]
 export function postsOn(day) {
   const out = [];
-  PEOPLE.forEach((who, k) => {
+  POSTERS.forEach((who, k) => {
     const r = rnd(day * 31 + k * 7 + 3);
     if (r() >= CHANCE[who]) return;
     const sp = SPOTS[who][Math.floor(r() * SPOTS[who].length)], [h0, h1] = sp.h;
