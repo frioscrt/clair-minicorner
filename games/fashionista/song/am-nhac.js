@@ -1,0 +1,59 @@
+// Nhạc nền Fashionista (bộ chơi nhạc ở games/chung/am-thanh.js). Clair 06/12: vui tươi, nhộn, dễ thương, không 8-bit.
+// Ba bài, mỗi bài 16 ô nhịp (đoạn A 8 ô + đoạn B 8 ô, nửa sau đổi nhạc cụ giai điệu):
+// nha  = căn hộ, Maple House, phòng may, phòng trưng bày: kalimba + piano điện, nhún nhẹ, ấm cúng.
+// pho  = phố chính, Maple Lane: huýt sáo + đàn gảy kiểu ukulele, vỗ tay, đi dạo vui.
+// tiem = trong tiệm và sảnh Runway: hộp nhạc + piano điện kiểu jazz nhẹ, búng tay.
+// Buổi tối (19:00–6:00) cùng bài nhưng chậm hơn, mờ tiếng cao (mood "night").
+import { registerSongs, music } from "../../chung/am-thanh.js";
+
+registerSongs({
+  nha: {
+    bpm: 104, swing: 0.12, lead: "kalimba", leadB: "bell", comp: { inst: "epiano", pat: "x..x..x." }, bass: "1..3..2.",
+    drums: { kick: "x.....x.", snap: "....x...", shaker: "x.x.x.x." }, vol: { lead: 0.12, comp: 0.035, drums: 0.09 },
+    chords: [["C4", "E4", "G4", "B4"], ["A3", "C4", "E4", "G4"], ["D4", "F4", "A4", "C5"], ["G3", "B3", "D4", "F4"],
+      ["C4", "E4", "G4", "B4"], ["E4", "G4", "B4", "D5"], ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "G4"],
+      ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "G4"], ["E4", "G4", "B4", "D5"], ["A3", "C4", "E4", "G4"],
+      ["D4", "F4", "A4", "C5"], ["G3", "B3", "D4", "G4"], ["C4", "E4", "G4", "C5"], ["G3", "B3", "D4", "F4"]],
+    melody: ["E5 G5 . E5 D5 . C5 .", "A4 . C5 . E5 - . .", "F5 . E5 D5 . C5 D5 .", "B4 - G4 - . . . .",
+      "E5 G5 . E5 D5 . C5 .", "B4 . D5 . G5 - E5 .", "F5 . A5 . G5 F5 E5 D5", "D5 - - - . . . .",
+      "A5 . G5 . E5 . C5 .", "B4 . D5 . G5 - . .", "G5 . E5 . B4 . E5 G5", "A5 - - - . . . .",
+      "F5 . E5 . D5 . A4 .", "B4 . C5 . D5 - G5 .", "E5 . G5 . C6 - . .", "B5 - . . G5 . . ."],
+  },
+  pho: {
+    bpm: 124, swing: 0.16, lead: "whistle", leadB: "kalimba", double: "bell", comp: { inst: "pluck", pat: "x.xx.xx." }, bass: "1.3.8.3.",
+    drums: { kick: "x...x...", clap: "..x...x.", shaker: "xxxxxxxx" }, vol: { lead: 0.1, comp: 0.04, drums: 0.11 },
+    chords: [["F3", "A3", "C4"], ["F3", "A3", "C4"], ["Bb3", "D4", "F4"], ["C4", "E4", "G4"],
+      ["F3", "A3", "C4"], ["D4", "F4", "A4"], ["G3", "Bb3", "D4", "F4"], ["C4", "E4", "G4", "Bb4"],
+      ["Bb3", "D4", "F4"], ["C4", "E4", "G4"], ["A3", "C4", "E4"], ["D4", "F4", "A4"],
+      ["G3", "Bb3", "D4"], ["C4", "E4", "G4"], ["F3", "A3", "C4"], ["C4", "E4", "G4", "Bb4"]],
+    melody: ["C5 . F5 . A5 - G5 F5", "A5 . G5 F5 G5 - . .", "D5 . F5 . Bb5 - A5 G5", "A5 - G5 - . . C5 D5",
+      "C5 . F5 . A5 - C6 A5", "F5 - D5 - . . F5 G5", "A5 . A5 G5 F5 - D5 .", "E5 - . . G5 . . .",
+      "D6 - C6 Bb5 A5 - F5 .", "G5 . A5 Bb5 C6 - . .", "A5 . C6 . E6 - D6 C6", "D6 - A5 - F5 . . .",
+      "Bb5 - A5 G5 F5 . G5 A5", "G5 - E5 - C5 . . .", "F5 . A5 . C6 . A5 F5", "G5 - - - Bb5 - . ."],
+  },
+  tiem: {
+    bpm: 116, swing: 0.2, lead: "bell", leadB: "kalimba", double: "bell", comp: { inst: "epiano", pat: "x..x.x.." }, bass: "1.2.3.8.",
+    drums: { kick: "x...x...", snap: "..x...x.", shaker: "xxxxxxxx" }, vol: { lead: 0.09, comp: 0.04, drums: 0.1 },
+    chords: [["D4", "F#4", "A4", "C#5"], ["B3", "D4", "F#4", "A4"], ["E4", "G4", "B4", "D5"], ["A3", "C#4", "E4", "G4"],
+      ["D4", "F#4", "A4", "C#5"], ["F#3", "A3", "C#4", "E4"], ["G3", "B3", "D4", "F#4"], ["A3", "C#4", "E4", "G4"],
+      ["G3", "B3", "D4", "F#4"], ["A3", "C#4", "E4", "G4"], ["F#3", "A3", "C#4", "E4"], ["B3", "D4", "F#4", "A4"],
+      ["E4", "G4", "B4", "D5"], ["A3", "C#4", "E4", "G4"], ["D4", "F#4", "A4", "B4"], ["A3", "C#4", "E4", "G4"]],
+    melody: ["F#5 . A5 . C#6 - A5 .", "B5 - F#5 - D5 . . .", "E5 . G5 . B5 . A5 G5", "A5 - - - E5 . G5 .",
+      "F#5 . A5 . D6 - C#6 .", "A5 - F#5 - C#5 . E5 .", "D5 . F#5 . B5 . A5 G5", "E5 - - - . . . .",
+      "B5 . A5 . G5 . F#5 G5", "A5 - E5 - C#5 . . .", "A5 . F#5 . C#6 . A5 .", "B5 - - - D6 . . .",
+      "G5 . B5 . E6 - D6 B5", "C#6 - A5 - G5 . E5 .", "F#5 . A5 . D6 . F#6 .", "E6 - - - C#6 . . ."],
+  },
+});
+
+const SONG_OF = { home: "nha", house: "nha", sewing: "nha", gallery: "nha", street: "pho", lane: "pho", boutique: "tiem", homeshop: "tiem", shoeshop: "tiem", salon: "tiem", runway: "tiem" };
+/** Gọi mỗi khung hình: chọn bài theo nơi Lina đứng và giờ trong game (phút từ 0:00). */
+export function musicFor(place, min) {
+  const m = ((min % 1440) + 1440) % 1440;
+  music(SONG_OF[place] || "nha", m >= 19 * 60 || m < 6 * 60 ? "night" : "day");
+}
+// mặt đường dưới chân Lina
+const FLOOR = { street: "concrete", lane: "concrete", boutique: "carpet", runway: "carpet" };
+export const floorOf = (place, season) => (place === "street" || place === "lane") && season === "winter" ? "snow" : FLOOR[place] || "wood";
+const INDOOR = new Set(["home", "house", "sewing", "gallery", "boutique", "homeshop", "shoeshop", "salon", "runway"]);
+/** Đi qua cửa (trong nhà ↔ ngoài phố) thì có tiếng mở/đóng cửa. */
+export const throughDoor = (from, to) => INDOOR.has(from) !== INDOOR.has(to);
