@@ -36,6 +36,7 @@ h2{font:800 18px Nunito,sans-serif;margin:18px 0 8px}
 .card b{font-size:15px;line-height:1.2}
 .code{font:500 12px ui-monospace,monospace;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:3px}
+.sti{width:12px;height:12px;image-rendering:pixelated;vertical-align:-2px}.sti.m{width:18px;height:18px;vertical-align:-4px}
 .chip{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:light-dark(#eef5f6,#20444f);color:light-dark(#2b5f68,#bfe0e6)}
 .r-common{background:light-dark(#efe9e1,#2c3e44);color:light-dark(#6b5c4c,#d8cbbd)}
 .r-rare{background:#dcecff;color:#1f5ca8}.r-super{background:#ffe0f0;color:#a8226b}
@@ -78,6 +79,7 @@ dialog::backdrop{background:rgba(10,20,25,.55)}
 import { W, H } from "./hd.js";
 import { drawLina, DEFAULT_LOOK } from "./lina-hd.js";
 import { SLOTS, SLOT, GROUPS, CATALOG, STYLES, THEMES, cropFor } from "./kho.js";
+import { statIcon } from "./icon-chi-so.js";
 const $ = (id) => document.getElementById(id);
 const RVI = { common: "Thường", rare: "Hiếm", super: "Rất hiếm" };
 // đồ nền cho ảnh nhỏ: bỏ hết phụ kiện để món đang xem nổi lên
@@ -115,7 +117,7 @@ $("q").addEventListener("input", (e) => { F.q = e.target.value.trim().toLowerCas
 
 const chips = (e) => `<span class="chip r-${e.rarity}">${RVI[e.rarity]}</span>` + (e.starter ? `<span class="chip starter">Khởi đầu</span>` : "") +
   e.styles.map((s) => `<span class="chip">${STYLES[s]}</span>`).join("") +
-  `<span class="chip">${["sweet", "chic", "cool"].filter((k) => e.stats[k]).map((k) => ({ sweet: "🌸", chic: "💎", cool: "⚡" })[k] + e.stats[k]).join(" ")}${e.dreamy ? " ✨" : ""}</span>`;
+  `<span class="chip">${["sweet", "chic", "cool"].filter((k) => e.stats[k]).map((k) => statIcon(k) + e.stats[k]).join(" ")}${e.dreamy ? " " + statIcon("dreamy") : ""}</span>`;
 
 // ảnh nhỏ chỉ vẽ khi cuộn tới (kho sẽ có ~500 món)
 const io = new IntersectionObserver((es) => es.forEach((en) => {
@@ -146,7 +148,7 @@ $("list").addEventListener("click", (ev) => {
     <dl><dt>Ô mặc</dt><dd>${s.vi} (${GROUPS.find((g) => g.k === s.g).vi})</dd>
     <dt>Độ hiếm</dt><dd>${RVI[e.rarity]}${e.starter ? " · đồ khởi đầu của Lina" : ""}</dd>
     <dt>Style</dt><dd>${e.styles.map((x) => STYLES[x]).join(", ") || "—"}</dd>
-    <dt>Chỉ số</dt><dd>🌸 Sweet ${e.stats.sweet} · 💎 Chic ${e.stats.chic} · ⚡ Cool ${e.stats.cool}${e.dreamy ? " · ✨ Dreamy" : ""} <small>(máy tính; sửa tay ở chi-so.js)</small></dd>
+    <dt>Chỉ số</dt><dd>${statIcon("sweet", "m")} Sweet ${e.stats.sweet} · ${statIcon("chic", "m")} Chic ${e.stats.chic} · ${statIcon("cool", "m")} Cool ${e.stats.cool}${e.dreamy ? ` · ${statIcon("dreamy", "m")} Dreamy` : ""} <small>(máy tính; sửa tay ở chi-so.js)</small></dd>
     <dt>Hợp đề</dt><dd>${e.themes.map((x) => THEMES[x]).join(", ") || "—"}</dd>
     <dt>Màu gốc (đổi được)</dt><dd>${e.colors.length ? e.colors.map((c) => `<span class="sw" style="background:${c}"></span>`).join("") : "theo màu tóc"}</dd></dl></div>`;
   toCanvas(drawLina(lookFor(e)), $("dlgBody").querySelector("canvas"));

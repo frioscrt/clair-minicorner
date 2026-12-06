@@ -8,6 +8,7 @@
 // File này chỉ đọc nhãn món (the.js), không đụng code vẽ. Dữ liệu món (kho.js CATALOG) chỉ được THÊM trường stats + dreamy.
 
 export const STATS = ["sweet", "chic", "cool"];
+// Icon chỉ số trong game vẽ bằng pixel ở icon-chi-so.js (statIcon). Emoji dưới đây chỉ còn cho chỗ chỉ có chữ thuần.
 export const STAT_ICON = { sweet: "🌸", chic: "💎", cool: "⚡" };
 export const STAT_NAME = { sweet: "Sweet", chic: "Chic", cool: "Cool" };
 export const STYLE_STAT = {
