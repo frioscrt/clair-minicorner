@@ -1,13 +1,22 @@
 // Ván lưu của Lumi Boutique: riêng, không đọc không ghi ván game khác (như Lumis Café).
-// v1: { day: ca đang tới, coins, xp: tổng sao đã nhận (ra cấp), served: tổng khách, best: ca nhiều xu nhất }.
-// Ván chỉ ghi khi xong một ca; tắt game giữa ca thì ca đó làm lại từ đầu.
+// v1: { day: ca đang tới, coins, xp: tổng sao đã nhận (ra cấp), served: tổng khách, best: ca nhiều xu nhất,
+//       racks: các giá đã mở bằng xu (mã trong SHOP ở khach.js) }. Ván cũ chưa có racks thì coi như chưa mở giá nào.
+import { SHOP, shopOf } from "./khach.js";
+// Ván ghi khi xong một ca (mua giá thì ghi ngay); tắt game giữa ca thì ca đó làm lại từ đầu.
 export const KEY = "lumi-boutique";
 export const BACKUP_AT = "lumi-boutique:backup-at";
 export const V = 1;
 
 const n0 = (x, min = 0) => Math.max(min, Math.floor(+x || 0));
 export function makeSave(s = {}) {
-  return { v: V, day: n0(s.day, 1), coins: n0(s.coins), xp: n0(s.xp), served: n0(s.served), best: n0(s.best) };
+  return { v: V, day: n0(s.day, 1), coins: n0(s.coins), xp: n0(s.xp), served: n0(s.served), best: n0(s.best),
+    racks: SHOP.map((r) => r.id).filter((id) => Array.isArray(s.racks) && s.racks.includes(id)) };
+}
+// mua một giá: trừ xu, ghi giá vào ván (ván ghi ngay, không chờ hết ca)
+export function buyRack(save, id) {
+  const r = shopOf(id);
+  if (!r || save.racks.includes(id) || save.coins < r.price) return save;
+  return makeSave({ ...save, coins: save.coins - r.price, racks: [...save.racks, id] });
 }
 export const NEW_SAVE = makeSave({ day: 1 });
 export function readSave(d) {

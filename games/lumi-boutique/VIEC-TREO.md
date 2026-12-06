@@ -3,14 +3,20 @@
 Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi Boutique của Madame Rose (Port Lumi), phối đồ cho khách. Đầu mỗi phiên đọc file này trước.
 
 ## Đang treo
-- [ ] **Mở thêm giá đồ bằng xu** (Clair chốt 4A 06/12, để phiên sau): giá hiếm, giá rất hiếm, giá style mới (boho, street, y2k, elegant). Mở giá style mới thì thêm style đó vào `STYLES` trong khach.js để khách bắt đầu đòi. Giá tiền mở là tớ đề xuất khi làm, Clair chốt.
 - [ ] Các ý tớ đề xuất, Clair chưa chốt:
+  - Vẽ giá mới lên khung cảnh tiệm (mở giá nào thì thấy thêm giá đó trong tiệm). Hiện mới chỉ có trong bảng phối đồ.
   - Khách đòi thêm màu yêu thích, ngân sách (2B, Clair để bản sau).
   - Trang trí tiệm như Decorate bên Fashionista.
   - Thêm salon làm tóc thành game riêng hoặc thành phòng trong tiệm (Clair 06/12: "làm tiệm quần áo trước").
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 2): Mở thêm giá đồ bằng xu. Clair chốt phương án A.
+  - Nút "Giá đồ" trên màn mở cửa (chỉ mua giữa hai ca). 6 giá, tự chọn thứ tự (`SHOP` trong khach.js): Boho, Street, Y2K, Thanh lịch 300 xu mỗi giá (12–15 món thường mang đúng style đó); giá đồ hiếm 900 xu từ cấp 2 (33 món); giá đồ rất hiếm 2.500 xu từ cấp 4 (11 món). Mua xong ghi ván ngay.
+  - Mở giá style thì khách bắt đầu đòi style đó (khách chọn style trước rồi mới chọn dịp, nên style mới hay được đòi, khoảng 1/6 khách). Hai dịp mới Tiệc, Concert chỉ có sau khi mở giá Street (Concert), Y2K (cả hai), Thanh lịch (Tiệc), hiếm (cả hai), rất hiếm (Tiệc). Ngày đầu giữ y như bản đầu.
+  - Trên bảng phối đồ, món hiếm có nền tím + nhãn "Hiếm", món rất hiếm nền vàng + nhãn "Rất hiếm".
+  - Ván thêm `racks`; ván cũ, file sao lưu cũ vẫn mở được. Sửa luôn lỗi bảng phối đồ: giá có trên một hàng món thì các ô chồng lên nhau, giờ cuộn được.
+  - Máy kiểm: 62 đạt (có ca cố ý sai).
 - 06/12/2026: Bản đầu chơi được. Clair chốt 1A 2A 3A 4A 5A, tên Lumi Boutique.
   - Mỗi ngày một ca, khách lần lượt bước vào từ cửa phải, bong bóng nói dịp sắp đi + style (vd "Đi biển · Casual"). Chạm khách hoặc bong bóng mở bảng phối đồ: trái là khách mặc thử ngay, phải là 6 giá (Áo, Quần, Chân váy, Đầm, Giày, Phụ kiện). Món trên giá có emoji đề/style để người chơi dò. Đủ áo + quần/chân váy (hoặc đầm) + giày thì bấm Xong.
   - Chấm sao (khach.js `score`): mỗi món chính hợp đề +1, hợp style +1; phụ kiện là điểm cộng. 3 sao khi đạt ≥ 3/4 điểm tối đa phần chính và có cả món hợp đề lẫn món hợp style; 2 sao ≥ 40%; còn lại 1 sao (không có 0 sao).
@@ -18,10 +24,11 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
   - Cấp theo tổng sao: cấp 1 = 0 sao 4 khách, cấp 2 = 12 sao 5 khách, cấp 3 = 30 sao 6 khách, cấp 4 = 55 sao 7 khách, cấp 5 = 90 sao 8 khách. Số mốc là tớ đặt tạm, Clair chỉnh ở `LEVELS`.
   - Giá đầu 40 món thường của 5 style (casual, cute, office, sporty, vintage), danh sách ở `START_STOCK`. Khách chỉ đòi cặp đề + style hợp lẽ (trên giá có ≥ 2 món mang cả hai) và làm được 3 sao.
   - Từ ngày 2 thỉnh thoảng Mira (đòi cute/casual) hoặc Kai (đòi sporty) ghé. Madame Rose đứng quầy.
-  - Lưu ván riêng `lumi-boutique` (chỉ ghi khi xong ca), sao lưu ra file / mở file, Anh/Việt, chỉ chơi màn ngang. Thử nhanh: `index.html?speed=5`. Kiểm: `node games/lumi-boutique/kiem.mjs` (39 đạt, có ca cố ý sai).
+  - Lưu ván riêng `lumi-boutique` (chỉ ghi khi xong ca), sao lưu ra file / mở file, Anh/Việt, chỉ chơi màn ngang. Thử nhanh: `index.html?speed=5`. Kiểm: `node games/lumi-boutique/kiem.mjs` (bản đầu 39 đạt, giờ 62).
   - Người vẽ bằng `drawLina`, đồ lấy từ kho Fashionista (chỉ đọc, không sửa file Fashionista). Fashionista đổi tên/xoá món trong `START_STOCK` thì máy kiểm báo trượt.
 
 ## Đã bác
 
 ## Đã xong
 - Bản đầu (06/12/2026).
+- Mở thêm giá đồ bằng xu (06/12/2026).

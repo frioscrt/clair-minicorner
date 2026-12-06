@@ -6,8 +6,8 @@ const LKEY = "lumi-boutique:lang";
 const en = {
   title: "Lumi Boutique", day: "Day {n}", menu: "Menu", coins: "Coins", lv: "Lv {n}",
   rotateT: "Turn your device sideways", rotateS: "Lumi Boutique plays in landscape.",
-  themes: { school: "school", picnic: "a picnic", beach: "the beach", date: "a date", interview: "a job interview", sports: "sports day", travel: "a trip" },
-  themeT: { school: "School", picnic: "Picnic", beach: "Beach day", date: "Date", interview: "Interview", sports: "Sports day", travel: "Travel" },
+  themes: { school: "school", picnic: "a picnic", beach: "the beach", date: "a date", interview: "a job interview", sports: "sports day", travel: "a trip", party: "a party", concert: "a concert" },
+  themeT: { school: "School", picnic: "Picnic", beach: "Beach day", date: "Date", interview: "Interview", sports: "Sports day", travel: "Travel", party: "Party", concert: "Concert" },
   styles: { casual: "Casual", cute: "Cute", office: "Office", sporty: "Sporty", vintage: "Vintage", boho: "Boho", street: "Street", y2k: "Y2K", elegant: "Elegant" },
   ask: ["I'm off to {t}. Something {s}, please!", "Can you dress me for {t}? I love {s}.", "Help! I'm going to {t} tomorrow. {s} vibes?", "I need an outfit for {t}. {s}, if you can."],
   askMira: "Lina! I'm going to {t}. Make me {s}, pretty please?",
@@ -36,13 +36,18 @@ const en = {
   bkTitle: "Backup", bkQ: "Open this backup?", bkP: "Day {d} · {c} coins.", bkWarn: "The boutique on this device will be replaced by the backup.",
   bkYes: "Yes, use the backup", no: "No", bkOpened: "Backup opened", midShift: "Today's shift will start over.",
   paused: "Paused", guestN: "Customer {a}/{b}", tip: "TIP",
+  racksBtn: "Racks", shopT: "New racks", shopP: "Spend coins to add racks to the shop. A new style rack brings customers who ask for that style.",
+  shopItems: "{n} pieces", shopStyle: "Customers start asking for {s}.", shopRare: "Rare pieces: you earn 30 coins for each one sold.", shopSuper: "Very rare pieces: you earn 90 coins for each one sold.",
+  shopThemes: "New occasions: {t}.", buy: "Open", owned: "Open ✓", needLv: "From Lv {n}", needCoins: "Need {p}", boughtRack: "{r} is open! Find the new pieces on the racks.",
+  rackNames: { boho: "Boho rack", street: "Street rack", y2k: "Y2K rack", elegant: "Elegant rack", rare: "Rare rack", super: "Very rare rack" },
+  rarity: { rare: "Rare", super: "Very rare" },
 };
 
 const vi = {
   title: "Lumi Boutique", day: "Ngày {n}", menu: "Menu", coins: "Xu", lv: "Cấp {n}",
   rotateT: "Xoay ngang máy nhé", rotateS: "Lumi Boutique chơi màn hình ngang.",
-  themes: { school: "đi học", picnic: "đi picnic", beach: "đi biển", date: "đi hẹn hò", interview: "đi phỏng vấn", sports: "dự hội thao", travel: "đi du lịch" },
-  themeT: { school: "Đi học", picnic: "Picnic", beach: "Đi biển", date: "Hẹn hò", interview: "Phỏng vấn", sports: "Hội thao", travel: "Du lịch" },
+  themes: { school: "đi học", picnic: "đi picnic", beach: "đi biển", date: "đi hẹn hò", interview: "đi phỏng vấn", sports: "dự hội thao", travel: "đi du lịch", party: "đi tiệc", concert: "đi concert" },
+  themeT: { school: "Đi học", picnic: "Picnic", beach: "Đi biển", date: "Hẹn hò", interview: "Phỏng vấn", sports: "Hội thao", travel: "Du lịch", party: "Tiệc", concert: "Concert" },
   styles: { casual: "Casual", cute: "Cute", office: "Công sở", sporty: "Thể thao", vintage: "Vintage", boho: "Boho", street: "Street", y2k: "Y2K", elegant: "Thanh lịch" },
   ask: ["Tớ sắp {t}. Chọn giúp tớ bộ nào {s} nha!", "Cậu phối giúp tớ bộ {t} được không? Tớ thích kiểu {s}.", "Cứu tớ với, mai tớ {t}. Kiểu {s} nhé?", "Tớ cần một bộ để {t}, theo kiểu {s} nha."],
   askMira: "Lina ơi! Tớ sắp {t}. Phối cho tớ bộ {s} đi mà!",
@@ -71,6 +76,11 @@ const vi = {
   bkTitle: "Sao lưu", bkQ: "Mở bản sao lưu này?", bkP: "Ngày {d} · {c} xu.", bkWarn: "Ván trên máy này sẽ bị thay bằng bản sao lưu.",
   bkYes: "Ừ, dùng bản sao lưu", no: "Thôi", bkOpened: "Đã mở bản sao lưu", midShift: "Ca hôm nay sẽ làm lại từ đầu.",
   paused: "Đang tạm dừng", guestN: "Khách {a}/{b}", tip: "TIP",
+  racksBtn: "Giá đồ", shopT: "Mở thêm giá", shopP: "Dùng xu mở thêm giá đồ cho tiệm. Mở giá style mới thì có khách bắt đầu đòi style đó.",
+  shopItems: "{n} món", shopStyle: "Khách bắt đầu đòi style {s}.", shopRare: "Đồ hiếm: mỗi món khách mua, cậu được 30 xu.", shopSuper: "Đồ rất hiếm: mỗi món khách mua, cậu được 90 xu.",
+  shopThemes: "Dịp mới: {t}.", buy: "Mở", owned: "Đã mở ✓", needLv: "Từ cấp {n}", needCoins: "Cần {p}", boughtRack: "Đã mở {r}! Món mới nằm trên các giá.",
+  rackNames: { boho: "Giá Boho", street: "Giá Street", y2k: "Giá Y2K", elegant: "Giá Thanh lịch", rare: "Giá đồ hiếm", super: "Giá đồ rất hiếm" },
+  rarity: { rare: "Hiếm", super: "Rất hiếm" },
 };
 
 const DICT = { en, vi };

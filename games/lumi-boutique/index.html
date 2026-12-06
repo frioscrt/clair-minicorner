@@ -70,7 +70,7 @@ button[disabled]{opacity:.5;cursor:default}
 .tabs button[aria-pressed=true]{--f:var(--pink);color:#fff}
 .tabs button.has::after{content:"●";color:var(--sea2);margin-left:4px;font-size:14px}
 .tabs button[aria-pressed=true].has::after{color:#fff}
-.items{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:6px 2px;align-content:start}
+.items{flex:1 1 0;overflow:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:6px 2px;align-content:start}
 .items button{flex-direction:column;height:auto;padding:4px 2px 6px;margin:0;font-size:16px;line-height:1.05;gap:2px}
 .items button canvas{image-rendering:pixelated;width:64px;height:64px;object-fit:contain}
 .items button[aria-pressed=true]{--f:#fff0b8;outline:3px solid var(--pink);outline-offset:-1px}
@@ -78,6 +78,19 @@ button[disabled]{opacity:.5;cursor:default}
 .foot{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:2px dashed var(--pink2);padding-top:6px}
 .foot small{color:var(--ink2);font-size:17px;line-height:1.1}
 
+.items button{position:relative}
+.items button.rare{--f:#f2ecff}
+.items button.super{--f:#fff6d6}
+.items .rr{position:absolute;top:2px;right:3px;font-size:13px;line-height:1;padding:1px 4px;border-radius:5px;background:var(--lav);color:#fff}
+.items .super .rr{background:#e0a030}
+.card.wide{max-width:800px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.rack{--f:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 12px;margin:0}
+.rack b{font-weight:400;font-size:21px;display:block}
+.rack small{color:var(--ink2);font-size:16px;line-height:1.05;display:block}
+.rack button{flex:none;min-width:84px;padding:0 8px}
+.rack.owned{--f:#eaf6ee}
+.card p.have{font-size:22px;color:var(--ink);margin:0 0 6px}
 .toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:8px 16px;font:400 21px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8;border-radius:6px;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--pink);color:#fff6ea;place-items:center;text-align:center;padding:24px}
@@ -112,8 +125,8 @@ button[disabled]{opacity:.5;cursor:default}
 
 <script type="module">
 import { QW, QH, FLOOR, LINA_X, ROSE_X, SPOT_X, DOOR_X, drawRoom, drawCounter, drawFloat, starPx } from "./tiem.js";
-import { stockOf, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, EMOJI } from "./khach.js";
-import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
+import { stockOf, stockWith, stylesWith, themesWith, SHOP, canBuy, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, EMOJI } from "./khach.js";
+import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, buyRack, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang } from "./chu.js";
 import { linaPic, rosePic, guestLook, dressed, toCanvas, thumb, W, H } from "./nguoi.js";
 import { drawLina } from "../fashionista/lina-hd.js";
@@ -127,14 +140,16 @@ const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get
 let save = NEW_SAVE;
 try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
-const STOCK = stockOf();
+// giá đồ = giá đầu + các giá đã mở bằng xu; tính lại khi mua giá hoặc mở file sao lưu
+let STOCK = stockOf(stockWith(save.racks));
+const restock = () => { STOCK = stockOf(stockWith(save.racks)); };
 
 // ---------- ca làm ----------
 // shift = { list: khách của ca, i: khách đang phục vụ, done: [{ stars, sales, tip }], earned, guest }
 let shift = null, floats = [];
 function newShift() {
   const lv = levelOf(save.xp);
-  shift = { list: guestsFor(save.day, lv.guests, STOCK), i: -1, done: [], earned: 0, guest: null, wait: 0.6 };
+  shift = { list: guestsFor(save.day, lv.guests, STOCK, stylesWith(save.racks), themesWith(save.racks)), i: -1, done: [], earned: 0, guest: null, wait: 0.6 };
   floats = [];
 }
 function nextGuest() {
@@ -250,7 +265,7 @@ function renderStudio() {
   $("tabs").innerHTML = RACKS.map((k) => `<button data-tab="${k}" aria-pressed="${k === tab}" class="${pickO[k] ? "has" : ""}">${tr("racks." + k)}</button>`).join("");
   const list = STOCK[tab];
   $("items").innerHTML = (tab === "acc" ? `<button data-code="" aria-pressed="${!pickO.acc}"><canvas width="1" height="1"></canvas>${tr("none")}</button>` : "") +
-    list.map((c) => { const it = itemOf(c); return `<button data-code="${c}" aria-pressed="${pickO[tab] === c}"><canvas data-th="${c}"></canvas>${it.name}<span class="tg">${[...it.themes, ...it.styles].map((t) => EMOJI[t] || "").join("")}</span></button>`; }).join("");
+    list.map((c) => { const it = itemOf(c); return `<button data-code="${c}" aria-pressed="${pickO[tab] === c}" class="${it.rarity}">${it.rarity !== "common" ? `<span class="rr">${tr("rarity." + it.rarity)}</span>` : ""}<canvas data-th="${c}"></canvas>${it.name}<span class="tg">${[...it.themes, ...it.styles].map((t) => EMOJI[t] || "").join("")}</span></button>`; }).join("");
   for (const c of $("items").querySelectorAll("canvas[data-th]")) { const t = thumb(c.dataset.th); c.width = t.width; c.height = t.height; c.getContext("2d").drawImage(t, 0, 0); }
   const mc = $("mirror"), m = mc.getContext("2d");
   m.clearRect(0, 0, W, H);
@@ -322,7 +337,7 @@ function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on
 
 // ---------- hộp thoại ----------
 let onClose = null;
-function sheet(html, close = null) { $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+function sheet(html, close = null, wide = false) { $("sheetCard").classList.toggle("wide", wide); $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
 function closeSheet() { $("sheet").hidden = true; const f = onClose; onClose = null; if (typeof f === "function") f(); }
 $("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") && onClose !== "lock") closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
@@ -332,9 +347,35 @@ function showOpen() {
   sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP", { g: lv.guests })}</p>
     <p>“${tr("roseHi")}” <i>— Madame Rose</i></p><p>${tr("rules")}</p>
     <p>${tr("lv", { n: lv.level })} · ${lv.to ? tr("xpTo", { a: save.xp - lv.from, b: lv.to - lv.from }) : tr("xpMax")}</p>
-    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-racks>🛍️ ${tr("racksBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
   $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
   $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
+  $("sheetCard").querySelector("[data-racks]").onclick = showShop;
+}
+// ---------- mở thêm giá bằng xu (chỉ giữa hai ca, trên màn mở cửa) ----------
+function showShop() {
+  const lv = levelOf(save.xp).level;
+  const rows = SHOP.map((r) => {
+    const st = canBuy(r.id, save, lv), n = RACKS.reduce((a, k) => a + (r.stock[k] || []).length, 0);
+    const what = r.style ? tr("shopStyle", { s: `${EMOJI[r.style]} ${tr("styles." + r.style)}` }) : tr(r.rarity === "super" ? "shopSuper" : "shopRare");
+    const th = (r.themes || []).map((t) => `${EMOJI[t]} ${tr("themeT." + t)}`).join(", ");
+    const btn = st === "owned" ? `<button disabled>${tr("owned")}</button>`
+      : st === "level" ? `<button disabled>${tr("needLv", { n: r.lv })}</button>`
+      : `<button class="${st === "ok" ? "pink" : ""}" data-buy="${r.id}" ${st === "ok" ? "" : "disabled"}><span class="coin-i"></span>&nbsp;${r.price}</button>`;
+    return `<div class="rack px ${st}"><div><b>${r.style ? EMOJI[r.style] : r.rarity === "super" ? "👑" : "✨"} ${tr("rackNames." + r.id)}</b>
+      <small>${tr("shopItems", { n })} · ${what}${th ? " " + tr("shopThemes", { t: th }) : ""}</small></div>${btn}</div>`;
+  }).join("");
+  sheet(`<div class="ttl px">${tr("shopT")}</div><p>${tr("shopP")}</p>
+    <p class="have"><span class="coin-i"></span> ${save.coins} · ${tr("lv", { n: lv })}</p><div class="shop">${rows}</div>
+    <div class="row"><button data-back>${tr("back")}</button></div>`, showOpen, true);
+  for (const b of $("sheetCard").querySelectorAll("[data-buy]")) b.onclick = () => {
+    const id = b.dataset.buy, next = buyRack(save, id);
+    if (next === save) return;
+    save = next; persist(); restock(); lastHud = ""; updateHud();
+    toast(tr("boughtRack", { r: tr("rackNames." + id) }));
+    showShop();
+  };
+  $("sheetCard").querySelector("[data-back]").onclick = () => { onClose = null; closeSheet(); showOpen(); };
 }
 function showSummary() {
   const s = summary(shift.done), best = s.total > save.best && save.day > 1;
@@ -387,7 +428,7 @@ $("restoreFile").addEventListener("change", () => {
     if (!d) { toast(tr("bkBad")); return; }
     sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
       <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
-    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); restock(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
     $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
   };
   r.readAsText(f);
