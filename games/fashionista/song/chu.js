@@ -81,10 +81,20 @@ const en = {
   appPost: "Post", appProfile: "Profile", appFeed: "Innex", appMsg: "Messages", appSoon: "Soon",
   phoneHint: "Snap your outfit wherever you are. One post a day.",
   trendsT: "Today's trends", trendNew: "NEW ×2", trendLeft: "{n} days left", trendLast: "last day", trendTip: "Wear 2+ items with a trend's tag to catch it.",
-  postT: "New post", postBtn: "📸 Post", postDone: "Already posted today. Come back tomorrow!", postEmpty: "Lina needs to wear something first!",
+  postT: "New post", postBtn: "Post", postDone: "Already posted today. Come back tomorrow!", postEmpty: "Lina needs to wear something first!",
   postHit: "Catching #{t} ({n} items)", postMiss: "Not on trend yet", postFresh: "Freshness {p}%", postFreshTip: "Items you posted in the last few days count less.",
   postAt: "at {w}", postRes: "Posted!", postGain: "+{n} followers", postLikes: "♥ {n} · 💬 {c}", postFirst: "Caught #{t} on day one: ×2!",
   profT: "Profile", profNext: "{n} more followers to {name}", profMax: "Top level reached!", profUnlock: "Unlocks: {z}", profPosts: "Posts", profNone: "No posts yet. Open Post to share your first look!",
+  // điện thoại (phiên 3.3c)
+  fansS: "followers", lvS: "level", profPostsS: "posts", likesN: "{n} likes", cmtsN: "{n} comments",
+  feedNone: "Nobody has posted yet today.", feedEnd: "You're all caught up. Come back later!",
+  msgNone: "No messages yet.", msgEarlier: "Earlier", msgNoReply: "Replies coming soon…",
+  msgHi: { mira: "Lina! Is this your new number? Saving it! Come by the café, I'll make you something sweet.", rose: "Good morning, darling. Madame Rose here. New stock arrives every morning, do stop by.", kai: "Yo, it's Kai. Text me when you want to shoot. The light by the sea is unreal lately." },
+  feedCap: {
+    mira: { cafe: ["New latte art today, it's a bunny!", "Morning rush done. Time for my own cocoa.", "Strawberry cake is back on the menu!"], bench: ["Break time in the park.", "The pigeons know me by now.", "Reading on my favourite bench."], sea: ["Sunset after my shift.", "The sea is so pink tonight!", "Wind in my hair, cocoa in my hand."] },
+    rose: { shopFront: ["The roses outside the boutique are blooming.", "A little window display magic this morning.", "Elegance never goes out of style, darlings."] },
+    kai: { sea: ["Morning waves, no filter.", "Caught the light just right.", "Port Lumi from the pier."], park: ["Golden hour in the park.", "Found a new angle today.", "Street light, street style."], cafe: ["Coffee and contact sheets.", "Best window seat in town.", "Editing today's shots."] },
+  },
   profDay: "Day {d}", week: "Port Lumi Fashion Week",
   where: { home: "home", street: "Main Street", lane: "Maple Lane", house: "Maple House", gallery: "the gallery", sewing: "the sewing room", boutique: "Lumi Boutique", homeshop: "Lumi Home" , runway: "Lumi Runway" },
   // phiên 3.3: bên trong tiệm
@@ -281,10 +291,20 @@ const vi = {
   appPost: "Đăng bài", appProfile: "Trang cá nhân", appFeed: "Innex", appMsg: "Tin nhắn", appSoon: "Sắp có",
   phoneHint: "Chụp bộ đang mặc ở bất cứ đâu. Mỗi ngày 1 bài.",
   trendsT: "Trend hôm nay", trendNew: "MỚI ×2", trendLeft: "còn {n} ngày", trendLast: "ngày cuối", trendTip: "Mặc từ 2 món đúng nhãn của trend là bắt được trend.",
-  postT: "Bài mới", postBtn: "📸 Đăng", postDone: "Hôm nay đăng rồi. Mai quay lại nha!", postEmpty: "Lina phải mặc gì đó đã!",
+  postT: "Bài mới", postBtn: "Đăng", postDone: "Hôm nay đăng rồi. Mai quay lại nha!", postEmpty: "Lina phải mặc gì đó đã!",
   postHit: "Bắt trend #{t} ({n} món)", postMiss: "Chưa bắt trend nào", postFresh: "Độ mới {p}%", postFreshTip: "Món vừa đăng mấy hôm trước thì tính ít hơn.",
   postAt: "ở {w}", postRes: "Đăng rồi!", postGain: "+{n} người theo dõi", postLikes: "♥ {n} · 💬 {c}", postFirst: "Bắt #{t} ngay ngày đầu: ×2!",
   profT: "Trang cá nhân", profNext: "Còn {n} người theo dõi nữa lên {name}", profMax: "Cấp cao nhất rồi!", profUnlock: "Mở: {z}", profPosts: "Bài đã đăng", profNone: "Chưa có bài nào. Mở Đăng bài để khoe bộ đầu tiên nha!",
+  // điện thoại (phiên 3.3c)
+  fansS: "follower", lvS: "cấp", profPostsS: "bài", likesN: "{n} lượt thích", cmtsN: "{n} bình luận",
+  feedNone: "Hôm nay chưa ai đăng gì.", feedEnd: "Hết bài mới rồi. Lát quay lại nha!",
+  msgNone: "Chưa có tin nhắn nào.", msgEarlier: "Trước đó", msgNoReply: "Sắp trả lời được…",
+  msgHi: { mira: "Lina ơi! Số mới của cậu hả? Tớ lưu rồi nha! Ghé quán đi, tớ làm món gì ngọt ngọt cho.", rose: "Chào buổi sáng, cưng. Madame Rose đây. Sáng nào tiệm cũng có hàng mới, ghé xem nhé.", kai: "Kai đây. Lúc nào muốn chụp thì nhắn mình. Dạo này nắng ngoài biển đẹp lắm." },
+  feedCap: {
+    mira: { cafe: ["Hôm nay vẽ latte hình thỏ nè!", "Hết giờ đông khách. Tới lượt ly cacao của tớ.", "Bánh dâu quay lại thực đơn rồi!"], bench: ["Giờ nghỉ ở công viên.", "Lũ bồ câu quen mặt tớ luôn rồi.", "Đọc sách trên ghế quen."], sea: ["Hoàng hôn sau ca làm.", "Biển hôm nay hồng ghê!", "Gió biển với ly cacao."] },
+    rose: { shopFront: ["Hoa hồng trước tiệm nở rồi.", "Sáng nay bày lại tủ kính một chút.", "Thanh lịch thì không bao giờ lỗi mốt, các cưng."] },
+    kai: { sea: ["Sóng buổi sáng, không filter.", "Bắt được nắng đẹp.", "Port Lumi nhìn từ cầu tàu."], park: ["Giờ vàng ở công viên.", "Hôm nay tìm được góc mới.", "Đèn phố, style phố."], cafe: ["Cà phê với ảnh vừa chụp.", "Chỗ ngồi cạnh cửa sổ đẹp nhất phố.", "Đang chỉnh ảnh hôm nay."] },
+  },
   profDay: "Ngày {d}", week: "Port Lumi Fashion Week",
   where: { home: "nhà", street: "Main Street", lane: "Maple Lane", house: "Maple House", gallery: "phòng trưng bày", sewing: "phòng may", boutique: "Lumi Boutique", homeshop: "Lumi Home" , runway: "Lumi Runway" },
   // phiên 3.3: bên trong tiệm

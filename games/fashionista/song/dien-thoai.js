@@ -1,0 +1,76 @@
+// Điện thoại của Lina (Đợt 3 phiên 3.3c): hộp tin nhắn + bảng tin Innex. Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
+// Phần nhìn lấy từ Your Idol (song/dien-thoai-ui.js). Ván riêng của Fashionista, không đọc ván Your Idol.
+
+export const PEOPLE = ["mira", "rose", "kai"];
+export const INBOX_MAX = 60;
+
+// ---------- tin nhắn ----------
+// một tin: { from, day, min, k: loại ("hi" chào máy mới, "lv" chúc mừng lên cấp), n: số kèm (cấp), read }
+// chữ không lưu trong ván, chỉ lưu loại + số, để đổi ngôn ngữ vẫn đọc đúng.
+export const KINDS = ["hi", "lv"];
+export function cleanInbox(a) {
+  if (!Array.isArray(a)) return [];
+  return a.filter((m) => m && PEOPLE.includes(m.from) && KINDS.includes(m.k) && Number.isFinite(+m.day))
+    .map((m) => ({ from: m.from, day: Math.max(0, Math.floor(+m.day)), min: Math.max(0, Math.floor(+m.min || 0)), k: m.k, n: Math.floor(+m.n || 0), read: !!m.read }))
+    .slice(-INBOX_MAX);
+}
+const same = (a, b) => a.from === b.from && a.k === b.k && a.n === b.n;
+// thêm một tin (trùng loại + số với tin cũ thì bỏ qua). Trả về hộp mới.
+export function addMsg(inbox, m) {
+  const msg = { from: m.from, day: m.day, min: m.min || 0, k: m.k, n: m.n || 0, read: !!m.read };
+  if (inbox.some((x) => same(x, msg))) return inbox;
+  return [...inbox, msg].slice(-INBOX_MAX);
+}
+export const unreadCount = (inbox) => inbox.filter((m) => !m.read).length;
+export const markRead = (inbox, from) => inbox.map((m) => (m.from === from && !m.read ? { ...m, read: true } : m));
+const when = (m) => m.day * 1440 + m.min;
+// các cuộc trò chuyện, mới nhất lên đầu: [{ from, msgs (cũ → mới), unread }]
+export function threadsOf(inbox) {
+  return PEOPLE.map((from) => {
+    const msgs = inbox.filter((m) => m.from === from).sort((a, b) => when(a) - when(b));
+    return { from, msgs, unread: msgs.filter((m) => !m.read).length };
+  }).filter((t) => t.msgs.length).sort((a, b) => when(b.msgs[b.msgs.length - 1]) - when(a.msgs[a.msgs.length - 1]));
+}
+// lần đầu mở game có điện thoại mới: ba người bạn nhắn chào; ván cũ đã lên cấp thì bù tin chúc mừng (đã đọc).
+// levels: LEVELS của mang.js (cấp nào có from thì người đó nhắn)
+export function seedInbox(inbox, t, seenLv, levels) {
+  let box = inbox;
+  const hi = [["mira", 0], ["rose", 1], ["kai", 2]];
+  for (const [from, i] of hi) box = addMsg(box, { from, day: t.day, min: Math.floor(t.min) + i, k: "hi" });
+  for (const L of levels) if (L.from && L.n <= seenLv) box = addMsg(box, { from: L.from, day: 0, min: 0, k: "lv", n: L.n, read: true });
+  return box;
+}
+
+// ---------- bảng tin Innex: bài của Mira, Rose, Kai ----------
+// Mỗi người đăng ở những chỗ quen trên phố chính (x là toạ độ trên phố, để chụp ảnh từ đúng chỗ đó),
+// h: khung giờ đăng ở chỗ đó (khớp giờ giấc NPC), bài hôm nay chỉ hiện khi đã tới giờ.
+// selfie: người đăng đứng trong ảnh; Kai là nhiếp ảnh gia nên chụp cảnh, không có mình.
+export const SPOTS = {
+  mira: [{ at: "cafe", x: 772, h: [8, 14] }, { at: "bench", x: 1150, h: [15, 18] }, { at: "sea", x: 1000, h: [18, 20] }],
+  rose: [{ at: "shopFront", x: 636, h: [9, 12] }, { at: "shopFront", x: 600, h: [9, 12] }],
+  kai: [{ at: "sea", x: 1206, h: [10, 13] }, { at: "park", x: 1062, h: [16, 20] }, { at: "cafe", x: 706, h: [13, 15] }],
+};
+export const SELFIE = { mira: true, rose: true, kai: false };
+export const CHANCE = { mira: 0.75, rose: 0.55, kai: 0.7 };
+export const CAPTIONS = 3;   // mỗi chỗ có 3 câu (chữ ở chu.js: feedCap[người][chỗ][i])
+
+// số ngẫu nhiên cố định theo hạt (cùng ngày ra cùng bài)
+function rnd(seed) { let s = (seed * 2654435761) >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// bài của một ngày: [{ who, day, min, at, x, cap, likes, selfie }]
+export function postsOn(day) {
+  const out = [];
+  PEOPLE.forEach((who, k) => {
+    const r = rnd(day * 31 + k * 7 + 3);
+    if (r() >= CHANCE[who]) return;
+    const sp = SPOTS[who][Math.floor(r() * SPOTS[who].length)], [h0, h1] = sp.h;
+    out.push({ who, day, min: Math.floor((h0 + r() * (h1 - h0)) * 60), at: sp.at, x: sp.x, cap: Math.floor(r() * CAPTIONS), likes: 40 + Math.floor(r() * 260) + day * 3, selfie: SELFIE[who] });
+  });
+  return out;
+}
+// bảng tin tới giờ t: bài mấy ngày gần nhất (back ngày), bài hôm nay chỉ khi đã tới giờ đăng; mới nhất lên đầu
+export function feedAt(t, back = 3) {
+  const out = [];
+  for (let d = t.day; d >= Math.max(1, t.day - back + 1); d--) for (const p of postsOn(d)) if (d < t.day || p.min <= t.min) out.push(p);
+  return out.sort((a, b) => (b.day * 1440 + b.min) - (a.day * 1440 + a.min));
+}
