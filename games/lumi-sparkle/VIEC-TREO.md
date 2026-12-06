@@ -1,0 +1,30 @@
+# Lumi Sparkle · việc treo
+
+Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, phụ kiện, trang sức Lumi Sparkle của chị Juno (Port Lumi), việc chính là làm quảng cáo. Cố ý khác Lumi Boutique (Clair 06/12: clone tiệm quần áo sang thì chán). Đầu mỗi phiên đọc file này trước.
+
+## Đang treo
+- [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
+- [ ] Các ý tớ đề xuất, Clair chưa chốt:
+  - Ảnh nhỏ của túi, vòng tay cắt cả thân người mẫu (cách cắt của kho Fashionista), nhìn hơi rối. Có thể vẽ riêng ảnh món cho tiệm này.
+  - Số lượt sai và mốc cấp là tớ đặt tạm (xem dưới), Clair chơi thử rồi chỉnh.
+  - Mua thêm hàng bằng xu (như kệ bên Lumi Boutique), khách quen Mira/Kai ghé, Juno nhắn tin.
+- [ ] Sau này Fashionista import `bo-suu-tap.js` + `lat-hinh.js` cho việc làm thêm ở tiệm giày của Lina (tin tuyển dụng).
+
+## Bàn giao gần nhất
+- 06/12/2026: Bản đầu chơi được. Clair chốt 1A 2A 3A 4A, mục 5 ok.
+  - Tên tiệm **Lumi Sparkle**, chủ là NPC mới **chị Juno** (gu street/y2k: tóc bob tím, hoodie lửng, khuyên vòng). Juno vẽ trong `nguoi.js`, chưa thêm vào danh sách NPC của Fashionista.
+  - Một ngày: vào tiệm thấy **bảng trend** ghim trên tường (3 nhãn, vd #Đi biển #Concert #Cute, cố cho có cả style lẫn dịp) → mỗi nhãn một **bộ sưu tập** 4 câu → các bộ đạt mở **màn chụp quảng cáo** (lật hình) → về tiệm nhận hoá đơn.
+  - Quiz (2A): cận cảnh kệ trưng bày 4 ô có đèn rọi, Lina hỏi "Đôi giày nào hợp #Đi biển?". Mỗi bộ 4 ô trong: giày, tất, trang sức (khuyên tai, dây chuyền, vòng), túi, đồ cài tóc (mũ, kẹp, băng đô, nơ), kính; có giày nếu được. Mỗi câu đúng 1 món hợp + 3 món nhử. Cấp thấp món nhử "xa" (không chung style/dịp với món đúng) cho dễ nhận; trend hai nhãn thì nhử "gần" (hợp một nhãn). Trả lời xong mỗi ô hiện nhãn của món (nhãn trùng trend tô hồng) để người chơi hiểu vì sao. Đúng ≥ 3/4 là bộ đạt.
+  - Lật hình (3A): thẻ là 4 món đúng của bộ + món hợp trend khác cho đủ cặp. Giới hạn lượt sai, hết lượt là màn hỏng. Thắng thì đèn flash + tấm ảnh quảng cáo in 4 món.
+  - Tiền (4A, `payFor`): 50 xu lương ngày luôn có, +50 mỗi màn quảng cáo xong, xong đủ 3 màn thêm 30 (tối đa 230). Không bộ nào đạt thì chỉ 50 xu.
+  - Cấp (5, `LEVELS`, mốc tạm): theo tổng màn quảng cáo xong 0/6/15/30/50. Cấp 1: đồ thường, 6 cặp, 10 lượt sai. Cấp 2: thêm đồ hiếm, 9 lượt sai. Cấp 3: trend hai nhãn (style + dịp), 8 cặp, 11 lượt sai. Cấp 4: 9 lượt sai. Cấp 5: đồ rất hiếm, 10 cặp, 12 lượt sai. Bỏ cặp nhãn trùng nghĩa (Thể thao + Hội thao, Công sở + Phỏng vấn).
+  - Không dùng khung hộp thoại cho phần chơi: lời nói là bong bóng, bảng trend là bảng bần, tổng kết là tờ hoá đơn. Chỉ Menu (sao lưu, ngôn ngữ) là hộp nhỏ.
+  - Đồ lấy từ kho Fashionista (chỉ đọc), bỏ đồ fantasy, theo mùa, Halloween, lễ, cưới. Cùng ngày cùng cấp luôn ra cùng câu hỏi (tắt giữa ca chơi lại y vậy). Ván riêng `lumi-sparkle`, chỉ ghi khi xong ca; sao lưu ra file; Anh/Việt; màn ngang.
+  - Code: `bo-suu-tap.js` (trend, quiz, tiền, cấp), `lat-hinh.js` (lật hình), không vẽ gì, chạy được trong node để Fashionista import. `canh.js` vẽ 3 cảnh, `nguoi.js` Lina/Juno/ảnh món, `index.html` ghép màn. Thử nhanh: `index.html?fast`. Kiểm: `node games/lumi-sparkle/kiem.mjs` (43 đạt, có ca cố ý sai).
+
+## Đã bác
+- Clone cách chơi phối đồ của Lumi Boutique sang tiệm giày (Clair 06/12: chơi sẽ chán, chả khác tiệm quần áo).
+- Đồng hồ đếm ngược cho màn lật hình (3C; Clair vừa bỏ đồng hồ bên Café).
+
+## Đã xong
+- Bản đầu (06/12/2026).
