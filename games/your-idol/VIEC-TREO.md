@@ -27,7 +27,6 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 ## Đang treo
 
 - [ ] 06/12 · Clair duyệt chữ 31 sự kiện Phiên 3 (bản in dễ đọc: thư mục dự án `your-idol/phien-3/su-kien-de-duyet.md`) và 9 câu lóng mới.
-- [ ] 06/12 · Clair duyệt chữ Phiên 4: 2 chương truyện + tên/giá món Shop (bản in: thư mục dự án `your-idol/phien-4/chu-de-duyet.md`), 3 câu lóng 🟡.
 - [ ] 05/12 · Phiên 5: chương 3–4, các kết thúc, mùa 60 ngày + chơi tiếp, trang sưu tập.
 - [ ] 05/12 · Phiên 6: đánh bóng pixel art, âm thanh, đổi nhãn thành "Chơi được".
 - [ ] Sau phiên 6 · Nối với Fashionista (khi Fashionista vẽ xong tủ đồ).
@@ -44,7 +43,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 - Tin chương truyện **không hết hạn**. Ván cũ đã quá 1K/10K thì sáng hôm sau mở chương luôn (mỗi sáng một chương).
 - **Chữ:** chương ở `js/data/chuong-vi.js`, tiền/Shop/cấp bậc ở `js/data/tien-vi.js` (đầu mỗi file có hướng dẫn). Máy chạy: `js/chapters.js`, `js/money.js`.
 - **Cân tiền** (chạy thử 60 ngày bằng máy, 6 ván, chỉ đăng ảnh/video): không mua gì thì cuối mùa 95K–620K follower, 0,4–0,9 tỷ; mua hết đồ nghề + khoá học sớm thì 330K–2M follower (mua sắm đẩy mạnh, Phiên 5 xem lại khi làm kết thúc). Quà live vẫn theo công thức Phiên 2, chưa đổi.
-- **Câu lóng mới chờ duyệt** (🟡 trong bản in): "Anh nhắc em" (bạn thân khi cậu đòi đăng bài đá xéo) · "Đại đại đi, nghĩ chi nhiều" (đối thủ đồng ý quay chung, câu này đã chờ duyệt từ Phiên 3) · "Đọc tới đó chị đơ cái mặt chị ra luôn" (bạn thân đọc điều 7). Bỏ câu "nạn nhân của mua sắm" vì màn Shop đang khoá đã thay bằng Shop thật. Các câu lóng Phiên 1b–3 vẫn chờ duyệt như ghi ở bản Phiên 3 (xem lịch sử git file này).
+- **Clair đã duyệt 06/12** chữ 2 chương + Shop và 3 câu lóng: "Anh nhắc em" (bạn thân khi cậu đòi đăng bài đá xéo) · "Đại đại đi, nghĩ chi nhiều" (đối thủ đồng ý quay chung, câu này đã chờ duyệt từ Phiên 3) · "Đọc tới đó chị đơ cái mặt chị ra luôn" (bạn thân đọc điều 7). Bỏ câu "nạn nhân của mua sắm" vì màn Shop đang khoá đã thay bằng Shop thật. Các câu lóng Phiên 1b–3 vẫn chờ duyệt như ghi ở bản Phiên 3 (xem lịch sử git file này).
 - Phiên sau: Phiên 5 (chương 3–4, các kết thúc, mùa 60 ngày + chơi tiếp, trang sưu tập). Hạng Macro ghi "thương hiệu riêng" là chỗ nối Chương 3.
 
 ## Đã bác
@@ -54,6 +53,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đã xong
 
+- [x] 06/12 · Clair duyệt chữ Phiên 4 (2 chương, Shop, 3 câu lóng).
 - [x] 06/12 · Phiên 4: tiền, Ví, Shop, cấp bậc, tiền quảng cáo, Chương 1 (đối thủ) + Chương 2 (công ty quản lý).
 - [x] 06/12 · Phiên 3: sự kiện trong Tin nhắn (31 sự kiện, có nối tiếp) + deal nhãn hàng.
 - [x] 06/12 · Phiên 2: comment dân mạng, video ngắn, livestream có tình huống, kỹ năng.
