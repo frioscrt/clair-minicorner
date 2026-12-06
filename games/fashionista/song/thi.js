@@ -8,7 +8,9 @@
 // Mỗi ngày trong game đấu được 1 trận. Đối thủ n+1 mở khi đã thắng đối thủ n. Đấu lại người cũ được.
 // Thưởng: thắng được xu theo đối thủ; thắng lần đầu một đối thủ tặng 1 món đồ giới hạn chưa có (fantasy, theo mùa, Halloween:
 // loại đồ không bán ở tiệm), hết món thì bù xu. Thua hay hoà vẫn được ít xu "tiền xe".
-// Ván lưu: duels = { day: ngày đấu gần nhất, wins: { [id]: số trận thắng }, best: { [id]: điểm cao nhất của Lina } }.
+// Ván lưu: duels = { day: ngày đấu gần nhất, wins: { [id]: số trận thắng }, best: { [id]: điểm cao nhất của Lina },
+//   lv: { [id]: cấp cao nhất của đối thủ đã thắng } (thêm ở 3.2) }.
+// Phiên 3.2 (Clair chốt 06/12): thêm Sức hút (chỉ số `stat` trận đòi) và đối thủ lên cấp theo ngày (rivalLevel, rivalLook).
 import { isLimited } from "./cua-hang.js";
 import { npcById } from "./npc.js";
 
@@ -28,26 +30,26 @@ const L = (o) => ({ ...BASE, ...o });
 
 // 5 đối thủ, mạnh dần. prize: loại đồ giới hạn tặng khi thắng lần đầu.
 export const RIVALS = [
-  { id: "coco", name: "Coco", style: "cute", theme: "picnic", coins: 80, prize: "seasonal",
+  { id: "coco", stat: "sweet", name: "Coco", style: "cute", theme: "picnic", coins: 80, prize: "seasonal",
     look: L({ skin: "#ffe9dc", eye: "#e0485e", hair: { id: "twintail", color: "#ff9fc0" },
       dress: { id: "babydoll", colors: ["#ffd6e2"] }, socks: { id: "frilled" }, shoes: { id: "slides", colors: ["#ff9fb8"] }, bow: { id: "big", colors: ["#ff7aa0"] } }),
     tag: { en: "Sweet as candy. Has 40k followers.", vi: "Ngọt như kẹo. Có 40 nghìn người theo dõi." } },
-  { id: "nina", name: "Nina", style: "boho", theme: "beach", coins: 100, prize: "seasonal",
+  { id: "nina", stat: "sweet", name: "Nina", style: "boho", theme: "beach", coins: 100, prize: "seasonal",
     look: L({ skin: "#c98d5e", eye: "#3fae86", hair: { id: "long", color: "#e9c27a" },
       top: { id: "offshoulder", colors: ["#fff6ea"] }, skirt: { id: "tieredMidi", colors: ["#f2c6a0"] }, shoes: { id: "espadrilles" },
       hat: { id: "sunhat" }, earrings: { id: "dangle" }, bracelet: { id: "beaded" }, bag: { id: "rattan" } }),
     tag: { en: "Travels the coast with a rattan bag and a ukulele.", vi: "Đi khắp bờ biển với cái túi mây và cây ukulele." } },
-  { id: "vivi", name: "Vivi", style: "office", theme: "interview", coins: 120, prize: "fantasy",
+  { id: "vivi", stat: "chic", name: "Vivi", style: "office", theme: "interview", coins: 120, prize: "fantasy",
     look: L({ skin: "#ffe1cf", eye: "#33416e", hair: { id: "bob", color: "#2c2638" },
       top: { id: "blazer", colors: ["#3d4f86"] }, skirt: { id: "pencil", colors: ["#2b2230"] }, socks: { id: "sheerTights" }, shoes: { id: "ballet", colors: ["#2b2230"] },
       earrings: { id: "pearlStud" }, necklace: { id: "pearl" }, glasses: { id: "halfRim" }, bag: { id: "satchel" } }),
     tag: { en: "Fashion editor. Has a spreadsheet for her outfits.", vi: "Biên tập viên thời trang. Có cả bảng tính cho đồ mặc." } },
-  { id: "jade", name: "Jade", style: "y2k", theme: "party", coins: 140, prize: "fantasy",
+  { id: "jade", stat: "cool", name: "Jade", style: "y2k", theme: "party", coins: 140, prize: "fantasy",
     look: L({ skin: "#f2c6a0", eye: "#c77dff", hair: { id: "highPony", color: "#2c2638" },
       top: { id: "tube", colors: ["#c77dff"] }, skirt: { id: "asym", colors: ["#2b2230"] }, shoes: { id: "platformBoots", colors: ["#2b2230"] },
       earrings: { id: "gemStud" }, necklace: { id: "chokerCharm" }, clip: { id: "star" }, bracelet: { id: "chainB" } }),
     tag: { en: "Glitter, chains and platform boots. Never sleeps.", vi: "Kim tuyến, dây xích, bốt đế cao. Không bao giờ ngủ." } },
-  { id: "bella", name: "Bella", style: "elegant", theme: "wedding", coins: 160, prize: "halloween",
+  { id: "bella", stat: "chic", name: "Bella", style: "elegant", theme: "wedding", coins: 160, prize: "halloween",
     look: L({ skin: "#fff1e8", eye: "#8a4a7a", hair: { id: "bunLow", color: "#e9c27a" },
       dress: { id: "laceDress", colors: ["#fff6ea"] }, socks: { id: "laceCovers" }, shoes: { id: "ribbonHeels", colors: ["#fff6ea"] },
       hat: { id: "fascinator", colors: ["#ffd6e2"] }, earrings: { id: "drop" }, necklace: { id: "pearl" }, bracelet: { id: "pearlB" }, other: { id: "glovesShort", colors: ["#fff6ea"] } }),
@@ -55,14 +57,16 @@ export const RIVALS = [
 ];
 export const rivalById = (id) => RIVALS.find((r) => r.id === id) || null;
 
-export const defaultDuels = () => ({ day: 0, wins: {}, best: {} });
+export const defaultDuels = () => ({ day: 0, wins: {}, best: {}, lv: {} });
 export function cleanDuels(d) {
   const out = defaultDuels();
   if (!d || typeof d !== "object") return out;
   out.day = Math.max(0, Math.floor(+d.day || 0));
   for (const r of RIVALS) {
     const w = Math.max(0, Math.floor(+(d.wins && d.wins[r.id]) || 0)); if (w) out.wins[r.id] = w;
-    const b = Math.max(0, Math.min(30, Math.floor(+(d.best && d.best[r.id]) || 0))); if (b) out.best[r.id] = b;
+    const b = Math.max(0, Math.min(99, Math.floor(+(d.best && d.best[r.id]) || 0))); if (b) out.best[r.id] = b;
+    // lv: cấp cao nhất của đối thủ mà Lina đã thắng (ván trước 3.2 chưa có: ai đã thắng thì tính cấp 1)
+    const l = Math.max(0, Math.min(RIVAL_MAX, Math.floor(+(d.lv && d.lv[r.id]) || (w ? 1 : 0)))); if (l) out.lv[r.id] = l;
   }
   return out;
 }
@@ -77,27 +81,98 @@ export const duelToday = (duels, t) => duels.day === t.day;
 export const nextRival = (duels) => RIVALS.find((r) => !duels.wins[r.id]) || null;
 export const beaten = (duels) => RIVALS.filter((r) => duels.wins[r.id]).length;
 
-function piecesOf(look, catalog) {
+function piecesOf(look, catalog, withHair = false) {
   const out = [];
   for (const k in look) {
-    if (k === "hair" || !look[k] || typeof look[k] !== "object" || !look[k].id) continue;
+    if ((k === "hair" && !withHair) || !look[k] || typeof look[k] !== "object" || !look[k].id) continue;
     const it = catalog.find((c) => c.slot === k && c.id === look[k].id);
     if (it) out.push(it);
   }
   return out;
 }
-// chấm một bộ đồ theo đề: { n, hits (số món hợp đề), judges: [{ id, theme, taste, score }], total }
-export function judgeLook(look, theme, catalog) {
-  const ps = piecesOf(look, catalog), n = ps.length, base = Math.max(n, 4);
+// chấm một bộ đồ theo đề: { n, hits (số món hợp đề), judges: [{ id, theme, taste, score }], judgesTotal, charm, stat, total }
+// Phiên 3.2: cộng thêm Sức hút = điểm chỉ số `stat` (🌸/💎/⚡) của cả bộ (tính cả tóc) chia CHARM_DIV, làm tròn.
+export const CHARM_DIV = 3;
+export const charmOf = (ps, stat) => stat ? Math.round(ps.reduce((a, p) => a + ((p.stats && p.stats[stat]) || 0), 0) / CHARM_DIV) : 0;
+export function judgeLook(look, theme, catalog, stat = null) {
+  const all = piecesOf(look, catalog, true), ps = all.filter((p) => p.slot !== "hair"), n = ps.length, base = Math.max(n, 4);
   const h = ps.filter((p) => p.themes.includes(theme)).length, themePts = Math.round((4 * h) / base);
   const judges = JUDGES.map((id) => {
     const likes = npcById(id).likes, k = ps.filter((p) => p.styles.some((s) => likes.includes(s))).length;
     const taste = Math.round((6 * k) / base);
     return { id, theme: themePts, taste, score: Math.max(1, themePts + taste) };
   });
-  return { n, hits: h, judges, total: judges.reduce((a, j) => a + j.score, 0) };
+  const charm = charmOf(all, stat), jt = judges.reduce((a, j) => a + j.score, 0);
+  return { n, hits: h, judges, judgesTotal: jt, charm, stat, total: jt + charm };
 }
-export const rivalScore = (rival, catalog) => judgeLook(rival.look, rival.theme, catalog);
+export const rivalScore = (rival, catalog, lv = 1) => judgeLook(rivalLook(rival, lv, catalog), rival.theme, catalog, rival.stat);
+
+// ---------- đối thủ lên cấp (phiên 3.2) ----------
+// Cứ 7 ngày trong game đối thủ lên 1 cấp (ngày 1–7 cấp 1, 8–14 cấp 2…), không vượt cấp Lina + 1, tối đa 6.
+export const RIVAL_DAYS = 7, RIVAL_MAX = 6;
+export const rivalLevel = (day, linaLv = 1) => Math.max(1, Math.min(RIVAL_MAX, linaLv + 1, 1 + Math.floor((Math.max(1, day) - 1) / RIVAL_DAYS)));
+// Bộ đồ ở cấp lv: điểm mục tiêu = điểm cấp 1 + STEP_GAIN × (cấp − 1). Lấy bộ cấp trước, đổi lần lượt từng chỗ (thay 1 món
+// cùng ô, hoặc đeo thêm 1 món ở ô còn trống) cho tới khi đủ điểm mục tiêu; mỗi lần chọn cách đổi tăng vừa đủ, không nhảy vọt.
+// Món mới (kể cả kiểu tóc, giữ màu tóc) phải đúng style hoặc đúng đề của đối thủ, không phải đồ giới hạn; cấp 2–3 dùng tới đồ hiếm, từ cấp 4 cả đồ rất hiếm.
+// Bộ mới tính bằng máy, cố định theo cấp; không tìm được món mạnh hơn thì giữ điểm cao nhất tìm được.
+const RANK = { common: 0, rare: 1, super: 2 };
+const EXTRA = ["earrings", "necklace", "bracelet", "bag", "clip", "headband", "glasses", "hat", "socks", "bow", "other"];
+export const STEP_GAIN = 2;
+const lookCache = new Map();
+const pieceOf = (look, c) => c.slot === "hair" ? { id: c.id, color: look.hair && look.hair.color } : { id: c.id };
+export function rivalLook(rival, lv, catalog) {
+  lv = Math.max(1, Math.min(RIVAL_MAX, lv | 0));
+  if (lv === 1) return rival.look;
+  const key = rival.id + "|" + lv, hit = lookCache.get(key);
+  if (hit && hit.cat === catalog) return hit.look;
+  const cap = lv >= 4 ? 2 : 1;
+  // từ cấp 5 lấy thêm món hợp gu giám khảo (mặc toàn style của mình thì tới cấp 5 đã hết món mạnh hơn)
+  const liked = lv >= 5 ? JUDGES.flatMap((id) => npcById(id).likes) : [];
+  // quần áo chính và tóc phải đúng style đối thủ (giữ dáng nhân vật); phụ kiện thì đúng đề hoặc hợp gu cũng được
+  const MAIN = ["hair", "top", "bottom", "skirt", "dress", "shoes"];
+  const fit = (c) => !isLimited(c) && RANK[c.rarity] <= cap && (c.styles.includes(rival.style) || (!MAIN.includes(c.slot) && (c.themes.includes(rival.theme) || c.styles.some((s) => liked.includes(s)))));
+  const pool = catalog.filter(fit);
+  const rate = (l) => { const j = judgeLook(l, rival.theme, catalog, rival.stat); return { t: j.total, raw: piecesOf(l, catalog, true).reduce((a, p) => a + ((p.stats && p.stats[rival.stat]) || 0), 0) }; };
+  const target = judgeLook(rival.look, rival.theme, catalog, rival.stat).total + STEP_GAIN * (lv - 1);
+  let look = rivalLook(rival, lv - 1, catalog), now = rate(look);
+  for (let i = 0; i < 20 && now.t < target; i++) {
+    const need = target - now.t;
+    let up = null, side = null;
+    for (const c of pool) {
+      const cur = look[c.slot];
+      if (cur && cur.id === c.id) continue;
+      if (!cur && !EXTRA.includes(c.slot)) continue;
+      const l = { ...look, [c.slot]: pieceOf(look, c) }, r = rate(l), g = r.t - now.t, gr = r.raw - now.raw;
+      if (g >= 1) {
+        // ưu tiên tăng gần đủ mà không vượt mục tiêu; không có thì lấy cách tăng ít nhất
+        const k = g <= need ? need - g : 100 + g;
+        if (!up || k < up.k || (k === up.k && c.code < up.code)) up = { k, code: c.code, look: l, r };
+      } else if (g === 0 && gr > 0 && (!side || gr > side.gr || (gr === side.gr && c.code < side.code))) side = { gr, code: c.code, look: l, r };
+    }
+    const pick = up || side;
+    if (!pick) break;
+    look = pick.look; now = pick.r;
+  }
+  // kẹt (không còn cách đổi nhỏ nào tăng điểm): dựng lại từ bộ gốc, mỗi bước lấy cách đổi tăng nhiều nhất
+  const prevT = rate(rivalLook(rival, lv - 1, catalog)).t;
+  if (now.t <= prevT) {
+    let l2 = rival.look, n2 = rate(l2);
+    for (let i = 0; i < 20; i++) {
+      let up = null;
+      for (const c of pool) {
+        const cur = l2[c.slot];
+        if ((cur && cur.id === c.id) || (!cur && !EXTRA.includes(c.slot))) continue;
+        const l = { ...l2, [c.slot]: pieceOf(l2, c) }, r = rate(l);
+        if (r.t > n2.t || (r.t === n2.t && r.raw > n2.raw)) if (!up || r.t > up.r.t || (r.t === up.r.t && (r.raw > up.r.raw || (r.raw === up.r.raw && c.code < up.code)))) up = { code: c.code, look: l, r };
+      }
+      if (!up) break;
+      l2 = up.look; n2 = up.r;
+    }
+    if (n2.t > now.t) { look = l2; now = n2; }
+  }
+  lookCache.set(key, { cat: catalog, look });
+  return look;
+}
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -113,27 +188,36 @@ export function prizeFor(rival, day, owned, catalog) {
   return from[Math.floor(r() * from.length)].code;
 }
 
-// đấu xong: { ok, why?, duels, me (bảng điểm Lina), them (bảng điểm đối thủ), result: "win"|"draw"|"lose", coins, earned, prize, bonus, owned, first }
+// đấu xong: { ok, why?, duels, me (bảng điểm Lina), them (bảng điểm đối thủ), result: "win"|"draw"|"lose", coins, earned, prize, bonus, owned,
+//   first, lv (cấp đối thủ trận này), newLv (thắng lại ở cấp cao hơn lần thắng trước), plan (true = được bản vẽ rất hiếm) }
 // why: "today" (hôm nay đã đấu) | "locked" | "gone" | "closed" (Lumi Runway đóng cửa)
-export function finishDuel(duels, id, t, look, catalog, coins, owned) {
+// Thưởng (phiên 3.2): thắng lần đầu như cũ (xu + 1 món giới hạn + chắc chắn 1 bản vẽ). Thắng lại: xu như cũ, không ra lại quà
+// đồ giới hạn; thắng ở cấp mới cộng thêm LV_COINS × (cấp − 1) xu (follower nhân thêm FANS_LV, tính ở index.html);
+// mỗi trận thắng lại có PLAN_ODDS = 15% ra bản vẽ rất hiếm (cố định theo ngày + đối thủ, mở lại ván không đổi).
+export const LV_COINS = 40, FANS_LV = 0.5, PLAN_ODDS = 0.15;
+export const planRoll = (day, id) => rng(day * 2654435761 + RIVALS.findIndex((r) => r.id === id) * 97 + 5)() < PLAN_ODDS;
+export function finishDuel(duels, id, t, look, catalog, coins, owned, linaLv = 1) {
   const rival = rivalById(id);
-  const base = { duels, me: null, them: null, result: null, coins, earned: 0, prize: null, bonus: 0, owned, first: false };
+  const base = { duels, me: null, them: null, result: null, coins, earned: 0, prize: null, bonus: 0, owned, first: false, lv: 1, newLv: false, plan: false };
   if (!rival) return { ok: false, why: "gone", ...base };
   if (duelToday(duels, t)) return { ok: false, why: "today", ...base };
   if (!isRivalOpen(duels, id)) return { ok: false, why: "locked", ...base };
   if (!isOpenRW(t.min)) return { ok: false, why: "closed", ...base };
-  const me = judgeLook(look, rival.theme, catalog), them = rivalScore(rival, catalog);
+  const lv = rivalLevel(t.day, linaLv);
+  const me = judgeLook(look, rival.theme, catalog, rival.stat), them = rivalScore(rival, catalog, lv);
   const result = me.total > them.total ? "win" : me.total === them.total ? "draw" : "lose";
   const first = result === "win" && !duels.wins[id];
-  const wins = { ...duels.wins }, best = { ...duels.best };
-  if (result === "win") wins[id] = (wins[id] || 0) + 1;
+  const newLv = result === "win" && !first && lv > (duels.lv[id] || 0);
+  const wins = { ...duels.wins }, best = { ...duels.best }, lvs = { ...duels.lv };
+  if (result === "win") { wins[id] = (wins[id] || 0) + 1; lvs[id] = Math.max(lvs[id] || 0, lv); }
   if (me.total > (best[id] || 0)) best[id] = me.total;
-  let earned = result === "win" ? rival.coins : LOSE_COINS, prize = null, bonus = 0, o = owned;
+  let earned = result === "win" ? rival.coins + (newLv ? LV_COINS * (lv - 1) : 0) : LOSE_COINS, prize = null, bonus = 0, o = owned;
   if (first) {
     prize = prizeFor(rival, t.day, owned, catalog);
     if (prize) { o = new Set(owned); o.add(prize); } else bonus = PRIZE_FALLBACK;
   }
-  return { ok: true, duels: { day: t.day, wins, best }, me, them, result, coins: coins + earned + bonus, earned, prize, bonus, owned: o, first };
+  const plan = result === "win" && (first || planRoll(t.day, id));
+  return { ok: true, duels: { day: t.day, wins, best, lv: lvs }, me, them, result, coins: coins + earned + bonus, earned, prize, bonus, owned: o, first, lv, newLv, plan };
 }
 
 // lời thoại hai thứ tiếng

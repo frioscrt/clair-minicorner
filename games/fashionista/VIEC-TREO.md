@@ -18,7 +18,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
 - [ ] 06/12 (Clair): **bản đồ** đã gộp (PR #71, xem "Bản đồ Port Lumi" trong Phương án đã chốt). Còn để sau: khu mới mở thì đổi `open` trong `ZONES` (`song/ban-do.js`) và vẽ phố cho khu đó; bản đồ chưa có ban đêm.
 - [ ] **Đợt 3** (Clair chốt 06/12, xem "Đợt 3: lên cấp, follower, mở 4 khu" trong Phương án đã chốt). Mỗi dòng một phiên, làm theo thứ tự:
   - [x] 3.1 Follower + cấp + Đăng bài trong điện thoại (11A) + bảng trend mỗi sáng; follower từ việc cũ. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
-  - [ ] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày.
+  - [x] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
   - [ ] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp.
   - [ ] 3.3b Tiệm giày + salon ở trung tâm (Lumi Boutique chỉ còn bán quần áo).
   - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm ở quán cà phê (chép từ Lumis Cafe). Clair dặn 06/12: giao diện điện thoại, app Đăng bài, Trang cá nhân của 3.1 còn chưa đẹp; phiên này lấy phần nhìn từ Your Idol sang cho đẹp.
@@ -195,6 +195,15 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Đợt 3 phiên 3.2 xong (chỉ số đồ, Sức hút, đối thủ lên cấp), PR chờ Clair gộp.** Code `chi-so.js` (tính chỉ số, bảng sửa tay `STAT_FIX`, 3 món chỉ có fantasy xếp tay ở `STYLE_FIX`: váy phù thuỷ + mũ phù thuỷ = Chic, tất giáp = Cool), `song/thi.js` (Sức hút, cấp đối thủ, bộ đồ theo cấp, thưởng), ô đồ trong `index.html`, trang kho hiện chỉ số.
+  - Dữ liệu món: `CATALOG` chỉ **thêm** `stats` {sweet, chic, cool} và `dreamy`, các trường cũ giữ nguyên (Lumi Boutique đọc được). Tổng mỗi món cố định theo mã: thường 2–4, hiếm 5–7, rất hiếm 8–10. Dreamy = đúng 85 món giới hạn, không cộng điểm.
+  - Ô đồ (phòng thử đồ, kệ tiệm): icon + số, bỏ số 0, ✨ cho đồ Dreamy; khi đang chuẩn bị đấu thì chỉ số trận cần được tô vàng.
+  - Runway: mỗi đối thủ đòi chỉ số theo style (Coco, Nina 🌸 · Vivi, Bella 💎 · Jade ⚡). Sức hút = chỉ số đó của cả bộ (cả tóc) chia 3, cộng vào tổng giám khảo. Bỏ "/30" vì tổng giờ vượt 30. Đồ khởi đầu vẫn thắng được Coco cấp 1 (23–22, sát nút).
+  - Đối thủ lên cấp mỗi 7 ngày, không vượt cấp Lina + 1, tối đa 6. Bộ đồ cấp mới máy tự dựng từ bộ gốc (mỗi cấp +2 điểm, quần áo chính và tóc giữ style đối thủ, phụ kiện thêm dần; cấp 2–3 tối đa đồ hiếm, cấp 4+ có rất hiếm). Coco 22→33, Bella 31→41 qua 6 cấp.
+  - Thưởng: thắng lần đầu như cũ + chắc chắn 1 bản vẽ. Thắng lại: xu như cũ, không ra lại đồ giới hạn, **15% ra bản vẽ** (trước đây mọi trận thắng đều có bản vẽ: Claude đổi theo luật 3.2, chờ Clair xác nhận). Thắng ở cấp mới: thêm 40 × (cấp − 1) xu, follower × (1 + 0,5 × (cấp − 1)).
+  - Đăng bài: chất lượng giờ tính bằng tổng chỉ số món (thay cho điểm theo độ hiếm tạm của 3.1; trung bình gần như cũ).
+  - Ván vẫn v12; `duels` thêm `lv` (cấp cao nhất đã thắng), ván cũ tự tính. `kiem-gio.mjs` 282 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-3-2/`. Thử bằng Playwright cỡ iPad ngang và điện thoại ngang (mở Runway, thay đồ, thắng/thua; không lỗi), chưa thử máy thật.
 
 - 06/12 · **Đợt 3 phiên 3.1 xong (follower, cấp, Đăng bài), PR chờ Clair gộp.** Code `song/mang.js` (cấp, follower mỗi việc, bảng trend cố định theo ngày, chấm bài, bình luận Anh/Việt). Ô 👥 follower + cấp cạnh ô xu (chạm mở Trang cá nhân; màn điện thoại ngang ẩn chữ "Cấp" cho đỡ chật). Nút 📱 góc phải mở điện thoại: **Đăng bài** và **Trang cá nhân** chạy được; **Innex** và **Tin nhắn** hiện "Sắp có" (làm ở 3.3c theo kế hoạch). Vì Innex chưa có nên bảng trend nằm ở đầu app Đăng bài và một dòng trên tấm quà buổi sáng; tin chúc mừng lên cấp hiện thành tấm "Lên cấp!" có mặt Rose/Kai (3.3c chuyển vào Tin nhắn).
   - Đăng bài: ảnh là khung vuông cắt quanh Lina ngay chỗ đang đứng, mỗi ngày 1 bài. Follower = (30 + 0,6 × follower^0,8) × chất lượng (độ hiếm: thường 3, hiếm 6, rất hiếm 9 điểm; tạm thay cho chỉ số đồ của 3.2) × hợp trend (≥2 món đúng nhãn; 1 + nóng × 0,2, ngày đầu ×2) × độ mới (món đăng trong 5 ngày gần tính ít hơn) × may rủi ±15%. Trang cá nhân giữ 12 bài gần nhất kèm ảnh nhỏ.
