@@ -23,6 +23,8 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [ ] 3.1 Follower + cấp + Đăng bài ở gương + bảng trend mỗi sáng; follower từ việc cũ.
   - [ ] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày.
   - [ ] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp.
+  - [ ] 3.3b Tiệm giày + salon ở trung tâm (Lumi Boutique chỉ còn bán quần áo).
+  - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm ở quán cà phê (chép từ Lumis Cafe).
   - [ ] 3.4 Vintage Market (cấp 2): phố, tiệm, NPC, đối thủ, đấu giá.
   - [ ] 3.5 Boho Beach (cấp 3): phố, tiệm, NPC, đối thủ, rương ẩn.
   - [ ] 3.6 Glass Office (cấp 4): phố, tiệm, NPC, đối thủ, hộp quà nhãn hàng.
@@ -80,7 +82,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
    - Chốt 06/12: **mua bằng xu, 1.500 xu** (Clair chọn trong 3 cách: mua bằng xu / được tặng khi đủ tiến độ / đủ tiến độ mới được mua). Toà "Coming soon" ở Maple Lane thành nhà rao bán (bảng FOR SALE ghi giá), mua xong thành **Maple House** của Lina, vào ở luôn.
    - Claude chọn tạm (Clair chưa phản đối): bên trong 3 phòng cuộn ngang: phòng thay đồ (tủ mở = phòng thử đồ, gương, 3 ma-nơ-canh mặc 3 bộ đầu của My closet, chạm để mặc), phòng ngủ (bố cục 10 chỗ như căn hộ), vườn (hoa theo mùa, bồn tắm chim, xích đu). Phòng may, phòng trưng bày để sau (cửa treo "Soon"). Căn hộ cũ vẫn giữ, ngủ ở đâu dậy ở đó. Kiểu nội thất mua một lần dùng cả hai nơi, mỗi nơi chọn riêng bằng Decorate.
 
-### Đợt 3: lên cấp, follower, mở 4 khu (chốt 06/12, Clair chọn 1A 2A 3 ok 4A 5a Dreamy 5bA 5cA 6B 7A 8A)
+### Đợt 3: lên cấp, follower, mở 4 khu (chốt 06/12, Clair chọn 1A 2A 3 ok 4A 5a Dreamy 5bA 5cA 6B 7A 8A 9A 10A)
 
 Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt mặc định, khi làm thì cân lại và báo Clair.
 
@@ -88,6 +90,9 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - **Đăng bài:** chạm gương (căn hộ, Maple House) chụp bộ đang mặc đăng blog, mỗi ngày trong game 1 lần. Mượn cơ chế Your Idol (`games/your-idol/js/`, chỉ học cách tính, không bê năng lượng): mỗi sáng bảng trend 2–3 trend (style hoặc đề), độ nóng 1–5, sống 2–4 ngày, bắt trend ngày đầu ×2; follower = chất lượng bộ (chỉ số) × hợp trend × độ mới (món lâu chưa đăng thì cao). Không có thanh năng lượng (luật 05/12 giữ nguyên).
 - **6 cấp theo follower:** 1 Newbie 0 · 2 Rising 500 (mở Vintage Market) · 3 Trendsetter 2.000 (mở Boho Beach) · 4 Influencer 6.000 (mở Glass Office) · 5 Style Star 15.000 (mở Neon Y2K) · 6 Port Lumi Icon 40.000 (mở Fashion Week). Mỗi cấp khoảng 4–6 ngày trong game. Lên cấp hiện tấm chúc mừng + tin nhắn Madame Rose hoặc Kai. Khu mở thì đổi `open` trong `ZONES` (`song/ban-do.js`), mây + khoá tan.
 - **Vào trong tiệm** (Lumi Boutique, Lumi Home, tiệm 4 khu): phòng nhìn ngang như phòng may, có giá treo, kệ giày, tủ kính phụ kiện, quầy có chủ tiệm. Kệ 8 món của ngày chia ra từng chỗ; chạm giá Lina đi tới lục, **tốn 30 phút giờ game**, hiện món trên giá để mặc thử, mua ở quầy. Lục lần đầu mỗi giá mỗi ngày được vài follower, thỉnh thoảng có món giảm giá dưới đáy giá. Lumi Home: chạm đồ trưng bày (giường, đèn…) xem các kiểu. Ảnh Clair gửi (tiệm của Fashion Icon) chỉ là tham khảo cách chơi; hình, tên tự vẽ riêng.
+- **Tiệm chia theo loại đồ** (9A): tiệm quần áo bán áo, quần, chân váy, đầm, túi, khăn, trang sức, kính; tiệm giày bán giày, tất; salon bán kiểu tóc và đồ cài tóc (kẹp, nơ, băng đô, dây buộc). Mỗi loại tiệm một kiểu phòng. Trung tâm có đủ 3 tiệm, xoay style mỗi ngày (Lumi Boutique thành tiệm quần áo, thêm tiệm giày và salon). Mỗi khu mới có tiệm quần áo + tiệm giày bán style của khu, dùng lại kiểu phòng nhưng đổi màu, đồ trang trí. Salon chỉ một cái ở trung tâm (tóc chỉ 36 kiểu). Ảnh tham khảo Clair gửi: danh sách tiệm theo khu và bảng Lifestyle của Fashion Icon (chỉ học cách chia).
+- **Điện thoại của Lina** (Clair 06/12): lấy code điện thoại + app mạng xã hội từ Your Idol (`games/your-idol/js/`), lọc tính năng hợp game, chép sang Fashionista (không đọc ván chéo). Bỏ năng lượng. Chi tiết app nào giữ: xem câu 11 bên dưới.
+- **Làm thêm ở quán cà phê** (10A): quán đăng tin tuyển nhân viên part-time trên mạng xã hội trong điện thoại, Lina bấm vào nhắn tin với Mira xin việc. Sau đó mỗi ngày 1 ca buổi sáng: mặc tạp dề, chơi đúng trò pha chế của Lumis Cafe (chép code và món sang Fashionista, hai game lưu riêng vì Clair đã bác đọc ván chéo), ca 3 phút thật, đồng hồ game nhảy 3 giờ; cuối ca lương + tip ra xu, kèm vài follower. Món mới mở theo cấp Lina, không mua bằng xu.
 - **Tiệm mở dần đồ:** cấp 1–2 kệ chỉ có đồ thường và hiếm; từ cấp 3 mới có rất hiếm; mỗi cấp kệ thêm 2 món. Đồ giới hạn vẫn không bán ở tiệm.
 - **Chỉ số đồ:** 3 chỉ số 🌸 Sweet (cute, boho), 💎 Chic (elegant, office, vintage), ⚡ Cool (street, sporty, y2k); casual chia đều. Máy tự tính cho 514 món theo độ hiếm (thường 2–4, hiếm 5–7, rất hiếm 8–10) và style; món nhiều style chia điểm cho các chỉ số; Clair thấy sai thì sửa tay. Ô chọn đồ hiện icon + số.
 - **Tag ✨ Dreamy** cho đồ fantasy, hoá trang, theo mùa (82/85 món đã có style thường đi kèm, tính chỉ số theo style đó, **không cộng điểm**; 3 món chỉ có fantasy thì xếp tay). Dreamy không phải chỉ số: một số sự kiện giới hạn sẽ đòi bộ đồ có ít nhất x món Dreamy mới thắng được.
