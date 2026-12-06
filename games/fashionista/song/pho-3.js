@@ -233,7 +233,7 @@ export const ATTIC_THEME = { wall: "#f6e9d8", stripe: "#ead6bf", trim: "#8a3a4a"
   counter: "#c98d5e", counterD: "#7a4e30", mark: "#8a3a4a" };
 export const TICK_THEME = { wall: "#eef0e2", stripe: "#dfe3cc", trim: "#4a6a4a", wains: "#cdd5b8", door: "#4a6a4a", sign: "TICK TOCK SHOES", signCol: "#4a6a4a", signX: 470,
   shelf1: "#d9b49a", shelf2: "#c9a0b0", counter: "#a8704a", counterD: "#4a6a4a", bench: "#8a3a4a", heel: "#e8d6b8" };
-// chủ hai tiệm (chưa có tên, Clair đặt sau), vẽ bằng drawLina như chủ Lumi Home
+// chủ hai tiệm (Clair đặt tên 06/12): Yena ở Velvet Attic, Daizy ở Tick Tock Shoes; vẽ bằng drawLina như chủ Lumi Home
 const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null,
   earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null };
 export const ATTIC_KEEPER = { ...BLANK, skin: "#ffe1cf", eye: "#6b4433", hair: { id: "bunLow", color: "#2c2638" },
