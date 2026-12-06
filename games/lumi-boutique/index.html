@@ -144,6 +144,7 @@ import { CORNER, withBonus } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
 import { iconURL } from "./icon.js";
+import { sfx as snd, pickSound, settings as SNDSET, step as SNDstep, music } from "./am-thanh.js";
 
 const $ = (id) => document.getElementById(id);
 const cv = $("game"), g = cv.getContext("2d");
@@ -155,6 +156,15 @@ const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get
 // kệ mở theo cấp việc. Không đọc, không ghi ván của game nhỏ; không có Menu, Kệ đồ, góc trang trí. Xong khách cuối báo kết quả về.
 const SHIFT = shiftQuery(location.search);
 if (SHIFT) { if (SHIFT.lang) useLang(SHIFT.lang); setLinaFace(SHIFT.lina); }
+
+// ---------- âm thanh (./am-thanh.js): nút nào cũng kêu "tách", trừ khi việc của nút đã có tiếng riêng ----------
+let sndAt = 0;
+function sfx(name, a) { sndAt = performance.now(); snd(name, a); }
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("button, .btn")) return;
+  const t0 = performance.now(); setTimeout(() => { if (sndAt < t0) snd("tap"); }, 0);
+}, true);
+music("boutique");   // chế độ ca: bộ chung tự bỏ qua, nhạc Fashionista vẫn chạy
 
 // ---------- ván ----------
 let save = NEW_SAVE;
@@ -181,6 +191,7 @@ function nextGuest() {
   if (shift.i >= shift.list.length) { shift.guest = null; setTimeout(SHIFT ? shiftOver : showSummary, 600); return; }
   const q = shift.list[shift.i], look = guestLook(q.who, q.seed);
   const lines = q.who === "mira" ? [tr("askMira")] : q.who === "kai" ? [tr("askKai")] : tr("ask");
+  sfx("bell");
   shift.guest = { ...q, look, outfit: null, x: DOOR_X, state: "in", t: 0, pics: {}, expr: "smile",
     line: pick(lines, () => (q.seed % 997) / 997) };
 }
@@ -217,6 +228,9 @@ function tick(dt) {
   if (gst.state === "in" || gst.state === "out") {
     const target = gst.state === "in" ? SPOT_X : DOOR_X + 10, d = target - gst.x, sp = 60 * dt;
     gst.x += Math.abs(d) <= sp ? d : Math.sign(d) * sp;
+    const wf = Math.floor(gst.t * 6) % 4;                        // bước chân khách trên thảm, theo khung đi bộ
+    if (wf !== gst.wf && (wf === 0 || wf === 2)) SNDstep("carpet");
+    gst.wf = wf;
     if (Math.abs(target - gst.x) < 0.5) {
       if (gst.state === "in") { gst.state = "wait"; gst.t = 0; }
       else { shift.guest = null; shift.wait = 0.8; }
@@ -282,7 +296,7 @@ function openStudio() {
   const gst = shift.guest;
   pickO = gst.outfit ? { ...gst.outfit } : { top: null, bottom: null, skirt: null, dress: null, shoes: null, acc: null };
   $("req").innerHTML = `<b>${tr("forT")}</b>${chips(gst.req)}`;
-  $("studio").hidden = false;
+  $("studio").hidden = false; sfx("open");
   renderStudio();
 }
 function renderStudio() {
@@ -299,11 +313,13 @@ function renderStudio() {
   $("needT").textContent = complete(pickO) ? "" : tr("need");
   $("doneBtn").textContent = tr("done");
 }
-$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; renderStudio(); });
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; if (b.dataset.tab !== tab) sfx("rack"); tab = b.dataset.tab; renderStudio(); });
 $("items").addEventListener("click", (e) => {
   const b = e.target.closest("[data-code]"); if (!b) return;
-  const c = b.dataset.code || null;
+  const c = b.dataset.code || null, wasDone = complete(pickO);
   pickO[tab] = pickO[tab] === c ? null : c;                     // chạm lần nữa thì bỏ
+  sfx(pickO[tab] ? pickSound(tab) : "off");
+  if (!wasDone && complete(pickO)) sfx("ready");
   if (pickO[tab]) {
     if (tab === "dress") { pickO.top = pickO.bottom = pickO.skirt = null; }
     if (tab === "top" || tab === "bottom" || tab === "skirt") pickO.dress = null;
@@ -313,8 +329,8 @@ $("items").addEventListener("click", (e) => {
   renderStudio();
 });
 $("doneBtn").addEventListener("click", finishGuest);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("studio").hidden) { shift.guest.outfit = null; $("studio").hidden = true; } });
-$("studio").addEventListener("pointerdown", (e) => { if (e.target === $("studio")) $("studio").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("studio").hidden) { shift.guest.outfit = null; $("studio").hidden = true; sfx("close"); } });
+$("studio").addEventListener("pointerdown", (e) => { if (e.target === $("studio")) { $("studio").hidden = true; sfx("close"); } });
 
 function finishGuest() {
   const gst = shift.guest, s = score(pickO, gst.req);
@@ -329,6 +345,7 @@ function finishGuest() {
   if (!SHIFT) floats.push({ s: "+" + pay.sales, x: cx, y: FLOOR - H - 18, t0: t0 + 300, col: "#ffd86b" });   // chế độ ca: tiền đồ là của tiệm
   if (pay.tip) floats.push({ s: "+" + pay.tip + " " + tr("tip"), x: cx, y: FLOOR - H - 2, t0: t0 + 700, col: "#ff8fab" });
   $("studio").hidden = true;
+  sfx("pay", s.stars);
   updateHud();
 }
 
@@ -377,7 +394,7 @@ function showShiftOpen() {
 }
 function shiftOver() {
   const s = summary(shift.done);
-  toast(tr("shiftDone"));
+  toast(tr("shiftDone")); sfx("win");
   setTimeout(() => sendShift({ type: "lumi-boutique:shift", served: s.served, xp: s.stars, stars: s.stars, sales: s.sales, tips: s.tips }), 1200);
 }
 function showOpen() {
@@ -410,7 +427,7 @@ function showCorner() {
     cat: CORNER, corner, coins: save.coins, lv: levelOf(save.xp).level, QW, QH, drawScene: drawShopScene,
     t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
     icon: (id) => iconURL(id),
-    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); lastHud = ""; updateHud(); },
+    onChange: (c, coins, item) => { if (item) sfx("buy"); setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); lastHud = ""; updateHud(); },
     onClose: () => showOpen(),
   });
 }
@@ -457,7 +474,7 @@ function scenePos(cv, x, y, w, h) {
 }
 function showShop() {
   $("sheet").hidden = true; onClose = null;
-  $("shelves").hidden = false; shopSel = null;
+  $("shelves").hidden = false; shopSel = null; sfx("open");
   renderShop();
 }
 function renderShop() {
@@ -486,7 +503,7 @@ function renderShop() {
   if (buy) buy.onclick = () => {
     const next = buyRack(save, r.id);
     if (next === save) return;
-    save = next; persist(); restock(); lastHud = ""; updateHud();
+    save = next; persist(); restock(); lastHud = ""; updateHud(); sfx("unveil");
     toast(tr("boughtRack", { r: tr("rackNames." + r.id) }));
     renderShop();
   };
@@ -495,7 +512,9 @@ $("shelfCv").addEventListener("pointerdown", (e) => {
   const cv = $("shelfCv"), r = cv.getBoundingClientRect(), s = Math.min(r.width / SW, r.height / SH);
   const x = (e.clientX - r.left - (r.width - SW * s) / 2) / s, y = (e.clientY - r.top - (r.height - SH * s) / 2) / s;
   const i = SHOP.findIndex((_, k) => x >= shelfX(k) - 4 && x < shelfX(k) + KW + 4);
+  const was = shopSel;
   shopSel = i >= 0 && y > S_FLOOR - KH - 24 && y < S_FLOOR + 8 ? SHOP[i].id : null;
+  if (shopSel && shopSel !== was) sfx(save.racks.includes(shopSel) ? "rack" : "tap");
   renderShop();
 });
 $("shBack").onclick = () => { $("shelves").hidden = true; showOpen(); };
@@ -508,6 +527,7 @@ function showSummary() {
     <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
     ${best ? `<p>★ ${tr("best")}</p>` : ""}${after.level > before.level ? `<p>🎉 ${tr("lvUp", { n: after.level, g: after.guests })}</p>` : ""}
     <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
+  sfx(after.level > before.level ? "lvup" : "win");
   $("sheetCard").querySelector("[data-next]").onclick = () => {
     save = endDay(save, s); persist(); shift = null; onClose = null; closeSheet(); lastHud = ""; updateHud(); showOpen();
   };
@@ -522,13 +542,20 @@ function showMenu(back = null) {
   sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
       <button class="pink" data-back>${tr("back")}</button>
       <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
-      <button data-lang>${tr("lang")}</button><a class="btn" href="../../">${tr("home")}</a></div>
+      <button data-lang>${tr("lang")}</button>
+      <button class="butter" data-snd aria-pressed="${SNDSET.sfx}">${tr(SNDSET.sfx ? "sfxOn" : "sfxOff")}</button>
+      <button class="butter" data-mus aria-pressed="${SNDSET.music}">${tr(SNDSET.music ? "musOn" : "musOff")}</button>
+      <a class="btn" href="../../">${tr("home")}</a></div>
     <div class="info px"><p>${tr("menuInfo", { d: save.day, c: save.coins, s: save.served, x: save.xp })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
   const q = (s) => $("sheetCard").querySelector(s);
   q("[data-back]").onclick = closeSheet;
   q("[data-save]").onclick = saveBackup;
   q("[data-load]").onclick = () => $("restoreFile").click();
   q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); showMenu(back); };
+  // công tắc Tiếng / Nhạc: dùng chung mọi game Port Lumi trên máy này
+  const sw = (b, on, k) => { b.setAttribute("aria-pressed", on); b.textContent = tr(k + (on ? "On" : "Off")); };
+  q("[data-snd]").onclick = (e) => { const on = !SNDSET.sfx; SNDSET.setSfx(on); sw(e.currentTarget, on, "sfx"); sfx("toggle"); };
+  q("[data-mus]").onclick = (e) => { const on = !SNDSET.music; SNDSET.setMusic(on); sw(e.currentTarget, on, "mus"); sfx("toggle"); };
 }
 $("menuBtn").onclick = () => { $("studio").hidden = true; showMenu(!shift ? showOpen : shift.guest == null && shift.i >= shift.list.length ? showSummary : null); };
 
