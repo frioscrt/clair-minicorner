@@ -132,12 +132,13 @@ button[disabled]{opacity:.5;cursor:default}
 
 <script type="module">
 import { QW, QH, FLOOR, LINA_X, ROSE_X, SPOT_X, DOOR_X, drawRoom, drawCounter, drawFloat, starPx } from "./tiem.js";
-import { stockOf, stockWith, stylesWith, themesWith, SHOP, canBuy, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, EMOJI } from "./khach.js";
+import { stockOf, stockWith, stylesWith, themesWith, SHOP, canBuy, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, EMOJI, shiftRacks } from "./khach.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, buyRack, backupName, backupText, parseBackup, daysSince } from "./luu.js";
-import { tr, pick, getLang, setLang } from "./chu.js";
+import { tr, pick, getLang, setLang, useLang } from "./chu.js";
+import { shiftQuery, sendShift } from "../chung/ca-lam.js";
 import { drawShelf, KW, KH } from "./ke.js";
 import { heartPx } from "./tiem.js";
-import { linaPic, rosePic, guestLook, dressed, toCanvas, thumb, W, H } from "./nguoi.js";
+import { linaPic, rosePic, guestLook, dressed, toCanvas, thumb, W, H, setLinaFace } from "./nguoi.js";
 import { drawLina } from "../fashionista/lina-hd.js";
 import { CORNER, withBonus } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
@@ -149,10 +150,17 @@ const cv = $("game"), g = cv.getContext("2d");
 g.imageSmoothingEnabled = false;
 const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get("speed") || 1));   // ?speed=10 để thử nhanh
 
+// ---------- chế độ ca (Fashionista 3.3c, Clair chọn cách A) ----------
+// Mở từ Fashionista với ?shift=1: Lina (tóc, da, mắt của Fashionista) làm một ca; cấp việc lấy từ Fashionista gửi sang,
+// kệ mở theo cấp việc. Không đọc, không ghi ván của game nhỏ; không có Menu, Kệ đồ, góc trang trí. Xong khách cuối báo kết quả về.
+const SHIFT = shiftQuery(location.search);
+if (SHIFT) { if (SHIFT.lang) useLang(SHIFT.lang); setLinaFace(SHIFT.lina); }
+
 // ---------- ván ----------
 let save = NEW_SAVE;
-try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+if (SHIFT) save = makeSave({ day: SHIFT.day, xp: SHIFT.xp, racks: shiftRacks(levelOf(SHIFT.xp).level) });
+else try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
+function persist() { if (SHIFT) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 // giá đồ = giá đầu + các giá đã mở bằng xu; tính lại khi mua giá hoặc mở file sao lưu
 let STOCK = stockOf(stockWith(save.racks));
 const restock = () => { STOCK = stockOf(stockWith(save.racks)); };
@@ -170,7 +178,7 @@ function newShift() {
 }
 function nextGuest() {
   shift.i++;
-  if (shift.i >= shift.list.length) { shift.guest = null; setTimeout(showSummary, 600); return; }
+  if (shift.i >= shift.list.length) { shift.guest = null; setTimeout(SHIFT ? shiftOver : showSummary, 600); return; }
   const q = shift.list[shift.i], look = guestLook(q.who, q.seed);
   const lines = q.who === "mira" ? [tr("askMira")] : q.who === "kai" ? [tr("askKai")] : tr("ask");
   shift.guest = { ...q, look, outfit: null, x: DOOR_X, state: "in", t: 0, pics: {}, expr: "smile",
@@ -318,7 +326,7 @@ function finishGuest() {
   shift.done.push({ stars: s.stars, sales: pay.sales, tip: pay.tip });
   shift.earned += pay.sales + pay.tip;
   const cx = gst.x + W / 2, t0 = performance.now();
-  floats.push({ s: "+" + pay.sales, x: cx, y: FLOOR - H - 18, t0: t0 + 300, col: "#ffd86b" });
+  if (!SHIFT) floats.push({ s: "+" + pay.sales, x: cx, y: FLOOR - H - 18, t0: t0 + 300, col: "#ffd86b" });   // chế độ ca: tiền đồ là của tiệm
   if (pay.tip) floats.push({ s: "+" + pay.tip + " " + tr("tip"), x: cx, y: FLOOR - H - 2, t0: t0 + 700, col: "#ff8fab" });
   $("studio").hidden = true;
   updateHud();
@@ -327,7 +335,8 @@ function finishGuest() {
 // ---------- chữ trên màn hình ----------
 let lastHud = "";
 function updateHud() {
-  const lv = levelOf(save.xp), today = shift ? shift.earned : 0;
+  // chế độ ca: tiền đồ là của tiệm, ô xu chỉ đếm tip Lina được giữ
+  const lv = levelOf(save.xp), today = !shift ? 0 : SHIFT ? shift.done.reduce((a, x) => a + x.tip, 0) : shift.earned;
   const gst = shift && shift.guest;
   let hint = "";
   if (shift && shift.i < shift.list.length) {
@@ -338,7 +347,7 @@ function updateHud() {
   const n = shift ? `${tr("guestN", { a: Math.min(shift.list.length, shift.i + 1 || 1), b: shift.list.length })}` : "";
   const key = [save.day, save.xp, save.coins + today, hint, n, getLang()].join("|");
   if (key === lastHud) return; lastHud = key;
-  $("dayP").innerHTML = `${tr("day", { n: save.day })}${n ? ` <small>${n}</small>` : ""}`;
+  $("dayP").innerHTML = `${tr(SHIFT ? "shiftN" : "day", { n: save.day })}${n ? ` <small>${n}</small>` : ""}`;
   $("lvP").firstChild.textContent = tr("lv", { n: lv.level }) + " ";
   $("xpBar").style.width = (lv.to ? Math.min(100, ((save.xp - lv.from) / (lv.to - lv.from)) * 100) : 100) + "%";
   $("coinN").textContent = save.coins + today;
@@ -359,7 +368,20 @@ function closeSheet() { $("sheet").hidden = true; const f = onClose; onClose = n
 $("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") && onClose !== "lock") closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
 
+// chế độ ca: tấm vào ca (chỉ một nút) và báo kết quả về Fashionista
+function showShiftOpen() {
+  const lv = levelOf(save.xp);
+  sheet(`<div class="ttl px">${tr("shiftTtl")}</div><h3>${tr("shiftT")}</h3><p>${tr("shiftP", { l: lv.level, g: lv.guests })}</p>
+    <p>${tr("shiftRules")}</p><div class="row"><button class="pink" data-open>${tr("shiftBtn")}</button></div>`, "lock");
+  $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
+}
+function shiftOver() {
+  const s = summary(shift.done);
+  toast(tr("shiftDone"));
+  setTimeout(() => sendShift({ type: "lumi-boutique:shift", served: s.served, xp: s.stars, stars: s.stars, sales: s.sales, tips: s.tips }), 1200);
+}
 function showOpen() {
+  if (SHIFT) return showShiftOpen();
   const lv = levelOf(save.xp);
   sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP", { g: lv.guests })}</p>
     <p>“${tr("roseHi")}” <i>— Madame Rose</i></p><p>${tr("rules")}</p>
@@ -536,9 +558,12 @@ $("restoreFile").addEventListener("change", () => {
 });
 
 document.addEventListener("visibilitychange", () => { paused = document.hidden; last = performance.now(); });
+// chỉ khi thử nhanh: phối món đầu tiên của áo, quần, giày cho khách đang chờ rồi bấm Xong (máy thử chơi hết một ca)
+if (SPEED > 1) window.__auto = () => { const q = shift && shift.guest; if (!q || q.state !== "wait") return false; openStudio(); Object.assign(pickO, { top: STOCK.top[0], bottom: STOCK.bottom[0], shoes: STOCK.shoes[0] }); finishGuest(); return true; };
 if (SPEED > 1) window.__lb = { state: () => shift && shift.guest && { state: shift.guest.state, req: shift.guest.req, i: shift.i, n: shift.list.length }, stock: STOCK };
 
 translate();
+if (SHIFT) { $("menuBtn").hidden = true; document.title = "Lumi Boutique · " + tr("shiftTtl"); }
 showOpen();
 requestAnimationFrame(step);
 </script>

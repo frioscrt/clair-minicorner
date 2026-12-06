@@ -2,6 +2,7 @@
 import { drawLina, DEFAULT_LOOK } from "../fashionista/lina-hd.js";
 import { cropFor } from "../fashionista/kho.js";
 import { W, H } from "../fashionista/hd.js";
+import { linaFace } from "../chung/ca-lam.js";
 export { W, H };
 
 const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null,
@@ -21,8 +22,10 @@ const cache = new Map();
 function pic(key, make) { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); }
 
 // Lina: bộ mặc định của Fashionista, thêm kẹp ngôi sao cho hợp tiệm trang sức
-const LINA = { ...DEFAULT_LOOK, headband: null, clip: { id: "star" } };
+let LINA = { ...DEFAULT_LOOK, headband: null, clip: { id: "star" } };
 export const linaPic = (expr = "smile") => pic("lina:" + expr, () => toCanvas(drawLina({ ...LINA, expr })));
+// chế độ ca bên Fashionista: Lina giữ da, mắt, tóc của ván Fashionista (vẫn đeo kẹp ngôi sao của tiệm)
+export function setLinaFace(face) { LINA = linaFace(LINA, face, false); for (const k of [...cache.keys()]) if (k.startsWith("lina:")) cache.delete(k); }
 
 // Chị Juno, chủ tiệm Lumi Sparkle (Clair chốt 1A): gu street/y2k, tóc bob tím, khuyên vòng, kính tròn đỏ
 const JUNO = { ...BLANK, skin: "#e3ad88", eye: "#5a3a4a", hair: { id: "bob", color: "#7a6a9a" },

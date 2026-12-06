@@ -11,6 +11,7 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 - [ ] Sau này Fashionista import `bo-suu-tap.js` + `lat-hinh.js` cho việc làm thêm ở tiệm giày của Lina (tin tuyển dụng).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 4): Thêm "chế độ ca" cho việc làm thêm của Lina bên Fashionista (3.3c PR 3). Mở `index.html?shift=1&xp=..&n=..&lang=..&lina=..` (phần chung `../chung/ca-lam.js`): Lina mang mặt, tóc Fashionista, vẫn kẹp sao; cấp việc theo số màn quảng cáo; không Menu, không góc trang trí, không đọc/ghi ván; hoá đơn chỉ có thưởng quảng cáo (`shiftBonus`: 20/màn, đủ 3 màn +10, tạm), "Tan ca" gửi { ads, xp, tips } về. Chơi riêng vẫn như cũ.
 - 06/12/2026 (phiên 3): Thêm góc "Nâng cấp & trang trí" (Clair duyệt: mỗi game làm thêm một góc, theo mẫu Lumi Curl/Boutique, dùng chung `games/chung/goc-tiem*.js`).
   - Nút tím "Nâng cấp & trang trí" trong bong bóng chào của Juno, cạnh "Bắt đầu ca". Màn toàn cảnh: trái là tiệm có Juno và Lina, chọn món thấy ngay; phải là sổ Trang trí / Nâng cấp.
   - Trang trí 6 chỗ: tường (tim hồng 120, chấm bi tím 150, trời sao 250 cấp 2), sàn (caro tím 180, đá mài 300 cấp 2), đèn (cầu kính 120, mặt trăng 180, bóng disco 400 cấp 3), bảng hiệu (hồng 80, bạc hà 100, neon 300 cấp 2), cây mới (trầu bà 80, xương rồng tim 100, cọ nhỏ 200 cấp 2), thảm mới (chấm tím 90, ngôi sao 140, caro Y2K 220 cấp 2). Đồ mặc định vẽ y hệt tiệm cũ (đã so từng điểm ảnh). Tường và sàn đổi theo cả ở cảnh kệ quiz.

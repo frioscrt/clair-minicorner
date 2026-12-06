@@ -13,6 +13,7 @@ Game nhỏ thứ 7 của Mini Corner: Lina làm thêm ở tiệm tóc Lumi Curl 
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
+- 06/12/2026: Thêm "chế độ ca" cho việc làm thêm của Lina bên Fashionista (3.3c PR 3). Mở `index.html?shift=1&xp=..&n=..&lang=..&lina=..` (phần chung `../chung/ca-lam.js`): Lina lấy da, mắt, màu tóc Fashionista, tóc vẫn buộc đuôi ngựa cao; dịch vụ mở theo cấp việc; không Menu, không góc trang trí, không đọc/ghi ván; tiền công của tiệm, ô xu chỉ đếm tip; xong khách cuối gửi { served, xp (sao), tips } về. Chơi riêng vẫn như cũ. Thử nhanh có `window.__auto()` (chỉ khi `?speed=`).
 - 06/12/2026: Thêm góc "Nâng cấp & trang trí" (Clair duyệt hướng: mỗi game làm thêm có một góc như vậy để tiêu xu).
   - Vào từ màn mở cửa (nút vàng). Màn toàn cảnh: trái là chính tiệm, chọn món là thấy ngay trên cảnh (ướm thử trước khi mua), chạm vào chỗ nào trong tiệm là chọn chỗ đó; phải là sổ đặt hàng hai trang Trang trí / Dụng cụ.
   - Trang trí 7 chỗ: tường (4 kiểu), sàn (3), đèn (3), tranh tường (4), cây (3), rèm cửa (3), thảm (3). Đồ đã mua đổi qua lại thoải mái, đổi về đồ cũ được.

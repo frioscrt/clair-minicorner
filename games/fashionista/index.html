@@ -450,7 +450,7 @@ import { STATS } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
 import { drawAppTile } from "./song/icon-app.js";
-import { JOBS, jobById, jobOfOwner, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
+import { JOBS, jobById, jobOfOwner, jobAtPlace, jobPoints, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
 import { statIcon } from "./icon-chi-so.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, boutiqueToday, BTW, BT_WALK, BT_IN, BT_SPOTS, ROSE_X, drawBoutique, HSW, HS_WALK, HS_IN, HS_SPOTS, SO, KEEPER_X, drawHomeShop, showSet } from "./song/tiem.js";
@@ -1207,7 +1207,7 @@ function use(k) {
   else if (k === "basin") { toast(pick(tr("basinT"))); react("curious"); }
   else if (curRacks().some((r) => r.id === k)) startDig(k);
   else if (k === "mirror" && place === "boutique") { toast(pick(tr("btMirrorT"))); react("excited"); }
-  else if (k === "counter") openCounter();
+  else if (k === "counter") { const sj = jobAtPlace(place); if (!sj || !tryShift(sj.id, openCounter)) openCounter(); }
   else if (k === "swatch" || k === "hcounter") renderFurni();
   else if (k.startsWith("fs:")) renderFurniSlot(k.slice(3));
   else if (k === "runway") enterRunway();
@@ -1291,6 +1291,9 @@ function goZone(z) {
   if (!z.place) { $("mapNote").textContent = tr("zoneSoon", { name: z.name }); react("happy"); return; }
   if (z.shop && !isOpen(clock.t.min)) { $("mapNote").textContent = tr("closedT", { t: timeText(OPEN) }); react("disappointed"); return; }
   closeSheet();
+  // phiên 3.3c PR 3: hôm có ca ở tiệm giày / salon thì hỏi vào ca ngay khi chọn trên bản đồ; "Để sau" thì đi tiếp như thường
+  const sj = z.shop && jobAtPlace(z.place);
+  if (sj && tryShift(sj.id, () => goZone(z))) return;
   if (z.place === place) { toast(tr("mapHere")); return; }
   $("hint").hidden = true; lina.then = null;
   if (z.shop) { basket = []; digging = null; }
@@ -1434,6 +1437,8 @@ function renderFurni() {
 let tryCode = null;
 function enterShop() {
   if (!isOpen(clock.t.min)) { toast(tr("closedT", { t: timeText(OPEN) })); react("disappointed"); return; }
+  // phiên 3.3c PR 3: hôm có ca ở Lumi Boutique thì hỏi vào ca; "Để sau" thì vào tiệm làm khách như thường
+  if (tryShift("boutique", enterShop)) return;
   basket = []; boutiqueShelf(); persist();
   moveTo("boutique", BT_IN, tr("toBoutique"));
 }
@@ -2089,8 +2094,11 @@ function linaFace(cv) {
   g.drawImage(linaFaceC, 8, 0, 56, 56, 0, 0, cv.width, cv.height);
 }
 // ảnh đại diện tròn
+// chủ tiệm giày, salon (phiên 3.3c PR 3): chưa phải NPC có tim, giờ giấc; chỉ có tên + mặt cho điện thoại
+const OWNERS = { juno: { name: "Juno", kind: "shoes" }, suri: { name: "Suri", kind: "salon" } };
+const personName = (id) => npcById(id)?.name || OWNERS[id]?.name || id;
 function roundFace(id, cv) {
-  if (id === "lina") linaFace(cv); else { const g = cv.getContext("2d"); g.fillStyle = "#ffe3ec"; g.fillRect(0, 0, cv.width, cv.height); const npc = npcById(id); if (npc) { const { c } = npcSprite(npc); g.imageSmoothingEnabled = false; g.drawImage(c, 8, 0, 56, 56, 0, 0, cv.width, cv.height); } }
+  if (id === "lina") linaFace(cv); else { const g = cv.getContext("2d"); g.fillStyle = "#ffe3ec"; g.fillRect(0, 0, cv.width, cv.height); const npc = npcById(id); const sp = npc ? npcSprite(npc) : OWNERS[id] ? ownerSprite(OWNERS[id].kind) : null; if (sp) { g.imageSmoothingEnabled = false; g.drawImage(sp.c, 8, 0, 56, 56, 0, 0, cv.width, cv.height); } }
   const g = cv.getContext("2d"), n = cv.width, img = g.getImageData(0, 0, n, n), r = n / 2;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if ((i + 0.5 - r) ** 2 + (j + 0.5 - r) ** 2 > r * r) img.data[(j * n + i) * 4 + 3] = 0;
   g.putImageData(img, 0, 0);
@@ -2110,7 +2118,7 @@ const phone = makePhone({
   social: () => social, setSocial: (v) => { social = v; persist(); showFans(); },
   hold: () => clock.hold("phone"), release: () => { clock.release("phone"); levelSoon(); },
   trends: (day) => trendsFor(day), trendName, trendKind: (k) => TREND_KIND(k),
-  npcName: (id) => npcById(id)?.name || id, npcTag: (id) => tr("styleName")[npcById(id)?.likes[0]] || "",
+  npcName: personName, npcTag: (id) => tr("styleName")[npcById(id)?.likes[0]] || "",
   face: roundFace, photo: feedPhoto, snapshot,
   postedToday: () => postedToday(social, clock.t.day),
   postPreview: () => { const r = scorePost(social, clock.t.day, look, CATALOG); return r; },
@@ -2155,7 +2163,7 @@ function sendMsg(from, k, o = {}) {
 // nút trả lời nhanh trong cuộc trò chuyện với chủ tiệm (không phải chủ tiệm thì null: ô nhập "sắp trả lời được")
 function chatReplies(who) {
   const job = jobOfOwner(who); if (!job) return null;
-  if (myLv() < job.lv) return { note: tr("noteLocked", { n: job.lv }), acts: [] };
+  if (myLv() < job.lv) return { note: tr("noteLocked", { shop: shopN(job.id), n: job.lv }), acts: [] };
   const sh = work.shift;
   if (!sh) return { note: "", acts: [{ k: "ask", label: tr("rAsk", { t: spanT(job) }) }] };
   const sj = jobById(sh.job), when = tr("jobWhen", { shop: shopN(sj.id), d: dayWord(sh.day), t: spanT(sj) });
@@ -2183,7 +2191,7 @@ let notifT = 0;
 function notify(from, text) {
   const n = $("notif"); n.hidden = false;
   drawAppTile(n.querySelector("canvas"), "msg", 30);
-  n.querySelector("b").textContent = tr("notifApp") + " · " + (npcById(from)?.name || from);
+  n.querySelector("b").textContent = tr("notifApp") + " · " + personName(from);
   n.querySelector("span > span").textContent = text;
   n.onclick = () => { n.classList.remove("on"); phone.open("chat", { with: from }); };
   requestAnimationFrame(() => n.classList.add("on"));
@@ -2208,31 +2216,37 @@ function checkWork() {
   const m = social.inbox[social.inbox.length - 1];
   setTimeout(() => notify(r.job.owner, jobMsg(m)), 1800);
 }
-// chạm tiệm: hôm nay có ca thì hỏi vào ca. Trả false nếu không có ca (để tiệm nói câu thường)
-function tryShift(id) {
+// chạm tiệm: hôm nay có ca thì hỏi vào ca. Trả false nếu không có ca (để tiệm nói câu thường).
+// later (phiên 3.3c PR 3): việc làm tiếp khi chọn "Để sau" hoặc tới sớm (vào tiệm làm khách, mở quầy); không có thì chỉ đóng tấm
+let shiftSkip = false;
+function tryShift(id, later = null) {
+  if (shiftSkip || onShift) return false;
   const s = shiftNow(work, clock.t);
   if (s.state === "none" || s.state === "over" || s.job.id !== id) return false;
-  if (s.state === "early") { toast(tr("shiftEarly", { t: timeText(s.job.start) })); react("curious"); return true; }
+  if (s.state === "early") {
+    if (later) { setTimeout(() => toast(tr("shiftEarly", { t: timeText(s.job.start) })), 900); return false; }   // vào tiệm làm khách, nhắc giờ ca
+    toast(tr("shiftEarly", { t: timeText(s.job.start) })); react("curious"); return true;
+  }
   const line = s.late > 15 ? tr("shiftLate", { m: s.late, p: s.pct }) : s.late > 0 ? tr("shiftGrace", { m: s.late }) : tr("shiftOnTime", { t: spanT(s.job) });
   sheet(`<div class="ttl px">${tr("shiftTtl")}</div><h3>${tr("shiftQ", { shop: shopN(id) })}</h3>
     <p>${line}</p><p>${tr("shiftTime", { t: timeText(endOf(s.job)) })}</p>
     <div class="row"><button class="pink" data-yes>${tr("shiftGo")}</button><button data-no>${tr("shiftLater")}</button></div>`, "shift");
   $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); startShift(s); };
-  $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+  $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); if (later) { shiftSkip = true; try { later(); } finally { shiftSkip = false; } } };
   return true;
 }
 // Clair chọn cách A: mở chính game nhỏ ở chế độ ca, phủ cả màn. Cấp việc lấy từ ván Fashionista, game nhỏ không đọc ván nào.
-const SHIFT_GAME = { cafe: "../lumis-cafe/index.html" };
+// Quán cà phê nhận ?served= (cấp theo khách), ba tiệm sau nhận ?xp= (sao / màn quảng cáo); mỗi tiệm gửi về tin "<game>:shift".
 function startShift(s) {
-  const st = statOf(work, s.job.id), q = new URLSearchParams({ shift: "1", served: st.served, n: st.n, lang: lang(), lina: JSON.stringify({ skin: look.skin, eye: look.eye, hair: look.hair }) });
-  const sp = new URLSearchParams(location.search).get("speed"); if (sp) q.set("speed", sp);
+  const st = statOf(work, s.job.id), q = new URLSearchParams({ shift: "1", [s.job.id === "cafe" ? "served" : "xp"]: jobPoints(work, s.job.id), n: st.n, lang: lang(), lina: JSON.stringify({ skin: look.skin, eye: look.eye, hair: look.hair }) });
+  const sp = new URLSearchParams(location.search).get("speed"); if (sp) { q.set("speed", sp); q.set("fast", "1"); }
   onShift = { job: s.job.id, late: s.late };
   clock.hold("shift"); persist();
-  const f = document.createElement("iframe"); f.id = "shiftFrame"; f.title = shopN(s.job.id); f.src = SHIFT_GAME[s.job.id] + "?" + q;
+  const f = document.createElement("iframe"); f.id = "shiftFrame"; f.title = shopN(s.job.id); f.src = "../" + s.job.game + "/index.html?" + q;
   document.body.append(f);
 }
 addEventListener("message", (e) => {
-  const d = e.data; if (!onShift || !d || d.type !== "lumis-cafe:shift" || onShift.job !== "cafe") return;
+  const d = e.data; if (!onShift || !d || d.type !== jobById(onShift.job).game + ":shift") return;
   const f = $("shiftFrame"); if (!f || e.source !== f.contentWindow) return;
   endShift(d);
 });
@@ -2246,11 +2260,12 @@ function endShift(res) {
   sendMsg(job.owner, "paid", { n: pay.total });
   const fans = gainFans(pay.fans); persist();
   const nl = fin.up ? jobLevel(work, id) : null;
+  const K = (k) => (tr(k + "K") || {})[id] || tr(k);   // dòng riêng của tiệm (Sparkle: quảng cáo, thưởng) hoặc dòng chung
   sheet(`<div class="ttl px">${tr("payT")}</div><h3>${tr("payH", { shop: shopN(id) })}</h3>
-    <div class="pay"><span>${tr("payServed")}</span><b>${res.served}</b><span>${tr("payWage", { l: lv0 })}</span><b>${pay.wage}</b><span>${tr("payTips")}</span><b>${pay.tips}</b>
+    <div class="pay"><span>${K("payServed")}</span><b>${res.served | 0}</b>${res.stars != null ? `<span>${tr("payStars")}</span><b>${res.stars | 0} ★</b>` : ""}<span>${tr("payWage", { l: lv0 })}</span><b>${pay.wage}</b><span>${K("payTips")}</span><b>${pay.tips}</b>
     ${pay.pct ? `<span class="cut">${tr("payLate", { p: pay.pct })}</span><b class="cut">−${pay.cut}</b>` : ""}
     <span class="tot">${tr("payTotal")}</span><b class="tot"><span class="coin-i"></span> ${pay.total}</b></div>
-    <p>${tr("payFans", { n: fans })}${nl ? `<br>▲ ${tr("payUp", { l: nl.level, n: nl.guests, w: wageOf(job, nl.level) })}` : ""}</p>
+    <p>${tr("payFans", { n: fans })}${nl ? `<br>▲ ${K("payUp").replace("{l}", nl.level).replace("{n}", nl.guests ?? nl.pairs).replace("{w}", wageOf(job, nl.level))}` : ""}</p>
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "pay");
   $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
   react("excited", 4000);

@@ -37,6 +37,8 @@ const en = {
   rules: "Each customer shows you a photo. Wash, cut, curl, dye, blow-dry and style until it matches. Cuts only go shorter, so a bad cut can't be fixed. Better match, better pay and tips.",
   unlocks: "Unlocked: {t}.", nextUnlock: "Next at Lv {n}: {t}.",
   openBtn: "Open the salon",
+  shiftTtl: "Part-time shift", shiftT: "Lina's shift at Lumi Curl", shiftP: "Suri hands Lina a comb. Job level {l}: {g} customers to style, then the shift is over. The service fee goes to the salon: Lina keeps the tips.",
+  shiftBtn: "Start the shift", shiftN: "Shift {n}", shiftDone: "Last customer done! Clocking out…",
   sumT: "Closed for today", sumP: "Day {n} is done. Suri sweeps up the hair.",
   served: "Customers", fees: "Your pay", tips: "Tips", stars: "Stars", total: "Total today",
   nextDay: "Next day", best: "New best day!", lvUp: "Level up! Lv {n}: {g} customers a day. New: {t}.",
@@ -98,6 +100,8 @@ const vi = {
   rules: "Mỗi khách đưa một tấm ảnh. Gội, cắt, uốn, nhuộm, sấy, tạo kiểu cho giống ảnh. Tóc chỉ cắt ngắn đi được, cắt lố là không sửa được. Càng giống ảnh càng nhiều tiền công và tip.",
   unlocks: "Đã mở: {t}.", nextUnlock: "Cấp {n} mở thêm: {t}.",
   openBtn: "Mở cửa tiệm",
+  shiftTtl: "Ca làm thêm", shiftT: "Ca của Lina ở Lumi Curl", shiftP: "Suri đưa Lina chiếc lược. Cấp việc {l}: làm tóc đủ {g} khách là tan ca. Tiền công là của tiệm, Lina giữ tip.",
+  shiftBtn: "Vào ca", shiftN: "Ca {n}", shiftDone: "Xong khách cuối rồi! Tan ca thôi…",
   sumT: "Đóng cửa hôm nay", sumP: "Xong ngày {n}. Suri đang quét tóc.",
   served: "Số khách", fees: "Tiền công", tips: "Tip", stars: "Sao", total: "Tổng hôm nay",
   nextDay: "Sang ngày mới", best: "Ngày đắt khách nhất!", lvUp: "Lên cấp! Cấp {n}: mỗi ngày {g} khách. Mở thêm: {t}.",
@@ -129,6 +133,8 @@ const DICT = { en, vi };
 let lang = "en";
 try { const s = localStorage.getItem(LKEY); if (LANGS.includes(s)) lang = s; } catch (e) {}
 export const getLang = () => lang;
+// chế độ ca bên Fashionista: theo ngôn ngữ Fashionista, không ghi đè lựa chọn ngôn ngữ của game nhỏ
+export function useLang(l) { lang = LANGS.includes(l) ? l : lang; }
 export function setLang(l) { lang = LANGS.includes(l) ? l : "en"; try { localStorage.setItem(LKEY, lang); } catch (e) {} }
 export function tr(k, vars) {
   let v = k.split(".").reduce((o, p) => (o == null ? o : o[p]), DICT[lang]);

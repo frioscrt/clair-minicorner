@@ -12,6 +12,7 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 4): Thêm "chế độ ca" cho việc làm thêm của Lina bên Fashionista (3.3c PR 3). Mở `index.html?shift=1&xp=..&n=..&lang=..&lina=..` (phần chung `../chung/ca-lam.js`): Lina mang mặt, tóc Fashionista, vẫn nơ + bảng tên; kệ mở theo cấp việc (`SHIFT_RACKS`), không mua kệ, không Menu, không góc trang trí, không đọc/ghi ván; tiền đồ của tiệm, ô xu chỉ đếm tip; xong khách cuối gửi { served, xp (sao), tips } về. Chơi riêng vẫn như cũ. Thử nhanh có `window.__auto()` (chỉ khi `?speed=`).
 - 06/12/2026 (phiên 3): Thêm góc "Nâng cấp & trang trí" (Clair duyệt: mỗi game làm thêm một góc, làm theo mẫu Lumi Curl, dùng chung `games/chung/goc-tiem*.js`).
   - Nút tím "Nâng cấp & trang trí" trên màn mở cửa, cạnh nút "Kệ đồ". Màn toàn cảnh: trái là chính tiệm có Madame Rose và Lina, chọn món là thấy ngay (ướm thử trước khi mua), chạm chỗ nào trong tiệm là chọn chỗ đó; phải là sổ hai trang Trang trí / Nâng cấp.
   - Trang trí 7 chỗ, mỗi chỗ 3 món mới + đồ cũ: tường (bạc hà 120, chấm bi tím 150, hoa văn vàng 250 cấp 2), sàn (gỗ 180, đá cẩm thạch 300 cấp 2), đèn (cầu kính 120, dây đèn ngôi sao 180, đèn chùm 400 cấp 3), bảng hiệu (bạc hà 80, tím 100, bảng đêm chữ vàng 300 cấp 2), tranh tường (poster Port Lumi 60, đồng hồ 90, tim neon 220 cấp 2), cây (xương rồng 80, hoa hồng 120, cây tròn tỉa 200 cấp 2), thảm (chấm tím 90, ngôi sao 140, thảm đỏ tới cửa 300 cấp 2). Đồ mặc định vẽ y hệt tiệm cũ (đã so từng điểm ảnh).

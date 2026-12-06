@@ -162,11 +162,12 @@ button[disabled]{opacity:.5;cursor:default}
 
 <script type="module">
 import { QW, QH, FLOOR, JUNO_X, LINA_X, BOARD, CUBBY, TABLE, drawShop, drawCounter, drawShelf, drawStudio, flash } from "./canh.js";
-import { dayPlan, grade, levelOf, payFor, stockFor, itemOf, EMOJI, COLLECTIONS, QUESTIONS } from "./bo-suu-tap.js";
+import { dayPlan, grade, levelOf, payFor, stockFor, itemOf, EMOJI, COLLECTIONS, QUESTIONS, shiftBonus } from "./bo-suu-tap.js";
 import { cardItems, newBoard, flip, hide, gridFor } from "./lat-hinh.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup } from "./luu.js";
-import { tr, getLang, setLang } from "./chu.js";
-import { linaPic, junoPic, thumb, iconUrl, H } from "./nguoi.js";
+import { tr, getLang, setLang, useLang } from "./chu.js";
+import { shiftQuery, sendShift } from "../chung/ca-lam.js";
+import { linaPic, junoPic, thumb, iconUrl, H, setLinaFace } from "./nguoi.js";
 import { CORNER, withBonus, missWith, hintFor } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
@@ -186,10 +187,18 @@ function fit() {
 }
 addEventListener("resize", fit); fit();
 
+// ---------- chế độ ca (Fashionista 3.3c, Clair chọn cách A) ----------
+// Mở từ Fashionista với ?shift=1: Lina (tóc, da, mắt của Fashionista) làm một ca; cấp việc (số cặp thẻ, lượt sai, trend hai nhãn,
+// đồ hiếm) lấy từ Fashionista gửi sang. Không đọc, không ghi ván của game nhỏ; không có Menu, góc trang trí.
+// Hết ca: hoá đơn ghi thưởng quảng cáo, chạm "Tan ca" là báo kết quả về Fashionista (lương ca Fashionista trả).
+const SHIFT = shiftQuery(location.search);
+if (SHIFT) { if (SHIFT.lang) useLang(SHIFT.lang); setLinaFace(SHIFT.lina); }
+
 // ---------- ván ----------
 let save = NEW_SAVE;
-try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
-function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+if (SHIFT) save = makeSave({ day: SHIFT.day, xp: SHIFT.xp });
+else try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
+function persist() { if (SHIFT) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 // góc Nâng cấp & trang trí: đồ đã mua, đồ đang đặt, hiệu ứng (sai thêm, gạch món sai, lộ thẻ, xu thêm mỗi màn)
 let corner = cornerOf(save.corner, CORNER), fx = effects(corner, CORNER);
 function setCorner(c) { corner = c; fx = effects(corner, CORNER); }
@@ -231,7 +240,7 @@ function el(html, cls, box) {
 }
 function hud() {
   const lv = levelOf(save.xp);
-  $("dayP").textContent = tr("day", { n: save.day });
+  $("dayP").textContent = tr(SHIFT ? "shiftN" : "day", { n: save.day });
   $("lvT").textContent = tr("lv", { n: lv.level });
   $("xpBar").style.width = (lv.to ? Math.min(100, ((save.xp - lv.from) / (lv.to - lv.from)) * 100) : 100) + "%";
   $("coinN").textContent = save.coins;
@@ -254,6 +263,12 @@ function showOpen() {
   newDay();
   scene("shop", [[junoPic("happy"), JUNO_X, FLOOR - H - 12], [linaPic("smile"), 350, FLOOR - H]]);
   board();
+  if (SHIFT) {
+    const s = el(`${tr("shiftHi", { l: day.lv.level })}<small>${tr("shiftRules")}</small>
+      <div class="row"><button class="pink" data-go>${tr("startBtn")} ▸</button></div>`, "bub px left", { left: 96, top: 148, width: 246, "--tailY": "8px" });
+    s.querySelector("[data-go]").onclick = () => quiz(0, 0);
+    return;
+  }
   const first = save.day === 1;
   const b = el(`${tr(first ? "junoHi" : "junoHi2")}${first ? `<small>${tr("rules")}</small>` : ""}
     <small>${tr("lv", { n: day.lv.level })} · ${day.lv.to ? tr("xpTo", { a: save.xp - day.lv.from, b: day.lv.to - day.lv.from }) : tr("xpMax")}</small>
@@ -398,6 +413,7 @@ async function adDone(ci, win, passed, col) {
 
 // ---------- 4. hết ca: về tiệm, hoá đơn trên quầy ----------
 function showSummary() {
+  if (SHIFT) return shiftSummary();
   const cols = day.results.filter((r) => r.pass).length, ads = day.ads.filter(Boolean).length;
   const pay = withBonus(payFor(ads), ads, fx);   // màn LED: thêm xu mỗi màn quảng cáo
   const before = levelOf(save.xp), after = levelOf(save.xp + ads), best = pay.total > save.best && save.day > 1;
@@ -413,6 +429,20 @@ function showSummary() {
       ${best ? `<p>★ ${tr("best")}</p>` : ""}${lvNote}
       <div class="row" style="display:flex;justify-content:center;margin-top:4px"><button class="pink" data-next>${tr("nextDay")} ▸</button></div>`, "receipt", { left: 330, top: 60, width: 140 });
   r.querySelector("[data-next]").onclick = () => { save = endDay(save, { cols, ads, pay }); persist(); showOpen(); };
+}
+
+// chế độ ca: hoá đơn chỉ có thưởng quảng cáo (lương ca Fashionista trả), "Tan ca" gửi kết quả về
+function shiftSummary() {
+  const cols = day.results.filter((r) => r.pass).length, ads = day.ads.filter(Boolean).length, bonus = shiftBonus(ads);
+  scene("shop", [[junoPic(ads ? "happy" : "smile"), JUNO_X, FLOOR - H - 12], [linaPic(ads ? "happy" : "smile"), 220, FLOOR - H]]);
+  board(day.results.map((r, i) => (day.ads[i] ? "done" : "miss")));
+  el(tr("shiftSay"), "bub px", { left: 70, top: 100, width: 120, "--tail": "10px" });
+  $("coinN").textContent = bonus;
+  const r = el(`<h4>${tr("sumT")} · ${tr("shiftN", { n: save.day })}</h4><div class="l">
+      <span>${tr("sumCols")}</span><b>${cols}/${COLLECTIONS}</b><span>${tr("sumAds")}</span><b>${ads}/${cols}</b>
+      <span class="tot">${tr("shiftBonus")}</span><b class="tot"><span class="coin-i"></span> ${bonus}</b></div>
+      <div class="row" style="display:flex;justify-content:center;margin-top:4px"><button class="pink" data-next>${tr("shiftOut")} ▸</button></div>`, "receipt", { left: 330, top: 60, width: 140 });
+  r.querySelector("[data-next]").onclick = (e) => { e.target.disabled = true; sendShift({ type: "lumi-sparkle:shift", served: ads, xp: ads, cols, ads, tips: bonus }); };
 }
 
 // ---------- menu: sao lưu, ngôn ngữ ----------
@@ -457,6 +487,7 @@ $("restoreFile").addEventListener("change", () => {
 // để máy kiểm trên trình duyệt đọc được ca đang chơi
 if (FAST) window.__ls = { get day() { return day; } };
 translate();
+if (SHIFT) { $("menuBtn").hidden = true; document.title = "Lumi Sparkle · " + tr("shiftTtl"); }
 showOpen();
 </script>
 </body>
