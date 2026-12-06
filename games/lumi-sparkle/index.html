@@ -80,6 +80,11 @@ button[disabled]{opacity:.5;cursor:default}
 .item.wrong{outline:2px solid #e0708f;outline-offset:-2px;background:rgba(255,159,184,.25)}
 .item.crossed{opacity:.45;filter:grayscale(.7)}
 .item.crossed::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:2px;background:#c9617f;transform:rotate(-18deg)}
+.ti{width:9px;height:9px;image-rendering:pixelated;vertical-align:-1px}
+.note .e .ti{width:16px;height:16px}
+.item .ti{width:9px;height:9px;filter:none;transition:none;transform:none}
+.item .stamp .ti{width:14px;height:14px}
+.lives .ti{width:8px;height:8px;vertical-align:0}
 .item .stamp{position:absolute;top:3px;right:4px;font-size:16px}
 .item.rare::before,.item.super::before{content:"";position:absolute;top:4px;left:5px;width:6px;height:6px;border-radius:50%;background:var(--lav2);box-shadow:0 0 0 1px #fff}
 .item.super::before{background:#e0a030}
@@ -166,6 +171,7 @@ import { CORNER, withBonus, missWith, hintFor } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
 import { iconURL } from "./icon.js";
+import { tagImg } from "./icon-trend.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"), layer = $("layer"), g = $("cv").getContext("2d");
@@ -201,7 +207,7 @@ const imgOf = (code) => iconUrl(code);
 // icon chưa có (hoặc tải hỏng) thì thay bằng ảnh cắt từ người mẫu
 document.addEventListener("error", (e) => { const im = e.target; if (im.tagName === "IMG" && im.dataset.code && !im.dataset.fb) { im.dataset.fb = 1; im.src = thumb(im.dataset.code).toDataURL(); } }, true);
 const tagName = (t) => tr("tag." + t);
-const tagChip = (t, hit) => `<span class="chip${hit ? " hit" : ""}">${EMOJI[t] || ""} ${tagName(t)}</span>`;
+const tagChip = (t, hit) => `<span class="chip${hit ? " hit" : ""}">${EMOJI[t] ? tagImg(t) : ""} ${tagName(t)}</span>`;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const tagsOf = (code) => { const it = itemOf(code); return [...new Set([...it.styles, ...it.themes])].filter((t) => EMOJI[t]); };
 const trendText = (tags) => tags.map((t) => "#" + tagName(t)).join(" + ");
@@ -239,7 +245,7 @@ function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on
 
 // bảng trend ghim trên tường tiệm
 function board(marks = []) {
-  const notes = day.plan.collections.map((c, i) => `<div class="note ${marks[i] || ""}"><span class="e">${c.tags.map((t) => EMOJI[t]).join("")}</span>${c.tags.map((t) => "#" + tagName(t)).join("<br>")}</div>`).join("");
+  const notes = day.plan.collections.map((c, i) => `<div class="note ${marks[i] || ""}"><span class="e">${c.tags.map((t) => tagImg(t)).join("")}</span>${c.tags.map((t) => "#" + tagName(t)).join("<br>")}</div>`).join("");
   el(`<h4>${tr("boardT")}</h4><div class="notes">${notes}</div>`, "board", { left: BOARD.x, top: BOARD.y, width: BOARD.w, height: BOARD.h });
 }
 
@@ -300,7 +306,7 @@ function quiz(ci, qi) {
     const code = b.dataset.code, ok = code === q.answer;
     day.answers[ci][qi] = code;
     b.classList.add(ok ? "right" : "wrong");
-    b.insertAdjacentHTML("beforeend", `<span class="stamp">${ok ? "✅" : "❌"}</span>`);
+    b.insertAdjacentHTML("beforeend", `<span class="stamp">${tagImg(ok ? "right" : "wrong")}</span>`);
     if (!ok) items.find((x) => x.dataset.code === q.answer).classList.add("right");
     // mỗi ô hiện nhãn của món để người chơi hiểu vì sao đúng/sai (nhãn của trend tô hồng)
     for (const x of items) x.insertAdjacentHTML("beforeend", `<span class="tg">${tagsOf(x.dataset.code).sort((a, b) => col.tags.includes(b) - col.tags.includes(a)).slice(0, 2).map((t) => tagChip(t, col.tags.includes(t))).join("")}</span>`);
@@ -319,7 +325,7 @@ function collectionDone(ci) {
   // bày lại 4 món đúng của bộ lên kệ
   col.questions.forEach((q, i) => {
     const c = CUBBY(i), it = itemOf(q.answer), mine = day.answers[ci][i] === q.answer;
-    el(`<img alt="" data-code="${q.answer}" src="${imgOf(q.answer)}"><span class="stamp">${mine ? "✅" : "❌"}</span><span class="nm">${it.name}</span>`, "item " + it.rarity,
+    el(`<img alt="" data-code="${q.answer}" src="${imgOf(q.answer)}"><span class="stamp">${tagImg(mine ? "right" : "wrong")}</span><span class="nm">${it.name}</span>`, "item " + it.rarity,
       { left: c.x, top: c.y, width: c.w, height: c.h });
   });
   const last = ci + 1 >= COLLECTIONS;
@@ -359,7 +365,7 @@ function studio(ci) {
   });
   const paint = () => {
     b.cards.forEach((c, i) => { els[i].classList.toggle("open", c.open); els[i].classList.toggle("done", c.done); });
-    side.innerHTML = `${tr("pairsLeft")}: ${b.found}/${b.pairs}<br>${tr("missLeft")}<div class="lives">${Array.from({ length: b.miss }, (_, k) => `<i class="${k < b.missed ? "gone" : ""}">💗</i>`).join("")}</div>`;
+    side.innerHTML = `${tr("pairsLeft")}: ${b.found}/${b.pairs}<br>${tr("missLeft")}<div class="lives">${Array.from({ length: b.miss }, (_, k) => `<i class="${k < b.missed ? "gone" : ""}">${tagImg("life")}</i>`).join("")}</div>`;
   };
   paint();
   let busy = false;

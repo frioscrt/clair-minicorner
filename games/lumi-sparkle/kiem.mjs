@@ -6,6 +6,7 @@ import { makeSave, readSave, endDay, NEW_SAVE, parseBackup, backupText } from ".
 import { DICTS } from "./chu.js";
 import { CORNER, withBonus, missWith, hintFor } from "./goc.js";
 import { ICONS } from "./icon.js";
+import { TAG_ICONS } from "./icon-trend.js";
 import { cornerOf, whyNot, buy, place, decorOf, effects, slotAt, checkCatalog } from "../chung/goc-tiem.js";
 
 let pass = 0, fail = 0;
@@ -157,6 +158,8 @@ eq("chạm bảng hiệu, cây, thảm, đèn, tường trống chọn đúng ch
   ["sign", "plant", "rug", "lamp", "wall"]);
 eq("góc tiệm đi theo file sao lưu, xong ca vẫn giữ", [parseBackup(backupText(makeSave({ day: 3, corner: CB.corner }))).corner, endDay(makeSave({ corner: CB.corner }), { cols: 1, ads: 1, pay: payFor(1) }).corner], [CB.corner, CB.corner]);
 eq("CA CỐ Ý SAI: mua được bóng disco khi mới cấp 1", buy(C0, CORNER, { coins: 9999, lv: 1 }, "lampDisco").ok, true, true);
+
+eq("mọi nhãn trend + tim, đúng, sai có icon pixel 16 × 16", [...TREND_STYLES, ...TREND_THEMES, "life", "right", "wrong"].filter((t) => !TAG_ICONS[t] || TAG_ICONS[t].length !== 16 || TAG_ICONS[t].some((r) => r.length !== 16)), []);
 
 // ca cố ý sai: 2/4 mà đòi đạt
 eq("CA CỐ Ý SAI: 2/4 phải đạt", grade(col, [W[0], W[1], A[2], A[3]]).pass, true, true);
