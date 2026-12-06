@@ -14,6 +14,8 @@ Thứ tự làm, **mỗi dòng một phiên**:
 - [ ] 06/12 (Clair): thành tựu (cách nhận đồ số 12) cũng tặng bản vẽ món rất hiếm cho phòng may; làm khi có hệ thống thành tựu.
 - [ ] 06/12 (Clair): đồ giới hạn có may được không thì Clair quyết từng bộ sau; bộ nào cho may thì thêm mã vào `SEW_LIMITED` trong `song/may.js`.
 - [ ] 06/12 (Clair): sau này Clair nhờ ChatGPT vẽ riêng từng NPC rồi đưa Claude vẽ lại bằng code để NPC trông khác Lina.
+- [ ] 06/12 (Clair): **vẽ lại các cảnh** cho đẹp hơn theo `thiet-ke/luat-ve-chung.md`. Prompt ChatGPT 10 tờ ở `thiet-ke/prompt-fashionista-canh.md`, ảnh cảnh hiện tại ở thư mục dự án `fashionista/canh-hien-tai/`. Chờ Clair gửi ảnh tham khảo; mỗi phiên vẽ lại một tờ. Clair dặn: **giữ bản cũ, không xoá**; mỗi cảnh đưa ảnh trước/sau cạnh nhau để Clair chọn giữ bản nào cho từng cảnh (cảnh cũ vẫn bật lại được). Các cảnh hiện vẽ bằng canvas trong code, không phải SVG.
+- [ ] 06/12 (Clair): **bản đồ nhìn từ trên xuống chia khu**: chạm khu nào thì vào khu đó, trong khu Lina vẫn đi ngang trong cảnh để vào tiệm, quán. Chưa chốt danh sách khu (Tờ 1 trong prompt tạm đặt: Main Street, Maple Lane mở; Vintage Market, Neon Y2K, Glass Office, Boho Beach khoá) và chưa chốt bản đồ thay biển chỉ đường hay đi kèm. Bàn trước khi làm.
 - [ ] Đợt 3 như "Phương án đã chốt"
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
 
