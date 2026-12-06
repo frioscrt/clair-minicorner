@@ -36,10 +36,10 @@ const en = {
   bkTitle: "Backup", bkQ: "Open this backup?", bkP: "Day {d} · {c} coins.", bkWarn: "The boutique on this device will be replaced by the backup.",
   bkYes: "Yes, use the backup", no: "No", bkOpened: "Backup opened", midShift: "Today's shift will start over.",
   paused: "Paused", guestN: "Customer {a}/{b}", tip: "TIP",
-  racksBtn: "Racks", shopT: "New racks", shopP: "Spend coins to add racks to the shop. A new style rack brings customers who ask for that style.",
+  racksBtn: "Shelves", shopT: "New shelves", shopP: "Spend coins to add shelves to the shop. A new style shelf brings customers who ask for that style.",
   shopItems: "{n} pieces", shopStyle: "Customers start asking for {s}.", shopRare: "Rare pieces: you earn 30 coins for each one sold.", shopSuper: "Very rare pieces: you earn 90 coins for each one sold.",
-  shopThemes: "New occasions: {t}.", buy: "Open", owned: "Open ✓", needLv: "From Lv {n}", needCoins: "Need {p}", boughtRack: "{r} is open! Find the new pieces on the racks.",
-  rackNames: { boho: "Boho rack", street: "Street rack", y2k: "Y2K rack", elegant: "Elegant rack", rare: "Rare rack", super: "Very rare rack" },
+  shopThemes: "New occasions: {t}.", buy: "Open", owned: "Open ✓", needLv: "From Lv {n}", needCoins: "Need {p}", boughtRack: "{r} is open! Find the new pieces on the shelves.",
+  rackNames: { boho: "Boho shelf", street: "Street shelf", y2k: "Y2K shelf", elegant: "Elegant shelf", rare: "Rare shelf", super: "Very rare shelf" },
   rarity: { rare: "Rare", super: "Very rare" },
 };
 
@@ -62,7 +62,7 @@ const vi = {
   r1: ["Ừm… thôi tớ lấy vậy.", "Không hợp gu tớ lắm, nhưng được.", "Cũng… được. Cảm ơn nha."],
   roseHi: "Cưng à, tiệm sắp mở cửa. Làm khách của chúng ta toả sáng nhé.",
   openT: "Ngày {n} ở Lumi Boutique", openP: "Lina làm thêm ở tiệm của Madame Rose. Hôm nay có {g} khách đặt lịch.",
-  openBtn: "Mở cửa tiệm", rules: "Mỗi khách nói dịp họ sắp đi và style họ thích. Lấy đồ trên giá phối cho khách: món càng hợp càng nhiều sao. Cậu được phần trăm tiền đồ khách mua, cộng tip. Khách 3 sao mua cả bộ; 2 sao chỉ mua mấy món hợp; 1 sao mua đúng 1 món.",
+  openBtn: "Mở cửa tiệm", rules: "Mỗi khách nói dịp họ sắp đi và style họ thích. Lấy đồ trên kệ phối cho khách: món càng hợp càng nhiều sao. Cậu được phần trăm tiền đồ khách mua, cộng tip. Khách 3 sao mua cả bộ; 2 sao chỉ mua mấy món hợp; 1 sao mua đúng 1 món.",
   boughtN: "Mua {n}/{m} món",
   sumT: "Hôm nay đóng cửa", sumP: "Ngày {n} xong rồi. Madame Rose đếm tiền trong két.",
   served: "Khách đã phối đồ", sales: "Phần trăm tiền đồ", tips: "Tiền tip", stars: "Sao", total: "Tổng hôm nay",
@@ -76,10 +76,10 @@ const vi = {
   bkTitle: "Sao lưu", bkQ: "Mở bản sao lưu này?", bkP: "Ngày {d} · {c} xu.", bkWarn: "Ván trên máy này sẽ bị thay bằng bản sao lưu.",
   bkYes: "Ừ, dùng bản sao lưu", no: "Thôi", bkOpened: "Đã mở bản sao lưu", midShift: "Ca hôm nay sẽ làm lại từ đầu.",
   paused: "Đang tạm dừng", guestN: "Khách {a}/{b}", tip: "TIP",
-  racksBtn: "Giá đồ", shopT: "Mở thêm giá", shopP: "Dùng xu mở thêm giá đồ cho tiệm. Mở giá style mới thì có khách bắt đầu đòi style đó.",
+  racksBtn: "Kệ đồ", shopT: "Mở thêm kệ", shopP: "Dùng xu mở thêm kệ đồ cho tiệm. Mở kệ style mới thì có khách bắt đầu đòi style đó.",
   shopItems: "{n} món", shopStyle: "Khách bắt đầu đòi style {s}.", shopRare: "Đồ hiếm: mỗi món khách mua, cậu được 30 xu.", shopSuper: "Đồ rất hiếm: mỗi món khách mua, cậu được 90 xu.",
-  shopThemes: "Dịp mới: {t}.", buy: "Mở", owned: "Đã mở ✓", needLv: "Từ cấp {n}", needCoins: "Cần {p}", boughtRack: "Đã mở {r}! Món mới nằm trên các giá.",
-  rackNames: { boho: "Giá Boho", street: "Giá Street", y2k: "Giá Y2K", elegant: "Giá Thanh lịch", rare: "Giá đồ hiếm", super: "Giá đồ rất hiếm" },
+  shopThemes: "Dịp mới: {t}.", buy: "Mở", owned: "Đã mở ✓", needLv: "Từ cấp {n}", needCoins: "Cần {p}", boughtRack: "Đã mở {r}! Món mới nằm trên các kệ.",
+  rackNames: { boho: "Kệ Boho", street: "Kệ Street", y2k: "Kệ Y2K", elegant: "Kệ Thanh lịch", rare: "Kệ đồ hiếm", super: "Kệ đồ rất hiếm" },
   rarity: { rare: "Hiếm", super: "Rất hiếm" },
 };
 

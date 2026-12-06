@@ -4,15 +4,16 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 
 ## Đang treo
 - [ ] Các ý tớ đề xuất, Clair chưa chốt:
-  - Vẽ giá mới lên khung cảnh tiệm (mở giá nào thì thấy thêm giá đó trong tiệm). Hiện mới chỉ có trong bảng phối đồ.
+  - Clair 06/12: bảng mở kệ và icon kệ đang xấu, cần làm lại. Prompt ChatGPT vẽ tham khảo ở `thiet-ke/prompt-lumi-boutique-ke.md`; chờ Clair chọn hướng bảng và gửi ảnh.
+  - Vẽ kệ mới lên khung cảnh tiệm (mở giá nào thì thấy thêm giá đó trong tiệm). Hiện mới chỉ có trong bảng phối đồ.
   - Khách đòi thêm màu yêu thích, ngân sách (2B, Clair để bản sau).
   - Trang trí tiệm như Decorate bên Fashionista.
   - Thêm salon làm tóc thành game riêng hoặc thành phòng trong tiệm (Clair 06/12: "làm tiệm quần áo trước").
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
-- 06/12/2026 (phiên 2): Mở thêm giá đồ bằng xu. Clair chốt phương án A.
-  - Nút "Giá đồ" trên màn mở cửa (chỉ mua giữa hai ca). 6 giá, tự chọn thứ tự (`SHOP` trong khach.js): Boho, Street, Y2K, Thanh lịch 300 xu mỗi giá (12–15 món thường mang đúng style đó); giá đồ hiếm 900 xu từ cấp 2 (33 món); giá đồ rất hiếm 2.500 xu từ cấp 4 (11 món). Mua xong ghi ván ngay.
+- 06/12/2026 (phiên 2): Mở thêm kệ đồ bằng xu. Clair chốt phương án A. Clair dặn: trong game gọi là **kệ**, không gọi "giá" (dễ lẫn với giá tiền).
+  - Nút "Kệ đồ" trên màn mở cửa (chỉ mua giữa hai ca). 6 kệ, tự chọn thứ tự (`SHOP` trong khach.js): Boho, Street, Y2K, Thanh lịch 300 xu mỗi giá (12–15 món thường mang đúng style đó); giá đồ hiếm 900 xu từ cấp 2 (33 món); giá đồ rất hiếm 2.500 xu từ cấp 4 (11 món). Mua xong ghi ván ngay.
   - Mở giá style thì khách bắt đầu đòi style đó (khách chọn style trước rồi mới chọn dịp, nên style mới hay được đòi, khoảng 1/6 khách). Hai dịp mới Tiệc, Concert chỉ có sau khi mở giá Street (Concert), Y2K (cả hai), Thanh lịch (Tiệc), hiếm (cả hai), rất hiếm (Tiệc). Ngày đầu giữ y như bản đầu.
   - Trên bảng phối đồ, món hiếm có nền tím + nhãn "Hiếm", món rất hiếm nền vàng + nhãn "Rất hiếm".
   - Ván thêm `racks`; ván cũ, file sao lưu cũ vẫn mở được. Sửa luôn lỗi bảng phối đồ: giá có trên một hàng món thì các ô chồng lên nhau, giờ cuộn được.
@@ -31,4 +32,4 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 
 ## Đã xong
 - Bản đầu (06/12/2026).
-- Mở thêm giá đồ bằng xu (06/12/2026).
+- Mở thêm kệ đồ bằng xu (06/12/2026).
