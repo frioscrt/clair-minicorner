@@ -551,38 +551,71 @@ function linaExpr() {
   if (tempExpr && performance.now() < tempUntil) return tempExpr;
   return isSleepyTime(clock.t.min) ? "sleepy" : null;
 }
+// Hình Lina (06/12, sửa lag): vẽ ở luồng phụ (song/ve-nen.js) để luồng chính không khựng; nhớ hình của vài bộ đồ/biểu cảm gần nhất
+// nên đổi biểu cảm qua lại (react) không phải vẽ lại. Máy không chạy được luồng phụ thì vẽ dần như cũ.
+function picOf(buf) {
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
+  let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
+  return { c, foot };
+}
+let painter = null;
+try {
+  painter = new Worker(new URL("./song/ve-nen.js", import.meta.url), { type: "module" });
+  painter.onerror = (e) => { e.preventDefault?.(); painter = null; paintQ.busy = null; paintQ.list.length = 0; linaPics.clear(); };
+  painter.onmessage = (e) => {
+    const job = paintQ.busy; paintQ.busy = null;
+    if (job && e.data.buf) job.done(picOf(e.data.buf));
+    else if (job) job.done(null);
+    pumpPaint();
+  };
+} catch (e) { painter = null; }
+// hàng đợi: mỗi lần gửi một việc; việc gấp (hình đứng) chen lên đầu
+const paintQ = { list: [], busy: null };
+function pumpPaint() {
+  if (paintQ.busy || !paintQ.list.length) return;
+  const job = paintQ.busy = paintQ.list.shift();
+  if (painter) { painter.postMessage({ id: 1, look: job.look }); return; }
+  setTimeout(() => { paintQ.busy = null; job.done(picOf(drawLina(job.look))); pumpPaint(); }, 40);
+}
+function paintLina(look, done, urgent) { paintQ.list[urgent ? "unshift" : "push"]({ look, done }); pumpPaint(); }
+const PIC_KEEP = 6;   // nhớ hình của 6 bộ đồ/biểu cảm gần nhất
+const linaPics = new Map();   // key -> { still: {c, foot} | null, walk: { "f:d": c }, asked: Set }
+function picsFor(key) {
+  let e = linaPics.get(key);
+  if (e) { linaPics.delete(key); linaPics.set(key, e); return e; }
+  e = { still: null, walk: {}, asked: new Set() }; linaPics.set(key, e);
+  while (linaPics.size > PIC_KEEP) linaPics.delete(linaPics.keys().next().value);
+  return e;
+}
 function linaSprite() {
   const expr = linaExpr(), key = JSON.stringify(look) + "|" + expr;
-  if (key === lina.key) return lina.sprite;
-  const buf = drawLina(expr ? { ...look, expr } : look), c = document.createElement("canvas");
-  c.width = W; c.height = H; const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
-  let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
-  lina.sprite = c; lina.key = key; lina.foot = foot;
-  return c;
+  const e = picsFor(key), base = expr ? { ...look, expr } : look;
+  if (!e.still) {
+    if (!lina.sprite || !painter) { e.still = picOf(drawLina(base)); }   // chưa có hình nào để tạm thì vẽ ngay
+    else if (!e.asked.has("still")) { e.asked.add("still"); paintLina(base, (p) => { if (p) e.still = p; else e.asked.delete("still"); }, true); }
+  }
+  if (e.still) { lina.sprite = e.still.c; lina.foot = e.still.foot; lina.key = key; }
+  return lina.sprite;   // hình mới chưa vẽ xong thì tạm giữ hình cũ
 }
-// Đi bộ (06/12): 4 khung × 2 hướng, vẽ dần trong nền sau mỗi lần đổi đồ/biểu cảm; khung nào chưa xong thì tạm dùng hình đứng
-const walkPics = { key: "", pics: {}, busy: false };
-function bakeWalk() {
-  if (walkPics.busy) return;
-  const todo = [0, 1, 2, 3].flatMap((f) => [1, -1].map((d) => f + ":" + d)).find((k) => !walkPics.pics[k]);
-  if (!todo) return;
-  walkPics.busy = true;
-  setTimeout(() => {
-    walkPics.busy = false;
-    if (walkPics.key !== lina.key) return;
-    const [f, d] = todo.split(":").map(Number), expr = linaExpr();
-    const buf = drawLina({ ...(expr ? { ...look, expr } : look), walk: f, dir: d }), c = document.createElement("canvas");
-    c.width = W; c.height = H; const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
-    walkPics.pics[todo] = c; bakeWalk();
-  }, 40);
+// Đi bộ: 4 khung × 2 hướng; khung 1 và 3 (hai chân chụm) giống nhau nên chỉ vẽ một lần
+function bakeWalk(key) {
+  const e = linaPics.get(key), expr = linaExpr();
+  if (!e || key !== JSON.stringify(look) + "|" + expr) return;   // hình đứng của bộ mới chưa xong thì chưa vẽ khung đi
+  const base = expr ? { ...look, expr } : look;
+  for (const d of [1, -1]) for (const f of [0, 1, 2]) {
+    const k = f + ":" + d; if (e.walk[k] || e.asked.has(k)) continue;
+    e.asked.add(k);
+    paintLina({ ...base, walk: f, dir: d }, (p) => { if (!p) { e.asked.delete(k); return; } e.walk[k] = p.c; if (f === 1) e.walk["3:" + d] = p.c; });
+  }
 }
 function linaPose() {
   const sp = linaSprite();
-  if (walkPics.key !== lina.key) { walkPics.key = lina.key; walkPics.pics = {}; walkPics.busy = false; }
-  bakeWalk();
+  bakeWalk(lina.key);
   if (!(lina.walk > 0)) return [sp, 0];
   const f = Math.floor(lina.walk / 150) % 4, d = lina.to >= lina.x ? 1 : -1;
-  return [walkPics.pics[f + ":" + d] || sp, f % 2];   // khung chụm chân thì người nhún lên 1 điểm ảnh
+  const pic = linaPics.get(lina.key)?.walk[f + ":" + d];
+  return [pic || sp, f % 2];   // khung chụm chân thì người nhún lên 1 điểm ảnh; khung chưa vẽ xong thì tạm dùng hình đứng
 }
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
@@ -2104,10 +2137,10 @@ function snapshot(cv) {
   g.drawImage(room, sx, sy, SNAP, SNAP, 0, 0, SNAP, SNAP);
   return cv;
 }
+// ảnh lưu vào bài đăng (06/12, sửa ảnh mờ): giữ nguyên cỡ 150×150 và lưu PNG. Trước đây thu nhỏ còn 96 rồi lưu JPEG
+// nên điểm ảnh bị nhoè, lúc hiện to trong điện thoại trông mờ.
 function thumbOf(cv) {
-  const t = document.createElement("canvas"); t.width = t.height = 96;
-  const g = t.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, 96, 96);
-  try { return t.toDataURL("image/jpeg", 0.75); } catch (e) { return ""; }
+  try { return cv.toDataURL("image/png"); } catch (e) { return ""; }
 }
 // mặt Lina (ảnh đại diện trong điện thoại): cắt đầu từ hình Lina đang mặc
 let linaFaceKey = "", linaFaceC = null;
