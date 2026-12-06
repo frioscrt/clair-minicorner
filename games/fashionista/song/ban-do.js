@@ -14,9 +14,13 @@ export const ZONES = [
   { id: "main", name: "Main Street", open: true, place: "street", box: [78, 98, 200, 150], plate: [138, 155], pin: [96, 99] },
   { id: "maple", name: "Maple Lane", open: true, place: "lane", box: [80, 20, 200, 84], plate: [139, 89], pin: [107, 36] },
   { id: "vintage", lv: 2, name: "Vintage Market", open: false, box: [6, 26, 66, 82], plate: [41, 89] },
-  { id: "neon", lv: 5, name: "Neon Y2K", open: false, box: [212, 26, 274, 82], plate: [243, 89] },
-  { id: "glass", lv: 4, name: "Glass Office", open: false, box: [6, 98, 66, 150], plate: [41, 155] },
+  { id: "neon", lv: 5, name: "Neon Y2K", open: false, box: [212, 32, 274, 82], plate: [243, 89] },
+  { id: "glass", lv: 4, name: "Glass Office", open: false, box: [6, 98, 66, 146], plate: [38, 141] },
   { id: "boho", lv: 3, name: "Boho Beach", open: false, box: [212, 98, 278, 162], plate: [245, 166] },
+  // phiên 3.3b (Clair 06/12): tiệm giày cạnh khu Glass Office, mở cùng khu (cấp 4); salon cạnh khu Neon Y2K, mở cùng khu (cấp 5).
+  // Chạm trên bản đồ là vào thẳng trong tiệm (chưa có phố riêng). Tên tiệm Clair có thể đổi sau.
+  { id: "sparkle", lv: 4, name: "Lumi Sparkle", open: false, place: "shoeshop", shop: true, box: [34, 148, 64, 174], plate: [28, 180], pin: [44, 152] },
+  { id: "curl", lv: 5, name: "Lumi Curl", open: false, place: "salon", shop: true, box: [212, 2, 240, 30], plate: [255, 32], pin: [222, 8] },
 ];
 // khu 4 style mở theo cấp Lina (song/mang.js, ZONE_LEVEL); lv = cấp hiện tại
 export const zoneOpen = (z, lv = 1) => z.open || (z.lv != null && lv >= z.lv);
@@ -128,6 +132,27 @@ function cafe(g, x, y) {          // Lumis Café: vàng bơ, bảng xanh navy c�
     awning(t, 1, 12, 24, "#ffd86b", "#fff6ea");
     R(t, 3, 17, 12, 9, "#bfe3f5"); R(t, 4, 22, 10, 1, "#c98d5e"); P(t, 5, 21, "#ff8fab"); P(t, 8, 21, "#fff6ea"); P(t, 11, 21, "#e0708f");
     const d = ramp("#b07a50"); R(t, 17, 18, 6, 16, d.b); R(t, 18, 19, 4, 4, "#bfe3f5"); P(t, 21, 26, "#ffd86b");
+  });
+}
+function sparkleShop(g, x, y) {          // Lumi Sparkle (cạnh Glass Office): tím nhạt, mái hiên tím + bạc hà, bảng sao, giày trong tủ kính
+  at(g, x, y, 24, 26, (t) => {
+    R(t, 0, 0, 24, 3, "#8f7ad8"); R(t, 0, 0, 24, 1, "#c9b6ff");
+    const w = ramp("#d9ccf5"); box(t, 1, 3, 22, 23, w);
+    R(t, 5, 4, 14, 4, "#6f5bc4"); P(t, 7, 5, "#ffd86b"); P(t, 16, 5, "#ffd86b"); R(t, 10, 5, 4, 2, "#fff6ea");
+    awning(t, 1, 9, 22, "#b9a3f2", "#bff0e4");
+    R(t, 3, 14, 10, 8, "#f1ecff"); R(t, 4, 19, 3, 2, "#ff8fab"); R(t, 8, 18, 1, 3, "#8a5a3c"); R(t, 8, 20, 3, 1, "#8a5a3c");
+    const d = ramp("#7f66d0"); R(t, 15, 14, 6, 12, d.b); R(t, 16, 15, 4, 4, "#d7ecfa"); P(t, 19, 20, "#ffd86b");
+  });
+}
+function curlShop(g, x, y) {          // Lumi Curl (cạnh Neon Y2K): hồng sọc, mái hiên hồng kem, cột xoay sọc, gương vòm
+  at(g, x, y, 24, 26, (t) => {
+    R(t, 0, 0, 24, 3, "#e0708f"); R(t, 0, 0, 24, 1, "#ffb3c6");
+    const w = ramp("#ffd3df"); box(t, 1, 3, 22, 23, w); for (let i = 2; i < 22; i += 4) R(t, 1 + i, 4, 2, 21, w.l);
+    R(t, 5, 4, 14, 4, "#fff6ea"); R(t, 8, 5, 8, 1, "#e8607e"); R(t, 8, 6, 5, 1, "#e8607e");
+    awning(t, 1, 9, 22, "#ff9fb8", "#fff6ea");
+    R(t, 3, 14, 9, 8, "#fff1f5"); R(t, 5, 15, 4, 5, "#e9b949"); R(t, 6, 16, 2, 3, "#dff3fb");
+    for (let j = 14; j < 24; j++) P(t, 13, j, j % 3 ? "#fff6ea" : "#ff8fab");
+    const d = ramp("#ff9fb8"); R(t, 15, 14, 6, 12, d.b); R(t, 16, 15, 4, 4, "#d7ecfa"); P(t, 19, 20, "#ffd86b");
   });
 }
 function park(g, x, y, se) {          // góc công viên: cây hoa, hàng rào trắng, ghế
@@ -308,8 +333,8 @@ export function drawMap(g, season = "spring", bought = false, now = 0, lv = 1) {
   roadEdges(g, roads);
   pier(g);
   // cây (đặt tay, tránh khu và đường)
-  const trees = [[12, 12, 1], [30, 10, 0], [52, 14, 1], [90, 6, 0], [120, 4, 1], [150, 6, 0], [180, 5, 1], [222, 10, 1], [246, 8, 0], [264, 14, 1],
-    [10, 96, 1], [6, 160, 0], [24, 168, 1], [48, 170, 0], [216, 96, 0], [270, 96, 1], [86, 178, 0], [126, 182, 1], [196, 178, 0], [60, 120, 0]];
+  const trees = [[12, 12, 1], [30, 10, 0], [52, 14, 1], [90, 6, 0], [120, 4, 1], [150, 6, 0], [180, 5, 1], [276, 10, 0],
+    [10, 96, 1], [6, 160, 0], [20, 168, 1], [216, 96, 0], [270, 96, 1], [86, 178, 0], [126, 182, 1], [196, 178, 0], [60, 120, 0]];
   for (const [x, y, p] of trees) if (!isSea(x, y + 6)) tree(g, x, y, se, !!p);
   for (const x of [84, 104, 150, 176]) bush(g, x, 152, se);
   lamppost(g, 64, 76); lamppost(g, 210, 76);
@@ -317,13 +342,14 @@ export function drawMap(g, season = "spring", bought = false, now = 0, lv = 1) {
   apartment(g, 82, 102); boutique(g, 110, 112); cafe(g, 138, 112); park(g, 166, 106, se);
   R(g, 80, 146, 118, 3, "#f6d4d8"); for (let i = 82; i < 196; i += 4) P(g, i, 147, "#ecbcc4");
   swing(g, 81, 64); mapleHouse(g, 92, 36, bought); lumiHome(g, 132, 42); runway(g, 162, 30);
+
   R(g, 82, 78, 116, 2, "#e9dccb");
   // khu khoá: vẽ hình rồi phủ mây
   // khu khoá: vẽ hình lên lớp riêng rồi đặt mờ đi, phủ mây + ổ khoá
   const lk = canvas(MW, MH), lg = lk.getContext("2d");
   // khu đã mở theo cấp thì vẽ rõ, khu còn khoá vẽ mờ (phố bên trong làm ở phiên 3.4–3.7)
-  const art = { vintage: () => stalls, neon: () => neonShops, glass: () => glassTowers, boho: () => huts };
-  const at = { vintage: [6, 26], neon: [214, 34], glass: [6, 98], boho: [210, 106] };
+  const art = { vintage: () => stalls, neon: () => neonShops, glass: () => glassTowers, boho: () => huts, sparkle: () => sparkleShop, curl: () => curlShop };
+  const at = { vintage: [6, 26], neon: [214, 34], glass: [6, 98], boho: [210, 106], sparkle: [38, 148], curl: [214, 4] };
   for (const id in art) { const z = ZONES.find((q) => q.id === id), fn = art[id](); fn(zoneOpen(z, lv) ? g : lg, ...at[id]); }
   lg.globalCompositeOperation = "source-atop"; lg.fillStyle = "rgba(255,250,253,.5)"; lg.fillRect(0, 0, MW, MH);
   g.drawImage(lk, 0, 0);

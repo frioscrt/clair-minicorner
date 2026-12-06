@@ -31,7 +31,11 @@ export const V = 12;
 export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riêng: chưa mua nhà thì ra Maple Lane
 // phiên 3.3a: thêm "runway" (sảnh Lumi Runway). Phiên 3.3 (vẫn v12): thêm "boutique" (trong Lumi Boutique), "homeshop" (trong Lumi Home);
 //   shop thêm lv (cấp lúc xếp kệ) và dug (các giá đã lục hôm nay).
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop"];
+// phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon"];
+const cleanShops = (s) => ({ shoes: cleanShop(s && s.shoes), salon: cleanShop(s && s.salon) });
+// chỉ ghi shops khi đã vào một trong hai tiệm (ván cũ giữ y như trước)
+const withShops = (out, s) => { const v = cleanShops(s); if (v.shoes || v.salon) out.shops = v; return out; };
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
@@ -44,6 +48,7 @@ export function makeSave(look, closet, life, extra = {}) {
   out.duels = cleanDuels(extra.duels);
   out.sew = cleanSew(extra.sew);
   out.social = cleanSocial(extra.social);
+  withShops(out, extra.shops);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -56,6 +61,7 @@ function cleanShop(s) {
   if (!s || !Number.isFinite(+s.day) || !Array.isArray(s.codes)) return null;
   const out = { day: Math.floor(+s.day), style: typeof s.style === "string" ? s.style : "", codes: s.codes.filter((c) => typeof c === "string") };
   if (Number.isFinite(+s.lv)) out.lv = Math.floor(+s.lv);
+  if (typeof s.kind === "string") out.kind = s.kind;
   if (Array.isArray(s.dug)) out.dug = s.dug.filter((c) => typeof c === "string");
   return out;
 }
@@ -73,6 +79,7 @@ export function readSave(d) {
   out.duels = cleanDuels(d.v >= 10 ? d.duels : null);
   out.sew = cleanSew(d.v >= 11 ? d.sew : null);
   out.social = cleanSocial(d.v >= 12 ? d.social : null);
+  withShops(out, d.v >= 12 ? d.shops : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
