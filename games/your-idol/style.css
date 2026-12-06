@@ -525,3 +525,10 @@ button.rank{border:0;font:inherit;cursor:pointer}
 .vote-r svg{width:9px;height:9px}
 .vote-r.lead{color:var(--pink-d)}
 .bonus{color:var(--violet-d);text-align:center}
+
+/* Công tắc âm thanh (Phiên 6) */
+.tog{display:flex;align-items:center;justify-content:space-between;width:100%;padding:3px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tog .sw{position:relative;width:20px;height:10px;background:#d6cfdc;box-shadow:0 -1px var(--ink),0 1px var(--ink),-1px 0 var(--ink),1px 0 var(--ink)}
+.tog .sw i{position:absolute;top:1px;left:1px;width:8px;height:8px;background:#fff;box-shadow:0 1px #b8aec0}
+.tog .sw.on{background:var(--pink)}
+.tog .sw.on i{left:11px}
