@@ -200,6 +200,26 @@ h2::before{content:"✦ ";color:var(--pink)}
 .tuck input{width:22px;height:22px;accent-color:var(--pink);margin:0}
 .tuck.off{opacity:.45;cursor:default}
 .toast.on{opacity:1}
+/* ---- buổi chụp với Kai (Đợt 1 nhiệm vụ) ---- */
+.jobbar{--f:var(--lav);border-radius:12px;padding:5px 8px 5px 12px;margin:3px 3px 10px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font:400 19px/1.1 var(--pxf);flex:none}
+.jobbar .fn{color:#2f7f73}.jobbar .st{color:#e0a020;letter-spacing:1px}.jobbar .tip{font-size:16px;color:var(--ink2)}
+.jobbar button{min-height:28px;font-size:16px;padding:0 8px;margin:0 0 0 auto}
+.item .fit{position:absolute;top:-7px;left:-7px;width:24px;height:24px;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:50%;font:400 13px/1 sans-serif}
+.photo{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.polaroid{background:#fff;padding:9px 9px 30px;box-shadow:0 0 0 3px var(--ink),4px 6px 0 rgba(40,22,34,.25);transform:rotate(-2deg);position:relative;margin:6px}
+.polaroid canvas{display:block;width:clamp(150px,34dvh,240px);aspect-ratio:120/150;image-rendering:pixelated}
+.polaroid span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:400 19px var(--pxf);color:var(--ink)}
+.stars{font:400 42px/1 var(--pxf);color:#f2b83a;letter-spacing:4px;text-shadow:0 2px 0 #8a5a1a}
+.stars i{font-style:normal;color:#ddd2da;text-shadow:none}
+.card .say{--f:var(--paper);padding:8px 12px;border-radius:12px;font-size:20px;color:var(--ink)}
+.card .gain{color:#2f7f73;font-size:21px}
+.shoots{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:6px 0}
+.shoot{--f:var(--paper);padding:8px 6px;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;font:400 18px/1.1 var(--pxf);height:auto;margin:3px}
+.shoot canvas{width:80px;height:100px;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink);background:#f4ede2}
+.shoot .st{color:#e0a020}.shoot.lock{opacity:.5}.shoot[aria-pressed=true]{--f:var(--pink2)}
+.job-pick{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.job-pick canvas{width:72px;height:72px;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:10px}
+@media (max-height:430px){.photo{gap:12px}.stars{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.toast,#fade{transition:none}#rotate .phone{animation:none;transform:rotate(-90deg)}}
 </style>
 </head>
@@ -226,6 +246,7 @@ h2::before{content:"✦ ";color:var(--pink)}
     </div>
   </section>
   <section class="right">
+    <div class="jobbar px" id="jobBar" hidden><span id="jobName"></span><span class="fn" id="jobFit"></span><span class="st" id="jobStars"></span><span class="tip" data-t="jobFitTip">📷 = fits the theme</span><button id="jobCancel" data-t="jobCancel">✕ Cancel shoot</button></div>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="tabs sub" role="tablist" id="subtabs"></div>
     <div class="panel px">
@@ -277,6 +298,8 @@ import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.j
 import { STYLES } from "./the.js";
 import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
+import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
+import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
@@ -295,6 +318,8 @@ let place = "home", shelf = null, friends = {};
 let home = defaultHome(), deco = null;
 // Mốc 6: nhà riêng Maple House (song/nha.js): { bought: ngày mua (0 = chưa), use: kiểu đồ đạc phòng ngủ trong nhà }
 let house = defaultHouse();
+// Đợt 1 nhiệm vụ: buổi chụp với Kai (song/viec.js); job = buổi đang thay đồ để chụp (null = không chụp)
+let shoots = defaultJobs(), job = null;
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
 const clock = makeClock(START);
@@ -406,6 +431,7 @@ function startTalk(id) {
   const res = talk(friends, id, clock.t, look, CATALOG);
   friends = res.friends; persist();
   talkLines = dialog(id, res, clock.t, lang()); talkIdx = 0; talkId = id;
+  if (id === "kai") { const k = kaiJobLine(); if (k) talkLines.push(k); }
   faceOf(npc, $("talkFace")); $("talkName").textContent = npc.name; $("talkHearts").textContent = heartRow(res.hearts);
   $("talkUp").textContent = res.gained ? tr("heartUp", { n: res.gained, name: npc.name }) : "";
   $("talkText").textContent = talkLines[0]; $("talk").hidden = false; clock.hold("talk"); $("hint").hidden = true;
@@ -413,7 +439,9 @@ function startTalk(id) {
 }
 function nextTalk() {
   if (++talkIdx < talkLines.length) { $("talkText").textContent = talkLines[talkIdx]; return; }
+  const was = talkId;
   $("talk").hidden = true; clock.release("talk"); talkId = null; showShopChat();
+  if (was === "kai" && !shotToday(shoots, clock.t) && nextShoot(shoots)) offerJob();
 }
 $("talk").addEventListener("click", nextTalk);
 addEventListener("keydown", (e) => { if (!$("talk").hidden && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); nextTalk(); } });
@@ -1011,6 +1039,7 @@ function drawScene() {
   g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(48, 145, 16, 3, 0, 0, 7); g.fill();
   const tmp = document.createElement("canvas"); toCanvas(buf, tmp);
   g.drawImage(tmp, 12, 4);
+  showJobBar();
 }
 function lookWith(k, id, base = look) {
   const l = clone(base);
@@ -1041,7 +1070,8 @@ function renderItems() {
   if (!s.need) ids.unshift("");
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
-    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${id ? s.set[id].name : tr("none")}</button>`;
+    const fit = job && id && (s.set[id].tags?.themes || []).includes(shootById(job).theme);
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? '<i class="fit">📷</i>' : ""}${id ? s.set[id].name : tr("none")}</button>`;
   }).join("") + (ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
@@ -1150,10 +1180,11 @@ function openDress() {
   drawScene(); renderTabs(); renderItems();
 }
 function closeDress() {
+  if (job) { job = null; showJobBar(); }
   $("dress").hidden = true; dropJobs("items"); dropJobs("closet");
   clock.release("wardrobe"); react("happy", 2000); persist();
 }
-$("done").addEventListener("click", closeDress);
+$("done").addEventListener("click", () => job ? shootNow() : closeDress());
 $("openDress").addEventListener("click", () => {
   $("hint").hidden = true;
   if (place === "street") walkTo(STREET_SPOTS.home.go, "home");
@@ -1177,6 +1208,7 @@ function openMenu() {
         <li><button class="pink" data-close>${tr("back")}</button></li>
         <li><button class="sea" data-cal>${tr("calendar")}</button></li>
         <li><button class="lav" data-friends>${tr("friends")}</button></li>
+        <li><button class="butter" data-jobs>${tr("jobs")}</button></li>
         <li><button data-backup>${tr("saveBk")}</button></li>
         <li><button data-restore>${tr("openBk")}</button></li>
         <li><button data-go="kho.html">${tr("allItems")}</button></li>
@@ -1196,6 +1228,7 @@ function openMenu() {
   c.querySelector("[data-backup]").onclick = saveBackup;
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-friends]").onclick = () => { closeSheet(); openFriends(); };
+  c.querySelector("[data-jobs]").onclick = () => { closeSheet(); openJobs(); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
@@ -1222,6 +1255,97 @@ function openFriends() {
     <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "friends");
   const c = $("sheetCard");
   c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+// ================= buổi chụp với Kai (Đợt 1 nhiệm vụ, song/viec.js) =================
+const LL = (o) => (o && (o[lang()] || o.en)) || "";
+const themeT = (sh) => tr("theme")[sh.theme] || sh.theme;
+const starRow = (n) => "★".repeat(n) + `<i>${"★".repeat(3 - n)}</i>`;
+const starTxt = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+// câu cuối của Kai sau khi nói chuyện: mời chụp / hẹn mai / đã đủ sao
+function kaiJobLine() {
+  if (shotToday(shoots, clock.t)) return LL(KAI.tomorrow);
+  const n = nextShoot(shoots);
+  if (!n) return LL(KAI.allDone);
+  return LL(shoots.best[n.id] ? KAI.offerAgain : KAI.offer);
+}
+// tấm ảnh: phông theo buổi + Lina mặc bộ lk, mặt theo số sao
+function paintPhoto(cv, sh, lk, stars) {
+  cv.width = PW; cv.height = PH;
+  const g = cv.getContext("2d"); drawBackdrop(g, sh.at, season());
+  g.fillStyle = "rgba(60,30,20,.22)"; g.beginPath(); g.ellipse(PW / 2, STAND.foot + 1, 16, 3, 0, 0, 7); g.fill();
+  const expr = stars >= 3 ? "excited" : stars === 2 ? "happy" : "wink";
+  const tmp = document.createElement("canvas"); toCanvas(drawLina({ ...lk, expr }), tmp);
+  g.drawImage(tmp, Math.round(STAND.x), STAND.foot - H + 3);
+}
+function offerJob(pick) {
+  const sh = shootById(pick) || nextShoot(shoots); if (!sh) return;
+  const open = SHOOTS.slice(0, unlockedCount(shoots)), done = open.filter((x) => shoots.best[x.id]);
+  sheet(`<div class="ttl px">${tr("jobTitle")}</div>
+    <div class="job-pick"><canvas width="56" height="56" id="jobFace"></canvas><div>
+      <h3>${LL(sh.name)} ${shoots.best[sh.id] ? `<span class="st">${starTxt(shoots.best[sh.id].stars)}</span>` : `<span class="gain">${tr("jobNew")}</span>`}</h3>
+      <p><b>${tr("jobTheme", { th: themeT(sh) })}</b> · ${LL(sh.brief)}</p></div></div>
+    ${done.length ? `<p>${tr("jobRedo")}</p><div class="shoots">${open.map((x) => `<button class="shoot" data-pick="${x.id}" aria-pressed="${x.id === sh.id}">${LL(x.name)}<span class="st">${starTxt(shoots.best[x.id]?.stars || 0)}</span></button>`).join("")}</div>` : ""}
+    <div class="row"><button class="pink" data-yes>${tr("jobGo")}</button><button data-no>${tr("jobLater")}</button></div>`, "job");
+  const c = $("sheetCard");
+  faceOf(npcById("kai"), c.querySelector("#jobFace"));
+  c.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => offerJob(b.dataset.pick));
+  c.querySelector("[data-yes]").onclick = () => { closeSheet(); startJob(sh.id); };
+  c.querySelector("[data-no]").onclick = closeSheet;
+}
+function startJob(id) {
+  if (!isUnlocked(shoots, id) || shotToday(shoots, clock.t)) return;
+  job = id; openDress();
+}
+function showJobBar() {
+  const bar = $("jobBar");
+  bar.hidden = !job;
+  $("done").textContent = job ? tr("shoot") : tr("done");
+  if (!job) return;
+  const sh = shootById(job), sc = scoreLook(look, sh.theme, CATALOG);
+  $("jobName").textContent = tr("jobBar", { name: LL(sh.name), th: themeT(sh) });
+  $("jobFit").textContent = tr("jobFit", { h: sc.hits.length, n: sc.n });
+  $("jobStars").textContent = starTxt(sc.stars);
+}
+$("jobCancel").addEventListener("click", () => { job = null; showJobBar(); renderItems(); toast(tr("jobCancelled")); });
+function shootNow() {
+  const sh = shootById(job);
+  const res = finishShoot(shoots, job, clock.t, look, CATALOG, coins, owned);
+  if (!res.ok) {
+    if (res.why === "off") { toast(LL(KAI.off).replace("{th}", themeT(sh))); return; }
+    job = null; showJobBar(); toast(tr("jobToday")); return;
+  }
+  shoots = res.jobs; coins = res.coins; owned = res.owned; showCoins();
+  job = null; closeDress(); persist();
+  showPhoto(sh, res);
+}
+function showPhoto(sh, res) {
+  const gift = res.gift && CATALOG.find((c) => c.code === res.gift);
+  sheet(`<div class="ttl px">${tr("photoT")}</div>
+    <div class="photo"><div class="polaroid"><canvas id="photoCv"></canvas><span>${LL(sh.name)}</span></div><div>
+      <div class="stars">${starRow(res.stars)}</div>
+      <p>${tr("photoFits", { h: res.hits.length, n: res.n, th: themeT(sh) })}</p>
+      <p class="say px"><b>Kai:</b> ${LL(KAI["s" + res.stars])}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${gift ? `<br>🎁 ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>🎁 ${tr("photoBonus", { n: res.bonus })}` : ""}</p>
+      <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "photo");
+  paintPhoto($("photoCv"), sh, look, res.stars);
+  $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
+  react(res.stars >= 3 ? "excited" : "happy", 4000);
+}
+// Menu > Buổi chụp: 10 buổi, sao, ảnh đẹp nhất
+function openJobs() {
+  const n = unlockedCount(shoots);
+  sheet(`<div class="ttl px">${tr("jobs")}</div><p>${tr("jobsP")} <b>${tr("jobStars", { n: totalStars(shoots), all: SHOOTS.length * 3 })}</b> · ${shotToday(shoots, clock.t) ? tr("jobToday") : tr("jobHint")}</p>
+    <div class="shoots">${SHOOTS.map((x, i) => i < n
+      ? `<div class="shoot frame"><canvas data-ph="${x.id}"></canvas>${LL(x.name)}<span class="st">${starTxt(shoots.best[x.id]?.stars || 0)}</span></div>`
+      : `<div class="shoot frame lock"><canvas></canvas>???<span>${tr("jobLocked")}</span></div>`).join("")}</div>
+    <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "jobs");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-ph]").forEach((cv) => {
+    const sh = shootById(cv.dataset.ph), b = shoots.best[sh.id];
+    if (b && b.look) paintPhoto(cv, sh, migrateLook(b.look), b.stars);
+    else { cv.width = PW; cv.height = PH; drawBackdrop(cv.getContext("2d"), sh.at, season()); }
+  });
   c.querySelector("[data-close]").onclick = closeSheet;
 }
 async function saveBackup() {
@@ -1252,7 +1376,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends, home, house });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends, home, house, jobs: shoots });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -1272,6 +1396,7 @@ function apply(d) {
   friends = d.friends || {};
   home = d.home || defaultHome(); furniKey = "";
   house = d.house || defaultHouse(); houseFurniKey = ""; laneKey = "";
+  shoots = d.jobs || defaultJobs(); job = null;
   place = ["street", "lane", "house"].includes(d.place?.where) ? d.place.where : "home";
   if (place === "house" && !house.bought) place = "lane";
   const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : 230);
@@ -1323,7 +1448,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+window.__fashionista = { get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, get shoots() { return shoots; }, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
