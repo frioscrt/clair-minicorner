@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
-/* Lumis Café (Mốc 1): quán cà phê của Mira ở Port Lumi. Cùng kiểu giao diện B với Fashionista:
+/* Lumis Café (Mốc 1 + 2): quán cà phê của Mira ở Port Lumi. Cùng kiểu giao diện B với Fashionista:
    khung pixel viền đậm, bóng cứng, pastel, chữ VT323 cho cả Anh lẫn Việt, chỉ chơi màn hình ngang. */
 :root{--pxf:"VT323",monospace;color-scheme:light;--ink:#5a3a4a;--ink2:#8a6476;--cream:#fff6ea;--paper:#fffdf8;--pink:#ff8fab;--pink2:#ffc2d1;--butter:#ffd86b;--sea:#3aa3b0;--sea2:#2b7f8c;--lav:#c9b6ff;--shade:rgba(90,58,74,.28)}
 *{box-sizing:border-box;min-width:0}
@@ -44,7 +44,20 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 .recipes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
 .recipes div{--f:var(--paper);padding:8px 6px;text-align:center;font-size:19px}
 .recipes canvas{width:48px;height:56px;image-rendering:pixelated;display:block;margin:0 auto 2px}
+.recipes.many{grid-template-columns:repeat(4,1fr);gap:6px}
+.recipes.many div{padding:6px 4px;font-size:18px}
+.recipes.many canvas{width:40px;height:47px}
 .recipes small{display:block;color:var(--ink2);font-size:16px;line-height:1.15}
+.shop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.shop>div{--f:var(--paper);padding:8px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.shop .ic{display:flex;gap:2px;justify-content:center}
+.shop canvas{width:48px;height:56px;image-rendering:pixelated}
+.shop b{font-weight:400;font-size:22px}
+.shop small{color:var(--ink2);font-size:16px;line-height:1.15}
+.shop em{font-style:normal;color:var(--sea2);margin-top:6px}
+.shop button{margin-top:6px;font-size:19px;padding:0 10px}
+.shop button[disabled]{opacity:.55;cursor:default}
+.shop .own{--f:#eafaf3}
 .sum{display:grid;grid-template-columns:1fr auto;gap:2px 18px;margin:6px 0 12px;font-size:22px}
 .sum b{font-weight:400;text-align:right}
 .sum .tot{border-top:2px dashed var(--pink2);padding-top:4px;font-size:26px}
@@ -77,8 +90,8 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-import { QW, QH, MIRA, SLOTS_X, DOOR_X, FLOOR, SPOTS, CUP_SPOT, hit, drawRoom, drawCounter, drawStations, drawCup, drawBubble, drawFloat, drinkIcon } from "./quan.js";
-import { DRINKS, drinkOf, addPart, tipFor, heartsFor, SHIFT_SEC, MAX_QUEUE, clockAt, clockText, rng, nextGap, pickDrink, summary } from "./mon.js";
+import { QW, QH, MIRA, SLOTS_X, DOOR_X, FLOOR, SPOTS, CUP_SPOT, hit, shown, drawRoom, drawCounter, drawStations, drawCup, drawBubble, drawFloat, drinkIcon } from "./quan.js";
+import { DRINKS, drinkOf, addPart, tipFor, SHIFT_SEC, MAX_QUEUE, clockAt, clockText, rng, nextGap, pickOrder, summary, menuOf, buy, UNLOCKS, UNLOCK_IDS, TWO_FROM_DAY, TWO_MIN_MENU } from "./mon.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang } from "./chu.js";
 import { miraPic, randomLook, guestPic, W, H } from "./nguoi.js";
@@ -96,19 +109,23 @@ function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 let shift = null;   // { sec, nextAt, r, guests, served, closing, done }
 let cup = null, pour = null, floats = [], miraHappy = 0, gid = 0;
 function newShift() {
-  shift = { sec: 0, nextAt: 2, r: rng(save.day * 7919 + 13), guests: [], served: [], closing: false, done: false };
+  shift = { sec: 0, nextAt: 2, r: rng(save.day * 7919 + 13), guests: [], served: [], earned: 0, closing: false, done: false };
   cup = null; pour = null; floats = [];
 }
 const inLine = () => shift ? shift.guests.filter((x) => x.state !== "out") : [];
 
+const menu = () => menuOf(save.owned);
 function spawn() {
-  const r = shift.r, look = randomLook(r);
-  shift.guests.push({ id: ++gid, look, drink: pickDrink(r), x: DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 });
+  const r = shift.r, look = randomLook(r), order = pickOrder(r, menu(), save.day);
+  shift.guests.push({ id: ++gid, look, order, got: order.map(() => false), x: DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 });
 }
+const need = (gst) => gst.order.filter((_, i) => !gst.got[i]);
+const hearts = (gst) => tipFor(shift.sec - gst.since, gst.order.length);
 
 // ---------- nền tĩnh vẽ một lần ----------
 const room = document.createElement("canvas"); room.width = QW; room.height = QH;
-drawRoom(room.getContext("2d"));
+const paintRoom = () => drawRoom(room.getContext("2d"), menu());
+paintRoom();
 
 // ---------- vòng lặp ----------
 let last = performance.now(), paused = false;
@@ -119,6 +136,8 @@ function step(now) {
   draw(now);
   requestAnimationFrame(step);
 }
+// chỉ khi thử nhanh (?speed=): cho máy kiểm biết khách đầu hàng gọi gì
+if (SPEED > 1) window.__front = () => { const f = shift && inLine().find((x) => x.state === "wait"); return f ? { order: f.order, need: need(f), x: f.x } : null; };
 function tick(dt, now) {
   shift.sec += dt;
   if (!shift.closing && shift.sec >= SHIFT_SEC) shift.closing = true;
@@ -144,8 +163,8 @@ function tick(dt, now) {
 function draw(now) {
   g.drawImage(room, 0, 0);
   g.drawImage(miraPic(now < miraHappy ? "happy" : "smile"), MIRA.x, MIRA.y);
-  drawCounter(g);
-  drawStations(g, now, pour, highlights());
+  drawCounter(g, save.owned);
+  drawStations(g, now, pour, highlights(), save.owned);
   drawCup(g, pour ? pour.cup : cup, undefined, undefined, now);
   if (shift) {
     const order = [...shift.guests].sort((a, b) => b.x - a.x);
@@ -154,7 +173,7 @@ function draw(now) {
       g.drawImage(guestPic(gst, exprOf(gst)), Math.round(gst.x), FLOOR - H);
       g.globalAlpha = 1;
     }
-    for (const gst of order) if (gst.state === "wait") drawBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 44, gst.drink, heartsFor(shift.sec - gst.since), shift.sec < gst.oops, now);
+    for (const gst of order) if (gst.state === "wait") drawBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 44, gst.order, hearts(gst), shift.sec < gst.oops, now, gst.got);
   }
   floats = floats.filter((f) => now - f.t0 < 1200);
   for (const f of floats) drawFloat(g, f.s, f.x, Math.round(f.y - (now - f.t0) / 40), f.col);
@@ -162,19 +181,22 @@ function draw(now) {
 function exprOf(gst) {
   if (gst.state === "out") return gst.tip >= 3 ? "inLove" : gst.tip >= 1 ? "happy" : "smile";
   if (shift.sec < gst.oops) return "confused";
-  return heartsFor(shift.sec - gst.since) <= 0 ? "bored" : "smile";
+  return hearts(gst) <= 0 ? "bored" : "smile";
 }
 // gợi ý bước kế tiếp cho khách đứng đầu hàng: sáng chỗ cần chạm
 function highlights() {
   if (!shift || pour) return null;
   const front = inLine().find((x) => x.state === "wait");
   if (!front) return null;
-  const d = DRINKS[front.drink];
-  if (!cup) return [d.cup === "hot" ? "mug" : "icedCup"];
-  if (cup.cup !== d.cup) return ["bin"];
-  const need = d.parts.filter((p) => !cup.parts.includes(p));
-  if (cup.parts.some((p) => !d.parts.includes(p))) return ["bin"];
-  return need.length ? need : null;
+  const want = need(front);
+  const source = (id) => { const d = DRINKS[id]; return d.cup === "hot" ? "mug" : d.cup === "iced" ? "icedCup" : d.parts[0]; };
+  if (!cup) return [source(want[0])];
+  if (want.includes(drinkOf(cup))) return null;                     // cầm đúng món rồi: chạm khách để giao
+  // món nào còn pha tiếp được từ ly đang cầm thì sáng thứ còn thiếu, không thì sáng thùng rác
+  const fit = want.map((id) => DRINKS[id]).find((d) => d.cup === cup.cup && cup.parts.every((p) => d.parts.includes(p)));
+  if (!fit) return ["bin"];
+  const miss = fit.parts.filter((p) => !cup.parts.includes(p));
+  return miss.length ? miss : null;
 }
 
 // ---------- chạm ----------
@@ -194,7 +216,11 @@ cv.addEventListener("pointerdown", (e) => {
     if (cup) return toast(tr("hasCup"));
     cup = { cup: hit(SPOTS.mug, x, y) ? "hot" : "iced", parts: [] }; updateHud(); return;
   }
-  for (const part of ["shot", "milk", "ice"]) if (hit(SPOTS[part], x, y)) {
+  for (const k of ["croissant", "cake"]) if (shown(k, save.owned) && hit(SPOTS[k], x, y)) {   // tủ bánh: lấy đĩa bánh
+    if (cup) return toast(tr("hasCup"));
+    cup = { cup: "plate", parts: [k] }; updateHud(); return;
+  }
+  for (const part of ["shot", "milk", "ice", "tea", "cocoa"]) if (shown(part, save.owned) && hit(SPOTS[part], x, y)) {
     if (cup && cup.cup === "hot" && part === "ice") return toast(tr("hotIce"));
     const r = addPart(cup, part);
     if (!r.ok) return toast(r.why === "twice" ? tr("twice", { p: tr("parts." + part) }) : tr(r.why));
@@ -204,14 +230,18 @@ cv.addEventListener("pointerdown", (e) => {
 });
 function serve(gst) {
   if (gst.state !== "wait") return;
-  if (!cup || pour) { toast(tr("tapOrder", { d: tr("drinks." + gst.drink) })); return; }
-  if (drinkOf(cup) !== gst.drink) { gst.oops = shift.sec + 1.6; toast(pick(tr("wrong"))); return; }
-  const tip = tipFor(shift.sec - gst.since), price = DRINKS[gst.drink].price;
-  shift.served.push({ drink: gst.drink, tip });
-  gst.state = "out"; gst.tip = tip; cup = null;
+  if (!cup || pour) { toast(tr("tapOrder", { d: need(gst).map((id) => tr("drinks." + id)).join(" + ") })); return; }
+  const id = drinkOf(cup), i = gst.order.findIndex((o, k) => o === id && !gst.got[k]);
+  if (i < 0) { gst.oops = shift.sec + 1.6; toast(pick(tr("wrong"))); return; }
+  gst.got[i] = true; cup = null; shift.earned += DRINKS[id].price;
   miraHappy = performance.now() + 900;
   const cx = gst.x + W / 2, t0 = performance.now();
-  floats.push({ s: "+" + price, x: cx, y: FLOOR - H - 18, t0, col: "#ffd86b" });
+  floats.push({ s: "+" + DRINKS[id].price, x: cx, y: FLOOR - H - 18, t0, col: "#ffd86b" });
+  const left = need(gst);
+  if (left.length) { toast(tr("oneMore", { d: tr("drinks." + left[0]) })); updateHud(); return; }
+  const tip = hearts(gst);
+  shift.served.push({ items: gst.order, tip });
+  gst.state = "out"; gst.tip = tip; shift.earned += tip;
   if (tip) floats.push({ s: "+" + tip + " TIP", x: cx, y: FLOOR - H - 2, t0: t0 + 150, col: "#ff8fab" });
   toast(pick(tr("thanks")));
   updateHud();
@@ -220,14 +250,15 @@ function serve(gst) {
 // ---------- chữ trên màn hình ----------
 let lastHud = "";
 function updateHud() {
-  const today = shift ? summary(shift.served).total : 0;
+  const today = shift ? shift.earned : 0;   // tiền món đã giao (kể cả khách 2 món mới nhận 1) + tip
   const min = shift ? clockAt(shift.sec) : clockAt(0);
   let hint = "";
   if (shift && !shift.done) {
     const waiting = inLine().some((x) => x.state === "wait");
     const c = pour ? pour.cup : cup;
-    if (c) { const id = drinkOf(c); hint = c.parts.length ? tr("hCup", { c: id ? tr("drinks." + id) : [tr("cups." + c.cup), ...c.parts.map((p) => tr("parts." + p))].join(" + ") }) : tr("hEmpty"); }
-    else if (waiting) hint = tr("hNoCup");
+    if (c && c.cup === "plate") hint = tr("hPlate", { c: tr("drinks." + drinkOf(c)) });
+    else if (c) { const id = drinkOf(c); hint = c.parts.length ? tr("hCup", { c: id ? tr("drinks." + id) : [tr("cups." + c.cup), ...c.parts.map((p) => tr("parts." + p))].join(" + ") }) : tr("hEmpty"); }
+    else if (waiting) hint = save.owned.includes("case") ? tr("hNoCupCase") : tr("hNoCup");
     else hint = shift.closing ? tr("hClosing") : tr("hIdle");
   }
   const key = [save.day, Math.floor(min), save.coins + today, hint, getLang()].join("|");
@@ -251,9 +282,10 @@ function closeSheet() { $("sheet").hidden = true; const f = onClose; onClose = n
 $("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") && onClose !== "lock") closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
 
+const PART_KEY = { shot: "rShot", milk: "rMilk", ice: "rIce", tea: "rTea", cocoa: "rCocoa" };
 function recipeHtml() {
-  return `<div class="recipes">${Object.keys(DRINKS).map((id) => {
-    const d = DRINKS[id], parts = [d.cup === "hot" ? tr("rMug") : tr("rIced"), ...d.parts.map((p) => tr({ shot: "rShot", milk: "rMilk", ice: "rIce" }[p]))];
+  return `<div class="recipes${menu().length > 6 ? " many" : ""}">${menu().map((id) => {
+    const d = DRINKS[id], parts = d.cup === "plate" ? [tr("rCase")] : [d.cup === "hot" ? tr("rMug") : tr("rIced"), ...d.parts.map((p) => tr(PART_KEY[p]))];
     return `<div class="px"><canvas width="24" height="28" data-icon="${id}"></canvas>${tr("drinks." + id)}<small>${parts.join(" + ")}</small><small>${d.price} ${tr("coins").toLowerCase()}</small></div>`;
   }).join("")}</div>`;
 }
@@ -261,11 +293,33 @@ function paintIcons() { for (const c of $("sheetCard").querySelectorAll("canvas[
 
 function showOpen() {
   sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP")}</p>
-    <h4 style="font:400 22px var(--pxf);margin:6px 0 2px">${tr("recipes")}</h4>${recipeHtml()}
-    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+    ${save.day >= TWO_FROM_DAY && menu().length >= TWO_MIN_MENU ? `<p>${tr("twoTip")}</p>` : ""}
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-shop>${tr("shopBtn")}</button><button data-menu>${tr("menu")}</button></div>
+    <h4 style="font:400 22px var(--pxf);margin:12px 0 2px">${tr("recipes")}</h4>${recipeHtml()}`, "lock");
   paintIcons();
+  $("sheetCard").querySelector("[data-shop]").onclick = showShop;
   $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
   $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
+}
+// bảng mở món mới (Mốc 2): chỉ mở trước giờ mở cửa
+function showShop() {
+  const icons = (u) => UNLOCKS[u].items.map((id) => `<canvas width="24" height="28" data-icon="${id}"></canvas>`).join("");
+  sheet(`<div class="ttl px">${tr("shopT")}</div><p>${tr("shopP")}</p>
+    <div class="shop">${UNLOCK_IDS.map((u) => {
+      const own = save.owned.includes(u), cost = UNLOCKS[u].cost, short = cost - save.coins;
+      return `<div class="px${own ? " own" : ""}"><div class="ic">${icons(u)}</div><b>${tr("u." + u)}</b><small>${tr("uDesc." + u)}</small>
+        ${own ? `<em>✓ ${tr("owned")}</em>` : `<button class="${short > 0 ? "" : "pink"}" data-buy="${u}" ${short > 0 ? "disabled" : ""}><span class="coin-i"></span> ${tr("buyBtn", { n: cost })}</button>${short > 0 ? `<small>${tr("poor", { n: short })}</small>` : ""}`}</div>`;
+    }).join("")}</div>
+    <div class="row"><button data-back>${tr("back")}</button></div>`, "lock");
+  paintIcons();
+  for (const b of $("sheetCard").querySelectorAll("[data-buy]")) b.onclick = () => {
+    const r = buy(save, b.dataset.buy);
+    if (!r.ok) return;
+    save = r.save; persist(); paintRoom(); lastHud = ""; updateHud();
+    toast(tr("bought", { d: tr("u." + b.dataset.buy) }));
+    showShop();
+  };
+  $("sheetCard").querySelector("[data-back]").onclick = showOpen;
 }
 function showSummary() {
   const s = summary(shift.served), best = s.total > save.best && save.day > 1;
@@ -317,7 +371,7 @@ $("restoreFile").addEventListener("change", () => {
     if (!d) { toast(tr("bkBad")); return; }
     sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
       <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
-    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); paintRoom(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); updateHud(); showOpen(); };
     $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
   };
   r.readAsText(f);

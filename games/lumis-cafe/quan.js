@@ -17,9 +17,17 @@ export const SPOTS = {
   mug: [126, 136, 28, 54],
   icedCup: [154, 136, 26, 54],
   shot: [182, 108, 56, 82],
-  milk: [238, 132, 28, 58],
+  milk: [238, 136, 28, 54],
   ice: [266, 140, 34, 50],
+  // Mốc 2: hộp trà và hộp cacao trên kệ nhỏ phía trên bình sữa, tủ bánh ở mặt trước quầy
+  tea: [236, 96, 32, 40],
+  cocoa: [268, 96, 32, 40],
+  croissant: [98, 186, 54, 54],
+  cake: [152, 186, 54, 54],
 };
+// món đã mở → đồ cần bày (mã trong UNLOCKS của mon.js)
+const SHOWS = { tea: "milktea", cocoa: "choco", croissant: "case", cake: "case" };
+export const shown = (k, owned = []) => !SHOWS[k] || owned.includes(SHOWS[k]);
 export const hit = (r, x, y) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
 
 export function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
@@ -45,11 +53,13 @@ export function pixText(g, s, x, y, col, k = 1) {
 export const pixWidth = (s, k = 1) => [...s].reduce((n, ch) => n + ((FONT[ch] || FONT[" "]).length / 5 + 1) * k, 0) - k;
 
 // món vẽ ở ve-mon.js (khung 24 × 28)
-import { drinkIcon, drawDrink, emptyMug, emptyIced, DW, DH } from "./ve-mon.js";
+import { drinkIcon, drawDrink, emptyMug, emptyIced, pastryIcon, DW, DH } from "./ve-mon.js";
+import { DRINKS } from "./mon.js";
 export { drinkIcon };
 
 // ---------- căn quán (phần đứng yên, vẽ một lần) ----------
-export function drawRoom(g) {
+// menu = các món quán đang bán; bảng phấn chỉ ghi đồ uống, bánh có giá dán ở tủ kính
+export function drawRoom(g, menu = ["espresso", "latte", "iced"]) {
   // tường kem sọc vàng bơ như mặt tiền quán ngoài phố
   R(g, 0, 0, QW, 158, "#ffe7a6");
   for (let y = 10; y < 140; y += 10) R(g, 0, y, QW, 1, "#f6dc94");
@@ -75,9 +85,10 @@ export function drawRoom(g) {
   const t = "LUMIS CAFE", tw = pixWidth(t, 2);
   pixText(g, t, bx + Math.floor((bw - tw) / 2), by + 6, "#fff6ea", 2);
   R(g, bx + 10, by + 20, bw - 20, 1, "#7d8fc6");
-  [["espresso", "8"], ["latte", "12"], ["iced", "10"]].forEach(([id, p], i) => {
-    const cx = bx + 26 + i * 44;
-    R(g, cx - 15, by + 24, 30, 32, "#4a5c94");
+  const drinks = menu.filter((id) => DRINKS[id].cup !== "plate"), n = drinks.length, gap = (bw - 8) / n;
+  drinks.forEach((id, i) => {
+    const cx = Math.round(bx + 4 + gap * (i + 0.5)), p = String(DRINKS[id].price), tw2 = Math.min(30, Math.floor(gap) - 2);
+    R(g, cx - (tw2 >> 1), by + 24, tw2, 32, "#4a5c94");
     drinkIcon(g, id, cx - 12, by + 26);
     pixText(g, p, cx - (pixWidth(p, 2) >> 1), by + 59, "#ffd86b", 2);
   });
@@ -103,17 +114,34 @@ export function drawRoom(g) {
 }
 
 // ---------- quầy (vẽ sau Mira để che chân) ----------
-export function drawCounter(g) {
+export function drawCounter(g, owned = []) {
   R(g, 0, COUNTER_Y + 12, 300, QH - COUNTER_Y - 12, "#fff6ea");
   for (let x = 4; x < 300; x += 24) { R(g, x, COUNTER_Y + 18, 18, QH - COUNTER_Y - 24, "#ffd6e2"); R(g, x, COUNTER_Y + 18, 18, 2, "#ffc2d1"); }
+  if (owned.includes("case")) drawCase(g);
   R(g, 0, QH - 6, 300, 6, "#e6c9a8");
   R(g, 298, COUNTER_Y, 4, QH - COUNTER_Y, "#8f5f3c");
   R(g, 0, COUNTER_Y, 302, 12, "#e9c8a0"); R(g, 0, COUNTER_Y, 302, 2, "#fff0dc"); R(g, 0, COUNTER_Y + 10, 302, 2, "#b07a50");
 }
 
+// tủ kính bánh lắp ở mặt trước quầy (Mốc 2): trái croissant, phải bánh kem dâu, giá dán dưới
+function drawCase(g) {
+  const x = 98, y = 188, w = 108, h = 50;
+  R(g, x - 3, y - 3, w + 6, h + 6, "#8f5f3c"); R(g, x - 3, y - 3, w + 6, 2, "#b07a50");
+  R(g, x, y, w, h, "#dff4fb");
+  R(g, x + w / 2 - 1, y, 2, h, "#8f5f3c");                            // vách giữa
+  for (const [cx, id] of [[x + w / 4, "croissant"], [x + (3 * w) / 4, "cake"]]) {   // giá dán trên kính (dưới thì vướng dòng gợi ý)
+    const p = String(DRINKS[id].price), tw = pixWidth(p, 2);
+    R(g, cx - (tw >> 1) - 4, y + 3, tw + 8, 13, "#fff6ea"); R(g, cx - (tw >> 1) - 4, y + 3, tw + 8, 1, "#ff8fab");
+    pixText(g, p, cx - (tw >> 1), y + 5, "#e0485e", 2);
+  }
+  for (const i of [0, 1]) pastryIcon(g, "croissant", x + 1 + i * 26, y + 20);
+  for (const i of [0, 1]) pastryIcon(g, "cake", x + w / 2 + 2 + i * 26, y + 20);
+  g.globalAlpha = 0.5; R(g, x + 3, y + 18, 2, 26, "#ffffff"); R(g, x + w / 2 + 4, y + 18, 2, 26, "#ffffff"); g.globalAlpha = 1;   // ánh kính
+}
+
 // ---------- đồ trên quầy ----------
 // now: mili giây, để máy pha có hơi nước khi đang rót; pour = { part, until } hoặc null
-export function drawStations(g, now, pour, hl) {
+export function drawStations(g, now, pour, hl, owned = []) {
   const Y = COUNTER_Y;
   // thùng rác
   R(g, 4, Y - 22, 20, 22, "#9aa4b8"); R(g, 2, Y - 25, 24, 4, "#7a8498"); R(g, 11, Y - 28, 6, 3, "#7a8498");
@@ -140,10 +168,36 @@ export function drawStations(g, now, pour, hl) {
   R(g, 268, Y - 16, 26, 16, "#c4ccd8"); R(g, 266, Y - 18, 30, 3, "#9aa4b8"); R(g, 270, Y - 12, 22, 2, "#dde3ec");
   for (const [dx, dy] of [[4, -22], [10, -24], [16, -21], [21, -23]]) { R(g, 266 + dx, Y + dy, 5, 5, "#e9fbff"); R(g, 266 + dx, Y + dy, 5, 1, "#ffffff"); }
   if (pour && pour.part === "ice") { const p = Math.floor(now / 100) % 2; R(g, 276 + p * 4, Y - 30, 4, 4, "#e9fbff"); }
+  // kệ nhỏ trên tường: hộp trà xanh lá, hộp cacao nâu (Mốc 2, chỉ hiện khi đã mở món)
+  const hasTea = owned.includes("milktea"), hasCocoa = owned.includes("choco");
+  if (hasTea || hasCocoa) {
+    R(g, 236, 130, 64, 4, "#8f5f3c"); R(g, 236, 134, 64, 1, "#6e4630");
+    R(g, 240, 135, 2, 4, "#6e4630"); R(g, 294, 135, 2, 4, "#6e4630");
+  }
+  if (hasTea) {
+    const tx = 242, ty = 106;
+    R(g, tx, ty + 4, 20, 20, "#5a3a4a"); R(g, tx + 1, ty + 5, 18, 18, "#6fc28f"); R(g, tx + 2, ty + 6, 3, 16, "#9be0b2");
+    R(g, tx - 1, ty, 22, 5, "#5a3a4a"); R(g, tx, ty + 1, 20, 3, "#3f9a6a");
+    R(g, tx + 7, ty + 9, 6, 9, "#fff6ea"); R(g, tx + 9, ty + 10, 2, 7, "#3f9a6a"); R(g, tx + 8, ty + 12, 4, 3, "#3f9a6a");   // lá trà
+    if (pour && pour.part === "tea") { const p = Math.floor(now / 120) % 2; R(g, tx + 9, ty - 6 - p * 2, 3, 3, "#9be0b2"); }
+  }
+  if (hasCocoa) {
+    const cx = 274, cy = 106;
+    R(g, cx, cy + 4, 20, 20, "#5a3a4a"); R(g, cx + 1, cy + 5, 18, 18, "#a8684a"); R(g, cx + 2, cy + 6, 3, 16, "#c98d6e");
+    R(g, cx - 1, cy, 22, 5, "#5a3a4a"); R(g, cx, cy + 1, 20, 3, "#ff8fab");
+    R(g, cx + 6, cy + 10, 8, 8, "#fff6ea"); R(g, cx + 7, cy + 11, 6, 6, "#6e3a26"); R(g, cx + 9, cy + 13, 2, 2, "#a8684a");   // hạt cacao
+    if (pour && pour.part === "cocoa") { const p = Math.floor(now / 120) % 2; R(g, cx + 9, cy - 6 - p * 2, 3, 3, "#c98d6e"); }
+  }
   // khay đặt ly đang pha
   R(g, CUP_SPOT.x - 4, Y - 4, 36, 4, "#b07a50"); R(g, CUP_SPOT.x - 4, Y - 4, 36, 1, "#d7a67a");
   // chỗ đang sáng (gợi ý bước kế tiếp)
-  if (hl) for (const k of hl) { const r = SPOTS[k]; if (!r) continue; const a = 0.25 + 0.2 * Math.sin(now / 220); g.globalAlpha = a; R(g, r[0] + 2, Y + 2, r[2] - 4, 3, "#fff4b0"); g.globalAlpha = 1; }
+  if (hl) for (const k of hl) {
+    const r = SPOTS[k]; if (!r) continue; const a = 0.25 + 0.2 * Math.sin(now / 220); g.globalAlpha = a;
+    if (k === "croissant" || k === "cake") R(g, r[0] + 4, r[1] + 2, r[2] - 8, 3, "#fff4b0");          // tủ bánh: sáng mép trên ngăn
+    else if (k === "tea" || k === "cocoa") R(g, r[0] + 4, 126, r[2] - 8, 3, "#fff4b0");                  // hộp trên kệ
+    else R(g, r[0] + 2, Y + 2, r[2] - 4, 3, "#fff4b0");
+    g.globalAlpha = 1;
+  }
 }
 
 // ly đang pha, đặt trên khay trước mặt Mira
@@ -151,16 +205,27 @@ export function drawCup(g, cup, x = CUP_SPOT.x, y = CUP_SPOT.y, t = 0) { drawDri
 
 // bong bóng gọi món trên đầu khách: món, tim (= tip còn lại), dấu "!" khi vừa giao nhầm
 export const BUBBLE_H = 40;
-export function drawBubble(g, cx, y, drink, hearts, oops, t = 0) {
-  const x = cx - 17, w = 34, h = 38;
+// order = [mã món] (1 hoặc 2 món), got = [true/false] món đã giao; món đã giao có dấu tích xanh
+export function drawBubble(g, cx, y, order, hearts, oops, t = 0, got = []) {
+  const two = order.length > 1, w = two ? 54 : 34, h = 38, x = cx - (w >> 1);
   R(g, x + 1, y, w - 2, h, "#5a3a4a"); R(g, x, y + 1, w, h - 2, "#5a3a4a");
   R(g, x + 2, y + 1, w - 4, h - 2, "#ffffff"); R(g, x + 1, y + 2, w - 2, h - 4, "#ffffff");
   R(g, x + 2, y + h - 4, w - 4, 2, "#f3e8ee");
   R(g, cx - 3, y + h, 6, 1, "#5a3a4a"); R(g, cx - 2, y + h + 1, 4, 1, "#5a3a4a"); R(g, cx - 1, y + h + 2, 2, 1, "#5a3a4a");
   R(g, cx - 2, y + h - 1, 4, 1, "#ffffff"); R(g, cx - 1, y + h, 2, 1, "#ffffff");
-  drinkIcon(g, drink, x + 5, y + 1, t);
-  for (let i = 0; i < 3; i++) heart(g, x + 7 + i * 7, y + 30, i < hearts ? "#ff6f91" : "#e8dde2");
+  order.forEach((id, i) => {
+    const ix = x + (two ? 3 + i * 25 : 5);
+    if (got[i]) g.globalAlpha = 0.35;
+    drinkIcon(g, id, ix, y + 1, t);
+    g.globalAlpha = 1;
+    if (got[i]) tick(g, ix + 7, y + 10);
+  });
+  for (let i = 0; i < 3; i++) heart(g, (x + (w >> 1) - 10) + i * 7, y + 30, i < hearts ? "#ff6f91" : "#e8dde2");
   if (oops) { R(g, x + w - 4, y - 6, 8, 12, "#e0485e"); R(g, x + w - 1, y - 4, 2, 5, "#ffffff"); R(g, x + w - 1, y + 2, 2, 2, "#ffffff"); }
+}
+function tick(g, x, y) {
+  for (const [i, j] of [[0, 4], [1, 5], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1], [8, 0]]) { R(g, x + i - 1, y + j - 1, 3, 3, "#ffffff"); }
+  for (const [i, j] of [[0, 4], [1, 5], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1], [8, 0]]) { R(g, x + i, y + j, 2, 2, "#3fae86"); }
 }
 function heart(g, x, y, c) { R(g, x, y, 2, 2, c); R(g, x + 3, y, 2, 2, c); R(g, x, y + 1, 5, 2, c); R(g, x + 1, y + 3, 3, 1, c); R(g, x + 2, y + 4, 1, 1, c); }
 
