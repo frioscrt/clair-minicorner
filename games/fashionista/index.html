@@ -219,6 +219,33 @@ h2::before{content:"✦ ";color:var(--pink)}
 .shoot .st{color:#e0a020}.shoot.lock{opacity:.5}.shoot[aria-pressed=true]{--f:var(--pink2)}
 .job-pick{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .job-pick canvas{width:72px;height:72px;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:10px}
+/* ---- Lumi Runway: đấu với đối thủ (Đợt 2) ---- */
+#sheet[data-reason=duel] .card,#sheet[data-reason=runway] .card{max-width:860px;padding-top:40px}
+.rivals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.rival{--f:var(--paper);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;height:auto;font:400 17px/1.1 var(--pxf);margin:3px;text-align:center}
+.rival canvas{width:40px;height:80px;image-rendering:pixelated;background:#fff;border-radius:6px;box-shadow:0 0 0 2px var(--pink2)}
+.rival canvas.hide{filter:brightness(0) opacity(.3)}
+.rival b{font:400 20px var(--pxf)}.rival span{font-size:15px;color:var(--ink2)}.rival .won{color:var(--sea2)}.rival .gain{font-size:15px}
+.rival[aria-pressed=true]{--f:var(--pink2)}.rival.lock{opacity:.6;border:3px dashed var(--ink2);border-radius:10px}
+.rv-pick{--f:var(--paper);padding:10px 14px;margin:3px 3px 8px}.rv-pick h3{font-size:25px;margin:0}.rv-pick p{margin:4px 0!important}
+.judges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;font:400 16px/1.1 var(--pxf);margin:6px 3px;color:var(--ink2)}
+.judges b{font-weight:400;color:var(--ink);font-size:18px}
+.jg{display:flex;align-items:center;gap:6px}.jg canvas{width:34px;height:34px;flex:none;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:6px}
+.card p.rule{font-size:16px;margin:2px 3px 8px}
+.jobbar .fn.ahead{color:#2f9e55}.jobbar .fn.behind{color:#d04a5a}
+.duel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.duel-stage{box-shadow:0 0 0 3px var(--ink),4px 6px 0 rgba(40,22,34,.25);border-radius:8px;overflow:hidden;line-height:0}
+.duel-stage canvas{width:clamp(200px,52dvh,330px);aspect-ratio:200/150;image-rendering:pixelated}
+.verdict{margin:0 0 6px!important;text-align:center;font-size:30px!important;line-height:1}.verdict.win{color:#e0485e}.verdict.lose{color:var(--ink2)}.verdict.draw{color:var(--sea2)}
+.scores{border-collapse:collapse;width:100%;font:400 19px/1.1 var(--pxf);margin:0 0 6px}
+.scores th{font-weight:400;color:var(--ink2);font-size:17px;text-align:center}
+.scores td{padding:2px 4px;text-align:center;border-top:2px dotted var(--pink2)}.scores td:nth-child(2){text-align:left;line-height:1}
+.scores th{padding:0 6px}.card .duel .say{font-size:18px;margin:4px 0 6px}.card .duel .gain{font-size:19px;margin:4px 0}
+.scores td small{display:block;font-size:14px;color:var(--ink2)}.scores td:nth-child(2) small{display:inline;font-size:15px}
+.scores td.hi{color:#e0485e;font-size:23px}
+.scores canvas{width:34px;height:34px;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:6px;display:block}
+.scores tfoot td{border-top:3px solid var(--ink);font-size:22px}
+@media (max-height:430px){.duel{gap:12px}.scores{font-size:17px}.scores td small{font-size:13px}}
 @media (max-height:430px){.photo{gap:12px}.stars{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.toast,#fade{transition:none}#rotate .phone{animation:none;transform:rotate(-90deg)}}
 </style>
@@ -292,7 +319,7 @@ const clockText = (x) => timeText(x.min);
 import { KEY, BACKUP_AT, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
 import { RH, B, DX, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, seasonSky } from "./song/phong.js";
 import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHome, owns, buyStyle, useStyle, setCount, priceOfStyle, drawFurniture, drawLive, drawLamp, thumb } from "./song/noi-that.js";
-import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
+import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
@@ -300,6 +327,7 @@ import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE,
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
+import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine } from "./song/thi.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
@@ -321,6 +349,8 @@ let home = defaultHome(), deco = null;
 let house = defaultHouse();
 // Đợt 1 nhiệm vụ: buổi chụp với Kai (song/viec.js); job = buổi đang thay đồ để chụp (null = không chụp)
 let shoots = defaultJobs(), job = null;
+// Đợt 2 nhiệm vụ: đấu với đối thủ ở Lumi Runway (song/thi.js); duel = đối thủ đang thay đồ để đấu (null = không đấu)
+let duels = defaultDuels(), duel = null;
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
 const clock = makeClock(START);
@@ -490,11 +520,12 @@ function drawLaneView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(laneNow(se), -cam, 0);
   drawShopSign(rg, cam, isOpen(min), FURNI_SIGN_X);
+  drawShopSign(rg, cam, isOpenRW(min), RUNWAY_SIGN_X);
   const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
-  drawLaneLight(rg, cam, RW, min, se, isOpen(min), !!house.bought);
+  drawLaneLight(rg, cam, RW, min, se, isOpen(min), !!house.bought, isOpenRW(min));
 }
 // ---- nhà riêng Maple House (Mốc 6): cảnh cuộn ngang 3 phòng, camera theo Lina ----
 let houseLayer = null, houseSeason = "", houseFurni = null, houseFurniKey = "";
@@ -703,6 +734,7 @@ function use(k) {
   else if (k === "lane") moveTo("lane", LANE_IN, tr("toLane"));
   else if (k === "back") moveTo("street", 40, tr("toStreet"));
   else if (k === "furni") enterFurni();
+  else if (k === "runway") enterRunway();
   else if (k === "soon") { toast(pick(tr("soon"))); react("curious"); }
   else if (k === "house") { if (house.bought) moveTo("house", HOUSE_IN, tr("welcomeHome")); else askHouse(); }
   else if (k === "exit") moveTo("lane", LANE_HOUSE.go, tr("leaveHouse"));
@@ -1126,10 +1158,11 @@ function renderItems() {
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
   // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá)
   const s = SLOT[tab], ids = Object.keys(s.set).filter((id) => has(tab, id));
+  const fitTheme = job ? shootById(job).theme : duel ? rivalById(duel).theme : null;
   if (!s.need) ids.unshift("");
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
-    const fit = job && id && (s.set[id].tags?.themes || []).includes(shootById(job).theme);
+    const fit = fitTheme && id && (s.set[id].tags?.themes || []).includes(fitTheme);
     return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? '<i class="fit">📷</i>' : ""}${id ? s.set[id].name : tr("none")}</button>`;
   }).join("") + (ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
@@ -1239,11 +1272,11 @@ function openDress() {
   drawScene(); renderTabs(); renderItems();
 }
 function closeDress() {
-  if (job) { job = null; showJobBar(); }
+  if (job || duel) { job = null; duel = null; showJobBar(); }
   $("dress").hidden = true; dropJobs("items"); dropJobs("closet");
   clock.release("wardrobe"); react("happy", 2000); persist();
 }
-$("done").addEventListener("click", () => job ? shootNow() : closeDress());
+$("done").addEventListener("click", () => duel ? walkNow() : job ? shootNow() : closeDress());
 $("openDress").addEventListener("click", () => {
   $("hint").hidden = true;
   if (place === "street") walkTo(STREET_SPOTS.home.go, "home");
@@ -1269,6 +1302,7 @@ function openMenu() {
         <li><button class="sea" data-cal>${tr("calendar")}</button></li>
         <li><button class="lav" data-friends>${tr("friends")}</button></li>
         <li><button class="butter" data-jobs>${tr("jobs")}</button></li>
+        <li><button class="pink" data-duels>${tr("duelsMenu")}</button></li>
         <li><button data-backup>${tr("saveBk")}</button></li>
         <li><button data-restore>${tr("openBk")}</button></li>
         <li><button data-go="kho.html">${tr("allItems")}</button></li>
@@ -1289,6 +1323,7 @@ function openMenu() {
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-friends]").onclick = () => { closeSheet(); openFriends(); };
   c.querySelector("[data-jobs]").onclick = () => { closeSheet(); openJobs(); };
+  c.querySelector("[data-duels]").onclick = () => { closeSheet(); openRunway(place === "lane" && isOpenRW(clock.t.min)); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
@@ -1361,15 +1396,17 @@ function startJob(id) {
 }
 function showJobBar() {
   const bar = $("jobBar");
-  bar.hidden = !job;
-  $("done").textContent = job ? tr("shoot") : tr("done");
+  bar.hidden = !job && !duel;
+  $("done").textContent = duel ? tr("walk") : job ? tr("shoot") : tr("done");
+  if (duel) { showDuelBar(); return; }
+  $("jobCancel").textContent = tr("jobCancel"); bar.querySelector(".tip").textContent = tr("jobFitTip"); $("jobStars").className = "st"; $("jobFit").className = "fn";
   if (!job) return;
   const sh = shootById(job), sc = scoreLook(look, sh.theme, CATALOG);
   $("jobName").textContent = tr("jobBar", { name: LL(sh.name), th: themeT(sh) });
   $("jobFit").textContent = tr("jobFit", { h: sc.hits.length, n: sc.n });
   $("jobStars").textContent = starTxt(sc.stars);
 }
-$("jobCancel").addEventListener("click", () => { job = null; showJobBar(); renderItems(); toast(tr("jobCancelled")); });
+$("jobCancel").addEventListener("click", () => { const was = duel; job = null; duel = null; showJobBar(); renderItems(); toast(tr(was ? "duelCancelled" : "jobCancelled")); });
 function shootNow() {
   const sh = shootById(job);
   const res = finishShoot(shoots, job, clock.t, look, CATALOG, coins, owned);
@@ -1410,6 +1447,118 @@ function openJobs() {
   });
   c.querySelector("[data-close]").onclick = closeSheet;
 }
+
+// ================= Lumi Runway: đấu với đối thủ (Đợt 2 nhiệm vụ, song/thi.js) =================
+const rivalCache = new Map();
+function rivalSprite(r, expr = null) {
+  const key = r.id + "|" + expr;
+  if (rivalCache.has(key)) return rivalCache.get(key);
+  const c = document.createElement("canvas"); toCanvas(drawLina(expr ? { ...r.look, expr } : r.look), c);
+  rivalCache.set(key, c); return c;
+}
+const styleT = (s) => tr("styleName")[s] || STYLES[s] || s;
+const themeOf = (th) => tr("theme")[th] || th;
+function enterRunway() {
+  if (!isOpenRW(clock.t.min)) { toast(tr("runwayClosed", { t: timeText(OPEN_RW) })); react("disappointed"); return; }
+  openRunway(true);
+}
+// bảng chọn đối thủ: here = đang đứng ở Lumi Runway trong giờ mở cửa (mới có nút thi)
+function openRunway(here, pick) {
+  const n = unlockedRivals(duels), today = duelToday(duels, clock.t);
+  const sel = rivalById(pick) && isRivalOpen(duels, pick) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
+  const them = rivalScore(sel, CATALOG).total, mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
+  const judges = JUDGES.map((id) => { const j = npcById(id); return `<span class="jg"><canvas width="40" height="40" data-face="${id}"></canvas><span><b>${j.name}</b><br>♥ ${j.likes.map(styleT).join(", ")}</span></span>`; }).join("");
+  const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday") : !nextRival(duels) ? tr("duelDone") : "";
+  sheet(`<div class="ttl px">${tr("runway")}</div>
+    <p>${tr("runwayP")}</p>
+    <div class="rivals">${RIVALS.map((r, i) => i < n
+      ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
+      : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${tr("rivalLocked")}</span></div>`).join("")}</div>
+    <div class="rv-pick frame px"><div>
+      <h3>${sel.name} <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
+      <p>${LL(sel.tag)}</p>
+      <p><b>${tr("rivalScoreT", { n: them })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}</p></div></div>
+    <div class="judges">${judges}</div>
+    <p class="rule">${tr("judgeRule")}</p>
+    ${note ? `<p><b>${note}</b></p>` : ""}
+    <div class="row">${here && !today ? `<button class="pink" data-yes>${tr("duelGo")}</button>` : ""}<button data-no>${tr(here && !today ? "duelLater" : "back")}</button></div>`, "runway");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
+  c.querySelectorAll("[data-rv]").forEach((cv) => { const sp = rivalSprite(rivalById(cv.dataset.rv)); cv.width = 60; cv.height = 120; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(sp, 6, 0, 60, 120, 0, 0, 60, 120); });
+  c.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => openRunway(here, b.dataset.r));
+  const yes = c.querySelector("[data-yes]"); if (yes) yes.onclick = () => { closeSheet(); startDuel(sel.id); };
+  c.querySelector("[data-no]").onclick = closeSheet;
+}
+function startDuel(id) {
+  if (!isRivalOpen(duels, id) || duelToday(duels, clock.t)) return;
+  duel = id; job = null; openDress(); toast(LL(DUEL_LINES[id].hi));
+}
+// thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
+function showDuelBar() {
+  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG), them = rivalScore(r, CATALOG);
+  $("jobName").textContent = tr("duelBar", { name: r.name, th: themeOf(r.theme) });
+  $("jobFit").textContent = tr("duelPts", { n: me.total });
+  $("jobStars").textContent = tr("duelVs", { name: r.name, n: them.total });
+  $("jobFit").className = "fn " + (me.total > them.total ? "ahead" : "behind"); $("jobStars").className = "st";
+  $("jobCancel").textContent = tr("duelCancel"); $("jobBar").querySelector(".tip").textContent = tr("duelTip");
+}
+function walkNow() {
+  const r = rivalById(duel);
+  const res = finishDuel(duels, duel, clock.t, look, CATALOG, coins, owned);
+  if (!res.ok) {
+    duel = null; showJobBar(); renderItems();
+    toast(res.why === "closed" ? tr("runwayClosed", { t: timeText(OPEN_RW) }) : tr("duelToday")); return;
+  }
+  duels = res.duels; coins = res.coins; owned = res.owned; showCoins();
+  const worn = clone(look);
+  duel = null; closeDress(); persist();
+  showDuel(r, res, worn);
+}
+// sân khấu kết quả: Lina bên trái, đối thủ bên phải, người thắng được đèn rọi vàng + vương miện nhỏ
+const DW = 200, DH = 150;
+function paintRunway(cv, lk, r, result) {
+  cv.width = DW; cv.height = DH;
+  const g = cv.getContext("2d"), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  g.imageSmoothingEnabled = false;
+  R(0, 0, DW, DH, "#2e2240");
+  for (let x = 30; x < DW - 30; x += 12) R(x, 0, 6, 110, "#36294c");
+  for (let i = 0; i < 26; i++) { const c = i % 3 === 0 ? "#c0406a" : "#e0607e", h = 118 - Math.round(Math.sin(i / 25 * Math.PI) * 10); R(i, 0, 1, h, c); R(DW - 1 - i, 0, 1, h, c); }
+  R(0, 0, DW, 6, "#c0406a"); for (let x = 2; x < DW; x += 8) R(x, 6, 5, 3, "#e0607e");
+  for (let x = 40; x < DW - 40; x += 10) R(x, 12, 3, 3, "#fff1a8");
+  // sàn catwalk
+  R(0, 112, DW, 38, "#ffd6e2"); R(0, 112, DW, 2, "#fff6ea"); for (let y = 118; y < DH; y += 7) R(0, y, DW, 1, "#ffc2d1");
+  for (let x = 4; x < DW; x += 12) R(x, 146, 3, 3, "#fff1a8");
+  const win = result === "win", lose = result === "lose";
+  const spot = (cx, gold) => { g.fillStyle = gold ? "rgba(255,236,150,.45)" : "rgba(255,246,220,.18)"; g.beginPath(); g.moveTo(cx - 6, 0); g.lineTo(cx + 6, 0); g.lineTo(cx + 34, 146); g.lineTo(cx - 34, 146); g.fill(); };
+  spot(56, win); spot(144, lose);
+  const put = (sp, cx) => { g.fillStyle = "rgba(60,30,20,.3)"; g.beginPath(); g.ellipse(cx, 143, 16, 3, 0, 0, 7); g.fill(); g.drawImage(sp, Math.round(cx - W / 2), 143 - H + 1); };
+  const me = document.createElement("canvas"); toCanvas(drawLina({ ...lk, expr: win ? "excited" : lose ? "embarrassed" : "happy" }), me);
+  put(me, 56); put(rivalSprite(r, lose ? "excited" : win ? "embarrassed" : "happy"), 144);
+  const crown = (cx) => { R(cx - 7, 4, 14, 4, "#ffd34a"); for (const dx of [-7, -1, 5]) R(cx + dx, 0, 2, 4, "#ffd34a"); R(cx - 1, 5, 2, 2, "#e0485e"); };
+  if (win) crown(56); if (lose) crown(144);
+  // chữ VS ở giữa
+  g.fillStyle = "#ff8fab"; g.beginPath(); g.arc(100, 70, 11, 0, 7); g.fill(); g.fillStyle = "#fff6ea"; g.font = "16px VT323, monospace"; g.textAlign = "center"; g.fillText("VS", 100, 75);
+}
+function showDuel(r, res, lk) {
+  const prize = res.prize && CATALOG.find((c) => c.code === res.prize);
+  const rows = res.me.judges.map((j, i) => { const t = res.them.judges[i], n = npcById(j.id);
+    return `<tr><td><canvas width="40" height="40" data-face="${j.id}"></canvas></td><td><b>${n.name}</b> <small>“${LL(judgeLine(j.id, j.score))}”</small></td><td class="${j.score > t.score ? "hi" : ""}">${j.score}<small>${j.theme}+${j.taste}</small></td><td class="${t.score > j.score ? "hi" : ""}">${t.score}</td></tr>`; }).join("");
+  const head = res.result === "win" ? tr("duelWin") : res.result === "draw" ? tr("duelDraw") : tr("duelLose", { name: r.name });
+  sheet(`<div class="ttl px">${tr("duelT")}</div>
+    <h3 class="verdict ${res.result}">${head}</h3>
+    <div class="duel"><div class="duel-stage"><canvas id="duelCv"></canvas></div><div>
+      <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}</tbody>
+        <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
+      <p class="say px"><b>${r.name}:</b> ${LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${prize ? ` · 🎁 ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · 🎁 ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}</p>
+      ${res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
+      <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "duel");
+  paintRunway($("duelCv"), lk, r, res.result);
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
+  c.querySelector("[data-yes]").onclick = closeSheet;
+  react(res.result === "win" ? "excited" : res.result === "draw" ? "happy" : "embarrassed", 4000);
+}
 async function saveBackup() {
   persist();
   const name = backupName(), file = new File([backupText(currentSave())], name, { type: "application/json" });
@@ -1438,7 +1587,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends, home, house, jobs: shoots });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends, home, house, jobs: shoots, duels });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -1459,6 +1608,7 @@ function apply(d) {
   home = d.home || defaultHome(); furniKey = "";
   house = d.house || defaultHouse(); houseFurniKey = ""; laneKey = "";
   shoots = d.jobs || defaultJobs(); job = null;
+  duels = d.duels || defaultDuels(); duel = null;
   place = ["street", "lane", "house", "gallery"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery") && !house.bought) place = "lane";
   const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : 230);
@@ -1510,7 +1660,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+window.__fashionista = { get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>

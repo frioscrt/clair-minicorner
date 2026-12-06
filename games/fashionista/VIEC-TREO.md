@@ -10,9 +10,9 @@ Thứ tự làm, **mỗi dòng một phiên**:
 
 **Kế hoạch 10 phiên vẽ đồ đã xong (05/12, Phiên 10 = PR #26): kho đủ 514/514 món.** Việc tiếp theo, mỗi dòng một phiên:
 
-- [ ] **Phòng trưng bày ảnh trong Maple House**: đã làm, PR chờ Clair xem và gộp (xem Bàn giao gần nhất). Đợt 1 (PR #50) và Mốc 1–6 cuộc sống (PR #38, #40, #41, #43, #45, #46) đã gộp + đăng. Kế: phòng may (đang treo "Soon"), Đợt 2 (đấu với NPC đối thủ).
+- [ ] **Đợt 2: đấu với đối thủ ở Lumi Runway**: đã làm theo cách Claude đề xuất, PR chờ Clair xem, chốt 4 lựa chọn (đối thủ, giám khảo, nhịp, thưởng) và gộp. Phòng trưng bày (PR #52), Đợt 1 (PR #50), Mốc 1–6 cuộc sống đã gộp + đăng. Kế: phòng may (đang treo "Soon"), Đợt 3.
 - [ ] 06/12 (Clair): sau này Clair nhờ ChatGPT vẽ riêng từng NPC rồi đưa Claude vẽ lại bằng code để NPC trông khác Lina.
-- [ ] Đợt 2, Đợt 3 như "Phương án đã chốt"
+- [ ] Đợt 3 như "Phương án đã chốt"
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
 
 Tấm nào quá 60 món thì được chia đôi thành hai phiên.
@@ -73,7 +73,15 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 - Thưởng: 30/60/100 xu theo sao mỗi lần chụp; lần đầu 3 sao một buổi tặng 1 món hợp đề chưa có (không ra đồ giới hạn), hết món thì +150 xu.
 - Trong phòng thử đồ có thanh tím ghi đề, số món hợp, sao dự kiến; món hợp đề có dấu 📷; nút Done thành "📷 Shoot!".
 
-### Phòng trưng bày ảnh (làm 06/12, Claude chọn tạm, chờ Clair xem)
+### Đợt 2: đấu với đối thủ ở Lumi Runway (làm 06/12, Clair chọn Đợt 2 trước phòng may; chi tiết Claude đề xuất, chờ Clair chốt)
+
+- Chỗ đấu: toà mới **Lumi Runway** ở Maple Lane (phố nới thành 1120, toà ở 700–1000, biển PORT LUMI dời ra cuối phố). Tủ kính bày sàn catwalk có đèn rọi, thảm đỏ + dây nhung trước cửa, áp phích VS. Mở 10:00–20:00, biển Open/Closed.
+- 5 đối thủ đấu lần lượt (thắng người trước mới mở người sau): Coco (cute, dã ngoại, 17 điểm) · Nina (boho, đi biển, 18) · Vivi (công sở, phỏng vấn, 19) · Jade (Y2K, tiệc, 20) · Bella (thanh lịch, đám cưới, 21). Bộ đồ đối thủ vẽ bằng drawLina, điểm tính từ bộ đồ nên cố định.
+- Giám khảo Mira, Madame Rose, Kai mỗi người tối đa 10: 4 điểm hợp đề + 6 điểm hợp gu người chấm (chia cho số món, ít nhất 4). Lina cao hơn là thắng, bằng là hoà. Đồ khởi đầu thắng được Coco (21), các trận sau phải mua thêm.
+- Mỗi ngày 1 trận. Thắng: 80/100/120/140/160 xu; thắng lần đầu mỗi đối thủ tặng 1 món đồ giới hạn chưa có (Coco, Nina: theo mùa · Vivi, Jade: fantasy · Bella: Halloween), hết thì +200 xu. Thua/hoà: 15 xu.
+- Trong phòng thử đồ: thanh tím ghi đối thủ, đề, điểm dự kiến của Lina (xanh nếu đang hơn) và điểm đối thủ; nút Done thành "👠 Lên sàn!". Kết quả: sân khấu hai người, người thắng có vương miện + đèn vàng, bảng điểm từng giám khảo kèm lời nhận xét. Menu > Sàn diễn xem danh sách.
+
+### Phòng trưng bày ảnh (làm 06/12, Claude chọn tạm, Clair ưng, đã gộp PR #52)
 
 - Cửa vàng GALLERY trong phòng thay đồ Maple House (bỏ băng SOON, có khung ảnh nhỏ trên cánh) dẫn vào hành lang cuộn ngang rộng 860 (`song/trung-bay.js`). Phòng may vẫn "Soon".
 - 10 khung một hàng, mỗi khung là ảnh đẹp nhất của một buổi chụp, thu nhỏ nửa cỡ. Khung theo sao: 1 sao gỗ, 2 sao bạc, 3 sao vàng có huy chương. Buổi đã mở chưa chụp: khung trắng có máy ảnh hồng. Buổi chưa mở: khung xám dấu "?". Dưới khung là bảng số buổi + sao, dây nhung chắn như bảo tàng, đèn rọi trên trần.
@@ -132,7 +140,9 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Bàn giao gần nhất
 
-- 06/12 · **Phòng trưng bày ảnh xong, PR chờ gộp.** Như mục "Phòng trưng bày ảnh" trong Phương án đã chốt. Code `song/trung-bay.js` (vẽ phòng, khung, đèn, vùng chạm); `index.html` thêm chỗ đứng "gallery" (mở lại game vẫn đứng trong phòng trưng bày; chưa có nhà thì ra Maple Lane), nút góc phải trong phòng là "Tủ đồ" (đi ra cửa về phòng thay đồ). `viec.js`: ảnh đẹp nhất ghi thêm `day`. Ván vẫn v9. Sửa kèm: tên buổi chụp dài xuống 2 dòng không còn đè lên ảnh polaroid. `kiem-gio.mjs` 156 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/trung-bay/`. Thử bằng Playwright (chạm cửa vào phòng, chạm khung mở ảnh, mặc lại bộ, chạm cửa ra), chưa thử máy thật.
+- 06/12 · **Đợt 2 (đấu đối thủ) xong, PR chờ Clair xem và gộp.** Như mục "Đợt 2" trong Phương án đã chốt. Code `song/thi.js` (đối thủ, chấm điểm, thưởng, lời thoại Anh/Việt), toà ở `song/pho-2.js` (`drawRunwayFront`), giao diện trong `index.html`. Ván v10 = v9 + `duels` ({day, wins, best}). `kiem-gio.mjs` 183 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-2/`. Thử bằng Playwright (không tải được font nên chữ Việt hiện dấu lệch), chưa thử máy thật. Chờ Clair chốt: số đối thủ, cách chấm, nhịp mỗi ngày 1 trận, thưởng đồ giới hạn.
+
+- 06/12 · **Phòng trưng bày ảnh xong, đã gộp + đăng (PR #52).** Như mục "Phòng trưng bày ảnh" trong Phương án đã chốt. Code `song/trung-bay.js` (vẽ phòng, khung, đèn, vùng chạm); `index.html` thêm chỗ đứng "gallery" (mở lại game vẫn đứng trong phòng trưng bày; chưa có nhà thì ra Maple Lane), nút góc phải trong phòng là "Tủ đồ" (đi ra cửa về phòng thay đồ). `viec.js`: ảnh đẹp nhất ghi thêm `day`. Ván vẫn v9. Sửa kèm: tên buổi chụp dài xuống 2 dòng không còn đè lên ảnh polaroid. `kiem-gio.mjs` 156 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/trung-bay/`. Thử bằng Playwright (chạm cửa vào phòng, chạm khung mở ảnh, mặc lại bộ, chạm cửa ra), chưa thử máy thật.
 
 - 06/12 · **Đợt 1 nhiệm vụ xong, đã gộp + đăng (PR #50).** Code `song/viec.js` (10 buổi, chấm sao, thưởng, quà 3 sao, lời Kai Anh/Việt) và `song/anh.js` (6 phông ảnh vẽ bằng code: công viên, phố, quán cà phê, biển, sân khấu đêm, vòm hoa cưới; công viên/vườn đổi màu lá theo mùa). Chạm Kai: câu cuối Kai mời chụp / hẹn mai / khen đủ sao; nói xong hiện tấm nhận việc (mặt Kai, tên buổi, đề, lời dặn; đã chụp buổi nào thì có hàng nút chọn chụp lại). "Chụp thôi" mở phòng thử đồ kèm thanh đề + dấu 📷 trên món hợp; "✕ Cancel shoot" huỷ mà vẫn ở phòng thử đồ. Chụp: tấm ảnh polaroid (phông + Lina, mặt háo hức/vui/nháy mắt theo sao), sao, Kai nhận xét, xu, quà. Menu > Photo shoots: 10 ô, ô đã mở hiện ảnh đẹp nhất hoặc phông trống, ô chưa mở "???". Ván v9 = v8 + `jobs` ({day, best: {id: {stars, look}}}). `kiem-gio.mjs` 152 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-1/`. Thử bằng Playwright (không tải được font nên ảnh dùng chữ thay thế), chưa thử máy thật. Chưa có: tim với Kai khi chụp, phòng trưng bày treo ảnh.
 

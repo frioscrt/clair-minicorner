@@ -11,6 +11,7 @@ import { makeSave, readSave, parseBackup, backupText, backupName, backupNote, V 
 import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, scoreLook, finishShoot, giftForShoot, totalStars, STAR_COINS, GIFT_FALLBACK } from "./viec.js";
 import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
+import { RIVALS, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine } from "./thi.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
 let pass = 0, fail = 0;
@@ -62,11 +63,11 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
-eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
 const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]) });
-eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
+eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
 const s5 = makeSave(look, closet, { day: 8, min: 600 }, { coins: 5, owned: [], place: { where: "street", x: 412.6 }, shop: { day: 8, style: "cute", codes: ["top/a", 3] } });
 eq("ván v5 giữ chỗ đứng và kệ cửa hàng", [readSave(JSON.parse(JSON.stringify(s5))).place, readSave(JSON.parse(JSON.stringify(s5))).shop], [{ where: "street", x: 413 }, { day: 8, style: "cute", codes: ["top/a"] }]);
 eq("chỗ lạ thì về nhà", readSave({ ...s5, place: { where: "moon" } }).place, { where: "home", x: null });
@@ -282,7 +283,7 @@ eq("buổi mới nhất chưa chụp thì Kai mời buổi đó trước", nextS
 eq("dọn jobs lạ: bỏ buổi lạ, sao kẹp 0..3", cleanJobs({ day: "5", best: { picnic: { stars: 9 }, ghost: { stars: 2 }, beach: { stars: 0 } } }), { day: 5, best: { picnic: { stars: 3, look: null } } });
 const s9 = makeSave(look, closet, { day: 20, min: 600 }, { jobs: fs.jobs });
 const r9 = readSave(JSON.parse(JSON.stringify(s9)));
-eq("ván v9 giữ buổi chụp", [s9.v, r9.jobs.day, r9.jobs.best.picnic.stars], [9, 3, 3]);
+eq("ván v9 giữ buổi chụp", [s9.v - V + 9, r9.jobs.day, r9.jobs.best.picnic.stars], [9, 3, 3]);
 eq("ván v8 cũ: chưa chụp buổi nào", readSave(JSON.parse(JSON.stringify(s8))).jobs, J0);
 // phòng trưng bày: ảnh nhớ ngày chụp (giữ mùa), Lina đứng trong phòng trưng bày thì mở lại vẫn ở đó
 eq("ảnh đẹp nhất nhớ ngày chụp", fs.jobs.best.picnic.day, T1.day);
@@ -290,6 +291,51 @@ eq("dọn jobs: giữ day hợp lệ, bỏ day rác", cleanJobs({ day: 2, best: 
 const hb = { ...defaultHouse(), bought: 3 };
 eq("đứng trong phòng trưng bày: lưu và đọc lại", readSave(JSON.parse(JSON.stringify(makeSave(look, closet, { day: 5, min: 600 }, { house: hb, place: { where: "gallery", x: 300 } })))).place, { where: "gallery", x: 300 });
 eq("phòng trưng bày khi chưa mua nhà: ra Maple Lane", makeSave(look, closet, { day: 5, min: 600 }, { place: { where: "gallery", x: 300 } }).place, { where: "lane", x: null });
+
+// ---- Đợt 2: đấu với đối thủ ở Lumi Runway (song/thi.js) ----
+const D0 = defaultDuels(), TD = { day: 6, min: 14 * 60 };
+const LKD = (o) => ({ skin: "#ffe1cf", eye: "#4f8fd8", hair: { id: "bob", color: "#2c2638" }, top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null, earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null, ...o });
+eq("5 đối thủ, mỗi người 1 đề có thật, không đề Halloween", RIVALS.map((r) => r.theme), ["picnic", "beach", "interview", "party", "wedding"]);
+eq("bộ đồ đối thủ toàn món có trong kho", RIVALS.every((r) => Object.entries(r.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id))), true);
+const rs = RIVALS.map((r) => rivalScore(r, CATALOG).total);
+eq("điểm đối thủ mạnh dần", rs.every((v, i) => !i || v >= rs[i - 1]), true);
+eq("điểm đối thủ (cố định)", rs, [17, 18, 19, 20, 21]);
+eq("lời thoại đủ cho mọi đối thủ, hai thứ tiếng", RIVALS.every((r) => ["hi", "win", "lose"].every((k) => DUEL_LINES[r.id][k].en && DUEL_LINES[r.id][k].vi) && r.tag.en && r.tag.vi), true);
+// chấm: 4 món hợp đề picnic, đều cute/casual → Mira 4+6, Rose 4+0, Kai: 2 món sporty → 4+3
+const pic = LKD({ top: { id: "tee" }, bottom: { id: "shorts" }, shoes: { id: "sneakers" }, headband: { id: "plain" } });
+const jp = judgeLook(pic, "picnic", CATALOG);
+eq("chấm bộ dã ngoại đồ khởi đầu", [jp.n, jp.hits, jp.judges.map((j) => [j.id, j.theme, j.taste, j.score]), jp.total], [4, 4, [["mira", 4, 6, 10], ["rose", 4, 0, 4], ["kai", 4, 3, 7]], 21]);
+eq("mặc ít hơn 4 món thì chia cho 4", judgeLook(LKD({ top: { id: "tee" } }), "picnic", CATALOG).judges[0], { id: "mira", theme: 1, taste: 2, score: 3 });
+eq("không mặc gì hợp: mỗi giám khảo vẫn 1 điểm", judgeLook(LKD({}), "wedding", CATALOG).total, 3);
+eq("tóc không tính là món", judgeLook(LKD({ hair: { id: "long" } }), "picnic", CATALOG).n, 0);
+// mở dần, mỗi ngày 1 trận, giờ mở cửa
+eq("ban đầu chỉ mở Coco", [unlockedRivals(D0), isRivalOpen(D0, "nina"), nextRival(D0).id], [1, false, "coco"]);
+eq("Lumi Runway mở 10:00–20:00", [isOpenRW(599), isOpenRW(600), isOpenRW(1199), isOpenRW(1200)], [false, true, true, false]);
+const ownD = new Set(["top/tee", "bottom/shorts", "shoes/sneakers", "headband/plain"]);
+const d1 = finishDuel(D0, "coco", TD, pic, CATALOG, 5, ownD);
+const pz = d1.prize && CATALOG.find((c) => c.code === d1.prize);
+eq("thắng Coco lần đầu: xu + 1 đồ giới hạn chưa có, mở Nina", [d1.ok, d1.result, d1.me.total, d1.them.total, d1.coins, !!pz, pz && limitedC(pz), pz && !ownD.has(pz.code), d1.owned.has(d1.prize), unlockedRivals(d1.duels), d1.first], [true, "win", 21, 17, 5 + RIVALS[0].coins, true, true, true, true, 2, true]);
+eq("quà đối thủ đúng loại (Coco: đồ theo mùa)", pz && pz.styles.includes("seasonal"), true);
+eq("ghi ngày đấu, số trận thắng, điểm cao nhất", [d1.duels.day, d1.duels.wins.coco, d1.duels.best.coco], [6, 1, 21]);
+eq("cùng ngày đấu lần hai: không cho", finishDuel(d1.duels, "nina", TD, pic, CATALOG, 0, ownD).why, "today");
+eq("đối thủ chưa mở: không cho", finishDuel(D0, "bella", TD, pic, CATALOG, 0, ownD).why, "locked");
+eq("ngoài giờ mở cửa: không cho", finishDuel(D0, "coco", { day: 6, min: 21 * 60 }, pic, CATALOG, 0, ownD).why, "closed");
+const d2 = finishDuel(d1.duels, "nina", { day: 7, min: 700 }, pic, CATALOG, 0, d1.owned);
+eq("thua Nina (đồ dã ngoại đi biển): tiền xe, không quà, không mở thêm", [d2.ok, d2.result, d2.coins, d2.prize, unlockedRivals(d2.duels), d2.duels.best.nina], [true, "lose", LOSE_COINS, null, 2, d2.me.total]);
+const d3 = finishDuel(d1.duels, "coco", { day: 8, min: 700 }, pic, CATALOG, 0, d1.owned);
+eq("thắng lại Coco: chỉ xu, không quà nữa", [d3.result, d3.coins, d3.prize, d3.first, d3.duels.wins.coco], ["win", RIVALS[0].coins, null, false, 2]);
+eq("hoà khi bằng điểm", finishDuel(D0, "coco", TD, RIVALS[0].look, CATALOG, 0, ownD).result, "draw");
+const allLim = new Set(CATALOG.filter((c) => limitedC(c)).map((c) => c.code));
+eq("đủ hết đồ giới hạn: quà thành xu", (() => { const r = finishDuel(D0, "coco", TD, pic, CATALOG, 0, allLim); return [r.prize, r.bonus, r.coins]; })(), [null, PRIZE_FALLBACK, RIVALS[0].coins + PRIZE_FALLBACK]);
+eq("quà cố định theo ngày", prizeFor(RIVALS[0], 6, ownD, CATALOG), d1.prize);
+const allWon = { day: 1, wins: Object.fromEntries(RIVALS.map((r) => [r.id, 1])), best: {} };
+eq("thắng hết: không còn đối thủ mới", [nextRival(allWon), beaten(allWon), unlockedRivals(allWon)], [null, 5, 5]);
+eq("dọn duels lạ", cleanDuels({ day: "4", wins: { coco: "2", ghost: 3, nina: -1 }, best: { coco: 99, vivi: "12" } }), { day: 4, wins: { coco: 2 }, best: { coco: 30, vivi: 12 } });
+eq("nhận xét giám khảo theo điểm", [judgeLine("rose", 9).en, judgeLine("rose", 6).en, judgeLine("rose", 2).en], ["Magnifique. Truly.", "Promising, darling.", "Where is the elegance?"]);
+const s10 = makeSave(look, closet, { day: 9, min: 600 }, { duels: d1.duels });
+const r10 = readSave(JSON.parse(JSON.stringify(s10)));
+eq("ván v10 giữ trận đấu", [s10.v, r10.duels], [10, d1.duels]);
+eq("ván v9 cũ: bỏ qua duels, chưa đấu trận nào", readSave({ ...JSON.parse(JSON.stringify(s9)), v: 9, duels: d1.duels }).duels, D0);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

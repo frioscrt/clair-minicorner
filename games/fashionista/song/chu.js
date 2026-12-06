@@ -110,6 +110,22 @@ const en = {
   galEmpty: "No photo yet. Ask Kai for the {name} shoot!", galLocked: "A mystery frame… get stars in earlier shoots to unlock it.",
   furniHouse: "Buy a style, then use Decorate at home to put it in the apartment or Maple House.",
   boughtFH: "Bought! Use Decorate at home to put it in.",
+  // Đợt 2: đấu với đối thủ ở Lumi Runway (song/thi.js)
+  runway: "Lumi Runway", duelsMenu: "Runway", runwayClosed: "Lumi Runway opens at {t}. The models are still asleep!",
+  runwayP: "Pick a rival. Dress for the theme, then walk the runway. Mira, Madame Rose and Kai judge both of you.",
+  runwayFar: "Lumi Runway is on Maple Lane. Go there between {o} and {c} to compete.",
+  rivalStyle: "Style: {s}", rivalScoreT: "Her score: {n}/30", myBestT: "Your best: {n}/30", rivalWins: "Beaten ×{n}",
+  rivalNew: "NEW", rivalLocked: "Beat the one before", rivalPrize: "First win: a limited item!",
+  judgesT: "Judges", judgeLikes: "{name} loves {s}", judgeRule: "Each judge gives up to 10: 4 for the theme, 6 for their taste. Wear at least 4 pieces for full marks.",
+  duelGo: "Get ready! 👠", duelLater: "Not now", duelToday: "One show a day. Come back tomorrow!", duelDone: "You've beaten every rival!",
+  duelBar: "VS {name} · {th}", duelPts: "You: {n}/30", duelVs: "{name}: {n}", duelTip: "📷 = fits the theme",
+  duelCancel: "✕ Cancel show", duelCancelled: "Show cancelled", walk: "👠 Walk!",
+  duelT: "Runway results", duelWin: "Lina wins!", duelLose: "{name} wins", duelDraw: "It's a tie!",
+  duelCoins: "+{n} coins", duelPrize: "Prize for beating {name}: {item}!", duelBonus: "Prize for beating {name}: +{n} coins",
+  duelTry: "Tip: wear more pieces for the theme and for each judge's taste.",
+  tapRunway: ["The runway lights are off. Come back at 10!", "Velvet ropes, red carpet… so glamorous!"],
+  hintLane: "Tap to walk · Lumi Home sells furniture · Lumi Runway hosts style battles · the little house is for sale · tap the sign to go back",
+  hintLaneOwn: "Tap to walk · Lumi Home sells furniture · Lumi Runway hosts style battles · tap Maple House to go home · tap the sign to go back",
 };
 const vi = {
   wardrobe: "Tủ đồ", menu: "Menu", day: "Ngày {n}",
@@ -217,6 +233,22 @@ const vi = {
   galEmpty: "Chưa có ảnh. Hỏi Kai buổi {name} nhé!", galLocked: "Khung bí ẩn… lấy sao ở các buổi trước để mở.",
   furniHouse: "Mua kiểu mới rồi về nhà bấm Trang trí để đặt vào căn hộ hoặc Maple House.",
   boughtFH: "Mua rồi! Về nhà bấm Trang trí để đặt vào.",
+  // Đợt 2: đấu với đối thủ ở Lumi Runway (song/thi.js)
+  runway: "Lumi Runway", duelsMenu: "Sàn diễn", runwayClosed: "Lumi Runway mở cửa lúc {t}. Người mẫu còn đang ngủ!",
+  runwayP: "Chọn đối thủ. Thay đồ theo đề rồi bước lên sàn diễn. Mira, Madame Rose và Kai chấm cả hai.",
+  runwayFar: "Lumi Runway ở Maple Lane. Tới đó trong giờ {o}–{c} để thi.",
+  rivalStyle: "Style: {s}", rivalScoreT: "Điểm của cô ấy: {n}/30", myBestT: "Điểm cao nhất của cậu: {n}/30", rivalWins: "Đã thắng ×{n}",
+  rivalNew: "MỚI", rivalLocked: "Thắng người trước để mở", rivalPrize: "Thắng lần đầu: tặng 1 món đồ giới hạn!",
+  judgesT: "Giám khảo", judgeLikes: "{name} mê {s}", judgeRule: "Mỗi giám khảo chấm tối đa 10: 4 điểm hợp đề, 6 điểm hợp gu. Mặc ít nhất 4 món mới đủ điểm.",
+  duelGo: "Chuẩn bị! 👠", duelLater: "Để sau", duelToday: "Mỗi ngày một buổi diễn. Mai quay lại nha!", duelDone: "Cậu thắng hết các đối thủ rồi!",
+  duelBar: "Đấu {name} · {th}", duelPts: "Cậu: {n}/30", duelVs: "{name}: {n}", duelTip: "📷 = hợp đề",
+  duelCancel: "✕ Huỷ buổi diễn", duelCancelled: "Đã huỷ buổi diễn", walk: "👠 Lên sàn!",
+  duelT: "Kết quả sàn diễn", duelWin: "Lina thắng!", duelLose: "{name} thắng", duelDraw: "Hoà rồi!",
+  duelCoins: "+{n} xu", duelPrize: "Quà thắng {name}: {item}!", duelBonus: "Quà thắng {name}: +{n} xu",
+  duelTry: "Mẹo: mặc thêm món hợp đề và hợp gu từng giám khảo.",
+  tapRunway: ["Đèn sàn diễn còn tắt. 10 giờ quay lại nha!", "Dây nhung, thảm đỏ… sang chảnh ghê!"],
+  hintLane: "Chạm để đi · Lumi Home bán nội thất · Lumi Runway có thi phối đồ · ngôi nhà nhỏ đang rao bán · chạm biển chỉ đường để quay lại",
+  hintLaneOwn: "Chạm để đi · Lumi Home bán nội thất · Lumi Runway có thi phối đồ · chạm Maple House để về nhà · chạm biển chỉ đường để quay lại",
 };
 export const STRINGS = { en, vi };
 
