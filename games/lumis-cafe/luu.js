@@ -1,24 +1,27 @@
 // Ván lưu của Lumis Café: riêng, không đọc không ghi ván game khác (Clair chốt 06/12: game nhỏ ghi phần của nó).
 // v1 (Mốc 1): { day: ngày đang tới, coins, served: tổng khách đã phục vụ, best: ca nhiều xu nhất }.
+// v2 (Mốc 2): thêm owned = các món đã mở bằng xu (mã trong UNLOCKS). Ván v1 tự lên v2 với owned rỗng.
 // Ván chỉ ghi khi đóng cửa xong một ca; tắt game giữa ca thì ca đó làm lại từ đầu.
 export const KEY = "lumis-cafe";
 export const BACKUP_AT = "lumis-cafe:backup-at";
-export const V = 1;
+export const V = 2;
+import { UNLOCK_IDS } from "./mon.js";
 
 const n0 = (x, min = 0) => Math.max(min, Math.floor(+x || 0));
 export function makeSave(s = {}) {
-  return { v: V, day: n0(s.day, 1), coins: n0(s.coins), served: n0(s.served), best: n0(s.best) };
+  const owned = UNLOCK_IDS.filter((u) => Array.isArray(s.owned) && s.owned.includes(u));
+  return { v: V, day: n0(s.day, 1), coins: n0(s.coins), served: n0(s.served), best: n0(s.best), owned };
 }
 export const NEW_SAVE = makeSave({ day: 1 });
 
 // đọc ván (từ máy hoặc từ file); không phải ván Lumis Café thì trả null
 export function readSave(d) {
-  if (!d || typeof d !== "object" || d.v !== 1) return null;
+  if (!d || typeof d !== "object" || (d.v !== 1 && d.v !== 2)) return null;
   return makeSave(d);
 }
 // cộng một ca vừa xong vào ván
 export function endDay(save, sum) {
-  return makeSave({ day: save.day + 1, coins: save.coins + sum.total, served: save.served + sum.served, best: Math.max(save.best, sum.total) });
+  return makeSave({ ...save, day: save.day + 1, coins: save.coins + sum.total, served: save.served + sum.served, best: Math.max(save.best, sum.total) });
 }
 
 // ---------- sao lưu ra file / mở file (cách làm lấy từ Sunny Farm, như Fashionista) ----------
