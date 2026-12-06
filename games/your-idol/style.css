@@ -609,3 +609,8 @@ button.rank{border:0;font:inherit;cursor:pointer}
 .btn{text-shadow:0 1px #00000059}
 .stabs button.on{color:var(--app-d)}
 .looks{gap:3px}
+
+/* Vẽ lại tờ 2 (06/12): huy hiệu đỏ hồng viền cùng sắc thay mực đen; ô app lúc bấm lún 1 chấm, tối hơn. */
+.badge{background:#f2647e;box-shadow:0 -1px #a8344f,0 1px #a8344f,-1px 0 #a8344f,1px 0 #a8344f,inset 0 1px #ff9db0}
+.badge.dot{box-shadow:0 -1px #a8344f,0 1px #a8344f,-1px 0 #a8344f,1px 0 #a8344f,inset 1px 1px #ffb3c2}
+.icon:active canvas,.wal-a:active canvas{transform:translateY(1px);filter:brightness(.9)}

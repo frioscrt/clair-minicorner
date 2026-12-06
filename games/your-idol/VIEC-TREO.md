@@ -27,6 +27,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 ## Đang treo
 
 - [ ] Vẽ lại theo luật vẽ chung (`thiet-ke/luat-ve-chung.md`), mỗi phiên một tờ. Prompt ở `thiet-ke/prompt-your-idol.md`. 06/12: đủ 6 ảnh tham khảo, đã soát đạt, lưu ở `games/your-idol/tham-khao/` (1-dien-thoai-man-chinh, 2-icon-app, 3-manh-giao-dien, 4-anh-bai-a, 5-anh-bai-b, 6-do-bay-them) + project files `your-idol/tham-khao/`.
+  - 06/12 tờ 2 icon app: đã vẽ lại (`js/icon-app.js`, PR chờ Clair xem). Hình trong ô 16×16 chấm, nhỏ hơn tham khảo (tham khảo ~70% ô); Clair chọn giữ hay vẽ to lên 20×20. Trang xem nhanh `thiet-ke/ve-lai/xem-icon.html`, ảnh trước/sau project files `your-idol/ve-lai-icon/`. Biểu tượng "Cấp bậc" trong Ví vẫn kiểu cũ (không phải icon app).
   - Thứ tự đề xuất: tờ 2 icon app → tờ 1 vỏ điện thoại, hình nền, đồng hồ, ô Hôm nay, dock → tờ 4 + 5 cảnh ảnh bài (`js/canh.js`) → tờ 3 nút nhỏ → tờ 6 đồ bày thêm (xoay vòng trong cảnh).
   - Viền đổi từ `#2d2a32` (gần đen) sang viền theo màu từng vật. Giữ màu dịu (Clair gạt hồng rực).
   - Ghi chú khi vẽ: Trend là ngọn lửa, Innex là chữ "i" kèm sao (tờ 1 vẽ khác, theo tờ 2). Ô app lúc bấm: tự làm bằng code (lún 1 chấm, tối hơn), tờ 2 vẽ chưa ra. Cảnh có người (thời trang, làm đẹp, du lịch, hài, đời sống) giữ trống giữa khung. Đồ ChatGPT vẽ thêm ngoài prompt (ghế nằm, túi, sao biển, kệ cây…) là để dành.

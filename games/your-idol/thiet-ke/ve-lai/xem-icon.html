@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Xem icon app</title>
+<style>body{background:#fde7f1;margin:0;padding:8px;font:12px sans-serif}.r{display:flex;gap:6px;flex-wrap:wrap;zoom:4}canvas{image-rendering:pixelated}</style>
+<div class="r" id="a"></div><div class="r" id="b" style="margin-top:4px"></div>
+<script type="module">
+import { drawIconTile, ICON_IDS } from "../../js/icon-app.js";
+for (const [el, sz] of [["a", 30], ["b", 20]]) for (const id of ICON_IDS) { const c = document.createElement("canvas"); drawIconTile(c, id, "#ccc", sz); document.getElementById(el).append(c); }
+</script>
