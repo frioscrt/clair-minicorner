@@ -4,6 +4,9 @@ import { START_STOCK, stockOf, itemOf, complete, score, payFor, levelOf, LEVELS,
   SHOP, stockWith, stylesWith, themesWith, canBuy } from "./khach.js";
 import { readSave, makeSave, endDay, buyRack, parseBackup, backupText, NEW_SAVE } from "./luu.js";
 import { DICTS } from "./chu.js";
+import { CORNER, withBonus } from "./goc.js";
+import { ICONS } from "./icon.js";
+import { cornerOf, whyNot, buy, place, decorOf, effects, slotAt, checkCatalog } from "../chung/goc-tiem.js";
 
 let pass = 0, fail = 0;
 function eq(name, got, want, expectFail = false) {
@@ -68,8 +71,8 @@ eq("khách quen có ghé (trong 38 ngày)", regs.length > 5, true);
 // tổng kết, ván
 const sum = summary([{ stars: 3, sales: 30, tip: 20 }, { stars: 1, sales: 20, tip: 0 }]);
 eq("tổng kết ca", sum, { served: 2, sales: 50, tips: 20, stars: 4, total: 70 });
-eq("ván mới", NEW_SAVE, { v: 1, day: 1, coins: 0, xp: 0, served: 0, best: 0, racks: [] });
-eq("sang ngày: cộng xu, sao thành kinh nghiệm", endDay(NEW_SAVE, sum), { v: 1, day: 2, coins: 70, xp: 4, served: 2, best: 70, racks: [] });
+eq("ván mới", NEW_SAVE, { v: 1, day: 1, coins: 0, xp: 0, served: 0, best: 0, racks: [], corner: { owned: [], decor: {} } });
+eq("sang ngày: cộng xu, sao thành kinh nghiệm", endDay(NEW_SAVE, sum), { v: 1, day: 2, coins: 70, xp: 4, served: 2, best: 70, racks: [], corner: { owned: [], decor: {} } });
 eq("ván lạ thì bỏ", [readSave({ v: 9 }), readSave(null), readSave("x")], [null, null, null]);
 eq("ván số âm/sai được dọn", readSave({ v: 1, day: -3, coins: "abc", xp: 2.9 }), makeSave({ day: 1, xp: 2 }));
 eq("sao lưu ra file rồi mở lại", parseBackup(backupText(endDay(NEW_SAVE, sum))), endDay(NEW_SAVE, sum));
@@ -105,6 +108,32 @@ eq("sao lưu giữ cả giá đã mở", parseBackup(backupText(buyRack(rich, "s
 const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keys(v, p + k + ".") : [p + k])).sort();
 eq("tiếng Anh và tiếng Việt có cùng các khoá chữ", keys(DICTS.vi), keys(DICTS.en));
 eq("không lẫn ký tự Hàn/Trung/Nhật trong chữ", /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(JSON.stringify(DICTS)), false);
+
+// góc Nâng cấp & trang trí
+eq("danh mục góc tiệm không lỗi (id trùng, thiếu đồ mặc định, giá)", checkCatalog(CORNER), []);
+const cIds = [...CORNER.upgrades.map((u) => u.id), ...CORNER.slots.flatMap((x) => x.items.map((d) => d.id))];
+eq("mọi món, mọi chỗ có tên Anh/Việt, nâng cấp có mô tả và icon 16 × 16", [...cIds.filter((id) => !DICTS.vi.corner.names[id] || !DICTS.en.corner.names[id]),
+  ...CORNER.slots.map((x) => x.id).filter((id) => !DICTS.vi.corner.slots[id]), ...CORNER.upgrades.map((u) => u.id).filter((id) => !DICTS.vi.corner.desc[id]),
+  ...CORNER.upgrades.map((u) => u.id).filter((id) => !ICONS[id] || ICONS[id].length !== 16 || ICONS[id].some((r) => r.length !== 16))], []);
+const C0 = cornerOf(readSave({ v: 1, day: 4, coins: 50 }).corner, CORNER);
+eq("ván cũ chưa có góc tiệm: trống, tiệm như bản đầu", [C0, decorOf(C0, CORNER)],
+  [{ owned: [], decor: {} }, { wall: "wallPink", floor: "floorCheck", lamp: "lampPink", sign: "signPink", frame: "frameDress", plant: "plantLeaf", rug: "rugRound" }]);
+eq("thiếu xu / chưa đủ cấp thì không mua được", [whyNot(C0, CORNER, { coins: 100, lv: 1 }, "prettyBags"), whyNot(C0, CORNER, { coins: 999, lv: 2 }, "vipCard")], ["coins", "level"]);
+let CB = buy(C0, CORNER, { coins: 200, lv: 1 }, "prettyBags");
+eq("mua túi giấy: trừ xu, khách 2–3 sao tip thêm 5", [CB.ok, CB.coins, effects(CB.corner, CORNER)], [true, 50, { tip2: 5, tip3: 5 }]);
+CB = buy(CB.corner, CORNER, { coins: 300, lv: 2 }, "floorMarble");
+eq("mua sàn đá: đặt vào tiệm luôn; đổi về sàn cũ được, sàn đá vẫn còn", [decorOf(CB.corner, CORNER).floor, decorOf(place(CB.corner, CORNER, "floorCheck"), CORNER).floor, place(CB.corner, CORNER, "floorCheck").owned.includes("floorMarble")],
+  ["floorMarble", "floorCheck", true]);
+eq("ván có id lạ / đặt đồ chưa mua: bỏ đi", cornerOf({ owned: ["xyz", "rugLav"], decor: { rug: "rugRed", wall: "lampGlobe" } }, CORNER), { owned: ["rugLav"], decor: {} });
+const all4 = { owned: CORNER.upgrades.map((u) => u.id), decor: {} }, FX = effects(all4, CORNER);
+const p3 = { sales: 40, tip: 20, n: 4, of: 4 }, p1 = { sales: 10, tip: 0, n: 1, of: 4 };
+eq("đủ 4 nâng cấp: khách 3 sao mua 4 món được 40 + 8 xu, tip 20 + 15", [withBonus(p3, 3, FX).sales, withBonus(p3, 3, FX).tip], [48, 35]);
+eq("đủ 4 nâng cấp: khách 1 sao mua 1 món được 12 xu, tip 5", [withBonus(p1, 1, FX).sales, withBonus(p1, 1, FX).tip], [12, 5]);
+eq("chưa mua gì thì tiền y như cũ", withBonus(p3, 3, effects(C0, CORNER)), p3);
+eq("chạm bảng hiệu chọn bảng hiệu, chạm thảm chọn thảm, chạm tường trống chọn tường", [slotAt(CORNER, 70, 76).id, slotAt(CORNER, 230, 262).id, slotAt(CORNER, 60, 30).id, slotAt(CORNER, 176, 20).id], ["sign", "rug", "wall", "lamp"]);
+eq("góc tiệm đi theo file sao lưu, xong ca vẫn giữ", [parseBackup(backupText(makeSave({ day: 3, corner: CB.corner }))).corner, endDay(makeSave({ corner: CB.corner }), { total: 5, stars: 1, served: 1 }).corner], [CB.corner, CB.corner]);
+eq("mua kệ không đụng tới góc tiệm", buyRack(makeSave({ coins: 999, corner: CB.corner }), "boho").corner, CB.corner);
+eq("CA CỐ Ý SAI: mua được đèn chùm khi mới cấp 1", buy(C0, CORNER, { coins: 9999, lv: 1 }, "lampChand").ok, true, true);
 
 // ca cố ý sai: bộ công sở đi biển casual mà đòi 3 sao
 eq("CA CỐ Ý SAI", score({ top: "top/blouse", skirt: "skirt/pleated", shoes: "shoes/loafers" }, beach).stars, 3, true);
