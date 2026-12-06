@@ -424,6 +424,30 @@ function linaSprite() {
   lina.sprite = c; lina.key = key; lina.foot = foot;
   return c;
 }
+// Đi bộ (06/12): 4 khung × 2 hướng, vẽ dần trong nền sau mỗi lần đổi đồ/biểu cảm; khung nào chưa xong thì tạm dùng hình đứng
+const walkPics = { key: "", pics: {}, busy: false };
+function bakeWalk() {
+  if (walkPics.busy) return;
+  const todo = [0, 1, 2, 3].flatMap((f) => [1, -1].map((d) => f + ":" + d)).find((k) => !walkPics.pics[k]);
+  if (!todo) return;
+  walkPics.busy = true;
+  setTimeout(() => {
+    walkPics.busy = false;
+    if (walkPics.key !== lina.key) return;
+    const [f, d] = todo.split(":").map(Number), expr = linaExpr();
+    const buf = drawLina({ ...(expr ? { ...look, expr } : look), walk: f, dir: d }), c = document.createElement("canvas");
+    c.width = W; c.height = H; const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
+    walkPics.pics[todo] = c; bakeWalk();
+  }, 40);
+}
+function linaPose() {
+  const sp = linaSprite();
+  if (walkPics.key !== lina.key) { walkPics.key = lina.key; walkPics.pics = {}; walkPics.busy = false; }
+  bakeWalk();
+  if (!(lina.walk > 0)) return [sp, 0];
+  const f = Math.floor(lina.walk / 150) % 4, d = lina.to >= lina.x ? 1 : -1;
+  return [walkPics.pics[f + ":" + d] || sp, f % 2];   // khung chụm chân thì người nhún lên 1 điểm ảnh
+}
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
 // phố: camera theo Lina, cửa hàng treo biển Open/Closed theo giờ
@@ -436,7 +460,7 @@ function drawStreetView() {
   rg.drawImage(streetLayer, -cam, 0);
   drawShopSign(rg, cam, isOpen(min));
   drawNpcs(now);
-  const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+  const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
@@ -519,7 +543,7 @@ function drawRoom() {
   rg.drawImage(furniture(), 0, 0);
   drawLive(rg, home, ox, min);
   if (deco) { drawDecoMarks(performance.now()); drawLamp(rg, home, ox, drawLight(rg, RW, ox, min, se) || 0); return; }
-  const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+  const [sp, bob] = linaPose();
   const lx = Math.round(ox + lina.x - W / 2), ly = B + 2 - lina.foot - bob;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, lx, ly);
@@ -545,7 +569,7 @@ function drawLaneView() {
   rg.drawImage(laneNow(se), -cam, 0);
   drawShopSign(rg, cam, isOpen(min), FURNI_SIGN_X);
   drawShopSign(rg, cam, isOpenRW(min), RUNWAY_SIGN_X);
-  const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+  const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
@@ -607,7 +631,7 @@ function drawHouseView() {
   drawMannequins();
   if (deco) drawDecoMarks(now);
   else {
-    const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+    const [sp, bob] = linaPose();
     rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
     rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
   }
@@ -631,7 +655,7 @@ function drawGalleryView() {
   cam = Math.round(Math.max(0, Math.min(GALW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(layer, -cam, 0);
-  const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+  const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
   drawGalleryLight(rg, cam, RW, min, se, galEntries);
@@ -664,7 +688,7 @@ function drawSewingView() {
   cam = Math.round(Math.max(0, Math.min(SEWW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(sewLayer, -cam, 0);
-  const sp = linaSprite(), bob = lina.walk > 0 ? (Math.floor(lina.walk / 140) % 2) : 0;
+  const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
   drawSewingLight(rg, cam, RW, min, se);

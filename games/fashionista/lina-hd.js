@@ -5,7 +5,7 @@
 //          tuck (không bắt buộc): false = áo mặc ngoài quần váy; không ghi hoặc true = áo nào đóng thùng được thì đóng thùng.
 // Có dress thì bỏ quần/váy; dress không có overTop thì bỏ cả áo. Thứ tự lớp quần áo: xem layerOf.
 import { W, H, mask, ellipse, poly, stroke, flipX, union, canvas, paint, castShadow, dot, render, XF, ramp } from "./hd.js";
-import { ARM, HAND, legPart, sym, torsoMask } from "./dang.js";
+import { ARM, HAND, LEG, legPart, sym, torsoMask } from "./dang.js";
 import { SLOT, item } from "./kho.js";
 import { drawFace } from "./bieu-cam.js";
 export { SLOTS, SLOT, GROUPS, CATALOG } from "./kho.js";
@@ -37,7 +37,8 @@ function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   return k <= 1 ? c.map((v) => Math.round(v * k)) : c.map((v) => Math.round(v + (255 - v) * (k - 1)));
 }
-let EXPR = null;                                   // biểu cảm đang vẽ (look.expr), xem bieu-cam.js
+let EXPR = null, FACE_DX = 0;   // FACE_DX: dời mắt mũi miệng sang ngang khi đi (ngó về hướng đi)
+                                  // biểu cảm đang vẽ (look.expr), xem bieu-cam.js
 function face(cv, eye, skin, hair) {
   if (EXPR) return drawFace(cv, { eye, skin, hair }, EXPR);
   // mặt kiểu reference: mắt bầu dục cao, cách xa nhau, nằm thấp; viền nâu mềm; má hồng; miệng nhỏ
@@ -49,8 +50,8 @@ function face(cv, eye, skin, hair) {
       const [sx, sy] = XF.inv(x + 0.5, y + 0.5); const c = fn(sx, sy); if (c) dot(cv, x, y, c[0], c[1] ?? 1);
     }
   };
-  const RX = 3.3, RY = 4.4, EY = 34.6;
-  for (const [ex, side] of [[27.4, -1], [44.6, 1]]) {
+  const RX = 3.3, RY = 4.4, EY = 34.6, fx = FACE_DX;
+  for (const [ex, side] of [[27.4 + fx, -1], [44.6 + fx, 1]]) {
     each(ex - 6, EY - 7, ex + 6, EY + 6, (sx, sy) => {
       const u = (sx - ex) / RX, v = (sy - EY) / RY, r = u * u + v * v, uo = u * side;
       if (v < -0.45 && r >= 0.85 && r <= 1.75 && uo > -1.15) return [lash];                     // mi trên dày
@@ -75,9 +76,9 @@ function face(cv, eye, skin, hair) {
       return d < 1 ? [[255, 130, 140], 0.42 - d * 0.22] : null;
     });
   }
-  each(35, 39, 38, 40.5, (sx, sy) => (Math.abs(sx - 36.4) < 0.5 && Math.abs(sy - 39.7) < 0.5 ? [shade(skin, 0.82)] : null));
-  each(34, 41.5, 38, 44, (sx, sy) => {                                                            // miệng nhỏ
-    const d = ((sx - 36) / 1.25) ** 2 + ((sy - 42.7) / 0.7) ** 2;
+  each(35 + fx, 39, 38 + fx, 40.5, (sx, sy) => (Math.abs(sx - 36.4 - fx) < 0.5 && Math.abs(sy - 39.7) < 0.5 ? [shade(skin, 0.82)] : null));
+  each(34 + fx, 41.5, 38 + fx, 44, (sx, sy) => {                                                  // miệng nhỏ
+    const d = ((sx - 36 - fx) / 1.25) ** 2 + ((sy - 42.7) / 0.7) ** 2;
     return d < 1 ? [sy > 42.9 ? [236, 140, 146] : [176, 86, 96]] : null;
   });
 }
@@ -153,7 +154,7 @@ export function layerOf(k, it) {
 
 const cols = (it, sel) => (it.colors || []).map((d, i) => (sel && sel.colors && sel.colors[i]) || d);
 
-export function drawLina(look = DEFAULT_LOOK) {
+function drawRaw(look) {
   const lk = { ...DEFAULT_LOOK, ...look };
   EXPR = lk.expr || null;
   TUCK = lk.tuck !== false;
@@ -213,6 +214,53 @@ export function drawLina(look = DEFAULT_LOOK) {
   return render(cv);
 }
 export { W, H };
+
+// ---------- đi bộ (thêm 06/12, theo tờ tham khảo tham-khao/dang/a-di-bo.png) ----------
+// Lina vẫn nhìn thẳng (514 món vẽ từ phía trước). look.walk = 0..3 là khung đi bộ:
+// 0 bước chân phải (bên phải màn hình), 1 chụm chân, 2 bước chân trái, 3 chụm chân. look.dir = 1 (sang phải) / -1.
+// Chân: dời phần dưới gối qua XF (đồ nào ở chân cũng tự theo). Tay: đổi ARM/HAND. Vì nhiều món dựng một bên rồi soi gương,
+// khung bước chân vẽ hai lần (mỗi lần đối xứng), ghép nửa trái lần thứ nhất với nửa phải lần thứ hai.
+// Không có look.walk thì vẽ y như cũ (Lumis Café, Your Idol mượn drawLina vẫn đúng).
+const ARM0 = ARM.map((p) => p.slice()), HAND0 = HAND.slice();
+let STEP = { lift: 3.5, out: 2.2 };                                    // điểm ảnh màn hình: nhấc bàn chân lên, đưa ra ngoài
+function setArm(kind) {                                                    // kind: "out" đánh ra ngoài, "in" khép vào, null thả lỏng
+  const d = kind === "out" ? [[0, 0], [-1, -0.6], [-2.6, -2.2], [-2.6, -2.2]] : kind === "in" ? [[0, 0], [0.6, 0], [1.4, -0.8], [1.4, -0.8]] : [[0, 0], [0, 0], [0, 0], [0, 0]];
+  for (let i = 0; i < 3; i++) { ARM[i][0] = ARM0[i][0] + d[i][0]; ARM[i][1] = ARM0[i][1] + d[i][1]; }
+  HAND[0] = HAND0[0] + d[3][0]; HAND[1] = HAND0[1] + d[3][1];
+}
+// nhấc chân: dời phần dưới gối của cả hai chân (đối xứng, vì nhiều món dựng một bên rồi soi gương); drawLina chỉ giữ nửa cần nhấc
+function withLegs(on, fn) {
+  if (!on) return fn();
+  const base = { inv: XF.inv, fwd: XF.fwd };
+  const Yk = base.fwd(LEG[1][0], LEG[1][1])[1], Ya = base.fwd(LEG[2][0], LEG[2][1])[1], L = Ya - Yk, { lift, out } = STEP;
+  const tOf = (Y0) => Math.max(0, Math.min(1, (Y0 - Yk) / L)), sg = (X) => (X < 36 ? -1 : 1);
+  XF.fwd = (x, y) => { const [X, Y] = base.fwd(x, y); if (Y <= Yk) return [X, Y]; const t = tOf(Y); return [X + out * t * sg(X), Y - lift * t]; };
+  XF.inv = (X, Y) => {
+    if (Y <= Yk) return base.inv(X, Y);
+    const Y0 = Y >= Ya - lift ? Y + lift : Yk + (Y - Yk) / (1 - lift / L), t = tOf(Y0);
+    const X0 = X - out * t * sg(X);
+    return sg(X0) === sg(X) ? base.inv(X0, Y0) : [-99, -99];       // khe giữa hai chân mở ra: để trống
+  };
+  try { return fn(); } finally { XF.inv = base.inv; XF.fwd = base.fwd; }
+}
+export function drawLina(look = DEFAULT_LOOK) {
+  const f = look && look.walk;
+  if (f == null || f === false) { FACE_DX = 0; return drawRaw(look); }
+  const fr = ((f | 0) % 4 + 4) % 4, step = fr === 0 ? 1 : fr === 2 ? -1 : 0;
+  FACE_DX = look.dir === -1 ? -0.9 : look.dir === 1 ? 0.9 : 0;
+  try {
+    if (!step) { setArm(null); return drawRaw(look); }
+    // váy dài quá gối: không tách khe giữa hai chân (váy sẽ thành ống quần), chỉ nhấc nhẹ gấu váy bên bước
+    const lk = { ...DEFAULT_LOOK, ...look }, knee = XF.fwd(36, LEG[1][1] + 8)[1];
+    const long = ["skirt", "dress"].some((k) => { const it = lk[k] && item(k, lk[k].id); return it && extent(k, it)[1] > knee; });
+    STEP = long ? { lift: 2.2, out: 0 } : { lift: 3.5, out: 2.2 };
+    // bên bước chân: chân nhấc, tay đánh ra ngoài; bên kia: chân đứng, tay khép vào (như tờ tham khảo)
+    const half = (side) => { setArm(side === step ? "out" : "in"); return withLegs(side === step, () => drawRaw(look)); };
+    const a = half(-1), b = half(1);
+    for (let y = 0; y < H; y++) for (let x = 36; x < W; x++) { const i = (y * W + x) * 4; a[i] = b[i]; a[i + 1] = b[i + 1]; a[i + 2] = b[i + 2]; a[i + 3] = b[i + 3]; }
+    return a;
+  } finally { setArm(null); FACE_DX = 0; }
+}
 
 // biến đổi tỉ lệ: kH = độ to của đầu, kBy = độ dài thân, kBx = độ bè thân. Chân luôn chạm y=140.
 // Mẫu 05/12: chibi hẳn (1.38, 0.78, 1.06), nửa chibi (1.17, 0.9, 0.98), dáng gốc (1, 1, 1). Clair chọn nửa chibi.
