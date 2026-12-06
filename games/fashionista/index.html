@@ -397,6 +397,7 @@ import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE,
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
+import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
 import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
 import { STATS, STAT_ICON } from "./chi-so.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
@@ -591,6 +592,7 @@ function drawRoom() {
   if (place === "house") { drawHouseView(); return; }
   if (place === "gallery") { drawGalleryView(); return; }
   if (place === "sewing") { drawSewingView(); return; }
+  if (place === "runway") { drawRunwayView(); return; }
   const min = clock.t.min, se = season();
   if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
   rg.clearRect(0, 0, RW, RH);
@@ -860,8 +862,8 @@ function tintWrap() {
 function applyLang() {
   document.documentElement.lang = lang();
   document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
-  room.setAttribute("aria-label", tr(place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : "roomLabel"));
-  $("hint").textContent = tr(place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : "hint");
+  room.setAttribute("aria-label", tr(place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : "roomLabel"));
+  $("hint").textContent = tr(place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : "hint");
   $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
   $("openMap").hidden = place !== "street" && place !== "lane";
@@ -900,6 +902,15 @@ room.addEventListener("pointerdown", (e) => {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
     }
     walkTo(Math.max(SEW_WALK[0], Math.min(SEW_WALK[1], wx)), null);
+    return;
+  }
+  if (place === "runway") {   // sảnh Lumi Runway (phiên 3.3a)
+    const wx = rx + cam, pi = posterAt(wx, ry);
+    if (pi >= 0) { walkTo(posterGo(pi), "poster:" + pi); return; }
+    for (const [k, s] of Object.entries(RUN_SPOTS)) {
+      if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
+    }
+    walkTo(Math.max(RUN_WALK[0], Math.min(RUN_WALK[1], wx)), null);
     return;
   }
   if (place === "gallery") {
@@ -943,7 +954,7 @@ room.addEventListener("pointerdown", (e) => {
 });
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
-const walkLim = () => place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : [24 - ox, BASE_W - 24 + ox];
+const walkLim = () => place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
 const walkBlocked = () => !!deco || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
@@ -993,6 +1004,13 @@ function use(k) {
   else if (k === "back") moveTo("street", 40, tr("toStreet"));
   else if (k === "furni") enterFurni();
   else if (k === "runway") enterRunway();
+  else if (k === "rexit") moveTo("lane", LANE_SPOTS.runway.go, tr("leaveRunway"));
+  else if (k === "stage") stageDoor();
+  else if (k === "board") openRunway(isOpenRW(clock.t.min));
+  else if (k.startsWith("poster:")) tapPoster(+k.slice(7));
+  else if (k === "cabinet") { const n = RIVALS.filter((r) => duels.wins[r.id]).length; toast(n ? tr("cabinetT", { n, all: RIVALS.length }) : tr("cabinetNone")); react(n ? "excited" : "curious"); }
+  else if (k === "desk") { toast(pick(tr("deskT"))); react("happy"); }
+  else if (k === "sofa") { toast(pick(tr("sofaT"))); react("pleased"); }
   else if (k === "soon") { toast(pick(tr("soon"))); react("curious"); }
   else if (k === "house") { if (house.bought) moveTo("house", HOUSE_IN, tr("welcomeHome")); else askHouse(); }
   else if (k === "exit") moveTo("lane", LANE_HOUSE.go, tr("leaveHouse"));
@@ -1586,6 +1604,7 @@ $("openDress").addEventListener("click", () => {
   else if (place === "house") walkTo(HOUSE_SPOTS.closet.go, "closet");
   else if (place === "gallery") walkTo(GAL_SPOTS.gexit.go, "gexit");
   else if (place === "sewing") walkTo(SEW_SPOTS.sexit.go, "sexit");
+  else if (place === "runway") walkTo(RUN_SPOTS.rexit.go, "rexit");
   else walkTo(goOf(slotById("wardrobe")), "wardrobe");
 });
 
@@ -1626,7 +1645,7 @@ function openMenu() {
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-friends]").onclick = () => { closeSheet(); openFriends(); };
   c.querySelector("[data-jobs]").onclick = () => { closeSheet(); openJobs(); };
-  c.querySelector("[data-duels]").onclick = () => { closeSheet(); openRunway(place === "lane" && isOpenRW(clock.t.min)); };
+  c.querySelector("[data-duels]").onclick = () => { closeSheet(); openRunway((place === "lane" || place === "runway") && isOpenRW(clock.t.min)); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelector("[data-art]").onclick = () => { closeSheet(); openArt(); };
@@ -1947,9 +1966,40 @@ function rivalSprite(r, expr = null, lv = rivalLv()) {
 }
 const styleT = (s) => tr("styleName")[s] || STYLES[s] || s;
 const themeOf = (th) => tr("theme")[th] || th;
+// phiên 3.3a: chạm Lumi Runway thì Lina vào sảnh; bảng chọn đối thủ mở ở cửa STAGE hoặc khi chạm áp phích
 function enterRunway() {
   if (!isOpenRW(clock.t.min)) { toast(tr("runwayClosed", { t: timeText(OPEN_RW) })); react("disappointed"); return; }
+  moveTo("runway", RUN_IN, tr("toRunway"));
+}
+function stageDoor() {
+  if (!isOpenRW(clock.t.min)) { toast(tr("runwayClosed", { t: timeText(OPEN_RW) })); react("disappointed"); return; }
   openRunway(true);
+}
+function tapPoster(i) {
+  const r = RIVALS[i];
+  if (!r || i >= unlockedRivals(duels)) { toast(tr("posterLocked")); react("curious"); return; }
+  openRunway(isOpenRW(clock.t.min), r.id);
+}
+// lớp tĩnh của sảnh: vẽ lại khi đối thủ mở thêm, thắng thêm, hay đối thủ lên cấp (áp phích đổi đồ)
+let lobbyLayer = null, lobbyKey = "";
+function lobbyNow() {
+  const n = unlockedRivals(duels), lv = rivalLv(), wins = RIVALS.map((r) => !!duels.wins[r.id]);
+  const key = n + "|" + lv + "|" + wins.join("");
+  if (key !== lobbyKey) {
+    lobbyKey = key;
+    lobbyLayer = drawLobby(RIVALS.map((r, i) => ({ img: i < n ? rivalSprite(r, null, lv) : null, won: wins[i], name: r.name })), wins);
+  }
+  return lobbyLayer;
+}
+function drawRunwayView() {
+  const layer = lobbyNow(), now = performance.now();
+  cam = Math.round(Math.max(0, Math.min(RUNW - RW, lina.x - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  rg.drawImage(layer, -cam, 0);
+  const [sp, bob] = linaPose();
+  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  drawLobbyLight(rg, cam, RW, now);
 }
 // bảng chọn đối thủ: here = đang đứng ở Lumi Runway trong giờ mở cửa (mới có nút thi)
 function openRunway(here, pick) {
@@ -2108,10 +2158,10 @@ function apply(d) {
   duels = d.duels || defaultDuels(); duel = null;
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial();
-  place = ["street", "lane", "house", "gallery", "sewing"].includes(d.place?.where) ? d.place.where : "home";
+  place = ["street", "lane", "house", "gallery", "sewing", "runway"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
-  const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : 230);
-  const lim = place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : [24, BASE_W - 24];
+  const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : 230);
+  const lim = place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : [24, BASE_W - 24];
   lina.x = lina.to = Math.max(lim[0], Math.min(lim[1], x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;

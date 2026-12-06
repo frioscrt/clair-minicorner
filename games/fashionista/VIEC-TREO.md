@@ -20,7 +20,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [x] 3.1 Follower + cấp + Đăng bài trong điện thoại (11A) + bảng trend mỗi sáng; follower từ việc cũ. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
   - [x] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
   - [ ] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp.
-  - [ ] 3.3a Sảnh Lumi Runway (Clair dặn 06/12): cần ảnh tham khảo trước, Clair nhờ ChatGPT vẽ theo Tờ 11 trong `thiet-ke/prompt-fashionista-canh.md`, có ảnh rồi Claude vẽ lại bằng code. Chạm Runway thì Lina vào sảnh (bảng áp phích đối thủ, cửa sân khấu vào thi, tủ cúp, quầy lễ tân, cửa ra phố) thay vì hiện thẳng bảng chọn đối thủ.
+  - [x] 3.3a Sảnh Lumi Runway (Clair dặn 06/12): chạm Runway thì Lina vào sảnh (áp phích đối thủ, cửa STAGE vào thi, tủ cúp, quầy lễ tân, sofa, cửa EXIT ra phố). (06/12, PR #81 chờ Clair gộp; xem Bàn giao gần nhất)
   - [ ] 3.3b Tiệm giày + salon ở trung tâm (Lumi Boutique chỉ còn bán quần áo).
   - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm ở quán cà phê (chép từ Lumis Cafe). Clair dặn 06/12: giao diện điện thoại, app Đăng bài, Trang cá nhân của 3.1 còn chưa đẹp; phiên này lấy phần nhìn từ Your Idol sang cho đẹp.
   - [ ] 3.4 Vintage Market (cấp 2): phố, tiệm, NPC, đối thủ, đấu giá.
@@ -197,6 +197,12 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Đợt 3 phiên 3.3a xong (sảnh Lumi Runway), PR #81 chờ Clair gộp.** Vẽ lại theo ảnh ChatGPT Tờ 11 (lưu ở `tham-khao/canh/11-sanh-runway.png`), code ở `song/sanh.js` (khuôn `ve.js`), nối trong `index.html` như phòng may (place `"runway"`, ván vẫn v12, `luu.js` thêm "runway" vào PLACES).
+  - Chạm Lumi Runway (trong giờ 10–20) → màn mờ → Lina vào sảnh rộng 760, đứng cạnh cửa EXIT. Trái sang phải: EXIT · quầy LUMI RUNWAY (chuông, bình hoa) · bảng áp phích 5 đối thủ (mở thì hiện mặt đối thủ theo cấp hiện tại + tên, chưa mở thì bóng tím, đã thắng có tim hồng) · đèn chùm · tủ cúp (mỗi đối thủ đã thắng một cúp, đối thủ cuối là vương miện) · cờ hồng · sofa · cửa STAGE (bóng đèn nhấp nháy, rèm, thảm đỏ, dây nhung).
+  - Chạm áp phích = bảng chọn đối thủ mở sẵn đối thủ đó; cửa STAGE = bảng chọn đối thủ như cũ; tủ cúp, quầy, sofa = Lina nói một câu; EXIT hoặc nút Home = ra Maple Lane trước cửa Runway. Menu > Sàn diễn khi đang ở sảnh vẫn thi được.
+  - Thêm chữ J vào font pixel ở `pho.js` (tên Jade). Thử bằng Playwright 880×400 (vào sảnh, đi hết sảnh, chạm STAGE, ra lại phố; không lỗi), chưa thử máy thật. Ảnh ở thư mục dự án `fashionista/sanh-runway/`.
+  - Thấy khi làm, chưa sửa: trong phòng may giữ nút ← → thì Lina không đi hết được phòng (giới hạn đi bộ của phòng may thiếu trong `walkLim`).
 
 - 06/12 · **Đợt 3 phiên 3.2 xong (chỉ số đồ, Sức hút, đối thủ lên cấp), PR chờ Clair gộp.** Code `chi-so.js` (tính chỉ số, bảng sửa tay `STAT_FIX`, 3 món chỉ có fantasy xếp tay ở `STYLE_FIX`: váy phù thuỷ + mũ phù thuỷ = Chic, tất giáp = Cool), `song/thi.js` (Sức hút, cấp đối thủ, bộ đồ theo cấp, thưởng), ô đồ trong `index.html`, trang kho hiện chỉ số.
   - Dữ liệu món: `CATALOG` chỉ **thêm** `stats` {sweet, chic, cool} và `dreamy`, các trường cũ giữ nguyên (Lumi Boutique đọc được). Tổng mỗi món cố định theo mã: thường 2–4, hiếm 5–7, rất hiếm 8–10. Dreamy = đúng 85 món giới hạn, không cộng điểm.
