@@ -6,7 +6,8 @@
 // Mỗi ngày trong game chụp được 1 buổi (buổi 0 sao không tính). Buổi n+1 mở khi buổi n đã có ít nhất 1 sao.
 // Chụp lại buổi cũ được (để lấy đủ sao). Thưởng: xu theo số sao mỗi lần chụp; lần đầu đạt 3 sao một buổi thì tặng thêm
 // 1 món hợp đề chưa có (không ra đồ giới hạn), hết món thì bù xu.
-// Ván lưu: jobs = { day: ngày chụp gần nhất, best: { [id]: { stars, look } } } (look = bộ đồ của tấm ảnh đẹp nhất).
+// Ván lưu: jobs = { day: ngày chụp gần nhất, best: { [id]: { stars, look, day } } } (look = bộ đồ của tấm ảnh đẹp nhất,
+// day = ngày chụp tấm đó, để phông ảnh giữ đúng mùa lúc chụp; ảnh cũ chưa có day thì vẽ theo mùa hiện tại).
 import { isLimited } from "./cua-hang.js";
 
 export const STAR_COINS = [0, 30, 60, 100];
@@ -55,7 +56,9 @@ export function cleanJobs(j) {
   if (j.best && typeof j.best === "object") for (const s of SHOOTS) {
     const b = j.best[s.id]; if (!b || typeof b !== "object") continue;
     const stars = Math.max(0, Math.min(3, Math.floor(+b.stars || 0)));
-    if (stars) out.best[s.id] = { stars, look: b.look && typeof b.look === "object" ? b.look : null };
+    if (!stars) continue;
+    out.best[s.id] = { stars, look: b.look && typeof b.look === "object" ? b.look : null };
+    const d = Math.floor(+b.day || 0); if (d > 0) out.best[s.id].day = d;
   }
   return out;
 }
@@ -119,7 +122,7 @@ export function finishShoot(jobs, id, t, look, catalog, coins, owned) {
   if (!sc.stars) return { ok: false, why: "off", ...base, hits: sc.hits };
   const old = starsOf(jobs, id), first3 = sc.stars === 3 && old < 3;
   const best = { ...jobs.best };
-  if (sc.stars >= old) best[id] = { stars: sc.stars, look: JSON.parse(JSON.stringify(look)) };
+  if (sc.stars >= old) best[id] = { stars: sc.stars, look: JSON.parse(JSON.stringify(look)), day: t.day };
   let earned = STAR_COINS[sc.stars], gift = null, bonus = 0, o = owned;
   if (first3) {
     gift = giftForShoot(shoot, t.day, owned, catalog);

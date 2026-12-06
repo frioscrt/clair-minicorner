@@ -7,7 +7,8 @@
 //   place.where có thêm "lane" (khu phố 2, Maple Lane).
 // v8 (Mốc 6): thêm house (nhà riêng: { bought: ngày mua, 0 = chưa; use: {chỗ: bộ} }, xem song/nha.js);
 //   place.where có thêm "house".
-// v9 (Đợt 1 nhiệm vụ): thêm jobs (buổi chụp với Kai: { day, best: { [id]: { stars, look } } }, xem song/viec.js).
+// v9 (Đợt 1 nhiệm vụ): thêm jobs (buổi chụp với Kai: { day, best: { [id]: { stars, look, day? } } }, xem song/viec.js).
+//   Sau đó (phòng trưng bày, vẫn v9): place.where có thêm "gallery" (phòng trưng bày trong nhà riêng).
 // Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1 (v1, v2);
 // ván v1–v3 chưa có owned thì trả owned = null, người gọi tự tính từ đồ khởi đầu + look + tủ look (song/qua.js).
 import { START, norm } from "./dong-ho.js";
@@ -19,7 +20,7 @@ import { cleanJobs } from "./viec.js";
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
 export const V = 9;
-export const PLACES = ["home", "street", "lane", "house"];
+export const PLACES = ["home", "street", "lane", "house", "gallery"];
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
@@ -29,7 +30,7 @@ export function makeSave(look, closet, life, extra = {}) {
     place: cleanPlace(extra.place), shop: cleanShop(extra.shop), friends: cleanFriends(extra.friends), home: cleanHome(extra.home), jobs: cleanJobs(extra.jobs),
   };
   out.house = cleanHouse(extra.house, out.home.own);
-  if (out.place.where === "house" && !out.house.bought) out.place = { where: "lane", x: null };
+  if ((out.place.where === "house" || out.place.where === "gallery") && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
 
@@ -52,7 +53,7 @@ export function readSave(d) {
     place: cleanPlace(d.v >= 5 ? d.place : null), shop: d.v >= 5 ? cleanShop(d.shop) : null,
     friends: d.v >= 6 ? cleanFriends(d.friends) : {}, home: cleanHome(d.v >= 7 ? d.home : null), jobs: cleanJobs(d.v >= 9 ? d.jobs : null) };
   out.house = cleanHouse(d.v >= 8 ? d.house : null, out.home.own);
-  if (out.place.where === "house" && !out.house.bought) out.place = { where: "lane", x: null };
+  if ((out.place.where === "house" || out.place.where === "gallery") && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
 

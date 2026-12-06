@@ -284,6 +284,12 @@ const s9 = makeSave(look, closet, { day: 20, min: 600 }, { jobs: fs.jobs });
 const r9 = readSave(JSON.parse(JSON.stringify(s9)));
 eq("ván v9 giữ buổi chụp", [s9.v, r9.jobs.day, r9.jobs.best.picnic.stars], [9, 3, 3]);
 eq("ván v8 cũ: chưa chụp buổi nào", readSave(JSON.parse(JSON.stringify(s8))).jobs, J0);
+// phòng trưng bày: ảnh nhớ ngày chụp (giữ mùa), Lina đứng trong phòng trưng bày thì mở lại vẫn ở đó
+eq("ảnh đẹp nhất nhớ ngày chụp", fs.jobs.best.picnic.day, T1.day);
+eq("dọn jobs: giữ day hợp lệ, bỏ day rác", cleanJobs({ day: 2, best: { picnic: { stars: 2, day: 7 }, school: { stars: 1, day: "x" } } }).best, { picnic: { stars: 2, look: null, day: 7 }, school: { stars: 1, look: null } });
+const hb = { ...defaultHouse(), bought: 3 };
+eq("đứng trong phòng trưng bày: lưu và đọc lại", readSave(JSON.parse(JSON.stringify(makeSave(look, closet, { day: 5, min: 600 }, { house: hb, place: { where: "gallery", x: 300 } })))).place, { where: "gallery", x: 300 });
+eq("phòng trưng bày khi chưa mua nhà: ra Maple Lane", makeSave(look, closet, { day: 5, min: 600 }, { place: { where: "gallery", x: 300 } }).place, { where: "lane", x: null });
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----
