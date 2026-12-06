@@ -64,6 +64,7 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 .menu{display:grid;grid-template-columns:minmax(170px,.8fr) 1.2fr;gap:16px}
 .menu .col{display:flex;flex-direction:column}
 .menu .col>*{width:calc(100% - 6px);justify-content:flex-start;padding-left:16px}
+.menu .pair{display:flex;padding:0!important}.menu .pair>button{flex:1 1 0;padding:0 8px;font-size:19px}
 .menu .info{--f:var(--paper);padding:12px 14px;margin:3px;align-self:start;font-size:18px;color:var(--ink2)}
 .menu .info p{margin:0 0 8px;font-size:18px}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:8px 16px;font:400 21px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8;border-radius:6px;max-width:90vw;text-align:center}
@@ -404,7 +405,7 @@ function showMenu(back = null) {
   sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
       <button class="pink" data-back>${tr("back")}</button>
       <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
-      <button data-lang>${tr("lang")}</button><button class="butter" data-snd aria-pressed="${SND.settings.sfx}">${tr(SND.settings.sfx ? "sfxOn" : "sfxOff")}</button><button class="butter" data-mus aria-pressed="${SND.settings.music}">${tr(SND.settings.music ? "musOn" : "musOff")}</button><a class="btn" href="../../">${tr("home")}</a></div>
+      <button data-lang>${tr("lang")}</button><div class="pair"><button class="butter" data-snd aria-pressed="${SND.settings.sfx}">${tr(SND.settings.sfx ? "sfxOn" : "sfxOff")}</button><button class="butter" data-mus aria-pressed="${SND.settings.music}">${tr(SND.settings.music ? "musOn" : "musOff")}</button></div><a class="btn" href="../../">${tr("home")}</a></div>
     <div class="info px"><p>${tr("menuInfo", { d: save.day, l: levelOf(save.served).level, c: save.coins, s: save.served })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift && !shift.done ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
   const q = (s) => $("sheetCard").querySelector(s);
   q("[data-back]").onclick = closeSheet;
