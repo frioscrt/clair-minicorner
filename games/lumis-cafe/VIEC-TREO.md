@@ -4,7 +4,7 @@
 - **Vẽ lại quán theo luật vẽ chung** (Clair đồng ý 06/12, đủ 3 tờ tham khảo trong `tham-khao/`). Luật: `thiet-ke/luat-ve-chung.md`; ghi chú từng tờ: cuối `thiet-ke/prompt-lumis-cafe.md`. Mỗi dòng một phiên:
   - [x] Tờ 1 `1-canh-quan.png` (xong 06/12): tường sọc, ốp chân tường, sàn gỗ, kệ hũ cà phê + cây, khung bảng menu, đèn thả, cửa sổ, cửa + chuông + biển OPEN, quầy sọc hồng + tủ kính (`drawRoom`, `drawCounter` trong quan.js). Bảng menu vẫn vẽ món và giá xu thật, không lấy chữ "50k".
   - [x] Tờ 2 `2-do-pha-che.png` (xong 06/12): máy pha (cả lúc rót), bình sữa, xô đá, hộp trà, hộp cacao, cốc sứ trống, chồng ly nhựa, thùng rác, khay (`drawStations`). Bánh trong tủ vẫn là croissant + bánh kem dâu, vẽ lại ở tờ 3 cùng các món.
-  - [ ] Tờ 3 `3-mon.png`: 7 món đang bán + các bước pha (ve-mon.js, khung 24 × 28 giữ nguyên).
+  - [x] Tờ 3 `3-mon.png` (xong 06/12): 7 món đang bán + các bước pha (ve-mon.js, khung 24 × 28 giữ nguyên).
   - Giữ nguyên bố cục, chỗ chạm (`SPOTS`) và cỡ khung; chỉ đổi hình. Món dư trong ảnh (máy xay, lọ tip, chuông quầy, biển CLOSED, Iced Latte, cookie, muffin) chưa đưa vào game, Clair chốt sau.
 - Mốc 2 đã gộp (PR #60). Giá mở món (80 / 120 / 160 xu) và giá bán là tớ tự đặt, Clair chỉnh được.
 - Các mốc sau (tớ đề xuất, Clair chưa chốt):
@@ -12,6 +12,7 @@
   - Mốc 4: khách quen có tên và tim (Lina, Kai, Madame Rose ghé quán).
 
 ## Bàn giao gần nhất
+- 06/12/2026: Vẽ lại tờ 3 xong, đủ cả 3 tờ. Cốc sứ dải hồng có tim, quai tròn có lỗ, đĩa lót; nhìn thấy mặt nước trong cốc: espresso có vành crema vàng, latte có tim sữa, socola nóng có kem tươi xoáy và cốm hồng; khói hai sợi lượn màu hồng xám (thấy được cả trên bảng menu xanh lẫn bong bóng trắng). Ly đá: thân nhựa trong viền xanh tím, nắp vòm, ống hút hồng nghiêng, đá viên trắng nổi trên mặt (chưa có nước thì đá chất dưới đáy), trân châu to dưới đáy trà sữa, tim hồng trên ly có cà phê, giọt nước bên ngoài khi có đá. Bánh: croissant múi cong hai đầu, lát bánh kem dâu có lớp kem + dâu cắt và quả dâu trên chóp, đĩa kem vành hồng. Món cũng hiện đúng ở bảng menu, bong bóng khách, tủ kính. Vị trí, `SPOTS`, cỡ khung không đổi; máy kiểm 38 đạt. Ảnh trước/sau: thư mục dự án `lumis-cafe/to-3/`.
 - 06/12/2026: Vẽ lại tờ 2 xong (đồ trên quầy trong quan.js). Máy espresso hồng có nóc thép, mặt kem hai đồng hồ + đèn tim, hốc đặt cốc, đầu pha thép tay cầm gỗ, khay hứng có lưới; lúc rót có hai dòng cà phê và hơi nước lượn. Cốc sứ dải hồng có tim trên đĩa, chồng 3 ly nhựa trong, bình sữa thủy tinh nắp xanh nhãn mặt bò, xô đá thép có bông tuyết, hộp thiếc trà (xanh lá, hình lá) và cacao (nâu, hình hạt) trên kệ gỗ có giá đỡ, thùng rác nắp lật, khay gỗ có thành. Hàm `shape` (vẽ theo hàng, tự viền và tô khối) và `spr` (vẽ bằng chữ) dùng lại được cho tờ 3. Vị trí, `SPOTS` không đổi. Ảnh: thư mục dự án `lumis-cafe/to-2/`.
 - 06/12/2026: Vẽ lại tờ 1 xong (`drawRoom`, `drawCounter`, tủ kính trong quan.js). Tường sọc dọc kem/vàng bơ, dầm trần gỗ, ốp chân tường bạc hà có ván dọc, sàn gỗ mật ong so le có vân, kệ 3 hũ (hạt cà phê, lá trà, đường viên) + chậu cây dây leo, bảng phấn khung gỗ (tim, gạch chân lượn sóng, giá có đồng xu nhỏ), đèn thả hồng, cửa sổ nhìn ra phố (mái hiên sọc, cột đèn, hộp hoa), cửa vòm có kính, chuông đồng, biển OPEN treo dây, quầy sọc hồng kem + mặt gỗ, tủ kính khung bo. Bảng màu 6 sắc `P` và hàm `block`/`archBlock`/`shade` ở đầu phần căn quán, tờ 2 dùng lại được. Bố cục, `SPOTS`, cỡ khung không đổi. Đồ trên quầy (máy pha, bình sữa, kệ hộp trà/cacao…) vẫn nét cũ, chờ tờ 2. Ảnh: thư mục dự án `lumis-cafe/to-1/`.
 - 06/12/2026: Mốc 2 xong. Nút "Mở món mới" ở màn trước giờ mở cửa: Socola nóng (cốc + cacao + sữa, 80 xu), Trà sữa (ly đá + trà + sữa + đá, có trân châu, 120 xu), Tủ bánh (croissant + bánh kem dâu, chạm tủ ở mặt trước quầy là có đĩa bánh, 160 xu). Hộp trà/cacao nằm trên kệ nhỏ trên bình sữa, chỉ hiện khi đã mở. Từ ngày 2, khi menu có từ 4 món, khoảng 1/3 khách gọi 2 món khác nhau: giao từng món, món đã giao có tích xanh, khách 2 món được chờ thêm 15 giây mỗi mốc tip. Ván lên v2 (thêm `owned`), ván Mốc 1 tự lên. Một ca chơi đều tay được khoảng 230 xu.
@@ -26,3 +27,4 @@
 ## Đã xong
 - Mốc 1 (06/12/2026).
 - Mốc 2 (06/12/2026): mở món bằng xu, khách gọi 2 món.
+- Vẽ lại quán theo luật vẽ chung, đủ 3 tờ (06/12/2026).
