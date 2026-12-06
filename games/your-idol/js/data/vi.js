@@ -160,10 +160,8 @@ export const GAME_CLOCK = { 3: "07:00", 2: "11:30", 1: "16:00", 0: "21:30" };
 
 export const INNEX_TABS = { feed: "Bảng tin", post: "Đăng bài", profile: "Cá nhân" };
 
-// App chưa có nội dung.
+// Chữ cho phần chưa làm.
 export const SOON = {
-  vi:   { title: "Ví đang khoá", lines: ["Tiền từ deal nhãn hàng sẽ về đây.", "Hiện có: {money}đ. Nghèo nhưng vui."], note: "Mở ở bản cập nhật tiền + cửa hàng" },
-  shop: { title: "Shop đang nhập hàng", lines: ["Váy, đèn ring, máy ảnh xịn... đang trên đường giao.", "Chưa mua được, đỡ thành nạn nhân của mua sắm."], note: "Mở ở bản cập nhật tiền + cửa hàng" },
   sound: "Âm thanh: sắp có",
 };
 

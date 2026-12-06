@@ -4,6 +4,8 @@ import { POST_TYPES, TOPICS, CAPTIONS, RATINGS } from "./noi-dung.js";
 import { checkUnlocks } from "./inbox.js";
 import { followRate } from "./followers.js";
 import { rand, clamp } from "./rand.js";
+import { gearMul, earn } from "./money.js";
+import { contractReach } from "./chapters.js";
 
 export const skillFactor = lv => 0.7 + lv * 0.06;
 
@@ -22,7 +24,8 @@ export function scorePost(state, choice, rnd = Math.random) {
   const T = POST_TYPES[choice.type], C = CAPTIONS[choice.caption], topic = TOPICS[choice.topic];
   const sk = T.skill.reduce((s, k) => s + state.skills[k], 0) / T.skill.length;
   const mood = 0.8 + (state.mood / 100) * 0.4;
-  const quality = T.base * skillFactor(sk) * mood * (state.today.inspired ? 1.2 : 1);
+  const gear = gearMul(state, choice.type, choice.topic);
+  const quality = T.base * skillFactor(sk) * mood * gear * (state.today.inspired ? 1.2 : 1);
 
   const trend = choice.trendTag ? state.trends.find(t => t.tag === choice.trendTag) : null;
   const trendHit = !!trend && trend.topic === choice.topic;
@@ -49,7 +52,7 @@ export function scorePost(state, choice, rnd = Math.random) {
 
   // Người xem = follower cũ lướt thấy + người lạ khám phá ra. Chỉ người lạ mới có thể bấm follow,
   // và phần khám phá tăng chậm hơn số follower, nên càng lớn càng khó lớn nhanh.
-  const mul = T.reach * (C.reachMul || 1) * rand(rnd, 0.75, 1.3);
+  const mul = T.reach * (C.reachMul || 1) * contractReach(state) * rand(rnd, 0.75, 1.3);
   const fans = Math.round(state.followers * 0.25 * Math.min(1.5, 0.5 + score * 0.15) * T.reach);
   const discover = Math.round((40 + 0.35 * Math.pow(state.followers, 0.85) + state.hot * 1.5) * score * mul);
   const reach = fans + discover;
@@ -70,7 +73,7 @@ export function scorePost(state, choice, rnd = Math.random) {
     hotDelta: Math.min(30, Math.round(score * 4)) + (viral ? 20 : 0) + (live?.hot || 0),
     moodDelta: (score < 1 ? -6 : score > 3 ? 6 : 2) + (live?.mood || 0),
     xp: Object.fromEntries(T.skill.map(k => [k, score > 3 ? 3 : 2])),
-    parts: { quality, trendF, slotF, nicheF, hotF, capF, typeF, repeatF },
+    parts: { quality, gear, trendF, slotF, nicheF, hotF, capF, typeF, repeatF },
   };
 }
 
@@ -86,7 +89,7 @@ export function applyPost(state, choice, r) {
   state.rep = clamp(state.rep + r.repDelta, 0, 100);
   state.hot = clamp(state.hot + r.hotDelta, 0, 100);
   state.mood = clamp(state.mood + r.moodDelta, 0, 100);
-  state.money += r.money || 0;
+  earn(state, r.money || 0, { k: "live" });
   state.levelUps = [];
   for (const [k, v] of Object.entries(r.xp)) {
     state.xp[k] += v;
