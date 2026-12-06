@@ -456,7 +456,8 @@ import * as SND from "../chung/am-thanh.js";
 import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, boutiqueToday, BTW, BT_WALK, BT_IN, BT_SPOTS, ROSE_X, drawBoutique, HSW, HS_WALK, HS_IN, HS_SPOTS, SO, KEEPER_X, drawHomeShop, showSet } from "./song/tiem.js";
-import { VMW, VM_WALK, VM_IN, VM_SPOTS, CLOTHES_DOOR, SHOES_DOOR, drawVintage, drawVintageLight, ATTIC_THEME, TICK_THEME, ATTIC_KEEPER, TICK_KEEPER } from "./song/pho-3.js";
+import { VMW, VM_WALK, VM_IN, VM_SPOTS, CLOTHES_DOOR, SHOES_DOOR, drawVintage, drawVintageLight, ATTIC_KEEPER, TICK_KEEPER } from "./song/pho-3.js";
+import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { SPW, SP_WALK, SP_IN, SP_SPOTS, JUNO, JUNO_X, drawShoeShop, SLW, SL_WALK, SL_IN, SL_SPOTS, SURI, SURI_X, drawSalon } from "./song/tiem-2.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
 {
@@ -914,8 +915,8 @@ function smallShopLayers() {
   if (shopCache[kind]?.k === k) return shopCache[kind].L;
   const by = {}; for (const r of SHOPS[kind].racks) by[r.id] = rackItems(sh, r.id, CATALOG);
   const st = tr("styleName")[sh.style] || sh.style;
-  const L = kind === "shoes" ? drawShoeShop(by, sh.lv, st) : kind === "vshoes" ? drawShoeShop(by, sh.lv, st, TICK_THEME)
-    : kind === "vclothes" ? drawBoutique(by, sh.lv, st, ATTIC_THEME) : drawSalon(by, st);
+  const L = kind === "shoes" ? drawShoeShop(by, sh.lv, st) : kind === "vshoes" ? drawTick(by, sh.lv, st)
+    : kind === "vclothes" ? drawAttic(by, sh.lv, st) : drawSalon(by, st);
   shopCache[kind] = { k, L }; return L;
 }
 const SHOP_W = { shoes: SPW, salon: SLW, vclothes: BTW, vshoes: SPW };
