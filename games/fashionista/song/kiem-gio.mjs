@@ -21,6 +21,7 @@ import { boutiqueStock, boutiqueToday, rackOf, rackItems, discountOn, priceIn, d
 import { mustSleep } from "./dong-ho.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
+import { PEOPLE, cleanInbox, addMsg, unreadCount, markRead, threadsOf, seedInbox, postsOn, feedAt, SPOTS, INBOX_MAX } from "./dien-thoai.js";
 let pass = 0, fail = 0;
 function eq(name, got, want) {
   const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -564,6 +565,29 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.3b: lục giá, lưu ván, mở lại giữ kệ và giá đã lục", (() => { const d1 = dig(ss, "boots").shelf, back = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 7, min: 600 }, { place: { where: "shoeshop", x: 120 }, shops: { shoes: d1 } })))); return [back.place.where, shopToday("shoes", 7, back.shops.shoes, CATALOG, 2).dug, shopToday("shoes", 7, back.shops.shoes, CATALOG, 2).codes.join() === ss.codes.join()]; })(), ["shoeshop", ["boots"], true]);
   eq("3.3b: ván chưa vào hai tiệm thì không ghi shops", "shops" in makeSave({}, [], { day: 1, min: 500 }, {}), false);
   eq("3.3b: trả tiền ở tiệm giày", (() => { const c = ss.codes.find((x) => itm(x).rarity === "common"); const r = payBasket([c], ss, 100, new Set(), CATALOG); return [r.ok, r.coins, r.owned.has(c)]; })(), [true, 60, true]);
+}
+
+// ---- phiên 3.3c: điện thoại (tin nhắn, bảng tin Innex) ----
+{
+  const box0 = seedInbox([], { day: 5, min: 600 }, 1, LEVELS);
+  eq("3.3c: máy mới có 3 tin chào, chưa đọc", [box0.length, unreadCount(box0), box0.every((m) => m.k === "hi")], [3, 3, true]);
+  eq("3.3c: gieo lại không nhân đôi tin", seedInbox(box0, { day: 9, min: 0 }, 1, LEVELS).length, 3);
+  const box3 = seedInbox([], { day: 20, min: 600 }, 3, LEVELS);
+  eq("3.3c: ván cũ cấp 3 được bù tin chúc mừng cấp 2 (Rose), 3 (Kai), đã đọc", box3.filter((m) => m.k === "lv").map((m) => [m.from, m.n, m.read]), [["rose", 2, true], ["kai", 3, true]]);
+  eq("3.3c: tin lên cấp không trùng", addMsg(box3, { from: "rose", day: 21, k: "lv", n: 2 }).length, box3.length);
+  const box = addMsg(box0, { from: "kai", day: 6, min: 30, k: "lv", n: 3 });
+  eq("3.3c: cuộc trò chuyện mới nhất lên đầu", threadsOf(box).map((t) => t.from), ["kai", "rose", "mira"]);
+  eq("3.3c: đọc thread Kai thì chỉ Kai hết chưa đọc", [unreadCount(markRead(box, "kai")), threadsOf(markRead(box, "kai"))[0].unread], [2, 0]);
+  eq("3.3c: ván hỏng: bỏ tin lạ, giữ tin đúng", cleanInbox([{ from: "bob", day: 1, k: "hi" }, { from: "mira", day: "x", k: "hi" }, { from: "mira", day: 2, k: "spam" }, { from: "kai", day: 3, k: "lv", n: 3, read: 1 }]), [{ from: "kai", day: 3, min: 0, k: "lv", n: 3, read: true }]);
+  eq("3.3c: hộp tin giữ tối đa INBOX_MAX", (() => { let b = []; for (let i = 0; i < 80; i++) b = addMsg(b, { from: "kai", day: i, k: "lv", n: i }); return b.length; })(), INBOX_MAX);
+  eq("3.3c: tin nhắn lưu qua ván", readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 6, min: 0 }, { social: { followers: 0, inbox: box } })))).social.inbox.length, 4);
+  eq("3.3c: ván cũ chưa có inbox đọc ra hộp rỗng", cleanSocial({ followers: 10 }).inbox, []);
+  eq("3.3c: bài Innex cố định theo ngày", JSON.stringify(postsOn(12)) === JSON.stringify(postsOn(12)), true);
+  const all = []; for (let d = 1; d <= 200; d++) all.push(...postsOn(d));
+  eq("3.3c: bài đăng đúng chỗ, đúng khung giờ của chỗ đó", all.every((p) => { const sp = SPOTS[p.who].find((s) => s.x === p.x); return sp && p.min >= sp.h[0] * 60 && p.min < sp.h[1] * 60; }), true);
+  eq("3.3c: ai cũng có đăng, không ngày nào quá 3 bài", [PEOPLE.every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 3], [true, true]);
+  eq("3.3c: bài hôm nay chưa tới giờ thì chưa hiện", feedAt({ day: 30, min: 7 * 60 }).some((p) => p.day === 30), false);
+  eq("3.3c: bảng tin chỉ lấy 3 ngày gần nhất, mới nhất lên đầu", (() => { const f = feedAt({ day: 30, min: 23 * 60 }); return [f.every((p) => p.day >= 28), f.every((p, i) => i === 0 || f[i - 1].day * 1440 + f[i - 1].min >= p.day * 1440 + p.min)]; })(), [true, true]);
 }
 
 const real = { pass, fail };

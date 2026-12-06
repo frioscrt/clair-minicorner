@@ -4,6 +4,8 @@
 // Ván riêng của Fashionista, không đọc ván Your Idol.
 // Số liệu (mốc follower, follower mỗi việc) là Claude đặt, cân bằng máy mô phỏng ở kiem-gio.mjs; Clair duyệt.
 
+import { cleanInbox } from "./dien-thoai.js";
+
 // ---------- cấp ----------
 // zone: khu mở trên bản đồ (id trong ZONES của ban-do.js); "week" = Port Lumi Fashion Week (cấp 6, chưa làm)
 // from: ai nhắn chúc mừng lúc lên cấp
@@ -35,7 +37,8 @@ export const GAIN = {
 
 // ---------- ván ----------
 export const POSTS_KEPT = 12;   // trang cá nhân giữ 12 bài gần nhất (có ảnh nhỏ)
-export const defaultSocial = () => ({ followers: 0, postDay: 0, seenLv: 1, posts: [], last: {} });
+// inbox: tin nhắn trong điện thoại (song/dien-thoai.js, phiên 3.3c)
+export const defaultSocial = () => ({ followers: 0, postDay: 0, seenLv: 1, posts: [], last: {}, inbox: [] });
 export function cleanSocial(s) {
   const d = defaultSocial();
   if (!s || typeof s !== "object") return d;
@@ -43,7 +46,7 @@ export function cleanSocial(s) {
   const last = {};
   if (s.last && typeof s.last === "object") for (const k in s.last) if (Number.isFinite(+s.last[k])) last[k] = Math.floor(+s.last[k]);
   const posts = Array.isArray(s.posts) ? s.posts.filter((p) => p && Number.isFinite(+p.day)).slice(0, POSTS_KEPT) : [];
-  return { followers: f, postDay: Math.max(0, Math.floor(+s.postDay || 0)), seenLv: Math.max(1, Math.min(levelOf(f), Math.floor(+s.seenLv || 1))), posts, last };
+  return { followers: f, postDay: Math.max(0, Math.floor(+s.postDay || 0)), seenLv: Math.max(1, Math.min(levelOf(f), Math.floor(+s.seenLv || 1))), posts, last, inbox: cleanInbox(s.inbox) };
 }
 // cộng follower (không bao giờ trừ). Trả về ván mới; up = cấp mới nếu vừa lên cấp, không thì 0
 export function addFollowers(social, n) {
