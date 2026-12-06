@@ -246,7 +246,12 @@ h2::before{content:"✦ ";color:var(--pink)}
 .polaroid{background:#fff;padding:9px 9px 38px;box-shadow:0 0 0 3px var(--ink),4px 6px 0 rgba(40,22,34,.25);transform:rotate(-2deg);position:relative;margin:6px}
 .polaroid canvas{display:block;width:clamp(150px,34dvh,240px);aspect-ratio:120/150;image-rendering:pixelated}
 .polaroid span{position:absolute;left:0;right:0;bottom:4px;padding:0 6px;text-align:center;font:400 17px/.95 var(--pxf);color:var(--ink)}
-.poses{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.poses b{font:400 16px/1 var(--pxf);margin-right:2px}.pose{font-size:12px;padding:3px 7px;min-height:0}.pose[aria-pressed=true]{background:#ff8fab;color:#fff}
+.ptabs{display:flex;gap:4px;margin:8px 0 0}.ptabs button{flex:1;margin:0;min-width:0;min-height:0;padding:5px 8px;font:400 17px/1 var(--pxf);border-radius:10px 10px 0 0;box-shadow:none;background:#f3e6dc;color:#8a6a78}.ptabs [aria-selected=true]{background:#ffe3ea;color:var(--ink)}
+.pname{margin:-2px 0 6px;font-size:13px;text-align:center;color:#8a6a78}
+.pgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px;background:#ffe3ea;border-radius:0 0 10px 10px;margin-bottom:6px}
+@media (max-height:430px){.pic canvas{max-width:24px}.pgrid.face .pic canvas{max-width:30px}}.pgrid[hidden]{display:none}
+.pic{margin:0;min-height:0;padding:2px;background:#fff;border-radius:8px;box-shadow:0 0 0 2px #f0d0da;display:grid;place-items:center}.pic canvas{display:block;width:100%;max-width:34px;aspect-ratio:52/144;image-rendering:pixelated}
+.pgrid.face .pic canvas{max-width:40px;aspect-ratio:1}.pic[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px #ff8fab}
 .stars{font:400 42px/1 var(--pxf);color:#f2b83a;letter-spacing:4px;text-shadow:0 2px 0 #8a5a1a}
 .stars i{font-style:normal;color:#ddd2da;text-shadow:none}
 .card .say{--f:var(--paper);padding:8px 12px;border-radius:12px;font-size:20px;color:var(--ink)}
@@ -696,7 +701,7 @@ function viewFrame(i) {
       <div class="row"><button class="pink" data-yes>${tr("galWear")}</button><button data-no>${tr("back")}</button></div></div></div>`, "gallery");
   paintPhoto($("photoCv"), sh, migrateLook(b.look), b.stars, photoSeason(b), b.pose, b.expr);
   const c = $("sheetCard");
-  bindPhoto(c, { pose: b.pose || null, expr: b.expr || null }, (ph) => {
+  bindPhoto(c, { pose: b.pose || null, expr: b.expr || null }, migrateLook(b.look), (ph) => {
     if (ph.pose) b.pose = ph.pose; if (ph.expr) b.expr = ph.expr; persist();
     paintPhoto($("photoCv"), sh, migrateLook(b.look), b.stars, photoSeason(b), b.pose, b.expr);
   });
@@ -1653,16 +1658,29 @@ function kaiJobLine() {
 const photoSeason = (b) => b && b.day ? seasonOf(b.day) : season();
 // chụp ảnh: chọn dáng và biểu cảm (Clair 06/12). ph = { pose, expr }; expr null = biểu cảm đi kèm dáng
 const PHOTO_EXPR = ["smile", "happy", "laugh", "closedSmile", "wink", "cheerful", "excited", "adorable", "inLove", "confident", "proud", "surprised"];
-const photoRows = () => `<div class="poses" role="group" aria-label="${tr("poseT")}"><b>${tr("poseT")}</b>${Object.entries(POSES).map(([k, p]) => `<button class="pose" data-pose="${k}">${LL({ en: p.name, vi: p.vi })}</button>`).join("")}</div>
-  <div class="poses" role="group" aria-label="${tr("exprT")}"><b>${tr("exprT")}</b>${PHOTO_EXPR.map((k) => `<button class="pose" data-expr="${k}">${LL({ en: EXPRESSION[k].name, vi: EXPRESSION[k].vi })}</button>`).join("")}</div>`;
-function bindPhoto(c, ph, onChange) {
-  const ps = [...c.querySelectorAll("[data-pose]")], es = [...c.querySelectorAll("[data-expr]")];
+// gọn lại 06/12 (Clair chê 18 nút chữ loạn): hai tab Dáng / Biểu cảm, mỗi tab một hàng nút hình nhỏ vẽ Lina đang mặc bộ đó;
+// tên dáng + biểu cảm đang chọn hiện một dòng dưới hàng nút, tên từng nút nằm ở title + aria-label
+const POSE_CROP = [10, 0, 52, 144], FACE_CROP = [16, 10, 40, 40];
+const photoRows = () => `<div class="ptabs" role="tablist"><button role="tab" data-ptab="pose" aria-selected="true">${tr("poseT")}</button><button role="tab" data-ptab="expr" aria-selected="false">${tr("exprT")}</button></div>
+  <div class="pgrid" role="group" data-pane="pose" aria-label="${tr("poseT")}">${Object.entries(POSES).map(([k, p]) => { const n = LL({ en: p.name, vi: p.vi }); return `<button class="pic" data-pose="${k}" title="${n}" aria-label="${n}"><canvas></canvas></button>`; }).join("")}</div>
+  <div class="pgrid face" role="group" data-pane="expr" aria-label="${tr("exprT")}" hidden>${PHOTO_EXPR.map((k) => { const n = LL({ en: EXPRESSION[k].name, vi: EXPRESSION[k].vi }); return `<button class="pic" data-expr="${k}" title="${n}" aria-label="${n}"><canvas></canvas></button>`; }).join("")}</div>
+  <p class="pname" aria-live="polite"></p>`;
+function bindPhoto(c, ph, lk, onChange) {
+  const ps = [...c.querySelectorAll("[data-pose]")], es = [...c.querySelectorAll("[data-expr]")], tabs = [...c.querySelectorAll("[data-ptab]")];
+  dropJobs("photo");
+  ps.forEach((b) => paintLater(b.querySelector("canvas"), { ...lk, pose: b.dataset.pose }, POSE_CROP, "photo"));
+  es.forEach((b) => paintLater(b.querySelector("canvas"), { ...lk, expr: b.dataset.expr }, FACE_CROP, "photo"));
   const mark = () => {
-    const e = ph.expr || (POSES[ph.pose] && POSES[ph.pose].expr);
+    const e = ph.expr || (POSES[ph.pose] && POSES[ph.pose].expr), p = POSES[ph.pose], x = EXPRESSION[e];
     ps.forEach((b) => b.setAttribute("aria-pressed", b.dataset.pose === ph.pose));
     es.forEach((b) => b.setAttribute("aria-pressed", b.dataset.expr === e));
+    c.querySelector(".pname").textContent = [p && LL({ en: p.name, vi: p.vi }), x && LL({ en: x.name, vi: x.vi })].filter(Boolean).join(" · ");
   };
   mark();
+  tabs.forEach((t) => t.onclick = () => {
+    tabs.forEach((u) => u.setAttribute("aria-selected", u === t));
+    c.querySelectorAll("[data-pane]").forEach((g) => g.hidden = g.dataset.pane !== t.dataset.ptab);
+  });
   ps.forEach((b) => b.onclick = () => { ph.pose = b.dataset.pose; mark(); onChange(ph); });
   es.forEach((b) => b.onclick = () => { ph.expr = b.dataset.expr; mark(); onChange(ph); });
 }
@@ -1735,7 +1753,7 @@ function showPhoto(sh, res) {
     if (b) { b.pose = ph.pose; if (ph.expr) b.expr = ph.expr; else delete b.expr; persist(); }
     paintPhoto($("photoCv"), sh, shot, res.stars, season(), ph.pose, ph.expr);
   };
-  draw(); bindPhoto($("sheetCard"), ph, draw);
+  draw(); bindPhoto($("sheetCard"), ph, shot, draw);
   $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
   react(res.stars >= 3 ? "excited" : "happy", 4000);
 }
