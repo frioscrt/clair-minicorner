@@ -5,12 +5,12 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 ## Đang treo
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 - [ ] Các ý tớ đề xuất, Clair chưa chốt:
-  - Ảnh nhỏ của túi, vòng tay cắt cả thân người mẫu (cách cắt của kho Fashionista), nhìn hơi rối. Có thể vẽ riêng ảnh món cho tiệm này.
   - Số lượt sai và mốc cấp là tớ đặt tạm (xem dưới), Clair chơi thử rồi chỉnh.
   - Mua thêm hàng bằng xu (như kệ bên Lumi Boutique), khách quen Mira/Kai ghé, Juno nhắn tin.
 - [ ] Sau này Fashionista import `bo-suu-tap.js` + `lat-hinh.js` cho việc làm thêm ở tiệm giày của Lina (tin tuyển dụng).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 2): Clair thấy ảnh pixel cắt từ người mẫu khó chọn, bảo dùng bản kho đồ vẽ. Giờ mọi ảnh món (kệ quiz, thẻ lật, ảnh quảng cáo) lấy icon vẽ sẵn của Fashionista `games/fashionista/icon/hinh/<ô>/<tên>.png` (đủ cả 170 món tiệm dùng). Icon nào thiếu hoặc tải hỏng thì tự lùi về ảnh cắt cũ (đã thử chặn icon giày: lùi đúng). Hàm `iconUrl` trong `nguoi.js`.
 - 06/12/2026: Bản đầu chơi được. Clair chốt 1A 2A 3A 4A, mục 5 ok.
   - Tên tiệm **Lumi Sparkle**, chủ là NPC mới **chị Juno** (gu street/y2k: tóc bob tím, hoodie lửng, khuyên vòng). Juno vẽ trong `nguoi.js`, chưa thêm vào danh sách NPC của Fashionista.
   - Một ngày: vào tiệm thấy **bảng trend** ghim trên tường (3 nhãn, vd #Đi biển #Concert #Cute, cố cho có cả style lẫn dịp) → mỗi nhãn một **bộ sưu tập** 4 câu → các bộ đạt mở **màn chụp quảng cáo** (lật hình) → về tiệm nhận hoá đơn.
@@ -27,4 +27,5 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 - Đồng hồ đếm ngược cho màn lật hình (3C; Clair vừa bỏ đồng hồ bên Café).
 
 ## Đã xong
-- Bản đầu (06/12/2026).
+- Bản đầu (06/12/2026, PR #84).
+- Ảnh món dùng icon kho đồ vẽ (06/12/2026).
