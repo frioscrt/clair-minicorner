@@ -145,6 +145,8 @@ import { iconURL } from "./icon.js";
 import { CORNER } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
+import * as SND from "../chung/am-thanh.js";
+import { dryerOn, dryerMove, dryerOff, foam } from "./am-thanh.js";
 import { linaPic, suriPic, guestBase, guestPic, headPic, toCanvas, W, H, HEAD, THUMB, setLinaFace } from "./nguoi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -179,6 +181,7 @@ function nextGuest() {
   shift.i++;
   if (shift.i >= shift.list.length) { shift.guest = null; setTimeout(SHIFT ? shiftOver : showSummary, 600); return; }
   const q = shift.list[shift.i];
+  SND.play("curl-door");
   shift.guest = { ...q, base: guestBase(q.seed), h: { ...q.from }, x: DOOR_X, state: "in", t: 0, expr: "smile", line: pick(tr("ask"), () => (q.seed % 991) / 991) };
 }
 
@@ -275,7 +278,7 @@ function openWork() {
   renderWork();
 }
 const ic = (id, cls = "ic") => `<img class="${cls}" src="${iconURL(id)}" alt="">`;
-function say(s, warn = false) { work.say = s; work.warn = warn; $("suriT").textContent = s; $("suri").classList.toggle("warn", warn); }
+function say(s, warn = false) { if (warn) SND.play("err"); work.say = s; work.warn = warn; $("suriT").textContent = s; $("suri").classList.toggle("warn", warn); }
 function apply(res) {
   const gst = shift.guest;
   if (!res.ok) { say(tr("why." + res.why), true); return false; }
@@ -342,21 +345,23 @@ $("tools").addEventListener("click", (e) => {
     work.tool = id; startRub("dry"); return;
   }
   work.tool = work.tool === id ? null : id;
+  SND.play("tap");
   renderWork();
 });
 $("tray").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const h = shift.guest.h, d = b.dataset;
   if (d.wash != null) startRub("wash", d.wash === "1");
-  else if (d.cut) { if (d.cut !== h.cut) apply(cut(h, d.cut)); }
-  else if (d.perm) apply(perm(h, d.perm));
-  else if (d.dye) apply(dye(h, d.dye));
-  else if (d.form != null) apply(style(h, d.form || null));
-  else if (d.acc != null) apply(accessorize(h, d.acc || null));
+  else if (d.cut) { if (d.cut !== h.cut && apply(cut(h, d.cut))) SND.play("curl-snip"); }
+  else if (d.perm) { if (apply(perm(h, d.perm))) { SND.play("curl-spray"); SND.play(d.perm === "straight" ? "curl-straight" : "curl-boing", { i: d.perm === "curly" ? 1 : 0, at: 0.35 }); } }
+  else if (d.dye) { if (apply(dye(h, d.dye))) SND.play("curl-dye"); }
+  else if (d.form != null) { if (apply(style(h, d.form || null))) SND.play(d.form ? "curl-updo" : "curl-undo"); }
+  else if (d.acc != null) { if (apply(accessorize(h, d.acc || null))) SND.play(d.acc ? "curl-clip" : "close"); }
 });
 // xoa bọt / sấy: kéo ngón tay (hoặc chuột) trên gương cho tới khi đầy thanh
 function startRub(kind, treat = false) {
   work.rub = { kind, treat, p: 0, marks: [] };
+  if (kind === "wash") SND.play("curl-spray"); else dryerOn();
   say(tr(kind === "wash" ? "rub" : "rubDry"));
   $("fx").classList.add("rub");
   renderWork();
@@ -370,6 +375,7 @@ function rubAt(e, tap) {
   lastPt = [x, y];
   const rub = work.rub;
   rub.p = Math.min(1, rub.p + (d / 700) * (1 + (fx[rub.kind === "wash" ? "washSpeed" : "drySpeed"] || 0)));
+  if (rub.kind === "wash") { if (tap || d > 0.5) foam(); } else dryerMove(d);
   rub.marks.push([x, y, rub.kind === "wash" ? 2 + Math.random() * 3 : 3 + Math.random() * 2]);
   if (rub.marks.length > 90) rub.marks.shift();
   drawFx();
@@ -379,8 +385,8 @@ function rubAt(e, tap) {
 function finishRub() {
   const gst = shift.guest, rub = work.rub;
   work.rub = null; lastPt = null; $("fx").classList.remove("rub");
-  if (rub.kind === "wash") { gst.h = wash(gst.h, rub.treat).h; work.tool = null; say(tr("rinsed")); }
-  else { gst.h = dry(gst.h).h; work.tool = null; say(tr("dried")); }
+  if (rub.kind === "wash") { gst.h = wash(gst.h, rub.treat).h; work.tool = null; say(tr("rinsed")); SND.play("curl-rinse"); }
+  else { gst.h = dry(gst.h).h; work.tool = null; say(tr("dried")); dryerOff(); SND.play("curl-fluffy"); }
   renderWork();
 }
 $("fx").addEventListener("pointerdown", (e) => { lastPt = null; rubAt(e, true); });
@@ -400,8 +406,11 @@ function finishGuest() {
   shift.earned += pay.fee + pay.tip;
   const cx = gst.x + W / 2, t0 = performance.now();
   if (!SHIFT) floats.push({ s: "+" + pay.fee, x: cx, y: FLOOR - H - 18, t0: t0 + 300, col: "#ffd86b" });   // chế độ ca: tiền công là của tiệm
+  for (let k = 0; k < s.stars; k++) SND.play("star", { i: k, at: 0.3 + k * 0.2 });
+  SND.play(SHIFT ? "coin" : "buy", { at: 0.35 + s.stars * 0.2 });
+  if (pay.tip) SND.play("coins-small", { at: 0.75 + s.stars * 0.2 });
   if (pay.tip) floats.push({ s: "+" + pay.tip + " " + tr("tip"), x: cx, y: FLOOR - H - 2, t0: t0 + 700, col: "#ff8fab" });
-  $("work").hidden = true; work = null;
+  $("work").hidden = true; work = null; dryerOff();
   updateHud();
 }
 
@@ -443,7 +452,7 @@ function openList(n) {
 
 // ---------- hộp thoại ----------
 let onClose = null;
-function sheet(html, close = null) { $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+function sheet(html, close = null) { SND.play("open"); $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
 function closeSheet() { $("sheet").hidden = true; const f = onClose; onClose = null; if (typeof f === "function") f(); }
 $("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") && onClose !== "lock") closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
@@ -491,7 +500,7 @@ function showCorner() {
     cat: CORNER, corner, coins: save.coins, lv: levelOf(save.xp).level, QW, QH, drawScene: drawShopScene,
     t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
     icon: (id) => iconURL(id),
-    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); lastHud = ""; updateHud(); },
+    onChange: (c, coins) => { SND.play(coins < save.coins ? "buy" : "tap"); setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); lastHud = ""; updateHud(); },
     onClose: () => showOpen(),
   });
 }
@@ -503,6 +512,7 @@ function showSummary() {
     <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
     ${best ? `<p>★ ${tr("best")}</p>` : ""}${after.level > before.level ? `<p>🎉 ${tr("lvUp", { n: after.level, g: after.guests, t: newAt(after.level) })}</p>` : ""}
     <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
+  SND.play(after.level > before.level ? "lvup" : "notify", { at: 0.15 });
   $("sheetCard").querySelector("[data-next]").onclick = () => {
     save = endDay(save, s); persist(); shift = null; onClose = null; closeSheet(); lastHud = ""; updateHud(); showOpen();
   };
@@ -517,12 +527,19 @@ function showMenu(back = null) {
   sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
       <button class="pink" data-back>${tr("back")}</button>
       <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
-      <button data-lang>${tr("lang")}</button><a class="btn" href="../../">${tr("home")}</a></div>
+      <button data-lang>${tr("lang")}</button>
+      <button class="butter" data-snd aria-pressed="${SND.settings.sfx}">${tr(SND.settings.sfx ? "sfxOn" : "sfxOff")}</button>
+      <button class="butter" data-mus aria-pressed="${SND.settings.music}">${tr(SND.settings.music ? "musOn" : "musOff")}</button>
+      <a class="btn" href="../../">${tr("home")}</a></div>
     <div class="info px"><p>${tr("menuInfo", { d: save.day, c: save.coins, s: save.served, x: save.xp })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
   const q = (s) => $("sheetCard").querySelector(s);
   q("[data-back]").onclick = closeSheet;
   q("[data-save]").onclick = saveBackup;
   q("[data-load]").onclick = () => $("restoreFile").click();
+  // công tắc Tiếng / Nhạc dùng chung với Fashionista và các tiệm khác (lưu ở máy)
+  const sw = (b, on, k) => { b.textContent = tr(on ? k + "On" : k + "Off"); b.setAttribute("aria-pressed", on); };
+  q("[data-snd]").onclick = (e) => { const on = !SND.settings.sfx; SND.settings.setSfx(on); sw(e.currentTarget, on, "sfx"); SND.play("toggle"); };
+  q("[data-mus]").onclick = (e) => { const on = !SND.settings.music; SND.settings.setMusic(on); sw(e.currentTarget, on, "mus"); SND.play("toggle"); };
   q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); if (work) renderWork(); showMenu(back); };
 }
 $("menuBtn").onclick = () => showMenu(!shift ? showOpen : shift.guest == null && shift.i >= shift.list.length ? showSummary : null);
@@ -559,6 +576,7 @@ if (SPEED > 1) window.__lc = { state: () => shift && shift.guest && { state: shi
   setXp: (x) => { save = makeSave({ ...save, xp: x }); lastHud = ""; updateHud(); } };
 
 translate();
+SND.music("salon");   // chế độ ca: bộ chung tự bỏ qua, nhạc Fashionista vẫn chạy
 if (SHIFT) { $("menuBtn").hidden = true; document.title = "Lumi Curl · " + tr("shiftTtl"); }
 showOpen();
 requestAnimationFrame(step);
