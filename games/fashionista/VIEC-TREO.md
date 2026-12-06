@@ -19,7 +19,16 @@ Thứ tự làm, **mỗi dòng một phiên**:
 - [ ] 06/12 (Clair): **bản đồ nhìn từ trên xuống chia khu**: đã làm theo lựa chọn Clair chốt 06/12 (xem "Bản đồ Port Lumi" trong Phương án đã chốt), PR chờ Clair xem và gộp. Còn để sau: khu mới mở thì đổi `open` trong `ZONES` (`song/ban-do.js`) và vẽ phố cho khu đó; bản đồ chưa có ban đêm.
 - [ ] 06/12 (Clair): **Lina đi bộ + pose chụp ảnh** (Lina đứng đơ quá). Lina vẫn nhìn thẳng khi đi (514 món vẽ từ phía trước), chỉ chân bước, tay đánh, người nhún, đầu và mắt ngó về hướng đi. Prompt ChatGPT 2 tờ (A đi bộ, B 6 pose: chống hông, chữ V, vẫy tay, tay sau lưng, ôm má, nhấc gót) ở `thiet-ke/prompt-lina-dang.md`, ảnh Lina gửi kèm ở thư mục dự án `fashionista/dang-lina/`. Ảnh tham khảo đủ 2 tờ (đạt) ở `tham-khao/dang/`. **Đi bộ đã làm** (chờ Clair duyệt): `drawLina({...look, walk: 0..3, dir: ±1})` trong `lina-hd.js`, chân dời qua XF, tay đổi ARM/HAND, khung bước vẽ hai lần ghép hai nửa; váy dài quá gối thì không tách khe; game vẽ dần 8 khung trong nền (`linaPose` trong `index.html`). **6 pose đã làm** (chờ Clair duyệt): `POSES` trong `lina-hd.js`, `drawLina({...look, pose})`; tay đặt theo vai/khuỷu/cổ tay, `front` = tay vẽ lại đè tóc/mặt (`repaint` trong `hd.js`), bàn tay xoè/chữ V. Clair duyệt pose 06/12, chê biểu cảm đi kèm không hợp nên chốt: lúc chụp tự chọn cả dáng lẫn biểu cảm. Sau khi chụp với Kai, ảnh có hàng Dáng (6) và hàng Biểu cảm (12, `PHOTO_EXPR` trong `index.html`), dáng đầu ngẫu nhiên; ảnh đẹp nhất nhớ cả hai (`best[id].pose`, `best[id].expr`), đổi được trong phòng trưng bày; tay áo theo nhóm `armL/armR`, `slL/slR`. Lumis Café mượn drawLina nên giữ tương thích (không truyền dáng thì vẽ như cũ).
 - [ ] 06/12 (Clair): tấm ảnh sau khi chụp nhìn loạn vì hai hàng nút Dáng + Biểu cảm (18 nút chữ). Để sau sửa cho gọn (gợi ý: nút hình nhỏ thay chữ, hoặc tab Dáng / Biểu cảm).
-- [ ] Đợt 3 như "Phương án đã chốt"
+- [ ] **Đợt 3** (Clair chốt 06/12, xem "Đợt 3: lên cấp, follower, mở 4 khu" trong Phương án đã chốt). Mỗi dòng một phiên, làm theo thứ tự:
+  - [ ] 3.1 Follower + cấp + Đăng bài ở gương + bảng trend mỗi sáng; follower từ việc cũ.
+  - [ ] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày.
+  - [ ] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp.
+  - [ ] 3.4 Vintage Market (cấp 2): phố, tiệm, NPC, đối thủ, đấu giá.
+  - [ ] 3.5 Boho Beach (cấp 3): phố, tiệm, NPC, đối thủ, rương ẩn.
+  - [ ] 3.6 Glass Office (cấp 4): phố, tiệm, NPC, đối thủ, hộp quà nhãn hàng.
+  - [ ] 3.7 Neon Y2K (cấp 5): phố, tiệm, NPC, đối thủ, sự kiện đêm.
+  - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
+  - Khu nào quá to cho một phiên (vẽ phố + vào trong tiệm + trò riêng) thì chia đôi.
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
 
 Tấm nào quá 60 món thì được chia đôi thành hai phiên.
@@ -70,6 +79,22 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 6. Nhà riêng (Claude đề xuất cách mở trước khi làm).
    - Chốt 06/12: **mua bằng xu, 1.500 xu** (Clair chọn trong 3 cách: mua bằng xu / được tặng khi đủ tiến độ / đủ tiến độ mới được mua). Toà "Coming soon" ở Maple Lane thành nhà rao bán (bảng FOR SALE ghi giá), mua xong thành **Maple House** của Lina, vào ở luôn.
    - Claude chọn tạm (Clair chưa phản đối): bên trong 3 phòng cuộn ngang: phòng thay đồ (tủ mở = phòng thử đồ, gương, 3 ma-nơ-canh mặc 3 bộ đầu của My closet, chạm để mặc), phòng ngủ (bố cục 10 chỗ như căn hộ), vườn (hoa theo mùa, bồn tắm chim, xích đu). Phòng may, phòng trưng bày để sau (cửa treo "Soon"). Căn hộ cũ vẫn giữ, ngủ ở đâu dậy ở đó. Kiểu nội thất mua một lần dùng cả hai nơi, mỗi nơi chọn riêng bằng Decorate.
+
+### Đợt 3: lên cấp, follower, mở 4 khu (chốt 06/12, Clair chọn 1A 2A 3 ok 4A 5a Dreamy 5bA 5cA 6B 7A 8A)
+
+Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt mặc định, khi làm thì cân lại và báo Clair.
+
+- **Follower** (hiện cạnh ô xu). Có từ: chụp với Kai (theo sao, ~20/50/100), thắng Runway (~100–300), tim NPC lên mốc 5 (+50) và 10 (+150), lục giá lần đầu mỗi giá mỗi ngày (vài follower), và việc mới **Đăng bài**. Không bao giờ bị trừ follower.
+- **Đăng bài:** chạm gương (căn hộ, Maple House) chụp bộ đang mặc đăng blog, mỗi ngày trong game 1 lần. Mượn cơ chế Your Idol (`games/your-idol/js/`, chỉ học cách tính, không bê năng lượng): mỗi sáng bảng trend 2–3 trend (style hoặc đề), độ nóng 1–5, sống 2–4 ngày, bắt trend ngày đầu ×2; follower = chất lượng bộ (chỉ số) × hợp trend × độ mới (món lâu chưa đăng thì cao). Không có thanh năng lượng (luật 05/12 giữ nguyên).
+- **6 cấp theo follower:** 1 Newbie 0 · 2 Rising 500 (mở Vintage Market) · 3 Trendsetter 2.000 (mở Boho Beach) · 4 Influencer 6.000 (mở Glass Office) · 5 Style Star 15.000 (mở Neon Y2K) · 6 Port Lumi Icon 40.000 (mở Fashion Week). Mỗi cấp khoảng 4–6 ngày trong game. Lên cấp hiện tấm chúc mừng + tin nhắn Madame Rose hoặc Kai. Khu mở thì đổi `open` trong `ZONES` (`song/ban-do.js`), mây + khoá tan.
+- **Vào trong tiệm** (Lumi Boutique, Lumi Home, tiệm 4 khu): phòng nhìn ngang như phòng may, có giá treo, kệ giày, tủ kính phụ kiện, quầy có chủ tiệm. Kệ 8 món của ngày chia ra từng chỗ; chạm giá Lina đi tới lục, **tốn 30 phút giờ game**, hiện món trên giá để mặc thử, mua ở quầy. Lục lần đầu mỗi giá mỗi ngày được vài follower, thỉnh thoảng có món giảm giá dưới đáy giá. Lumi Home: chạm đồ trưng bày (giường, đèn…) xem các kiểu. Ảnh Clair gửi (tiệm của Fashion Icon) chỉ là tham khảo cách chơi; hình, tên tự vẽ riêng.
+- **Tiệm mở dần đồ:** cấp 1–2 kệ chỉ có đồ thường và hiếm; từ cấp 3 mới có rất hiếm; mỗi cấp kệ thêm 2 món. Đồ giới hạn vẫn không bán ở tiệm.
+- **Chỉ số đồ:** 3 chỉ số 🌸 Sweet (cute, boho), 💎 Chic (elegant, office, vintage), ⚡ Cool (street, sporty, y2k); casual chia đều. Máy tự tính cho 514 món theo độ hiếm (thường 2–4, hiếm 5–7, rất hiếm 8–10) và style; món nhiều style chia điểm cho các chỉ số; Clair thấy sai thì sửa tay. Ô chọn đồ hiện icon + số.
+- **Tag ✨ Dreamy** cho đồ fantasy, hoá trang, theo mùa (82/85 món đã có style thường đi kèm, tính chỉ số theo style đó, **không cộng điểm**; 3 món chỉ có fantasy thì xếp tay). Dreamy không phải chỉ số: một số sự kiện giới hạn sẽ đòi bộ đồ có ít nhất x món Dreamy mới thắng được.
+- **Runway:** giữ cách giám khảo chấm hợp đề + hợp gu, cộng thêm phần **Sức hút**: mỗi trận đòi một chỉ số (vd "cần 💎 Chic"), cộng điểm chỉ số đó của cả bộ.
+- **Đối thủ lên cấp theo ngày:** cứ 7 ngày trong game lên một cấp, mặc bộ mới điểm cao hơn, nhưng không vượt cấp Lina + 1. Thắng lại đối thủ ở cấp mới được follower + xu (không ra lại quà đồ giới hạn), **15% ra bản vẽ món rất hiếm** cho phòng may.
+- **Mỗi khu:** phố nhìn ngang, tiệm bán style của khu (vào trong lục giá), 1 NPC bạn mới (gu, tim, giờ giấc), 1 đối thủ Runway mới, và 1 trò riêng lấy từ cách nhận đồ còn treo: Vintage Market **đấu giá** món hiếm với NPC (số 5) · Boho Beach **rương ẩn** trên bãi (số 2) · Glass Office **nhãn hàng gửi hộp quà bất ngờ** (số 9) · Neon Y2K **sự kiện đêm** ra đồ giới hạn (số 8). Chi tiết từng trò bàn lúc làm khu đó.
+- **Kết (cấp 6): Port Lumi Fashion Week**, sàn diễn lớn, đấu lần lượt 5 đối thủ đã lên cấp; thắng hết thì cảnh kết (Lina lên bìa tạp chí, pháo hoa), rồi chơi tiếp mãi.
 
 ### Đợt 1 nhiệm vụ: buổi chụp với Kai (chốt 06/12, Clair chọn 1A 2A 3A)
 
