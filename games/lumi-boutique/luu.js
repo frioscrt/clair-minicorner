@@ -1,6 +1,8 @@
 // Ván lưu của Lumi Boutique: riêng, không đọc không ghi ván game khác (như Lumis Café).
 // v1: { day: ca đang tới, coins, xp: tổng sao đã nhận (ra cấp), served: tổng khách, best: ca nhiều xu nhất,
-//       racks: các giá đã mở bằng xu (mã trong SHOP ở khach.js) }. Ván cũ chưa có racks thì coi như chưa mở giá nào.
+//       racks: các giá đã mở bằng xu (mã trong SHOP ở khach.js),
+//       corner: { owned: [id đồ đã mua], decor: { chỗ: id đồ đang đặt } } (góc Nâng cấp & trang trí, danh mục ở goc.js) }.
+// Ván cũ chưa có racks / corner thì coi như chưa mở giá nào, chưa mua gì.
 import { SHOP, shopOf } from "./khach.js";
 // Ván ghi khi xong một ca (mua giá thì ghi ngay); tắt game giữa ca thì ca đó làm lại từ đầu.
 export const KEY = "lumi-boutique";
@@ -8,9 +10,14 @@ export const BACKUP_AT = "lumi-boutique:backup-at";
 export const V = 1;
 
 const n0 = (x, min = 0) => Math.max(min, Math.floor(+x || 0));
+const cornerRaw = (c) => {
+  const o = c && typeof c === "object" ? c : {}, d = o.decor && typeof o.decor === "object" ? o.decor : {};
+  return { owned: Array.isArray(o.owned) ? o.owned.filter((x) => typeof x === "string") : [],
+    decor: Object.fromEntries(Object.entries(d).filter(([, v]) => typeof v === "string")) };
+};
 export function makeSave(s = {}) {
   return { v: V, day: n0(s.day, 1), coins: n0(s.coins), xp: n0(s.xp), served: n0(s.served), best: n0(s.best),
-    racks: SHOP.map((r) => r.id).filter((id) => Array.isArray(s.racks) && s.racks.includes(id)) };
+    racks: SHOP.map((r) => r.id).filter((id) => Array.isArray(s.racks) && s.racks.includes(id)), corner: cornerRaw(s.corner) };
 }
 // mua một giá: trừ xu, ghi giá vào ván (ván ghi ngay, không chờ hết ca)
 export function buyRack(save, id) {

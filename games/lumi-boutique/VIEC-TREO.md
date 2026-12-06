@@ -7,11 +7,16 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
   - Cảnh tường kệ đã làm, chờ Clair nhận xét. Chỗ tớ thấy còn yếu: 6 kệ khoá nhìn gần giống nhau; đầm Thanh lịch hơi cứng. Kệ vẽ bằng code trong `ke.js`, ảnh tham khảo ở project files `lumi-boutique/mo-gia/tham-khao-ke.png`.
   - Vẽ kệ mới lên khung cảnh tiệm (mở giá nào thì thấy thêm giá đó trong tiệm). Hiện mới chỉ có trong bảng phối đồ.
   - Khách đòi thêm màu yêu thích, ngân sách (2B, Clair để bản sau).
-  - Trang trí tiệm như Decorate bên Fashionista.
+  - Góc "Nâng cấp & trang trí": giá, cấp mở, danh sách món là số tạm tớ đặt (chỉnh ở `goc.js`), chờ Clair duyệt. Cảnh tường kệ (nút "Kệ đồ") vẫn vẽ tường hồng cũ, chưa theo đồ trang trí đã đặt.
   - Thêm salon làm tóc thành game riêng hoặc thành phòng trong tiệm (Clair 06/12: "làm tiệm quần áo trước").
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 3): Thêm góc "Nâng cấp & trang trí" (Clair duyệt: mỗi game làm thêm một góc, làm theo mẫu Lumi Curl, dùng chung `games/chung/goc-tiem*.js`).
+  - Nút tím "Nâng cấp & trang trí" trên màn mở cửa, cạnh nút "Kệ đồ". Màn toàn cảnh: trái là chính tiệm có Madame Rose và Lina, chọn món là thấy ngay (ướm thử trước khi mua), chạm chỗ nào trong tiệm là chọn chỗ đó; phải là sổ hai trang Trang trí / Nâng cấp.
+  - Trang trí 7 chỗ, mỗi chỗ 3 món mới + đồ cũ: tường (bạc hà 120, chấm bi tím 150, hoa văn vàng 250 cấp 2), sàn (gỗ 180, đá cẩm thạch 300 cấp 2), đèn (cầu kính 120, dây đèn ngôi sao 180, đèn chùm 400 cấp 3), bảng hiệu (bạc hà 80, tím 100, bảng đêm chữ vàng 300 cấp 2), tranh tường (poster Port Lumi 60, đồng hồ 90, tim neon 220 cấp 2), cây (xương rồng 80, hoa hồng 120, cây tròn tỉa 200 cấp 2), thảm (chấm tím 90, ngôi sao 140, thảm đỏ tới cửa 300 cấp 2). Đồ mặc định vẽ y hệt tiệm cũ (đã so từng điểm ảnh).
+  - Nâng cấp: túi giấy in tim 150 (khách 2–3★ tip +5), gương viền đèn 250 (3★ tip +10), máy hát nhỏ 400 cấp 2 (1★ cũng tip 5), thẻ khách quen 600 cấp 3 (+2 xu mỗi món khách mua). Túi, gương đèn, máy hát hiện hình trong tiệm. Icon 16 × 16 ở `icon.js`.
+  - Ván thêm trường `corner`, đi theo file sao lưu; ván cũ mở vẫn chạy. Máy kiểm: 76 đạt (thêm 14 ca góc tiệm, có ca cố ý sai).
 - 06/12/2026 (phiên 2): Mở thêm kệ đồ bằng xu. Clair chốt phương án A. Clair dặn: trong game gọi là **kệ**, không gọi "giá" (dễ lẫn với giá tiền).
   - Nút "Kệ đồ" trên màn mở cửa (chỉ mua giữa hai ca). 6 kệ, tự chọn thứ tự (`SHOP` trong khach.js): Boho, Street, Y2K, Thanh lịch 300 xu mỗi giá (12–15 món thường mang đúng style đó); giá đồ hiếm 900 xu từ cấp 2 (33 món); giá đồ rất hiếm 2.500 xu từ cấp 4 (11 món). Mua xong ghi ván ngay.
   - Mở giá style thì khách bắt đầu đòi style đó (khách chọn style trước rồi mới chọn dịp, nên style mới hay được đòi, khoảng 1/6 khách). Hai dịp mới Tiệc, Concert chỉ có sau khi mở giá Street (Concert), Y2K (cả hai), Thanh lịch (Tiệc), hiếm (cả hai), rất hiếm (Tiệc). Ngày đầu giữ y như bản đầu.
@@ -34,3 +39,4 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 ## Đã xong
 - Bản đầu (06/12/2026).
 - Mở thêm kệ đồ bằng xu (06/12/2026).
+- Góc Nâng cấp & trang trí (06/12/2026, chờ Clair duyệt giá).

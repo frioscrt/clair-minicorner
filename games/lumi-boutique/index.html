@@ -24,6 +24,7 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 button[disabled]{opacity:.5;cursor:default}
 .pink{--f:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
 .butter{--f:var(--butter)}
+.lav{--f:var(--lav)}
 
 #game{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
 .hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
@@ -138,6 +139,10 @@ import { drawShelf, KW, KH } from "./ke.js";
 import { heartPx } from "./tiem.js";
 import { linaPic, rosePic, guestLook, dressed, toCanvas, thumb, W, H } from "./nguoi.js";
 import { drawLina } from "../fashionista/lina-hd.js";
+import { CORNER, withBonus } from "./goc.js";
+import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
+import { openCorner } from "../chung/goc-tiem-ui.js";
+import { iconURL } from "./icon.js";
 
 const $ = (id) => document.getElementById(id);
 const cv = $("game"), g = cv.getContext("2d");
@@ -151,6 +156,9 @@ function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } ca
 // giá đồ = giá đầu + các giá đã mở bằng xu; tính lại khi mua giá hoặc mở file sao lưu
 let STOCK = stockOf(stockWith(save.racks));
 const restock = () => { STOCK = stockOf(stockWith(save.racks)); };
+// góc Nâng cấp & trang trí: đồ đã mua, đồ đang đặt, hiệu ứng (tip thêm, xu thêm mỗi món)
+let corner = cornerOf(save.corner, CORNER), fx = effects(corner, CORNER);
+function setCorner(c) { corner = c; fx = effects(corner, CORNER); paintRoom(); }
 
 // ---------- ca làm ----------
 // shift = { list: khách của ca, i: khách đang phục vụ, done: [{ stars, sales, tip }], earned, guest }
@@ -181,7 +189,8 @@ function guestPic(gst, walk, dir) {
 
 // ---------- nền tĩnh ----------
 const room = document.createElement("canvas"); room.width = QW; room.height = QH;
-drawRoom(room.getContext("2d"));
+function paintRoom() { drawRoom(room.getContext("2d"), decorOf(corner, CORNER), corner.owned); }
+paintRoom();
 
 // ---------- vòng lặp ----------
 let last = performance.now(), paused = false;
@@ -210,7 +219,7 @@ function tick(dt) {
 function draw(now) {
   g.drawImage(room, 0, 0);
   g.drawImage(rosePic(), ROSE_X, FLOOR - H - 14);
-  drawCounter(g);
+  drawCounter(g, corner.owned);
   const gst = shift && shift.guest;
   const lExpr = gst && gst.state === "pay" ? (gst.stars === 3 ? "excited" : "happy") : "smile";
   g.drawImage(linaPic(lExpr), LINA_X, FLOOR - H);
@@ -302,7 +311,7 @@ $("studio").addEventListener("pointerdown", (e) => { if (e.target === $("studio"
 function finishGuest() {
   const gst = shift.guest, s = score(pickO, gst.req);
   if (!s) return;
-  const pay = payFor(pickO, s.stars, gst.req);
+  const pay = withBonus(payFor(pickO, s.stars, gst.req), s.stars, fx);   // túi giấy, gương đèn, máy hát, thẻ khách quen
   gst.outfit = { ...pickO }; gst.stars = s.stars; gst.state = "pay"; gst.t = 0;
   gst.expr = s.stars === 3 ? "inLove" : s.stars === 2 ? "happy" : "speechless";
   gst.reply = `${pick(tr("r" + s.stars))}<div class="chips"><span class="chip">🛍️ ${tr("boughtN", { n: pay.n, m: pay.of })}</span></div>`;
@@ -355,10 +364,33 @@ function showOpen() {
   sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP", { g: lv.guests })}</p>
     <p>“${tr("roseHi")}” <i>— Madame Rose</i></p><p>${tr("rules")}</p>
     <p>${tr("lv", { n: lv.level })} · ${lv.to ? tr("xpTo", { a: save.xp - lv.from, b: lv.to - lv.from }) : tr("xpMax")}</p>
-    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-racks>${tr("racksBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-racks>${tr("racksBtn")}</button><button class="lav" data-corner>${tr("cornerBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
   $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
   $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
   $("sheetCard").querySelector("[data-racks]").onclick = showShop;
+  $("sheetCard").querySelector("[data-corner]").onclick = () => { onClose = null; closeSheet(); showCorner(); };
+}
+// ---------- góc Nâng cấp & trang trí (màn toàn cảnh dùng chung, ../chung/goc-tiem-ui.js) ----------
+const sceneRoom = document.createElement("canvas"); sceneRoom.width = QW; sceneRoom.height = QH;
+let sceneKey = "";
+function drawShopScene(c2, decor, cn, now, thumb) {
+  const key = JSON.stringify([decor, cn.owned]);
+  if (key !== sceneKey) { sceneKey = key; drawRoom(sceneRoom.getContext("2d"), decor, cn.owned); }
+  c2.drawImage(sceneRoom, 0, 0);
+  if (thumb) return;
+  c2.drawImage(rosePic(), ROSE_X, FLOOR - H - 14);
+  drawCounter(c2, cn.owned);
+  c2.drawImage(linaPic("smile"), LINA_X, FLOOR - H);
+}
+function showCorner() {
+  $("hint").hidden = true;
+  openCorner({
+    cat: CORNER, corner, coins: save.coins, lv: levelOf(save.xp).level, QW, QH, drawScene: drawShopScene,
+    t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
+    icon: (id) => iconURL(id),
+    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); lastHud = ""; updateHud(); },
+    onClose: () => showOpen(),
+  });
 }
 // ---------- mở thêm kệ bằng xu (chỉ giữa hai ca, từ màn mở cửa) ----------
 // Clair chốt 06/12: không dùng khung hộp thoại. Bấm "Kệ đồ" thì chuyển sang cảnh tường kệ toàn màn hình:
@@ -497,7 +529,7 @@ $("restoreFile").addEventListener("change", () => {
     if (!d) { toast(tr("bkBad")); return; }
     sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
       <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
-    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); restock(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); restock(); setCorner(cornerOf(save.corner, CORNER)); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
     $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
   };
   r.readAsText(f);
