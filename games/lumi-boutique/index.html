@@ -145,6 +145,8 @@ import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
 import { iconURL } from "./icon.js";
 import { sfx as snd, pickSound, settings as SNDSET, step as SNDstep, music } from "./am-thanh.js";
+import { pts } from "./khach.js";
+import { seen, markSeen, forget, guide, howTo, sceneRect } from "../chung/huong-dan.js";
 
 const $ = (id) => document.getElementById(id);
 const cv = $("game"), g = cv.getContext("2d");
@@ -184,7 +186,7 @@ let shift = null, floats = [];
 function newShift() {
   const lv = levelOf(save.xp);
   shift = { list: guestsFor(save.day, lv.guests, STOCK, stylesWith(save.racks), themesWith(save.racks)), i: -1, done: [], earned: 0, guest: null, wait: 0.6 };
-  floats = [];
+  floats = []; startTut();
 }
 function nextGuest() {
   shift.i++;
@@ -221,6 +223,7 @@ function step(now) {
 }
 function tick(dt) {
   if (!shift.guest) {
+    if (tutPraise) return;   // hướng dẫn: Madame Rose khen xong (bấm Hiểu rồi) mới có khách tiếp
     if (shift.i < shift.list.length) { shift.wait -= dt; if (shift.wait <= 0) nextGuest(); }
     return;
   }
@@ -254,6 +257,79 @@ function draw(now) {
   floats = floats.filter((f) => now - f.t0 < 1400);
   for (const f of floats) if (now >= f.t0) drawFloat(g, f.s, f.x, Math.round(f.y - (now - f.t0) / 40), f.col);
   placeBubble();
+  runGuide();
+}
+
+// ---------- hướng dẫn chơi lần đầu (Clair chọn kiểu B: Madame Rose nói ở khung dưới, ngón tay chỉ chỗ cần chạm) ----------
+// Chạy ở khách đầu tiên của lần chơi đầu. Tiệm không tính giờ, không phạt, nên không cần tạm ngưng gì.
+// Xong (hoặc Bỏ qua) thì nhớ lại, không hiện nữa. Chơi lại: Menu → Cách chơi → Chơi lại hướng dẫn.
+let tut = false, tutPraise = false, tutScroll = "";
+const startTut = () => { tut = !seen("lumi-boutique"); tutPraise = false; tutScroll = ""; };
+function endTut() { tut = false; tutPraise = false; markSeen("lumi-boutique"); guide.hide(); lastHud = ""; updateHud(); }
+let face = null;
+function roseFace() {   // mặt Madame Rose cắt từ hình đứng quầy
+  if (face) return face;
+  face = document.createElement("canvas"); face.width = face.height = 44;
+  face.getContext("2d").drawImage(rosePic(), 13, 14, 44, 44, 0, 0, 44, 44);
+  return face;
+}
+// món hợp nhất trên kệ đang mở (nhiều điểm đề + style nhất)
+const bestOn = (k, req) => STOCK[k].reduce((b, c) => (pts(itemOf(c), req) > pts(itemOf(b), req) ? c : b), STOCK[k][0]);
+function runGuide() {
+  if (!tut || !shift || !$("sheet").hidden || !$("shelves").hidden || document.querySelector(".gt, .hd-page")) { if (guide.on) guide.hide(); return; }
+  const base = { who: "Madame Rose", face: roseFace(), skip: tr("g.skip"), onSkip: endTut };
+  if (tutPraise) return guide.say({ ...base, skip: null, text: tr("g.praise", { n: shift.list.length }), btn: tr("g.ok"), onBtn: endTut });
+  const gst = shift.guest;
+  if (!gst || gst.state === "in" || gst.state === "out") return guide.say({ ...base, text: tr("g.door"), at: sceneRect(cv, QW, QH, [DOOR_X + 4, 40, 52, 152]), ring: true, hand: false });
+  if (gst.state !== "wait") return guide.hide();
+  const req = gst.req, t = tr("themeT." + req.theme), st = tr("styles." + req.style);
+  if ($("studio").hidden) return guide.say({ ...base, text: tr("g.ask", { t: tr("themes." + req.theme), s: st }), at: $("bubble").hidden ? null : $("bubble"), ring: true });
+  // trong bảng phối đồ: chỉ kệ còn thiếu, rồi chỉ món hợp nhất trên kệ đó, đủ bộ thì chỉ nút Xong
+  const o = pickO, tabBtn = (k) => $("tabs").querySelector(`[data-tab="${k}"]`);
+  if (complete(o)) return guide.say({ ...base, text: tr("g.done"), at: $("doneBtn"), ring: true });
+  let want;
+  if (!o.top && !o.dress) want = ["top", "dress"];
+  else if (!o.dress && !o.bottom && !o.skirt) want = ["bottom", "skirt"];
+  else want = ["shoes"];
+  if (!want.includes(tab)) {
+    const text = want[0] === "bottom" ? tr("g.tabLow") : tr("g.tab", { r: tr("racks." + want[0]) });
+    return guide.say({ ...base, text, at: tabBtn(want[0]), ring: true });
+  }
+  const best = $("items").querySelector(`[data-code="${CSS.escape(bestOn(tab, req))}"]`);
+  if (best && tutScroll !== tab) { tutScroll = tab; best.scrollIntoView({ block: "start" }); }
+  // khung nói nằm dưới, trừ khi nó che mất hàng biểu tượng của món (màn hình thấp) thì lên trên
+  const r = best && best.getBoundingClientRect(), bh = document.querySelector(".hd-box")?.offsetHeight || 90;
+  const place = r && r.bottom > innerHeight - bh - 14 ? "top" : "bot";
+  guide.say({ ...base, text: tr("g.item", { a: EMOJI[req.theme] + " " + t, b: EMOJI[req.style] + " " + st }), at: best, ring: true, place });
+}
+
+// ---------- trang Cách chơi (mở từ Menu) ----------
+function showHowTo(back) {
+  onClose = null; $("sheet").hidden = true;
+  const crop = (src, x, y, w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(src, x, y, w, h, 0, 0, w, h); return c; };
+  // 1: khách đứng chờ, có bong bóng nhỏ; 2: một món trên kệ; 3: khách mặc đủ bộ; 4: ba sao + xu
+  const look = guestLook(null, 7), req = { theme: "beach", style: "casual" };
+  const ask = document.createElement("canvas"); ask.width = 72; ask.height = 100;
+  { const c = ask.getContext("2d"); c.imageSmoothingEnabled = false; c.drawImage(toCanvas(drawLina({ ...look, expr: "smile" })), 0, 26, 72, 74, 0, 26, 72, 74);
+    c.fillStyle = "#5a3a4a"; c.fillRect(14, 0, 44, 24); c.fillStyle = "#fff"; c.fillRect(16, 2, 40, 20); c.fillStyle = "#5a3a4a"; c.fillRect(33, 24, 6, 3);
+    c.font = "13px sans-serif"; c.textBaseline = "middle"; c.fillText(EMOJI[req.theme], 18, 12); c.fillText(EMOJI[req.style], 37, 12); }
+  const outfit = { top: STOCK.top[0], bottom: STOCK.bottom[0], shoes: STOCK.shoes[0] };
+  const pick1 = thumb(bestOn("top", req));
+  const full = crop(toCanvas(drawLina({ ...dressed(look, outfit), expr: "inLove" })), 0, 20, 72, 124);
+  const stars = document.createElement("canvas"); stars.width = 40; stars.height = 24;
+  { const c = stars.getContext("2d"); for (let i = 0; i < 3; i++) starPx(c, 3 + i * 12, i === 1 ? 2 : 5, true);
+    c.fillStyle = "#5a3a4a"; c.fillRect(14, 16, 12, 8); c.fillStyle = "#ffd34a"; c.fillRect(15, 17, 10, 6); c.fillStyle = "#e0a030"; c.fillRect(19, 18, 2, 4); }
+  howTo({
+    title: tr("g.howT"), note: tr("g.howNote"), ok: tr("g.ok"), replay: SHIFT ? null : tr("g.replay"),
+    cards: [
+      { pic: ask, title: tr("g.h1"), text: tr("g.h1d") },
+      { pic: pick1, title: tr("g.h2"), text: tr("g.h2d") },
+      { pic: full, title: tr("g.h3"), text: tr("g.h3d") },
+      { pic: stars, title: tr("g.h4"), text: tr("g.h4d") },
+    ],
+    onOk: () => showMenu(back),
+    onReplay: () => { forget("lumi-boutique"); if (shift) startTut(); else toast(tr("g.replayOk")); showMenu(back); },
+  });
 }
 
 // ---------- bong bóng lời khách (chữ HTML để có dấu tiếng Việt) ----------
@@ -336,6 +412,7 @@ function finishGuest() {
   const gst = shift.guest, s = score(pickO, gst.req);
   if (!s) return;
   const pay = withBonus(payFor(pickO, s.stars, gst.req), s.stars, fx);   // túi giấy, gương đèn, máy hát, thẻ khách quen
+  if (tut) tutPraise = true;
   gst.outfit = { ...pickO }; gst.stars = s.stars; gst.state = "pay"; gst.t = 0;
   gst.expr = s.stars === 3 ? "inLove" : s.stars === 2 ? "happy" : "speechless";
   gst.reply = `${pick(tr("r" + s.stars))}<div class="chips"><span class="chip">🛍️ ${tr("boughtN", { n: pay.n, m: pay.of })}</span></div>`;
@@ -361,6 +438,7 @@ function updateHud() {
     else if (gst.state === "in") hint = tr("walking");
     else if (gst.state === "wait") hint = tr("tapGuest");
   }
+  if (tut) hint = "";   // Madame Rose đang hướng dẫn: không cần dòng gợi ý
   const n = shift ? `${tr("guestN", { a: Math.min(shift.list.length, shift.i + 1 || 1), b: shift.list.length })}` : "";
   const key = [save.day, save.xp, save.coins + today, hint, n, getLang()].join("|");
   if (key === lastHud) return; lastHud = key;
@@ -541,6 +619,7 @@ function backupNote() {
 function showMenu(back = null) {
   sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
       <button class="pink" data-back>${tr("back")}</button>
+      <button class="lav" data-how>${tr("g.howBtn")}</button>
       <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
       <button data-lang>${tr("lang")}</button>
       <button class="butter" data-snd aria-pressed="${SNDSET.sfx}">${tr(SNDSET.sfx ? "sfxOn" : "sfxOff")}</button>
@@ -550,6 +629,7 @@ function showMenu(back = null) {
   const q = (s) => $("sheetCard").querySelector(s);
   q("[data-back]").onclick = closeSheet;
   q("[data-save]").onclick = saveBackup;
+  q("[data-how]").onclick = () => showHowTo(back);
   q("[data-load]").onclick = () => $("restoreFile").click();
   q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); showMenu(back); };
   // công tắc Tiếng / Nhạc: dùng chung mọi game Port Lumi trên máy này
