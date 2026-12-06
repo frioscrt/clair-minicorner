@@ -4,6 +4,8 @@
 import { skyAt, DAY } from "./dong-ho.js";
 import { sunMin } from "./lich.js";
 import { RH, B, seasonSky } from "./phong.js";
+import { artOf } from "./ban-ve.js";
+import { drawStreetNew } from "./pho-moi.js";
 
 // Clair chốt 06/12: nhà cửa to hơn Lina (cửa cao hơn đầu Lina), nên chỉ thấy tầng trệt, tầng trên ló một chút ở mép trên.
 export const SW = 1240;
@@ -91,7 +93,9 @@ export function pot(g, x, w, winter) {
 }
 
 // lớp tĩnh của phố (trời để trống)
-export function drawStreet(season = "spring") {
+// ver: "new" = bản vẽ lại 06/12 (song/pho-moi.js), "old" = bản cũ bên dưới (giữ nguyên, Clair chọn ở Menu > Hình cảnh)
+export function drawStreet(season = "spring", ver = artOf("street")) {
+  if (ver === "new") return drawStreetNew(season);
   const c = document.createElement("canvas"); c.width = SW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
 
