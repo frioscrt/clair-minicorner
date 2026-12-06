@@ -12,6 +12,7 @@ import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, s
 import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
 import { RIVALS, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine } from "./thi.js";
+import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan } from "./may.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
 let pass = 0, fail = 0;
@@ -63,11 +64,11 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
-eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
 const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]) });
-eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels() });
+eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
 const s5 = makeSave(look, closet, { day: 8, min: 600 }, { coins: 5, owned: [], place: { where: "street", x: 412.6 }, shop: { day: 8, style: "cute", codes: ["top/a", 3] } });
 eq("ván v5 giữ chỗ đứng và kệ cửa hàng", [readSave(JSON.parse(JSON.stringify(s5))).place, readSave(JSON.parse(JSON.stringify(s5))).shop], [{ where: "street", x: 413 }, { day: 8, style: "cute", codes: ["top/a"] }]);
 eq("chỗ lạ thì về nhà", readSave({ ...s5, place: { where: "moon" } }).place, { where: "home", x: null });
@@ -334,8 +335,65 @@ eq("dọn duels lạ", cleanDuels({ day: "4", wins: { coco: "2", ghost: 3, nina:
 eq("nhận xét giám khảo theo điểm", [judgeLine("rose", 9).en, judgeLine("rose", 6).en, judgeLine("rose", 2).en], ["Magnifique. Truly.", "Promising, darling.", "Where is the elegance?"]);
 const s10 = makeSave(look, closet, { day: 9, min: 600 }, { duels: d1.duels });
 const r10 = readSave(JSON.parse(JSON.stringify(s10)));
-eq("ván v10 giữ trận đấu", [s10.v, r10.duels], [10, d1.duels]);
+eq("ván v10 giữ trận đấu", [r10.duels], [d1.duels]);
 eq("ván v9 cũ: bỏ qua duels, chưa đấu trận nào", readSave({ ...JSON.parse(JSON.stringify(s9)), v: 9, duels: d1.duels }).duels, D0);
+
+// ---- phòng may (song/may.js) ----
+const S0 = defaultSew();
+const sewables = CATALOG.filter(isSewable);
+eq("món may được: chỉ áo/quần/chân váy/đồ liền/tất, không có đồ giới hạn", [sewables.length > 200, sewables.every((c) => SEW_SLOTS.includes(c.slot) && !limitedC(c))], [true, true]);
+const cCom = sewables.find((c) => c.rarity === "common" && c.styles[0] === "casual" && !c.starter);
+const cRare = sewables.find((c) => c.rarity === "rare" && c.styles[0] === "elegant");
+const cSport = sewables.find((c) => c.styles[0] === "sporty" && c.rarity === "common");
+eq("công thức: thường casual = 1 cotton + 1 denim", recipeOf(cCom), { cotton: 1, denim: 1 });
+eq("công thức: hiếm elegant = 2 silk + 2 tulle, 2 giờ", [recipeOf(cRare), hoursOf(cRare)], [{ silk: 2, tulle: 2 }, 2]);
+eq("công thức: style một loại vải (sporty) = 2 cotton", recipeOf(cSport), { cotton: 2 });
+eq("mọi món may được: tổng số tấm đúng độ hiếm", sewables.every((c) => Object.values(recipeOf(c)).reduce((a, b) => a + b, 0) === PIECES[c.rarity]), true);
+const fb1 = buyFabric(S0, "silk", 50, 4);
+eq("mua 1 tấm ở kệ: trừ 20 xu, +1 silk, ghi ngày", [fb1.ok, fb1.coins, fb1.sew.fabric.silk, fb1.sew.rackDay, rackLeft(fb1.sew, 4)], [true, 30, 1, 4, RACK_MAX - 1]);
+eq("mua không sửa ván cũ", S0.fabric.silk, 0);
+eq("thiếu xu: không mua được", buyFabric(S0, "silk", 19, 4).why, "coins");
+eq("loại vải lạ: không mua được", buyFabric(S0, "gold", 99, 4).why, "kind");
+let bx = { sew: S0, coins: 999 };
+for (let i = 0; i < RACK_MAX; i++) bx = buyFabric(bx.sew, "wool", bx.coins, 7);
+eq("mỗi ngày tối đa 6 tấm", [buyFabric(bx.sew, "wool", bx.coins, 7).why, bx.sew.fabric.wool], ["sold", RACK_MAX]);
+eq("sáng hôm sau kệ có lại 6 tấm", [rackLeft(bx.sew, 8), buyFabric(bx.sew, "wool", bx.coins, 8).ok], [RACK_MAX, true]);
+eq("vải thưởng buổi chụp: số tấm = số sao, loại theo đề", [shootFabric("wedding", 3, 2), shootFabric("beach", 0, 2)], [{ silk: 2, lace: 1 }, {}]);
+eq("vải thưởng trận đấu: thắng 3, thua 1", [Object.values(duelFabric("picnic", "win", 5)).reduce((a, b) => a + b, 0), duelFabric("picnic", "lose", 5)], [3, { lace: 1 }]);
+const ownS = new Set(CATALOG.filter((c) => c.starter).map((c) => c.code));
+const rich = addFabric(S0, { cotton: 5, denim: 5 });
+eq("thiếu vải: không may được, báo thiếu gì", [sewItem(S0, cCom.code, ownS, CATALOG, { day: 3, min: 600 }).why, missing(S0, cCom)], ["fabric", { cotton: 1, denim: 1 }]);
+const m1 = sewItem(rich, cCom.code, ownS, CATALOG, { day: 3, min: 600 });
+eq("may món thường: trừ vải, thêm vào đồ đã có, đồng hồ +1 giờ", [m1.ok, m1.sew.fabric.cotton, m1.sew.fabric.denim, m1.owned.has(cCom.code), m1.t, m1.sew.made], [true, 4, 4, true, { day: 3, min: 660 }, 1]);
+eq("may xong không sửa ván cũ / đồ cũ", [rich.fabric.cotton, ownS.has(cCom.code)], [5, false]);
+eq("món đã có: không may lại", sewItem(m1.sew, cCom.code, m1.owned, CATALOG, { day: 3, min: 700 }).why, "owned");
+const limS = CATALOG.find((c) => SEW_SLOTS.includes(c.slot) && limitedC(c));
+eq("đồ giới hạn: không may được, không có trong sổ mẫu", [sewItem(addFabric(S0, Object.fromEntries(FABRICS.map((k) => [k, 9]))), limS.code, ownS, CATALOG, { day: 3, min: 600 }).why, patterns(CATALOG, ownS).some((c) => c.code === limS.code)], ["limited", false]);
+eq("giày, trang sức không may được", sewItem(rich, CATALOG.find((c) => c.slot === "shoes" && !ownS.has(c.code)).code, ownS, CATALOG, { day: 3, min: 600 }).why, "none");
+eq("may lúc 23:30 món 2 giờ: sang 1:30 ngày sau", sewItem(addFabric(S0, { silk: 2, tulle: 2 }), cRare.code, ownS, CATALOG, { day: 3, min: 1410 }).t, { day: 4, min: 90 });
+eq("sổ mẫu chỉ có món chưa có", [patterns(CATALOG, m1.owned, cCom.slot).some((c) => c.code === cCom.code), patterns(CATALOG, ownS, "top").every((c) => c.slot === "top")], [false, true]);
+eq("dọn sew lạ", cleanSew({ fabric: { silk: "3", gold: 9, wool: -2 }, rackDay: "5", rackN: 99, made: "2", plans: ["dress/x", 4, "dress/x"], planDay: "3" }), { fabric: { cotton: 0, denim: 0, lace: 0, silk: 3, wool: 0, tulle: 0 }, rackDay: 5, rackN: RACK_MAX, made: 2, plans: ["dress/x"], planDay: 3 });
+// bản vẽ món siêu hiếm (Clair chốt 06/12: đồ rất hiếm cần bản vẽ, tốn nhiều vải hơn)
+const cSup = sewables.find((c) => c.rarity === "super");
+const allFab = addFabric(S0, Object.fromEntries(FABRICS.map((k) => [k, 20])));
+eq("món siêu hiếm: 8 tấm vải, 3 giờ, cần bản vẽ", [Object.values(recipeOf(cSup)).reduce((a, b) => a + b, 0), hoursOf(cSup), needsPlan(cSup), needsPlan(cCom)], [8, 3, true, false]);
+eq("chưa có bản vẽ: đủ vải cũng không may được", sewItem(allFab, cSup.code, ownS, CATALOG, { day: 3, min: 600 }).why, "plan");
+const pd = planFor(5, allFab, ownS, CATALOG);
+eq("bản vẽ của ngày: món siêu hiếm may được, chưa có, cố định theo ngày", [!!pd, CATALOG.find((c) => c.code === pd).rarity, isSewable(CATALOG.find((c) => c.code === pd)), planFor(5, allFab, ownS, CATALOG) === pd], [true, "super", true, true]);
+const bp = buyPlan(allFab, 5, 200, ownS, CATALOG);
+eq("mua bản vẽ: trừ 150 xu, ghi ngày, bản vẽ đổi sang món khác", [bp.ok, bp.coins, bp.code, bp.sew.plans, bp.sew.planDay, planFor(5, bp.sew, ownS, CATALOG) !== pd], [true, 200 - PLAN_PRICE, pd, [pd], 5, true]);
+eq("mỗi ngày chỉ mua 1 bản vẽ", buyPlan(bp.sew, 5, 999, ownS, CATALOG).why, "today");
+eq("thiếu xu: không mua bản vẽ", buyPlan(allFab, 5, 149, ownS, CATALOG).why, "coins");
+const ms = sewItem(bp.sew, pd, ownS, CATALOG, { day: 5, min: 600 });
+eq("có bản vẽ + đủ vải: may được, dùng hết bản vẽ, +3 giờ", [ms.ok, ms.owned.has(pd), ms.sew.plans, ms.t], [true, true, [], { day: 5, min: 780 }]);
+const allSup = new Set([...ownS, ...sewables.filter((c) => c.rarity === "super").map((c) => c.code)]);
+eq("có hết đồ siêu hiếm: hết bản vẽ", [planFor(9, allFab, allSup, CATALOG), buyPlan(allFab, 9, 999, allSup, CATALOG).why], [null, "none"]);
+eq("vùng chạm phòng may nằm trong phòng", Object.values(SEW_SPOTS).every((s) => s.x0 >= 0 && s.x1 <= SEWW && s.go >= 24 && s.go <= SEWW - 24), true);
+const s11 = makeSave(look, closet, { day: 9, min: 600 }, { sew: m1.sew, place: { where: "sewing", x: 300 }, house: { bought: 3 } });
+const r11 = readSave(JSON.parse(JSON.stringify(s11)));
+eq("ván v11 giữ vải, đứng trong phòng may", [s11.v, r11.sew, r11.place], [11, m1.sew, { where: "sewing", x: 300 }]);
+eq("ván v10 cũ: chưa có vải", readSave({ ...JSON.parse(JSON.stringify(s10)), v: 10, sew: m1.sew }).sew, S0);
+eq("chưa mua nhà mà đứng trong phòng may: ra Maple Lane", readSave({ ...JSON.parse(JSON.stringify(s11)), house: { bought: 0 } }).place.where, "lane");
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

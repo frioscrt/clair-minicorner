@@ -1,7 +1,7 @@
 // Nhà riêng của Lina: Maple House (Mốc 6 cuộc sống). Toà "Coming soon" ở Maple Lane thành nhà rao bán;
 // đủ xu thì mua, mua xong vào ở luôn. Căn hộ cũ vẫn giữ: ngủ ở đâu thì sáng dậy ở đó.
 // Bên trong là một cảnh cuộn ngang (như phố) gồm 3 phòng, từ trái sang:
-//   phòng thay đồ (0–440): cửa ra phố, 2 cửa phòng chưa mở (phòng may, phòng trưng bày), gương soi, tủ lớn, 3 ma-nơ-canh;
+//   phòng thay đồ (0–440): cửa ra phố, cửa phòng may (song/may.js), cửa phòng trưng bày (song/trung-bay.js), gương soi, tủ lớn, 3 ma-nơ-canh;
 //   phòng ngủ (BX–BX+360): bố cục y như căn hộ (10 chỗ đồ đạc của song/noi-that.js), đổi kiểu riêng bằng Decorate;
 //   vườn (832–HW): luống hoa đổi theo mùa, bồn tắm chim, xích đu, cây.
 // Đồ nội thất mua ở Lumi Home dùng chung cho cả hai nơi (home.own), mỗi nơi chọn kiểu riêng (house.use).
@@ -76,24 +76,25 @@ export function drawHouse(season = "spring") {
   R(g, 12, B - 56, 24, 22, "#6fc7ab"); R(g, 12, B - 24, 24, 18, "#6fc7ab");
   R(g, 32, B - 48, 4, 4, "#f2d36b"); R(g, 33, B - 47, 2, 2, "#fff4b0");
   R(g, 2, B - 2, 44, 4, "#c9b6ff"); for (let x = 5; x < 44; x += 5) R(g, x, B - 1, 2, 2, "#f6efff");
-  // hai cửa phòng chưa mở: phòng may, phòng trưng bày (biển tên + băng "SOON")
-  // hai cửa phòng: phòng may (chưa mở, băng "SOON"), phòng trưng bày ảnh (đã mở: khung ảnh nhỏ trên cánh cửa)
-  for (const [x, name, col, dark, soon] of [[54, "SEWING", "#ffc2d1", "#e88aa4", true], [98, "GALLERY", "#ffe3a8", "#e0b050", false]]) {
+  // hai cửa phòng: phòng may (cánh hồng, ống chỉ + kéo trên cánh), phòng trưng bày ảnh (khung ảnh nhỏ trên cánh)
+  for (const [x, name, col, dark] of [[54, "SEWING", "#ffc2d1", "#e88aa4"], [98, "GALLERY", "#ffe3a8", "#e0b050"]]) {
     R(g, x, B - 100, 38, 100, "#fffaf4"); R(g, x + 3, B - 96, 32, 96, col); R(g, x + 3, B - 96, 32, 2, "#ffffff");
     R(g, x + 6, B - 90, 26, 34, dark); R(g, x + 7, B - 89, 24, 32, col); R(g, x + 6, B - 50, 26, 40, dark); R(g, x + 7, B - 49, 24, 38, col);
     R(g, x + 29, B - 52, 3, 3, "#f2d36b");
     const tw = pixWidth(name, 1);
     R(g, x + 19 - tw / 2 - 3, B - 116, tw + 6, 11, "#5a3a4a"); R(g, x + 19 - tw / 2 - 2, B - 115, tw + 4, 9, "#fff6ea");
     pixText(g, name, Math.round(x + 19 - tw / 2), B - 113, "#9f8be0", 1);
-    if (!soon) {   // khung ảnh vàng nhỏ treo trên cửa + mũi tên "vào"
+    if (name === "SEWING") {   // ống chỉ đỏ có kim + kéo bạc trên cánh cửa
+      R(g, x + 10, B - 86, 12, 3, "#f6e6d6"); R(g, x + 11, B - 83, 10, 14, "#e0485e"); R(g, x + 11, B - 83, 3, 14, "#ff8fab"); R(g, x + 10, B - 69, 12, 3, "#f6e6d6");
+      R(g, x + 25, B - 88, 1, 18, "#b8bfcf"); R(g, x + 24, B - 89, 3, 2, "#8a90a4");
+      R(g, x + 17, B - 80, 9, 1, "#e0485e");   // sợi chỉ xỏ kim
+      R(g, x + 12, B - 64, 14, 1, "#8a90a4"); R(g, x + 12, B - 63, 14, 1, "#b8bfcf"); O(g, x + 28, B - 65, 2, 2, "#9f8be0"); O(g, x + 28, B - 61, 2, 2, "#9f8be0");
+    } else {   // khung ảnh vàng nhỏ
       R(g, x + 9, B - 86, 20, 24, "#b98a22"); R(g, x + 10, B - 85, 18, 22, "#e9b949"); R(g, x + 12, B - 83, 14, 18, "#cfeaf5");
       R(g, x + 12, B - 71, 14, 6, "#9ed58a"); R(g, x + 17, B - 79, 4, 4, "#ffd36b"); R(g, x + 18, B - 76, 2, 6, "#ff9fb8");
-      R(g, x + 15, B - 40, 8, 2, "#c77dff"); R(g, x + 21, B - 42, 2, 6, "#c77dff"); R(g, x + 23, B - 40, 1, 2, "#c77dff");
-      continue;
     }
-    // băng "SOON" chéo
-    R(g, x - 2, B - 70, 42, 11, "#ffd36b"); R(g, x - 2, B - 70, 42, 1, "#fff4b0"); R(g, x - 2, B - 60, 42, 1, "#e0a030");
-    pixText(g, "SOON", Math.round(x + 19 - pixWidth("SOON", 1) / 2), B - 67, "#5a3a4a", 1);
+    // mũi tên "vào"
+    R(g, x + 15, B - 40, 8, 2, "#c77dff"); R(g, x + 21, B - 42, 2, 6, "#c77dff"); R(g, x + 23, B - 40, 1, 2, "#c77dff");
   }
   // gương soi toàn thân khung vàng trên chân đế
   O(g, 162, B - 66, 17, 48, "#e9b949"); O(g, 162, B - 66, 14, 45, "#dff3fb");

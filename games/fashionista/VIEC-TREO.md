@@ -10,7 +10,8 @@ Thứ tự làm, **mỗi dòng một phiên**:
 
 **Kế hoạch 10 phiên vẽ đồ đã xong (05/12, Phiên 10 = PR #26): kho đủ 514/514 món.** Việc tiếp theo, mỗi dòng một phiên:
 
-- [ ] **Đợt 2: đấu với đối thủ ở Lumi Runway**: đã làm theo cách Claude đề xuất, PR chờ Clair xem, chốt 4 lựa chọn (đối thủ, giám khảo, nhịp, thưởng) và gộp. Phòng trưng bày (PR #52), Đợt 1 (PR #50), Mốc 1–6 cuộc sống đã gộp + đăng. Kế: phòng may (đang treo "Soon"), Đợt 3.
+- [ ] **Phòng may**: đã làm theo lựa chọn Clair chốt 06/12, PR chờ Clair xem và gộp. Đợt 2 (PR #55), phòng trưng bày (PR #52), Đợt 1 (PR #50), Mốc 1–6 cuộc sống đã gộp + đăng. Kế: Đợt 3.
+- [ ] 06/12 (Clair): đồ giới hạn có may được không thì Clair quyết từng bộ sau; bộ nào cho may thì thêm mã vào `SEW_LIMITED` trong `song/may.js`.
 - [ ] 06/12 (Clair): sau này Clair nhờ ChatGPT vẽ riêng từng NPC rồi đưa Claude vẽ lại bằng code để NPC trông khác Lina.
 - [ ] Đợt 3 như "Phương án đã chốt"
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
@@ -73,7 +74,16 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 - Thưởng: 30/60/100 xu theo sao mỗi lần chụp; lần đầu 3 sao một buổi tặng 1 món hợp đề chưa có (không ra đồ giới hạn), hết món thì +150 xu.
 - Trong phòng thử đồ có thanh tím ghi đề, số món hợp, sao dự kiến; món hợp đề có dấu 📷; nút Done thành "📷 Shoot!".
 
-### Đợt 2: đấu với đối thủ ở Lumi Runway (làm 06/12, Clair chọn Đợt 2 trước phòng may; chi tiết Claude đề xuất, chờ Clair chốt)
+### Phòng may (chốt 06/12, Clair chọn 1A, 2 = thường/hiếm may thẳng + rất hiếm cần bản vẽ, 3A, 4A)
+
+- Cửa SEWING trong phòng thay đồ Maple House (bỏ băng SOON, trên cánh có ống chỉ + kéo) dẫn vào phòng may cuộn ngang (`song/may.js`, rộng 660): kệ vải 3 tầng 6 cuộn + biển FABRIC giá 20, giá ống chỉ, bàn máy may hồng LUMI có đèn kẹp, bảng ghim phác thảo + bản vẽ xanh, ma-nơ-canh váy may dở có ghim, bàn cắt có sổ mẫu PATTERNS, bàn ủi, cửa hồng về phòng thay đồ.
+- 6 loại vải: cotton, denim, lace, silk, wool, tulle. Vải có từ: kệ vải (20 xu/tấm, mỗi ngày tối đa 6 tấm), buổi chụp với Kai (số tấm = số sao, loại theo đề), trận ở Lumi Runway (thắng 3 tấm, thua/hoà 1 tấm).
+- May ra món có sẵn trong kho mà Lina chưa có, ở 5 ô: áo, quần, chân váy, đồ liền, tất. Đồ giới hạn tạm không may được (Clair quyết từng bộ sau, `SEW_LIMITED`).
+- Công thức tự tính: vải theo style đầu tiên của món (vd casual = cotton + denim, elegant = silk + tulle), số tấm theo độ hiếm: thường 2, hiếm 4, rất hiếm 8. May tốn giờ trong game: 1 / 2 / 3 giờ (màn mờ "Đang may…", đồng hồ nhích).
+- Món rất hiếm phải có **bản vẽ**: bảng ghim trong phòng may mỗi ngày treo 1 bản vẽ món rất hiếm Lina chưa có (cố định theo ngày), mua 150 xu, mỗi ngày mua 1 bản; may xong thì bản vẽ dùng hết. (Claude chọn chỗ lấy bản vẽ, chờ Clair chốt qua thẻ chọn.)
+- Sổ mẫu (chạm máy may hoặc bàn cắt): thanh vải đang có, tab 5 ô kèm số món chưa có, mỗi món có hình Lina mặc thử, công thức (đỏ khi thiếu), nút May · n giờ / Thiếu vải / 📜 Cần bản vẽ. May xong hiện tấm "May xong!" với nút Mặc luôn.
+
+### Đợt 2: đấu với đối thủ ở Lumi Runway (làm 06/12, Clair gộp PR #55 không đổi gì)
 
 - Chỗ đấu: toà mới **Lumi Runway** ở Maple Lane (phố nới thành 1120, toà ở 700–1000, biển PORT LUMI dời ra cuối phố). Tủ kính bày sàn catwalk có đèn rọi, thảm đỏ + dây nhung trước cửa, áp phích VS. Mở 10:00–20:00, biển Open/Closed.
 - 5 đối thủ đấu lần lượt (thắng người trước mới mở người sau): Coco (cute, dã ngoại, 17 điểm) · Nina (boho, đi biển, 18) · Vivi (công sở, phỏng vấn, 19) · Jade (Y2K, tiệc, 20) · Bella (thanh lịch, đám cưới, 21). Bộ đồ đối thủ vẽ bằng drawLina, điểm tính từ bộ đồ nên cố định.
@@ -140,7 +150,11 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Bàn giao gần nhất
 
-- 06/12 · **Đợt 2 (đấu đối thủ) xong, PR chờ Clair xem và gộp.** Như mục "Đợt 2" trong Phương án đã chốt. Code `song/thi.js` (đối thủ, chấm điểm, thưởng, lời thoại Anh/Việt), toà ở `song/pho-2.js` (`drawRunwayFront`), giao diện trong `index.html`. Ván v10 = v9 + `duels` ({day, wins, best}). `kiem-gio.mjs` 183 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-2/`. Thử bằng Playwright (không tải được font nên chữ Việt hiện dấu lệch), chưa thử máy thật. Chờ Clair chốt: số đối thủ, cách chấm, nhịp mỗi ngày 1 trận, thưởng đồ giới hạn.
+- 06/12 · **Phòng may xong, PR chờ Clair xem và gộp.** Như mục "Phòng may" trong Phương án đã chốt. Code `song/may.js` (vải, kệ, bản vẽ, công thức, may, vẽ phòng, ánh sáng), cửa ở `song/nha.js`, giao diện trong `index.html` (chỗ đứng "sewing", sổ mẫu, kệ vải, bảng bản vẽ, vải thưởng sau buổi chụp và trận đấu). Ván v11 = v10 + `sew` ({fabric, rackDay, rackN, made, plans, planDay}). `kiem-gio.mjs` 217 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/phong-may/`. Thử bằng Playwright (mua vải, mua bản vẽ, may 1 món thấy đồng hồ +1 giờ, đồ +1, vải trừ đúng, mặc luôn; không tải được font nên chữ hiện bằng font thay thế, nút có thể xuống dòng), chưa thử máy thật.
+
+- 06/12 · **Đợt 2 (đấu đối thủ) xong, đã gộp + đăng (PR #55).** Clair gộp không đổi gì.
+
+- 06/12 · **Đợt 2 (đấu đối thủ), chi tiết lúc làm:** Như mục "Đợt 2" trong Phương án đã chốt. Code `song/thi.js` (đối thủ, chấm điểm, thưởng, lời thoại Anh/Việt), toà ở `song/pho-2.js` (`drawRunwayFront`), giao diện trong `index.html`. Ván v10 = v9 + `duels` ({day, wins, best}). `kiem-gio.mjs` 183 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-2/`. Thử bằng Playwright (không tải được font nên chữ Việt hiện dấu lệch), chưa thử máy thật. Chờ Clair chốt: số đối thủ, cách chấm, nhịp mỗi ngày 1 trận, thưởng đồ giới hạn.
 
 - 06/12 · **Phòng trưng bày ảnh xong, đã gộp + đăng (PR #52).** Như mục "Phòng trưng bày ảnh" trong Phương án đã chốt. Code `song/trung-bay.js` (vẽ phòng, khung, đèn, vùng chạm); `index.html` thêm chỗ đứng "gallery" (mở lại game vẫn đứng trong phòng trưng bày; chưa có nhà thì ra Maple Lane), nút góc phải trong phòng là "Tủ đồ" (đi ra cửa về phòng thay đồ). `viec.js`: ảnh đẹp nhất ghi thêm `day`. Ván vẫn v9. Sửa kèm: tên buổi chụp dài xuống 2 dòng không còn đè lên ảnh polaroid. `kiem-gio.mjs` 156 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/trung-bay/`. Thử bằng Playwright (chạm cửa vào phòng, chạm khung mở ảnh, mặc lại bộ, chạm cửa ra), chưa thử máy thật.
 
