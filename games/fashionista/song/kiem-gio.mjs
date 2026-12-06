@@ -267,6 +267,7 @@ let fs = finishShoot(J0, "picnic", T1, LKJ({ top: { id: "sailor" } }), CATALOG, 
 eq("0 món hợp đề: không tính, không mất lượt", [fs.ok, fs.why, fs.jobs.day, fs.coins], [false, "off", 0, 10]);
 eq("buổi chưa mở thì không chụp được", finishShoot(J0, "beach", T1, picnicLook, CATALOG, 10, ownJ).why, "locked");
 fs = finishShoot(J0, "picnic", T1, picnicLook, CATALOG, 10, ownJ);
+eq("ảnh chụp lần đầu là ảnh đẹp nhất (nhớ dáng chụp)", fs.isBest, true);
 const g1 = fs.gift && CATALOG.find((c) => c.code === fs.gift);
 eq("3 sao lần đầu: +100 xu, tặng món hợp đề chưa có, không giới hạn", [fs.ok, fs.stars, fs.coins, !!g1, g1 && g1.themes.includes("picnic"), g1 && !limitedC(g1), g1 && !ownJ.has(g1.code), fs.owned.has(fs.gift)], [true, 3, 10 + STAR_COINS[3], true, true, true, true, true]);
 eq("ghi ngày chụp + ảnh đẹp nhất, mở buổi 2", [fs.jobs.day, fs.jobs.best.picnic.stars, fs.jobs.best.picnic.look.top.id, unlockedCount(fs.jobs), nextShoot(fs.jobs).id], [3, 3, "tee", 2, "school"]);
@@ -289,6 +290,7 @@ eq("ván v8 cũ: chưa chụp buổi nào", readSave(JSON.parse(JSON.stringify(s
 // phòng trưng bày: ảnh nhớ ngày chụp (giữ mùa), Lina đứng trong phòng trưng bày thì mở lại vẫn ở đó
 eq("ảnh đẹp nhất nhớ ngày chụp", fs.jobs.best.picnic.day, T1.day);
 eq("dọn jobs: giữ day hợp lệ, bỏ day rác", cleanJobs({ day: 2, best: { picnic: { stars: 2, day: 7 }, school: { stars: 1, day: "x" } } }).best, { picnic: { stars: 2, look: null, day: 7 }, school: { stars: 1, look: null } });
+eq("dọn jobs: giữ dáng chụp hợp lệ, bỏ dáng rác", cleanJobs({ best: { picnic: { stars: 2, pose: "wave" }, school: { stars: 1, pose: "<b>x</b>" }, date: { stars: 1, pose: 7 } } }).best, { picnic: { stars: 2, look: null, pose: "wave" }, school: { stars: 1, look: null }, date: { stars: 1, look: null } });
 const hb = { ...defaultHouse(), bought: 3 };
 eq("đứng trong phòng trưng bày: lưu và đọc lại", readSave(JSON.parse(JSON.stringify(makeSave(look, closet, { day: 5, min: 600 }, { house: hb, place: { where: "gallery", x: 300 } })))).place, { where: "gallery", x: 300 });
 eq("phòng trưng bày khi chưa mua nhà: ra Maple Lane", makeSave(look, closet, { day: 5, min: 600 }, { place: { where: "gallery", x: 300 } }).place, { where: "lane", x: null });

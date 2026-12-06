@@ -228,6 +228,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 .polaroid{background:#fff;padding:9px 9px 38px;box-shadow:0 0 0 3px var(--ink),4px 6px 0 rgba(40,22,34,.25);transform:rotate(-2deg);position:relative;margin:6px}
 .polaroid canvas{display:block;width:clamp(150px,34dvh,240px);aspect-ratio:120/150;image-rendering:pixelated}
 .polaroid span{position:absolute;left:0;right:0;bottom:4px;padding:0 6px;text-align:center;font:400 17px/.95 var(--pxf);color:var(--ink)}
+.poses{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.poses b{font:400 16px/1 var(--pxf);margin-right:2px}.pose{font-size:12px;padding:3px 7px;min-height:0}.pose[aria-pressed=true]{background:#ff8fab;color:#fff}
 .stars{font:400 42px/1 var(--pxf);color:#f2b83a;letter-spacing:4px;text-shadow:0 2px 0 #8a5a1a}
 .stars i{font-style:normal;color:#ddd2da;text-shadow:none}
 .card .say{--f:var(--paper);padding:8px 12px;border-radius:12px;font-size:20px;color:var(--ink)}
@@ -329,7 +330,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 
 <script type="module">
 import { W, H } from "./hd.js";
-import { drawLina, SKINS, DEFAULT_LOOK, migrateLook } from "./lina-hd.js";
+import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
 import { makeClock, sleep, morningDue, isSleepyTime, skyAt, START, WAKE } from "./song/dong-ho.js";
 import { t as tr, lang, setLang, timeText, backupNoteT, dateText } from "./song/chu.js";
@@ -645,7 +646,7 @@ function galleryNow() {
   if (key === galKey) return galLayer;
   galEntries = SHOOTS.map((sh, i) => {
     const b = shoots.best[sh.id];
-    if (b && b.look) { const cv = document.createElement("canvas"); paintPhoto(cv, sh, migrateLook(b.look), b.stars, photoSeason(b)); return { state: "photo", stars: b.stars, photo: cv }; }
+    if (b && b.look) { const cv = document.createElement("canvas"); paintPhoto(cv, sh, migrateLook(b.look), b.stars, photoSeason(b), b.pose); return { state: "photo", stars: b.stars, photo: cv }; }
     return { state: i < n ? "empty" : "locked", stars: 0 };
   });
   galLayer = drawGallery(galEntries, totalStars(shoots)); galKey = key; return galLayer;
@@ -670,9 +671,11 @@ function viewFrame(i) {
       <p><b>${tr("jobTheme", { th: themeT(sh) })}</b>${b.day ? ` · ${tr("galDay", { d: dateText(b.day) })}` : ""}</p>
       <p class="say px"><b>Kai:</b> ${LL(KAI["s" + b.stars])}</p>
       ${b.stars < 3 ? `<p>${tr("galMore")}</p>` : ""}
+      ${poseRow()}
       <div class="row"><button class="pink" data-yes>${tr("galWear")}</button><button data-no>${tr("back")}</button></div></div></div>`, "gallery");
-  paintPhoto($("photoCv"), sh, migrateLook(b.look), b.stars, photoSeason(b));
+  paintPhoto($("photoCv"), sh, migrateLook(b.look), b.stars, photoSeason(b), b.pose);
   const c = $("sheetCard");
+  bindPoses(c, b.pose, (k) => { b.pose = k; persist(); paintPhoto($("photoCv"), sh, migrateLook(b.look), b.stars, photoSeason(b), k); });
   c.querySelector("[data-no]").onclick = closeSheet;
   c.querySelector("[data-yes]").onclick = () => {
     history.push(clone(look)); look = migrateLook(clone(b.look)); persist(); closeSheet();
@@ -1570,12 +1573,18 @@ function kaiJobLine() {
 // tấm ảnh: phông theo buổi + Lina mặc bộ lk, mặt theo số sao
 // phông giữ mùa của ngày chụp (ảnh cũ chưa ghi ngày thì theo mùa hiện tại)
 const photoSeason = (b) => b && b.day ? seasonOf(b.day) : season();
-function paintPhoto(cv, sh, lk, stars, se = season()) {
+const poseRow = () => `<div class="poses" role="group" aria-label="${tr("poseT")}"><b>${tr("poseT")}</b>${Object.entries(POSES).map(([k, p]) => `<button class="pose" data-pose="${k}">${LL({ en: p.name, vi: p.vi })}</button>`).join("")}</div>`;
+function bindPoses(c, cur, onPick) {
+  const bs = [...c.querySelectorAll("[data-pose]")], mark = (k) => bs.forEach((b) => b.setAttribute("aria-pressed", b.dataset.pose === k));
+  mark(cur); bs.forEach((b) => b.onclick = () => { mark(b.dataset.pose); onPick(b.dataset.pose); });
+}
+// pose: dáng chụp (POSES trong lina-hd.js, mỗi dáng có biểu cảm riêng); ảnh cũ chưa có dáng thì đứng thẳng, mặt theo số sao
+function paintPhoto(cv, sh, lk, stars, se = season(), pose = null) {
   cv.width = PW; cv.height = PH;
   const g = cv.getContext("2d"); drawBackdrop(g, sh.at, se);
   g.fillStyle = "rgba(60,30,20,.22)"; g.beginPath(); g.ellipse(PW / 2, STAND.foot + 1, 16, 3, 0, 0, 7); g.fill();
   const expr = stars >= 3 ? "excited" : stars === 2 ? "happy" : "wink";
-  const tmp = document.createElement("canvas"); toCanvas(drawLina({ ...lk, expr }), tmp);
+  const tmp = document.createElement("canvas"); toCanvas(drawLina(POSES[pose] ? { ...lk, pose } : { ...lk, expr }), tmp);
   g.drawImage(tmp, Math.round(STAND.x), STAND.foot - H + 3);
 }
 function offerJob(pick) {
@@ -1630,8 +1639,15 @@ function showPhoto(sh, res) {
       <p>${tr("photoFits", { h: res.hits.length, n: res.n, th: themeT(sh) })}</p>
       <p class="say px"><b>Kai:</b> ${LL(KAI["s" + res.stars])}</p>
       <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${gift ? `<br>🎁 ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>🎁 ${tr("photoBonus", { n: res.bonus })}` : ""}${fabLine(res.fabric, "<br>")}</p>
+      ${poseRow()}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "photo");
-  paintPhoto($("photoCv"), sh, look, res.stars);
+  // dáng chụp: chọn ngẫu nhiên, chạm nút để đổi; ảnh này là ảnh đẹp nhất của buổi thì nhớ dáng vào phòng trưng bày
+  const shot = clone(look), setPose = (k) => {
+    if (res.isBest && shoots.best[sh.id]) { shoots.best[sh.id].pose = k; persist(); }
+    paintPhoto($("photoCv"), sh, shot, res.stars, season(), k);
+  };
+  const p0 = pick(Object.keys(POSES)); setPose(p0);
+  bindPoses($("sheetCard"), p0, setPose);
   $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
   react(res.stars >= 3 ? "excited" : "happy", 4000);
 }
@@ -1646,7 +1662,7 @@ function openJobs() {
   const c = $("sheetCard");
   c.querySelectorAll("[data-ph]").forEach((cv) => {
     const sh = shootById(cv.dataset.ph), b = shoots.best[sh.id];
-    if (b && b.look) paintPhoto(cv, sh, migrateLook(b.look), b.stars, photoSeason(b));
+    if (b && b.look) paintPhoto(cv, sh, migrateLook(b.look), b.stars, photoSeason(b), b.pose);
     else { cv.width = PW; cv.height = PH; drawBackdrop(cv.getContext("2d"), sh.at, season()); }
   });
   c.querySelector("[data-close]").onclick = closeSheet;

@@ -59,6 +59,7 @@ export function cleanJobs(j) {
     if (!stars) continue;
     out.best[s.id] = { stars, look: b.look && typeof b.look === "object" ? b.look : null };
     const d = Math.floor(+b.day || 0); if (d > 0) out.best[s.id].day = d;
+    if (typeof b.pose === "string" && /^[a-z]{2,12}$/.test(b.pose)) out.best[s.id].pose = b.pose;   // dáng chụp (06/12, POSES trong lina-hd.js)
   }
   return out;
 }
@@ -128,7 +129,7 @@ export function finishShoot(jobs, id, t, look, catalog, coins, owned) {
     gift = giftForShoot(shoot, t.day, owned, catalog);
     if (gift) { o = new Set(owned); o.add(gift); } else bonus = GIFT_FALLBACK;
   }
-  return { ok: true, jobs: { day: t.day, best }, stars: sc.stars, hits: sc.hits, n: sc.n, coins: coins + earned + bonus, earned, gift, bonus, owned: o, first3 };
+  return { ok: true, jobs: { day: t.day, best }, isBest: sc.stars >= old, stars: sc.stars, hits: sc.hits, n: sc.n, coins: coins + earned + bonus, earned, gift, bonus, owned: o, first3 };
 }
 
 // lời Kai, hai thứ tiếng

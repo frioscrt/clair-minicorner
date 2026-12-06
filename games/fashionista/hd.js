@@ -121,8 +121,15 @@ const L3 = (() => { const v = [-0.5, -0.62, 0.6], n = Math.hypot(...v); return v
 // opts: R độ tròn (lớn = khối tròn đầy, nhỏ = phẳng giữa, tối mép), soft (bớt tương phản),
 // lines: [[x,y,tone]] nét chi tiết theo sắc của mảnh, group: tên nhóm (mảnh cùng nhóm giáp nhau không vẽ viền)
 export function paint(cv, m, hex, opts = {}) {
-  const id = cv.pieces.length, R = opts.R || 5;
-  cv.pieces.push({ ramp: ramp(hex, opts.kind), group: opts.group ?? id, m });
+  const id = cv.pieces.length;
+  cv.pieces.push({ ramp: ramp(hex, opts.kind), group: opts.group ?? id, m, opts });
+  return shadePiece(cv, id);
+}
+// tô lại một mảnh đã có lên trên cùng (tay giơ lên trước tóc, trước mặt khi tạo dáng).
+// friends: các nhóm cùng phe (tay, tay áo, bàn tay); giáp mảnh ngoài phe thì vẽ viền đậm như giáp nền
+export function repaint(cv, id, friends) { return shadePiece(cv, id, friends); }
+function shadePiece(cv, id, friends = null) {
+  const { m, opts } = cv.pieces[id], R = opts.R || 5;
   const d = dist(m);
   const hgt = (x, y) => { if (!get(m, x, y)) return 0; const t = Math.min(d[y * W + x] / R, 1); return Math.sqrt(1 - (1 - t) * (1 - t)); };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -141,7 +148,8 @@ export function paint(cv, m, hex, opts = {}) {
       let bare = false, other = false;
       for (const [a, b] of edgeN) {
         const o = inb(a, b) ? cv.owner[b * W + a] : -1;
-        if (o < 0) bare = true; else if (cv.pieces[o].group !== cv.pieces[id].group) other = true;
+        if (o < 0) bare = true;
+        else if (cv.pieces[o].group !== cv.pieces[id].group) { if (friends && !friends.has(cv.pieces[o].group)) bare = true; else other = true; }
       }
       if (bare) t = 0; else if (other) t = opts.innerLine ?? 1;
     }

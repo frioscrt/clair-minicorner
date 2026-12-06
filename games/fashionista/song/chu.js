@@ -69,7 +69,7 @@ const en = {
   jobTitle: "Kai's photo shoot", jobTheme: "Theme: {th}", jobGo: "Let's shoot! 📷", jobLater: "Not now", jobRedo: "Or redo a shoot:",
   jobBar: "📷 {name} · wear things for \"{th}\"", jobFit: "{h}/{n} pieces fit", shoot: "📷 Shoot!", jobCancel: "✕ Cancel shoot",
   jobFitTip: "📷 = fits the theme", jobLocked: "Locked", jobNew: "New!", jobStars: "{n}/{all} ★",
-  photoT: "Photo shoot", photoCoins: "+{n} coins", photoGift: "Bonus for 3 stars: {name}!", photoBonus: "Bonus for 3 stars: +{n} coins",
+  poseT: "Pose", photoT: "Photo shoot", photoCoins: "+{n} coins", photoGift: "Bonus for 3 stars: {name}!", photoBonus: "Bonus for 3 stars: +{n} coins",
   photoFits: "{h} of {n} pieces fit \"{th}\"", photoBest: "Best photo", jobCancelled: "Shoot cancelled",
   jobHint: "Tap Kai on the street to do a photo shoot (once a day).", jobToday: "Today's shoot is done ✓",
   // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
@@ -209,7 +209,7 @@ const vi = {
   jobTitle: "Buổi chụp của Kai", jobTheme: "Đề: {th}", jobGo: "Chụp thôi! 📷", jobLater: "Để sau", jobRedo: "Hoặc chụp lại buổi cũ:",
   jobBar: "📷 {name} · mặc đồ hợp đề \"{th}\"", jobFit: "{h}/{n} món hợp đề", shoot: "📷 Chụp!", jobCancel: "✕ Huỷ buổi chụp",
   jobFitTip: "📷 = hợp đề", jobLocked: "Chưa mở", jobNew: "Mới!", jobStars: "{n}/{all} ★",
-  photoT: "Ảnh chụp", photoCoins: "+{n} xu", photoGift: "Thưởng 3 sao: {name}!", photoBonus: "Thưởng 3 sao: +{n} xu",
+  poseT: "Dáng", photoT: "Ảnh chụp", photoCoins: "+{n} xu", photoGift: "Thưởng 3 sao: {name}!", photoBonus: "Thưởng 3 sao: +{n} xu",
   photoFits: "{h}/{n} món hợp đề \"{th}\"", photoBest: "Ảnh đẹp nhất", jobCancelled: "Đã huỷ buổi chụp",
   jobHint: "Chạm Kai trên phố để chụp ảnh (mỗi ngày một buổi).", jobToday: "Hôm nay chụp xong rồi ✓",
   // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
