@@ -60,8 +60,7 @@ button[disabled]{opacity:.5;cursor:default}
 .note{width:44px;height:58px;background:#fffdf3;border:1px solid #c4a888;box-shadow:1px 2px 0 rgba(90,58,74,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px;font-size:9.5px;line-height:1;position:relative}
 .note:nth-child(1){transform:rotate(-3deg)}.note:nth-child(2){transform:rotate(2deg);background:#fff0f4}.note:nth-child(3){transform:rotate(-1deg);background:#f2fbf7}
 .note .e{font-size:16px;margin-bottom:2px}
-.note.done::after{content:"✓";position:absolute;right:1px;bottom:0;color:#33805c;font-size:13px}
-.note.miss::after{content:"✗";position:absolute;right:1px;bottom:0;color:#c9617f;font-size:13px}
+.note .mk{position:absolute;right:1px;bottom:1px;line-height:0}.note .mk .ti{width:11px;height:11px}
 
 /* băng rôn bộ sưu tập + chấm tiến độ */
 .banner{position:absolute;left:112px;top:36px;width:356px;height:26px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-size:13px;text-shadow:0 1px 0 rgba(90,58,74,.45)}
@@ -138,6 +137,8 @@ button[disabled]{opacity:.5;cursor:default}
 .shot{animation:pop .25s ease-out}
 @media (orientation:portrait){#rotate{display:grid}}
 /* màn Nâng cấp & trang trí dùng chung nằm ngoài sân khấu 480 × 270 nên không được phóng to: nút cỡ thật */
+/* hướng dẫn chơi (../chung/huong-dan.js) cũng nằm ngoài sân khấu: nút cỡ thật */
+.hd-box button,.hd-page button{font-size:18px;min-height:34px;padding:0 12px;border-width:2px;border-radius:8px}
 .gt{--gt-bg:#2e2238;font-size:17px}
 .gt button{font-size:18px;min-height:34px;padding:0 12px;border-width:2px;border-radius:8px}
 .gt .pill{font-size:20px;padding:4px 10px;border-width:2px;border-radius:8px}
@@ -172,7 +173,8 @@ import { CORNER, withBonus, missWith, hintFor } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
 import { iconURL } from "./icon.js";
-import { tagImg } from "./icon-trend.js";
+import { tagImg, tagIconURL } from "./icon-trend.js";
+import { seen, markSeen, forget, guide, howTo } from "../chung/huong-dan.js";
 import * as A from "./am-thanh.js";
 
 const $ = (id) => document.getElementById(id);
@@ -238,6 +240,7 @@ function scene(kind, people = []) {
   for (const [pic, x, y] of people) g.drawImage(pic, x, y);
   if (kind === "shop") drawCounter(g);
   layer.innerHTML = "";
+  tutNow = null; guide.hide();   // màn mới: bước hướng dẫn (nếu có) do màn đó tự nói lại
   hud();
 }
 function el(html, cls, box) {
@@ -264,27 +267,55 @@ function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on
 
 // bảng trend ghim trên tường tiệm
 function board(marks = []) {
-  const notes = day.plan.collections.map((c, i) => `<div class="note ${marks[i] || ""}"><span class="e">${c.tags.map((t) => tagImg(t)).join("")}</span>${c.tags.map((t) => "#" + tagName(t)).join("<br>")}</div>`).join("");
-  el(`<h4>${tr("boardT")}</h4><div class="notes">${notes}</div>`, "board", { left: BOARD.x, top: BOARD.y, width: BOARD.w, height: BOARD.h });
+  const mk = { done: `<span class="mk">${tagImg("right")}</span>`, miss: `<span class="mk">${tagImg("wrong")}</span>` };
+  const notes = day.plan.collections.map((c, i) => `<div class="note ${marks[i] || ""}"><span class="e">${c.tags.map((t) => tagImg(t)).join("")}</span>${c.tags.map((t) => "#" + tagName(t)).join("<br>")}${mk[marks[i]] || ""}</div>`).join("");
+  return el(`<h4>${tr("boardT")}</h4><div class="notes">${notes}</div>`, "board", { left: BOARD.x, top: BOARD.y, width: BOARD.w, height: BOARD.h });
 }
 
 // ---------- 1. mở cửa: trong tiệm, chị Juno chào, bảng trend trên tường ----------
 function showOpen() {
   newDay();
   scene("shop", [[junoPic("happy"), JUNO_X, FLOOR - H - 12], [linaPic("smile"), 350, FLOOR - H]]);
-  board(); sfx("board", { at: 0.15 });
+  const bd = board(); sfx("board", { at: 0.15 });
+  tut = { quiz: !seen(G), chup: !seen(G2) };
   if (SHIFT) {
     const s = el(`${tr("shiftHi", { l: day.lv.level })}<small>${tr("shiftRules")}</small>
       <div class="row"><button class="pink" data-go>${tr("startBtn")} ▸</button></div>`, "bub px left", { left: 96, top: 148, width: 246, "--tailY": "8px" });
     s.querySelector("[data-go]").onclick = () => quiz(0, 0);
+    tutOpen(bd, s.querySelector("[data-go]"));
     return;
   }
-  const first = save.day === 1;
-  const b = el(`${tr(first ? "junoHi" : "junoHi2")}${first ? `<small>${tr("rules")}</small>` : ""}
+  const first = save.day === 1, rules = first && !tut.quiz;   // đang hướng dẫn thì chị Juno nói luật ở khung dưới, bong bóng gọn lại
+  const b = el(`${tr(first ? "junoHi" : "junoHi2")}${rules ? `<small>${tr("rules")}</small>` : ""}
     <small>${tr("lv", { n: day.lv.level })} · ${day.lv.to ? tr("xpTo", { a: save.xp - day.lv.from, b: day.lv.to - day.lv.from }) : tr("xpMax")}</small>
-    <div class="row"><button class="pink" data-go>${tr("startBtn")} ▸</button><button class="lavb" data-corner>${tr("cornerBtn")}</button></div>`, "bub px left", { left: 96, top: 148, width: first ? 246 : 200, "--tailY": "8px" });
+    <div class="row"><button class="pink" data-go>${tr("startBtn")} ▸</button><button class="lavb" data-corner>${tr("cornerBtn")}</button></div>`, "bub px left", { left: 96, top: 148, width: rules ? 300 : first ? 246 : 200, "--tailY": "8px" });
+  b.style.top = Math.min(148, 264 - b.offsetHeight) + "px";   // bong bóng dài (luật ngày đầu) đẩy lên, nút Bắt đầu ca không lọt khỏi màn
   b.querySelector("[data-go]").onclick = () => quiz(0, 0);
   b.querySelector("[data-corner]").onclick = showCorner;
+  tutOpen(bd, b.querySelector("[data-go]"));
+}
+
+// ---------- hướng dẫn chơi lần đầu (Clair chọn kiểu B: chị Juno nói ở khung dưới, ngón tay chỉ chỗ cần chạm) ----------
+// Hai phần, nhớ riêng: phần kệ (bảng trend → Bắt đầu ca → câu quiz đầu) và phần phòng chụp (lần đầu vào màn lật hình),
+// vì có ngày không bộ nào đạt thì chưa vào phòng chụp. Bỏ qua là tắt cả hai. Trong lúc hướng dẫn không phạt:
+// câu quiz đầu chọn sai được chọn lại, lật sai ở phòng chụp không mất tim. Chơi lại: Menu → Cách chơi → Chơi lại hướng dẫn.
+const G = "lumi-sparkle", G2 = "lumi-sparkle-chup";
+let tut = { quiz: false, chup: false }, tutNow = null, jface = null;
+function junoFace() {   // mặt chị Juno cắt từ hình đứng
+  if (jface) return jface;
+  jface = document.createElement("canvas"); jface.width = jface.height = 40;
+  jface.getContext("2d").drawImage(junoPic("happy"), 16, 12, 40, 40, 0, 0, 40, 40);
+  return jface;
+}
+const say = (o) => guide.say({ who: tr("g.who"), face: junoFace(), skip: tr("g.skip"), onSkip: skipTut, ...o });
+function step(fn) { tutNow = fn; fn(); }
+function tutOff() { tutNow = null; guide.hide(); }
+function skipTut() { tut = { quiz: false, chup: false }; markSeen(G); markSeen(G2); tutOff(); }
+const menuTip = () => (SHIFT ? "" : tr("g.menuTip"));
+function tutOpen(bd, go) {
+  if (!tut.quiz) return;
+  step(() => say({ text: tr("g.board"), at: bd, ring: true, hand: false, btn: tr("g.next") + " ▸",
+    onBtn: () => step(() => say({ text: tr("g.start"), at: go, ring: true })) }));
 }
 
 // ---------- góc Nâng cấp & trang trí (màn toàn cảnh dùng chung, ../chung/goc-tiem-ui.js) ----------
@@ -296,6 +327,7 @@ function drawShopScene(c2, decor, cn, now, thumb) {
   drawCounter(c2);
 }
 function showCorner() {
+  guide.hide();
   openCorner({
     cat: CORNER, corner, coins: save.coins, lv: levelOf(save.xp).level, QW, QH, drawScene: drawShopScene,
     t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
@@ -326,9 +358,20 @@ function quiz(ci, qi) {
   // sổ tay trend: gạch sẵn một món sai
   if (fx.hint) { const h = items.find((x) => x.dataset.code === hintFor(q, day.plan.seed + ci * 7 + qi)); if (h) { h.classList.add("crossed"); h.disabled = true; h.title = tr("hintT"); } }
   let done = false;
+  const tq = tut.quiz && ci === 0 && qi === 0, rightEl = items.find((x) => x.dataset.code === q.answer);
+  const pickText = () => tr("g.pick", { t: "<b>" + col.tags.map((t) => tagImg(t) + " #" + tagName(t)).join(" + ") + "</b>" });
+  if (tq) step(() => say({ text: pickText(), at: rightEl, ring: true }));
+  // câu thứ hai: chị Juno để Lina tự chọn (phần kệ của hướng dẫn xong ở đây)
+  const selfDone = () => { if (tut.quiz && ci === 0 && qi === 1) { tut.quiz = false; markSeen(G); tutOff(); } };
+  if (tut.quiz && ci === 0 && qi === 1) step(() => say({ text: tr("g.self"), skip: null, btn: tr("g.ok"), onBtn: selfDone }));
   items.forEach((b) => b.onclick = async () => {
-    if (done) return; done = true;
+    if (done) return;
     const code = b.dataset.code, ok = code === q.answer;
+    if (tq && tut.quiz && !ok) {   // hướng dẫn: chọn sai không tính, chọn lại
+      sfx("wrong"); b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 600);
+      return step(() => say({ text: tr("g.retry"), at: rightEl, ring: true }));
+    }
+    done = true; selfDone();
     day.answers[ci][qi] = code;
     b.classList.add(ok ? "right" : "wrong"); sfx(ok ? "right" : "wrong");
     b.insertAdjacentHTML("beforeend", `<span class="stamp">${tagImg(ok ? "right" : "wrong")}</span>`);
@@ -339,6 +382,8 @@ function quiz(ci, qi) {
     ask.style.top = 110 - ask.offsetHeight + "px";
     const go = () => { if (qi + 1 < QUESTIONS) quiz(ci, qi + 1); else collectionDone(ci); };
     el(`<button class="pink" data-next>${tr("next")} ▸</button>`, "next").querySelector("button").onclick = go;
+    // khung nói nằm dưới để không che nhãn trên món; nút Tiếp có cả trong khung (màn nhỏ khung che mất nút thật)
+    if (tq && tut.quiz) step(() => say({ text: tr("g.tags"), at: rightEl, ring: true, hand: false, place: "bot", btn: tr("next") + " ▸", onBtn: go }));
   });
 }
 // xong một bộ: Lina nói kết quả ngay trên kệ
@@ -394,13 +439,30 @@ function studio(ci) {
   };
   paint(); sfx("deal");
   let busy = false;
+  // hướng dẫn phòng chụp: chỉ thẻ để lật, rồi chỉ thẻ giống nó; lật sai không mất tim; được cặp đầu là xong
+  const tc = () => tut.chup;
+  // thẻ để chỉ: hàng giữa (ngón tay không đè thanh trên), thẻ giống nó cũng không nằm hàng cuối, để khung nói ở dưới không che cả hai
+  const rowOf = (k) => Math.floor(k / cols), shut = (k) => !b.cards[k].open && !b.cards[k].done;
+  const twinOf = (k) => b.cards.findIndex((c, j) => j !== k && !c.done && c.code === b.cards[k].code);
+  const pickCard = () => {
+    const ks = b.cards.map((_, k) => k).filter(shut), mid = ks.filter((k) => rowOf(k) > 0 && rowOf(k) < rows - 1);
+    return els[mid.find((k) => rowOf(twinOf(k)) < rows - 1) ?? mid[0] ?? ks[0]];
+  };
+  const flipStep = (k) => step(() => say({ text: tr(k), at: pickCard(), ring: true, place: "bot" }));
+  if (tc()) hint.hidden = true;
   // đèn studio: mọi thẻ lộ mặt 1,5 giây rồi úp lại
-  if (fx.peek) { busy = true; els.forEach((x) => x.classList.add("open")); wait(1500).then(() => { els.forEach((x) => x.classList.remove("open")); busy = false; }); }
+  if (fx.peek) { busy = true; els.forEach((x) => x.classList.add("open")); wait(1500).then(() => { els.forEach((x) => x.classList.remove("open")); busy = false; if (tc()) flipStep("g.flip1"); }); }
+  else if (tc()) flipStep("g.flip1");
   grid.onclick = async (e) => {
     const d = e.target.closest(".card"); if (!d || busy) return;
     const i = +d.dataset.i, ev = flip(b, i);
     if (!ev) return;
     hint.hidden = true;
+    if (tc()) {
+      if (ev === "open") { const j = twinOf(i); step(() => say({ text: tr("g.flip2"), at: els[j], ring: true, place: rowOf(j) === rows - 1 ? "top" : "bot" })); }
+      else if (ev === "wrong") { b.missed--; tutOff(); }
+      else if (ev === "pair") { tut.chup = false; markSeen(G2); step(() => say({ text: tr("g.pair") + menuTip(), skip: null, at: side, ring: true, hand: false, btn: tr("g.ok"), onBtn: tutOff })); }
+    }
     sfx("flip");
     if (ev === "pair" || ev === "win") sfx("pair", { at: 0.12, i: b.found - 1 });
     paint();
@@ -408,6 +470,7 @@ function studio(ci) {
       busy = true; els[b.first].classList.add("oops"); els[i].classList.add("oops");
       sfx("unflip", { at: 0.45 });
       await wait(750); els.forEach((x) => x.classList.remove("oops")); hide(b); busy = false; paint();
+      if (tc()) flipStep("g.again");
     } else if (ev === "win" || ev === "lose") { busy = true; await wait(450); adDone(ci, ev === "win", passed, col); }
   };
   if (window.__ls) window.__ls.board = b;
@@ -433,7 +496,7 @@ function showSummary() {
   scene("shop", [[junoPic(ads ? "happy" : "smile"), JUNO_X, FLOOR - H - 12], [linaPic(ads ? "happy" : "smile"), 220, FLOOR - H]]);
   board(day.results.map((r, i) => (day.ads[i] ? "done" : "miss")));
   el(tr("sumSay"), "bub px", { left: 70, top: 100, width: 120, "--tail": "10px" });
-  const lvNote = after.level > before.level ? `<p>🎉 ${tr("lvUp", { n: after.level })}. ${tr("lvNote." + after.level) || ""}</p>` : "";
+  const lvNote = after.level > before.level ? `<p>${tagImg("party")} ${tr("lvUp", { n: after.level })}. ${tr("lvNote." + after.level) || ""}</p>` : "";
   const r = el(`<h4>${tr("sumT")} · ${tr("day", { n: save.day })}</h4><div class="l">
       <span>${tr("sumCols")}</span><b>${cols}/${COLLECTIONS}</b><span>${tr("sumAds")}</span><b>${ads}/${cols}</b>
       <span>${tr("wage")}</span><b>${pay.wage}</b><span>${tr("commission")}</span><b>${pay.commission}</b>
@@ -464,7 +527,7 @@ function shiftSummary() {
 function showMenu() {
   $("box").innerHTML = `<p>${tr("menuInfo", { d: save.day, c: save.coins, x: save.xp })}</p><p>${tr("bkInfo")}</p>
     <button class="pink" data-back>${tr("back")}</button><button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
-    <button data-lang>${tr("lang")}</button>
+    <button data-how>${tr("howBtn")}</button><button data-lang>${tr("lang")}</button>
     <button data-snd aria-pressed="${A.settings.sfx}">${tr(A.settings.sfx ? "sfxOn" : "sfxOff")}</button>
     <button data-mus aria-pressed="${A.settings.music}">${tr(A.settings.music ? "musOn" : "musOff")}</button><a class="btn" href="../../">${tr("home")}</a>`;
   $("sheet").hidden = false;
@@ -472,12 +535,46 @@ function showMenu() {
   q("[data-back]").onclick = () => ($("sheet").hidden = true);
   q("[data-save]").onclick = saveBackup;
   q("[data-load]").onclick = () => $("restoreFile").click();
+  q("[data-how]").onclick = showHowTo;
   // công tắc Tiếng / Nhạc dùng chung với Fashionista và các tiệm khác
   q("[data-snd]").onclick = (e) => { const on = !A.settings.sfx; A.settings.setSfx(on); e.currentTarget.textContent = tr(on ? "sfxOn" : "sfxOff"); e.currentTarget.setAttribute("aria-pressed", on); sfx("toggle"); };
   q("[data-mus]").onclick = (e) => { const on = !A.settings.music; A.settings.setMusic(on); e.currentTarget.textContent = tr(on ? "musOn" : "musOff"); e.currentTarget.setAttribute("aria-pressed", on); sfx("toggle"); };
   q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); $("sheet").hidden = true; showOpen(); };
 }
 $("menuBtn").onclick = showMenu;
+// menu mở thì cất khung hướng dẫn (khung nằm trên cả sân khấu), đóng lại thì nói lại bước đang dở; xoay/đổi cỡ màn hình thì đặt lại ngón tay
+new MutationObserver(() => { if (!$("sheet").hidden) guide.hide(); else if (tutNow && !document.querySelector(".hd-page, .gt")) tutNow(); })
+  .observe($("sheet"), { attributes: true, attributeFilter: ["hidden"] });
+addEventListener("resize", () => { if (tutNow && $("sheet").hidden && !document.querySelector(".hd-page, .gt")) tutNow(); });
+
+// ---------- trang Cách chơi (mở từ Menu): 4 ô có hình vẽ từ đồ sẵn có của tiệm ----------
+function showHowTo() {
+  const cv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; return [c, x]; };
+  const put = (x, src, dx, dy, dw, dh) => { const im = new Image(); im.onload = () => x.drawImage(im, dx, dy, dw || im.width, dh || im.height); im.src = src; };
+  const box = (x, X, Y, w, h, fill, line = "#5a3a4a") => { x.fillStyle = line; x.fillRect(X, Y, w, h); x.fillStyle = fill; x.fillRect(X + 1, Y + 1, w - 2, h - 2); };
+  // 1: tờ giấy trend có hai icon; 2: một đôi giày trên kệ + dấu đúng; 3: hai thẻ giống nhau + một thẻ úp; 4: máy ảnh + xu
+  const [c1, x1] = cv(44, 40); box(x1, 4, 2, 36, 36, "#fffdf3", "#c4a888"); x1.fillStyle = "#ff8fab"; x1.fillRect(20, 0, 4, 4);
+  put(x1, tagIconURL("beach"), 6, 8); put(x1, tagIconURL("cute"), 22, 8); x1.fillStyle = "#8a6476"; x1.fillRect(9, 28, 26, 2); x1.fillRect(13, 32, 18, 2);
+  const shoe = day && day.plan.collections[0].questions.find((q) => q.cat === "shoes"), code = (shoe || day.plan.collections[0].questions[0]).answer;
+  const [c2, x2] = cv(80, 72); x2.fillStyle = "#e9d2b4"; x2.fillRect(0, 64, 80, 8); put(x2, iconUrl(code), 4, 0, 64, 64); put(x2, tagIconURL("right"), 60, 2, 16, 16);
+  const [c3, x3] = cv(102, 46);
+  for (let k = 0; k < 3; k++) { const X = 2 + k * 34; if (k < 2) { box(x3, X, 2, 32, 42, "#f0fff2", "#33805c"); put(x3, iconUrl(code), X + 2, 9, 28, 28); }
+    else { box(x3, X, 2, 32, 42, "#c9b6ff"); x3.fillStyle = "#fff"; x3.fillRect(X + 14, 20, 4, 4); } }
+  const [c4, x4] = cv(44, 32); put(x4, iconURL("camera"), 2, 2, 24, 24);
+  ["....OOOO....", "..OOyyyyOO..", ".OyyyyyyyyO.", ".OyyyddyyyO.", "OyyyyddyyyyO", "OyyyyddyyyyO", "OyyyyddyyyyO", "OyyyyddyyyyO", ".OyyyddyyyO.", ".OyyyyyyyyO.", "..OOyyyyOO..", "....OOOO...."]
+    .forEach((row, j) => [...row].forEach((ch, i) => { if (ch === ".") return; x4.fillStyle = { O: "#5a3a4a", y: "#ffd34a", d: "#e0a030" }[ch]; x4.fillRect(29 + i, 18 + j, 1, 1); }));
+  howTo({
+    title: tr("g.howT"), note: tr("g.howNote"), ok: tr("g.ok"), replay: SHIFT ? null : tr("g.replay"),
+    cards: [
+      { pic: c1, title: tr("g.h1"), text: tr("g.h1d") }, { pic: c2, title: tr("g.h2"), text: tr("g.h2d") },
+      { pic: c3, title: tr("g.h3"), text: tr("g.h3d") }, { pic: c4, title: tr("g.h4"), text: tr("g.h4d") },
+    ],
+    onOk: showMenu,
+    // đang ở màn mở cửa (chưa bắt đầu ca) thì chạy lại ngay; đang giữa ca thì chờ sang ngày mới
+    onReplay: () => { forget(G); forget(G2); if (stage.className === "shop" && !day.answers.length) { $("sheet").hidden = true; showOpen(); } else { $("sheet").hidden = true; toast(tr("g.replayOk")); } },
+  });
+  $("sheet").hidden = true;
+}
 $("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; });
 async function saveBackup() {
   const name = backupName(), file = new File([backupText(save)], name, { type: "application/json" });

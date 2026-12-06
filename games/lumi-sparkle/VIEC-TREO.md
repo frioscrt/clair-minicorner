@@ -11,6 +11,12 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 - [ ] Sau này Fashionista import `bo-suu-tap.js` + `lat-hinh.js` cho việc làm thêm ở tiệm giày của Lina (tin tuyển dụng).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 6, hướng dẫn chơi): Dùng bộ chung `games/chung/huong-dan.js` (không sửa file chung), kiểu "B kèm trang Cách chơi" như Café/Boutique/Curl.
+  - Chị Juno dẫn, hai phần nhớ riêng (khoá `lumi-sparkle` và `lumi-sparkle-chup`): phần kệ (bảng trend → Bắt đầu ca → câu quiz đầu chỉ món đúng, chọn sai không tính → nhãn hồng, có nút Tiếp ngay trong khung → câu 2 "tự chọn nhé, đúng 3/4 là đạt") và phần phòng chụp (lần đầu vào: chỉ một thẻ hàng giữa, lật xong chỉ thẻ giống nó; lật sai không mất tim; được cặp đầu là xong). Bỏ qua tắt cả hai. Chế độ ca cũng chạy (không có câu "Menu → Cách chơi").
+  - Menu thêm nút Cách chơi: 4 ô (bảng trend, chọn món, lật thẻ, nhận xu), nút "Chơi lại hướng dẫn" (ở màn mở cửa thì chạy lại ngay, giữa ca thì chạy từ ngày sau).
+  - Thay emoji: 🎉 lên cấp trên hoá đơn → icon pixel "Tiệc", ✨ trong câu chụp xong bỏ đi, dấu ✓/✗ trên bảng trend cuối ca → icon đúng/sai. Còn mảng `emoji` trong code (không hiện ra màn).
+  - Sửa luôn lỗi cũ: bong bóng chào ngày đầu dài quá, màn ngang thấp thì nút Bắt đầu ca lọt khỏi màn; giờ bong bóng tự đẩy lên.
+  - Ảnh: thư mục dự án `huong-dan/lumi-sparkle/`. Kiểm bằng Playwright ở 844×390, 568×320 (điện thoại nhỏ), 1280×720, cả Anh/Việt và chế độ ca; chưa kiểm trên máy thật.
 - 06/12/2026 (phiên 5, âm thanh PR 4): Thêm tiếng và nhạc, dùng bộ chung `games/chung/am-thanh.js` (không sửa file chung). Phần riêng ở `am-thanh.js` của tiệm.
   - Tiếng thu sẵn (Kenney Casino Audio, CC0) ở `games/chung/tieng/lumi-sparkle/`: lật thẻ, úp thẻ khi lật sai, xào thẻ đầu màn chụp.
   - Tiếng tự tạo ghép từ bộ chung: quiz đúng (chuông lấp lánh) / sai (trượt xuống nhẹ), bộ đạt / không đạt, ghép đúng cặp (chuông cao dần theo số cặp), chụp quảng cáo xong (màn trập + lấp lánh + chúc mừng), hoá đơn (xu), lên cấp, bảng trend, nút bấm "tách", mua đồ ở góc trang trí.
@@ -45,3 +51,4 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 - Ảnh món dùng icon kho đồ vẽ (06/12/2026).
 - Góc Nâng cấp & trang trí (06/12/2026, chờ Clair duyệt giá).
 - Âm thanh (06/12/2026, âm thanh PR 4).
+- Hướng dẫn chơi lần đầu + trang Cách chơi (06/12/2026).

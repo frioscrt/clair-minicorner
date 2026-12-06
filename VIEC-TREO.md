@@ -29,7 +29,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
     - [ ] Sunny Farm (gợi ý: Beary hoặc nhân vật nông trại dẫn: gieo hạt → tưới → thu hoạch → bán; có màn chọn người chơi trước).
     - [x] Lumi Boutique (Madame Rose dẫn khách đầu tiên: cửa → bong bóng → kệ còn thiếu → món hợp nhất → Xong).
     - [x] Lumi Curl (Suri dẫn khách đầu tiên: cửa → bong bóng → ảnh mẫu → từng dụng cụ và đúng lựa chọn trên khay theo ảnh → Sấy → Xong; trong lúc hướng dẫn chỉ cho cắt đúng kiểu được chỉ).
-    - [ ] Lumi Sparkle.
+    - [x] Lumi Sparkle (chị Juno dẫn: bảng trend → Bắt đầu ca → chỉ món đúng ở câu quiz đầu, chọn sai được chọn lại → nhãn hồng → câu sau tự chọn; lần đầu vào phòng chụp chỉ thẻ để lật rồi chỉ thẻ giống nó, lật sai không mất tim. Hai phần nhớ riêng vì có ngày chưa vào phòng chụp).
     - [ ] Your Idol (dẫn tạo tài khoản → đăng bài → đi ngủ; điện thoại nhiều app nên chỉ dẫn những bước đầu).
     - [ ] Fashionista (game lớn nhất: chỉ dẫn những việc đầu tiên như đi lại, mở tủ đồ, thay đồ; phần sau để trang Cách chơi).
 - [x] 06/12 · **Âm thanh cho 5 game Port Lumi** (Fashionista + 4 tiệm). Clair muốn **hay và phong phú, có cả tiếng Lina di chuyển**. Clair chốt 06/12: **trộn hai cách**: tiếng giao diện + nhạc nền tự tạo bằng Web Audio; tiếng đời thường (bước chân, cửa, vải, xu, máy pha, kéo, máy sấy…) dùng file thu sẵn CC0 (đổi sang .mp3 cho iPhone), ghi nguồn ở `games/chung/tieng/NGUON.md`. Sunny Farm và Your Idol giữ tiếng của chúng. Chia 5 PR, mỗi PR một phiên:
