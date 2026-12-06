@@ -10,7 +10,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
 
 **Kế hoạch 10 phiên vẽ đồ đã xong (05/12, Phiên 10 = PR #26): kho đủ 514/514 món.** Việc tiếp theo, mỗi dòng một phiên:
 
-- [ ] **Đợt 1 nhiệm vụ: buổi chụp với Kai** (10 buổi): đã làm, PR chờ Clair xem và gộp (xem Bàn giao gần nhất). Mốc 1–6 cuộc sống (PR #38, #40, #41, #43, #45, #46) đã gộp + đăng. Kế: phòng may, phòng trưng bày (đang treo "Soon"; phòng trưng bày có thể treo ảnh đẹp nhất của các buổi chụp), Đợt 2 (đấu với NPC đối thủ).
+- [ ] **Phòng trưng bày ảnh trong Maple House**: đã làm, PR chờ Clair xem và gộp (xem Bàn giao gần nhất). Đợt 1 (PR #50) và Mốc 1–6 cuộc sống (PR #38, #40, #41, #43, #45, #46) đã gộp + đăng. Kế: phòng may (đang treo "Soon"), Đợt 2 (đấu với NPC đối thủ).
 - [ ] 06/12 (Clair): sau này Clair nhờ ChatGPT vẽ riêng từng NPC rồi đưa Claude vẽ lại bằng code để NPC trông khác Lina.
 - [ ] Đợt 2, Đợt 3 như "Phương án đã chốt"
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
@@ -73,6 +73,13 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 - Thưởng: 30/60/100 xu theo sao mỗi lần chụp; lần đầu 3 sao một buổi tặng 1 món hợp đề chưa có (không ra đồ giới hạn), hết món thì +150 xu.
 - Trong phòng thử đồ có thanh tím ghi đề, số món hợp, sao dự kiến; món hợp đề có dấu 📷; nút Done thành "📷 Shoot!".
 
+### Phòng trưng bày ảnh (làm 06/12, Claude chọn tạm, chờ Clair xem)
+
+- Cửa vàng GALLERY trong phòng thay đồ Maple House (bỏ băng SOON, có khung ảnh nhỏ trên cánh) dẫn vào hành lang cuộn ngang rộng 860 (`song/trung-bay.js`). Phòng may vẫn "Soon".
+- 10 khung một hàng, mỗi khung là ảnh đẹp nhất của một buổi chụp, thu nhỏ nửa cỡ. Khung theo sao: 1 sao gỗ, 2 sao bạc, 3 sao vàng có huy chương. Buổi đã mở chưa chụp: khung trắng có máy ảnh hồng. Buổi chưa mở: khung xám dấu "?". Dưới khung là bảng số buổi + sao, dây nhung chắn như bảo tàng, đèn rọi trên trần.
+- Chạm khung: Lina đi tới, hiện ảnh lớn (polaroid), sao, đề, ngày chụp, lời Kai, nút **Mặc lại bộ này**. Cuối phòng có bục máy ảnh của Kai (chạm mở Menu > Buổi chụp) và bảng tổng sao n/30.
+- Ảnh nhớ ngày chụp nên phông giữ mùa lúc chụp (ảnh chụp trước bản này không có ngày, phông theo mùa hiện tại). Ban đêm phòng chỉ tối nhẹ (đèn trong nhà), ảnh có đèn rọi.
+
 ### Dáng Lina: nửa chibi (chốt 05/12)
 
 - Clair xem mẫu 3 kiểu (`fashionista/mau-3-kieu-dang.png` trong thư mục dự án) và chọn **nửa chibi**: cao ~2,9 đầu, đầu to và tròn hơn, chân tay ngắn lại một chút.
@@ -125,7 +132,9 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Bàn giao gần nhất
 
-- 06/12 · **Đợt 1 nhiệm vụ xong, PR chờ gộp.** Code `song/viec.js` (10 buổi, chấm sao, thưởng, quà 3 sao, lời Kai Anh/Việt) và `song/anh.js` (6 phông ảnh vẽ bằng code: công viên, phố, quán cà phê, biển, sân khấu đêm, vòm hoa cưới; công viên/vườn đổi màu lá theo mùa). Chạm Kai: câu cuối Kai mời chụp / hẹn mai / khen đủ sao; nói xong hiện tấm nhận việc (mặt Kai, tên buổi, đề, lời dặn; đã chụp buổi nào thì có hàng nút chọn chụp lại). "Chụp thôi" mở phòng thử đồ kèm thanh đề + dấu 📷 trên món hợp; "✕ Cancel shoot" huỷ mà vẫn ở phòng thử đồ. Chụp: tấm ảnh polaroid (phông + Lina, mặt háo hức/vui/nháy mắt theo sao), sao, Kai nhận xét, xu, quà. Menu > Photo shoots: 10 ô, ô đã mở hiện ảnh đẹp nhất hoặc phông trống, ô chưa mở "???". Ván v9 = v8 + `jobs` ({day, best: {id: {stars, look}}}). `kiem-gio.mjs` 152 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-1/`. Thử bằng Playwright (không tải được font nên ảnh dùng chữ thay thế), chưa thử máy thật. Chưa có: tim với Kai khi chụp, phòng trưng bày treo ảnh.
+- 06/12 · **Phòng trưng bày ảnh xong, PR chờ gộp.** Như mục "Phòng trưng bày ảnh" trong Phương án đã chốt. Code `song/trung-bay.js` (vẽ phòng, khung, đèn, vùng chạm); `index.html` thêm chỗ đứng "gallery" (mở lại game vẫn đứng trong phòng trưng bày; chưa có nhà thì ra Maple Lane), nút góc phải trong phòng là "Tủ đồ" (đi ra cửa về phòng thay đồ). `viec.js`: ảnh đẹp nhất ghi thêm `day`. Ván vẫn v9. Sửa kèm: tên buổi chụp dài xuống 2 dòng không còn đè lên ảnh polaroid. `kiem-gio.mjs` 156 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/trung-bay/`. Thử bằng Playwright (chạm cửa vào phòng, chạm khung mở ảnh, mặc lại bộ, chạm cửa ra), chưa thử máy thật.
+
+- 06/12 · **Đợt 1 nhiệm vụ xong, đã gộp + đăng (PR #50).** Code `song/viec.js` (10 buổi, chấm sao, thưởng, quà 3 sao, lời Kai Anh/Việt) và `song/anh.js` (6 phông ảnh vẽ bằng code: công viên, phố, quán cà phê, biển, sân khấu đêm, vòm hoa cưới; công viên/vườn đổi màu lá theo mùa). Chạm Kai: câu cuối Kai mời chụp / hẹn mai / khen đủ sao; nói xong hiện tấm nhận việc (mặt Kai, tên buổi, đề, lời dặn; đã chụp buổi nào thì có hàng nút chọn chụp lại). "Chụp thôi" mở phòng thử đồ kèm thanh đề + dấu 📷 trên món hợp; "✕ Cancel shoot" huỷ mà vẫn ở phòng thử đồ. Chụp: tấm ảnh polaroid (phông + Lina, mặt háo hức/vui/nháy mắt theo sao), sao, Kai nhận xét, xu, quà. Menu > Photo shoots: 10 ô, ô đã mở hiện ảnh đẹp nhất hoặc phông trống, ô chưa mở "???". Ván v9 = v8 + `jobs` ({day, best: {id: {stars, look}}}). `kiem-gio.mjs` 152 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-1/`. Thử bằng Playwright (không tải được font nên ảnh dùng chữ thay thế), chưa thử máy thật. Chưa có: tim với Kai khi chụp, phòng trưng bày treo ảnh.
 
 - 06/12 · **Mốc 6 cuộc sống xong, đã gộp + đăng (PR #46).** Code `song/nha.js` (giá nhà, mua, ván nhà, vẽ 3 phòng, mặt tiền rao bán/đã mua, ánh sáng đêm). Maple Lane: toà tím đóng ván giờ có bảng FOR SALE + giá 1500 + mũi tên; chạm toà mở tấm "Maple House" (hình nhà sau khi mua, giá, số xu đang có, nút Mua / Thiếu n xu). Mua xong toà thành nhà hồng có cửa sổ hoa, vòng hoa trên cửa, hộp thư "LINA", tối thì sáng đèn; nút "Home" ở Maple Lane dẫn về nhà này. Trong nhà (rộng 1100, camera theo Lina): phòng thay đồ (cửa bạc hà ra phố, cửa SEWING + GALLERY dán băng SOON, gương soi, tủ mở đầy áo/giày/hộp mũ, 3 ma-nơ-canh: vẽ bằng drawLina da kem, bỏ đầu, gắn đầu quả trứng; chưa có bộ thì là thân may đo trơn), phòng ngủ (10 chỗ đồ đạc y căn hộ, `FO` dời toạ độ), vườn (trời, hàng rào, hoa đổi theo mùa, bồn tắm chim, xích đu có dây đèn, cây). Ngủ ở nhà nào dậy ở nhà đó. Decorate trong nhà đổi kiểu riêng (`house.use`), kiểu đã mua chung (`home.own`); khi đã có nhà, tiệm Lumi Home bỏ nút "Dùng", nhắc về nhà bấm Trang trí. Ván v8 = v7 + `house` ({bought, use}) + chỗ đứng "house". `kiem-gio.mjs` 131 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/moc-6/`. Thử bằng Playwright (không tải được font nên ảnh dùng chữ thay thế), chưa thử máy thật. Chưa có: phòng may, phòng trưng bày, trồng cây trong vườn, NPC ghé nhà.
 
