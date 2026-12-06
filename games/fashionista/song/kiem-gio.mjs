@@ -13,7 +13,8 @@ import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
 import { RIVALS, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine } from "./thi.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
-import { ZONES, zoneAt, zoneOf, MW, MH } from "./ban-do.js";
+import { ZONES, zoneAt, zoneOf, zoneOpen, MW, MH } from "./ban-do.js";
+import { LEVELS, levelOf, progress, ZONE_LEVEL, GAIN, defaultSocial, cleanSocial, addFollowers, trendsFor, scorePost, makePost, postedToday, commentsFor, short, TREND_STYLES, TREND_THEMES } from "./mang.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
 let pass = 0, fail = 0;
@@ -65,11 +66,11 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
-eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew(), social: defaultSocial() });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew(), social: defaultSocial() });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew(), social: defaultSocial() });
 const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]) });
-eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew() });
+eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew(), social: defaultSocial() });
 const s5 = makeSave(look, closet, { day: 8, min: 600 }, { coins: 5, owned: [], place: { where: "street", x: 412.6 }, shop: { day: 8, style: "cute", codes: ["top/a", 3] } });
 eq("ván v5 giữ chỗ đứng và kệ cửa hàng", [readSave(JSON.parse(JSON.stringify(s5))).place, readSave(JSON.parse(JSON.stringify(s5))).shop], [{ where: "street", x: 413 }, { day: 8, style: "cute", codes: ["top/a"] }]);
 eq("chỗ lạ thì về nhà", readSave({ ...s5, place: { where: "moon" } }).place, { where: "home", x: null });
@@ -398,7 +399,7 @@ eq("có hết đồ siêu hiếm: hết bản vẽ", [planFor(9, allFab, allSup,
 eq("vùng chạm phòng may nằm trong phòng", Object.values(SEW_SPOTS).every((s) => s.x0 >= 0 && s.x1 <= SEWW && s.go >= 24 && s.go <= SEWW - 24), true);
 const s11 = makeSave(look, closet, { day: 9, min: 600 }, { sew: m1.sew, place: { where: "sewing", x: 300 }, house: { bought: 3 } });
 const r11 = readSave(JSON.parse(JSON.stringify(s11)));
-eq("ván v11 giữ vải, đứng trong phòng may", [s11.v, r11.sew, r11.place], [11, m1.sew, { where: "sewing", x: 300 }]);
+eq("ván v11 giữ vải, đứng trong phòng may", [s11.v >= 11, r11.sew, r11.place], [true, m1.sew, { where: "sewing", x: 300 }]);
 eq("ván v10 cũ: chưa có vải", readSave({ ...JSON.parse(JSON.stringify(s10)), v: 10, sew: m1.sew }).sew, S0);
 eq("chưa mua nhà mà đứng trong phòng may: ra Maple Lane", readSave({ ...JSON.parse(JSON.stringify(s11)), house: { bought: 0 } }).place.where, "lane");
 
@@ -409,6 +410,60 @@ eq("bản đồ: các khu không chồng nhau", ZONES.every((a) => ZONES.every((
 eq("bản đồ: chạm giữa mỗi khu ra đúng khu", ZONES.map((z) => zoneAt((z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2)?.id), ZONES.map((z) => z.id));
 eq("bản đồ: chạm đường, biển thì không vào khu nào", [zoneAt(72, 90), zoneAt(150, 190), zoneAt(295, 10)], [null, null, null]);
 eq("bản đồ: ghim theo chỗ đứng", [zoneOf("street")?.id, zoneOf("lane")?.id, zoneOf("house")], ["main", "maple", null]);
+
+// ---- Đợt 3 phiên 3.1: follower, cấp, trend, Đăng bài ----
+eq("cấp: mốc follower", [0, 499, 500, 1999, 2000, 6000, 14999, 15000, 40000, 1e9].map(levelOf), [1, 1, 2, 2, 3, 4, 4, 5, 6, 6]);
+eq("cấp 2–5 mở lần lượt Vintage, Boho, Glass, Neon", ZONE_LEVEL, { vintage: 2, boho: 3, glass: 4, neon: 5, week: 6 });
+eq("bản đồ: khu mở theo cấp", [1, 2, 3, 4, 5].map((lv) => ZONES.filter((z) => zoneOpen(z, lv)).map((z) => z.id).join(",")),
+  ["main,maple", "main,maple,vintage", "main,maple,vintage,boho", "main,maple,vintage,glass,boho", "main,maple,vintage,neon,glass,boho"]);
+eq("bản đồ: số cấp ở ZONES khớp mang.js", ZONES.filter((z) => z.lv).every((z) => ZONE_LEVEL[z.id] === z.lv), true);
+eq("tiến độ: 1250 follower = nửa đường lên cấp 3", (({ lv, pct }) => [lv, pct])(progress(1250)), [2, 0.5]);
+eq("tiến độ cấp cuối: không có cấp sau", progress(50000).next, null);
+let so = defaultSocial(), a1 = addFollowers(so, 520);
+eq("cộng follower qua 500 thì báo lên cấp 2", [a1.social.followers, a1.up], [520, 2]);
+eq("cộng số âm: không bao giờ trừ", addFollowers(a1.social, -300).social.followers, 520);
+eq("trend: mỗi ngày 2–3 trend, không trùng, độ nóng 1–5", Array.from({ length: 60 }, (_, i) => trendsFor(i + 1)).every((l) => l.length >= 2 && l.length <= 3 && new Set(l.map((t) => t.key)).size === l.length && l.every((t) => t.heat >= 1 && t.heat <= 5)), true);
+eq("trend: cố định theo ngày", JSON.stringify(trendsFor(17)) === JSON.stringify(trendsFor(17)), true);
+eq("trend: sống 2–4 ngày", (() => { const seen = {}; for (let d = 1; d <= 80; d++) for (const t of trendsFor(d)) { const k = t.key + "@" + (d - t.age); seen[k] = (seen[k] || 0) + 1; } return Object.values(seen).every((n) => n >= 1 && n <= 4); })(), true);
+eq("trend: không có đồ giới hạn", Array.from({ length: 80 }, (_, i) => trendsFor(i + 1)).flat().every((t) => (t.kind === "style" ? TREND_STYLES : TREND_THEMES).includes(t.key)), true);
+// bộ cố định để chấm: lấy 3 món thường cùng style của trend ngày 1
+const tr1 = trendsFor(1)[0], fitItems = CATALOG.filter((c) => !limitedC(c) && c.rarity === "common" && (tr1.kind === "style" ? c.styles : c.themes).includes(tr1.key));
+const bySlot = {}; for (const c of fitItems) if (!bySlot[c.slot]) bySlot[c.slot] = c;
+const fitLook = Object.fromEntries(Object.values(bySlot).slice(0, 3).map((c) => [c.slot, { id: c.id }]));
+const missLook = Object.fromEntries(CATALOG.filter((c) => !limitedC(c) && c.rarity === "common" && !trendsFor(1).some((t) => (t.kind === "style" ? c.styles : c.themes).includes(t.key))).reduce((acc, c) => (acc.find((x) => x.slot === c.slot) || acc.length >= 3 ? acc : [...acc, c]), []).map((c) => [c.slot, { id: c.id }]));
+const sHit = scorePost(so, 1, fitLook, CATALOG), sMiss = scorePost(so, 1, missLook, CATALOG);
+eq("đăng bài: 3 món đúng trend ngày đầu thì bắt trend, ×2", [!!sHit.best, sHit.best && sHit.best.age, sHit.trendF >= 2], [true, 0, true]);
+eq("đăng bài: không món nào đúng trend thì không bắt", [sMiss.best, sMiss.trendF], [null, 1]);
+eq("đăng bài: bắt trend được nhiều follower hơn", sHit.gained > sMiss.gained, true);
+const p1 = makePost(so, 1, fitLook, CATALOG, "street", "");
+eq("đăng bài: được, cộng follower, ghi ngày", [p1.ok, p1.social.followers === p1.res.gained && p1.res.gained > 0, p1.social.postDay, p1.social.posts.length], [true, true, 1, 1]);
+eq("đăng bài: mỗi ngày 1 bài", [makePost(p1.social, 1, fitLook, CATALOG).ok, postedToday(p1.social, 1), postedToday(p1.social, 2)], [false, true, false]);
+eq("đăng bài: không mặc gì thì không đăng được", makePost(so, 1, {}, CATALOG).why, "empty");
+eq("độ mới: đăng lại bộ hôm qua thì ít hơn", scorePost(p1.social, 2, fitLook, CATALOG).fresh < scorePost(so, 2, fitLook, CATALOG).fresh, true);
+eq("độ mới: sau 5 ngày lại mới hẳn", scorePost(p1.social, 6, fitLook, CATALOG).freshAvg, 1);
+eq("bình luận: 3 dòng, cố định theo ngày", [commentsFor(3, sHit, "vi").length, JSON.stringify(commentsFor(3, sHit)) === JSON.stringify(commentsFor(3, sHit))], [3, true]);
+eq("số gọn", [short(950), short(1234), short(15400)], ["950", "1.2k", "15k"]);
+eq("follower từ việc cũ", [GAIN.shoot, GAIN.duelWin[0], GAIN.duelWin[4], GAIN.heart[5], GAIN.heart[10]], [[0, 20, 50, 100], 100, 300, 50, 150]);
+// mô phỏng cân bằng: người chơi đều tay (đăng mỗi ngày, bắt trend nửa số ngày, chụp với Kai mỗi ngày ~2 sao)
+// thì mỗi cấp mất khoảng 4–6 ngày; cấp 6 trong khoảng ngày 20–30
+{
+  let f = 0, R = 1, at = {};
+  const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
+  for (let d = 1; d <= 60; d++) {
+    const q = 0.5 + Math.min(45, 18 + d * 0.6) / 30, ts = trendsFor(d);
+    let tf = 1; if (rnd() < 0.5) { const t = ts[Math.floor(rnd() * ts.length)]; tf = (1 + t.heat * 0.2) * (t.age === 0 ? 2 : 1); }
+    f += Math.round((30 + 0.6 * Math.pow(f, 0.8)) * q * tf * 0.9) + GAIN.shoot[2];
+    if (d <= 15 && d % 3 === 0) f += 150;
+    const lv = levelOf(f); if (!at[lv]) at[lv] = d;
+  }
+  eq("cân bằng: cấp 6 khoảng ngày 20–30", at[6] >= 20 && at[6] <= 30, true);
+  console.log("  mô phỏng người chơi đều tay, ngày lên cấp:", JSON.stringify(at));
+}
+// ván v12
+const s12 = makeSave(null, [], { day: 4, min: 600 }, { social: p1.social });
+eq("ván v12 giữ follower, bài đăng", [s12.v, readSave(JSON.parse(JSON.stringify(s12))).social.followers, readSave(JSON.parse(JSON.stringify(s12))).social.posts.length], [12, p1.social.followers, 1]);
+eq("ván v11 cũ: follower 0", readSave({ v: 11, look: null, closet: [] }).social, defaultSocial());
+eq("ván hỏng: seenLv không vượt cấp thật", cleanSocial({ followers: 600, seenLv: 9 }).seenLv, 2);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

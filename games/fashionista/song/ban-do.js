@@ -13,11 +13,13 @@ export const MW = 300, MH = 200;   // cỡ bản đồ (điểm ảnh), tỉ l�
 export const ZONES = [
   { id: "main", name: "Main Street", open: true, place: "street", box: [78, 98, 200, 150], plate: [138, 155], pin: [96, 99] },
   { id: "maple", name: "Maple Lane", open: true, place: "lane", box: [80, 20, 200, 84], plate: [139, 89], pin: [107, 36] },
-  { id: "vintage", name: "Vintage Market", open: false, box: [6, 26, 66, 82], plate: [41, 89] },
-  { id: "neon", name: "Neon Y2K", open: false, box: [212, 26, 274, 82], plate: [243, 89] },
-  { id: "glass", name: "Glass Office", open: false, box: [6, 98, 66, 150], plate: [41, 155] },
-  { id: "boho", name: "Boho Beach", open: false, box: [212, 98, 278, 162], plate: [245, 166] },
+  { id: "vintage", lv: 2, name: "Vintage Market", open: false, box: [6, 26, 66, 82], plate: [41, 89] },
+  { id: "neon", lv: 5, name: "Neon Y2K", open: false, box: [212, 26, 274, 82], plate: [243, 89] },
+  { id: "glass", lv: 4, name: "Glass Office", open: false, box: [6, 98, 66, 150], plate: [41, 155] },
+  { id: "boho", lv: 3, name: "Boho Beach", open: false, box: [212, 98, 278, 162], plate: [245, 166] },
 ];
+// khu 4 style mở theo cấp Lina (song/mang.js, ZONE_LEVEL); lv = cấp hiện tại
+export const zoneOpen = (z, lv = 1) => z.open || (z.lv != null && lv >= z.lv);
 export const zoneOf = (place) => ZONES.find((z) => z.place === place) || null;
 export function zoneAt(x, y) {
   return ZONES.find((z) => x >= z.box[0] && x <= z.box[2] && y >= z.box[1] && y <= z.box[3]) || null;
@@ -287,7 +289,7 @@ function compass(g, x, y) {
 
 // ---------- vẽ cả bản đồ ----------
 // season: mùa đang chạy; bought: đã mua Maple House chưa; now: thời gian (cho sóng nhấp nháy)
-export function drawMap(g, season = "spring", bought = false, now = 0) {
+export function drawMap(g, season = "spring", bought = false, now = 0, lv = 1) {
   const se = GRASS[season] ? season : "spring";
   g.imageSmoothingEnabled = false;
   R(g, 0, 0, MW, MH, GRASS[se]);
@@ -319,10 +321,13 @@ export function drawMap(g, season = "spring", bought = false, now = 0) {
   // khu khoá: vẽ hình rồi phủ mây
   // khu khoá: vẽ hình lên lớp riêng rồi đặt mờ đi, phủ mây + ổ khoá
   const lk = canvas(MW, MH), lg = lk.getContext("2d");
-  stalls(lg, 6, 26); neonShops(lg, 214, 34); glassTowers(lg, 6, 98); huts(lg, 210, 106);
+  // khu đã mở theo cấp thì vẽ rõ, khu còn khoá vẽ mờ (phố bên trong làm ở phiên 3.4–3.7)
+  const art = { vintage: () => stalls, neon: () => neonShops, glass: () => glassTowers, boho: () => huts };
+  const at = { vintage: [6, 26], neon: [214, 34], glass: [6, 98], boho: [210, 106] };
+  for (const id in art) { const z = ZONES.find((q) => q.id === id), fn = art[id](); fn(zoneOpen(z, lv) ? g : lg, ...at[id]); }
   lg.globalCompositeOperation = "source-atop"; lg.fillStyle = "rgba(255,250,253,.5)"; lg.fillRect(0, 0, MW, MH);
   g.drawImage(lk, 0, 0);
-  for (const z of ZONES) if (!z.open) lockCloud(g, z);
+  for (const z of ZONES) if (!zoneOpen(z, lv)) lockCloud(g, z);
   boat(g, 246, 178); compass(g, 288, 12);
 }
 function shadeGrass(se) { return se === "autumn" ? "#b5c47a" : se === "summer" ? "#86c46c" : "#95cf7a"; }

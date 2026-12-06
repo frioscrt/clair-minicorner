@@ -17,11 +17,11 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - Cách làm đã dựng (06/12, tờ 4+5): bản cũ để nguyên; bản mới nằm file riêng (`song/phong-moi.js` căn hộ, `song/noi-that-moi.js` 40 món). Chọn bản ở Menu > Hình cảnh (`song/ban-ve.js`, lưu trên máy như ngôn ngữ, mặc định bản mới), bảng chọn đặt hình cũ/mới cạnh nhau. Khuôn vẽ chung `song/ve.js`: `ramp()` 6 sắc, `put()` vẽ vật rồi tự viền mép ngoài theo màu vật. Cảnh sau: thêm một dòng vào `SCENES` trong `ban-ve.js` + chữ `artScene` ở `chu.js`. Chậu xương rồng Cozy vẫn đổi theo mùa (hoa hồng xuân, vàng hè, cam thu, tuyết + nơ đỏ đông).
 - [ ] 06/12 (Clair): **bản đồ** đã gộp (PR #71, xem "Bản đồ Port Lumi" trong Phương án đã chốt). Còn để sau: khu mới mở thì đổi `open` trong `ZONES` (`song/ban-do.js`) và vẽ phố cho khu đó; bản đồ chưa có ban đêm.
 - [ ] **Đợt 3** (Clair chốt 06/12, xem "Đợt 3: lên cấp, follower, mở 4 khu" trong Phương án đã chốt). Mỗi dòng một phiên, làm theo thứ tự:
-  - [ ] 3.1 Follower + cấp + Đăng bài (tạm một nút, app điện thoại làm ở 3.3c) + bảng trend mỗi sáng; follower từ việc cũ.
+  - [x] 3.1 Follower + cấp + Đăng bài trong điện thoại (11A) + bảng trend mỗi sáng; follower từ việc cũ. (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
   - [ ] 3.2 Chỉ số đồ (Sweet/Chic/Cool + tag Dreamy), hiện trên ô đồ; Runway thêm Sức hút; đối thủ lên cấp theo ngày.
   - [ ] 3.3 Vào trong tiệm: Lumi Boutique và Lumi Home thành phòng nhìn ngang, lục giá; kệ mở dần theo cấp.
   - [ ] 3.3b Tiệm giày + salon ở trung tâm (Lumi Boutique chỉ còn bán quần áo).
-  - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm ở quán cà phê (chép từ Lumis Cafe).
+  - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm ở quán cà phê (chép từ Lumis Cafe). Clair dặn 06/12: giao diện điện thoại, app Đăng bài, Trang cá nhân của 3.1 còn chưa đẹp; phiên này lấy phần nhìn từ Your Idol sang cho đẹp.
   - [ ] 3.4 Vintage Market (cấp 2): phố, tiệm, NPC, đối thủ, đấu giá.
   - [ ] 3.5 Boho Beach (cấp 3): phố, tiệm, NPC, đối thủ, rương ẩn.
   - [ ] 3.6 Glass Office (cấp 4): phố, tiệm, NPC, đối thủ, hộp quà nhãn hàng.
@@ -195,6 +195,13 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Đợt 3 phiên 3.1 xong (follower, cấp, Đăng bài), PR chờ Clair gộp.** Code `song/mang.js` (cấp, follower mỗi việc, bảng trend cố định theo ngày, chấm bài, bình luận Anh/Việt). Ô 👥 follower + cấp cạnh ô xu (chạm mở Trang cá nhân; màn điện thoại ngang ẩn chữ "Cấp" cho đỡ chật). Nút 📱 góc phải mở điện thoại: **Đăng bài** và **Trang cá nhân** chạy được; **Innex** và **Tin nhắn** hiện "Sắp có" (làm ở 3.3c theo kế hoạch). Vì Innex chưa có nên bảng trend nằm ở đầu app Đăng bài và một dòng trên tấm quà buổi sáng; tin chúc mừng lên cấp hiện thành tấm "Lên cấp!" có mặt Rose/Kai (3.3c chuyển vào Tin nhắn).
+  - Đăng bài: ảnh là khung vuông cắt quanh Lina ngay chỗ đang đứng, mỗi ngày 1 bài. Follower = (30 + 0,6 × follower^0,8) × chất lượng (độ hiếm: thường 3, hiếm 6, rất hiếm 9 điểm; tạm thay cho chỉ số đồ của 3.2) × hợp trend (≥2 món đúng nhãn; 1 + nóng × 0,2, ngày đầu ×2) × độ mới (món đăng trong 5 ngày gần tính ít hơn) × may rủi ±15%. Trang cá nhân giữ 12 bài gần nhất kèm ảnh nhỏ.
+  - Follower từ việc cũ: chụp với Kai 20/50/100 theo sao; thắng Runway 100–300 theo đối thủ, thua/hoà 10; tim NPC mốc 5 +50, mốc 10 +150. Lục giá (3.3) chưa có.
+  - Mốc cấp giữ như kế hoạch (500 / 2.000 / 6.000 / 15.000 / 40.000). Máy mô phỏng người chơi đều tay (đăng mỗi ngày, bắt trend nửa số ngày, chụp ~2 sao mỗi ngày) lên cấp 2/3/4/5/6 ở ngày 3/8/13/18/24; chơi lười cấp 6 ngày ~31, chăm ngày ~19.
+  - Bản đồ: lên cấp 2–5 thì Vintage, Boho, Glass, Neon hết mây (vẽ rõ); chạm vào thì báo phố đang xây (phiên 3.4–3.7 làm phố, khi đó thêm `place` cho khu trong `ZONES`).
+  - Ván v12 = v11 + `social` ({followers, postDay, seenLv, posts, last}). `kiem-gio.mjs` 255 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/dot-3-1/`. Thử bằng Playwright cỡ iPad ngang và điện thoại ngang (mở điện thoại, đăng bài, trang cá nhân, lên cấp, bản đồ ở cấp 4; không lỗi), chưa thử máy thật.
 
 - 06/12 · **Gọn màn sau khi chụp ảnh, đã gộp (PR #72).** Hai tab Dáng / Biểu cảm + nút hình (Clair chốt cách A 06/12, bỏ B nút hình không tab và C tab + nút chữ; ảnh so ở thư mục dự án `fashionista/gon-anh-chup/`). Ván không đổi. Thử bằng Playwright cỡ iPad ngang và điện thoại ngang (đổi tab, chạm hình đổi dáng và mặt, ảnh vẽ lại đúng; phòng trưng bày dùng chung), chưa thử máy thật. Dọn kèm: bỏ các dòng "PR chờ gộp" đã gộp (#57 phòng may, #64 đi bộ + pose, #66 căn hộ, #71 bản đồ).
 
