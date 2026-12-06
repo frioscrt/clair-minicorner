@@ -19,7 +19,14 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
   - Thêm một bảng "tờ tham khảo" trong `thiet-ke/`: tờ · game · lưu ở đâu · vẽ lại trong file nào · tình trạng (chờ vẽ / đã vẽ lại / đang là hình tạm). "Đã duyệt" = Clair gộp PR, không cần cột riêng.
   - Thêm vào bước bàn giao (skill `/ban-giao` ở repo `tools`) một dòng: có tờ tham khảo mới thì ghi vào bảng.
 - [ ] 06/12 · **Sửa README** (theo đề xuất mục 6): README đang lỗi thời (chỉ kể 3 game, gọi trang chính là "trang tạm"). Kể đủ các game, các thư mục chung (`thiet-ke/`, `games/chung/`, `assets/`), trỏ tới file này; khi làm icon thì thêm vài dòng về icon/manifest vào README (không tạo file hướng dẫn riêng). Có thể làm chung phiên với việc trên.
-- [ ] 06/12 · **Âm thanh cho 5 game Port Lumi** (Fashionista + 4 tiệm). Clair muốn **hay và phong phú, có cả tiếng Lina di chuyển** (bước chân). Hướng đã đánh giá: một bộ tiếng giao diện dùng chung `games/chung/am-thanh.js` (bấm, mở/đóng, mua, nhận xu, lên cấp, thông báo, công tắc Tiếng/Nhạc) + tiếng riêng từng game (máy pha, đá, rót nước; móc áo, vải; kéo, máy sấy, xịt nước; bước chân Lina) + nhạc nền riêng. Sunny Farm và Your Idol (Góc riêng) giữ tiếng của chúng. Chưa chốt: thời điểm (Claude đề xuất sau Fashionista 3.3c) và tiếng tự tạo bằng Web Audio hay file thu sẵn (phong phú hơn nhưng nặng hơn, phải tìm nguồn miễn phí). Hỏi Clair hai câu này khi mở phiên. Lưu ý: iPhone/iPad chỉ phát tiếng sau lần chạm đầu.
+- [ ] 06/12 · **Âm thanh cho 5 game Port Lumi** (Fashionista + 4 tiệm). Clair muốn **hay và phong phú, có cả tiếng Lina di chuyển**. Clair chốt 06/12: **trộn hai cách**: tiếng giao diện + nhạc nền tự tạo bằng Web Audio; tiếng đời thường (bước chân, cửa, vải, xu, máy pha, kéo, máy sấy…) dùng file thu sẵn CC0 (đổi sang .mp3 cho iPhone), ghi nguồn ở `games/chung/tieng/NGUON.md`. Sunny Farm và Your Idol giữ tiếng của chúng. Chia 5 PR, mỗi PR một phiên:
+  - [x] PR 1 bộ chung `games/chung/am-thanh.js` + Fashionista (06/12, PR chờ Clair gộp): tiếng bấm, mở/đóng, xu, mua, lên cấp, thông báo, điện thoại, chụp ảnh + sao, thắng/thua Runway, cửa khi ra/vào nhà, vải khi thay đồ/lục kệ, lật lịch; bước chân Lina theo mặt đường (gỗ trong nhà, thảm ở Boutique và sảnh Runway, đá ngoài phố, tuyết ngoài phố mùa đông; cỏ để dành cho Boho Beach); 3 bài nhạc `song/am-nhac.js` (nhà, phố, tiệm; 19:00–6:00 chậm và êm hơn); công tắc Tiếng/Nhạc ở Menu, dùng chung mọi game. File nghe thử ở thư mục dự án `am-thanh/nghe-thu-pr1/`.
+  - [ ] PR 2 Lumis Café: máy pha, đá, rót nước + nhạc quán.
+  - [ ] PR 3 Lumi Boutique: móc áo, vải + nhạc tiệm.
+  - [ ] PR 4 Lumi Sparkle: lật thẻ, đúng/sai câu đố + nhạc tiệm.
+  - [ ] PR 5 Lumi Curl: xịt nước, kéo, máy sấy + nhạc salon.
+  - Cách gắn cho tiệm: `import * as SND from "../chung/am-thanh.js"`, khai tiếng riêng bằng `registerSounds`, bài riêng bằng `registerSongs`, gọi `SND.music("ten")`. Ở chế độ ca (`?shift=1`) module tự không phát nhạc (nhạc Fashionista vẫn chạy), tiếng lẻ vẫn kêu. Tiếng thu sẵn tìm được qua bản sao Kenney trong repo GitHub `series-ai/jam-ready-assets` (tải file thật ở `media.githubusercontent.com/media/series-ai/jam-ready-assets/main/<gói>/audio/Audio/<tên>.ogg`; kenney.nl, freesound, opengameart bị chặn mạng ở đây). Gói Kenney có sẵn: impact-sounds, rpg-audio, interface-sounds, casino-audio (lật bài cho Sparkle).
+  - iPhone: gạt nút im lặng thì Web Audio cũng im, đó là bình thường.
 
 ## Luật đã chốt
 
@@ -30,6 +37,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
 
 ## Bàn giao gần nhất
 
+- 06/12/2026 (âm thanh PR 1): xong bộ tiếng chung + Fashionista, xem mục Âm thanh ở trên. Kiểm bằng Playwright: chưa chạm thì im, chạm rồi có bước chân gỗ + nhạc, ra phố đổi sang bước chân đá, tắt Nhạc thì im hẳn. Chưa kiểm trên máy thật của Clair. Phiên sau: PR 2 Lumis Café.
 - 06/12/2026: Tạo file này để ghi các mục Clair duyệt sau khi đánh giá đề xuất ChatGPT. Chưa làm việc nào. Phiên sau nên làm icon trước (ưu tiên cao).
 
 ## Đã bác

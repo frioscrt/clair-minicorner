@@ -452,6 +452,8 @@ import { makePhone } from "./song/dien-thoai-ui.js";
 import { drawAppTile } from "./song/icon-app.js";
 import { JOBS, jobById, jobOfOwner, jobAtPlace, jobPoints, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
 import { statIcon } from "./icon-chi-so.js";
+import * as SND from "../chung/am-thanh.js";
+import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, boutiqueToday, BTW, BT_WALK, BT_IN, BT_SPOTS, ROSE_X, drawBoutique, HSW, HS_WALK, HS_IN, HS_SPOTS, SO, KEEPER_X, drawHomeShop, showSet } from "./song/tiem.js";
 import { SPW, SP_WALK, SP_IN, SP_SPOTS, JUNO, JUNO_X, drawShoeShop, SLW, SL_WALK, SL_IN, SL_SPOTS, SURI, SURI_X, drawSalon } from "./song/tiem-2.js";
@@ -491,7 +493,25 @@ let basket = [], digging = null, rackNow = null, forcing = false;
 const SHOP_KIND = { boutique: "boutique", shoeshop: "shoes", salon: "salon" };
 let shops = { shoes: null, salon: null };
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
-function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
+let coinsShown = null;
+function showCoins() {
+  $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins");
+  if (coinsShown != null && coins !== coinsShown) sfx(coins > coinsShown ? "coin" : "buy", { at: coins > coinsShown ? 0.15 : 0 });
+  coinsShown = coins;
+}
+// ---- âm thanh (games/chung/am-thanh.js + song/am-nhac.js): nút nào cũng kêu "tách", trừ khi việc của nút đã có tiếng riêng ----
+let sndAt = 0;
+function sfx(name, o) { sndAt = performance.now(); SND.play(name, o); }
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("button, [role=button], [data-i], [data-t], .tab")) return;
+  const t0 = performance.now(); setTimeout(() => { if (sndAt < t0) SND.play("tap"); }, 0);
+}, true);
+let stepF = -1;
+function footsteps() {
+  const f = lina.walk > 0 ? Math.floor(lina.walk / 150) % 4 : -1;
+  if (f !== stepF && (f === 0 || f === 2)) SND.step(floorOf(place, season()));
+  stepF = f;
+}
 const clock = makeClock(START);
 const lastSlot = {};
 const $ = (id) => document.getElementById(id);
@@ -1257,9 +1277,11 @@ function use(k) {
 
 // ---- ra phố / về nhà (Mốc 3): màn mờ ngắn, đồng hồ vẫn chạy ----
 function moveTo(where, x, msg) {
+  const door = throughDoor(place, where); if (door) sfx("door-open");
   const f = $("fade"); f.textContent = ""; f.classList.add("on"); clock.hold("move");
   setTimeout(() => {
     place = where; lina.x = lina.to = x; lina.then = null; applyLang(); persist(); $("hint").hidden = false;
+    if (door) sfx("door-close");
     f.classList.remove("on"); clock.release("move"); toast(msg); react("happy", 1800);
   }, 700);
 }
@@ -1456,7 +1478,7 @@ const rackName = (k) => tr("rackName")[k] || k;
 function startDig(k) {
   if (!rackOpen(k, myLv(), SHOP_KIND[place])) { toast(tr("rareLocked", { n: 3 })); react("curious"); return; }
   if (!rackItems(shopShelf(), k, CATALOG).length) { toast(tr("rackEmpty")); react("curious"); return; }
-  digging = { rack: k, t0: performance.now() }; react("curious", DIG_MS);
+  digging = { rack: k, t0: performance.now() }; react("curious", DIG_MS); sfx("cloth"); setTimeout(() => SND.play("cloth"), DIG_MS * 0.5);
 }
 function finishDig() {
   const k = digging.rack; digging = null;
@@ -1684,6 +1706,7 @@ function morningGift(day) {
 
 // ---- lịch: chạm đồng hồ hoặc Menu > Calendar ----
 function openCalendar() {
+  sfx("page");
   const day = clock.t.day, d = dateOf(day), first = day - d.date + 1, lead = dateOf(first).weekday;
   let cells = tr("wd").map((w) => `<b>${w}</b>`).join("") + "<i></i>".repeat(lead);
   for (let k = 0; k < SEASON_DAYS; k++) {
@@ -1869,7 +1892,7 @@ $("subtabs").addEventListener("click", (e) => {
 });
 $("items").addEventListener("click", (e) => {
   const b = e.target.closest("[data-i]"); if (!b) return;
-  change(() => { look = lookWith(tab, b.dataset.i); }, true);
+  change(() => { look = lookWith(tab, b.dataset.i); }, true); sfx("cloth");
 });
 $("colors").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
@@ -1946,10 +1969,11 @@ $("openDress").addEventListener("click", () => {
 
 // ================= menu, sao lưu =================
 function sheet(html, reason) {
+  if ($("sheet").hidden && !["levelup", "pay", "photo", "duel", "calendar"].includes(reason)) sfx("open");
   $("sheetCard").innerHTML = html; $("sheetCard").scrollTop = 0; $("sheet").hidden = false; $("sheet").dataset.reason = reason;
   clock.hold("sheet");
 }
-function closeSheet() { $("sheet").hidden = true; clock.release("sheet"); levelSoon(); }
+function closeSheet() { if (!$("sheet").hidden) sfx("close"); $("sheet").hidden = true; clock.release("sheet"); levelSoon(); }
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
 function openMenu() {
   let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
@@ -1972,7 +1996,7 @@ function openMenu() {
         <p><span class="coin-i"></span>${tr("coinsN", { n: coins })} · ${tr("ownedN", { n: owned.size, all: CATALOG.length })}</p>
         <p>${tr("bkInfo")}</p>
         <span class="tag">${backupNoteT(Date.now(), at)}</span>
-        <div class="opts"><button class="lav" data-lang>${tr("lang")}</button><button class="sea" data-art>${tr("art")}</button></div>
+        <div class="opts"><button class="lav" data-lang>${tr("lang")}</button><button class="sea" data-art>${tr("art")}</button><button class="butter" data-snd aria-pressed="${SND.settings.sfx}">${tr(SND.settings.sfx ? "sfxOn" : "sfxOff")}</button><button class="butter" data-mus aria-pressed="${SND.settings.music}">${tr(SND.settings.music ? "musOn" : "musOff")}</button></div>
       </div>
     </div>`, "menu");
   const c = $("sheetCard");
@@ -1985,6 +2009,10 @@ function openMenu() {
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelector("[data-art]").onclick = () => { closeSheet(); openArt(); };
+  // công tắc Tiếng / Nhạc dùng chung cho Fashionista và 4 tiệm (lưu ở máy)
+  const sw = (b, on, k) => { b.textContent = tr(on ? k + "On" : k + "Off"); b.setAttribute("aria-pressed", on); };
+  c.querySelector("[data-snd]").onclick = (e) => { const on = !SND.settings.sfx; SND.settings.setSfx(on); sw(e.currentTarget, on, "sfx"); sfx("toggle"); };
+  c.querySelector("[data-mus]").onclick = (e) => { const on = !SND.settings.music; SND.settings.setMusic(on); sw(e.currentTarget, on, "mus"); sfx("toggle"); };
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
 }
 $("openMenu").addEventListener("click", openMenu);
@@ -2062,7 +2090,7 @@ function showLevelUp() {
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "levelup");
   faceOf(from, $("sheetCard").querySelector("[data-face]"));
   $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
-  react("excited", 4000);
+  react("excited", 4000); sfx("lvup");
 }
 $("fans").addEventListener("click", () => openPhone("profile"));
 $("fans").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPhone("profile"); } });
@@ -2139,7 +2167,7 @@ const phone = makePhone({
 function showPhoneBadge() { const n = unreadCount(social.inbox || []), b = $("phoneBadge"); if (!b) return; b.hidden = !n; b.textContent = n; }
 // tin nhắn: ván mới / ván cũ chưa có điện thoại mới thì ba người bạn nhắn chào, bù tin chúc mừng các cấp đã lên
 function ensureInbox() { social = { ...social, inbox: seedInbox(social.inbox || [], clock.t, social.seenLv, LEVELS) }; showPhoneBadge(); }
-function openPhone(app) { closeSheet(); phone.open(app || null); }
+function openPhone(app) { closeSheet(); phone.open(app || null); sfx("phone"); }
 const openPost = () => openPhone("post");
 const openProfile = () => openPhone("profile");
 function doPost() { phone.open("post"); $("ph").querySelector("[data-act=post]")?.click(); }
@@ -2189,6 +2217,7 @@ function jobsInfo() {
 // thông báo trượt xuống đầu màn như điện thoại thật; chạm để mở cuộc trò chuyện
 let notifT = 0;
 function notify(from, text) {
+  sfx("notify");
   const n = $("notif"); n.hidden = false;
   drawAppTile(n.querySelector("canvas"), "msg", 30);
   n.querySelector("b").textContent = tr("notifApp") + " · " + personName(from);
@@ -2365,6 +2394,7 @@ function shootNow() {
   res.fans = gainFans(GAIN.shoot[res.stars] || 0);
   res.fabric = shootFabric(sh.theme, res.stars, clock.t.day); sew = addFabric(sew, res.fabric);
   job = null; closeDress(); persist();
+  sfx("camera"); for (let i = 0; i < res.stars; i++) SND.play("star", { at: 0.45 + i * 0.22, i });
   showPhoto(sh, res);
 }
 function showPhoto(sh, res) {
@@ -2517,7 +2547,7 @@ function walkNow() {
   res.plan = res.plan ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);
   const worn = clone(look);
   duel = null; closeDress(); persist();
-  showDuel(r, res, worn);
+  showDuel(r, res, worn); sfx(res.result === "win" ? "win" : res.result === "draw" ? "draw" : "lose", { at: 0.2 });
 }
 // sân khấu kết quả: Lina bên trái, đối thủ bên phải, người thắng được đèn rọi vàng + vương miện nhỏ
 const DW = 200, DH = 150;
@@ -2665,6 +2695,7 @@ function frame(now) {
   clock.tick(dt);
   syncPad();
   if (!clock.reasons.includes("wardrobe") && !clock.reasons.includes("shop") && !clock.reasons.includes("move")) stepWalk(dt);
+  footsteps(); musicFor(place, clock.t.min);
   const m = Math.floor(clock.t.min);
   if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); checkWork(); }
   if (digging && now - digging.t0 >= DIG_MS) finishDig();
