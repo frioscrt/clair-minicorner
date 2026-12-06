@@ -341,7 +341,7 @@ import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, n
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
 import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine } from "./song/thi.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
-import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan } from "./song/may.js";
+import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
 {
 const PAL = ["#ffffff","#f4f1ec","#2b2230","#5a4a7a","#33416e","#3d4f86","#5d84c8","#9fd0f0","#3fae86","#bfe3d0","#f2d36b","#ffd36b","#f2c6a0","#e86a3a","#e0485e","#ff7aa0","#ff9fb8","#ffd6e2","#c77dff","#6a4332"];
 const HAIRPAL = ["#2c2638","#4a3328","#6b4433","#b9805a","#e9c27a","#f4e3b5","#c95a4a","#ff9fc0","#9f8be0","#7fc8e8","#d8d8e0"];
@@ -1650,6 +1650,8 @@ function walkNow() {
   }
   duels = res.duels; coins = res.coins; owned = res.owned; showCoins();
   res.fabric = duelFabric(r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
+  // Clair chốt 06/12: mỗi trận thắng tặng 1 bản vẽ món siêu hiếm (dùng ở phòng may)
+  res.plan = res.result === "win" ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);
   const worn = clone(look);
   duel = null; closeDress(); persist();
   showDuel(r, res, worn);
@@ -1690,7 +1692,7 @@ function showDuel(r, res, lk) {
       <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
       <p class="say px"><b>${r.name}:</b> ${LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
-      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${prize ? ` · 🎁 ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · 🎁 ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${prize ? ` · 🎁 ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · 🎁 ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
       ${res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "duel");
   paintRunway($("duelCv"), lk, r, res.result);

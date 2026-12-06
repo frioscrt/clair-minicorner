@@ -11,6 +11,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
 **Kế hoạch 10 phiên vẽ đồ đã xong (05/12, Phiên 10 = PR #26): kho đủ 514/514 món.** Việc tiếp theo, mỗi dòng một phiên:
 
 - [ ] **Phòng may**: đã làm theo lựa chọn Clair chốt 06/12, PR chờ Clair xem và gộp. Đợt 2 (PR #55), phòng trưng bày (PR #52), Đợt 1 (PR #50), Mốc 1–6 cuộc sống đã gộp + đăng. Kế: Đợt 3.
+- [ ] 06/12 (Clair): thành tựu (cách nhận đồ số 12) cũng tặng bản vẽ món rất hiếm cho phòng may; làm khi có hệ thống thành tựu.
 - [ ] 06/12 (Clair): đồ giới hạn có may được không thì Clair quyết từng bộ sau; bộ nào cho may thì thêm mã vào `SEW_LIMITED` trong `song/may.js`.
 - [ ] 06/12 (Clair): sau này Clair nhờ ChatGPT vẽ riêng từng NPC rồi đưa Claude vẽ lại bằng code để NPC trông khác Lina.
 - [ ] Đợt 3 như "Phương án đã chốt"
@@ -80,7 +81,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 - 6 loại vải: cotton, denim, lace, silk, wool, tulle. Vải có từ: kệ vải (20 xu/tấm, mỗi ngày tối đa 6 tấm), buổi chụp với Kai (số tấm = số sao, loại theo đề), trận ở Lumi Runway (thắng 3 tấm, thua/hoà 1 tấm).
 - May ra món có sẵn trong kho mà Lina chưa có, ở 5 ô: áo, quần, chân váy, đồ liền, tất. Đồ giới hạn tạm không may được (Clair quyết từng bộ sau, `SEW_LIMITED`).
 - Công thức tự tính: vải theo style đầu tiên của món (vd casual = cotton + denim, elegant = silk + tulle), số tấm theo độ hiếm: thường 2, hiếm 4, rất hiếm 8. May tốn giờ trong game: 1 / 2 / 3 giờ (màn mờ "Đang may…", đồng hồ nhích).
-- Món rất hiếm phải có **bản vẽ**: bảng ghim trong phòng may mỗi ngày treo 1 bản vẽ món rất hiếm Lina chưa có (cố định theo ngày), mua 150 xu, mỗi ngày mua 1 bản; may xong thì bản vẽ dùng hết. (Claude chọn chỗ lấy bản vẽ, chờ Clair chốt qua thẻ chọn.)
+- Món rất hiếm phải có **bản vẽ** (Clair chốt 06/12): mỗi trận thắng ở Lumi Runway tặng 1 bản vẽ món rất hiếm Lina chưa có; bảng ghim trong phòng may bán 1 bản/ngày giá cực đắt 1.000 xu (cố định theo ngày, khác bản thưởng); sau này thêm thành tựu. May xong thì bản vẽ dùng hết.
 - Sổ mẫu (chạm máy may hoặc bàn cắt): thanh vải đang có, tab 5 ô kèm số món chưa có, mỗi món có hình Lina mặc thử, công thức (đỏ khi thiếu), nút May · n giờ / Thiếu vải / 📜 Cần bản vẽ. May xong hiện tấm "May xong!" với nút Mặc luôn.
 
 ### Đợt 2: đấu với đối thủ ở Lumi Runway (làm 06/12, Clair gộp PR #55 không đổi gì)

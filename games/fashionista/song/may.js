@@ -4,7 +4,8 @@
 //   - 6 loại vải. Vải có từ: kệ vải trong phòng may (20 xu/tấm, mỗi ngày tối đa 6 tấm), thưởng sau buổi chụp
 //     với Kai (số tấm = số sao, loại theo đề) và sau mỗi trận ở Lumi Runway (thắng 3 tấm, thua/hoà 1 tấm).
 //   - May ra món CÓ SẴN trong kho mà Lina chưa có: áo, quần, chân váy, đồ liền, tất. Món thường, hiếm may thẳng;
-//     món rất hiếm phải có BẢN VẼ (mua ở bảng ghim phòng may, mỗi ngày 1 bản) và tốn nhiều vải hơn.
+//     món rất hiếm phải có BẢN VẼ và tốn nhiều vải hơn. Bản vẽ có từ: mỗi trận thắng ở Lumi Runway tặng 1 bản,
+//     bảng ghim phòng may bán 1 bản/ngày giá cực đắt (1.000 xu), sau này thêm thành tựu.
 //     Đồ giới hạn: Clair quyết từng bộ sau; bộ nào cho may thì thêm mã vào SEW_LIMITED.
 //   - Công thức tự tính: loại vải theo style đầu tiên của món, số tấm theo độ hiếm (thường 2, hiếm 4, rất hiếm 8).
 //   - May tốn giờ trong game: thường 1 giờ, hiếm 2, rất hiếm 3.
@@ -35,7 +36,7 @@ export const STYLE_FAB = {
 };
 export const PIECES = { common: 2, rare: 4, super: 8 };
 export const HOURS = { common: 1, rare: 2, super: 3 };
-export const FAB_PRICE = 20, RACK_MAX = 6, PLAN_PRICE = 150;
+export const FAB_PRICE = 20, RACK_MAX = 6, PLAN_PRICE = 1000;   // bản vẽ bán ở bảng ghim: Clair muốn giá cực đắt
 // đồ giới hạn được phép may (Clair quyết từng bộ sau; hiện chưa có bộ nào)
 export const SEW_LIMITED = [];
 // vải thưởng theo đề buổi chụp / trận đấu
@@ -118,6 +119,15 @@ export function planFor(day, sew, owned, catalog) {
   if (!pool.length) return null;
   return pool[Math.floor(rng(day * 2246822519 + 13)() * pool.length)].code;
 }
+// bản vẽ thưởng khi thắng ở Lumi Runway: món khác với bản trên bảng ghim hôm đó (nếu còn); null nếu hết
+export function winPlan(day, sew, owned, catalog) {
+  const board = planFor(day, sew, owned, catalog);
+  const pool = catalog.filter((c) => isSewable(c) && needsPlan(c) && !owned.has(c.code) && !sew.plans.includes(c.code));
+  const rest = pool.length > 1 ? pool.filter((c) => c.code !== board) : pool;
+  if (!rest.length) return null;
+  return rest[Math.floor(rng(day * 3266489917 + 29)() * rest.length)].code;
+}
+export const givePlan = (sew, code) => { const s = copy(sew); if (code && !s.plans.includes(code)) s.plans.push(code); return s; };
 // mua bản vẽ của ngày: { ok, sew, coins, code, why: "today" | "none" | "coins" }
 export function buyPlan(sew, day, coins, owned, catalog) {
   if (sew.planDay === day) return { ok: false, sew, coins, why: "today" };

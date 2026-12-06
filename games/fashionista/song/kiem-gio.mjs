@@ -12,7 +12,7 @@ import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, s
 import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
 import { RIVALS, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine } from "./thi.js";
-import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan } from "./may.js";
+import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
 let pass = 0, fail = 0;
@@ -380,14 +380,17 @@ eq("món siêu hiếm: 8 tấm vải, 3 giờ, cần bản vẽ", [Object.values
 eq("chưa có bản vẽ: đủ vải cũng không may được", sewItem(allFab, cSup.code, ownS, CATALOG, { day: 3, min: 600 }).why, "plan");
 const pd = planFor(5, allFab, ownS, CATALOG);
 eq("bản vẽ của ngày: món siêu hiếm may được, chưa có, cố định theo ngày", [!!pd, CATALOG.find((c) => c.code === pd).rarity, isSewable(CATALOG.find((c) => c.code === pd)), planFor(5, allFab, ownS, CATALOG) === pd], [true, "super", true, true]);
-const bp = buyPlan(allFab, 5, 200, ownS, CATALOG);
-eq("mua bản vẽ: trừ 150 xu, ghi ngày, bản vẽ đổi sang món khác", [bp.ok, bp.coins, bp.code, bp.sew.plans, bp.sew.planDay, planFor(5, bp.sew, ownS, CATALOG) !== pd], [true, 200 - PLAN_PRICE, pd, [pd], 5, true]);
-eq("mỗi ngày chỉ mua 1 bản vẽ", buyPlan(bp.sew, 5, 999, ownS, CATALOG).why, "today");
-eq("thiếu xu: không mua bản vẽ", buyPlan(allFab, 5, 149, ownS, CATALOG).why, "coins");
+const bp = buyPlan(allFab, 5, PLAN_PRICE + 50, ownS, CATALOG);
+eq("mua bản vẽ: trừ 150 xu, ghi ngày, bản vẽ đổi sang món khác", [bp.ok, bp.coins, bp.code, bp.sew.plans, bp.sew.planDay, planFor(5, bp.sew, ownS, CATALOG) !== pd], [true, 50, pd, [pd], 5, true]);
+eq("mỗi ngày chỉ mua 1 bản vẽ", buyPlan(bp.sew, 5, 9999, ownS, CATALOG).why, "today");
+eq("thiếu xu: không mua bản vẽ", buyPlan(allFab, 5, PLAN_PRICE - 1, ownS, CATALOG).why, "coins");
+eq("bản vẽ giá cực đắt (≥ 1.000 xu)", PLAN_PRICE >= 1000, true);
+const wp = winPlan(5, allFab, ownS, CATALOG);
+eq("thắng Runway: bản vẽ siêu hiếm khác bản trên bảng ghim, nhận vào ván", [!!wp, wp !== pd, CATALOG.find((c) => c.code === wp).rarity, givePlan(allFab, wp).plans, givePlan(givePlan(allFab, wp), wp).plans.length], [true, true, "super", [wp], 1]);
 const ms = sewItem(bp.sew, pd, ownS, CATALOG, { day: 5, min: 600 });
 eq("có bản vẽ + đủ vải: may được, dùng hết bản vẽ, +3 giờ", [ms.ok, ms.owned.has(pd), ms.sew.plans, ms.t], [true, true, [], { day: 5, min: 780 }]);
 const allSup = new Set([...ownS, ...sewables.filter((c) => c.rarity === "super").map((c) => c.code)]);
-eq("có hết đồ siêu hiếm: hết bản vẽ", [planFor(9, allFab, allSup, CATALOG), buyPlan(allFab, 9, 999, allSup, CATALOG).why], [null, "none"]);
+eq("có hết đồ siêu hiếm: hết bản vẽ", [planFor(9, allFab, allSup, CATALOG), buyPlan(allFab, 9, 9999, allSup, CATALOG).why, winPlan(9, allFab, allSup, CATALOG)], [null, "none", null]);
 eq("vùng chạm phòng may nằm trong phòng", Object.values(SEW_SPOTS).every((s) => s.x0 >= 0 && s.x1 <= SEWW && s.go >= 24 && s.go <= SEWW - 24), true);
 const s11 = makeSave(look, closet, { day: 9, min: 600 }, { sew: m1.sew, place: { where: "sewing", x: 300 }, house: { bought: 3 } });
 const r11 = readSave(JSON.parse(JSON.stringify(s11)));
