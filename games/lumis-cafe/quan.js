@@ -137,17 +137,185 @@ function jar(g, x, y, p, mark) {
   if (mark === "cube") { for (const [i, j] of [[4, 11], [7, 11], [5, 9]]) { R(g, x + i, y + j, 3, 2, "#ffffff"); R(g, x + i, y + j + 1, 3, 1, P.lav.l); R(g, x + i + 2, y + j, 1, 2, P.lav.s); } }
 }
 
+// ---------- góc "Nâng cấp & trang trí": đồ đổi được (danh mục ở goc.js) ----------
+// Đồ mặc định vẽ y như quán trước khi có góc tiệm (đã so từng điểm ảnh).
+export const BASE_DECOR = { wall: "wallButter", floor: "floorHoney", lamp: "lampPink", counter: "counterPink", flowers: "flowersMix", rug: "rugNone" };
+const MINT = { o: "#2f6a5a", d: "#5aa890", s: "#7cc8ad", b: "#a8e6cf", l: "#ccf4e2", h: "#effcf6" };
+
+// tường: nền, sọc, mép tối, mép sáng
+const WALLS = {
+  wallButter: ["#fff3dc", "#ffe7a6", "#f9db8e", "#fffaee"],
+  wallPink: ["#fff0f4", "#ffd6e1", "#f4bccb", "#fff8fa"],
+  wallMint: ["#f0fbf5", "#d2f1e2", "#b6e2cc", "#fbfffd"],
+};
+function wallPaint(g, id) {
+  if (id === "wallLav") {                                   // giấy tím nhạt rắc sao vàng và chấm trắng
+    R(g, 0, 0, QW, 140, "#f1ebff");
+    for (let y = 14, r = 0; y < 132; y += 20, r++) for (let x = (r % 2) * 16 + 6; x < QW; x += 32) {
+      R(g, x + 2, y, 1, 5, "#ecbc4e"); R(g, x, y + 2, 5, 1, "#ecbc4e"); R(g, x + 1, y + 1, 3, 3, "#ffd86b"); R(g, x + 2, y + 2, 1, 1, "#fff6d6");
+      R(g, x + 16, y + 10, 2, 2, "#ffffff"); R(g, x + 17, y + 11, 1, 1, "#ddd0ff");
+    }
+    return;
+  }
+  const [bg, st, e1, e2] = WALLS[id] || WALLS.wallButter;
+  R(g, 0, 0, QW, 140, bg);
+  for (let x = 0; x < QW; x += 24) { R(g, x, 8, 12, 132, st); R(g, x + 11, 8, 1, 132, e1); R(g, x + 12, 8, 1, 132, e2); }
+  if (id === "wallMint") for (let y = 16, r = 0; y < 124; y += 26, r++) for (let x = 14 + (r % 2) * 24; x < QW; x += 48) heartPx(g, x + 1, y, "#ffc2d1", "#e7a9bb");
+}
+
+// sàn: ván gỗ (mặc định), caro hồng kem, gạch bông
+const TILE = ["ttt....n", "tt....nn", "t....nn.", "....nn..", "...nn..r", "..nn..rr", ".nn..rrp", "nn..rrpp"];
+const TILE_PAL = { t: "#4fb7c3", n: "#3b4b80", r: "#e0708f", p: "#ffd86b" };
+function floorPaint(g, id) {
+  if (id === "floorCheck") {
+    for (let y = 158, r = 0; y < QH; y += 12, r++) for (let x = 0, c = 0; x < QW; x += 12, c++) {
+      const p = (r + c) % 2 ? P.pink : P.cream;
+      R(g, x, y, 12, 12, p.b); R(g, x, y, 12, 1, p.l); R(g, x, y, 1, 12, p.l); R(g, x, y + 11, 12, 1, p.s); R(g, x + 11, y, 1, 12, p.s);
+    }
+  } else if (id === "floorTile") {
+    R(g, 0, 158, QW, QH - 158, "#fbf1df");
+    for (let y = 158; y < QH; y += 16) for (let x = 0; x < QW; x += 16) {
+      TILE.forEach((row, j) => [...row].forEach((ch, i) => {
+        const c = TILE_PAL[ch]; if (!c) return;
+        for (const [a, b] of [[i, j], [15 - i, j], [i, 15 - j], [15 - i, 15 - j]]) if (y + b < QH) R(g, x + a, y + b, 1, 1, c);
+      }));
+      R(g, x, y, 16, 1, "#e6d6bc"); R(g, x, y, 1, 16, "#e6d6bc");
+    }
+  } else {
+    R(g, 0, 158, QW, QH - 158, P.honey.b);
+    for (let y = 158, r = 0; y < QH; y += 12, r++) {
+      R(g, 0, y, QW, 1, P.honey.l); R(g, 0, y + 10, QW, 1, P.honey.s); R(g, 0, y + 11, QW, 1, P.honey.d);
+      for (let x = (r % 2) * 34 + 14; x < QW; x += 68) { R(g, x, y, 1, 11, P.honey.d); R(g, x + 1, y, 1, 10, P.honey.l); }
+      for (let x = (r * 23) % 40 + 6; x < QW; x += 44 + (r % 3) * 6) R(g, x, y + 4 + (x + r) % 4, 5 + (x % 3) * 2, 1, P.honey.s);
+    }
+  }
+  shade(g, 0, 158, QW, 2, 0.2);
+}
+
+// thảm chỗ khách xếp hàng (khách đứng lên trên)
+function rugPaint(g, id) {
+  if (!id || id === "rugNone") return;
+  const x = 310, y = 244, w = 162, h = 22;
+  if (id === "rugMint") {                                   // thảm bầu dục bạc hà, viền kem
+    const ins = (j) => [14, 8, 5, 3, 2, 1, 1, 0][Math.min(j, h - 1 - j)] ?? 0;
+    shade(g, x + 4, y + 3, w, h);
+    for (let j = 0; j < h; j++) {
+      const k = ins(j); R(g, x + k, y + j, w - 2 * k, 1, MINT.o);
+      if (j > 0 && j < h - 1) { R(g, x + k + 1, y + j, w - 2 * k - 2, 1, P.cream.b); const k2 = k + 4; if (j > 1 && j < h - 2) R(g, x + k2, y + j, w - 2 * k2, 1, MINT.b); }
+    }
+    for (let i = x + 24; i < x + w - 26; i += 14) { heartPx(g, i, y + 8, P.cream.b, MINT.d); }
+    R(g, x + 20, y + 3, w - 40, 1, MINT.l);
+    return;
+  }
+  const p = id === "rugHeart" ? P.pink : P.butter;
+  shade(g, x + 4, y + 3, w, h);
+  block(g, x, y, w, h, p);
+  R(g, x + 3, y + 3, w - 6, h - 6, id === "rugHeart" ? P.pink.l : P.cream.b);
+  if (id === "rugHeart") for (let i = x + 10; i < x + w - 12; i += 16) heartPx(g, i, y + 8, "#ff8fab", "#c9617f");
+  else for (let i = x + 4; i < x + w - 4; i += 8) R(g, i, y + 3, 4, h - 6, P.butter.l);
+  for (const fx of [x - 3, x + w]) for (let j = y + 2; j < y + h - 2; j += 2) R(g, fx, j, 3, 1, P.cream.s);   // tua hai đầu
+}
+
+// đèn: hai ngọn treo ở x 137 và 306, hoặc dây đèn nhỏ chạy dọc dầm trần
+function lampShade(g, lx, p) {
+  R(g, lx, 8, 1, 7, "#7a5a6a");
+  R(g, lx - 2, 14, 5, 2, p.o); R(g, lx - 1, 14, 3, 1, p.s);
+  const hw = [3, 5, 6, 7, 7, 8];
+  hw.forEach((h, j) => {
+    const y = 16 + j;
+    R(g, lx - h, y, 2 * h + 1, 1, p.o);
+    if (j > 0) { R(g, lx - h + 1, y, 2 * h - 1, 1, p.b); R(g, lx - h + 1, y, 2, 1, p.l); R(g, lx + h - 2, y, 2, 1, p.s); }
+  });
+  R(g, lx - 3, 18, 2, 1, p.h); R(g, lx - 4, 19, 1, 1, p.h);
+  R(g, lx - 8, 22, 17, 1, p.d);
+  R(g, lx - 3, 23, 7, 2, "#fff4b0"); R(g, lx - 2, 25, 5, 1, "#ffe07a"); R(g, lx - 2, 23, 2, 1, "#ffffff");
+}
+function lamps(g, id) {
+  if (id === "lampFairy") {
+    const cols = [P.pink, P.butter, MINT, P.lav];
+    for (let x = 0; x < QW; x++) R(g, x, 9 + Math.round(5 * Math.sin((Math.PI * (x % 80)) / 80)), 1, 1, "#7a5a6a");
+    for (let x = 6, i = 0; x < QW; x += 10, i++) {
+      const y = 10 + Math.round(5 * Math.sin((Math.PI * (x % 80)) / 80)), c = cols[i % 4];
+      g.globalAlpha = 0.35; R(g, x - 2, y, 7, 7, "#fff4b0"); g.globalAlpha = 1;
+      R(g, x, y, 3, 1, "#5a6a8a"); R(g, x, y + 1, 3, 4, c.o); R(g, x + 1, y + 1, 1, 4, c.b); R(g, x + 1, y + 2, 1, 2, c.h); R(g, x + 1, y + 5, 1, 1, c.o);
+    }
+    return;
+  }
+  for (const lx of [137, 306]) {
+    if (id === "lampGlobe") {                               // cầu kính có bóng đèn vàng bên trong
+      R(g, lx, 8, 1, 6, "#7a5a6a");
+      R(g, lx - 2, 13, 5, 2, P.brass.o); R(g, lx - 1, 13, 3, 1, P.brass.l);
+      const ins = [4, 2, 1, 0, 0, 0, 0, 0, 1, 2, 4];
+      ins.forEach((k, j) => {
+        const y = 15 + j, w = 13 - 2 * k;
+        R(g, lx - 6 + k, y, w, 1, P.glass.o);
+        if (j > 0 && j < ins.length - 1) { R(g, lx - 5 + k, y, w - 2, 1, P.glass.l); R(g, lx + 6 - k - 1 - 1, y, 1, 1, P.glass.s); }
+      });
+      R(g, lx - 2, 18, 5, 5, "#fff4b0"); R(g, lx - 1, 19, 3, 3, "#ffe07a"); R(g, lx - 1, 19, 1, 1, "#ffffff");
+      R(g, lx - 4, 17, 1, 3, "#ffffff");
+    } else if (id === "lampCup") {                          // tách sứ úp ngược làm chao đèn, có quai và dải hồng
+      lampShade(g, lx, P.cream);
+      R(g, lx - 6, 19, 13, 2, P.pink.b); R(g, lx - 6, 20, 13, 1, P.pink.s);
+      heartPx(g, lx - 3, 18, "#ff8fab", "#a4506e");
+      R(g, lx + 8, 16, 3, 1, P.cream.o); R(g, lx + 10, 17, 1, 3, P.cream.o); R(g, lx + 8, 19, 3, 1, P.cream.o);   // quai
+    } else lampShade(g, lx, P.pink);
+  }
+}
+
+// hoa trong hộp gỗ trên bậu cửa sổ
+function windowFlowers(g, id) {
+  for (const [x, y] of [[330, 89], [342, 87], [356, 89], [368, 87], [378, 89]]) leaf(g, x, y, true);
+  for (const [x, y] of [[326, 92], [338, 91], [350, 92], [362, 91], [374, 92], [380, 92]]) leaf(g, x, y);
+  if (id === "flowersSun") {                                // hướng dương: cánh vàng, nhụy nâu
+    for (const [x, y] of [[330, 82], [348, 79], [366, 82]]) {
+      R(g, x + 2, y + 8, 1, 6, P.leaf.s);
+      spr(g, x - 1, y, ["..yyy..", ".yYYYy.", "yYbbbYy", "yYbBbYy", "yYbbbYy", ".yYYYy.", "..yyy.."], { y: P.butter.s, Y: P.butter.b, b: "#8a5a3c", B: "#5a3428" });
+    }
+    flower(g, 380, 87, P.cream); flower(g, 340, 91, P.cream);
+  } else if (id === "flowersTulip") {                       // tulip tím và hồng
+    for (const [x, y, c] of [[328, 82, P.lav], [338, 80, P.pink], [348, 83, P.lav], [358, 80, P.pink], [368, 82, P.lav], [378, 81, P.pink]]) {
+      R(g, x + 2, y + 5, 1, 9, P.leaf.s);
+      spr(g, x, y, ["o.o.o", "obobo", "obbbo", "olbbo", ".ooo."], { o: c.o, b: c.b, l: c.l });
+    }
+  } else if (id === "flowersBerry") {                       // dâu tây: quả đỏ có hạt, hoa trắng nhỏ
+    for (const [x, y] of [[330, 92], [346, 90], [360, 93], [374, 91]]) spr(g, x, y, [".gg.", "orro", "rhrr", "rrhr", ".rr."], { g: P.leaf.b, o: "#a83a4a", r: "#e0485e", h: "#ffd86b" });
+    for (const [x, y] of [[338, 86], [354, 85], [368, 86], [380, 88]]) flower(g, x, y, P.cream);
+  } else {
+    for (const [x, y, c] of [[330, 87, P.pink], [344, 85, P.pink], [356, 88, P.cream], [366, 85, P.pink], [378, 87, P.lav], [338, 92, P.cream]]) flower(g, x, y, c);
+  }
+}
+
+// ghế chờ êm dưới cửa sổ (nâng cấp "bench"): ghế gỗ, nệm hồng, hai gối
+function bench(g) {
+  shade(g, 322, 158, 76, 4, 0.2);
+  for (const lx of [322, 388]) { block(g, lx, 146, 5, 14, P.wood); }
+  block(g, 318, 143, 78, 5, P.wood);
+  block(g, 320, 137, 74, 7, P.pink); for (let x = 330; x < 390; x += 12) R(g, x, 139, 1, 4, P.pink.s);
+  block(g, 324, 128, 14, 11, P.cream); R(g, 327, 132, 8, 1, P.pink.b);
+  block(g, 374, 129, 14, 10, P.butter); heartPx(g, 377, 131, "#ff8fab", "#c9617f");
+}
+// hũ tip thủy tinh trên quầy (nâng cấp "tipJar")
+function tipJar(g, x, Y) {   // 14 × 18
+  const y = Y - 18;
+  shade(g, x + 2, Y - 2, 14, 3);
+  block(g, x, y + 3, 14, 15, { o: P.glass.o, d: P.glass.s, s: P.glass.s, b: P.glass.l, l: "#ffffff", h: "#ffffff" });
+  for (const [cx, cy] of [[2, 11], [6, 12], [4, 9], [8, 10], [7, 7]]) coin(g, x + cx - 1, y + cy);
+  block(g, x + 1, y, 12, 4, P.wood);
+  block(g, x + 2, y + 5, 10, 5, P.cream); pixText(g, "TIP", x + 3, y + 5, "#e0485e", 1);
+  R(g, x + 2, y + 11, 1, 4, "#ffffff");
+}
+
 // ---------- căn quán (phần đứng yên, vẽ một lần) ----------
 // vẽ lại theo tờ tham khảo 1 (tham-khao/1-canh-quan.png) và luật vẽ chung; bố cục, cỡ và chỗ chạm giữ như cũ
 // menu = các món quán đang bán; bảng phấn chỉ ghi đồ uống, bánh có giá dán ở tủ kính
-export function drawRoom(g, menu = ["espresso", "latte", "iced"]) {
-  // tường giấy kem sọc dọc vàng bơ
-  R(g, 0, 0, QW, 140, "#fff3dc");
-  for (let x = 0; x < QW; x += 24) { R(g, x, 8, 12, 132, "#ffe7a6"); R(g, x + 11, 8, 1, 132, "#f9db8e"); R(g, x + 12, 8, 1, 132, "#fffaee"); }
+export function drawRoom(g, menu = ["espresso", "latte", "iced"], decor = BASE_DECOR, ups = []) {
+  decor = { ...BASE_DECOR, ...decor };
+  wallPaint(g, decor.wall);
   // dầm gỗ trần, đổ bóng xuống tường
   R(g, 0, 0, QW, 7, P.wood.b); R(g, 0, 1, QW, 1, P.wood.l); R(g, 0, 5, QW, 1, P.wood.s); R(g, 0, 6, QW, 1, P.wood.d); R(g, 0, 7, QW, 1, P.wood.o);
   for (let x = 20; x < QW; x += 56) R(g, x, 2, 6, 1, P.wood.s);
   shade(g, 0, 8, QW, 2, 0.12);
+  if (decor.lamp === "lampFairy") lamps(g, decor.lamp);   // dây đèn nằm sau kệ và bảng menu
 
   // ốp chân tường xanh bạc hà: nẹp trên, ván dọc, len chân
   R(g, 0, 135, QW, 1, P.teal.o); R(g, 0, 136, QW, 1, P.teal.h); R(g, 0, 137, QW, 2, P.teal.l); R(g, 0, 139, QW, 1, P.teal.s); R(g, 0, 140, QW, 1, P.teal.d);
@@ -156,14 +324,8 @@ export function drawRoom(g, menu = ["espresso", "latte", "iced"]) {
   shade(g, 0, 141, QW, 1, 0.18);
   R(g, 0, 155, QW, 1, P.teal.l); R(g, 0, 156, QW, 1, P.teal.s); R(g, 0, 157, QW, 1, P.teal.o);
 
-  // sàn gỗ mật ong: ván ngang so le, có vân
-  R(g, 0, 158, QW, QH - 158, P.honey.b);
-  for (let y = 158, r = 0; y < QH; y += 12, r++) {
-    R(g, 0, y, QW, 1, P.honey.l); R(g, 0, y + 10, QW, 1, P.honey.s); R(g, 0, y + 11, QW, 1, P.honey.d);
-    for (let x = (r % 2) * 34 + 14; x < QW; x += 68) { R(g, x, y, 1, 11, P.honey.d); R(g, x + 1, y, 1, 10, P.honey.l); }
-    for (let x = (r * 23) % 40 + 6; x < QW; x += 44 + (r % 3) * 6) R(g, x, y + 4 + (x + r) % 4, 5 + (x % 3) * 2, 1, P.honey.s);
-  }
-  shade(g, 0, 158, QW, 2, 0.2);
+  floorPaint(g, decor.floor);
+  rugPaint(g, decor.rug);
 
   // kệ sau lưng Mira: ba hũ (nắp hồng, vàng, tím), chậu cây có dây leo rủ xuống
   shade(g, 10, 37, 124, 2);
@@ -203,20 +365,7 @@ export function drawRoom(g, menu = ["espresso", "latte", "iced"]) {
     pixText(g, p, x0 + 8, by + 59, P.navy.o, 2); pixText(g, p, x0 + 8, by + 58, "#ffd86b", 2);
   });
 
-  // đèn thả hồng
-  for (const lx of [137, 306]) {
-    R(g, lx, 8, 1, 7, "#7a5a6a");
-    R(g, lx - 2, 14, 5, 2, P.pink.o); R(g, lx - 1, 14, 3, 1, P.pink.s);
-    const hw = [3, 5, 6, 7, 7, 8];
-    hw.forEach((h, j) => {
-      const y = 16 + j;
-      R(g, lx - h, y, 2 * h + 1, 1, P.pink.o);
-      if (j > 0) { R(g, lx - h + 1, y, 2 * h - 1, 1, P.pink.b); R(g, lx - h + 1, y, 2, 1, P.pink.l); R(g, lx + h - 2, y, 2, 1, P.pink.s); }
-    });
-    R(g, lx - 3, 18, 2, 1, P.pink.h); R(g, lx - 4, 19, 1, 1, P.pink.h);
-    R(g, lx - 8, 22, 17, 1, P.pink.d);
-    R(g, lx - 3, 23, 7, 2, "#fff4b0"); R(g, lx - 2, 25, 5, 1, "#ffe07a"); R(g, lx - 2, 23, 2, 1, "#ffffff");
-  }
+  if (decor.lamp !== "lampFairy") lamps(g, decor.lamp);
 
   // cửa sổ nhìn ra phố: trời, mái hiên hồng, cột đèn, hộp hoa trên bậu
   shade(g, 316, 36, 86, 78);
@@ -245,9 +394,7 @@ export function drawRoom(g, menu = ["espresso", "latte", "iced"]) {
   // bậu cửa và hộp hoa
   shade(g, 312, 112, 92, 2);
   block(g, 310, 106, 92, 7, P.wood);
-  for (const [x, y] of [[330, 89], [342, 87], [356, 89], [368, 87], [378, 89]]) leaf(g, x, y, true);
-  for (const [x, y] of [[326, 92], [338, 91], [350, 92], [362, 91], [374, 92], [380, 92]]) leaf(g, x, y);
-  for (const [x, y, c] of [[330, 87, P.pink], [344, 85, P.pink], [356, 88, P.cream], [366, 85, P.pink], [378, 87, P.lav], [338, 92, P.cream]]) flower(g, x, y, c);
+  windowFlowers(g, decor.flowers);
   shade(g, 330, 106, 58, 1, 0.22);
   block(g, 326, 96, 60, 11, P.honey);
   for (let x = 340; x < 386; x += 14) R(g, x, 98, 1, 7, P.honey.s);
@@ -286,22 +433,33 @@ export function drawRoom(g, menu = ["espresso", "latte", "iced"]) {
   shade(g, dx + 10, 72, 28, 14);
   block(g, dx + 8, 70, 28, 14, P.cream); R(g, dx + 9, 82, 26, 1, P.cream.s);
   pixText(g, "OPEN", dx + 13, 75, "#c9617f", 1); pixText(g, "OPEN", dx + 13, 74, "#e0485e", 1);
+
+  if (ups.includes("bench")) bench(g);
 }
 
 // ---------- quầy (vẽ sau Mira để che chân) ----------
-export function drawCounter(g, owned = []) {
-  const Y = COUNTER_Y, top = Y + 12;
+// mặt trước quầy đổi được: sọc hồng kem (mặc định), sọc bạc hà, sọc tím, ván gỗ
+const COUNTERS = { counterPink: P.pink, counterMint: MINT, counterLav: P.lav, counterWood: P.honey };
+export function drawCounter(g, owned = [], decor = BASE_DECOR) {
+  const Y = COUNTER_Y, top = Y + 12, id = (decor && decor.counter) || "counterPink", p = COUNTERS[id] || P.pink;
   shade(g, 301, top, 4, QH - top, 0.2);                              // bóng quầy đổ xuống sàn bên phải
-  // mặt trước sọc hồng kem
-  for (let x = 0; x < 300; x += 24) {
-    R(g, x, top, 12, QH - top, P.pink.b); R(g, x, top, 2, QH - top, P.pink.l); R(g, x + 11, top, 1, QH - top, P.pink.s);
-    if (x + 12 >= 298) continue;
-    R(g, x + 12, top, 12, QH - top, P.cream.b); R(g, x + 12, top, 1, QH - top, P.cream.h); R(g, x + 23, top, 1, QH - top, P.cream.s);
+  if (id === "counterWood") {                                         // ván dọc gỗ mật ong có rãnh
+    for (let x = 0; x < 300; x += 12) {
+      R(g, x, top, 12, QH - top, p.b); R(g, x, top, 1, QH - top, p.l); R(g, x + 10, top, 1, QH - top, p.s); R(g, x + 11, top, 1, QH - top, p.d);
+      for (let y = top + 8 + (x * 7) % 20; y < QH - 10; y += 26) R(g, x + 3 + (x % 5), y, 1, 6, p.s);
+    }
+  } else {
+    // mặt trước sọc màu + kem
+    for (let x = 0; x < 300; x += 24) {
+      R(g, x, top, 12, QH - top, p.b); R(g, x, top, 2, QH - top, p.l); R(g, x + 11, top, 1, QH - top, p.s);
+      if (x + 12 >= 298) continue;
+      R(g, x + 12, top, 12, QH - top, P.cream.b); R(g, x + 12, top, 1, QH - top, P.cream.h); R(g, x + 23, top, 1, QH - top, P.cream.s);
+    }
   }
   shade(g, 0, top, 300, 3, 0.2);                                      // bóng mặt quầy chìa ra
   // len chân quầy
-  R(g, 0, QH - 7, 300, 1, P.pink.d); R(g, 0, QH - 6, 300, 6, P.pink.s); R(g, 0, QH - 6, 300, 1, P.pink.b);
-  R(g, 298, top, 1, QH - top, P.pink.d); R(g, 299, top, 1, QH - top, P.pink.o);
+  R(g, 0, QH - 7, 300, 1, p.d); R(g, 0, QH - 6, 300, 6, p.s); R(g, 0, QH - 6, 300, 1, p.b);
+  R(g, 298, top, 1, QH - top, p.d); R(g, 299, top, 1, QH - top, p.o);
   if (owned.includes("case")) drawCase(g);
   // mặt quầy gỗ sáng: mặt trên + cạnh trước, có vân
   R(g, 0, Y, 302, 1, P.top.o);
@@ -408,11 +566,11 @@ function gauge(g, x, y) {         // 9 × 9
   spr(g, x, y, ["..ooooo..", ".ollllso.", "olwwwwwso", "olwwkwwso", "olwkkwwso", "olwwwwwso", "olwwwwwdo", ".osssddo.", "..ooooo.."],
     { o: Q.steel.o, l: Q.steel.h, s: Q.steel.s, d: Q.steel.d, w: "#fffdf8", k: "#5a3a4a" });
 }
-function machine(g, x, Y, now, pouring) {     // 48 × 64, x = mép trái
+function machine(g, x, Y, now, pouring, pro = false) {     // 48 × 64, x = mép trái
   shade(g, x + 47, Y - 58, 3, 58);
   // thanh hâm cốc trên nóc
-  for (const px of [x + 6, x + 40]) R(g, px, Y - 62, 2, 3, Q.steel.s);
-  block(g, x + 4, Y - 64, 40, 3, Q.steel);
+  for (const px of [x + 6, x + 40]) R(g, px, Y - 62, 2, 3, pro ? P.brass.s : Q.steel.s);
+  block(g, x + 4, Y - 64, 40, 3, pro ? P.brass : Q.steel);                   // máy mới (nâng cấp): thanh đồng
   // nắp máy hồng đậm, bo góc
   shape(g, x, Y - 60, span(48, [2, 1, 0, 0, 0, 0, 0]), Q.rose, false);
   // thân máy
@@ -421,6 +579,7 @@ function machine(g, x, Y, now, pouring) {     // 48 × 64, x = mép trái
   block(g, x + 6, Y - 50, 36, 16, P.cream);
   gauge(g, x + 10, Y - 47); gauge(g, x + 29, Y - 47);
   heartPx(g, x + 21, Y - 45, "#ff8fab", "#a4506e");
+  if (pro) { block(g, x + 18, Y - 59, 12, 4, P.brass); R(g, x + 20, Y - 58, 8, 1, P.brass.h); }       // bảng đồng nhỏ trên nắp máy mới
   // hốc đặt cốc: tường sau màu kem tối, bóng dưới mặt máy
   const rx = x + 10, rw = 28, ry = Y - 30, rh = 22;
   R(g, rx, ry, rw, rh, P.cream.s); R(g, rx, ry, rw, 3, P.cream.d); R(g, rx, ry, 2, rh, P.pink.s);
@@ -498,13 +657,14 @@ function trashBin(g, x, Y) {      // 24 × 28
 }
 
 // now: mili giây, để máy pha có hơi nước khi đang rót; pour = { part, until } hoặc null
-export function drawStations(g, now, pour, hl, owned = []) {
+export function drawStations(g, now, pour, hl, owned = [], ups = []) {
   const Y = COUNTER_Y, part = pour && pour.part;
   trashBin(g, 3, Y);
   // cốc sứ trống và chồng ly nhựa trống
   foot(g, 128, 24, Y); spr(g, 127, Y - 20, MUG_EMPTY, MUG_PAL);
   foot(g, 156, 22, Y); cupStack(g, 156, Y - 30);
-  machine(g, 186, Y, now, part === "shot");
+  machine(g, 186, Y, now, part === "shot", ups.includes("machine"));
+  if (ups.includes("tipJar")) tipJar(g, 106, Y);
   milkBottle(g, 242, Y);
   if (part === "milk") { const p = Math.floor(now / 120) % 2; R(g, 250, Y - 40 - p * 2, 2, 2, "#ffffff"); R(g, 252, Y - 44 + p * 2, 1, 1, "#ffffff"); }
   iceBin(g, 266, Y, now, part === "ice");

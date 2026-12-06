@@ -73,6 +73,8 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 #rotate .phone{width:48px;height:80px;border:5px solid #fff4e6;border-radius:10px;margin:auto;animation:turn 2s ease-in-out infinite}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rotate{display:grid}}
+/* màn Nâng cấp & trang trí dùng chung (../chung/goc-tiem-ui.js) */
+.gt{--gt-bg:#2a1c18}
 @media (max-height:420px){.card{padding:42px 18px 12px}.card h3{font-size:26px}.pill{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -96,6 +98,10 @@ import { DRINKS, drinkOf, addPart, tipFor, rng, pickOrder, summary, menuOf, buy,
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang } from "./chu.js";
 import { miraPic, randomLook, guestPic, W, H } from "./nguoi.js";
+import { CORNER, pourMs, waitedWith, tipWith, perItem, withBonus } from "./goc.js";
+import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
+import { openCorner } from "../chung/goc-tiem-ui.js";
+import { iconURL } from "./icon.js";
 
 const $ = (id) => document.getElementById(id);
 const cv = $("game"), g = cv.getContext("2d");
@@ -105,6 +111,10 @@ g.imageSmoothingEnabled = false;
 let save = NEW_SAVE;
 try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+// góc Nâng cấp & trang trí: đồ đã mua, đồ đang đặt, hiệu ứng (rót nhanh, tip gấp đôi, khách chịu chờ, xu thêm mỗi món)
+let corner = cornerOf(save.corner, CORNER), fx = effects(corner, CORNER);
+function setCorner(c) { corner = c; fx = effects(corner, CORNER); }
+const decorNow = () => decorOf(corner, CORNER);
 
 // ---------- ca làm ----------
 let shift = null;   // { sec, nextAt, total, arrived, closing (ca.js) + r, guests, served, earned, done }
@@ -121,11 +131,11 @@ function spawn() {
   shift.guests.push({ id: ++gid, look, order, got: order.map(() => false), x: DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 });
 }
 const need = (gst) => gst.order.filter((_, i) => !gst.got[i]);
-const hearts = (gst) => tipFor(shift.sec - gst.since, gst.order.length);
+const hearts = (gst) => tipFor(waitedWith(shift.sec - gst.since, fx), gst.order.length);   // ghế chờ êm: khách chịu chờ hơn
 
 // ---------- nền tĩnh vẽ một lần ----------
 const room = document.createElement("canvas"); room.width = QW; room.height = QH;
-const paintRoom = () => drawRoom(room.getContext("2d"), menu());
+const paintRoom = () => drawRoom(room.getContext("2d"), menu(), decorNow(), corner.owned);
 paintRoom();
 
 // ---------- vòng lặp ----------
@@ -159,8 +169,8 @@ function tick(dt, now) {
 function draw(now) {
   g.drawImage(room, 0, 0);
   g.drawImage(miraPic(now < miraHappy ? "happy" : "smile"), MIRA.x, MIRA.y);
-  drawCounter(g, save.owned);
-  drawStations(g, now, pour, highlights(), save.owned);
+  drawCounter(g, save.owned, decorNow());
+  drawStations(g, now, pour, highlights(), save.owned, corner.owned);
   drawCup(g, pour ? pour.cup : cup, undefined, undefined, now);
   if (shift) {
     const order = [...shift.guests].sort((a, b) => b.x - a.x);
@@ -220,7 +230,7 @@ cv.addEventListener("pointerdown", (e) => {
     if (cup && cup.cup === "hot" && part === "ice") return toast(tr("hotIce"));
     const r = addPart(cup, part);
     if (!r.ok) return toast(r.why === "twice" ? tr("twice", { p: tr("parts." + part) }) : tr(r.why));
-    pour = { part, cup: r.cup, until: performance.now() + (part === "shot" ? 900 : 500) };
+    pour = { part, cup: r.cup, until: performance.now() + pourMs(part === "shot" ? 900 : 500, fx) };   // máy pha mới: rót nhanh gấp đôi
     return;
   }
 });
@@ -229,13 +239,14 @@ function serve(gst) {
   if (!cup || pour) { toast(tr("tapOrder", { d: need(gst).map((id) => tr("drinks." + id)).join(" + ") })); return; }
   const id = drinkOf(cup), i = gst.order.findIndex((o, k) => o === id && !gst.got[k]);
   if (i < 0) { gst.oops = shift.sec + 1.6; toast(pick(tr("wrong"))); return; }
-  gst.got[i] = true; cup = null; shift.earned += DRINKS[id].price;
+  const got = DRINKS[id].price + perItem(fx);   // cốc in logo: thêm xu mỗi món
+  gst.got[i] = true; cup = null; shift.earned += got;
   miraHappy = performance.now() + 900;
   const cx = gst.x + W / 2, t0 = performance.now();
-  floats.push({ s: "+" + DRINKS[id].price, x: cx, y: FLOOR - H - 18, t0, col: "#ffd86b" });
+  floats.push({ s: "+" + got, x: cx, y: FLOOR - H - 18, t0, col: "#ffd86b" });
   const left = need(gst);
   if (left.length) { toast(tr("oneMore", { d: tr("drinks." + left[0]) })); updateHud(); return; }
-  const tip = hearts(gst);
+  const tip = tipWith(hearts(gst), fx);   // hũ tip to: tip gấp đôi
   shift.served.push({ items: gst.order, tip });
   gst.state = "out"; gst.tip = tip; shift.earned += tip;
   if (tip) floats.push({ s: "+" + tip + " TIP", x: cx, y: FLOOR - H - 2, t0: t0 + 150, col: "#ff8fab" });
@@ -290,12 +301,31 @@ function paintIcons() { for (const c of $("sheetCard").querySelectorAll("canvas[
 function showOpen() {
   sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP", { l: levelOf(save.served).level, n: levelOf(save.served).guests })}</p>
     ${save.day >= TWO_FROM_DAY && menu().length >= TWO_MIN_MENU ? `<p>${tr("twoTip")}</p>` : ""}
-    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-shop>${tr("shopBtn")}</button><button data-menu>${tr("menu")}</button></div>
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-shop>${tr("shopBtn")}</button><button class="sea" data-corner>${tr("cornerBtn")}</button><button data-menu>${tr("menu")}</button></div>
     <h4 style="font:400 22px var(--pxf);margin:12px 0 2px">${tr("recipes")}</h4>${recipeHtml()}`, "lock");
   paintIcons();
   $("sheetCard").querySelector("[data-shop]").onclick = showShop;
+  $("sheetCard").querySelector("[data-corner]").onclick = showCorner;
   $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
   $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
+}
+// ---------- góc Nâng cấp & trang trí (màn toàn cảnh dùng chung, ../chung/goc-tiem-ui.js) ----------
+// chỉ mở trước giờ mở cửa; vẽ cả quán (Mira đứng sau quầy) để ướm đồ thấy ngay
+function drawCafeScene(c2, decor, cn, now, thumb) {
+  drawRoom(c2, menu(), decor, cn.owned);
+  if (!thumb) c2.drawImage(miraPic("happy"), MIRA.x, MIRA.y);
+  drawCounter(c2, save.owned, decor);
+  drawStations(c2, now, null, null, save.owned, cn.owned);
+}
+function showCorner() {
+  onClose = null; $("sheet").hidden = true;
+  openCorner({
+    cat: CORNER, corner, coins: save.coins, lv: levelOf(save.served).level, QW, QH, drawScene: drawCafeScene,
+    t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
+    icon: (id) => iconURL(id),
+    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); paintRoom(); lastHud = ""; updateHud(); },
+    onClose: () => showOpen(),
+  });
 }
 // bảng mở món mới (Mốc 2): chỉ mở trước giờ mở cửa
 function showShop() {
@@ -318,10 +348,10 @@ function showShop() {
   $("sheetCard").querySelector("[data-back]").onclick = showOpen;
 }
 function showSummary() {
-  const s = summary(shift.served), best = s.total > save.best && save.day > 1;
+  const s = withBonus(summary(shift.served), shift.served, fx), best = s.total > save.best && save.day > 1;
   const was = levelOf(save.served), now = levelOf(save.served + s.served), up = now.level > was.level ? now : null;
   sheet(`<div class="ttl px">${tr("sumT")}</div><h3>${tr("sumP", { n: save.day })}</h3>
-    <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("sales")}</span><b>${s.sales}</b><span>${tr("tips")}</span><b>${s.tips}</b>
+    <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("sales")}</span><b>${s.sales}</b><span>${tr("tips")}</span><b>${s.tips}</b>${s.cups ? `<span>${tr("cupsLine")}</span><b>${s.cups}</b>` : ""}
     <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
     ${best ? `<p>★ ${tr("best")}</p>` : ""}${up ? `<p>▲ ${tr("levelUp", { l: up.level, n: up.guests })}</p>` : ""}
     <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
@@ -368,7 +398,7 @@ $("restoreFile").addEventListener("change", () => {
     if (!d) { toast(tr("bkBad")); return; }
     sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
       <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
-    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); paintRoom(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); setCorner(cornerOf(save.corner, CORNER)); paintRoom(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); updateHud(); showOpen(); };
     $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
   };
   r.readAsText(f);

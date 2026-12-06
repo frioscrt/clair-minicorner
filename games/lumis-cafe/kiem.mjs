@@ -3,6 +3,10 @@
 import { DRINKS, drinkOf, addPart, tipFor, rng, summary, menuOf, buy, pickOrder, UNLOCKS } from "./mon.js";
 import { levelOf, newShiftState, arrivalTick, MAX_QUEUE } from "./ca.js";
 import { readSave, makeSave, endDay, parseBackup, backupText, NEW_SAVE } from "./luu.js";
+import { CORNER, pourMs, waitedWith, tipWith, withBonus } from "./goc.js";
+import { checkCatalog, cornerOf, effects, buy as cbuy, EMPTY } from "../chung/goc-tiem.js";
+import { tr, setLang } from "./chu.js";
+import { BASE_DECOR } from "./quan.js";
 
 let pass = 0, fail = 0;
 function eq(name, got, want, expectFail = false) {
@@ -43,11 +47,11 @@ eq("cùng hạt giống thì cùng chuỗi", [rng(5)(), rng(5)()][0] === [rng(5)
 const sum = summary([{ items: ["latte"], tip: 3 }, { items: ["espresso"], tip: 0 }]);
 eq("tổng kết ca", sum, { served: 2, sales: 20, tips: 3, total: 23 });
 eq("tổng kết: khách 2 món tính 1 khách, cộng tiền cả 2 món", summary([{ items: ["latte", "cake"], tip: 2 }]), { served: 1, sales: 21, tips: 2, total: 23 });
-eq("ván mới", NEW_SAVE, { v: 2, day: 1, coins: 0, served: 0, best: 0, owned: [] });
-eq("sang ngày cộng xu, giữ món đã mở", endDay(makeSave({ owned: ["choco"] }), sum), { v: 2, day: 2, coins: 23, served: 2, best: 23, owned: ["choco"] });
+eq("ván mới", NEW_SAVE, { v: 2, day: 1, coins: 0, served: 0, best: 0, owned: [], corner: { owned: [], decor: {} } });
+eq("sang ngày cộng xu, giữ món đã mở", endDay(makeSave({ owned: ["choco"] }), sum), { v: 2, day: 2, coins: 23, served: 2, best: 23, owned: ["choco"], corner: { owned: [], decor: {} } });
 eq("ván lạ thì bỏ", [readSave({ v: 9 }), readSave(null), readSave("x")], [null, null, null]);
-eq("ván số âm/sai được dọn", readSave({ v: 1, day: -3, coins: "abc", served: 4.7 }), { v: 2, day: 1, coins: 0, served: 4, best: 0, owned: [] });
-eq("ván Mốc 1 (v1) lên v2, giữ xu", readSave({ v: 1, day: 6, coins: 210, served: 40, best: 90 }), { v: 2, day: 6, coins: 210, served: 40, best: 90, owned: [] });
+eq("ván số âm/sai được dọn", readSave({ v: 1, day: -3, coins: "abc", served: 4.7 }), { v: 2, day: 1, coins: 0, served: 4, best: 0, owned: [], corner: { owned: [], decor: {} } });
+eq("ván Mốc 1 (v1) lên v2, giữ xu", readSave({ v: 1, day: 6, coins: 210, served: 40, best: 90 }), { v: 2, day: 6, coins: 210, served: 40, best: 90, owned: [], corner: { owned: [], decor: {} } });
 eq("món lạ trong owned bị bỏ", readSave({ v: 2, owned: ["choco", "pizza", "choco"] }).owned, ["choco"]);
 // Mốc 2: món mới
 const make2 = (c, ...parts) => parts.reduce((x, p) => addPart(x, p).cup, { cup: c, parts: [] });
@@ -76,6 +80,29 @@ eq("sao lưu giữ món đã mở", parseBackup(backupText(makeSave({ day: 5, ow
 eq("file sao lưu của Fashionista thì không nhận", parseBackup(JSON.stringify({ game: "fashionista", v: 1, day: 3 })), null);
 eq("mọi món đều có giá dương", Object.values(DRINKS).every((d) => d.price > 0), true);
 eq("CA CỐ Ý SAI 2: cấp 1 phải là 6 khách, không phải 4", levelOf(0).guests, 4, true);
+// góc Nâng cấp & trang trí (danh mục goc.js, luật chung ../chung/goc-tiem.js)
+eq("danh mục góc tiệm không lỗi", checkCatalog(CORNER), []);
+eq("mọi đồ trong danh mục có chữ Anh và Việt", (() => { const ids = [...CORNER.upgrades.map((u) => u.id), ...CORNER.slots.flatMap((s) => s.items.map((d) => d.id))];
+  const miss = []; for (const l of ["en", "vi"]) { setLang(l); for (const id of ids) if (typeof tr("corner.names." + id) !== "string") miss.push(l + ":" + id);
+    for (const s of CORNER.slots) if (typeof tr("corner.slots." + s.id) !== "string") miss.push(l + ":" + s.id);
+    for (const u of CORNER.upgrades) if (typeof tr("corner.desc." + u.id) !== "string") miss.push(l + ":desc " + u.id); } setLang("en"); return miss; })(), []);
+eq("đồ mặc định khớp với cách quán đang vẽ", Object.fromEntries(CORNER.slots.map((s) => [s.id, s.base])), BASE_DECOR);
+eq("ván cũ chưa có corner thì chưa mua gì", readSave({ v: 2, day: 4, coins: 50 }).corner, { owned: [], decor: {} });
+const withC = makeSave({ day: 3, coins: 900, corner: { owned: ["tipJar", "wallPink", "lạ"], decor: { wall: "wallPink", floor: "floorTile" } } });
+eq("sao lưu giữ đồ góc tiệm", parseBackup(backupText(withC)).corner, withC.corner);
+eq("đọc góc tiệm bỏ đồ lạ và đồ chưa mua đang đặt", cornerOf(withC.corner, CORNER), { owned: ["tipJar", "wallPink"], decor: { wall: "wallPink" } });
+const bt = cbuy(EMPTY, CORNER, { coins: 300, lv: 1 }, "bench");
+eq("ghế chờ êm cần quán cấp 2", bt.why, "level");
+const b2 = cbuy(EMPTY, CORNER, { coins: 300, lv: 1 }, "tipJar");
+eq("mua hũ tip trừ xu", [b2.ok, b2.coins], [true, 50]);
+const all = effects({ owned: CORNER.upgrades.map((u) => u.id), decor: {} }, CORNER);
+eq("máy pha mới rót nhanh gấp đôi", [pourMs(900), pourMs(900, all), pourMs(500, all)], [900, 450, 250]);
+eq("hũ tip to: tip gấp đôi, không tip thì vẫn 0", [tipWith(3), tipWith(3, all), tipWith(0, all)], [3, 6, 0]);
+eq("ghế chờ êm: chờ 25 giây vẫn đủ 3 tim", [tipFor(waitedWith(25)), tipFor(waitedWith(25, all)), tipFor(waitedWith(35, all))], [2, 3, 2]);
+const list = [{ items: ["latte"], tip: 3 }, { items: ["espresso", "cake"], tip: 0 }];
+eq("cốc in logo: +3 xu mỗi món trong tổng kết", withBonus(summary(list), list, all), { served: 2, sales: 29, tips: 3, total: 41, cups: 9 });
+eq("chưa mua cốc in logo thì tổng kết y như cũ", withBonus(summary(list), list, {}).total, summary(list).total);
+eq("CA CỐ Ý SAI 3: chưa mua máy pha mới mà rót đã nhanh", pourMs(900, {}), 450, true);
 // ca cố ý sai: latte mà thiếu sữa thì KHÔNG được ra latte
 eq("CA CỐ Ý SAI", drinkOf(make("hot", "shot")), "latte", true);
 

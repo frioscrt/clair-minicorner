@@ -41,6 +41,20 @@ const en = {
   bkTitle: "Backup", bkQ: "Open this backup?", bkP: "Day {d} · {c} coins.", bkWarn: "The café on this device will be replaced by the backup.",
   bkYes: "Yes, use the backup", no: "No", bkOpened: "Backup opened", midShift: "This shift will start over.",
   paused: "Paused",
+  cornerBtn: "Upgrades & decor", cupsLine: "Logo cups",
+  corner: { title: "Upgrades & decor", done: "Back to the café", tabDecor: "Decor", tabUp: "Upgrades", buy: "Buy", using: "In the café", owned: "Owned", ownedUp: "Owned",
+    lockLv: "Lv {n}", needLv: "Unlocks at café Lv {n}.", needCoins: "{c} more coins.", bought: "Bought! Mira loves it.",
+    hint: "Tap a spot in the café or pick from the list. Try things on before you buy.", hintUp: "Upgrades make brewing faster, keep guests patient, or bring in more coins.",
+    slots: { wall: "Wall", floor: "Floor", lamp: "Lamps", counter: "Counter", flowers: "Window flowers", rug: "Rug" },
+    names: { machine: "New espresso machine", tipJar: "Big tip jar", bench: "Comfy bench", logoCups: "Lumis logo cups",
+      wallButter: "Butter stripes", wallPink: "Pink stripes", wallMint: "Mint hearts", wallLav: "Lilac stars",
+      floorHoney: "Honey wood", floorCheck: "Pink check", floorTile: "Patterned tiles",
+      lampPink: "Pink lamps", lampGlobe: "Glass globes", lampCup: "Teacup lamps", lampFairy: "Fairy lights",
+      counterPink: "Pink stripes", counterMint: "Mint stripes", counterLav: "Lilac stripes", counterWood: "Wood panels",
+      flowersMix: "Mixed flowers", flowersSun: "Sunflowers", flowersTulip: "Tulips", flowersBerry: "Strawberries",
+      rugNone: "No rug", rugHeart: "Heart rug", rugStripe: "Butter stripe rug", rugMint: "Mint oval rug" },
+    desc: { machine: "Coffee, milk, ice, tea and cocoa pour twice as fast.", tipJar: "Every tip is doubled.",
+      bench: "Guests wait 10 s longer before the tip drops.", logoCups: "+3 coins for every item you serve." } },
 };
 
 const vi = {
@@ -81,6 +95,20 @@ const vi = {
   bkTitle: "Sao lưu", bkQ: "Mở bản sao lưu này?", bkP: "Ngày {d} · {c} xu.", bkWarn: "Ván trên máy này sẽ bị thay bằng bản sao lưu.",
   bkYes: "Ừ, dùng bản sao lưu", no: "Thôi", bkOpened: "Đã mở bản sao lưu", midShift: "Ca đang làm sẽ làm lại từ đầu.",
   paused: "Đang tạm dừng",
+  cornerBtn: "Nâng cấp & trang trí", cupsLine: "Cốc in logo",
+  corner: { title: "Nâng cấp & trang trí", done: "Về quán", tabDecor: "Trang trí", tabUp: "Nâng cấp", buy: "Mua", using: "Đang dùng", owned: "Đã có", ownedUp: "Đã có",
+    lockLv: "Cấp {n}", needLv: "Quán cấp {n} mới mua được.", needCoins: "Còn thiếu {c} xu.", bought: "Mua rồi! Mira thích lắm.",
+    hint: "Chạm vào một chỗ trong quán hoặc chọn trong danh sách. Ướm thử trước rồi hãy mua.", hintUp: "Nâng cấp giúp pha nhanh hơn, khách chịu chờ hơn, hoặc được thêm xu.",
+    slots: { wall: "Tường", floor: "Sàn", lamp: "Đèn", counter: "Quầy", flowers: "Hoa cửa sổ", rug: "Thảm" },
+    names: { machine: "Máy pha mới", tipJar: "Hũ tip to", bench: "Ghế chờ êm", logoCups: "Cốc in logo Lumis",
+      wallButter: "Sọc vàng bơ", wallPink: "Sọc hồng", wallMint: "Tim bạc hà", wallLav: "Sao tím",
+      floorHoney: "Gỗ mật ong", floorCheck: "Caro hồng", floorTile: "Gạch bông",
+      lampPink: "Đèn hồng", lampGlobe: "Đèn cầu kính", lampCup: "Đèn tách sứ", lampFairy: "Dây đèn nhỏ",
+      counterPink: "Sọc hồng", counterMint: "Sọc bạc hà", counterLav: "Sọc tím", counterWood: "Ốp gỗ",
+      flowersMix: "Hoa nhiều màu", flowersSun: "Hướng dương", flowersTulip: "Tulip", flowersBerry: "Dâu tây",
+      rugNone: "Chưa có thảm", rugHeart: "Thảm tim hồng", rugStripe: "Thảm sọc vàng", rugMint: "Thảm bầu dục bạc hà" },
+    desc: { machine: "Rót cà phê, sữa, đá, trà, cacao nhanh gấp đôi.", tipJar: "Tip của khách gấp đôi.",
+      bench: "Khách chờ thêm 10 giây mới bắt đầu bớt tip.", logoCups: "Mỗi món giao xong thêm 3 xu." } },
 };
 
 const DICT = { en, vi };
