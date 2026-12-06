@@ -1,0 +1,81 @@
+// Kiểm bằng máy phần tính toán của Lumi Boutique: node games/lumi-boutique/kiem.mjs
+// Có một ca cố ý sai ở cuối (phải báo TRƯỢT) để chắc máy kiểm không "đạt hết" vô tội vạ.
+import { START_STOCK, stockOf, itemOf, complete, score, payFor, levelOf, LEVELS, feasible, bestFor, guestsFor, summary, RACKS } from "./khach.js";
+import { readSave, makeSave, endDay, parseBackup, backupText, NEW_SAVE } from "./luu.js";
+import { DICTS } from "./chu.js";
+
+let pass = 0, fail = 0;
+function eq(name, got, want, expectFail = false) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (ok !== expectFail) pass++; else { fail++; console.log("TRƯỢT:", name, "→", JSON.stringify(got), "cần", JSON.stringify(want)); }
+  if (expectFail) console.log(ok ? "Máy kiểm hỏng: ca cố ý sai lại đạt" : "Ca cố ý sai đã bị bắt đúng.");
+}
+
+const st = stockOf();
+const n = RACKS.reduce((a, k) => a + st[k].length, 0);
+eq("giá đầu có 40 món, món nào cũng có trong kho Fashionista", [n, RACKS.reduce((a, k) => a + START_STOCK[k].length, 0)], [40, 40]);
+eq("giá đầu chỉ có đồ thường", RACKS.flatMap((k) => st[k]).every((c) => itemOf(c).rarity === "common"), true);
+
+// bộ đủ / thiếu
+eq("áo + quần + giày là đủ", complete({ top: "top/tee", bottom: "bottom/jeans", shoes: "shoes/sneakers" }), true);
+eq("đầm + giày là đủ", complete({ dress: "dress/sundress", shoes: "shoes/slides" }), true);
+eq("thiếu giày là chưa đủ", complete({ top: "top/tee", bottom: "bottom/jeans" }), false);
+eq("áo không có quần/váy là chưa đủ", complete({ top: "top/tee", shoes: "shoes/sneakers" }), false);
+eq("chưa đủ thì không chấm", score({ top: "top/tee" }, { theme: "beach", style: "casual" }), null);
+
+// chấm sao
+const beach = { theme: "beach", style: "casual" };
+eq("đi biển casual: áo phông + short + dép lê = 3 sao",
+  score({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/slides" }, beach).stars, 3);
+eq("đi biển casual: đồ công sở = 1 sao",
+  score({ top: "top/blouse", skirt: "skirt/pleated", shoes: "shoes/loafers" }, beach).stars, 1);
+eq("phỏng vấn công sở: sơ mi + quần âu + giày lười = 3 sao",
+  score({ top: "top/buttonup", bottom: "bottom/slim", shoes: "shoes/loafers" }, { theme: "interview", style: "office" }).stars, 3);
+eq("đúng style mà sai dịp vẫn chưa được 3 sao (phải có món hợp đề)",
+  score({ top: "top/sailor", skirt: "skirt/pleated", shoes: "shoes/maryjane" }, { theme: "beach", style: "cute" }).stars < 3, true);
+const s2 = score({ dress: "dress/tshirtDress", shoes: "shoes/loafers" }, { theme: "picnic", style: "casual" });
+eq("đầm casual + giày lười đi picnic: 2 sao, phụ kiện hợp nâng lên 3 sao",
+  [s2.stars, score({ dress: "dress/tshirtDress", shoes: "shoes/loafers", acc: "bag/tote" }, { theme: "picnic", style: "casual" }).stars], [2, 3]);
+
+// tiền
+eq("tiền công: 3 món thường = 30, tip 3 sao = 20", payFor({ top: "top/tee", bottom: "bottom/shorts", shoes: "shoes/slides" }, 3), { sales: 30, tip: 20 });
+eq("phụ kiện cũng tính tiền, 1 sao không tip", payFor({ dress: "dress/sundress", shoes: "shoes/slides", acc: "hat/beret" }, 1), { sales: 30, tip: 0 });
+
+// cấp
+eq("cấp 1 có 4 khách (Clair chốt)", levelOf(0), { level: 1, guests: 4, from: 0, to: 12 });
+eq("số khách tăng theo cấp", LEVELS.map((l) => levelOf(l.xp).guests), [4, 5, 6, 7, 8]);
+eq("cấp cao nhất không có mốc sau", levelOf(999).to, null);
+
+// khách
+const ok = feasible(st);
+eq("mọi yêu cầu đưa ra đều làm được 3 sao", ok.every((q) => bestFor(q, st).stars === 3), true);
+eq("không có cặp kỳ cục phỏng vấn + thể thao", ok.some((q) => q.theme === "interview" && q.style === "sporty"), false);
+eq("có đủ loại yêu cầu (trên 20 cặp)", ok.length > 20, true);
+const day5 = guestsFor(5, 6, st);
+eq("cùng ngày thì cùng khách (chơi lại ra y hệt)", guestsFor(5, 6, st), day5);
+eq("số khách đúng theo cấp", guestsFor(1, 4, st).length, 4);
+eq("ngày 1 chưa có khách quen", guestsFor(1, 8, st).every((x) => x.who === null), true);
+let regs = []; for (let d = 2; d < 40; d++) regs.push(...guestsFor(d, 8, st).filter((x) => x.who));
+eq("Mira chỉ xin style cute/casual, Kai chỉ sporty", regs.every((x) => (x.who === "mira" ? ["cute", "casual"] : ["sporty"]).includes(x.req.style)), true);
+eq("khách quen có ghé (trong 38 ngày)", regs.length > 5, true);
+
+// tổng kết, ván
+const sum = summary([{ stars: 3, sales: 30, tip: 20 }, { stars: 1, sales: 20, tip: 0 }]);
+eq("tổng kết ca", sum, { served: 2, sales: 50, tips: 20, stars: 4, total: 70 });
+eq("ván mới", NEW_SAVE, { v: 1, day: 1, coins: 0, xp: 0, served: 0, best: 0 });
+eq("sang ngày: cộng xu, sao thành kinh nghiệm", endDay(NEW_SAVE, sum), { v: 1, day: 2, coins: 70, xp: 4, served: 2, best: 70 });
+eq("ván lạ thì bỏ", [readSave({ v: 9 }), readSave(null), readSave("x")], [null, null, null]);
+eq("ván số âm/sai được dọn", readSave({ v: 1, day: -3, coins: "abc", xp: 2.9 }), makeSave({ day: 1, xp: 2 }));
+eq("sao lưu ra file rồi mở lại", parseBackup(backupText(endDay(NEW_SAVE, sum))), endDay(NEW_SAVE, sum));
+eq("file của game khác thì không nhận", parseBackup(JSON.stringify({ game: "lumis-cafe", v: 1, day: 3 })), null);
+
+// chữ: hai thứ tiếng có cùng khoá
+const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keys(v, p + k + ".") : [p + k])).sort();
+eq("tiếng Anh và tiếng Việt có cùng các khoá chữ", keys(DICTS.vi), keys(DICTS.en));
+eq("không lẫn ký tự Hàn/Trung/Nhật trong chữ", /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(JSON.stringify(DICTS)), false);
+
+// ca cố ý sai: bộ công sở đi biển casual mà đòi 3 sao
+eq("CA CỐ Ý SAI", score({ top: "top/blouse", skirt: "skirt/pleated", shoes: "shoes/loafers" }, beach).stars, 3, true);
+
+console.log(`\nĐạt ${pass}, trượt ${fail}.`);
+process.exit(fail ? 1 : 0);
