@@ -8,13 +8,13 @@ import { pixText, pixWidth } from "./pho.js";
 import { RH, B } from "./phong.js";
 
 // vẽ vật fn trong khung w×h tại (x, y), tự viền mép ngoài
-function at(g, x, y, w, h, fn, o) { g.save(); g.translate(x, y); put(g, w, h, fn, o); g.restore(); }
+export function at(g, x, y, w, h, fn, o) { g.save(); g.translate(x, y); put(g, w, h, fn, o); g.restore(); }
 
 // ---------- vật nhỏ dùng nhiều lần ----------
 // hoa tròn 3×3: cánh, nhuỵ
-function bloom(t, x, y, c) { const r = ramp(c); R(t, x, y + 1, 3, 1, r.b); R(t, x + 1, y, 1, 3, r.b); P(t, x, y, r.l); P(t, x + 2, y + 2, r.d); P(t, x + 1, y + 1, "#fff0a8"); }
+export function bloom(t, x, y, c) { const r = ramp(c); R(t, x, y + 1, 3, 1, r.b); R(t, x + 1, y, 1, 3, r.b); P(t, x, y, r.l); P(t, x + 2, y + 2, r.d); P(t, x + 1, y + 1, "#fff0a8"); }
 // bậu hoa dưới cửa sổ: hộp gỗ, lá, hoa
-function flowerBox(t, x, y, w, col, winter) {
+export function flowerBox(t, x, y, w, col, winter) {
   const lf = ramp(winter ? "#3f8f72" : "#5cbf7a");
   for (let i = 0; i < w; i += 4) E(t, x + i + 2, y + 1, 3, 2.5, i % 8 ? lf.b : lf.d);
   for (let i = 1; i < w - 2; i += 5) bloom(t, x + i, y - 2 + (i % 2), winter ? "#e0485e" : col);
@@ -22,7 +22,7 @@ function flowerBox(t, x, y, w, col, winter) {
   box(t, x - 1, y + 2, w + 2, 5, ramp("#b07a50"));
 }
 // cửa sổ khung kem: kính có vệt sáng, song chữ thập, bậu đá, rèm tuỳ màu
-function windowF(t, x, y, w, h, curtain) {
+export function windowF(t, x, y, w, h, curtain) {
   const fr = ramp("#fff6ee");
   box(t, x - 3, y - 3, w + 6, h + 6, fr);
   glass(t, x, y, w, h, "#bfe3f5");
@@ -32,7 +32,7 @@ function windowF(t, x, y, w, h, curtain) {
   R(t, x, y, w, 1, fr.dd); R(t, x, y, 1, h, fr.d);
 }
 // bụi cây tròn trong chậu (tờ: Potted Plant)
-function bushPot(g, x, y, w, winter, flowers) {
+export function bushPot(g, x, y, w, winter, flowers) {
   at(g, x, y, w, 56 - 0, (t) => {
     const lf = ramp(winter ? "#3f8f72" : "#5cbf7a"), c = w >> 1;
     E(t, c, 18, w * 0.62, 17, lf.d); E(t, c - 1, 16, w * 0.58, 15, lf.b); E(t, c - 4, 11, w * 0.32, 8, lf.l);
@@ -45,7 +45,7 @@ function bushPot(g, x, y, w, winter, flowers) {
   }, { floor: [2, w - 2] });
 }
 // mái hiên sọc có mép vỏ sò (tờ: Lumi Boutique, Lumis Café)
-function awning(g, x, y, w, h, c1, c2, rod) {
+export function awning(g, x, y, w, h, c1, c2, rod) {
   at(g, x, y, w, h + 5, (t) => {
     const a = ramp(c1), b = ramp(c2), rr = ramp(rod);
     for (let i = 0; i < w; i += 16) {
@@ -60,7 +60,7 @@ function awning(g, x, y, w, h, c1, c2, rod) {
   }, { drop: true });
 }
 // tuyết đọng thành đụn tròn (tờ: Snow Cap)
-function snowLumps(g, x, y, w) {
+export function snowLumps(g, x, y, w) {
   at(g, x - 2, y - 6, w + 4, 9, (t) => {
     const s = ramp("#f4f8ff");
     R(t, 0, 4, w + 4, 5, s.b);
@@ -69,7 +69,7 @@ function snowLumps(g, x, y, w) {
   });
 }
 // đèn đường (tờ: Street Lamp): cột xanh mực, lồng đèn kính ấm; ô kính đúng x-6..x+6, y 8..20 (đèn đêm vẽ đè)
-function lampNew(g, x) {
+export function lampNew(g, x) {
   at(g, x - 9, 0, 18, B, (t) => {
     const p = ramp("#4b5280");
     box(t, 7, 22, 4, B - 22, p, { hi: false }); R(t, 7, 22, 1, B - 22, p.l);
@@ -185,7 +185,7 @@ function linaHouse(g, winter) {
   bushPot(g, 74, 104, 22, winter, false); bushPot(g, 186, 104, 22, winter, false);
 }
 
-function mannequinNew(t, mx, col) {
+export function mannequinNew(t, mx, col) {
   const d = ramp(col), w = ramp("#8f5f3c"), sk = ramp("#f4e6da");
   box(t, mx - 2, 130, 4, 14, w, { hi: false }); box(t, mx - 9, 143, 18, 4, w);
   R(t, mx - 3, 70, 6, 4, sk.d); E(t, mx, 76, 7, 4, sk.b);
@@ -369,11 +369,8 @@ export function signpostNew(g, x, text, dir, y = 128) {
   }, { floor: [x - Math.min(bx - 11, x - 7) - 6, x - Math.min(bx - 11, x - 7) + 6] });
 }
 
-// lớp tĩnh của phố, bản mới (trời để trống)
-export function drawStreetNew(season = "spring") {
-  const c = document.createElement("canvas"), SW = 1240; c.width = SW; c.height = RH;
-  const g = c.getContext("2d"), winter = season === "winter";
-  // ---- vỉa hè lát gạch hai hàng so le, bó vỉa, lòng đường (tờ: Sidewalk Tile & Road Strip) ----
+// vỉa hè lát gạch hai hàng so le, bó vỉa, lòng đường (tờ: Sidewalk Tile & Road Strip); dùng chung cho các phố vẽ lại
+export function pavement(g, SW, winter) {
   const tl = ramp("#ead8c0");
   R(g, 0, 160, SW, 30, tl.b);
   for (const [y0, off] of [[160, 0], [175, 12]]) for (let x = -off; x < SW; x += 24) {
@@ -385,7 +382,13 @@ export function drawStreetNew(season = "spring") {
   const rd = ramp("#7d7f95"); R(g, 0, 193, SW, RH - 193, rd.b); R(g, 0, 193, SW, 1, rd.dd);
   for (let x = 10; x < SW; x += 40) { R(g, x, 197, 18, 2, "#f2efe6"); R(g, x, 199, 18, 1, rd.d); }
   if (winter) for (let x = 0; x < SW; x += 9) { R(g, x, 187, 7 + (x % 4), 2, "#ffffff"); R(g, x + 2, 186, 3, 1, "#ffffff"); }
+}
 
+// lớp tĩnh của phố, bản mới (trời để trống)
+export function drawStreetNew(season = "spring") {
+  const c = document.createElement("canvas"), SW = 1240; c.width = SW; c.height = RH;
+  const g = c.getContext("2d"), winter = season === "winter";
+  pavement(g, SW, winter);
   linaHouse(g, winter);
   lampNew(g, 312);
   boutique(g, winter);

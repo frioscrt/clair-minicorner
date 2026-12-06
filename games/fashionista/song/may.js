@@ -17,6 +17,8 @@ import { RH, B } from "./phong.js";
 import { R, pixText, pixWidth } from "./pho.js";
 import { skyAt } from "./dong-ho.js";
 import { sunMin } from "./lich.js";
+import { artOf } from "./ban-ve.js";
+import { drawSewingNew } from "./may-moi.js";
 
 export const FABRICS = ["cotton", "denim", "lace", "silk", "wool", "tulle"];
 // màu tấm vải: [nền, đậm, sáng]
@@ -194,7 +196,9 @@ function plant(g, x) {
 }
 
 // lớp tĩnh của phòng may
-export function drawSewing() {
+// ver: "new" = bản vẽ lại 06/12 (song/may-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawSewing(ver = artOf("sewing")) {
+  if (ver === "new") return drawSewingNew(SEWW);
   const c = document.createElement("canvas"); c.width = SEWW; c.height = RH;
   const g = c.getContext("2d");
   // sàn gỗ xương cá như trong nhà + thảm tròn hồng
