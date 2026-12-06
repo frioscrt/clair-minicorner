@@ -1,6 +1,7 @@
 // Vẽ pixel cho điện thoại: hình nền, icon app, chữ to (đồng hồ) cắt ngưỡng cho nét sắc.
 // Mọi canvas vẽ ở đúng độ phân giải "chấm" của game; CSS zoom phóng nguyên lần nên không nhoè.
 import { check, INK } from "./sprites.js";
+import { drawIconTile } from "./icon-app.js";
 
 // Hình trong icon app (10×10). w trắng, k mực, y vàng, r đỏ, g xanh lá.
 export const APP_GLYPHS = {
@@ -26,18 +27,8 @@ export function box(x, a, b, w, h, c, r = 2) {
 
 function ctx2d(canvas) { const x = canvas.getContext("2d"); x.imageSmoothingEnabled = false; return x; }
 
-// Icon app: ô màu bo góc + bóng dưới + vệt sáng + hình 10×10 phóng nguyên lần. Canvas sz × (sz+2).
-export function drawAppIcon(canvas, glyphId, color, sz = 30) {
-  canvas.width = sz; canvas.height = sz + 2;
-  const x = ctx2d(canvas);
-  x.clearRect(0, 0, sz, sz + 2);
-  box(x, 0, 2, sz, sz, "#00000030", 4);
-  box(x, 0, 0, sz, sz, color, 4);
-  R(x, 3, 2, sz - 6, 1, "#ffffff66");
-  const g = APP_GLYPHS[glyphId], s = Math.max(1, Math.floor((sz - 8) / 10)), o = Math.floor((sz - 10 * s) / 2);
-  const pal = { w: "#fff", k: INK, y: "#ffd25a", r: "#e0435c", g: "#7cc35a" };
-  g.forEach((row, j) => { for (let i = 0; i < 10; i++) { const c = pal[row[i]]; if (c) R(x, o + i * s, o + j * s, s, s, c); } });
-}
+// Icon app: vẽ lại theo tờ tham khảo 2, ở js/icon-app.js. Canvas sz × (sz+2).
+export function drawAppIcon(canvas, glyphId, color, sz = 30) { drawIconTile(canvas, glyphId, color, sz); }
 
 function dither(x, a, b, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) % 2 === 0) R(x, a + i, b + j, 1, 1, c); }
 function cloud(x, a, b) { R(x, a + 4, b, 10, 3, "#fff"); R(x, a, b + 3, 22, 4, "#fff"); R(x, a + 2, b + 7, 18, 2, "#fff"); R(x, a + 12, b - 2, 6, 2, "#fff"); }
