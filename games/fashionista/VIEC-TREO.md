@@ -216,6 +216,9 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 06/12 đêm · **Vẽ lại 6 tờ theo bộ ảnh mới `tham-khao/canh-2/`, PR #123 chờ Clair gộp.** Tờ 3 Maple Lane (`song/pho-2-moi.js`), tờ 6 trong Maple House (`song/nha-moi.js`), tờ 7 phòng may (`song/may-moi.js`), tờ 8 trưng bày (`song/trung-bay-moi.js`), tờ 10 sáu phông chụp (`song/anh-moi.js`), tờ 9 ba phông nhỏ (`song/phong-nho-moi.js`; bản cũ `bgOld`, `shopBgOld`, `runwayBgOld` trong index.html). Bản cũ giữ nguyên; Menu > Hình cảnh thêm 6 dòng (lane, house, sewing, gallery, photo, small; hình xem trước ở `ART_PREVIEW` trong index.html). Khuôn chung mới: `pavement`, `at`, `awning`… export từ `pho-moi.js`; `herring`, `wall`, `pendant` từ `nha-moi.js`. Ảnh trước/sau ở thư mục dự án `fashionista/ve-lai-bo-moi/`. Đã thử Playwright, không lỗi; chưa thử máy thật.
+  - Chưa làm: tờ 13 (phòng Sparkle/Curl đã đúng thứ tự đồ, chỉ chỉnh nhẹ), tờ 15 chờ Clair gửi ảnh tờ 15b Sandy Toes và chốt tên Driftwood hay Sunny Drift. Tờ 2, 4, 5, 11, 12, 14 không vẽ lại vì đã vẽ theo ảnh cũ gần giống.
+
 - 06/12 · **Phiên 3.5a Boho Beach xong, PR chờ Clair gộp** (nhánh `claude/project-thread-ka3mox`, gồm cả PR #120 dở trước đó + main mới; PR #120 đóng được).
   - Phố `song/pho-4.js` (rộng 1320): biển MAP · cổng BOHO BEACH + chòi macramé của Willow · DRIFTWOOD (quần áo) · hai cây dừa + võng · SANDY TOES (giày) · lửa trại + ghế cứu hộ; đêm có đèn lồng, đuốc, lửa. Bên trong hai tiệm ở `song/tiem-4.js` (dùng vùng chạm của Lumi Boutique / Lumi Sparkle), kệ luôn style boho. Chủ tiệm Marisol, Kiki; NPC **Willow** (gu boho + casual; chòi 10–17h, CN 12–17h, võng 17–19h, lửa trại 19–22h). Tên phố/tiệm/người đều Claude đặt tạm, chờ Clair.
   - Phiên này: gộp main; sửa máy kiểm đếm thiếu (13 ca 3.5a nằm sau dòng chốt số đếm nên không được tính); ghim bản đồ khu Boho dời xuống bãi cát (trước đè lên bảng tên Neon Y2K). `kiem-gio.mjs` 436 ca + ca cố ý sai.
