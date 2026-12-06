@@ -1,10 +1,12 @@
 /* Âm thanh chung cho các game Port Lumi (Fashionista + 4 tiệm làm thêm).
    Clair chốt 06/12: trộn hai cách.
-   - Tiếng bấm, mở/đóng, xu, lên cấp, thông báo và nhạc nền: tự tạo bằng Web Audio (nhẹ, hợp pixel 8-bit).
+   - Tiếng bấm, mở/đóng, xu, lên cấp, thông báo và nhạc nền: tự tạo bằng Web Audio.
    - Tiếng đời thường (bước chân, cửa, vải, xu leng keng, lật sách): file thu sẵn CC0 trong ./tieng/
      (nguồn và giấy phép ở ./tieng/NGUON.md). Muốn thay một tiếng tự tạo bằng file: thêm file vào ./tieng/
      rồi khai trong registerSounds({ ten: ["file1", "file2"] }).
-   Phong cách: dịu, ấm, không chói; tiếng bấm ngắn dưới 0,1 giây; nhạc nền nhỏ, không át tiếng.
+   Phong cách (Clair 06/12): vui tươi, nhộn, dễ thương, KHÔNG phải 8-bit. Nhạc cụ tròn tiếng: kalimba/marimba,
+   chuông (music box), piano điện, đàn gảy kiểu ukulele, huýt sáo; trống nhẹ (vỗ tay, lắc, búng tay); có tiếng vang phòng.
+   Tiếng bấm ngắn dưới 0,1 giây; nhạc nền nhỏ, không át tiếng.
    Một công tắc Tiếng + một công tắc Nhạc dùng chung cho mọi game (lưu ở máy, khoá KEY).
    Ở chế độ ca (?shift=1, game nhỏ mở trong Fashionista) game nhỏ không phát nhạc: nhạc của Fashionista vẫn chạy.
    iPhone/iPad chỉ cho phát tiếng sau lần chạm đầu tiên: module tự mở khoá ở lần chạm/phím đầu. */
@@ -15,18 +17,21 @@ try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch 
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 export const SHIFT = new URLSearchParams(location.search).get("shift") === "1";
 
-let ctx = null, master, sfxBus, musicBus, musicTone, pulse25, pulse12, noiseBuf;
+let ctx = null, master, sfxBus, musicBus, musicTone, noiseBuf, verb;
 const listeners = new Set();
 function ac() {
   if (ctx) return ctx;
   try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
   master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-  sfxBus = ctx.createGain(); sfxBus.gain.value = st.sfx ? 0.8 : 0; sfxBus.connect(master);
-  musicTone = ctx.createBiquadFilter(); musicTone.type = "lowpass"; musicTone.frequency.value = 6000; musicTone.connect(master);
+  // tiếng vang phòng: tạo đáp ứng xung bằng tiếng ồn tắt dần (khỏi tải file)
+  verb = ctx.createConvolver();
+  const len = Math.floor(ctx.sampleRate * 1.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3.2; }
+  verb.buffer = ir; verb.connect(master);
+  const wet = (g, w) => { const s = ctx.createGain(); s.gain.value = w; g.connect(s); s.connect(verb); };
+  sfxBus = ctx.createGain(); sfxBus.gain.value = st.sfx ? 0.8 : 0; sfxBus.connect(master); wet(sfxBus, 0.12);
+  musicTone = ctx.createBiquadFilter(); musicTone.type = "lowpass"; musicTone.frequency.value = 9000; musicTone.connect(master); wet(musicTone, 0.22);
   musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(musicTone);
-  // sóng xung 25% và 12,5% cho tiếng kiểu máy chơi game cũ
-  const pw = (d) => { const n = 32, re = new Float32Array(n), im = new Float32Array(n); for (let k = 1; k < n; k++) im[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * d); return ctx.createPeriodicWave(re, im); };
-  pulse25 = pw(0.25); pulse12 = pw(0.125);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return ctx;
@@ -114,48 +119,87 @@ export function registerSounds(map, { vol = {}, preload: pre = [] } = {}) {
   if (unlocked) preload();
 }
 
-// ---- khuôn tự tạo ----
-// tone: một nốt có bao (attack nhanh, tắt dần); f2 = trượt cao độ tới f2
-function tone(t, { f, f2, type = "square", dur = 0.08, vol = 0.2, a = 0.004, out = sfxBus, wave, lp }) {
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  if (wave === 25) o.setPeriodicWave(pulse25); else if (wave === 12) o.setPeriodicWave(pulse12); else o.type = type;
-  o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  let n = o; if (lp) { const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; o.connect(fl); n = fl; }
-  n.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
-}
-function noise(t, { dur = 0.05, vol = 0.15, hp = 1000, lp = 12000, out = sfxBus, a = 0.002 }) {
-  const s = ctx.createBufferSource(), g = ctx.createGain(), h = ctx.createBiquadFilter(), l = ctx.createBiquadFilter();
-  s.buffer = noiseBuf; h.type = "highpass"; h.frequency.value = hp; l.type = "lowpass"; l.frequency.value = lp;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(h); h.connect(l); l.connect(g); g.connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
-}
+// ---- nhạc cụ tự tạo (dùng chung cho tiếng lẻ và nhạc nền) ----
 const N = (name) => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(name); const s = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0); return 440 * 2 ** ((s + (+m[3] + 1) * 12 - 69) / 12); };
-const arp = (t, notes, gap, o) => notes.forEach((n, i) => tone(t + i * gap, { f: N(n), ...o }));
-// bộ tiếng giao diện dùng chung
-const KIT = {
-  tap: (t) => tone(t, { f: 1320, f2: 990, wave: 25, dur: 0.045, vol: 0.07 }),
-  open: (t) => arp(t, ["E5", "B5"], 0.05, { wave: 25, dur: 0.09, vol: 0.07 }),
-  close: (t) => arp(t, ["B5", "E5"], 0.05, { wave: 25, dur: 0.08, vol: 0.06 }),
-  toggle: (t) => tone(t, { f: 660, f2: 880, type: "triangle", dur: 0.07, vol: 0.12 }),
-  coin: (t) => { tone(t, { f: N("B5"), wave: 25, dur: 0.07, vol: 0.08 }); tone(t + 0.07, { f: N("E6"), wave: 25, dur: 0.25, vol: 0.08 }); playBuf(pickFile("coins-small"), { vol: FILE_VOL["coins-small"] * 0.7, at: 0.02 }); },
-  buy: (t) => { playBuf(pickFile("coins"), { vol: FILE_VOL.coins }); arp(t + 0.12, ["C6", "G6"], 0.06, { type: "triangle", dur: 0.12, vol: 0.1 }); },
-  notify: (t) => { arp(t, ["A5", "E6"], 0.09, { type: "sine", dur: 0.22, vol: 0.16 }); arp(t, ["A6", "E7"], 0.09, { type: "sine", dur: 0.12, vol: 0.03 }); },
-  phone: (t) => arp(t, ["G5", "C6", "E6"], 0.055, { type: "sine", dur: 0.12, vol: 0.12 }),
-  err: (t) => { tone(t, { f: 220, f2: 180, wave: 25, dur: 0.12, vol: 0.06, lp: 1800 }); tone(t + 0.1, { f: 196, f2: 160, wave: 25, dur: 0.14, vol: 0.06, lp: 1800 }); },
-  pop: (t) => tone(t, { f: 500, f2: 1100, type: "sine", dur: 0.06, vol: 0.1 }),
-  sparkle: (t) => arp(t, ["E6", "G#6", "B6", "E7"], 0.04, { type: "triangle", dur: 0.14, vol: 0.05 }),
-  star: (t, i = 0) => arp(t, [["C6", "E6"], ["E6", "G6"], ["G6", "C7"]][Math.min(2, i)], 0.06, { wave: 25, dur: 0.14, vol: 0.07 }),
-  camera: (t) => { noise(t, { dur: 0.03, vol: 0.25, hp: 2500 }); noise(t + 0.06, { dur: 0.06, vol: 0.18, hp: 1500, lp: 6000 }); tone(t + 0.02, { f: 2400, f2: 1800, type: "square", dur: 0.02, vol: 0.03 }); },
-  lvup: (t) => {   // kèn nhỏ chúc mừng
-    const o = { wave: 25, vol: 0.08 };
-    arp(t, ["C5", "E5", "G5"], 0.09, { ...o, dur: 0.1 }); tone(t + 0.27, { f: N("C6"), ...o, dur: 0.5 });
-    arp(t, ["C4", "C4", "G4"], 0.09, { type: "triangle", dur: 0.1, vol: 0.12 }); tone(t + 0.27, { f: N("C5"), type: "triangle", dur: 0.5, vol: 0.12 });
-    arp(t + 0.3, ["E7", "G7", "C8"], 0.05, { type: "triangle", dur: 0.1, vol: 0.03 });
+function env(g, t, vol, a, dur) {
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+}
+function osc(t, f, type, dur, vol, out, a = 0.003, detune = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f; o.detune.value = detune; env(g, t, vol, a, dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); return o;
+}
+function noise(t, { dur = 0.05, vol = 0.15, hp = 1000, lp = 12000, out = sfxBus, a = 0.002, bp }) {
+  const s = ctx.createBufferSource(), g = ctx.createGain(), h = ctx.createBiquadFilter(), l = ctx.createBiquadFilter();
+  s.buffer = noiseBuf; h.type = bp ? "bandpass" : "highpass"; h.frequency.value = bp || hp; if (bp) h.Q.value = 1.2;
+  l.type = "lowpass"; l.frequency.value = lp; env(g, t, vol, a, dur);
+  s.connect(h); h.connect(l); l.connect(g); g.connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+}
+const INST = {
+  // kalimba / marimba: tiếng gỗ tròn, gõ một cái tắt nhanh
+  kalimba(t, f, dur, vol, out) { const d = Math.min(0.9, Math.max(0.35, dur)); osc(t, f, "sine", d, vol, out); osc(t, f * 4.01, "sine", 0.09, vol * 0.35, out); osc(t, f * 2, "sine", d * 0.4, vol * 0.12, out); },
+  // chuông / hộp nhạc: lấp lánh, ngân dài
+  bell(t, f, dur, vol, out) { osc(t, f, "sine", 1.2, vol, out); osc(t, f * 2.76, "sine", 0.45, vol * 0.3, out); osc(t, f * 5.4, "sine", 0.18, vol * 0.12, out); },
+  // piano điện (FM): ấm, hơi "ting" ở đầu nốt
+  epiano(t, f, dur, vol, out) {
+    const c = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    c.frequency.value = f; m.frequency.value = f; mg.gain.setValueAtTime(f * 1.6, t); mg.gain.exponentialRampToValueAtTime(f * 0.15, t + 0.35);
+    m.connect(mg); mg.connect(c.frequency); env(g, t, vol, 0.004, Math.max(0.3, dur)); c.connect(g); g.connect(out);
+    c.start(t); m.start(t); c.stop(t + dur + 0.1); m.stop(t + dur + 0.1);
   },
-  win: (t) => { arp(t, ["G5", "C6", "E6", "G6"], 0.08, { wave: 25, dur: 0.12, vol: 0.07 }); tone(t + 0.32, { f: N("C7"), wave: 25, dur: 0.45, vol: 0.06 }); arp(t, ["C4", "G4", "C5"], 0.12, { type: "triangle", dur: 0.2, vol: 0.12 }); },
-  lose: (t) => { arp(t, ["E5", "D#5", "D5"], 0.16, { wave: 25, dur: 0.18, vol: 0.06, lp: 2500 }); tone(t + 0.48, { f: N("C#5"), wave: 25, dur: 0.5, vol: 0.06, lp: 2000 }); },
-  draw: (t) => arp(t, ["E5", "G5", "E5"], 0.1, { type: "triangle", dur: 0.14, vol: 0.1 }),
+  // đàn gảy kiểu ukulele: tiếng sáng, tắt nhanh
+  pluck(t, f, dur, vol, out) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), d = Math.min(0.5, Math.max(0.2, dur));
+    o.type = "sawtooth"; o2.type = "triangle"; o.frequency.value = o2.frequency.value = f; o2.detune.value = 6;
+    fl.type = "lowpass"; fl.frequency.setValueAtTime(f * 7, t); fl.frequency.exponentialRampToValueAtTime(f * 1.2, t + d * 0.7);
+    env(g, t, vol, 0.002, d); o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(out); o.start(t); o2.start(t); o.stop(t + d + 0.05); o2.stop(t + d + 0.05);
+  },
+  // huýt sáo: tròn, có rung nhẹ khi ngân
+  whistle(t, f, dur, vol, out) {
+    const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(f * 0.97, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+    lfo.frequency.value = 5.8; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.25, dur));
+    lfo.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol * 0.85, t + Math.max(0.04, dur - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.06);
+    o.connect(g); g.connect(out); o.start(t); lfo.start(t); o.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
+    noise(t, { dur: 0.05, vol: vol * 0.15, bp: f * 2, out });
+  },
+  // bè trầm: tròn, nảy
+  bass(t, f, dur, vol, out) { const d = Math.min(0.45, dur); osc(t, f, "sine", d, vol, out, 0.006); osc(t, f * 2, "triangle", d * 0.5, vol * 0.25, out, 0.006); },
+  // trống nhẹ
+  kick(t, f, dur, vol, out) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12); env(g, t, vol, 0.003, 0.18); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.25); },
+  clap(t, f, dur, vol, out) { for (let i = 0; i < 3; i++) noise(t + i * 0.011, { dur: i === 2 ? 0.12 : 0.02, vol, bp: 1400, lp: 6000, out }); },
+  snap(t, f, dur, vol, out) { noise(t, { dur: 0.04, vol, bp: 2600, out }); osc(t, 1900, "sine", 0.02, vol * 0.4, out); },
+  shaker(t, f, dur, vol, out) { noise(t, { dur: 0.06, vol, hp: 6500, a: 0.012, out }); },
+  block(t, f, dur, vol, out) { osc(t, 1200, "sine", 0.05, vol, out); osc(t, 1200 * 2.7, "sine", 0.02, vol * 0.3, out); },
+};
+const inst = (name, t, note, dur, vol, out = sfxBus) => INST[name](t, typeof note === "string" ? N(note) : note, dur, vol, out);
+const seq = (name, t, notes, gap, dur, vol) => notes.forEach((n, i) => n && inst(name, t + i * gap, n, dur, vol));
+
+// bộ tiếng giao diện dùng chung: tròn, vui, dễ thương
+const KIT = {
+  tap: (t) => { inst("kalimba", t, "G6", 0.12, 0.09); },
+  open: (t) => seq("kalimba", t, ["C6", "G6"], 0.06, 0.2, 0.09),
+  close: (t) => seq("kalimba", t, ["G6", "C6"], 0.06, 0.18, 0.07),
+  toggle: (t) => { const o = osc(t, 500, "sine", 0.09, 0.12, sfxBus); o.frequency.exponentialRampToValueAtTime(1100, t + 0.07); },
+  pop: (t) => { const o = osc(t, 420, "sine", 0.08, 0.13, sfxBus); o.frequency.exponentialRampToValueAtTime(1300, t + 0.06); },
+  coin: (t) => { seq("bell", t, ["B6", "E7"], 0.075, 0.3, 0.07); playBuf(pickFile("coins-small"), { vol: FILE_VOL["coins-small"] * 0.6, at: 0.02 }); },
+  buy: (t) => { playBuf(pickFile("coins"), { vol: FILE_VOL.coins }); seq("kalimba", t + 0.12, ["C6", "E6", "G6"], 0.06, 0.25, 0.08); },
+  notify: (t) => seq("bell", t, ["E6", "A6"], 0.11, 0.4, 0.09),
+  phone: (t) => seq("kalimba", t, ["G5", "C6", "E6", "G6"], 0.05, 0.25, 0.08),
+  err: (t) => { const o = osc(t, 330, "sine", 0.22, 0.12, sfxBus); o.frequency.exponentialRampToValueAtTime(220, t + 0.2); },
+  sparkle: (t) => seq("bell", t, ["E6", "G#6", "B6", "E7"], 0.045, 0.3, 0.045),
+  star: (t, i = 0) => { seq("bell", t, [["C6", "E6"], ["E6", "G6"], ["G6", "C7"]][Math.min(2, i)], 0.07, 0.4, 0.08); },
+  camera: (t) => { noise(t, { dur: 0.03, vol: 0.22, hp: 2500 }); noise(t + 0.06, { dur: 0.06, vol: 0.15, hp: 1500, lp: 6000 }); },
+  lvup: (t) => {   // chúc mừng: marimba chạy lên + chuông + vỗ tay
+    seq("kalimba", t, ["C5", "E5", "G5", "C6", "E6", "G6"], 0.07, 0.3, 0.09);
+    seq("bell", t + 0.42, ["C7", "G6", "C7"], 0.12, 0.6, 0.07);
+    seq("bass", t, ["C3", null, null, "G3", null, null, "C3"], 0.07, 0.3, 0.2);
+    inst("clap", t + 0.42, 0, 0, 0.1); inst("clap", t + 0.66, 0, 0, 0.1);
+  },
+  win: (t) => { seq("kalimba", t, ["G5", "C6", "E6", "G6", "C7"], 0.08, 0.3, 0.09); seq("bell", t + 0.4, ["E7", "C7"], 0.14, 0.6, 0.06); inst("clap", t + 0.4, 0, 0, 0.1); },
+  lose: (t) => { const o = osc(t, 520, "sine", 0.7, 0.12, sfxBus, 0.02); o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.6); seq("kalimba", t + 0.05, ["E5", null, "C5"], 0.18, 0.3, 0.06); },
+  draw: (t) => seq("kalimba", t, ["E5", "G5", "E5"], 0.1, 0.25, 0.08),
 };
 /** Phát một tiếng theo tên: tiếng tự tạo trong KIT hoặc file trong FILES. opt.i: tham số cho tiếng tự tạo (vd sao thứ mấy). */
 export function play(name, opt = {}) {
@@ -164,15 +208,14 @@ export function play(name, opt = {}) {
   if (FILES[name]) playBuf(pickFile(name), { vol: (opt.vol ?? 1) * (FILE_VOL[name] ?? 0.5), rate: opt.rate || 1, at: opt.at || 0 });
 }
 /** Bước chân: mặt đường "wood" | "concrete" | "snow" | "carpet" | "grass". */
-export function step(surface) {
-  play("step-" + surface, { rate: 0.94 + Math.random() * 0.12 });
-}
+export function step(surface) { play("step-" + surface, { rate: 0.94 + Math.random() * 0.12 }); }
 
 // ---- nhạc nền: bộ chơi nhạc nhỏ, mỗi game khai bài của mình bằng registerSongs ----
-// Bài: { bpm, chords: [["C4","E4","G4","B4"], ...] (mỗi ô nhịp một hợp âm),
-//        melody: ["E5 - G5 - B4 - C5 -", ...] (8 móc đơn mỗi ô; "-" ngân, "." nghỉ),
-//        bass: "R.5.R.5." (8 móc; R gốc, 5 quãng năm, 8 quãng tám, "." nghỉ), pad: "arp" | "hold",
-//        drums: "k.h.s.k.hs" (8 móc; k trống trầm, s trống con, h chũm choẹ), lead: 25 | 12 | "triangle" }
+// Bài = { bpm, swing (0–0.3, nhún nhảy), chords: [["F3","A3","C4"], ...] mỗi ô nhịp một hợp âm,
+//   melody: ["C5 . F5 . A5 - G5 F5", ...] mỗi ô 8 móc đơn ("-" ngân, "." nghỉ), lead: tên nhạc cụ,
+//   leadB: nhạc cụ cho nửa sau bài (đổi màu cho đỡ chán), double: nhạc cụ đánh chồng giai điệu cao hơn 1 quãng tám ở nửa sau,
+//   comp: { inst, pat: "x..x..x." } đệm hợp âm, bass: "1.3.2.3." (số = nốt thứ mấy của hợp âm, 8 = gốc cao), 
+//   drums: { kick: "x...x...", clap: "..x...x.", shaker: "xxxxxxxx", snap, block }, vol: { lead, comp, bass, drums } }
 const SONGS = {};
 export function registerSongs(map) { Object.assign(SONGS, map); }
 let want = null, mood = "day", playing = null, timer = 0, nextT = 0, stepI = 0;
@@ -187,8 +230,8 @@ export function music(name, m = "day") {
 }
 function applyMood() {
   const t = ctx.currentTime, night = mood === "night";
-  musicTone.frequency.setTargetAtTime(night ? 1400 : 6000, t, 0.4);
-  musicBus.gain.setTargetAtTime(st.music && playing ? (night ? 0.45 : 0.62) : 0, t, 0.4);
+  musicTone.frequency.setTargetAtTime(night ? 2200 : 9000, t, 0.4);
+  musicBus.gain.setTargetAtTime(st.music && playing ? (night ? 0.42 : 0.6) : 0, t, 0.4);
 }
 function startSong() {
   if (!ctx || !unlocked || !st.music || SHIFT || !want || !SONGS[want]) { if (!want) stopSong(); return; }
@@ -205,32 +248,30 @@ function stopSong() {
   clearInterval(timer); timer = 0; playing = null;
   if (ctx) musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
 }
-const SEMI = { R: 0, 3: 3, 5: 7, 8: 12, 7: 10 };
+const hit = (pat, k) => pat && pat[k] && pat[k] !== ".";
 function schedule() {
   const s = SONGS[playing]; if (!s || !ctx) return;
-  const slow = mood === "night" ? 0.88 : 1, e = 60 / (s.bpm * slow) / 2;   // độ dài một móc đơn
-  const bars = s.chords.length;
+  const slow = mood === "night" ? 0.86 : 1, e = 60 / (s.bpm * slow) / 2, V = { lead: 0.1, comp: 0.05, bass: 0.22, drums: 0.12, ...s.vol };
+  const bars = s.chords.length, half = Math.floor(bars / 2);
   while (nextT < ctx.currentTime + 0.25) {
-    const bar = Math.floor(stepI / 8) % bars, k = stepI % 8, t = nextT + (k % 2 ? (s.swing || 0) * e : 0);
-    const ch = s.chords[bar].map(N), root = ch[0];
-    // giai điệu
-    const mel = (s.melody[bar] || "").split(/\s+/);
-    const tok = mel[k];
+    const bar = Math.floor(stepI / 8) % bars, k = stepI % 8, t = nextT + (k % 2 ? (s.swing || 0) * e * 2 : 0);
+    const ch = s.chords[bar].map(N), second = bar >= half;
+    const human = () => 0.85 + Math.random() * 0.15;
+    // giai điệu (nửa sau có thể đổi nhạc cụ và có bè chồng)
+    const mel = (s.melody[bar] || "").split(/\s+/), tok = mel[k];
     if (tok && tok !== "-" && tok !== ".") {
       let len = 1; while (mel[k + len] === "-") len++;
-      tone(t, { f: N(tok), wave: s.lead === 12 ? 12 : s.lead === "triangle" ? undefined : 25, type: s.lead === "triangle" ? "triangle" : undefined, dur: e * len * 0.92, vol: s.leadVol ?? 0.07, a: 0.01, out: musicBus, lp: 3500 });
+      const f = N(tok), acc = k === 0 ? 1.1 : 1;
+      inst(second && s.leadB ? s.leadB : s.lead, t, f, e * len * 0.95, V.lead * acc * human(), musicBus);
+      if (second && s.double) inst(s.double, t, f * 2, e * len, V.lead * 0.3, musicBus);
     }
-    // bè trầm
-    const bt = (s.bass || "R.......")[k];
-    if (bt && bt !== ".") tone(t, { f: root / 2 * 2 ** ((SEMI[bt] || 0) / 12), type: "triangle", dur: e * 1.6, vol: 0.2, a: 0.008, out: musicBus });
-    // hợp âm: rải từng nốt hoặc ngân cả ô
-    if (s.pad === "hold") { if (k === 0) ch.forEach((f) => tone(t, { f, type: "sine", dur: e * 7.6, vol: 0.035, a: 0.15, out: musicBus })); }
-    else { const f = ch[(k + (bar % 2)) % ch.length] * 2; tone(t, { f, type: "triangle", dur: e * 0.9, vol: 0.028, out: musicBus }); }
+    // đệm hợp âm: rải nhẹ như gảy đàn
+    if (s.comp && hit(s.comp.pat, k)) ch.forEach((f, i) => inst(s.comp.inst, t + i * 0.012, f, e * 1.6, V.comp * human(), musicBus));
+    // bè trầm theo nốt của hợp âm
+    const bt = (s.bass || "")[k];
+    if (bt && bt !== ".") inst("bass", t, bt === "8" ? ch[0] : ch[Math.min(ch.length - 1, +bt - 1)] / 2, e * 1.4, V.bass * human(), musicBus);
     // trống nhẹ
-    const d = (s.drums || "")[k];
-    if (d === "k") tone(t, { f: 140, f2: 50, type: "sine", dur: 0.12, vol: 0.22, out: musicBus });
-    else if (d === "s") noise(t, { dur: 0.08, vol: 0.06, hp: 1500, lp: 7000, out: musicBus });
-    else if (d === "h") noise(t, { dur: 0.025, vol: 0.03, hp: 7000, out: musicBus });
+    for (const [d, pat] of Object.entries(s.drums || {})) if (hit(pat, k)) inst(d, t, 0, e, V.drums * (d === "kick" ? 2.5 : d === "shaker" ? 0.45 : 1) * human(), musicBus);
     nextT += e; stepI++;
   }
 }

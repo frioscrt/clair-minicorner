@@ -1,31 +1,47 @@
-// Nhạc nền Fashionista (bộ chơi nhạc ở games/chung/am-thanh.js). Ba bài, mỗi bài 8 ô nhịp lặp lại:
-// nha  = căn hộ, Maple House, phòng may, phòng trưng bày: chậm, êm, hợp âm ngân (lofi).
-// pho  = phố chính, Maple Lane: tươi, có trống nhẹ.
-// tiem = trong tiệm và sảnh Runway: kiểu bossa nhún nhảy.
+// Nhạc nền Fashionista (bộ chơi nhạc ở games/chung/am-thanh.js). Clair 06/12: vui tươi, nhộn, dễ thương, không 8-bit.
+// Ba bài, mỗi bài 16 ô nhịp (đoạn A 8 ô + đoạn B 8 ô, nửa sau đổi nhạc cụ giai điệu):
+// nha  = căn hộ, Maple House, phòng may, phòng trưng bày: kalimba + piano điện, nhún nhẹ, ấm cúng.
+// pho  = phố chính, Maple Lane: huýt sáo + đàn gảy kiểu ukulele, vỗ tay, đi dạo vui.
+// tiem = trong tiệm và sảnh Runway: hộp nhạc + piano điện kiểu jazz nhẹ, búng tay.
 // Buổi tối (19:00–6:00) cùng bài nhưng chậm hơn, mờ tiếng cao (mood "night").
 import { registerSongs, music } from "../../chung/am-thanh.js";
 
 registerSongs({
   nha: {
-    bpm: 82, swing: 0.12, pad: "hold", lead: "triangle", leadVol: 0.09, bass: "R...5...",
+    bpm: 104, swing: 0.12, lead: "kalimba", leadB: "bell", comp: { inst: "epiano", pat: "x..x..x." }, bass: "1..3..2.",
+    drums: { kick: "x.....x.", snap: "....x...", shaker: "x.x.x.x." }, vol: { lead: 0.12, comp: 0.035, drums: 0.09 },
     chords: [["C4", "E4", "G4", "B4"], ["A3", "C4", "E4", "G4"], ["D4", "F4", "A4", "C5"], ["G3", "B3", "D4", "F4"],
-      ["E4", "G4", "B4", "D5"], ["A3", "C4", "E4", "G4"], ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "F4"]],
-    melody: ["E5 - G5 - B4 - C5 -", "A4 - - - C5 - E5 -", "F5 - E5 D5 C5 - A4 -", "B4 - D5 - G4 - - -",
-      "G4 - B4 - E5 - D5 -", "C5 - - - A4 - G4 -", "A4 - C5 - E5 - F5 E5", "D5 - - - - - . ."],
+      ["C4", "E4", "G4", "B4"], ["E4", "G4", "B4", "D5"], ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "G4"],
+      ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "G4"], ["E4", "G4", "B4", "D5"], ["A3", "C4", "E4", "G4"],
+      ["D4", "F4", "A4", "C5"], ["G3", "B3", "D4", "G4"], ["C4", "E4", "G4", "C5"], ["G3", "B3", "D4", "F4"]],
+    melody: ["E5 G5 . E5 D5 . C5 .", "A4 . C5 . E5 - . .", "F5 . E5 D5 . C5 D5 .", "B4 - G4 - . . . .",
+      "E5 G5 . E5 D5 . C5 .", "B4 . D5 . G5 - E5 .", "F5 . A5 . G5 F5 E5 D5", "D5 - - - . . . .",
+      "A5 . G5 . E5 . C5 .", "B4 . D5 . G5 - . .", "G5 . E5 . B4 . E5 G5", "A5 - - - . . . .",
+      "F5 . E5 . D5 . A4 .", "B4 . C5 . D5 - G5 .", "E5 . G5 . C6 - . .", "B5 - . . G5 . . ."],
   },
   pho: {
-    bpm: 112, swing: 0.08, pad: "arp", lead: 25, leadVol: 0.06, bass: "R.5.R.58", drums: "k.h.s.khs",
-    chords: [["G3", "B3", "D4"], ["E3", "G3", "B3"], ["C4", "E4", "G4"], ["D4", "F#4", "A4"],
-      ["G3", "B3", "D4"], ["B3", "D4", "F#4"], ["C4", "E4", "G4"], ["D4", "F#4", "A4"]],
-    melody: ["B4 . D5 . G5 - F#5 G5", "E5 - D5 B4 - - G4 .", "E5 . E5 . D5 C5 B4 C5", "D5 - - - A4 - . .",
-      "B4 . D5 . G5 - A5 G5", "F#5 - D5 - B4 - D5 .", "E5 D5 C5 E5 D5 C5 B4 A4", "D5 - - - F#5 - . ."],
+    bpm: 124, swing: 0.16, lead: "whistle", leadB: "kalimba", double: "bell", comp: { inst: "pluck", pat: "x.xx.xx." }, bass: "1.3.8.3.",
+    drums: { kick: "x...x...", clap: "..x...x.", shaker: "xxxxxxxx" }, vol: { lead: 0.1, comp: 0.04, drums: 0.11 },
+    chords: [["F3", "A3", "C4"], ["F3", "A3", "C4"], ["Bb3", "D4", "F4"], ["C4", "E4", "G4"],
+      ["F3", "A3", "C4"], ["D4", "F4", "A4"], ["G3", "Bb3", "D4", "F4"], ["C4", "E4", "G4", "Bb4"],
+      ["Bb3", "D4", "F4"], ["C4", "E4", "G4"], ["A3", "C4", "E4"], ["D4", "F4", "A4"],
+      ["G3", "Bb3", "D4"], ["C4", "E4", "G4"], ["F3", "A3", "C4"], ["C4", "E4", "G4", "Bb4"]],
+    melody: ["C5 . F5 . A5 - G5 F5", "A5 . G5 F5 G5 - . .", "D5 . F5 . Bb5 - A5 G5", "A5 - G5 - . . C5 D5",
+      "C5 . F5 . A5 - C6 A5", "F5 - D5 - . . F5 G5", "A5 . A5 G5 F5 - D5 .", "E5 - . . G5 . . .",
+      "D6 - C6 Bb5 A5 - F5 .", "G5 . A5 Bb5 C6 - . .", "A5 . C6 . E6 - D6 C6", "D6 - A5 - F5 . . .",
+      "Bb5 - A5 G5 F5 . G5 A5", "G5 - E5 - C5 . . .", "F5 . A5 . C6 . A5 F5", "G5 - - - Bb5 - . ."],
   },
   tiem: {
-    bpm: 100, swing: 0.1, pad: "arp", lead: 12, leadVol: 0.065, bass: "R..5R..5", drums: "k.hsk.hh",
-    chords: [["D4", "F4", "A4", "C5"], ["G3", "B3", "D4", "F4"], ["C4", "E4", "G4", "B4"], ["A3", "C4", "E4", "G4"],
-      ["D4", "F4", "A4", "C5"], ["G3", "B3", "D4", "F4"], ["E4", "G4", "B4", "D5"], ["A3", "C#4", "E4", "G4"]],
-    melody: ["F5 - E5 - D5 . C5 D5", "B4 - - - G4 . A4 B4", "C5 - E5 - G5 - E5 .", "A4 - - - . . C5 B4",
-      "A4 - F5 - E5 . D5 C5", "D5 - B4 - G4 . F4 G4", "E5 - - - D5 - B4 -", "C#5 - - - E5 - . ."],
+    bpm: 116, swing: 0.2, lead: "bell", leadB: "kalimba", double: "bell", comp: { inst: "epiano", pat: "x..x.x.." }, bass: "1.2.3.8.",
+    drums: { kick: "x...x...", snap: "..x...x.", shaker: "xxxxxxxx" }, vol: { lead: 0.09, comp: 0.04, drums: 0.1 },
+    chords: [["D4", "F#4", "A4", "C#5"], ["B3", "D4", "F#4", "A4"], ["E4", "G4", "B4", "D5"], ["A3", "C#4", "E4", "G4"],
+      ["D4", "F#4", "A4", "C#5"], ["F#3", "A3", "C#4", "E4"], ["G3", "B3", "D4", "F#4"], ["A3", "C#4", "E4", "G4"],
+      ["G3", "B3", "D4", "F#4"], ["A3", "C#4", "E4", "G4"], ["F#3", "A3", "C#4", "E4"], ["B3", "D4", "F#4", "A4"],
+      ["E4", "G4", "B4", "D5"], ["A3", "C#4", "E4", "G4"], ["D4", "F#4", "A4", "B4"], ["A3", "C#4", "E4", "G4"]],
+    melody: ["F#5 . A5 . C#6 - A5 .", "B5 - F#5 - D5 . . .", "E5 . G5 . B5 . A5 G5", "A5 - - - E5 . G5 .",
+      "F#5 . A5 . D6 - C#6 .", "A5 - F#5 - C#5 . E5 .", "D5 . F#5 . B5 . A5 G5", "E5 - - - . . . .",
+      "B5 . A5 . G5 . F#5 G5", "A5 - E5 - C#5 . . .", "A5 . F#5 . C#6 . A5 .", "B5 - - - D6 . . .",
+      "G5 . B5 . E6 - D6 B5", "C#6 - A5 - G5 . E5 .", "F#5 . A5 . D6 . F#6 .", "E6 - - - C#6 . . ."],
   },
 });
 
