@@ -12,6 +12,7 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 6, hướng dẫn chơi): Lắp bộ chung `../chung/huong-dan.js`. Lần chơi đầu Madame Rose nói ở khung dưới, ngón tay chỉ: cửa (khách vào) → bong bóng khách → kệ còn thiếu (Áo/Đầm, Quần/Chân váy, Giày) → món hợp nhất trên kệ đó (tự cuộn tới) → nút Xong → lời khen, bấm "Hiểu rồi" mới có khách tiếp. Có Bỏ qua; xong thì nhớ (khoá `lumi-boutique:huong-dan`). Tiệm không tính giờ nên không có gì phải tạm ngưng. Menu thêm nút tím "Cách chơi": 4 ô có hình + "Chơi lại hướng dẫn" (chế độ ca không có nút chơi lại). Chế độ ca bên Fashionista cũng hiện hướng dẫn nếu máy chưa xem. Kiểm Playwright Anh/Việt, máy tính 1280×720 và iPhone SE ngang 667×375; ảnh ở project files `huong-dan/lumi-boutique/`. Chưa thử máy thật.
 - 06/12/2026 (phiên 5, âm thanh PR 3): Thêm tiếng + nhạc (`am-thanh.js`, dùng bộ chung `../chung/am-thanh.js`). Chuông cửa khi khách vào, bước chân khách trên thảm, đổi kệ = lướt dãy móc áo, chọn áo/quần/váy = móc + vải, giày = tiếng da, phụ kiện = leng keng, đủ bộ = lấp lánh, trả tiền = sao từng cái + két, mua kệ = gỡ khăn, tan ca/lên cấp có nhạc mừng; nút nào cũng kêu "tách". Nhạc tiệm "boutique" (đàn gảy + hộp nhạc, nhún kiểu bossa). Menu thêm Tiếng/Nhạc (chung mọi game). Chế độ ca không phát nhạc riêng. File thu sẵn ở `../chung/tieng/lumi-boutique/` (Kenney CC0, nguồn trong NGUON.md ở đó). Kiểm Playwright, chưa thử máy thật.
 - 06/12/2026 (phiên 4): Thêm "chế độ ca" cho việc làm thêm của Lina bên Fashionista (3.3c PR 3). Mở `index.html?shift=1&xp=..&n=..&lang=..&lina=..` (phần chung `../chung/ca-lam.js`): Lina mang mặt, tóc Fashionista, vẫn nơ + bảng tên; kệ mở theo cấp việc (`SHIFT_RACKS`), không mua kệ, không Menu, không góc trang trí, không đọc/ghi ván; tiền đồ của tiệm, ô xu chỉ đếm tip; xong khách cuối gửi { served, xp (sao), tips } về. Chơi riêng vẫn như cũ. Thử nhanh có `window.__auto()` (chỉ khi `?speed=`).
 - 06/12/2026 (phiên 3): Thêm góc "Nâng cấp & trang trí" (Clair duyệt: mỗi game làm thêm một góc, làm theo mẫu Lumi Curl, dùng chung `games/chung/goc-tiem*.js`).
@@ -42,3 +43,4 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 - Bản đầu (06/12/2026).
 - Mở thêm kệ đồ bằng xu (06/12/2026).
 - Góc Nâng cấp & trang trí (06/12/2026, chờ Clair duyệt giá).
+- Hướng dẫn chơi lần đầu + trang Cách chơi (06/12/2026).

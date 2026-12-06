@@ -59,6 +59,19 @@ const en = {
   shopThemes: "New occasions: {t}.", buy: "Open", owned: "Open ✓", needLv: "From Lv {n}", needCoins: "Need {p}", boughtRack: "{r} is open! Find the new pieces on the shelves.",
   rackNames: { boho: "Boho shelf", street: "Street shelf", y2k: "Y2K shelf", elegant: "Elegant shelf", rare: "Rare shelf", super: "Very rare shelf" },
   rarity: { rare: "Rare", super: "Very rare" }, roseShelf: "Which shelf shall we open, darling? Tap one to see it.",
+  // hướng dẫn chơi lần đầu (../chung/huong-dan.js) + trang Cách chơi
+  g: { skip: "Skip", ok: "Got it!", door: "We're open, darling! Customers come in through this door.",
+    ask: "This customer needs an outfit for <b>{t}</b> and loves <b>{s}</b>. Tap the <b>bubble</b> to pick clothes.",
+    tab: "Now open the <b>{r}</b> rack.", tabLow: "Now open the <b>Pants</b> or <b>Skirts</b> rack.",
+    item: "Look at the little icons under each piece. Pick one with <b>{a}</b> or <b>{b}</b>. Both is even better!",
+    done: "A full outfit! Extras are a bonus. Tap <b>Done</b> when you're happy.",
+    praise: "Wonderful! The better the outfit fits, the more stars, the more they buy and tip. Serve {n} customers to finish the day. Forgot something? Menu → How to play.",
+    howBtn: "How to play", howT: "How to play",
+    h1: "See what they want", h1d: "The bubble shows where they're going and the style they like.",
+    h2: "Pick matching pieces", h2d: "Pieces with the same icons as the bubble fit best.",
+    h3: "Make a full outfit", h3d: "Top + pants or skirt (or a dress) + shoes. Extras are a bonus.",
+    h4: "Earn stars and coins", h4d: "Better fit = more stars. They buy more and tip more!",
+    howNote: "Saved some coins? Open new shelves with the Shelves button before you open the shop.", replay: "Replay the tutorial", replayOk: "The tutorial will start when you open the shop." },
 };
 
 const vi = {
@@ -117,6 +130,18 @@ const vi = {
   shopThemes: "Dịp mới: {t}.", buy: "Mở", owned: "Đã mở ✓", needLv: "Từ cấp {n}", needCoins: "Cần {p}", boughtRack: "Đã mở {r}! Món mới nằm trên các kệ.",
   rackNames: { boho: "Kệ Boho", street: "Kệ Street", y2k: "Kệ Y2K", elegant: "Kệ Thanh lịch", rare: "Kệ đồ hiếm", super: "Kệ đồ rất hiếm" },
   rarity: { rare: "Hiếm", super: "Rất hiếm" }, roseShelf: "Cưng muốn mở kệ nào? Chạm vào kệ để xem nhé.",
+  g: { skip: "Bỏ qua", ok: "Hiểu rồi!", door: "Tiệm mở cửa rồi cưng! Khách sẽ đi vào từ cửa này.",
+    ask: "Khách sắp <b>{t}</b>, thích kiểu <b>{s}</b>. Chạm vào <b>bong bóng</b> để chọn đồ cho khách nhé.",
+    tab: "Giờ mở kệ <b>{r}</b> nhé.", tabLow: "Giờ mở kệ <b>Quần</b> hoặc <b>Chân váy</b> nhé.",
+    item: "Nhìn biểu tượng nhỏ dưới mỗi món. Chọn món có <b>{a}</b> hoặc <b>{b}</b>, có cả hai càng tốt!",
+    done: "Đủ một bộ rồi! Phụ kiện là điểm cộng. Ưng rồi thì bấm <b>Xong</b>.",
+    praise: "Giỏi quá! Đồ càng hợp thì càng nhiều sao, khách mua nhiều hơn và tip nhiều hơn. Phục vụ đủ {n} khách là xong một ngày. Quên cách làm thì mở Menu → Cách chơi nhé.",
+    howBtn: "Cách chơi", howT: "Cách chơi",
+    h1: "Xem khách cần gì", h1d: "Bong bóng ghi khách sắp đi đâu và thích kiểu đồ nào.",
+    h2: "Chọn món hợp ý", h2d: "Món có biểu tượng giống trong bong bóng là hợp nhất.",
+    h3: "Phối đủ một bộ", h3d: "Áo + quần hoặc chân váy (hoặc một chiếc đầm) + giày. Phụ kiện là điểm cộng.",
+    h4: "Nhận sao và xu", h4d: "Càng hợp càng nhiều sao. Khách mua nhiều hơn, tip nhiều hơn!",
+    howNote: "Có xu rồi thì bấm Kệ đồ trước khi mở cửa để mở thêm kệ mới.", replay: "Chơi lại hướng dẫn", replayOk: "Mở cửa tiệm là hướng dẫn chạy lại từ đầu." },
 };
 
 const DICT = { en, vi };
