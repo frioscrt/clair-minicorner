@@ -201,10 +201,14 @@ const KIT = {
   lose: (t) => { const o = osc(t, 520, "sine", 0.7, 0.12, sfxBus, 0.02); o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.6); seq("kalimba", t + 0.05, ["E5", null, "C5"], 0.18, 0.3, 0.06); },
   draw: (t) => seq("kalimba", t, ["E5", "G5", "E5"], 0.1, 0.25, 0.08),
 };
+// Đồ nghề cho tiếng tự tạo riêng của từng game: registerSounds({ ten: (t, i, S) => ... }) nhận S.ctx, S.out (đường tiếng lẻ),
+// S.osc, S.noise, S.inst, S.seq và S.file(tên, { vol, rate, at }) để trộn thêm file thu sẵn.
+const S = { get ctx() { return ctx; }, get out() { return sfxBus; }, osc, noise, inst, seq,
+  file: (n, o = {}) => FILES[n] && playBuf(pickFile(n), { vol: (o.vol ?? 1) * (FILE_VOL[n] ?? 0.5), rate: o.rate || 1, at: o.at || 0 }) };
 /** Phát một tiếng theo tên: tiếng tự tạo trong KIT hoặc file trong FILES. opt.i: tham số cho tiếng tự tạo (vd sao thứ mấy). */
 export function play(name, opt = {}) {
   if (!st.sfx || !ac() || !unlocked) return;
-  if (KIT[name]) { try { KIT[name](ctx.currentTime + 0.01 + (opt.at || 0), opt.i); } catch (e) {} return; }
+  if (KIT[name]) { try { KIT[name](ctx.currentTime + 0.01 + (opt.at || 0), opt.i, S); } catch (e) {} return; }
   if (FILES[name]) playBuf(pickFile(name), { vol: (opt.vol ?? 1) * (FILE_VOL[name] ?? 0.5), rate: opt.rate || 1, at: opt.at || 0 });
 }
 /** Bước chân: mặt đường "wood" | "concrete" | "snow" | "carpet" | "grass". */
