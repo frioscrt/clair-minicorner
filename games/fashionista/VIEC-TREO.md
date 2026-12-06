@@ -30,8 +30,8 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm part-time ở quán cà phê (chép từ Lumis Cafe), có nhận ca, nhắc ca, đi muộn, xin nghỉ, cấp việc theo tiệm. Các tiệm khác (Lumi Boutique, Lumi Sparkle, salon) thêm việc part-time khi làm tiệm đó. Clair dặn 06/12: giao diện điện thoại, app Đăng bài, Trang cá nhân của 3.1 còn chưa đẹp; phiên này lấy phần nhìn từ Your Idol sang cho đẹp.
   - [ ] 3.4 Vintage Market (cấp 2), chia 2 PR (Claude đề xuất 06/12, Clair chưa trả lời; làm theo mặc định):
     - [x] 3.4a phố + Velvet Attic + Tick Tock Shoes + Hazel (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất). Kèm sửa lỗi tan ca Lina đứng chỗ cũ.
-    - [ ] Đối thủ Runway của khu (tên Margaret, Clair đặt 06/12; vintage, đòi Chic), làm cùng 3.4b. **Clair chốt 06/12:** đối thủ khu mở theo cấp (Margaret mở khi Lina tới cấp 2, không cần thắng ai trước; 5 đối thủ cũ vẫn mở nối tiếp như cũ), sảnh Runway thêm hàng áp phích cho đối thủ khu, Fashion Week (3.8) chỉ đấu 5 người mạnh nhất.
-    - [ ] 3.4b nhà đấu giá AUCTION (toà đã vẽ trên phố, chạm hiện "sắp mở"). Mặc định: mỗi ngày 15–17h một phiên, 1 món hiếm/rất hiếm, đấu với 2 khách NPC có trần giá ẩn, Lina chọn +10% / +25% / bỏ. Bàn chi tiết lúc làm.
+    - [x] Đối thủ Runway của khu (tên Margaret, Clair đặt 06/12; vintage, đòi Chic), làm cùng 3.4b. **Clair chốt 06/12:** đối thủ khu mở theo cấp (Margaret mở khi Lina tới cấp 2, không cần thắng ai trước; 5 đối thủ cũ vẫn mở nối tiếp như cũ), sảnh Runway thêm hàng áp phích cho đối thủ khu, Fashion Week (3.8) chỉ đấu 5 người mạnh nhất.
+    - [x] 3.4b nhà đấu giá AUCTION, Clair chọn kiểu "1 món mỗi phiên" 06/12 (xong cùng Margaret, PR chờ Clair gộp; xem Bàn giao gần nhất).
   - [ ] 3.5 Boho Beach (cấp 3): phố, tiệm, NPC, đối thủ, rương ẩn.
   - [ ] 3.6 Glass Office (cấp 4): phố, tiệm, NPC, đối thủ, hộp quà nhãn hàng.
   - [ ] 3.7 Neon Y2K (cấp 5): phố, tiệm, NPC, đối thủ, sự kiện đêm.
@@ -212,6 +212,18 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Phiên 3.4b: đối thủ khu Margaret + nhà đấu giá, PR chờ Clair gộp.**
+  - **Margaret** (`ZONE_RIVALS` ở `song/thi.js`, nối sau 5 người cũ trong `ALL_RIVALS` để hạt giống quà cũ không đổi): vintage, đòi Chic, đề Hẹn hò, 110 xu, thắng lần đầu tặng đồ giới hạn loại theo mùa, 150 follower. Bộ cấp 1 được 25 điểm (giữa Nina 24 và Vivi 26). Mở khi Lina tới cấp 2, không cần thắng ai; thắng Margaret không mở Nina. Lên cấp 2 thì tấm Lên cấp ghi thêm dòng đối thủ mới. Lời thoại hai thứ tiếng (gọi Lina là "cưng").
+  - **Sảnh Runway** rộng thêm 104 (`SH` ở `song/sanh.js`): bảng thứ hai **STREET STARS** 4 khung giữa tủ cúp và cửa STAGE (khung 5–8; Margaret ở khung đầu, 3 khung sau chờ Boho/Glass/Neon). **Cờ hồng có vương miện bị bỏ** để lấy chỗ; sofa dời vào giữa dưới bảng; chậu cây, đèn tường, cửa STAGE dời phải. Chưa tới cấp thì bảng tên ghi "LV 2". Bảng chọn đối thủ (cửa STAGE) thêm ô Margaret ở hàng dưới. Tủ cúp vẫn chỉ tính 5 người chính.
+  - **Nhà đấu giá**: luật ở `song/dau-gia.js` (chỉ phép tính), hình ở `song/nha-dau-gia.js`, place mới `"auction"` (ván vẫn v12, thêm `auction = { day, won, hazel }`, chỉ ghi khi đã từng đấu).
+    - Nhà mở 14:00–18:00, phiên 15:00–17:00, mỗi ngày một phiên một món; 18:00 bị mời ra phố. Chạm giá vẽ hoặc bục là vào phiên.
+    - Món: đồ hiếm/rất hiếm Lina chưa có, không giới hạn, không tóc, ưu tiên vintage; rất hiếm từ cấp 2, khoảng 1/3 số ngày. Khởi điểm hiếm 60, rất hiếm 180. Hai khách quen Miss Finch, Lady Plum có trần giá ẩn (hiếm 75–150, rất hiếm 220–420), cố định theo ngày. Lina +10% / +25% (làm tròn lên bội 5) / Bỏ; khách lần lượt trả +10% nếu còn trần, không thì bỏ; không ai theo thì Lina thắng. Thua không mất gì. **Số liệu là số tạm của Claude**; lưu ý: món rất hiếm thắng được có thể đắt hơn giá tiệm (360), bù lại có sớm hơn tủ kính (cấp 3).
+    - Cảnh đầy màn hình, không hộp thoại: phòng tường sọc kem, ghế nhung đỏ rượu, giá vẽ có bảng LOT (ảnh icon món), bục gỗ có búa, rèm nhung, đồng hồ treo tường quả lắc đung đưa, chậu cây. Người điều khiển **Odette** (Claude đặt; tớ đổi từ "Oswin" vì mọi NPC vẽ bằng thân Lina, nên chọn tên nữ). Lời nói hiện bong bóng trên đầu từng người, người vừa trả giơ bảng số (Lina số 7), ba bảng tròn +10% / +25% / Bỏ dưới màn; thiếu xu thì bảng mờ "Không đủ xu". Xong phiên: dấu SOLD đỏ trên giá vẽ, tiếng búa gõ (`gavel` ở `song/am-nhac.js`), Lina vui/buồn.
+    - Lần đầu vào phiên, Hazel đứng cạnh chỉ cách trả giá (đúng lời hẹn trong tin nhắn của Hazel).
+    - Innex: tin ghim "Phiên hôm nay" (món, độ hiếm, giá khởi điểm) dưới tin tuyển, từ cấp 2, hôm nay chưa đấu.
+  - `kiem-gio.mjs` 423 ca + ca cố ý sai. Thử Playwright iPad ngang 1180×820 (tiếng Anh) + điện thoại ngang 844×390 (tiếng Việt): sảnh có Margaret, bảng chọn đối thủ, vào nhà đấu giá, chưa tới giờ, Hazel chỉ cách, trả giá tới thắng, thiếu xu, bỏ, tải lại giữ chỗ và phiên đã đấu, 18:00 bị mời ra; không lỗi. Ảnh ở thư mục dự án `fashionista/dot-3-4b/`. Chưa thử máy thật.
+  - Chưa có / để Clair quyết: tên Odette, Miss Finch, Lady Plum; giá và trần; có giữ cờ hồng ở chỗ khác không; Fashion Week (3.8) chỉ đấu 5 người mạnh nhất (chưa làm).
 
 - 06/12 · **Phiên 3.4a: phố Vintage Market, hai tiệm, Hazel, PR chờ Clair gộp.**
   - Bản đồ: khu Vintage (cấp 2) có `place: "vmarket"`, chạm là ra đầu phố (ghim hồng). Phố `song/pho-3.js` (rộng 1320): biển MAP (mở bản đồ) · cổng chợ VINTAGE MARKET + dây đèn + sạp đồ cổ của Hazel · VELVET ATTIC (tiệm quần áo) · đài phun nước + ghế sắt · TICK TOCK SHOES (tiệm giày, đồng hồ trên mái) · nhà đấu giá AUCTION (chạm: "sắp mở", làm ở 3.4b). Đêm: dây đèn, đèn đường, cửa kính sáng khi tiệm mở. Nút Home ở phố này về thẳng căn hộ.

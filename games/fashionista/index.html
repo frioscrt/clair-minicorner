@@ -67,6 +67,24 @@ button:disabled{opacity:.45;cursor:default}
 #hint{max-width:calc(100vw - 200px)}
 #fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:400 36px var(--pxf)}
 #fade.on{opacity:1;pointer-events:auto}
+/* phiên 3.4b: đấu giá đầy màn hình (bong bóng lời + bảng số), không hộp thoại */
+#auc{position:absolute;inset:0;pointer-events:none}
+#auc .au-lot{position:absolute;top:max(78px,calc(env(safe-area-inset-top) + 70px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 14px 6px 8px;background:#fff3e0;border:3px solid #8a3a4a;border-radius:10px;box-shadow:inset 0 0 0 2px #d9a441,0 4px 0 rgba(90,58,74,.3);font:400 20px/1.1 var(--pxf);color:var(--ink);white-space:nowrap}
+#auc .au-lot img{width:52px;height:52px;background:#fff;border:2px solid #d9a441;border-radius:6px}
+#auc .au-lot b{display:block;font-size:22px}#auc .au-lot small{display:block;font-size:16px;color:var(--ink2)}
+#auc .au-p{padding-left:12px;border-left:2px dashed #d9a441;font-size:30px;color:#8a3a4a}
+#auc .au-say{position:absolute;max-width:min(340px,60vw);padding:8px 12px;background:#fffaf2;border:3px solid #5a3a4a;border-radius:12px;font:400 19px/1.2 var(--pxf);color:var(--ink);box-shadow:0 3px 0 rgba(90,58,74,.3)}
+#auc .au-say b{display:block;font-size:15px;color:#8a3a4a}
+#auc .au-say::after{content:"";position:absolute;left:var(--tail,50%);bottom:-11px;width:14px;height:10px;margin-left:-7px;background:#5a3a4a;clip-path:polygon(0 0,100% 0,50% 100%)}
+#auc .au-pads{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:18px;pointer-events:auto}
+#auc .au-pads[hidden]{display:none}
+.au-pad{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:400 20px var(--pxf);color:var(--ink)}
+.au-pad .disc{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:#fff6ea;border:4px solid #5a3a4a;box-shadow:inset 0 -5px 0 #efd6c4,0 4px 0 rgba(90,58,74,.35);font-size:26px;color:#8a3a4a;position:relative}
+.au-pad .disc::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:20px;margin-left:-4px;background:#8a5636;border:2px solid #5a3a4a;border-top:0;z-index:-1}
+.au-pad small{margin-top:20px;padding:2px 8px;background:#fff3e0;border:2px solid #d9a441;border-radius:6px;font-size:17px}
+.au-pad.pass .disc{background:#efe6f5;color:#6a5a7a}.au-pad.pass small{display:none}
+.au-pad:active .disc{transform:translateY(3px)}.au-pad:disabled{cursor:default;opacity:.55}
+@media (max-height:500px){#auc .au-lot{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));transform:none;font-size:17px}#auc .au-lot b{font-size:18px}#auc .au-p{font-size:24px}#auc .au-pads{left:auto;right:max(96px,calc(env(safe-area-inset-right) + 90px));transform:none;gap:10px}.au-pad small{margin-top:14px;font-size:15px}#auc .au-lot img{width:40px;height:40px}.au-pad .disc{width:58px;height:58px;font-size:21px}}
 
 /* ---- hộp thoại kiểu game (menu, hỏi ngủ, mở sao lưu) ---- */
 #sheet{position:fixed;inset:0;background:rgba(40,22,34,.5);display:grid;place-items:center;padding:16px;z-index:5}
@@ -369,6 +387,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
   <div id="fade" aria-hidden="true"></div>
+  <div id="auc" hidden><div class="au-lot px"></div><div class="au-say px" hidden></div><div class="au-pads" hidden></div></div>
   <div id="deco" class="px" hidden><div class="dh"><b class="px" id="decoTitle">Decorate</b><span id="decoHint"></span><button class="sea" id="decoDone" data-t="decoDone">Done ✓</button></div><div class="styles" id="decoStyles"></div><p class="deco-note" id="decoNote" hidden></p></div>
 </div>
 
@@ -445,7 +464,7 @@ import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HE
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
-import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
+import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
 import { STATS } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
@@ -456,7 +475,9 @@ import * as SND from "../chung/am-thanh.js";
 import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, boutiqueToday, BTW, BT_WALK, BT_IN, BT_SPOTS, ROSE_X, drawBoutique, HSW, HS_WALK, HS_IN, HS_SPOTS, SO, KEEPER_X, drawHomeShop, showSet } from "./song/tiem.js";
-import { VMW, VM_WALK, VM_IN, VM_SPOTS, CLOTHES_DOOR, SHOES_DOOR, drawVintage, drawVintageLight, ATTIC_KEEPER, TICK_KEEPER } from "./song/pho-3.js";
+import { AU_OPEN, AU_CLOSE, AU_START, AU_END, isOpenAU, isSessionAU, BIDDERS, defaultAuction, auctionToday, lotFor, startAuction, linaBid, nextPrice, finishAuction } from "./song/dau-gia.js";
+import { AUW, AU_WALK, AU_IN, AU_SPOTS, BID_X, EASEL_X, HOST_X, HAZEL_X, SEATS, drawHall, drawLot, drawPaddle, drawPendulum } from "./song/nha-dau-gia.js";
+import { VMW, VM_WALK, VM_IN, VM_SPOTS, CLOTHES_DOOR, SHOES_DOOR, AUCTION_X, drawVintage, drawVintageLight, ATTIC_KEEPER, TICK_KEEPER } from "./song/pho-3.js";
 import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { SPW, SP_WALK, SP_IN, SP_SPOTS, JUNO, JUNO_X, drawShoeShop, SLW, SL_WALK, SL_IN, SL_SPOTS, SURI, SURI_X, drawSalon } from "./song/tiem-2.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
@@ -482,6 +503,7 @@ let house = defaultHouse();
 let shoots = defaultJobs(), job = null;
 // Đợt 2 nhiệm vụ: đấu với đối thủ ở Lumi Runway (song/thi.js); duel = đối thủ đang thay đồ để đấu (null = không đấu)
 let duels = defaultDuels(), duel = null;
+let auction = defaultAuction(), bidding = null;   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
 // phòng may (song/may.js): vải đang có, kệ vải của ngày, số món đã may
 let sew = defaultSew();
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
@@ -719,6 +741,7 @@ function drawRoom() {
   if (place === "homeshop") { drawHomeShopView(); return; }
   if (SMALL_SHOPS.includes(place)) { drawSmallShopView(); return; }
   if (place === "vmarket") { drawVintageView(); return; }
+  if (place === "auction") { drawAuctionView(); return; }
   const min = clock.t.min, se = season();
   if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
   rg.clearRect(0, 0, RW, RH);
@@ -1131,7 +1154,8 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
   room.setAttribute("aria-label", tr(place === "vmarket" ? "vmLabel" : place === "vclothes" ? "vaLabel" : place === "vshoes" ? "vtLabel" : place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : place === "shoeshop" ? "spLabel" : place === "salon" ? "slLabel" : "roomLabel"));
   $("hint").textContent = tr(place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
-  $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : INSIDE.includes(place) ? "leave" : "goHome");
+  if (place === "auction") { room.setAttribute("aria-label", tr("auLabel")); $("hint").textContent = tr("hintAuction", { s: timeText(AU_START), e: timeText(AU_END) }); }
+  $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : INSIDE.includes(place) || place === "auction" ? "leave" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
   $("openMap").hidden = place !== "street" && place !== "lane" && place !== "vmarket";
   if (deco) renderDeco();
@@ -1210,6 +1234,15 @@ room.addEventListener("pointerdown", (e) => {
     walkTo(Math.max(LANE_WALK[0], Math.min(LANE_WALK[1], wx)), null);
     return;
   }
+  if (place === "auction") {   // phiên 3.4b: trong nhà đấu giá
+    if (bidding) return;
+    const wx = rx + cam;
+    for (const [k, s] of Object.entries(AU_SPOTS)) {
+      if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
+    }
+    walkTo(Math.max(AU_WALK[0], Math.min(AU_WALK[1], wx)), null);
+    return;
+  }
   if (place === "vmarket") {   // phiên 3.4: phố Vintage Market
     const wx = rx + cam, who = npcAt(wx, ry);
     if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(VM_WALK[0], Math.min(VM_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
@@ -1240,8 +1273,8 @@ room.addEventListener("pointerdown", (e) => {
 });
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
-const walkLim = () => place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
-const walkBlocked = () => !!deco || !!digging || clock.reasons.some((k) => k !== "hidden");
+const walkLim = () => place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
+const walkBlocked = () => !!deco || !!digging || !!bidding || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
   if (walkBlocked()) return;
@@ -1296,7 +1329,12 @@ function use(k) {
   else if (k === "stall") stallTap();
   else if (k === "vclothes" || k === "vshoes") enterVintageShop(k);
   else if (k === "fountain") { toast(pick(tr("fountainT"))); react("pleased"); }
-  else if (k === "auction") { toast(pick(tr("auctionSoon"))); react("curious"); }
+  else if (k === "auction") enterAuction();
+  else if (k === "aexit") moveTo("vmarket", AUCTION_X, tr("leaveAuction"));
+  else if (k === "easel" || k === "podium") joinAuction();
+  else if (k === "frame") { toast(pick(tr("auFrame"))); react("curious"); }
+  else if (k === "chairs") { toast(pick(tr("auChairs"))); react("pleased"); }
+  else if (k === "clock") { toast(pick(tr("auClock"))); react("curious"); }
   else if (k === "bench") { toast(pick(tr("benchT"))); react("pleased"); }
   else if (k === "chair") { toast(pick(tr("chairT"))); react("happy"); }
   else if (k === "basin") { toast(pick(tr("basinT"))); react("curious"); }
@@ -2054,6 +2092,7 @@ $("openDress").addEventListener("click", () => {
   else if (place === "shoeshop" || place === "vshoes") walkTo(SP_SPOTS.sexit.go, "sexit");
   else if (place === "vclothes") walkTo(BT_SPOTS.bexit.go, "bexit");
   else if (place === "vmarket") goHome();
+  else if (place === "auction") { if (!bidding) walkTo(AU_SPOTS.aexit.go, "aexit"); }
   else if (place === "salon") walkTo(SL_SPOTS.lexit.go, "lexit");
   else walkTo(goOf(slotById("wardrobe")), "wardrobe");
 });
@@ -2177,7 +2216,7 @@ function showLevelUp() {
   const zl = L.zone === "week" ? tr("lvUpWeek") : zone ? tr(zone.place ? "lvUpZone" : "lvUpZoneSoon", { z: zone.name }) : "";
   sheet(`<div class="ttl px">${tr("lvUpT")}</div><h3>🎉 ${tr("lvUpH", { n, name: tr("lvName")[L.id] })}</h3>
     <div class="lvup"><canvas width="56" height="56" data-face="${from.id}"></canvas><p class="say px"><b>${from.name}:</b> ${tr("lvMsg")[L.from][n]}</p></div>
-    <p>🗺️ ${zl}</p>
+    <p>🗺️ ${zl}</p>${ZONE_RIVALS.filter((z) => z.lv === n).map((z) => `<p>${ic("chat")} ${tr("lvUpRival", { name: z.name })}</p>`).join("")}
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "levelup");
   faceOf(from, $("sheetCard").querySelector("[data-face]"));
   $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
@@ -2254,7 +2293,7 @@ const phone = makePhone({
   celebrate: (r) => react(r.best ? "excited" : "happy", 4000),
   badge: () => showPhoneBadge(),
   // phiên 3.3c PR 2: việc làm thêm
-  jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo,
+  jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost,
 });
 function showPhoneBadge() { const n = unreadCount(social.inbox || []), b = $("phoneBadge"); if (!b) return; b.hidden = !n; b.textContent = n; }
 // tin nhắn: ván mới / ván cũ chưa có điện thoại mới thì ba người bạn nhắn chào, bù tin chúc mừng các cấp đã lên
@@ -2296,6 +2335,13 @@ function chatReply(who, k) {
   if (k === "ask") { const r = book(work, clock.t, job.id, myLv()); if (!r.ok) return; work = r.work; sendMsg(who, "ask", { me: true }); sendMsg(who, "ok", { read: true }); }
   if (k === "off") { const r = cancel(work, clock.t); if (!r.ok) return; work = r.work; sendMsg(who, "off", { me: true }); sendMsg(who, "offOk", { read: true }); }
   persist();
+}
+// phiên 3.4b: tin ghim Innex mỗi sáng: món của phiên đấu giá hôm nay (khi Vintage Market đã mở, hôm nay chưa đấu)
+function auctionPost() {
+  if (myLv() < 2 || auctionToday(auction, clock.t)) return null;
+  const lot = todayLot(); if (!lot) return null;
+  const it = itemOf(lot.code);
+  return { img: "icon/hinh/" + lot.code + ".png", tag: tr("auPostTag"), meta: tr("auPostMeta"), text: tr("auPostText", { s: timeText(AU_START), item: it.name, r: tr("auRare")[lot.rarity], n: lot.start }) };
 }
 function hiring() {
   return jobPosts(myLv()).map((j) => ({ owner: j.owner, shop: shopN(j.id), text: tr("hireText")[j.id] || "", meta: tr("jobMeta", { t: spanT(j), w: wageOf(j, jobLevel(work, j.id).level) }) }));
@@ -2549,7 +2595,142 @@ function stageDoor() {
   if (!isOpenRW(clock.t.min)) { toast(tr("runwayClosed", { t: timeText(OPEN_RW) })); react("disappointed"); return; }
   openRunway(true);
 }
+// ---------- phiên 3.4b: nhà đấu giá (luật ở song/dau-gia.js, hình ở song/nha-dau-gia.js) ----------
+// Odette điều khiển phiên; Miss Finch, Lady Plum là hai khách quen. Đấu là cảnh đầy màn hình: lời nói hiện bong bóng trên đầu
+// từng người, ai vừa trả thì giơ bảng số, ba bảng +10% / +25% / Bỏ của Lina nằm dưới màn (không có hộp thoại).
+const BLANKLOOK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null, earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null };
+const ODETTE = { ...BLANKLOOK, skin: "#f6d2bd", eye: "#5a3a4a", hair: { id: "bunLow", color: "#d8d4dc" }, top: { id: "ruffle", colors: ["#fff3e0"] }, skirt: { id: "midiAline", colors: ["#3a2a3a"] }, shoes: { id: "oxford" }, glasses: { id: "round" }, necklace: { id: "pearl" } };
+const AU_LOOKS = {
+  odette: ODETTE,
+  finch: { ...BLANKLOOK, skin: "#ffe1cf", eye: "#6b8f3a", hair: { id: "bob", color: "#c9a06a" }, top: { id: "cardigan", colors: ["#7f9a6a"] }, skirt: { id: "aline", colors: ["#6b4433"] }, shoes: { id: "loafers" }, hat: { id: "boater" }, glasses: { id: "oval" } },
+  plum: { ...BLANKLOOK, skin: "#e3ad88", eye: "#7a3a6a", hair: { id: "long", color: "#4a2a3a" }, dress: { id: "laceDress", colors: ["#7a3a6a"] }, shoes: { id: "mjHeels", colors: ["#3a2a2a"] }, hat: { id: "fascinator", colors: ["#3a2a3a", "#e07a9a"] }, other: { id: "glovesShort", colors: ["#fff6ea"] }, necklace: { id: "pearl" } },
+};
+const auPics = {};
+function auSprite(id) {
+  if (auPics[id]) return auPics[id];
+  const buf = drawLina(AU_LOOKS[id]), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
+  let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
+  return auPics[id] = { c, foot };
+}
+const AU_NAME = { host: "Odette", finch: BIDDERS[0].name, plum: BIDDERS[1].name, hazel: "Hazel" };
+const AU_X = () => ({ host: HOST_X, finch: SEATS.finch, plum: SEATS.plum, lina: lina.x, hazel: HAZEL_X });
+const PADDLE_NO = { lina: 7, finch: 12, plum: 23 };
+let hallLayers = null;
+const todayLot = () => lotFor(clock.t.day, owned, CATALOG, myLv());
+function enterAuction() {
+  const m = clock.t.min;
+  if (!isOpenAU(m)) { toast(tr("auClosed", { o: timeText(AU_OPEN), c: timeText(AU_CLOSE), s: timeText(AU_START) })); react("curious"); return; }
+  moveTo("auction", AU_IN, tr("toAuction"));
+}
+function joinAuction() {
+  if (bidding) return;
+  const m = ((clock.t.min % 1440) + 1440) % 1440;
+  if (auctionToday(auction, clock.t)) { toast(tr("auOver")); react("pleased"); return; }
+  if (m < AU_START) { toast(tr("auNotYet", { t: timeText(AU_START) })); react("curious"); return; }
+  if (!isSessionAU(m)) { toast(tr("auLate", { t: timeText(AU_END) })); react("disappointed"); return; }
+  const lot = todayLot();
+  if (!lot) { toast(tr("auNone")); react("pleased"); return; }
+  lina.to = lina.x = BID_X; lina.then = null;
+  const st = startAuction(lot);
+  bidding = { st, shown: 0, say: null, up: null, hazel: !auction.hazel, waiting: true, sold: false, price: st.price, lead: st.lead };   // price/lead: giá đang hiện (chạy theo bong bóng)
+  clock.hold("auction"); $("hint").hidden = true; $("auc").hidden = false; sfx("gavel", { i: 1 });
+  const first = [];
+  if (bidding.hazel) first.push({ who: "hazel", text: tr("auHazel"), ms: 3400 });
+  playLog(first);
+}
+// đọc dần nhật ký phiên: mỗi dòng một bong bóng (người hô + bảng số giơ lên), xong thì tới lượt Lina hoặc kết phiên
+function playLog(extra = []) {
+  const b = bidding; if (!b) return;
+  const it = itemOf(b.st.lot.code), steps = [...extra];
+  for (const e of b.st.log.slice(b.shown)) {
+    if (e.who === "host" && e.act === "open") steps.push({ who: "host", text: tr("auOpen", { item: it.name, n: e.price }), ms: 2200, sfx: "gavel" });
+    else if (e.act === "bid" && e.who !== "lina") steps.push({ who: e.who, text: tr("auBid", { n: e.price }), up: e.who, ms: 1200, sfx: "pop", price: e.price, lead: e.who });
+    else if (e.act === "bid") steps.push({ who: "lina", text: tr("auBid", { n: e.price }), up: "lina", ms: 900, sfx: "pop", price: e.price, lead: "lina" });
+    else if (e.act === "out") steps.push({ who: e.who, text: e.who === "lina" ? tr("auLinaOut") : pick(tr("auOut")), ms: 1200 });
+    else if (e.act === "sold") steps.push({ who: "host", text: tr("auSold", { who: e.to === "lina" ? tr("auYou") : AU_NAME[e.to], n: e.price }), ms: 2400, sfx: "gavel3", sold: true, up: e.to });
+  }
+  b.shown = b.st.log.length; b.waiting = true; renderAuc();
+  const next = () => {
+    if (bidding !== b) return;
+    const s = steps.shift();
+    if (!s) { b.waiting = false; if (b.st.done) endAuction(); else renderAuc(); return; }
+    b.say = s; if (s.up) b.up = s.up; if (s.sold) b.sold = true; if (s.price) { b.price = s.price; b.lead = s.lead; }
+    if (s.sfx === "gavel3") sfx("gavel", { i: 3 }); else if (s.sfx) sfx(s.sfx, s.sfx === "gavel" ? { i: 1 } : {});
+    if (s.who === "lina" || s.up === "lina") react("excited", 1200);
+    renderAuc(); setTimeout(next, s.ms);
+  };
+  next();
+}
+function auBid(pct) {
+  const b = bidding; if (!b || b.waiting || b.st.done) return;
+  const r = linaBid(b.st, pct, coins);
+  if (!r.ok) { if (r.why === "coins") { toast(tr("auNoCoins")); sfx("err"); } return; }
+  b.st = r.state; playLog();
+}
+function endAuction() {
+  const b = bidding; if (!b) return;
+  const res = finishAuction(auction, b.st, clock.t, coins, owned), it = itemOf(b.st.lot.code);
+  auction = { ...res.auction, hazel: true }; coins = res.coins; owned = res.owned; showCoins();
+  if (res.won) { toast(tr("auWon", { item: it.name, n: b.st.price })); react("excited", 4000); sfx("win", { at: 0.1 }); }
+  else { toast(tr("auLost", { who: AU_NAME[b.st.winner] })); react("disappointed", 3000); sfx("lose", { at: 0.1 }); }
+  persist();
+  setTimeout(() => { if (bidding !== b) return; bidding = { ...b, over: true, say: null }; $("auc").hidden = true; clock.release("auction"); $("hint").hidden = false; }, 2200);
+}
+// lớp chữ trên cảnh: món + giá, bong bóng lời, ba bảng của Lina
+function renderAuc() {
+  const b = bidding, el = $("auc"); if (!b || b.over) { el.hidden = true; return; }
+  const it = itemOf(b.st.lot.code), lead = b.lead === "lina" ? tr("auYou") : AU_NAME[b.lead];
+  el.querySelector(".au-lot").innerHTML = `<img src="icon/hinh/${b.st.lot.code}.png" alt=""><span><b>${it.name}</b><small>${tr("auRare")[b.st.lot.rarity]} · ${tr("auStart", { n: b.st.lot.start })}</small></span><span class="au-p"><span class="coin-i"></span>${b.price}<small>${tr("auLead", { who: lead })}</small></span>`;
+  const turn = !b.waiting && !b.st.done && b.st.lead !== "lina";
+  const pads = el.querySelector(".au-pads");
+  pads.hidden = !turn;
+  if (turn) {
+    const p10 = nextPrice(b.st, 10), p25 = nextPrice(b.st, 25);
+    pads.innerHTML = [[10, p10], [25, p25]].map(([k, p]) => `<button class="au-pad" data-pct="${k}" ${p > coins ? "disabled" : ""}><span class="disc">${tr(k === 10 ? "auBtn10" : "auBtn25")}</span><small>${p > coins ? tr("auNoCoins") : `<span class="coin-i"></span>${p}`}</small></button>`).join("")
+      + `<button class="au-pad pass" data-pct="0"><span class="disc">${tr("auPass")}</span></button>`;
+    pads.querySelectorAll("[data-pct]").forEach((x) => x.onclick = () => auBid(+x.dataset.pct));
+  }
+  placeSay();
+}
+// đặt bong bóng lời trên đầu người nói (toạ độ cảnh → toạ độ màn hình)
+function placeSay() {
+  const b = bidding, say = $("auc").querySelector(".au-say");
+  if (!b || !b.say) { say.hidden = true; return; }
+  const r = room.getBoundingClientRect(), s = Math.min(r.width / RW, r.height / RH), x0 = r.left + (r.width - RW * s) / 2, y0 = r.top + (r.height - RH * s) / 2;
+  const wx = AU_X()[b.say.who] ?? lina.x, sx = x0 + (wx - cam) * s, sy = y0 + (B - 150) * s;
+  say.hidden = false; say.innerHTML = `<b>${b.say.who === "lina" ? "Lina" : AU_NAME[b.say.who]}</b>${b.say.text}`;
+  say.style.left = Math.max(8, Math.min(innerWidth - 8 - say.offsetWidth, sx - say.offsetWidth / 2)) + "px";
+  say.style.top = Math.max(70, sy - say.offsetHeight) + "px";
+  say.style.setProperty("--tail", Math.max(14, Math.min(say.offsetWidth - 14, sx - parseFloat(say.style.left))) + "px");
+}
+addEventListener("resize", () => { if (bidding && !bidding.over) placeSay(); });
+function drawAuctionView() {
+  const now = performance.now(), m = clock.t.min;
+  if (!hallLayers) hallLayers = drawHall();
+  const focus = bidding && !bidding.over ? (BID_X + HOST_X) / 2 - 20 : lina.x;
+  cam = Math.round(Math.max(0, Math.min(AUW - RW, focus - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  rg.drawImage(hallLayers.back, -cam, 0);
+  drawPendulum(rg, cam, now);
+  const lot = bidding ? bidding.st.lot : (auctionToday(auction, clock.t) ? null : (isOpenAU(m) ? todayLot() : null));
+  if (lot) drawLot(rg, cam, lot.code, bidding && bidding.sold);
+  const ho = auSprite("odette"); drawPerson(ho.c, ho.foot, HOST_X, now, 200);
+  for (const id of ["finch", "plum"]) { const p = auSprite(id); drawPerson(p.c, p.foot, SEATS[id], now, id === "finch" ? 700 : 1300); }
+  if (bidding && bidding.hazel && !bidding.over) { const hz = npcSprite(npcById("hazel")); drawPerson(hz.c, hz.foot, HAZEL_X, now, 900); }
+  rg.drawImage(hallLayers.front, -cam, 0);
+  drawLinaHere();
+  // bảng số đang giơ: của người vừa trả giá
+  if (bidding && bidding.up && !bidding.over) { const x = (AU_X()[bidding.up] ?? lina.x) - cam + 16; drawPaddle(rg, x, B - 132 + (Math.floor(now / 300) % 2), PADDLE_NO[bidding.up] || 1); }
+  shopLight(m);
+}
 function tapPoster(i) {
+  if (i >= RIVALS.length) {   // bảng STREET STARS: đối thủ khu (phiên 3.4b)
+    const z = ZONE_RIVALS[i - RIVALS.length];
+    if (!z) { toast(tr("posterZoneSoon")); react("curious"); return; }
+    if (!zoneRivalOpen(z, myLv())) { toast(tr("posterZoneLocked", { n: z.lv })); react("curious"); return; }
+    openRunway(isOpenRW(clock.t.min), z.id); return;
+  }
   const r = RIVALS[i];
   if (!r || i >= unlockedRivals(duels)) { toast(tr("posterLocked")); react("curious"); return; }
   openRunway(isOpenRW(clock.t.min), r.id);
@@ -2557,11 +2738,13 @@ function tapPoster(i) {
 // lớp tĩnh của sảnh: vẽ lại khi đối thủ mở thêm, thắng thêm, hay đối thủ lên cấp (áp phích đổi đồ)
 let lobbyLayer = null, lobbyKey = "";
 function lobbyNow() {
-  const n = unlockedRivals(duels), lv = rivalLv(), wins = RIVALS.map((r) => !!duels.wins[r.id]);
-  const key = n + "|" + lv + "|" + wins.join("");
+  const n = unlockedRivals(duels), lv = rivalLv(), my = myLv(), wins = RIVALS.map((r) => !!duels.wins[r.id]);
+  const zs = ZONE_RIVALS.map((z) => zoneRivalOpen(z, my)), zw = ZONE_RIVALS.map((z) => !!duels.wins[z.id]);
+  const key = n + "|" + lv + "|" + wins.join("") + "|" + zs.join("") + zw.join("");
   if (key !== lobbyKey) {
     lobbyKey = key;
-    lobbyLayer = drawLobby(RIVALS.map((r, i) => ({ img: i < n ? rivalSprite(r, null, lv) : null, won: wins[i], name: r.name })), wins);
+    const zone = [0, 1, 2, 3].map((k) => { const z = ZONE_RIVALS[k]; return !z ? {} : zs[k] ? { img: rivalSprite(z, null, lv), won: zw[k], name: z.name } : { need: "LV " + z.lv }; });
+    lobbyLayer = drawLobby([...RIVALS.map((r, i) => ({ img: i < n ? rivalSprite(r, null, lv) : null, won: wins[i], name: r.name })), ...zone], wins);
   }
   return lobbyLayer;
 }
@@ -2578,7 +2761,7 @@ function drawRunwayView() {
 // bảng chọn đối thủ: here = đang đứng ở Lumi Runway trong giờ mở cửa (mới có nút thi)
 function openRunway(here, pick) {
   const n = unlockedRivals(duels), today = duelToday(duels, clock.t);
-  const sel = rivalById(pick) && isRivalOpen(duels, pick) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
+  const my = myLv(), sel = rivalById(pick) && isRivalOpen(duels, pick, my) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
   const lv = rivalLv(), them = rivalScore(sel, CATALOG, lv).total, mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
   const statName = (k) => `${statIcon(k, "m")} ${tr("statName")[k]}`, beatLv = duels.lv[sel.id] || 0;
   const judges = JUDGES.map((id) => { const j = npcById(id); return `<span class="jg"><canvas width="40" height="40" data-face="${id}"></canvas><span><b>${j.name}</b><br>♥ ${j.likes.map(styleT).join(", ")}</span></span>`; }).join("");
@@ -2586,9 +2769,9 @@ function openRunway(here, pick) {
   sheet(`<div class="ttl px">${tr("runway")}</div>
     <p>${tr("runwayP")}</p>
     <div class="rw-vs"><span>VS</span></div>
-    <div class="rivals">${RIVALS.map((r, i) => i < n
+    <div class="rivals">${ALL_RIVALS.map((r, i) => isRivalOpen(duels, r.id, my)
       ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)} · ${statIcon(r.stat, "m")}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
-      : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${tr("rivalLocked")}</span></div>`).join("")}</div>
+      : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${r.zone ? tr("rivalLockedLv", { n: r.lv }) : tr("rivalLocked")}</span></div>`).join("")}</div>
     <div class="rv-pick frame px"><div>
       <h3>${sel.name} <span class="tag">${tr("rivalLv", { n: lv })}</span> <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
       <p>${LL(sel.tag)}</p>
@@ -2614,7 +2797,7 @@ function openRunway(here, pick) {
   c.querySelector("[data-no]").onclick = closeSheet;
 }
 function startDuel(id) {
-  if (!isRivalOpen(duels, id) || duelToday(duels, clock.t)) return;
+  if (!isRivalOpen(duels, id, myLv()) || duelToday(duels, clock.t)) return;
   duel = id; job = null; openDress(); toast(LL(DUEL_LINES[id].hi));
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
@@ -2635,7 +2818,7 @@ function walkNow() {
   }
   duels = res.duels; coins = res.coins; owned = res.owned; showCoins();
   // thắng lại ở cấp mới: follower nhân thêm theo cấp đối thủ (phiên 3.2)
-  const fan0 = GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
+  const fan0 = r.fans || GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
   res.fans = gainFans(res.result === "win" ? Math.round(fan0 * (res.newLv ? 1 + FANS_LV * (res.lv - 1) : 1)) : GAIN.duelOther);
   res.fabric = duelFabric(r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
   // bản vẽ món siêu hiếm (dùng ở phòng may): thắng lần đầu chắc chắn có; thắng lại 15% (phiên 3.2, Clair chốt 06/12)
@@ -2717,7 +2900,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -2740,13 +2923,14 @@ function apply(d) {
   house = d.house || defaultHouse(); houseFurniKey = ""; laneKey = "";
   shoots = d.jobs || defaultJobs(); job = null;
   duels = d.duels || defaultDuels(); duel = null;
+  auction = d.auction || defaultAuction(); bidding = null;
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial(); ensureInbox();
   work = d.work || defaultWork();
-  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes"].includes(d.place?.where) ? d.place.where : "home";
+  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
-  const x0 = d.place?.x ?? (place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
-  const lim = place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
+  const x0 = d.place?.x ?? (place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
+  const lim = place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
   lina.x = lina.to = Math.max(lim[0], Math.min(lim[1], x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;
@@ -2796,6 +2980,7 @@ function frame(now) {
   if (digging && now - digging.t0 >= DIG_MS) finishDig();
   // phiên 3.3: tiệm đóng cửa thì mời Lina ra phố
   if (INSIDE.includes(place) && !isOpen(clock.t.min) && !clock.reasons.includes("move") && !forcing) closingTime();
+  if (place === "auction" && !bidding && !isOpenAU(clock.t.min) && !clock.reasons.includes("move") && !forcing) moveTo("vmarket", AUCTION_X, tr("closingAu"));
   // Clair 06/12: ngày hết lúc 12 giờ đêm; Lina chưa đi ngủ thì game bắt về nhà ngủ
   if (!clock.paused && !forcing && mustSleep(clock.t)) forceSleep();
   if ($("dress").hidden && $("shop").hidden) drawRoom();

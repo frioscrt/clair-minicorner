@@ -55,14 +55,26 @@ export const RIVALS = [
       hat: { id: "fascinator", colors: ["#ffd6e2"] }, earrings: { id: "drop" }, necklace: { id: "pearl" }, bracelet: { id: "pearlB" }, other: { id: "glovesShort", colors: ["#fff6ea"] } }),
     tag: { en: "Port Lumi's It Girl. Undefeated… so far.", vi: "It Girl của Port Lumi. Chưa thua ai… cho tới giờ." } },
 ];
-export const rivalById = (id) => RIVALS.find((r) => r.id === id) || null;
+// Đối thủ khu (phiên 3.4b, Clair chốt 06/12): mỗi khu một người, mở theo cấp Lina (`lv`), không cần thắng ai trước;
+// không nằm trong chuỗi 5 người trên. Áp phích ở hàng thứ hai trong sảnh. Fashion Week (3.8) chỉ đấu 5 người mạnh nhất.
+// Nối thêm vào cuối (ALL_RIVALS) để hạt giống quà/bản vẽ của 5 người cũ không đổi.
+export const ZONE_RIVALS = [
+  { id: "margaret", zone: "vmarket", lv: 2, stat: "chic", name: "Margaret", style: "vintage", theme: "date", coins: 110, prize: "seasonal", fans: 150,
+    look: L({ skin: "#f6d2bd", eye: "#7a4a2e", hair: { id: "flip", color: "#a0482e" },
+      top: { id: "ruffle", colors: ["#fff3e0"] }, skirt: { id: "highwaist", colors: ["#7a2e3a"] }, shoes: { id: "mjHeels", colors: ["#5a2a2a"] },
+      hat: { id: "beret", colors: ["#7a2e3a"] }, earrings: { id: "pearlStud" } }),
+    tag: { en: "Vintage Market's queen of tea dates. Owns 40 berets.", vi: "Nữ hoàng hẹn hò uống trà của Vintage Market. Có 40 cái mũ nồi." } },
+];
+export const ZONE_SLOTS = 4;   // hàng áp phích thứ hai: Vintage, Boho, Glass Office, Neon (khu chưa làm thì để trống)
+export const ALL_RIVALS = [...RIVALS, ...ZONE_RIVALS];
+export const rivalById = (id) => ALL_RIVALS.find((r) => r.id === id) || null;
 
 export const defaultDuels = () => ({ day: 0, wins: {}, best: {}, lv: {} });
 export function cleanDuels(d) {
   const out = defaultDuels();
   if (!d || typeof d !== "object") return out;
   out.day = Math.max(0, Math.floor(+d.day || 0));
-  for (const r of RIVALS) {
+  for (const r of ALL_RIVALS) {
     const w = Math.max(0, Math.floor(+(d.wins && d.wins[r.id]) || 0)); if (w) out.wins[r.id] = w;
     const b = Math.max(0, Math.min(99, Math.floor(+(d.best && d.best[r.id]) || 0))); if (b) out.best[r.id] = b;
     // lv: cấp cao nhất của đối thủ mà Lina đã thắng (ván trước 3.2 chưa có: ai đã thắng thì tính cấp 1)
@@ -75,7 +87,14 @@ export function unlockedRivals(duels) {
   while (n < RIVALS.length && duels.wins[RIVALS[n - 1].id]) n++;
   return n;
 }
-export const isRivalOpen = (duels, id) => { const i = RIVALS.findIndex((r) => r.id === id); return i >= 0 && i < unlockedRivals(duels); };
+// đối thủ khu mở khi Lina tới cấp của khu; 5 người chính mở nối tiếp
+export const zoneRivalOpen = (r, linaLv = 1) => !!r && !!r.zone && linaLv >= r.lv;
+export const isRivalOpen = (duels, id, linaLv = 1) => {
+  const z = ZONE_RIVALS.find((r) => r.id === id); if (z) return zoneRivalOpen(z, linaLv);
+  const i = RIVALS.findIndex((r) => r.id === id); return i >= 0 && i < unlockedRivals(duels);
+};
+// đối thủ đang mở, theo thứ tự hiện trong bảng chọn: 5 người chính (đã mở) rồi đối thủ khu (đã tới cấp)
+export const openRivals = (duels, linaLv = 1) => ALL_RIVALS.filter((r) => isRivalOpen(duels, r.id, linaLv));
 export const duelToday = (duels, t) => duels.day === t.day;
 // đối thủ mời trước: người mới nhất chưa thắng; thắng hết thì null
 export const nextRival = (duels) => RIVALS.find((r) => !duels.wins[r.id]) || null;
@@ -184,7 +203,7 @@ export function prizeFor(rival, day, owned, catalog) {
   const all = catalog.filter((c) => isLimited(c) && c.slot !== "hair" && !owned.has(c.code));
   if (!all.length) return null;
   const mine = all.filter((c) => kindOf(c, rival.prize)), from = mine.length ? mine : all;
-  const r = rng(day * 7919 + RIVALS.indexOf(rival) * 104729 + 31);
+  const r = rng(day * 7919 + ALL_RIVALS.indexOf(rival) * 104729 + 31);
   return from[Math.floor(r() * from.length)].code;
 }
 
@@ -195,13 +214,13 @@ export function prizeFor(rival, day, owned, catalog) {
 // đồ giới hạn; thắng ở cấp mới cộng thêm LV_COINS × (cấp − 1) xu (follower nhân thêm FANS_LV, tính ở index.html);
 // mỗi trận thắng lại có PLAN_ODDS = 15% ra bản vẽ rất hiếm (cố định theo ngày + đối thủ, mở lại ván không đổi).
 export const LV_COINS = 40, FANS_LV = 0.5, PLAN_ODDS = 0.15;
-export const planRoll = (day, id) => rng(day * 2654435761 + RIVALS.findIndex((r) => r.id === id) * 97 + 5)() < PLAN_ODDS;
+export const planRoll = (day, id) => rng(day * 2654435761 + ALL_RIVALS.findIndex((r) => r.id === id) * 97 + 5)() < PLAN_ODDS;
 export function finishDuel(duels, id, t, look, catalog, coins, owned, linaLv = 1) {
   const rival = rivalById(id);
   const base = { duels, me: null, them: null, result: null, coins, earned: 0, prize: null, bonus: 0, owned, first: false, lv: 1, newLv: false, plan: false };
   if (!rival) return { ok: false, why: "gone", ...base };
   if (duelToday(duels, t)) return { ok: false, why: "today", ...base };
-  if (!isRivalOpen(duels, id)) return { ok: false, why: "locked", ...base };
+  if (!isRivalOpen(duels, id, linaLv)) return { ok: false, why: "locked", ...base };
   if (!isOpenRW(t.min)) return { ok: false, why: "closed", ...base };
   const lv = rivalLevel(t.day, linaLv);
   const me = judgeLook(look, rival.theme, catalog, rival.stat), them = rivalScore(rival, catalog, lv);
@@ -246,6 +265,11 @@ export const DUEL_LINES = {
     hi: { en: "So you're the girl everyone's talking about. Let's see.", vi: "Vậy ra cậu là cô gái cả phố đang bàn tán. Để xem nào." },
     win: { en: "…You beat me. Port Lumi has a new It Girl. Congratulations.", vi: "…Cậu thắng tớ rồi. Port Lumi có It Girl mới. Chúc mừng cậu." },
     lose: { en: "Elegance takes years, darling. Come back when you're ready.", vi: "Thanh lịch cần nhiều năm đấy, cưng. Khi nào sẵn sàng thì quay lại." },
+  },
+  margaret: {
+    hi: { en: "A tea date look? Pour yourself a cup, dear. This won't take long.", vi: "Đồ đi hẹn uống trà hả? Rót cho mình tách trà đi, cưng. Nhanh thôi mà." },
+    win: { en: "Oh my. Old pieces, new eyes… You've earned my beret salute.", vi: "Ôi chà. Đồ cũ mà mắt nhìn mới… Tớ ngả mũ nồi chào cậu đấy." },
+    lose: { en: "Good taste is like good tea, dear. It needs time to steep.", vi: "Gu đẹp cũng như trà ngon, cưng ạ. Phải có thời gian để ngấm." },
   },
 };
 // giám khảo nhận xét theo điểm: hi (≥8), mid (5–7), lo (≤4)

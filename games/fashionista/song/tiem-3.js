@@ -12,7 +12,7 @@ import { SPW, shoeS, sockS, big, heelStand, sockTree } from "./tiem-2.js";
 const WAL = "#7a4a30", WALL = "#9a6440", BRASS = "#d9a441", BURG = "#8a3a4a", CREAM = "#fff3e0", SAGE = "#6f8f62";
 
 // tường sọc + gờ trần + ốp gỗ có ô + sàn gỗ xương cá nâu
-function vShell(g, w, wall, stripe, trim) {
+export function vShell(g, w, wall, stripe, trim) {
   R(g, 0, 0, w, 162, wall);
   for (let x = 0; x < w; x += 22) { R(g, x, 12, 11, 116, stripe); R(g, x + 11, 12, 1, 116, ramp(stripe).d); }
   const tr = ramp(trim), wd = ramp(WALL);
@@ -30,7 +30,7 @@ function vShell(g, w, wall, stripe, trim) {
   for (let y = 166, k = 0; y < RH; y += 6, k++) for (let x = (k % 2) * 12 - 12; x < w; x += 24) { R(g, x, y, 12, 1, "#a8704a"); R(g, x + 12, y + 1, 1, 5, "#a8704a"); R(g, x + 1, y + 1, 10, 1, "#d8a47a"); }
 }
 // đèn thả trần chao đồng hình chuông
-function domeLamp(g, x) {
+export function domeLamp(g, x) {
   R(g, x, 12, 1, 12, "#5a3a2a");
   at(g, x - 10, 22, () => put(g, 20, 14, (t) => {
     const br = ramp(BRASS);
@@ -38,7 +38,7 @@ function domeLamp(g, x) {
   }, {}));
 }
 // bảng tên đồng: nền màu, viền đồng, đinh tán, hai tai
-function plaque(g, cx, y, text, bg) {
+export function plaque(g, cx, y, text, bg) {
   const w = pixWidth(text, 2) + 26, x = Math.round(cx - w / 2), r = ramp(bg), br = ramp(BRASS);
   R(g, cx - 30, 12, 1, 1, "#5a3a2a"); for (let i = 0; i < y - 12; i++) { P(g, cx - 30, 12 + i, "#5a3a2a"); P(g, cx + 30, 12 + i, "#5a3a2a"); }
   at(g, x, y, () => put(g, w, 26, (t) => {

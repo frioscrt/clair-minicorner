@@ -1,30 +1,34 @@
 // Sảnh Lumi Runway (phiên 3.3a, Clair dặn 06/12: toà nào vào được cũng có sảnh).
 // Vẽ lại theo tờ tham khảo 11 (tham-khao/canh/11-sanh-runway.png) và thiet-ke/luat-ve-chung.md.
 // Trái sang phải: cửa EXIT ra phố · quầy lễ tân LUMI RUNWAY (chuông, bình hoa) với bảng áp phích 5 đối thủ phía trên
-// (chữ VS + vương miện) · đèn chùm · tủ cúp (mỗi đối thủ đã thắng một cúp) · cờ hồng · sofa nhung · cửa sân khấu STAGE
+// (chữ VS + vương miện) · đèn chùm · tủ cúp (mỗi đối thủ đã thắng một cúp) · bảng STREET STARS 4 áp phích đối thủ khu (3.4b, thay cờ hồng) với sofa nhung bên dưới · cửa sân khấu STAGE
 // có rèm, bóng đèn quanh khung, thảm đỏ và dây nhung.
 // Chạm: áp phích = xem đối thủ đó · cửa STAGE = vào thi (bảng chọn đối thủ) · tủ cúp, quầy, sofa = Lina nói một câu · EXIT = ra phố.
 import { R, P, E, box, inset, ball, ramp, put, glass, heart } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
 import { RH, B } from "./phong.js";
 
-export const RUNW = 760;
+// Phiên 3.4b: thêm bảng áp phích thứ hai (đối thủ khu, 4 khung) giữa tủ cúp và cửa STAGE, thay chỗ cờ hồng;
+// sofa dời vào giữa dưới bảng, chậu cây + đèn tường + cửa STAGE dời phải SH điểm ảnh, sảnh rộng thêm SH.
+const SH = 104;
+export const RUNW = 760 + SH;
 export const RUN_WALK = [24, RUNW - 24];
 export const RUN_IN = 40;                       // đứng cạnh cửa EXIT khi mới vào
 export const RUN_SPOTS = {
   rexit:   { x0: 8,   x1: 62,  y0: B - 124, go: RUN_IN },
   desk:    { x0: 88,  x1: 212, y0: B - 62,  go: 150 },
   cabinet: { x0: 396, x1: 466, y0: B - 140, go: 432 },
-  sofa:    { x0: 472, x1: 576, y0: B - 52,  go: 524 },
-  stage:   { x0: 600, x1: 732, y0: B - 172, go: 664 },
+  sofa:    { x0: 527, x1: 631, y0: B - 52,  go: 579 },
+  stage:   { x0: 600 + SH, x1: 732 + SH, y0: B - 172, go: 664 + SH },
   board:   { x0: 100, x1: 364, y0: 8, y1: 118, go: 232 },
 };
-// áp phích: 5 khung, mỗi khung 40×50, cách 8
-const PX = 116, PY = 44, PW = 40, PH = 50, PG = 8;
-export const posterX = (i) => PX + i * (PW + PG);
+// áp phích: 5 khung đối thủ chính (số 0–4), mỗi khung 40×50, cách 8; bảng thứ hai 4 khung đối thủ khu (số 5–8)
+const PX = 116, PY = 44, PW = 40, PH = 50, PG = 8, PX2 = 488, MAIN_N = 5, ZONE_N = 4;
+export const POSTERS = MAIN_N + ZONE_N;
+export const posterX = (i) => i < MAIN_N ? PX + i * (PW + PG) : PX2 + (i - MAIN_N) * (PW + PG);
 export function posterAt(wx, y) {
   if (y < PY - 2 || y > PY + PH + 14) return -1;
-  for (let i = 0; i < 5; i++) if (wx >= posterX(i) - 2 && wx <= posterX(i) + PW + 2) return i;
+  for (let i = 0; i < POSTERS; i++) if (wx >= posterX(i) - 2 && wx <= posterX(i) + PW + 2) return i;
   return -1;
 }
 export const posterGo = (i) => posterX(i) + (PW >> 1);
@@ -89,7 +93,7 @@ function room(g) {
   R(g, 0, 0, RUNW, 10, cr.b); R(g, 0, 0, RUNW, 2, cr.d); R(g, 0, 8, RUNW, 2, cr.l);
   R(g, 0, 10, RUNW, 2, go.b); R(g, 0, 12, RUNW, 1, go.d);
   // trụ vàng mảnh trên tường
-  for (const x of [72, 392, 470, 590]) { R(g, x, 13, 3, 107, go.b); R(g, x, 13, 1, 107, go.l); R(g, x + 2, 13, 1, 107, go.d); R(g, x - 1, 13, 5, 3, go.b); R(g, x - 1, 117, 5, 3, go.d); }
+  for (const x of [72, 392, 470, 590 + SH]) { R(g, x, 13, 3, 107, go.b); R(g, x, 13, 1, 107, go.l); R(g, x + 2, 13, 1, 107, go.d); R(g, x - 1, 13, 5, 3, go.b); R(g, x - 1, 117, 5, 3, go.d); }
   // ốp chân tường tím mận có ô, nẹp vàng trên
   const wn = ramp("#a682b6");
   R(g, 0, 120, RUNW, 42, wn.b); R(g, 0, 120, RUNW, 2, go.b); R(g, 0, 122, RUNW, 1, go.d);
@@ -145,15 +149,16 @@ function desk(g) {
 }
 
 // ---------- bảng áp phích đối thủ ----------
-// posters[i] = { img: canvas 72×144 (hình đối thủ) | null (chưa mở), won: bool, name }
-function board(g, posters) {
-  const BX = PX - 10, BY = PY - 10, BW = 5 * PW + 4 * PG + 20, BH = PH + 32;
+// posters[i] = { img: canvas 72×144 (hình đối thủ) | null (chưa mở), won: bool, name, need: chữ trên bảng tên khi chưa mở ("LV 2") }
+// first = số khung đầu (0 bảng chính, 5 bảng đối thủ khu), n = số khung, head: "vs" (chữ VS + vương miện) | "zone" (bảng STREET STARS)
+function board(g, posters, first = 0, n = MAIN_N, head = "vs") {
+  const X0 = posterX(first), BX = X0 - 10, BY = PY - 10, BW = n * PW + (n - 1) * PG + 20, BH = PH + 32;
   at(g, BX, BY, BW, BH, (t) => {
     const bd = ramp(CREAM), go = ramp(GOLD);
     box(t, 0, 0, BW, BH, go); box(t, 3, 3, BW - 6, BH - 6, bd);
     for (const [x, y] of [[5, 5], [BW - 8, 5], [5, BH - 8], [BW - 8, BH - 8]]) { R(t, x, y, 3, 3, go.b); P(t, x, y, go.h); }
-    for (let i = 0; i < 5; i++) {
-      const x = posterX(i) - BX, y = PY - BY, p = posters[i] || {};
+    for (let i = 0; i < n; i++) {
+      const x = posterX(first + i) - BX, y = PY - BY, p = posters[i] || {};
       box(t, x, y, PW, PH, go);
       const inner = ramp(p.img ? "#ffd6e2" : "#cdbdf0");
       R(t, x + 3, y + 3, PW - 6, PH - 6, inner.b);
@@ -167,14 +172,27 @@ function board(g, posters) {
       }
       R(t, x + 3, y + 3, PW - 6, 1, inner.dd); R(t, x + 3, y + 3, 1, PH - 6, inner.d);
       // bảng tên vàng
-      box(t, x + 4, y + PH + 4, PW - 8, 9, go);
+      const longName = p.img && p.name && pixWidth(p.name.toUpperCase(), 1) > PW - 10;   // tên dài (MARGARET): bảng tên rộng ra
+      box(t, x + (longName ? 1 : 4), y + PH + 4, PW - (longName ? 2 : 8), 9, go);
       if (p.img && p.name) { const nm = p.name.toUpperCase(), w = pixWidth(nm, 1); pixText(t, nm, x + (PW >> 1) - (w >> 1), y + PH + 6, "#5a3a4a", 1); }
+      else if (p.need) { const w = pixWidth(p.need, 1); pixText(t, p.need, x + (PW >> 1) - (w >> 1), y + PH + 6, "#8a6a9a", 1); }
       else for (let k = 0; k < 3; k++) R(t, x + PW / 2 - 5 + k * 4, y + PH + 8, 2, 1, go.dd);
       if (p.won) heart(t, x + PW - 12, y + 5, 3, "#ff5f8f", "#ffd6e2");
     }
   }, { drop: true });
+  const cx = X0 + ((n * PW + (n - 1) * PG) >> 1);
+  if (head === "zone") {   // bảng tên STREET STARS: kem viền vàng, chữ hồng, hai ngôi sao vàng hai bên
+    const tx = "STREET STARS", tw = pixWidth(tx, 1), w = tw + 26;
+    at(g, cx - (w >> 1), PY - 25, w, 15, (t) => {
+      const pk = ramp(PINK), go = ramp(GOLD);
+      box(t, 0, 0, w, 15, go); R(t, 2, 2, w - 4, 11, "#ffe6ec"); R(t, 2, 2, w - 4, 1, "#fff6ea");
+      pixText(t, tx, (w >> 1) - (tw >> 1), 5, "#c94f72", 1);
+      for (const sx of [6, w - 7]) { R(t, sx - 2, 7, 5, 1, go.b); R(t, sx, 5, 1, 5, go.b); P(t, sx, 7, go.h); }
+      P(t, 1, 1, pk.l);
+    }, { drop: true });
+    return;
+  }
   // chữ VS hồng + vương miện, hai ngôi sao
-  const cx = PX + ((5 * PW + 4 * PG) >> 1);
   at(g, cx - 19, PY - 33, 38, 24, (t) => {
     const pk = ramp(PINK); crown(t, 12, 0, 15);
     box(t, 0, 9, 38, 15, pk); R(t, 2, 11, 34, 1, pk.l);
@@ -223,22 +241,9 @@ function cabinet(g, wins) {
   }, { floor: [2, 62] });
 }
 
-// ---------- cờ hồng có vương miện ----------
-function banner(g) {
-  at(g, 482, 30, 34, 76, (t) => {
-    const pk = ramp(PINK), go = ramp(GOLD);
-    box(t, 0, 0, 34, 4, go); P(t, 16, -2, go.b); P(t, 17, -2, go.b);
-    R(t, 3, 4, 28, 58, pk.b); R(t, 3, 4, 2, 58, pk.l); R(t, 29, 4, 2, 58, pk.d);
-    for (let j = 0; j < 12; j++) { R(t, 3 + j, 62 + j, 1, 1, pk.b); R(t, 30 - j, 62 + j, 1, 1, pk.d); R(t, 4 + j, 62, 26 - 2 * j, j + 1, pk.b); }
-    R(t, 6, 8, 22, 1, go.b); R(t, 6, 56, 22, 1, go.b);
-    crown(t, 8, 22, 17);
-    for (const [x, y] of [[9, 14], [24, 46], [10, 46]]) P(t, x, y, pk.h);
-  }, { drop: true });
-}
-
 // ---------- sofa nhung hồng ----------
 function sofa(g) {
-  at(g, 476, B - 48, 98, 48, (t) => {
+  at(g, 531, B - 48, 98, 48, (t) => {
     const pk = ramp(PINK), lt = ramp("#ffc2d1"), wd = ramp("#8f5f3c");
     // lưng sofa: ba vòm tròn
     for (const cx of [26, 49, 72]) E(t, cx, 12, 16, 12, pk.b);
@@ -258,7 +263,7 @@ function sofa(g) {
 }
 
 // ---------- cửa sân khấu STAGE: khung bóng đèn, rèm buộc, thảm đỏ, dây nhung ----------
-const DX0 = 616, DW = 96, DTOP = B - 152;
+const DX0 = 616 + SH, DW = 96, DTOP = B - 152;
 export const BULBS = (() => {
   const out = [];
   for (let y = DTOP + 30; y < B - 6; y += 11) { out.push([DX0 + 5, y]); out.push([DX0 + DW - 5, y]); }
@@ -312,28 +317,28 @@ function stageDoor(g) {
   }
 }
 
-// lớp tĩnh của sảnh; posters: 5 phần tử { img, won, name }, wins: [bool ×5]
+// lớp tĩnh của sảnh; posters: 9 phần tử { img, won, name, need } (0–4 đối thủ chính, 5–8 đối thủ khu), wins: [bool ×5] (tủ cúp)
 export function drawLobby(posters, wins) {
   const c = document.createElement("canvas"); c.width = RUNW; c.height = RH;
   const g = c.getContext("2d");
   room(g);
-  wallLamp(g, 84, 46); wallLamp(g, 600, 46);
+  wallLamp(g, 84, 46); wallLamp(g, 600 + SH, 46);
   exitDoor(g);
   plantPot(g, 74);
-  board(g, posters);
+  board(g, posters.slice(0, MAIN_N));
+  board(g, posters.slice(MAIN_N, POSTERS), MAIN_N, ZONE_N, "zone");
   desk(g);
   chandelier(g, 432);
   cabinet(g, wins);
-  banner(g);
   sofa(g);
-  plantPot(g, 588, 44);
+  plantPot(g, 588 + SH, 44);
   stageDoor(g);
   return c;
 }
 // ánh đèn: quầng đèn chùm, đèn tường; bóng đèn quanh cửa STAGE sáng xen kẽ
 export function drawLobbyLight(g, cam, vw, now) {
   g.save(); g.globalCompositeOperation = "lighter";
-  for (const [x, y, r, a] of [[432, 44, 80, 0.22], [84, 52, 34, 0.25], [600, 52, 34, 0.25], [664, 90, 70, 0.14]]) {
+  for (const [x, y, r, a] of [[432, 44, 80, 0.22], [84, 52, 34, 0.25], [600 + SH, 52, 34, 0.25], [664 + SH, 90, 70, 0.14]]) {
     const cx = x - cam; if (cx < -r || cx > vw + r) continue;
     const gr = g.createRadialGradient(cx, y, 2, cx, y, r);
     gr.addColorStop(0, `rgba(255,226,170,${a})`); gr.addColorStop(1, "rgba(255,226,170,0)");
