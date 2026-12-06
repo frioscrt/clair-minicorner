@@ -58,6 +58,20 @@ const en = {
       rugNone: "No rug", rugHeart: "Heart rug", rugStripe: "Butter stripe rug", rugMint: "Mint oval rug" },
     desc: { machine: "Coffee, milk, ice, tea and cocoa pour twice as fast.", tipJar: "Every tip is doubled.",
       bench: "Guests wait 10 s longer before the tip drops.", logoCups: "+3 coins for every item you serve." } },
+  // hướng dẫn chơi lần đầu (../chung/huong-dan.js) + trang Cách chơi
+  g: { skip: "Skip", ok: "Got it!", door: "We're open! Customers come in through this door. What they want shows in the bubble above their head.",
+    cup: "This customer wants <b>{d}</b>. Hot drinks go in a mug, iced drinks in a clear cup. Tap the <b>{c}</b>.",
+    cake: "This customer wants <b>{d}</b>. Tap the <b>cake case</b> to grab it.",
+    part: "Now add <b>{p}</b>. Tap the <b>{s}</b>.", pour: "Pouring… wait a moment.",
+    serve: "All done! Tap the <b>customer</b> to hand it over.", bin: "Oops, that's not the right drink. Tap the <b>bin</b> to toss it, then try again.",
+    praise: "Great job! The longer customers wait, the fewer hearts they have and the smaller the tip. Serve {n} customers to finish the day. Forgot something? Menu → How to play.",
+    src: { shot: "coffee machine", milk: "milk bottle", ice: "ice bucket", tea: "tea tin", cocoa: "cocoa tin" },
+    howBtn: "How to play", howT: "How to play",
+    h1: "See what they want", h1d: "The drink shows in the bubble above the customer.",
+    h2: "Take a cup", h2d: "Mug for hot drinks, clear cup for iced drinks.",
+    h3: "Fill the cup", h3d: "Tap the machine, milk, ice… following the recipe.",
+    h4: "Tap to serve", h4d: "Tap the customer. More hearts left = bigger tip!",
+    howNote: "Recipes are on the screen before you open the shop.", replay: "Replay the tutorial", replayOk: "The tutorial will start when you open the shop." },
 };
 
 const vi = {
@@ -115,6 +129,19 @@ const vi = {
       rugNone: "Chưa có thảm", rugHeart: "Thảm tim hồng", rugStripe: "Thảm sọc vàng", rugMint: "Thảm bầu dục bạc hà" },
     desc: { machine: "Rót cà phê, sữa, đá, trà, cacao nhanh gấp đôi.", tipJar: "Tip của khách gấp đôi.",
       bench: "Khách chờ thêm 10 giây mới bắt đầu bớt tip.", logoCups: "Mỗi món giao xong thêm 3 xu." } },
+  g: { skip: "Bỏ qua", ok: "Hiểu rồi!", door: "Quán mở cửa rồi! Khách sẽ đi vào từ cửa này. Khách muốn món gì thì hiện trong bong bóng trên đầu.",
+    cup: "Khách muốn <b>{d}</b>. Món nóng thì đựng cốc sứ, món đá thì đựng ly trong. Cậu chạm vào <b>{c}</b> nhé.",
+    cake: "Khách muốn <b>{d}</b>. Cậu chạm vào <b>tủ bánh</b> để lấy bánh nhé.",
+    part: "Giờ cho <b>{p}</b> vào ly. Cậu chạm vào <b>{s}</b> nhé.", pour: "Đang rót… chờ một chút nha.",
+    serve: "Xong rồi! Chạm vào <b>khách</b> để đưa món cho khách nhé.", bin: "Ơ, ly này không đúng món rồi. Chạm <b>thùng rác</b> để bỏ, rồi làm lại nhé.",
+    praise: "Giỏi quá! Khách chờ càng lâu thì tim càng ít, tiền tip càng ít. Phục vụ đủ {n} khách là xong một ngày. Quên cách làm thì mở Menu → Cách chơi nhé.",
+    src: { shot: "máy pha cà phê", milk: "bình sữa", ice: "xô đá", tea: "hộp trà", cocoa: "hộp cacao" },
+    howBtn: "Cách chơi", howT: "Cách chơi",
+    h1: "Xem khách gọi gì", h1d: "Món khách muốn hiện trong bong bóng trên đầu khách.",
+    h2: "Lấy cốc hoặc ly", h2d: "Cốc sứ cho món nóng, ly trong cho món đá.",
+    h3: "Cho đồ vào ly", h3d: "Chạm máy pha, bình sữa, xô đá… theo công thức.",
+    h4: "Chạm khách để giao", h4d: "Chạm vào khách. Còn nhiều tim thì được nhiều tip!",
+    howNote: "Công thức từng món có ở màn trước khi mở cửa.", replay: "Chơi lại hướng dẫn", replayOk: "Mở cửa quán là hướng dẫn chạy lại từ đầu." },
 };
 
 const DICT = { en, vi };

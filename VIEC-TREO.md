@@ -19,6 +19,19 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
   - Thêm một bảng "tờ tham khảo" trong `thiet-ke/`: tờ · game · lưu ở đâu · vẽ lại trong file nào · tình trạng (chờ vẽ / đã vẽ lại / đang là hình tạm). "Đã duyệt" = Clair gộp PR, không cần cột riêng.
   - Thêm vào bước bàn giao (skill `/ban-giao` ở repo `tools`) một dòng: có tờ tham khảo mới thì ghi vào bảng.
 - [ ] 06/12 · **Sửa README** (theo đề xuất mục 6): README đang lỗi thời (chỉ kể 3 game, gọi trang chính là "trang tạm"). Kể đủ các game, các thư mục chung (`thiet-ke/`, `games/chung/`, `assets/`), trỏ tới file này; khi làm icon thì thêm vài dòng về icon/manifest vào README (không tạo file hướng dẫn riêng). Có thể làm chung phiên với việc trên.
+- [ ] 06/12 · **Hướng dẫn chơi từng bước cho 7 game.** Bạn Clair chơi thử thấy vào chơi luôn khó hiểu. Clair chọn kiểu **"B kèm trang Cách chơi"** (ảnh mẫu: thư mục dự án `huong-dan/`):
+  - Lần chơi đầu: một nhân vật của game nói ở khung dưới (mặt + tên + lời), ngón tay pixel chỉ đúng chỗ cần chạm, viền vàng quanh chỗ đó. Người chơi bấm thật từng bước, có nút Bỏ qua, xong thì không hiện lại. Trong lúc hướng dẫn game không phạt (khách không mất tim, không tính giờ…).
+  - Menu có nút **Cách chơi**: trang 3–4 ô có hình, có nút "Chơi lại hướng dẫn".
+  - Lời: tiếng Việt đơn giản cho các bé, câu ngắn, có bản tiếng Anh nếu game có hai thứ tiếng.
+  - Bộ chung: `games/chung/huong-dan.js` (`guide.say`, `howTo`, `seen/markSeen/forget`, `sceneRect`; cách dùng ở đầu file). Game tự quyết bước nào nói gì theo việc người chơi đang làm. Mẫu lắp: Lumis Café (`runGuide`, `showHowTo` trong `index.html`).
+  - Mỗi game một phiên:
+    - [x] Lumis Café (Mira dẫn khách đầu tiên).
+    - [ ] Sunny Farm (gợi ý: Beary hoặc nhân vật nông trại dẫn: gieo hạt → tưới → thu hoạch → bán; có màn chọn người chơi trước).
+    - [ ] Lumi Boutique.
+    - [ ] Lumi Curl.
+    - [ ] Lumi Sparkle.
+    - [ ] Your Idol (dẫn tạo tài khoản → đăng bài → đi ngủ; điện thoại nhiều app nên chỉ dẫn những bước đầu).
+    - [ ] Fashionista (game lớn nhất: chỉ dẫn những việc đầu tiên như đi lại, mở tủ đồ, thay đồ; phần sau để trang Cách chơi).
 - [x] 06/12 · **Âm thanh cho 5 game Port Lumi** (Fashionista + 4 tiệm). Clair muốn **hay và phong phú, có cả tiếng Lina di chuyển**. Clair chốt 06/12: **trộn hai cách**: tiếng giao diện + nhạc nền tự tạo bằng Web Audio; tiếng đời thường (bước chân, cửa, vải, xu, máy pha, kéo, máy sấy…) dùng file thu sẵn CC0 (đổi sang .mp3 cho iPhone), ghi nguồn ở `games/chung/tieng/NGUON.md`. Sunny Farm và Your Idol giữ tiếng của chúng. Chia 5 PR, mỗi PR một phiên:
   - [x] PR 1 bộ chung `games/chung/am-thanh.js` + Fashionista (PR #100, gộp 06/12): tiếng bấm, mở/đóng, xu, mua, lên cấp, thông báo, điện thoại, chụp ảnh + sao, thắng/thua Runway, cửa khi ra/vào nhà, vải khi thay đồ/lục kệ, lật lịch; bước chân Lina theo mặt đường (gỗ trong nhà, thảm ở Boutique và sảnh Runway, đá ngoài phố, tuyết ngoài phố mùa đông; cỏ để dành cho Boho Beach); 3 bài nhạc `song/am-nhac.js` (nhà, phố, tiệm; 19:00–6:00 chậm và êm hơn); công tắc Tiếng/Nhạc ở Menu, dùng chung mọi game. File nghe thử ở thư mục dự án `am-thanh/nghe-thu-pr1-v2/` (bản đầu 8-bit ở `nghe-thu-pr1/`, Clair chê: muốn vui tươi, nhộn, dễ thương, không 8-bit; nhạc cụ giờ là kalimba, chuông, piano điện, đàn gảy, huýt sáo, trống nhẹ + vang phòng, mỗi bài 16 ô A+B). Đã bác: nhạc Suno (gói miễn phí chỉ dùng cá nhân, repo công khai).
   - [x] PR 2 Lumis Café: máy pha, đá, rót nước + nhạc quán (PR #104, gộp 06/12).
