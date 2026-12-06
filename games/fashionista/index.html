@@ -964,7 +964,7 @@ const curRacks = () => (SHOPS[SHOP_KIND[place]] || SHOPS.boutique).racks;
 
 const shopCache = {};
 function smallShopLayers() {
-  const sh = shopShelf(), kind = SHOP_KIND[place], k = kind + "|" + sh.day + "|" + sh.lv + "|" + sh.codes.join(",");
+  const sh = shopShelf(), kind = SHOP_KIND[place], k = kind + "|" + sh.day + "|" + sh.lv + "|" + sh.codes.join(",") + "|" + artKey();
   if (shopCache[kind]?.k === k) return shopCache[kind].L;
   const by = {}; for (const r of SHOPS[kind].racks) by[r.id] = rackItems(sh, r.id, CATALOG);
   const st = tr("styleName")[sh.style] || sh.style;
@@ -2217,6 +2217,8 @@ function artPreview(cv, scene, ver) {
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
 const ART_PREVIEW = {
+  bshops: (g, ver) => { const L = drawDrift({}, 5, "", ver); g.drawImage(L.back, 0, 0); g.drawImage(L.front, 0, 0); },
+  beach: (g, ver, se) => { const cx = 760; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawBeach(se, ver), -cx, 0); },
   small: (g, ver) => { g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); const o = ver === "new"; g.drawImage(o ? fitBgNew() : bgOld, 20, 24, 96 * 0.9, 152 * 0.9); g.drawImage(o ? shopBgNew() : shopBgOld, 112, 24, 96 * 0.9, 152 * 0.9); const c = document.createElement("canvas"); c.width = DW; c.height = DH; const cg = c.getContext("2d"); if (o) runwayBgNew(cg, DW, DH); else runwayBgOld(cg); g.drawImage(c, 204, 40, 180, 135); },
   photo: (g, ver, se) => { g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); ["park", "cafe", "sea"].forEach((k, i) => { const c = document.createElement("canvas"); c.width = PW; c.height = PH; drawBackdrop(c.getContext("2d"), k, se, ver); g.drawImage(c, 14 + i * 126, 24); }); },
   gallery: (g, ver) => { const e = Array.from({ length: 10 }, (_, i) => ({ state: i < 3 ? "empty" : "locked", stars: 0 })); g.drawImage(drawGallery(e, 0, ver), -20, 0); },
@@ -2232,7 +2234,7 @@ function openArt() {
   const c = $("sheetCard");
   c.querySelectorAll("[data-scene]").forEach((b) => artPreview(b.querySelector("canvas"), b.dataset.scene, b.dataset.ver));
   c.querySelectorAll("[data-scene]").forEach((b) => b.onclick = () => {
-    setArt(b.dataset.scene, b.dataset.ver); fit(); houseFurniKey = ""; houseSeason = ""; galKey = ""; sewLayer = null; openArt();
+    setArt(b.dataset.scene, b.dataset.ver); fit(); houseFurniKey = ""; houseSeason = ""; bbLayer = null; galKey = ""; sewLayer = null; openArt();
   });
   c.querySelector("[data-close]").onclick = closeSheet;
 }

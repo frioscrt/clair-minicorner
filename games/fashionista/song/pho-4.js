@@ -8,6 +8,8 @@ import { sunMin } from "./lich.js";
 import { RH, B } from "./phong.js";
 import { R, snowCap, pixText, pixWidth } from "./pho.js";
 import { ramp, box, inset, ball, E, P, put } from "./ve.js";
+import { artOf } from "./ban-ve.js";
+import { drawBeachNew } from "./pho-4-moi.js";
 
 export const BBW = 1320;
 export const BB_WALK = [24, BBW - 24];
@@ -29,13 +31,13 @@ const SAND = "#f1dcae", WOODW = "#efe6d6", DRIFT = "#b9a388", STRAW = "#d9b06a",
 
 // ---------- mảnh vẽ dùng chung ----------
 // tường ván quét vôi trắng: ván dọc 8 điểm, mạch tối, thỉnh thoảng một ván ngả kem
-function planks(g, x, y, w, h, base = WOODW) {
+export function planks(g, x, y, w, h, base = WOODW) {
   const r = ramp(base); R(g, x, y, w, h, r.b);
   for (let xx = x, k = 0; xx < x + w; xx += 8, k++) { R(g, xx, y, 1, h, r.d); if (k % 5 === 2) R(g, xx + 1, y, 7, h, r.l); if (k % 7 === 4) R(g, xx + 1, y, 7, h, shadeOf(base)); for (let yy = y + 6 + (k * 13) % 17; yy < y + h; yy += 29) P(g, xx + 4, yy, r.dd); }
 }
 const shadeOf = (c) => ramp(c).d;
 // mái lá cọ khô: nhiều lớp tua so le, mép dưới lởm chởm
-function thatch(g, x0, x1, top, bottom, winter) {
+export function thatch(g, x0, x1, top, bottom, winter) {
   const s = ramp(STRAW);
   for (let y = top; y < bottom; y += 5) {
     const k = (y - top) / Math.max(1, bottom - top), ins = Math.round((1 - k) * 22);
@@ -53,8 +55,8 @@ function bunting(g, x0, x1, y, sag, cols) {
   }
 }
 // đèn lồng giấy tròn vắt dây (sáng khi tối ở drawBeachLight)
-const LANTERNS = [];
-function lanterns(g, x0, x1, y, sag) {
+export const LANTERNS = [];
+export function lanterns(g, x0, x1, y, sag) {
   g.strokeStyle = "#6a5040"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, y + sag * 2, x1, y); g.stroke();
   for (let x = x0 + 12, i = 0; x < x1 - 8; x += 22, i++) {
     const k = (x - x0) / (x1 - x0), yy = Math.round(y + 4 * sag * k * (1 - k)), c = ramp(["#ffe48a", "#ffb48a", "#fff0c8"][i % 3]);
@@ -62,7 +64,7 @@ function lanterns(g, x0, x1, y, sag) {
   }
 }
 // cây dừa: thân cong từng đốt, tán lá rủ, trái dừa
-function palm(g, x, top, lean, season) {
+export function palm(g, x, top, lean, season) {
   const tr = ramp("#a8805a"), winter = season === "winter";
   for (let y = B, i = 0; y > top; y -= 4, i++) { const k = (B - y) / (B - top), dx = Math.round(lean * k * k * 18); R(g, x + dx - 4, y - 4, 9, 4, i % 2 ? tr.b : tr.l); R(g, x + dx - 4, y - 1, 9, 1, tr.d); P(g, x + dx + 4, y - 3, tr.o); P(g, x + dx - 5, y - 3, tr.o); }
   const cx = x + Math.round(lean * 18), lf = ramp(winter ? "#5f8a6a" : season === "autumn" ? "#8aa04a" : "#4f9a52");
@@ -76,7 +78,7 @@ function palm(g, x, top, lean, season) {
   for (const dx of [-3, 2, 6]) ball(g, cx + dx - 1, top + 5, 2.5, 2.5, ramp("#7a5a3a"));
 }
 // biển chỉ đường gỗ trôi dạt hình mũi tên, quấn dây thừng
-function driftSign(g, x, text) {
+export function driftSign(g, x, text) {
   const wd = ramp(DRIFT), w = pixWidth(text, 2) + 16, bx = x - 12, y = 124;
   box(g, x - 2, y - 8, 5, B - y + 8, ramp("#9a8268")); R(g, x - 6, B - 4, 13, 4, "#8a7258");
   g.fillStyle = wd.o; g.beginPath(); g.moveTo(bx - 11, y + 10); g.lineTo(bx, y - 1); g.lineTo(bx + w + 1, y - 1); g.lineTo(bx + w + 3, y + 10); g.lineTo(bx + w + 1, y + 21); g.lineTo(bx, y + 21); g.fill();
@@ -87,7 +89,7 @@ function driftSign(g, x, text) {
   ball(g, x + 1, y - 10, 4, 3, ramp("#f6c8b8"));   // vỏ sò trên đầu cột
 }
 // đuốc tiki (sáng ở drawBeachLight)
-function tiki(g, x, winter) {
+export function tiki(g, x, winter) {
   const bm = ramp("#a8805a");
   R(g, x - 1, 60, 3, B - 60, bm.b); for (let y = 70; y < B; y += 10) R(g, x - 1, y, 3, 1, bm.d);
   box(g, x - 4, 50, 9, 12, ramp("#7a5a3a")); for (let y = 52; y < 62; y += 3) R(g, x - 4, y, 9, 1, ROPE);
@@ -102,14 +104,14 @@ function dreamcatcher(g, cx, cy, rr, col) {
   for (const dx of [-3, 0, 3]) { R(g, cx + dx, cy + rr, 1, 4 + Math.abs(dx), ROPE); E(g, cx + dx + 0.5, cy + rr + 7 + Math.abs(dx), 1.5, 3, c.l); }
 }
 // treo cây macramé: dây thắt nút, chậu cây rủ lá
-function plantHanger(g, x, y, len) {
+export function plantHanger(g, x, y, len) {
   for (const dx of [-4, 0, 4]) for (let i = 0; i < len; i += 3) P(g, x + Math.round(dx * i / len), y + i, (i / 3) % 3 === 0 ? ramp(CREAM).d : CREAM);
   box(g, x - 6, y + len, 13, 9, ramp(TERRA)); ball(g, x, y + len - 2, 7, 4, ramp("#4f9a52"), false);
   for (let i = 0; i < 4; i++) R(g, x - 6 + i * 4, y + len + 6, 1, 4 + i * 2, "#3f8a48");
 }
 
 // ---------- nền: đụn cát sau lưng, lối đi gỗ, bãi cát trước ----------
-function ground(g, season) {
+export function ground(g, season) {
   const winter = season === "winter", sd = ramp(winter ? "#ece6dc" : SAND);
   // đụn cát + cỏ biển phía sau (nhà che gần hết)
   for (let x = 0; x < BBW; x += 2) { const h = 8 + Math.round(Math.sin(x / 37) * 4 + Math.sin(x / 13) * 2); R(g, x, 160 - h, 2, h, sd.b); P(g, x, 160 - h, sd.l); }
@@ -129,7 +131,7 @@ function ground(g, season) {
 }
 
 // ---------- cổng BOHO BEACH + chòi macramé của Willow (58–302) ----------
-function beachGate(g, season) {
+export function beachGate(g, season) {
   const winter = season === "winter", dw = ramp(DRIFT);
   // hai cột gỗ trôi dạt cong cong
   for (const px of [62, 286]) { for (let y = 26; y < B; y += 2) { const dx = Math.round(Math.sin(y / 23 + px) * 2); R(g, px + dx, y, 10, 2, (y / 2) % 9 === 0 ? dw.d : dw.b); P(g, px + dx, y, dw.l); } }
@@ -165,7 +167,7 @@ function beachGate(g, season) {
 }
 
 // ---------- DRIFTWOOD: nhà ván quét vôi mái lá, cửa sổ tròn, ma-nơ-canh váy boho (330–644) ----------
-function dressForm(g, mx, col, trim) {
+export function dressForm(g, mx, col, trim) {
   const r = ramp(col), sk = ramp("#efe0cc");
   R(g, mx - 1, 134, 3, 10, "#8a6a4a"); R(g, mx - 7, 143, 15, 3, "#8a6a4a");
   R(g, mx - 2, 98, 5, 3, sk.d); E(g, mx, 96, 3, 2, sk.b);
@@ -214,7 +216,7 @@ function driftwood(g, season) {
 }
 
 // ---------- hai cây dừa + võng (656–776) ----------
-function palms(g, season) {
+export function palms(g, season) {
   palm(g, 668, 34, 0.6, season); palm(g, 760, 40, -0.5, season);
   // võng sọc buộc hai thân
   const y0 = 112, x0 = 676, x1 = 752, cols = [CORAL, CREAM, TEAL, "#ffe48a"];
@@ -270,7 +272,7 @@ function sandyToes(g, season) {
 }
 
 // ---------- bãi cát: đống lửa trại, khúc gỗ ngồi, ghế cứu hộ (1040–1320) ----------
-function beachEnd(g, season) {
+export function beachEnd(g, season) {
   const winter = season === "winter", dw = ramp(DRIFT);
   // khúc gỗ ngồi hai bên đống lửa
   for (const [x, w] of [[1092, 36], [1172, 36]]) { box(g, x, 168, w, 9, dw); E(g, x + w, 172, 3, 4.5, ramp("#d8c4a6").b); for (let i = 4; i < w - 2; i += 7) R(g, x + i, 170, 4, 1, dw.d); }
@@ -292,7 +294,9 @@ function beachEnd(g, season) {
   box(g, 1290, 178, 18, 12, ramp(winter ? "#ece6dc" : "#e8cc96")); R(g, 1290, 174, 4, 4, ramp("#e8cc96").b); R(g, 1297, 172, 4, 6, ramp("#e8cc96").b); R(g, 1304, 174, 4, 4, ramp("#e8cc96").b); R(g, 1298, 166, 1, 6, "#8a6a4a"); R(g, 1299, 166, 4, 3, CORAL);
 }
 
-export function drawBeach(season = "spring") {
+// ver: "new" = bản vẽ lại 07/12 (song/pho-4-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawBeach(season = "spring", ver = artOf("beach")) {
+  if (ver === "new") return drawBeachNew(season);
   LANTERNS.length = 0;
   const c = document.createElement("canvas"); c.width = BBW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
