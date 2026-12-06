@@ -41,6 +41,8 @@ button[disabled]{opacity:.5;cursor:default}
 #bubble .chips{margin-top:4px}
 .chip{display:inline-block;background:#ffe6ee;border:2px solid var(--pink2);border-radius:99px;padding:0 8px;margin:1px;font-size:18px;white-space:nowrap}
 .chip.s{background:#efe8ff;border-color:var(--lav)}
+.ti{width:16px;height:16px;image-rendering:pixelated;vertical-align:-2px}
+.items .tg{display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
 
 #sheet{position:fixed;inset:0;background:rgba(40,22,34,.5);display:grid;place-items:center;padding:14px;z-index:5}
 .card{--f:var(--cream);border-radius:16px;position:relative;padding:44px 22px 16px;max-width:600px;width:100%;max-height:calc(100dvh - 30px);overflow:auto;margin-top:10px}
@@ -132,7 +134,7 @@ button[disabled]{opacity:.5;cursor:default}
 
 <script type="module">
 import { QW, QH, FLOOR, LINA_X, ROSE_X, SPOT_X, DOOR_X, drawRoom, drawCounter, drawFloat, starPx } from "./tiem.js";
-import { stockOf, stockWith, stylesWith, themesWith, SHOP, canBuy, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, EMOJI, shiftRacks } from "./khach.js";
+import { stockOf, stockWith, stylesWith, themesWith, SHOP, canBuy, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, shiftRacks } from "./khach.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, buyRack, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang, useLang } from "./chu.js";
 import { shiftQuery, sendShift } from "../chung/ca-lam.js";
@@ -146,6 +148,7 @@ import { openCorner } from "../chung/goc-tiem-ui.js";
 import { iconURL } from "./icon.js";
 import { sfx as snd, pickSound, settings as SNDSET, step as SNDstep, music } from "./am-thanh.js";
 import { pts } from "./khach.js";
+import { tagImg, tagIconURL } from "../lumi-sparkle/icon-trend.js";   // 18 icon dịp + kiểu pixel vẽ sẵn bên Lumi Sparkle (chỉ đọc), thay emoji
 import { seen, markSeen, forget, guide, howTo, sceneRect } from "../chung/huong-dan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -300,7 +303,7 @@ function runGuide() {
   // khung nói nằm dưới, trừ khi nó che mất hàng biểu tượng của món (màn hình thấp) thì lên trên
   const r = best && best.getBoundingClientRect(), bh = document.querySelector(".hd-box")?.offsetHeight || 90;
   const place = r && r.bottom > innerHeight - bh - 14 ? "top" : "bot";
-  guide.say({ ...base, text: tr("g.item", { a: EMOJI[req.theme] + " " + t, b: EMOJI[req.style] + " " + st }), at: best, ring: true, place });
+  guide.say({ ...base, text: tr("g.item", { a: tagImg(req.theme) + " " + t, b: tagImg(req.style) + " " + st }), at: best, ring: true, place });
 }
 
 // ---------- trang Cách chơi (mở từ Menu) ----------
@@ -312,7 +315,7 @@ function showHowTo(back) {
   const ask = document.createElement("canvas"); ask.width = 72; ask.height = 100;
   { const c = ask.getContext("2d"); c.imageSmoothingEnabled = false; c.drawImage(toCanvas(drawLina({ ...look, expr: "smile" })), 0, 26, 72, 74, 0, 26, 72, 74);
     c.fillStyle = "#5a3a4a"; c.fillRect(14, 0, 44, 24); c.fillStyle = "#fff"; c.fillRect(16, 2, 40, 20); c.fillStyle = "#5a3a4a"; c.fillRect(33, 24, 6, 3);
-    c.font = "13px sans-serif"; c.textBaseline = "middle"; c.fillText(EMOJI[req.theme], 18, 12); c.fillText(EMOJI[req.style], 37, 12); }
+    [req.theme, req.style].forEach((k, i) => { const im = new Image(); im.onload = () => c.drawImage(im, 19 + i * 18, 4); im.src = tagIconURL(k); }); }
   const outfit = { top: STOCK.top[0], bottom: STOCK.bottom[0], shoes: STOCK.shoes[0] };
   const pick1 = thumb(bestOn("top", req));
   const full = crop(toCanvas(drawLina({ ...dressed(look, outfit), expr: "inLove" })), 0, 20, 72, 124);
@@ -351,7 +354,7 @@ function placeBubble() {
   b.hidden = false;
 }
 const fillAsk = (gst) => gst.line.replace("{t}", tr("themes." + gst.req.theme)).replace("{s}", tr("styles." + gst.req.style));
-const chips = (req) => `<span class="chip">${EMOJI[req.theme]} ${tr("themeT." + req.theme)}</span><span class="chip s">${EMOJI[req.style]} ${tr("styles." + req.style)}</span>`;
+const chips = (req) => `<span class="chip">${tagImg(req.theme)} ${tr("themeT." + req.theme)}</span><span class="chip s">${tagImg(req.style)} ${tr("styles." + req.style)}</span>`;
 $("bubble").addEventListener("pointerdown", () => { const gst = shift && shift.guest; if (gst && gst.state === "wait") openStudio(); });
 
 // ---------- chạm ----------
@@ -380,7 +383,7 @@ function renderStudio() {
   $("tabs").innerHTML = RACKS.map((k) => `<button data-tab="${k}" aria-pressed="${k === tab}" class="${pickO[k] ? "has" : ""}">${tr("racks." + k)}</button>`).join("");
   const list = STOCK[tab];
   $("items").innerHTML = (tab === "acc" ? `<button data-code="" aria-pressed="${!pickO.acc}"><canvas width="1" height="1"></canvas>${tr("none")}</button>` : "") +
-    list.map((c) => { const it = itemOf(c); return `<button data-code="${c}" aria-pressed="${pickO[tab] === c}" class="${it.rarity}">${it.rarity !== "common" ? `<span class="rr">${tr("rarity." + it.rarity)}</span>` : ""}<canvas data-th="${c}"></canvas>${it.name}<span class="tg">${[...it.themes, ...it.styles].map((t) => EMOJI[t] || "").join("")}</span></button>`; }).join("");
+    list.map((c) => { const it = itemOf(c); return `<button data-code="${c}" aria-pressed="${pickO[tab] === c}" class="${it.rarity}">${it.rarity !== "common" ? `<span class="rr">${tr("rarity." + it.rarity)}</span>` : ""}<canvas data-th="${c}"></canvas>${it.name}<span class="tg">${[...it.themes, ...it.styles].map((t) => tagImg(t)).join("")}</span></button>`; }).join("");
   for (const c of $("items").querySelectorAll("canvas[data-th]")) { const t = thumb(c.dataset.th); c.width = t.width; c.height = t.height; c.getContext("2d").drawImage(t, 0, 0); }
   const mc = $("mirror"), m = mc.getContext("2d");
   m.clearRect(0, 0, W, H);
@@ -415,7 +418,7 @@ function finishGuest() {
   if (tut) tutPraise = true;
   gst.outfit = { ...pickO }; gst.stars = s.stars; gst.state = "pay"; gst.t = 0;
   gst.expr = s.stars === 3 ? "inLove" : s.stars === 2 ? "happy" : "speechless";
-  gst.reply = `${pick(tr("r" + s.stars))}<div class="chips"><span class="chip">🛍️ ${tr("boughtN", { n: pay.n, m: pay.of })}</span></div>`;
+  gst.reply = `${pick(tr("r" + s.stars))}<div class="chips"><span class="chip"><img class="ti" alt="" src="${iconURL("prettyBags")}"> ${tr("boughtN", { n: pay.n, m: pay.of })}</span></div>`;
   shift.done.push({ stars: s.stars, sales: pay.sales, tip: pay.tip });
   shift.earned += pay.sales + pay.tip;
   const cx = gst.x + W / 2, t0 = performance.now();
@@ -603,7 +606,7 @@ function showSummary() {
   sheet(`<div class="ttl px">${tr("sumT")}</div><h3>${tr("sumP", { n: save.day })}</h3>
     <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("stars")}</span><b>${s.stars} ★</b><span>${tr("sales")}</span><b>${s.sales}</b><span>${tr("tips")}</span><b>${s.tips}</b>
     <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
-    ${best ? `<p>★ ${tr("best")}</p>` : ""}${after.level > before.level ? `<p>🎉 ${tr("lvUp", { n: after.level, g: after.guests })}</p>` : ""}
+    ${best ? `<p>★ ${tr("best")}</p>` : ""}${after.level > before.level ? `<p>${tagImg("party")} ${tr("lvUp", { n: after.level, g: after.guests })}</p>` : ""}
     <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
   sfx(after.level > before.level ? "lvup" : "win");
   $("sheetCard").querySelector("[data-next]").onclick = () => {
