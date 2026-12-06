@@ -30,7 +30,10 @@ const JUNO = { ...BLANK, skin: "#e3ad88", eye: "#5a3a4a", hair: { id: "bob", col
   shoes: { id: "platformSneakers" }, earrings: { id: "hoop" }, necklace: { id: "chainN" }, clip: { id: "xPins" } };
 export const junoPic = (expr = "smile") => pic("juno:" + expr, () => toCanvas(drawLina({ ...JUNO, expr })));
 
-// ảnh nhỏ từng món: mặc lên một người mẫu rồi cắt quanh chỗ món đó
+// ảnh món dùng trong game: icon vẽ sẵn của kho đồ Fashionista (icon/hinh/ô/tên.png, 256 × 256, nền trong).
+// Clair 06/12: ảnh cắt từ người mẫu khó nhìn, dùng bản kho đồ vẽ. Món nào chưa có icon thì lùi về thumb() bên dưới.
+export const iconUrl = (code) => { const [slot, id] = code.split("/"); return `../fashionista/icon/hinh/${slot}/${id}.png`; };
+// ảnh nhỏ từng món (dự phòng): mặc lên một người mẫu rồi cắt quanh chỗ món đó
 const BASE = { ...BLANK, skin: DEFAULT_LOOK.skin, eye: DEFAULT_LOOK.eye, hair: { id: "pixie", color: "#b9805a" },
   top: { id: "tee" }, skirt: { id: "pleated" }, shoes: { id: "sneakers" } };
 export function thumb(code) {

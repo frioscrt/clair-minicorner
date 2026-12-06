@@ -72,7 +72,7 @@ button[disabled]{opacity:.5;cursor:default}
 /* món trên kệ trưng bày */
 .item{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 18px;background:transparent;border:0;box-shadow:none;border-radius:3px}
 .item:active{transform:none;box-shadow:none}
-.item img{image-rendering:pixelated;width:58px;height:58px;object-fit:contain;filter:drop-shadow(1px 1.5px 0 rgba(90,58,74,.25));transition:transform .15s}
+.item img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(1px 1.5px 0 rgba(90,58,74,.25));transition:transform .15s}
 .item:hover img{transform:translateY(-2px)}
 .item .tg{position:absolute;top:3px;left:3px;right:3px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}.item .tg .chip{font-size:8.5px;padding:0 3px;margin:0}
 .item .nm{position:absolute;bottom:3px;left:4px;right:4px;font-size:8.5px;line-height:1;text-align:center;color:var(--ink2)}
@@ -91,7 +91,7 @@ button[disabled]{opacity:.5;cursor:default}
 .card .b{background:repeating-linear-gradient(45deg,#c9b6ff 0 4px,#bba6f6 4px 8px);display:grid;place-items:center;color:#fff;font-size:14px}
 .card .b::before{content:"✦";text-shadow:0 1px 0 #6e5a9a}
 .card .f{background:var(--cream);transform:rotateY(180deg);display:grid;place-items:center}
-.card .f img{image-rendering:pixelated;max-width:86%;max-height:86%;object-fit:contain}
+.card .f img{max-width:92%;max-height:92%;object-fit:contain}
 .card.done .f{background:#f0fff2;border-color:#33805c}
 .card.oops .f{background:#fff0f3;border-color:#c9617f}
 .side{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:10px;color:#fff}
@@ -101,7 +101,7 @@ button[disabled]{opacity:.5;cursor:default}
 .lives i.gone{opacity:.25}
 .polaroid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-2deg);background:#fff;padding:6px 6px 8px;box-shadow:2px 3px 0 rgba(0,0,0,.35);border:1px solid #d8c8c0;text-align:center;z-index:4;font-size:12px;animation:pop .25s ease-out}
 .polaroid .ad{display:flex;gap:2px;background:#ffe6ee;padding:6px 8px;border:1px solid #f0c8d4;align-items:flex-end}
-.polaroid .ad img{image-rendering:pixelated;height:52px;width:auto}
+.polaroid .ad img{height:56px;width:56px}
 .polaroid .cap{margin-top:3px}
 .polaroid .row{display:flex;justify-content:center;margin-top:4px}
 .shot{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-2deg);--f:#fff;padding:6px 10px;text-align:center;font-size:15px;z-index:4}
@@ -153,7 +153,7 @@ import { dayPlan, grade, levelOf, payFor, stockFor, itemOf, EMOJI, COLLECTIONS, 
 import { cardItems, newBoard, flip, hide, gridFor } from "./lat-hinh.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup } from "./luu.js";
 import { tr, getLang, setLang } from "./chu.js";
-import { linaPic, junoPic, thumb, H } from "./nguoi.js";
+import { linaPic, junoPic, thumb, iconUrl, H } from "./nguoi.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"), layer = $("layer"), g = $("cv").getContext("2d");
@@ -182,7 +182,9 @@ function newDay() {
 }
 
 // ---------- vẽ ----------
-const imgOf = (code) => thumb(code).toDataURL();
+const imgOf = (code) => iconUrl(code);
+// icon chưa có (hoặc tải hỏng) thì thay bằng ảnh cắt từ người mẫu
+document.addEventListener("error", (e) => { const im = e.target; if (im.tagName === "IMG" && im.dataset.code && !im.dataset.fb) { im.dataset.fb = 1; im.src = thumb(im.dataset.code).toDataURL(); } }, true);
 const tagName = (t) => tr("tag." + t);
 const tagChip = (t, hit) => `<span class="chip${hit ? " hit" : ""}">${EMOJI[t] || ""} ${tagName(t)}</span>`;
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -251,7 +253,7 @@ function quiz(ci, qi) {
     const b = document.createElement("button");
     b.className = "item " + it.rarity; b.dataset.code = code;
     Object.assign(b.style, { left: c.x + "px", top: c.y + "px", width: c.w + "px", height: c.h + "px" });
-    b.innerHTML = `<img alt="${it.name}" src="${imgOf(code)}"><span class="nm">${it.name}</span>`;
+    b.innerHTML = `<img alt="${it.name}" data-code="${code}" src="${imgOf(code)}"><span class="nm">${it.name}</span>`;
     layer.appendChild(b);
     return b;
   });
@@ -280,7 +282,7 @@ function collectionDone(ci) {
   // bày lại 4 món đúng của bộ lên kệ
   col.questions.forEach((q, i) => {
     const c = CUBBY(i), it = itemOf(q.answer), mine = day.answers[ci][i] === q.answer;
-    el(`<img alt="" src="${imgOf(q.answer)}"><span class="stamp">${mine ? "✅" : "❌"}</span><span class="nm">${it.name}</span>`, "item " + it.rarity,
+    el(`<img alt="" data-code="${q.answer}" src="${imgOf(q.answer)}"><span class="stamp">${mine ? "✅" : "❌"}</span><span class="nm">${it.name}</span>`, "item " + it.rarity,
       { left: c.x, top: c.y, width: c.w, height: c.h });
   });
   const last = ci + 1 >= COLLECTIONS;
@@ -314,7 +316,7 @@ function studio(ci) {
   const els = b.cards.map((c, i) => {
     const d = document.createElement("button");
     d.className = "card"; d.dataset.i = i; d.setAttribute("aria-label", "card " + (i + 1));
-    d.innerHTML = `<span class="b"></span><span class="f"><img alt="" src="${imgOf(c.code)}"></span>`;
+    d.innerHTML = `<span class="b"></span><span class="f"><img alt="" data-code="${c.code}" src="${imgOf(c.code)}"></span>`;
     grid.appendChild(d);
     return d;
   });
@@ -344,7 +346,7 @@ async function adDone(ci, win, passed, col) {
   const next = passed[passed.indexOf(ci) + 1];
   const nextBtn = `<div class="row"><button class="pink" data-next>${next != null ? tr("next") : tr("sumT")} ▸</button></div>`;
   // thắng: in ra tấm ảnh quảng cáo có 4 món của bộ sưu tập
-  const s = win ? el(`<div class="ad">${col.questions.map((q) => `<img alt="" src="${imgOf(q.answer)}">`).join("")}</div>
+  const s = win ? el(`<div class="ad">${col.questions.map((q) => `<img alt="" data-code="${q.answer}" src="${imgOf(q.answer)}">`).join("")}</div>
       <div class="cap">${tr("adWin")} · ${trendText(col.tags)}</div>${nextBtn}`, "polaroid") : el(`${tr(win ? "adWin" : "adLose")}<small>${trendText(col.tags)}</small><div class="row"><button class="pink" data-next>${next != null ? tr("next") : tr("sumT")} ▸</button></div>`, "shot px");
   s.querySelector("[data-next]").onclick = () => (next != null ? studio(next) : showSummary());
 }
