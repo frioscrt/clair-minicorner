@@ -1,0 +1,268 @@
+# Prompt ChatGPT vẽ tham khảo · Các cảnh của Fashionista
+
+Mười tờ, mỗi tờ một tin nhắn, gửi cùng một cuộc trò chuyện để nét giống nhau. Mọi prompt đã ghép sẵn khuôn luật vẽ chung (mục 7 trong `luat-ve-chung.md`), cậu chỉ cần chép cả khung.
+
+**Đính kèm ảnh cảnh hiện tại** (thư mục dự án `fashionista/canh-hien-tai/`) cùng prompt, kèm câu: *"Keep this layout and these objects, redraw it in the style below."* ChatGPT sẽ giữ đúng chỗ cửa, chỗ đồ, nên tớ vẽ lại không lệch vùng chạm trong game.
+
+Thứ tự nên làm: Tờ 4 → 5 (căn hộ là cảnh cậu nhìn nhiều nhất) → 2 → 3 → 6 → 7 → 8 → 9 → 10. Tờ 1 (bản đồ) gửi lúc nào cũng được, nhưng bản đồ là tính năng mới, tớ chỉ vẽ sau khi cậu chốt chia khu.
+
+Nhận ảnh về thì soát nhanh: viền có đen không, có chỗ mờ/chuyển màu mịn không, chữ trên bảng hiệu có sai không (LUMI BOUTIQUE, LUMIS CAFE, LUMI HOME, LUMI RUNWAY, MAPLE HOUSE), có lỡ vẽ người không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project.
+
+**Khi vẽ lại:** ảnh AI không đưa thẳng vào game. Tớ vẽ lại bằng code, mỗi phiên một tờ. Bản cũ giữ nguyên, không xoá; mỗi cảnh có ảnh trước / sau đặt cạnh nhau để cậu chọn giữ bản nào cho từng cảnh.
+
+---
+
+## Tờ 1 · Bản đồ Port Lumi nhìn từ trên (mới, cho tính năng bản đồ)
+
+Tính năng mới cậu muốn: bản đồ nhìn từ trên chia khu, chạm khu nào thì vào khu đó, trong khu Lina vẫn đi ngang như bây giờ. Tờ này để tớ có hình mẫu vẽ bản đồ. Danh sách khu dưới đây tớ tạm đặt (2 khu đang có + 4 khu style đã bàn cho Đợt 3, khoá); cậu muốn đổi khu nào thì sửa trong prompt trước khi gửi.
+
+```
+Draw one 3:2 reference image titled "Port Lumi — Town Map (Pixel)". It is a cute top-down (bird's-eye, slightly tilted like a cozy mobile game world map) map of a small seaside town called Port Lumi. No people or animals anywhere (characters are drawn separately and walk in front).
+
+The sea is along the bottom and right edges (soft blue water, a few white wave pixels, a small sailboat, a little wooden pier). Paths are cream paving-stone roads with green grass and round pastel trees between zones. Each zone is a clearly separated island-like block with its own little buildings seen from above (roofs visible), and a rounded wooden name plate.
+
+Zones:
+1. "Main Street" (center-left, open): a row of 4 buildings: a peach brick apartment house with a teal door, a mint boutique with a pink-white striped awning, a butter-yellow café with a navy sign, and a small seaside park with a white fence, a pink blossom tree and a bench facing the sea.
+2. "Maple Lane" (upper center, open): a lilac house with a small garden and a swing, a cream furniture shop with a mint awning, and a lavender fashion show hall with a red carpet and light bulbs around its sign.
+3. "Vintage Market" (upper left, locked): market stalls with brown-cream awnings, covered by a soft white cloud with a small padlock.
+4. "Neon Y2K" (upper right, locked): small pink-purple shops with heart and star signs, covered by a cloud with a padlock.
+5. "Glass Office" (left, locked): two small glass towers, covered by a cloud with a padlock.
+6. "Boho Beach" (lower right by the sea, locked): beach huts, palm trees and rattan umbrellas, covered by a cloud with a padlock.
+
+Open zones are bright and detailed; locked zones are slightly faded under their cloud. Add a small compass rose in a corner. Keep all name plates short and spelled exactly as above.
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the card grid and front-view rules: it is one single top-down map filling the image, with just the title bar on top.)
+```
+
+---
+
+## Tờ 2 · Phố chính Port Lumi: mặt tiền từng toà và đồ trên phố
+
+Phố dài gấp 6 lần chiều cao, ChatGPT không vẽ nổi một dải dài như vậy cho rõ, nên tách mỗi toà một ô. Đính kèm ảnh `canh-hien-tai/pho-chinh.png` khi gửi để ChatGPT giữ đúng bố cục.
+
+```
+Draw a reference sheet titled "Port Lumi Main Street — Buildings & Street Props (Pixel)". It shows the ground floor of each building on a side-view 2D game street, seen straight from the front, daytime spring. Only the ground floor and a thin strip of the upper floor show. Shop doors are about 1.3 times the height of a standing person. No people or animals anywhere (characters are drawn separately and walk in front). Windows show plain light sky-blue glass (the real sky is drawn separately).
+
+Row "Buildings" (wide cards, same scale, each building sits on a strip of beige square-tiled sidewalk):
+- Lina's House No.12: peach-pink brick wall, a tall arched double door in teal-blue with an arched glass top and two small wall lamps, a white house-number plate "12", two white-framed windows with flower boxes (one yellow-framed, one lilac-framed), a red mailbox on a post, a potted plant, three upper windows with flower boxes peeking at the top edge.
+- Lumi Boutique: mint-green vertical-plank wall, a cream sign "LUMI BOUTIQUE" with a small pink bow, a pink-white striped awning with a scalloped edge, a big display window with two dress mannequins (pink dress, lavender dress) and gift boxes, a glass double door with gold handles, a white planter with pink flowers.
+- Lumis Café: butter-yellow clapboard wall, a navy sign "LUMIS CAFE" in cream letters, a teal-white striped awning, a big window with a pastry shelf (cakes with cherries, bread), a wooden door with a glass top, a small chalkboard menu stand.
+- Seaside Park Corner: a white picket fence, the sea behind it, a big pink blossom tree, a wooden bench, a small tulip flower bed, green grass strip.
+
+Row "Street props": Street Lamp (tall navy post, cream lantern) · Signpost "MAPLE LN" (wooden post, teal arrow sign pointing left) · Café Table & Two Chairs (teal chairs, small round table with a cup) · Mailbox · Potted Plant · Sidewalk Tile & Road Strip (beige tiles, grey road with white dashes)
+Row "Big tree, 4 seasons": Spring Tree (pink blossoms) · Summer Tree (deep green) · Autumn Tree (orange-red) · Winter Tree (bare branches with snow)
+Row "Roof snow & falling things": Snow Cap on an awning · Falling Petals · Falling Leaves · Snowflakes
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+```
+
+---
+
+## Tờ 3 · Maple Lane: mặt tiền từng toà
+
+Đính kèm `canh-hien-tai/maple-lane.png` khi gửi.
+
+```
+Draw a reference sheet titled "Maple Lane — Buildings (Pixel)". Same style and scale as the "Port Lumi Main Street" sheet: ground floor of each building on a side-view 2D game street, front view, daytime spring, beige tiled sidewalk strip under each. Shop doors are about 1.3 times the height of a standing person. No people or animals anywhere (characters are drawn separately and walk in front). Windows show plain light sky-blue glass.
+
+Row "Buildings" (wide cards):
+- Maple House, for sale: a lilac clapboard house with windows boarded up with wooden planks, a small door, and a white "FOR SALE" sign on two posts with a gold coin and "1500".
+- Maple House, bought: the same house repainted pink, windows with flower boxes, a wreath on the door, a mailbox reading "LINA".
+- Lumi Home (furniture shop): cream timber-frame wall with wooden beams, a green sign "LUMI HOME" with a tiny house icon, a mint-white striped awning, a big display window showing a small model room (pink striped wall, a mint sofa with yellow and pink cushions, a floor lamp, a potted plant, a little white cabinet with a vase, a framed picture), a wooden double door with glass tops, a stool with a potted plant.
+- Lumi Runway (fashion battle hall): lavender wall, a pink sign "LUMI RUNWAY" framed with small light bulbs and two gold sparkles, a lavender-white striped awning, a display window with a tiny dark stage, red curtains, a pink catwalk, a spotlight and a small model, a gold double door with stars, a red carpet with two gold posts and a velvet rope, a small "VS" poster with two fashion silhouettes.
+Row "Props": Signpost "PORT LUMI" (arrow pointing right) · OPEN sign · CLOSED sign · Corner Tree with grass patch
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+```
+
+---
+
+## Tờ 4 · Căn hộ của Lina (một cảnh, đồ đạc kiểu Cozy)
+
+Đính kèm `canh-hien-tai/can-ho.png`. Tờ này lo vỏ phòng (tường, sàn, cửa, cửa sổ) và cách xếp đồ; từng món đồ đạc vẽ kỹ ở Tờ 5.
+
+```
+Draw one wide 2:1 reference image titled "Lina's Apartment — Room Reference (Pixel)". It is a small cozy bedroom seen straight from the front, like a side-view 2D game room. No people or animals anywhere (characters are drawn separately and walk in front). Daytime.
+
+From left to right:
+- Walls: warm peach wallpaper with soft vertical stripes, a slightly darker peach band near the bottom, a cream baseboard, honey wood plank floor.
+- Far left: the front door: wooden frame, teal-blue door with a round porthole window and a gold knob, a pink doormat; a small yellow bag hanging on a hook beside it.
+- A wooden single bed with a pink polka-dot blanket and a white pillow; a small wooden nightstand with a pink lamp; a little shelf with tiny bottles; a framed sea picture and a round wall clock.
+- Center: a white-framed window with pink curtains tied with gold bands (glass shows plain sky blue), a wide white sill.
+- A white vanity table with an oval mirror and tiny bottles; a cactus in a terracotta pot; a small blue rug.
+- Right: a tall two-door wooden wardrobe with gold handles and two hat boxes on top.
+
+Leave the floor in front clear: a character about as tall as the wardrobe will walk there.
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the grid layout rule: it is one single scene filling the image, with just the title bar on top.)
+```
+
+---
+
+## Tờ 5 · Đồ đạc 4 bộ (Cozy, Pastel Princess, Mint Modern, Vintage)
+
+40 món, đúng 10 chỗ x 4 bộ đang có trong game. Đính kèm `canh-hien-tai/noi-that-4-bo.png`.
+
+```
+Draw a reference sheet titled "Lina's Room — Furniture Sets (Pixel)". Every item is front view, as it would stand against the back wall of a side-view 2D game room. Same scale across the whole sheet: the wardrobe is the tallest item, about as tall as a standing person.
+
+Columns (same in every row): Bed · Wardrobe · Vanity (mirror + table) · Nightstand with Lamp · Potted Plant · Wall Picture · Wall Shelf · Wall Clock · Rug · Window Curtains
+
+Row "Cozy": honey wood bed with pink polka-dot blanket · two-door honey wood wardrobe with hat boxes on top · white vanity with oval mirror · wooden nightstand with pink lamp · cactus in terracotta pot · sea sunset picture in wooden frame · small wooden shelf with bottles · round wooden clock · blue striped rug · pink curtains with gold tie-backs
+Row "Pastel Princess": white arched headboard with gold trim and a pink heart, pink heart blanket with lace edge, footboard with gold balls · white-pink wardrobe with gold crown on top and heart panels · arched gold mirror with a crown, pink table with a lace skirt to the floor · white nightstand with a pink lamp · rose bush in a gold pot on legs · gold rounded frame with a pink castle picture · white shelf with tiny perfume bottles · pink heart-shaped clock · pink rug with hearts · pale pink sheer curtains with gold rod
+Row "Mint Modern": low platform bed with grey padded headboard, mint blanket, white and grey pillows · tall mint wardrobe with long silver handles, a small plant on top · round mirror on a stand, white table with mint drawers and thin metal legs · white cube nightstand with a white dome lamp · cactus in round white pot · thin black frame with a simple shapes artwork · white floating shelf · minimal white square clock · grey-mint striped rug · mint curtains
+Row "Vintage": dark walnut bed with knobbed posts, carved headboard, burgundy blanket with cream pattern · dark walnut carved wardrobe with arched top and a burgundy hat box · dark wood arched mirror, curved-leg table with brass knobs · walnut nightstand with a green banker's lamp · fern in a copper pot · oval dark-gold frame with a flower vase painting · walnut shelf with old books · brass clock with a pendulum · burgundy patterned rug · burgundy velvet curtains with gold fringe
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+```
+
+---
+
+## Tờ 6 · Maple House bên trong: phòng thay đồ, phòng ngủ, vườn
+
+Nhà rộng gấp 5,5 lần chiều cao nên chia 3 khung xếp chồng, mỗi khung một phòng. Đính kèm `canh-hien-tai/maple-house.png`.
+
+```
+Draw a reference sheet titled "Maple House — Inside (Pixel)". It has three wide horizontal panels stacked from top to bottom, each one a side-view 2D game room seen straight from the front, daytime. No people or animals anywhere (characters are drawn separately and walk in front). Leave the floor in front clear for a walking character.
+
+Panel 1 "Dressing Room": lavender striped wallpaper, light herringbone wood floor, two pink pendant lamps and a lavender spotlight rail. Left to right: a mint front door with a round porthole window and a gold knob; a pink door with a small "SEWING" sign above and a spool of thread and scissors on it; a butter-yellow door with a small "GALLERY" sign above and a tiny framed picture on it; a gold full-length oval mirror on a stand; a big open white wardrobe with a rail of colorful clothes, a purple handbag, a pink hat box, a yellow box, and two shelves of shoes; three small round white platforms on the floor with number plates 1, 2, 3 (for mannequins drawn separately); a white archway at the right edge.
+Panel 2 "Bedroom": cream wall with small pink dots, same floor, a white-framed window with pink curtains (glass plain sky blue). The furniture is empty here (drawn separately): just show the empty room shell, the window, and a glass garden door on the right.
+Panel 3 "Garden": open blue sky with two small clouds, a white picket fence with round green bushes behind it, green grass, a stepping-stone path, a long wooden flower bed with pink and yellow tulips, a white stone bird bath, a wooden swing frame with a pink seat and a string of tiny lights, a big pink blossom tree on the right, a small green name plate "MAPLE HOUSE" on the fence.
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the card grid: use the panels described above, each with a short English label under it, plus the title bar on top.)
+```
+
+---
+
+## Tờ 7 · Phòng may
+
+Đính kèm `canh-hien-tai/phong-may.png`.
+
+```
+Draw one wide 2:1 reference image titled "Maple House — Sewing Room (Pixel)". A cozy sewing room seen straight from the front, side-view 2D game room, daytime. No people or animals anywhere (characters are drawn separately and walk in front).
+
+- Walls: pale pink wallpaper with small dots, a pink ceiling trim with a string of pastel bunting flags, cream baseboard, light herringbone wood floor with a round pink rug.
+- Far left: a pink door with a small "SEWING" sign above it.
+- A wooden fabric shelf with 3 shelves holding 6 fabric rolls lying sideways, each with a visible pattern: cream cotton with pink dots, blue denim, pink lace, lavender silk, brown wool, pale blue tulle with dots; a small "FABRIC" sign and a yellow price tag "20".
+- A wooden wall board holding 12 spools of colored thread.
+- A white sewing table with a pastel pink sewing machine labeled "LUMI", a small lavender clamp lamp, a red pincushion, a yellow stool, a basket of fabric scraps under it.
+- A dress form wearing a half-finished pink dress with pins and a yellow measuring tape.
+- A cork board with pinned dress sketches and one blue blueprint, a small "PATTERN" sign.
+- A long wooden cutting table with an open pattern book labeled "PATTERNS", a ruler, scissors, and three fabric boxes underneath (blue, pink, tan).
+- An ironing board with a mint iron and a little steam; a potted plant at the far right.
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the grid layout rule: it is one single scene filling the image, with just the title bar on top.)
+```
+
+---
+
+## Tờ 8 · Phòng trưng bày ảnh
+
+Đính kèm `canh-hien-tai/phong-trung-bay.png`. Ảnh trong khung do game tự vẽ nên ChatGPT chỉ cần vẽ khung.
+
+```
+Draw a reference sheet titled "Maple House — Photo Gallery (Pixel)". A small museum-like hallway seen straight from the front, side-view 2D game room. No people or animals anywhere (characters are drawn separately and walk in front).
+
+Top panel (wide, the room): warm cream wall with a thin wooden picture rail, a soft pink wainscot with framed panels at the bottom, a pastel pink-and-lavender checkered floor, a lavender spotlight track on the ceiling with small spotlights. A row of 10 empty picture frames on the wall, each with a small brass plate under it, red velvet ropes on gold posts in front. A butter-yellow door with a "GALLERY" sign on the far left. At the far right: a white pedestal with a pink camera on it and a plate "KAI", a small plaque with a gold star, a tall plant in a pink pot.
+
+Bottom row of cards "Frames" (portrait frames, 4:5, empty inside): Wooden Frame (1 star) · Silver Frame (2 stars) · Gold Frame with a pink bow (3 stars) · Empty Frame with a small pink camera in the middle · Locked Frame (grey with a "?") · Brass Plate with 3 small stars
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the card grid: use the panels described above, each with a short English label under it, plus the title bar on top.)
+```
+
+---
+
+## Tờ 9 · Ba phông nhỏ sau lưng Lina: phòng thử đồ, trong Lumi Boutique, sân khấu Lumi Runway
+
+Ba cảnh này nhỏ, Lina đứng giữa che gần hết, nên chỉ cần phông.
+
+```
+Draw a reference sheet titled "Fashionista — Small Backdrops (Pixel)". Three panels side by side, each a backdrop that a character will stand in the middle of. No people or animals anywhere (characters are drawn separately and walk in front). Keep the center of each panel simple; put the details around the edges.
+
+Panel 1 "Fitting Room" (portrait, about 2:3): cream wall with soft pink vertical stripes, a tall arched mirror with a gold frame and a small pink bow on top in the center, pink stage curtains on both sides tied with gold bands, a pink scalloped valance at the top, a pink-and-cream checkered floor, a round lavender platform with a gold rim in front.
+Panel 2 "Lumi Boutique Inside" (portrait, about 2:3): pale mint wall with soft stripes and a teal top trim, a small gold chandelier, a wooden clothing rack on each side with colorful hanging tops and folded clothes, an oval gold mirror in the center, a honey wood floor, an oval pink rug.
+Panel 3 "Runway Stage" (landscape, about 4:3): a dark plum stage with a darker striped back wall, deep pink curtains on both sides, a pink scalloped valance, a row of small warm light bulbs, a pale pink catwalk floor with light bulbs along the front edge, two soft spotlight cones, a pink round "VS" badge in the middle.
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the card grid: use the panels described above, each with a short English label under it, plus the title bar on top.)
+```
+
+---
+
+## Tờ 10 · Sáu phông ảnh chụp với Kai
+
+Đính kèm `canh-hien-tai/phong-anh-chup.png`.
+
+```
+Draw a reference sheet titled "Photo Shoot Backdrops (Pixel)". Six portrait cards (4:5), each a photo backdrop that a standing character will be placed in the center of, feet near the bottom. No people or animals anywhere (characters are drawn separately and walk in front). Keep the center calm and readable; details go to the sides and top.
+
+Row 1: Park (blue sky, soft clouds, two round blossom trees, green lawn with tiny flowers, a pink-white checkered picnic blanket and a wicker basket) · City Street (pastel buildings in peach, mint and lilac with many windows, a shop with a pink striped awning, a street lamp, grey pavement) · Café (cream striped wall, a wooden window with sky, a dark chalkboard menu, a string of warm bulbs, a wooden wainscot, a small round table with a pink cup)
+Row 2: Beach (blue sky, a sun, calm sea with white wave pixels, sand, a pink-white beach umbrella, a seashell) · Night Stage (dark purple, three spotlight cones, colorful bunting lights, sparkles, a striped stage floor) · Wedding Garden (sky, green hedge, a white arch covered in pink roses, a cream aisle path on grass)
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+```
