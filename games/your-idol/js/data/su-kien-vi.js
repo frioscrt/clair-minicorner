@@ -34,7 +34,7 @@ export const EVENT_UI = {
   fail: "Không như ý",
   energy: "−{n} năng lượng",
   skill: "{skill} {lv}",
-  fx: { money: " đ", rep: "Uy tín", mood: "Tâm trạng", hot: "Độ hot", fol: "follower", energy: "năng lượng" },
+  fx: { money: " đ", rep: "Uy tín", mood: "Tâm trạng", hot: "Độ hot", fol: "follower", energy: "năng lượng", vote: "điểm bình chọn" },
   sleepWarn: "Còn {n} tin nhắn chờ cậu trả lời. Tin nào để quá đêm mai là hết hạn.",
 };
 

@@ -6,10 +6,11 @@ import { morningEvents, expireEvents } from "./events.js";
 import { clamp } from "./rand.js";
 import { startMoney, earn, adsFor } from "./money.js";
 import { chapterNight } from "./chapters.js";
+import { seasonNight } from "./season.js";
 
 export const SAVE_KEY = "minicorner-yourIdol-v1";
 
-export function newGame({ name, handle, niche, look }, rnd = Math.random) {
+export function newGame({ name, handle, niche, look, bonus = null }, rnd = Math.random) {
   const s = {
     v: 1, day: 1, name, handle, niche, look,
     followers: 0, money: 0, energy: 3, rep: 50, hot: 0, mood: 70,
@@ -22,6 +23,7 @@ export function newGame({ name, handle, niche, look }, rnd = Math.random) {
     history: [], // mỗi đêm một dòng { day, followers, gained, posts } cho Lịch + Thống kê
     today: null,
   };
+  if (bonus) { s.skills = { ...s.skills, ...bonus }; s.bonus = { ...bonus }; }
   startMoney(s);
   s.trends = firstTrends(rnd, niche);
   startDay(s, rnd);
@@ -50,6 +52,7 @@ export function sleep(s, rnd = Math.random) {
   const ads = adsFor(s);
   if (ads) earn(s, ads, { k: "ads" });
   chapterNight(s);
+  seasonNight(s);
   s.bought = [];
   if (s.energy > 0) s.mood += 6;
   s.mood = clamp(Math.round(s.mood + (60 - s.mood) * 0.2), 0, 100);
