@@ -266,3 +266,27 @@ STYLE RULES (follow strictly):
 - Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
 ```
+
+---
+
+## Tờ 11 · Sảnh Lumi Runway (mới, Clair dặn 06/12: toà nào vào được cũng có sảnh)
+
+Bây giờ chạm Lumi Runway là hiện thẳng bảng chọn đối thủ, chưa có bên trong. Tờ này là sảnh nhìn ngang để Lina đi vào như phòng may. Tớ định chỗ chạm: bảng áp phích đối thủ (xem danh sách đối thủ), cửa sân khấu có rèm (vào thi), tủ cúp (các trận đã thắng), quầy lễ tân, cửa ra phố bên trái. Không cần đính kèm ảnh, chỉ cần gửi kèm ảnh mặt tiền Runway ở tờ 3 nếu còn trong cuộc trò chuyện.
+
+```
+Draw a reference sheet titled "Lumi Runway — Lobby (Pixel)". The entrance lobby of a small, glamorous fashion show hall, seen straight from the front, side-view 2D game room (like a cozy side-scrolling game interior, the floor is a strip along the bottom). No people or animals anywhere (characters are drawn separately and walk in front).
+
+Top panel (wide, about 3:1, the room, left to right): a lavender exit door with a small "EXIT" plate on the far left · a curved reception desk in cream and gold with a pink "LUMI RUNWAY" sign on its front and a small bell and flower vase on top · a big poster board on the wall with 5 portrait poster frames in a row (empty inside, each with a small name plate) and a pink "VS" badge above them · a glass trophy cabinet with gold cups, a crown and small medals · a plush pink velvet sofa with two round cushions · at the far right, a tall stage doorway with deep pink curtains tied back, light bulbs around the frame, a sign "STAGE" above it, and a red carpet running from the doorway toward the center, with velvet ropes on gold posts along it. Walls are soft lavender with thin gold vertical trim and a darker plum wainscot; floor is a pale pink and cream checkered tile; small warm wall lamps; a gold chandelier in the middle of the ceiling.
+
+Bottom row of cards "Lobby props": Poster Frame (empty) · Trophy Cabinet · Gold Cup · Velvet Sofa · Reception Bell · Stage Door (curtains closed) · Stage Door (curtains open)
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the card grid: use the panels described above, each with a short English label under it, plus the title bar on top.)
+(For this sheet only, ignore the card grid: use the panel described above plus the row of cards below it, each with a short English label under it, plus the title bar on top.)
+```
