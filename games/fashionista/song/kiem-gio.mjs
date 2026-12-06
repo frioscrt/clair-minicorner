@@ -13,6 +13,7 @@ import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
 import { RIVALS, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine } from "./thi.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
+import { ZONES, zoneAt, zoneOf, MW, MH } from "./ban-do.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
 let pass = 0, fail = 0;
@@ -400,6 +401,14 @@ const r11 = readSave(JSON.parse(JSON.stringify(s11)));
 eq("ván v11 giữ vải, đứng trong phòng may", [s11.v, r11.sew, r11.place], [11, m1.sew, { where: "sewing", x: 300 }]);
 eq("ván v10 cũ: chưa có vải", readSave({ ...JSON.parse(JSON.stringify(s10)), v: 10, sew: m1.sew }).sew, S0);
 eq("chưa mua nhà mà đứng trong phòng may: ra Maple Lane", readSave({ ...JSON.parse(JSON.stringify(s11)), house: { bought: 0 } }).place.where, "lane");
+
+// ---- bản đồ Port Lumi ----
+eq("bản đồ: 6 khu, mở đúng Main Street + Maple Lane", [ZONES.length, ZONES.filter((z) => z.open).map((z) => z.place)], [6, ["street", "lane"]]);
+eq("bản đồ: khu, bảng tên, ghim nằm trong bản đồ", ZONES.every((z) => z.box[0] >= 0 && z.box[2] <= MW && z.box[1] >= 0 && z.box[3] <= MH && z.plate[0] > 0 && z.plate[0] < MW && z.plate[1] > 0 && z.plate[1] < MH && (!z.pin || zoneAt(...z.pin) === z)), true);
+eq("bản đồ: các khu không chồng nhau", ZONES.every((a) => ZONES.every((b) => a === b || a.box[2] < b.box[0] || b.box[2] < a.box[0] || a.box[3] < b.box[1] || b.box[3] < a.box[1])), true);
+eq("bản đồ: chạm giữa mỗi khu ra đúng khu", ZONES.map((z) => zoneAt((z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2)?.id), ZONES.map((z) => z.id));
+eq("bản đồ: chạm đường, biển thì không vào khu nào", [zoneAt(72, 90), zoneAt(150, 190), zoneAt(295, 10)], [null, null, null]);
+eq("bản đồ: ghim theo chỗ đứng", [zoneOf("street")?.id, zoneOf("lane")?.id, zoneOf("house")], ["main", "maple", null]);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

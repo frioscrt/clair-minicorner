@@ -75,6 +75,8 @@ const en = {
   photoFits: "{h} of {n} pieces fit \"{th}\"", photoBest: "Best photo", jobCancelled: "Shoot cancelled",
   jobHint: "Tap Kai on the street to do a photo shoot (once a day).", jobToday: "Today's shoot is done ✓",
   // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
+  map: "Map", mapLabel: "Map of Port Lumi", mapP: "Tap a district to go there.", mapHere: "Lina is already here!",
+  mapLocked: ["{name} isn't open yet. Maybe later!", "{name} is still covered in clouds…"],
   decorate: "Decorate", decoHint: "Tap a piece of furniture to change its style", decoDone: "Done ✓",
   decoPick: "Choose a style", decoOnly: "Only Cozy so far. Find more styles at Lumi Home on Maple Lane.", decoMore: "More styles at Lumi Home on Maple Lane",
   inUse: "In use", useIt: "Use it", changed: "Room updated!",
@@ -217,6 +219,8 @@ const vi = {
   photoFits: "{h}/{n} món hợp đề \"{th}\"", photoBest: "Ảnh đẹp nhất", jobCancelled: "Đã huỷ buổi chụp",
   jobHint: "Chạm Kai trên phố để chụp ảnh (mỗi ngày một buổi).", jobToday: "Hôm nay chụp xong rồi ✓",
   // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
+  map: "Bản đồ", mapLabel: "Bản đồ Port Lumi", mapP: "Chạm một khu để tới đó.", mapHere: "Lina đang ở đây rồi!",
+  mapLocked: ["{name} chưa mở đâu, để sau nha!", "{name} còn phủ mây, chưa vào được…"],
   decorate: "Trang trí", decoHint: "Chạm vào đồ đạc để đổi kiểu", decoDone: "Xong ✓",
   decoPick: "Chọn kiểu", decoOnly: "Mới có kiểu Cozy. Kiểu khác có bán ở Lumi Home, phố Maple Lane.", decoMore: "Thêm kiểu ở Lumi Home, phố Maple Lane",
   inUse: "Đang dùng", useIt: "Dùng", changed: "Phòng mới rồi!",
