@@ -97,12 +97,14 @@ export const NPC_CAPTIONS = {
     "Tủ đồ đầy mà sáng nào cũng không có gì mặc", "Đi học thôi mà phối đồ mất cả tiếng",
     "Áo mới về, ai khen thì tớ cảm ơn", "Mặc đồ một màu cho đỡ nghĩ", "Hôm nay thấy mình xinh, có ai phản đối không",
     "Chân váy này là nạn nhân của cơn mua sắm lúc nửa đêm", "Outfit đi cà phê, đẹp chưa mấy bà",
+    "Tự hấp thụ aura bá khí của bản thân",
   ],
   food: [
     "Ăn xong mới nhớ ra chưa chụp", "Quán này ngon mà ít người biết, giữ bí mật giùm tớ",
     "Lần thứ ba thử làm bánh, lần này cháy ít hơn", "Ăn hết hộp kem lúc 2h sáng. +1 máy hối hận trong em",
     "Tự nấu lần đầu, đừng ai hỏi vị", "Ly trà sữa thứ hai trong ngày, đừng nói mẹ tớ", "Bữa sáng đơn giản mà vui",
     "Quán quen đổi chủ mà vẫn ngon", "Ăn xong mới thấy no, giờ hối hận", "Ai ăn chung không, tớ bao... tinh thần",
+    "Không ai hỏi nhưng hôm nay tớ ăn ba bữa bún bò",
   ],
   travel: [
     "Dậy 4h sáng chỉ để thấy cảnh này, đáng", "Đi lạc mà lại gặp chỗ đẹp", "Cuối tuần trốn khỏi thành phố một chút",
@@ -114,32 +116,35 @@ export const NPC_CAPTIONS = {
     "Đi thi quên thẻ sinh viên. Cạn phước thật rồi", "Học tới khuya, ly cà phê thứ hai",
     "Ghi chép đẹp vậy mà không vào đầu chữ nào", "Ai cho tớ xin động lực với", "Thư viện hôm nay đông nghẹt",
     "Học nhóm mà toàn ngồi kể chuyện", "Mai thi rồi mà giờ mới mở sách",
+    "Rớt môn lần ba. Chắc kiếp trước tặng máy sấy tóc cho chùa",
   ],
   funny: [
     "Tớ mà đi thi hài chắc rớt từ vòng gửi xe", "Mẹ: con ra đây mẹ nhờ tí. Tí của mẹ: 2 tiếng",
     "Hôm nay không có gì vui, nên tớ tự làm trò", "Bị gọi tên lên bảng mà chưa học bài. Xịt keo luôn",
     "Tưởng đi chơi, hoá ra làm tài xế cho cả nhóm", "Đặt 5 cái báo thức, tắt cả 5", "Mua đồ online, nhận về size em bé",
     "Tập thể dục 5 phút, nghỉ 50 phút", "Hỏi mẹ có thấy điện thoại đâu không, trong khi đang cầm nó",
-    "Thề mai dậy sớm. Hôm qua cũng thề y vậy",
+    "Thề mai dậy sớm. Hôm qua cũng thề y vậy", "Cầm điện thoại đi tìm điện thoại. Trí thông minh giản dị",
+    "Vẫy tay chào nhầm người lạ. Hướng nội hết phần đời còn lại",
   ],
   beauty: [
     "Son mới mua, màu ngoài đời khác màu trên mạng xíu", "Skincare 10 bước nhưng tớ chỉ làm 2",
     "Trang điểm xong thì hết giờ đi học", "Mặt mộc đi học, ai thấy thì đừng nói gì",
     "Thử kiểu tóc mới, chưa biết đẹp hay không", "Son này hợp tông da tớ ghê",
     "Đắp mặt nạ rồi lướt mạng, sống vậy là đủ", "Kẻ mắt bên trái đẹp, bên phải thì thôi",
-    "Da đẹp lên nhờ ngủ sớm, tin không",
+    "Da đẹp lên nhờ ngủ sớm, tin không", "Có người khen xinh. Mắc cỡ quá 2 ơi",
   ],
   pets: [
     "Boss nhà tớ đòi ăn lúc 5h sáng", "Mèo ngồi lên bàn phím, gửi luôn tin nhắn", "Nó nhìn tớ như tớ vừa làm gì sai",
     "Mèo nhà tớ ngủ kiểu không giống ai", "Mua giường cho boss, boss nằm thùng giấy",
     "Chó nhà tớ mới học được trò bắt tay", "Ăn gì cũng phải chia cho boss", "Đi học về là có đứa chạy ra đón",
-    "Boss ghét tắm, cả nhà ướt hết",
+    "Boss ghét tắm, cả nhà ướt hết", "Mua pate xịn cho boss, còn mình ăn mì gói. Simp chính hiệu",
   ],
   life: [
     "Một buổi sáng chậm rãi hiếm hoi", "Dọn phòng xong thấy cuộc đời có ý nghĩa hơn",
     "Trời mưa, ở nhà, ly cacao, đủ rồi", "Dọn phòng xong rồi nằm lướt điện thoại tiếp",
     "Một ngày không có deadline, hiếm ghê", "Mua cây về trồng, mong lần này sống", "Ngồi ban công nghe mưa",
     "Tối nay ngủ sớm, hứa đó", "Đi chợ với mẹ, được mua kem",
+    "Không thức khuya chạy deadline nữa, đi ngủ. Vì sức khỏe bán rẻ đồng tiền",
   ],
 };
 
@@ -240,19 +245,21 @@ export const COMMENTS = {
       "Sao ít tim vậy, thả giúp một cái nè", "Thuật toán ngủ quên rồi hả", "Bài này chìm oan ghê",
       "Lướt mỏi tay mới thấy", "Comment cho bài lên xu hướng nè", "Ai đi ngang thả tim giúp bạn này với",
       "Hơi flop nhưng tớ vẫn thích", "Ủa sao không ai tương tác vậy", "Tim đầu tiên là của tớ nha",
-      "Không sao, ai rồi cũng từng flop",
+      "Không sao, ai rồi cũng từng flop", "Từ chuyển qua dầu gội này mình thấy tóc mượt hẳn",
+      "Không ai hỏi nhưng tớ thấy bài này xinh mà",
     ],
     [
       "Thả tim cho cậu nè", "Cũng được phết", "Ghé chơi nè", "Đủ wow rồi đó", "Lần đầu thấy bài cậu mà thích ghê",
       "Xinh xỉu", "Xinh dữ vậy bà", "Thấy là lướt chậm lại liền", "Ổn áp nha", "Đăng nhiều lên đi cậu", "Hợp gu tớ ghê",
       "Tim nè, đừng hỏi", "Nhìn chill ghê", "Dễ thương khum chịu được", "Lần này đủ wow thật", "Thích ghê á",
-      "Comment dạo nhưng thật lòng",
+      "Comment dạo nhưng thật lòng", "Bảnh ơi, đăng nhiều lên đi", "Bá khí ghê",
     ],
     [
       "Bài này lên bảng tin tớ ba lần rồi", "Follow liền chứ chờ gì", "Ra đường tớ nể mỗi cậu", "Slay quá trời",
       "Ai cho cậu giỏi vậy", "Đỉnh nóc kịch trần", "Đỉnh chóp luôn", "U là trời, đẹp gì đâu", "Cái này phải share liền",
       "Mê rồi đó, chịu trách nhiệm đi", "Follow từ bài này nè", "Sao giờ mới thấy acc này", "Xỉu ngang",
-      "Cho tớ xin vía với", "Ủa alo, ai cho đẹp vậy", "Real luôn, không đùa", "Lưu về máy rồi nha",
+      "Cho tớ xin vía với", "Ủa alo, ai cho đẹp vậy", "Real luôn, không đùa", "Lưu về máy rồi nha", "Bá khí ngút trời",
+      "Slay",
     ],
     [
       "Lướt đâu cũng thấy bài này", "Tới đây từ trang thịnh hành nè", "Lưu lại để tối xem tiếp",
@@ -269,6 +276,7 @@ export const COMMENTS = {
       "Đi đâu cũng nghe nhắc bài này", "Hồi đó mới mấy trăm follower, giờ nhìn mà muốn khóc",
       "Từ fan cứng lên fan cứng nhất", "Comment ở đây để sau này kể với con cháu", "Chứng kiến lịch sử rồi mọi người ơi",
       "Bốc trúng secret thật sự", "Lên top rồi, mở tiệc thôi", "Mấy acc lớn cũng share bài này kìa",
+      "Check var rồi, lên top thật nha mọi người", "Tới công chuyện rồi",
     ],
   ],
   clickbait: [
@@ -276,6 +284,7 @@ export const COMMENTS = {
     "Câu view vượt mức pickleball rồi đó", "Biết là câu view mà vẫn bấm vào", "Mất ba phút cuộc đời",
     "Trả lại thời gian cho tớ", "Câu view lộ liễu ghê", "Ủa rồi sốc chỗ nào", "Tưởng gì, hoá ra chỉ vậy",
     "Lần sau tớ không bị lừa nữa đâu", "Tiêu đề gắt mà nội dung hiền khô", "Xem xong muốn đòi lại lượt view",
+    "Dự án ma", "Ủa alo? Sốc chỗ nào", "Bạn ấy đã nói như vậy thì ok đi", "Check var đi rồi nói",
   ],
   offTrend: [
     "Gắn hashtag gì lạc quẻ vậy", "Spam hashtag hả cậu", "Trend này đâu phải chủ đề này đâu", "Gắn sai hashtag rồi kìa",
@@ -296,16 +305,17 @@ export const COMMENTS = {
     honest: [
       "Đọc mà thương ghê", "Cảm ơn cậu đã chia sẻ thật lòng", "Tớ cũng từng vậy nè", "Thích cái kiểu không màu mè này",
       "Đọc xong thấy ấm lòng", "Ai cũng có ngày mệt mà, cố lên", "Tớ đọc ba lần luôn", "Không filter mà vẫn xinh",
-      "Thật lòng vậy nên mới thương", "Ôm cậu một cái nè",
+      "Thật lòng vậy nên mới thương", "Ôm cậu một cái nè", "Giành chùa với Phật luôn", "Nói ít hiểu nhiều",
     ],
     funny: [
       "Cười xỉu", "Tào lao bí đao mà tớ cười quá trời", "Ai cho cậu hài vậy", "Đọc caption xong cười một mình như dở",
       "Caption mặn quá trời", "Ai viết caption này, ra đây", "Chưa xem ảnh đã cười vì caption", "Mặn mòi ghê",
-      "Hài vậy chắc ngoài đời vui lắm", "Ủa sao cười hoài vậy nè",
+      "Hài vậy chắc ngoài đời vui lắm", "Ủa sao cười hoài vậy nè", "Mỏ hỗn có đào tạo", "Khó vậy cũng nghĩ ra",
     ],
     classy: [
       "Sang chảnh dữ", "Màu mè ba lá hẹ", "Sống chậm ghê ha", "Gu này tớ mê", "Sang dữ thần", "Đẹp như ảnh tạp chí",
       "Nhìn mà muốn đổi đời", "Có ai sống sang hơn cậu không", "Gu thẩm mỹ đỉnh ghê", "Thần thái này ai chịu nổi",
+      "Tự hấp thụ aura bá khí của bản thân luôn hả",
     ],
   },
   topic: {
@@ -313,6 +323,7 @@ export const COMMENTS = {
       "Áo mua ở đâu vậy cậu", "Outfit này mười điểm", "Phối đồ khéo ghê", "Xin link đồ với", "Cho xin info cái váy với",
       "Phối kiểu này tớ chưa nghĩ ra luôn", "Màu này hợp cậu ghê", "Mặc gì cũng đẹp là sao", "Tủ đồ cậu chắc to lắm",
       "Mai tớ mặc y chang", "Đôi giày đó mua ở đâu vậy", "Cái túi xinh xỉu", "Học phối đồ từ cậu nè",
+      "Flex nhẹ outfit mới hả", "Bộ này slay quá trời",
     ],
     food: [
       "Đói rồi đó", "Quán ở đâu chỉ tớ với", "Đăng đồ ăn giờ này? Anh nhắc em", "Nhìn thôi đã thấy ngon",
@@ -324,6 +335,7 @@ export const COMMENTS = {
       "Cho tớ đi ké với", "Chỗ này ở đâu vậy cậu", "Đẹp như ảnh lịch", "Lưu lại để hè đi", "Muốn xách balo lên đi liền",
       "Ảnh này làm hình nền được luôn", "Đi một mình hay đi với ai vậy", "Chỗ này phải đi một lần trong đời",
       "Ghen tị ghê", "Tớ đang ngồi học mà thấy cái này", "Cho xin lịch trình với", "Nắng đẹp quá trời",
+      "Đang flex chuyến đi đó hả",
     ],
     study: [
       "Học chung với cậu nè", "Ai thi chung môn này điểm danh", "Bàn học gọn ghê", "Xem xong thấy có động lực hẳn",
@@ -335,6 +347,7 @@ export const COMMENTS = {
       "Cười đau bụng", "Gửi cho đứa bạn thân liền", "Hài mà thật quá trời", "Xem đi xem lại vẫn cười",
       "Cười tới mức mẹ hỏi bị gì", "Hài quá xá", "Lầy hết chỗ nói", "Xem lúc nửa đêm mà cười thành tiếng",
       "Ai cũng có một đứa bạn như vầy", "Thề là cười không ngậm được miệng", "Tag bạn thân vô coi gấp",
+      "Về độ lầy thì tớ phải gọi cậu bằng số điện thoại", "Hệ điều hành lỗi rồi", "Trí thông minh giản dị",
     ],
     beauty: [
       "Son màu gì vậy cậu", "Da đẹp ghê", "Chỉ tớ cách đánh mắt này với", "Thử theo liền tối nay", "Xin tên kem dưỡng",
@@ -349,19 +362,22 @@ export const COMMENTS = {
     life: [
       "Góc này chill ghê", "Một ngày bình yên ghê", "Xem mà muốn sống chậm lại", "Thích mấy bài đời thường của cậu",
       "Ước gì ngày nào cũng chậm vậy", "Xem bài cậu tớ thấy bình yên", "Cái đèn đó mua ở đâu vậy", "Sống vậy mới là sống",
-      "Đời thường mà cuốn ghê", "Hôm nay tớ cũng y vậy", "Lưu lại làm động lực dọn phòng",
+      "Đời thường mà cuốn ghê", "Hôm nay tớ cũng y vậy", "Lưu lại làm động lực dọn phòng", "Vì sức khỏe bán rẻ đồng tiền",
     ],
   },
   skillLow: {
-    photo: ["Ảnh hơi mờ xíu nha", "Chụp nghiêng nghiêng sao á", "Ảnh bị lóa nè", "Ảnh tối quá xíu", "Góc này dìm cậu rồi"],
+    photo: [
+      "Ảnh hơi mờ xíu nha", "Chụp nghiêng nghiêng sao á", "Ảnh bị lóa nè", "Ảnh tối quá xíu", "Góc này dìm cậu rồi",
+      "Skill issue",
+    ],
     video: [
       "Video giật giật", "Dựng hơi rối mắt nha", "Âm thanh bị rè", "Cắt hơi gấp nha", "Nhạc với hình không khớp",
-      "Quay rung tay quá",
+      "Quay rung tay quá", "Skill issue",
     ],
     talk: ["Nói nhỏ quá nghe không rõ", "Hơi run ha", "Nói hơi vấp nè", "Nói nhanh quá", "Hơi ngượng ha"],
     caption: [
       "Caption hơi lủng củng", "Đọc caption không hiểu lắm", "Caption sai chính tả kìa", "Đọc hai lần vẫn chưa hiểu",
-      "Caption hơi dài dòng",
+      "Caption hơi dài dòng", "Caption cringe dữ",
     ],
   },
   skillHigh: {
@@ -403,7 +419,7 @@ export const COMMENTS = {
     ],
     confess: [
       "Đọc xong ngồi im một lúc", "Ai cũng có lúc vậy mà", "Thương cậu ghê", "Viết ra được là giỏi rồi",
-      "Tớ hiểu cảm giác này", "Có gì cứ kể, tụi tớ nghe nè", "Đọc mà thấy chính mình trong đó",
+      "Tớ hiểu cảm giác này", "Có gì cứ kể, tụi tớ nghe nè", "Đọc mà thấy chính mình trong đó", "Nói ít hiểu nhiều",
     ],
   },
   fans: [
@@ -416,7 +432,8 @@ export const COMMENTS = {
     "Lại là người này", "Unfollow cho nhẹ đầu", "Giả trân ghê", "Nổi nhờ câu view thôi mà",
     "Bình thường mà cũng nổi ha", "Tưởng gì, xem xong thất vọng", "Nhạt như nước ốc", "Ai follow nổi vậy",
     "Diễn hơi lố rồi", "Xem cho biết thôi chứ có gì đâu", "Đăng hoài, spam ghê", "Lại khoe nữa rồi",
-    "Ảnh chỉnh hơi quá tay nha", "Cũng thường thôi mà",
+    "Ảnh chỉnh hơi quá tay nha", "Cũng thường thôi mà", "Check var đi, chắc chỉnh ảnh", "Flex hoài",
+    "Bài nào cũng y chang, NPC hả", "Cringe ghê",
   ],
   empty: "Chưa có bình luận nào.",
 };
@@ -436,7 +453,8 @@ export const LIVE = {
     "Chào từ Đà Nẵng", "Hà Nội có mặt", "Sài Gòn có mặt", "Đang học bài mà lén vô xem", "Live tới khuya đi",
     "Thả tim mỏi tay luôn", "Đọc tên tớ với", "Đọc comment tớ đi mà", "Cười dễ thương ghê", "Haha", "Ủa lag hả",
     "Hết lag rồi nè", "Cậu đang ăn gì đó", "Mai live tiếp không", "Hóng hóng", "Fan cứng có mặt",
-    "Ai còn thức điểm danh", "Đang nằm trên giường xem nè", "Chill ghê",
+    "Ai còn thức điểm danh", "Đang nằm trên giường xem nè", "Chill ghê", "Bảnh ơi chào nha", "Ok sốp", "Bá khí ghê",
+    "Slay quá",
   ],
   gifts: [{ name: "trái tim", v: 1000 }, { name: "ly trà sữa", v: 5000 }, { name: "bó hoa", v: 10000 }, { name: "vương miện", v: 50000 }],
   giftLine: "tặng {n} {gift}",
