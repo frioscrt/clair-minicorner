@@ -31,7 +31,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
   - Khu nào quá to cho một phiên (vẽ phố + vào trong tiệm + trò riêng) thì chia đôi.
 - [ ] 06/12 (Clair): sau làm thêm ở quán, tin tuyển dụng mở thêm việc ở nơi khác: làm ở nông trại (lấy code Sunny Farm), làm ở tiệm quần áo (tư vấn phối đồ cho khách), làm ở salon (làm tóc cho khách). Tư vấn phối đồ và làm tóc còn có thể tách thành game nhỏ riêng trên Mini Corner. Bàn khi làm xong Đợt 3.
-- [ ] 06/12 (Clair): vẽ lại icon xu, follower, điện thoại ở thanh trên (đang là emoji / chấm tròn). Clair chọn làm tờ ChatGPT trước: prompt ở thư mục dự án `fashionista/icon-thanh-tren/` (hàng 2 có thêm giỏ, quà, máy ảnh, nói chuyện, ổ khoá). Có ảnh thì vẽ lại 16 × 16 bằng code như `games/lumi-curl/icon.js`.
+- [x] 06/12 (Clair): vẽ lại icon xu, follower, điện thoại ở thanh trên (đang là emoji / chấm tròn). Clair chọn làm tờ ChatGPT trước: prompt ở thư mục dự án `fashionista/icon-thanh-tren/` (hàng 2 có thêm giỏ, quà, máy ảnh, nói chuyện, ổ khoá). Có ảnh thì vẽ lại 16 × 16 bằng code như `games/lumi-curl/icon.js`. Xong ở PR #90: `song/icon-hud.js`. Còn emoji trong ô app điện thoại (📸 👤 📰) và trong vài câu chữ (chu.js), chưa có trên tờ.
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
 
 Tấm nào quá 60 món thì được chia đôi thành hai phiên.
