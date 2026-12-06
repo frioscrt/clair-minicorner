@@ -1,0 +1,31 @@
+# Lumi Curl · việc treo
+
+Game nhỏ thứ 7 của Mini Corner: Lina làm thêm ở tiệm tóc Lumi Curl của Suri (Port Lumi), làm tóc cho khách giống tấm ảnh khách mang tới. Đầu mỗi phiên đọc file này trước.
+
+## Đang treo
+- [ ] Các mặc định tớ đặt, Clair chưa nói gì thêm (chốt cách chơi A ngày 06/12, phần còn lại theo đề xuất): tên Lumi Curl, chủ tiệm Suri (tóc hồng; "Coco" trùng đối thủ Runway bên Fashionista nên đổi), mở dịch vụ theo cấp, tiền công, số khách mỗi ngày.
+- [ ] Ý để sau, chưa bàn:
+  - Gội ở bồn gội (khách nằm ngả) thay vì gội ngay trước gương.
+  - Khách quen (Mira, Kai) ghé như bên Boutique.
+  - Mua thêm màu nhuộm, phụ kiện bằng xu (kệ dụng cụ), như kệ đồ bên Boutique.
+  - Fashionista 3.3b import `dich-vu.js` để làm phòng salon trong game chính.
+- [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
+
+## Bàn giao gần nhất
+- 06/12/2026 (cùng phiên): Clair chê emoji xấu, đưa tờ icon ChatGPT vẽ (project files `lumi-curl/icon/tham-khao-icon.png`). Tớ vẽ lại 11 icon 16 × 16 bằng code trong `icon.js` (dụng cụ, gỡ ra, dầu gội, hũ ủ hấp, ổ khoá), thay hết emoji trong game.
+- 06/12/2026: Bản đầu chơi được. Clair chọn cách chơi A "làm theo ảnh mẫu".
+  - Khách bước vào, bong bóng có lời nói + ảnh nhỏ kiểu tóc muốn làm (có thể xin thêm "Ủ hấp"). Chạm khách mở bàn làm tóc toàn màn hình: trái là gương to có khách, ảnh mẫu ghim góc gương; phải là xe đẩy 7 dụng cụ, khay lựa chọn có ảnh xem trước trên chính đầu khách; dưới là Suri nhắc.
+  - Luật (`dich-vu.js`, không vẽ, không DOM, Fashionista import được): gội trước mới cắt/uốn/nhuộm; tóc chỉ cắt ngắn đi; tóc ngắn không uốn, uốn xoăn cần tóc dài; uốn và nhuộm làm tóc ướt lại; sấy khô rồi mới búi/tết, gắn kẹp; chun buộc cần buộc tóc trước; đang búi thì không cắt. Phải gội và sấy khô mới bấm Xong.
+  - Gội và sấy là xoa ngón tay trên tóc cho đầy thanh (bọt trắng / hơi nóng).
+  - Chấm sao: dáng tóc 3 điểm (đúng hình) / 1 (cùng nhóm dài-ngang vai-ngắn) / 0; đúng màu 1; đúng phụ kiện 1; ủ hấp 1 nếu khách xin. Đủ điểm 3 sao, ≥ 50% 2 sao, còn lại 1 sao.
+  - Tiền: 20 xu + 10 mỗi dịch vụ thêm ngoài gội/sấy (tối đa 60); 2 sao lấy 75%, 1 sao 50%; tip 0/10/25 theo 1/2/3 sao.
+  - Cấp theo tổng sao 0/9/24/45/72, khách mỗi ngày 3/4/5/6/7 (số tạm, chỉnh ở `LEVELS` trong khach.js). Cấp 1 gội, cắt, sấy (+ ủ hấp); cấp 2 uốn/duỗi; cấp 3 nhuộm; cấp 4 búi/tết + kẹp nơ; cấp 5 màu pastel.
+  - Kiểu tóc: 16 kiểu cắt xoã + 16 kiểu búi/tết + 3 kiểu uốn, 10 màu, 14 phụ kiện, tất cả lấy từ kho Fashionista (chỉ đọc). Fashionista đổi tên/xoá kiểu nào thì máy kiểm báo trượt.
+  - Lưu ván riêng `lumi-curl` (ghi khi xong ngày), sao lưu ra file / mở file, Anh/Việt, chỉ chơi màn ngang. Thử nhanh: `index.html?speed=5`. Kiểm: `node games/lumi-curl/kiem.mjs` (53 đạt, có ca cố ý sai).
+  - Mượn bảng màu, hàm vẽ khối từ `lumi-boutique/tiem.js` (chỉ đọc).
+
+## Đã bác
+- Cách chơi B "gội đầu dưỡng sinh" (nhịp massage) và C "salon nhiều ghế, tính giờ" (06/12, Clair chọn A).
+
+## Đã xong
+- Bản đầu (06/12/2026).
