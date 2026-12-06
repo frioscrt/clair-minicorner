@@ -86,4 +86,5 @@ STYLE RULES (follow strictly):
 - Ảnh tham khảo lưu ở `games/lumis-cafe/tham-khao/` (bản gốc cỡ lớn ở thư mục dự án `lumis-cafe/tham-khao/`), như Fashionista.
 - Đã nhận: Tờ 1 cảnh quán (06/12, `1-canh-quan.png`). Bảng menu trong ảnh ghi giá kiểu "50k" và vẽ món khác game: bỏ qua, bảng menu trong game vẽ theo món và giá thật.
 - Đã nhận: Tờ 2 đồ pha chế (06/12, `2-do-pha-che.png`). Tủ bánh trong ảnh bày muffin, cupcake, bánh cuộn: trong game tủ bày đúng món quán bán (croissant, bánh kem dâu).
+- Đã nhận: Tờ 3 món (06/12, `3-mon.png`). Đủ 3 tờ.
 - Vẽ lại theo `luat-ve-chung.md`, mỗi phiên một tờ.
