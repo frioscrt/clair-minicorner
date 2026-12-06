@@ -8,10 +8,17 @@ Game nhỏ thứ 7 của Mini Corner: Lina làm thêm ở tiệm tóc Lumi Curl 
   - Gội ở bồn gội (khách nằm ngả) thay vì gội ngay trước gương.
   - Khách quen (Mira, Kai) ghé như bên Boutique.
   - Mua thêm màu nhuộm, phụ kiện bằng xu (kệ dụng cụ), như kệ đồ bên Boutique.
+- [ ] Góc "Nâng cấp & trang trí": giá, cấp mở, danh sách món là số tạm tớ đặt (chỉnh ở `goc.js`), chờ Clair duyệt. Sau Lumi Curl, hỏi Clair có gắn tiếp cho Lumi Boutique, Lumi Sparkle, Lumis Café không (mỗi game một PR, dùng lại `games/chung/goc-tiem*.js`).
   - Fashionista 3.3b import `dich-vu.js` để làm phòng salon trong game chính.
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
+- 06/12/2026: Thêm góc "Nâng cấp & trang trí" (Clair duyệt hướng: mỗi game làm thêm có một góc như vậy để tiêu xu).
+  - Vào từ màn mở cửa (nút vàng). Màn toàn cảnh: trái là chính tiệm, chọn món là thấy ngay trên cảnh (ướm thử trước khi mua), chạm vào chỗ nào trong tiệm là chọn chỗ đó; phải là sổ đặt hàng hai trang Trang trí / Dụng cụ.
+  - Trang trí 7 chỗ: tường (4 kiểu), sàn (3), đèn (3), tranh tường (4), cây (3), rèm cửa (3), thảm (3). Đồ đã mua đổi qua lại thoải mái, đổi về đồ cũ được.
+  - Dụng cụ: vòi gội tạo bọt 150 (gội nhanh gấp đôi), máy sấy xịn 150 (sấy nhanh gấp đôi), ghế nệm êm 300 từ cấp 2 (khách 2–3★ tip +5), trà mời khách 500 từ cấp 3 (khách 3★ tip +10). Ghế, vòi, ấm trà hiện hình trong tiệm.
+  - Luật dùng chung ở `games/chung/goc-tiem.js` (không vẽ, game khác và Fashionista import được), màn chung ở `games/chung/goc-tiem-ui.js`. Ván vẫn riêng: góc tiệm lưu trong ván `lumi-curl` (trường `corner`), đi theo file sao lưu; ván cũ mở ra vẫn chạy.
+  - Máy kiểm: 69 đạt (thêm 15 ca góc tiệm + 1 ca cố ý sai).
 - 06/12/2026 (cùng phiên): Clair chê emoji xấu, đưa tờ icon ChatGPT vẽ (project files `lumi-curl/icon/tham-khao-icon.png`). Tớ vẽ lại 11 icon 16 × 16 bằng code trong `icon.js` (dụng cụ, gỡ ra, dầu gội, hũ ủ hấp, ổ khoá), thay hết emoji trong game.
 - 06/12/2026: Bản đầu chơi được. Clair chọn cách chơi A "làm theo ảnh mẫu".
   - Khách bước vào, bong bóng có lời nói + ảnh nhỏ kiểu tóc muốn làm (có thể xin thêm "Ủ hấp"). Chạm khách mở bàn làm tóc toàn màn hình: trái là gương to có khách, ảnh mẫu ghim góc gương; phải là xe đẩy 7 dụng cụ, khay lựa chọn có ảnh xem trước trên chính đầu khách; dưới là Suri nhắc.

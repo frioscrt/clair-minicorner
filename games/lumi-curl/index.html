@@ -141,6 +141,9 @@ import { levelOf, LEVELS, TOOLS, toolOpen, colorsFor, PASTEL_LV, guestsFor, summ
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang } from "./chu.js";
 import { iconURL } from "./icon.js";
+import { CORNER } from "./goc.js";
+import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
+import { openCorner } from "../chung/goc-tiem-ui.js";
 import { linaPic, suriPic, guestBase, guestPic, headPic, toCanvas, W, H, HEAD, THUMB } from "./nguoi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -152,6 +155,9 @@ const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get
 let save = NEW_SAVE;
 try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+// góc Nâng cấp & trang trí: đồ đã mua, đồ đang đặt, hiệu ứng (tốc độ gội/sấy, tip thêm)
+let corner = cornerOf(save.corner, CORNER), fx = effects(corner, CORNER);
+function setCorner(c) { corner = c; fx = effects(corner, CORNER); paintRoom(); }
 
 // ---------- một ngày ----------
 // shift = { list, i, done: [{ stars, fee, tip }], earned, guest }
@@ -170,7 +176,8 @@ function nextGuest() {
 
 // ---------- nền tĩnh ----------
 const room = document.createElement("canvas"); room.width = QW; room.height = QH;
-drawRoom(room.getContext("2d"));
+function paintRoom() { drawRoom(room.getContext("2d"), decorOf(corner, CORNER), corner.owned); }
+paintRoom();
 
 // ---------- vòng lặp ----------
 let last = performance.now(), paused = false;
@@ -199,7 +206,7 @@ function tick(dt) {
 function draw(now) {
   g.drawImage(room, 0, 0);
   g.drawImage(suriPic(), SURI_X, FLOOR - H - 14);
-  drawCounter(g);
+  drawCounter(g, corner.owned);
   const gst = shift && shift.guest;
   g.drawImage(linaPic(gst && gst.state === "pay" ? (gst.stars === 3 ? "excited" : "happy") : "smile"), LINA_X, FLOOR - H);
   if (gst) {
@@ -354,7 +361,7 @@ function rubAt(e, tap) {
   const d = tap ? 10 : lastPt ? Math.hypot(x - lastPt[0], y - lastPt[1]) : 0;
   lastPt = [x, y];
   const rub = work.rub;
-  rub.p = Math.min(1, rub.p + d / 700);
+  rub.p = Math.min(1, rub.p + (d / 700) * (1 + (fx[rub.kind === "wash" ? "washSpeed" : "drySpeed"] || 0)));
   rub.marks.push([x, y, rub.kind === "wash" ? 2 + Math.random() * 3 : 3 + Math.random() * 2]);
   if (rub.marks.length > 90) rub.marks.shift();
   drawFx();
@@ -377,6 +384,7 @@ function finishGuest() {
   const gst = shift.guest;
   if (!ready(gst.h) || work.rub) { say(tr("needDone"), true); return; }
   const s = score(gst.h, gst.want), pay = payFor(gst.services, s.stars);
+  pay.tip += fx["tip" + s.stars] || 0;                     // ghế êm, trà mời khách
   gst.stars = s.stars; gst.state = "pay"; gst.t = 0;
   gst.expr = s.stars === 3 ? "inLove" : s.stars === 2 ? "happy" : "speechless";
   gst.reply = pick(tr("r" + s.stars));
@@ -437,9 +445,32 @@ function showOpen() {
     <p>“${tr("suriHi")}” <i>— Suri</i></p><p>${tr("rules")}</p>
     <p>${tr("unlocks", { t: openList(lv.level) })}${nx ? " " + tr("nextUnlock", { n: nx.level, t: newAt(nx.level) }) : ""}</p>
     <p>${tr("lv", { n: lv.level })} · ${lv.to ? tr("xpTo", { a: save.xp - lv.from, b: lv.to - lv.from }) : tr("xpMax")}</p>
-    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-corner>${tr("cornerBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+  $("sheetCard").querySelector("[data-corner]").onclick = () => { onClose = null; closeSheet(); showCorner(); };
   $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
   $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
+}
+// ---------- góc Nâng cấp & trang trí (màn toàn cảnh dùng chung, ../chung/goc-tiem-ui.js) ----------
+const sceneRoom = document.createElement("canvas"); sceneRoom.width = QW; sceneRoom.height = QH;
+let sceneKey = "";
+function drawShopScene(c2, decor, cn, now, thumb) {
+  const key = JSON.stringify([decor, cn.owned]);
+  if (key !== sceneKey) { sceneKey = key; drawRoom(sceneRoom.getContext("2d"), decor, cn.owned); }
+  c2.drawImage(sceneRoom, 0, 0);
+  if (thumb) return;
+  c2.drawImage(suriPic(), SURI_X, FLOOR - H - 14);
+  drawCounter(c2, cn.owned);
+  c2.drawImage(linaPic("smile"), LINA_X, FLOOR - H);
+}
+function showCorner() {
+  $("hint").hidden = true;
+  openCorner({
+    cat: CORNER, corner, coins: save.coins, lv: levelOf(save.xp).level, QW, QH, drawScene: drawShopScene,
+    t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
+    icon: (id) => iconURL(id),
+    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); lastHud = ""; updateHud(); },
+    onClose: () => showOpen(),
+  });
 }
 function showSummary() {
   const s = summary(shift.done), best = s.total > save.best && save.day > 1;
@@ -492,7 +523,7 @@ $("restoreFile").addEventListener("change", () => {
     if (!d) { toast(tr("bkBad")); return; }
     sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
       <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
-    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); shift = null; work = null; $("work").hidden = true; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); setCorner(cornerOf(save.corner, CORNER)); shift = null; work = null; $("work").hidden = true; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
     $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
   };
   r.readAsText(f);

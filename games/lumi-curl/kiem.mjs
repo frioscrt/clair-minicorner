@@ -5,6 +5,8 @@ import { LEVELS, levelOf, TOOLS, toolOpen, colorsFor, makeGuest, guestsFor, summ
 import { readSave, makeSave, endDay, parseBackup, backupText, NEW_SAVE } from "./luu.js";
 import { DICTS } from "./chu.js";
 import { CATALOG } from "../fashionista/lina-hd.js";
+import { CORNER } from "./goc.js";
+import { cornerOf, find, whyNot, buy, place, decorOf, effects, slotAt, checkCatalog } from "../chung/goc-tiem.js";
 
 let pass = 0, fail = 0;
 function eq(name, got, want, expectFail = false) {
@@ -105,8 +107,32 @@ eq("chữ Anh/Việt đủ khoá như nhau", keys(DICTS.en).filter((k) => !keys(
 eq("mọi kiểu cắt, búi, màu, phụ kiện có tên", [...Object.keys(CUTS).filter((c) => !DICTS.vi.cuts[c]), ...Object.keys(FORMS).filter((c) => !DICTS.vi.forms[c]), ...Object.keys(COLORS).filter((c) => !DICTS.vi.colors[c]), ...ACCS.filter((c) => !DICTS.vi.accs[c])], []);
 eq("chữ tiếng Việt không lẫn ký tự Hàn/Trung/Nhật", /[぀-ヿ㐀-鿿가-힯]/.test(JSON.stringify(DICTS.vi)), false);
 
+// góc Nâng cấp & trang trí
+eq("danh mục góc tiệm không lỗi (id trùng, thiếu đồ mặc định, giá)", checkCatalog(CORNER), []);
+const allIds = [...CORNER.upgrades.map((u) => u.id), ...CORNER.slots.flatMap((s) => s.items.map((d) => d.id))];
+eq("mọi món, mọi chỗ có tên Anh/Việt, nâng cấp có mô tả", [...allIds.filter((id) => !DICTS.vi.corner.names[id] || !DICTS.en.corner.names[id]),
+  ...CORNER.slots.map((s) => s.id).filter((id) => !DICTS.vi.corner.slots[id]), ...CORNER.upgrades.map((u) => u.id).filter((id) => !DICTS.vi.corner.desc[id])], []);
+let C0 = cornerOf(undefined, CORNER);
+eq("ván cũ chưa có góc tiệm: trống, đồ mặc định", [C0, decorOf(C0, CORNER).wall], [{ owned: [], decor: {} }, "wallMint"]);
+eq("thiếu xu không mua được", whyNot(C0, CORNER, { coins: 50, lv: 1 }, "dryerPro"), "coins");
+eq("chưa đủ cấp không mua được", whyNot(C0, CORNER, { coins: 999, lv: 1 }, "teaCorner"), "level");
+let B = buy(C0, CORNER, { coins: 200, lv: 1 }, "dryerPro");
+eq("mua máy sấy: trừ xu, sấy nhanh gấp đôi", [B.ok, B.coins, effects(B.corner, CORNER)], [true, 50, { drySpeed: 1 }]);
+eq("đã có thì không mua lại", whyNot(B.corner, CORNER, { coins: 999, lv: 5 }, "dryerPro"), "owned");
+B = buy(B.corner, CORNER, { coins: 500, lv: 2 }, "wallPink");
+eq("mua giấy dán tường: đặt vào tiệm luôn", decorOf(B.corner, CORNER).wall, "wallPink");
+eq("đổi về đồ mặc định được, món đã mua vẫn còn", [decorOf(place(B.corner, CORNER, "wallMint"), CORNER).wall, place(B.corner, CORNER, "wallMint").owned.includes("wallPink")], ["wallMint", true]);
+eq("chưa mua thì không đặt được", decorOf(place(B.corner, CORNER, "wallSky"), CORNER).wall, "wallPink");
+eq("ván có id lạ / đặt đồ chưa mua: bỏ đi", cornerOf({ owned: ["xyz", "rugRound"], decor: { rug: "rugStripe", wall: "lampBulb" } }, CORNER), { owned: ["rugRound"], decor: {} });
+let C2 = { owned: ["comfyChair", "teaCorner"], decor: {} };
+eq("ghế êm + trà cộng tip", effects(C2, CORNER), { tip2: 5, tip3: 15 });
+eq("chạm vào đèn chọn đèn, không chọn tường", [slotAt(CORNER, 124, 30).id, slotAt(CORNER, 300, 30).id, slotAt(CORNER, 230, 250).id], ["lamp", "wall", "rug"]);
+eq("góc tiệm đi theo ván và file sao lưu", parseBackup(backupText(makeSave({ day: 3, coins: 10, corner: B.corner }))).corner, B.corner);
+eq("xong ngày giữ nguyên góc tiệm", endDay(makeSave({ corner: B.corner }), { total: 5, stars: 1, served: 1 }).corner, B.corner);
+
 // ca cố ý sai
 eq("CA CỐ Ý SAI: cắt dài ra được", cut(cut(w, "bob").h, "long").ok, true, true);
+eq("CA CỐ Ý SAI: mua được món chưa đủ cấp", buy(C0, CORNER, { coins: 9999, lv: 1 }, "lampChand").ok, true, true);
 
 console.log(`\n${pass} đạt, ${fail} trượt`);
 process.exit(fail ? 1 : 0);
