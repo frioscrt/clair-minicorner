@@ -90,7 +90,7 @@ export const CHAPTER_EVENTS = [
   {
     id: "c1-mo", kind: "chuong", chap: 1, step: 1, from: FRIEND,
     title: "Có acc đăng y chang cậu",
-    msgs: ["Ê cậu ơi", "Có acc @{rival} mới nổi tuần này", "Đăng {niche} y chang kiểu cậu, góc chụp giống, caption cũng na ná", "Mà follower tăng nhanh lắm đó"],
+    msgs: ["Ê cậu ơi", "Có acc @{rival} mới nổi tuần này", "Đăng {niche} y chang kiểu cậu, góc chụp giống, caption cũng na ná", "Mà follower tăng nhanh lắm đó", "Tới công chuyện rồi"], // lóng
     next: { ev: "c1-dua", days: [1, 1] },
     choices: [
       { label: "Kệ, làm tốt phần mình", me: ["Kệ đi cậu", "Mình làm tốt phần mình là được"],
@@ -147,7 +147,7 @@ export const CHAPTER_EVENTS = [
         msgs: ["Tuần lễ Gương mặt mới kết thúc!", "Cậu +{me} follower, @{rival} +{them}.", "Gương mặt mới tuần này là @{rival}. Cậu vẫn được nhắc tên trong mục Đáng chú ý."],
         choices: [
           { label: "Chúc mừng đối thủ", me: ["Chúc mừng @{rival} nha, xứng đáng lắm"], ok: { fx: { fol: 0.02, rep: 5, mood: -2 } } },
-          { label: "Nói đối thủ mua follower", me: ["Tăng nhanh vậy chắc gì đã thật"], risk: "talk",
+          { label: "Nói đối thủ mua follower", me: ["Tăng nhanh vậy chắc gì đã thật", "Check var đi"], risk: "talk",
             ok: { fx: { hot: 12, rep: -3 } }, bad: { fx: { hot: 8, rep: -10, mood: -6 } } },
         ],
       },
@@ -183,7 +183,7 @@ export const CHAPTER_EVENTS = [
       { label: "Đòi bỏ điều 7", me: ["Mình chỉ ký nếu bỏ điều 7 nha"], risk: "talk",
         ok: { say: ["Dạ... để bên mình hỏi sếp", "Ok bạn, bên mình sửa còn 15% và bỏ phạt", "Hợp đồng mới gửi bạn rồi ạ"], fx: { pay: 1, rep: 2, mood: 6 }, do: "sign", set: "clean" },
         bad: { say: ["Điều khoản này áp dụng cho tất cả nghệ sĩ ạ", "Vậy chắc bên mình chưa hợp nhau rồi"], fx: { mood: -3 }, set: "free" } },
-      { label: "Kệ, ký luôn", me: ["Thôi kệ, ký đại"], ok: { say: ["Ủa thiệt hả cậu"], fx: { pay: 1 }, do: "sign-trap", set: "trap" } },
+      { label: "Kệ, ký luôn", me: ["Thôi kệ, ký đại"], ok: { say: ["Ủa thiệt hả cậu", "Gan vậy chắc làm 10 hộp pate còn được"], fx: { pay: 1 }, do: "sign-trap", set: "trap" } },
       { label: "Không ký nữa", me: ["Thôi, không ký nữa"], ok: { say: ["Chuẩn, giữ tiền của mình"], fx: { rep: 2, mood: 4 }, set: "free" } },
     ],
   },
@@ -234,7 +234,7 @@ export const CHAPTER_EVENTS = [
     msgs: ["100K follower rồi đó cậu ơi", "Người ta nổi cỡ này là ra hàng riêng hết rồi", "Cậu làm {product} đi, đặt tên Tiệm nhà {name} nghe cũng xinh", "Tớ hỏi được hai xưởng rồi nè", "Xưởng A rẻ, làm nhanh. Xưởng B đắt gấp ba mà hàng chắc tay"],
     choices: [
       { label: "Chọn xưởng rẻ", me: ["Lấy xưởng rẻ đi", "Vốn ít lời nhiều"], cost: 40000000,
-        ok: { say: ["Ok, tuần sau có hàng"], fx: { money: -40000000, mood: 4 }, do: "brand-cheap", later: { ev: "c3-ban", days: [2, 2] } } },
+        ok: { say: ["Ok sốp, tuần sau có hàng"], fx: { money: -40000000, mood: 4 }, do: "brand-cheap", later: { ev: "c3-ban", days: [2, 2] } } },
       { label: "Chọn xưởng xịn", me: ["Lấy xưởng xịn", "Bán cho fan thì phải đàng hoàng"], cost: 120000000,
         ok: { say: ["Chuẩn, để tớ chốt với xưởng"], fx: { money: -120000000, rep: 2, mood: 4 }, do: "brand-good", later: { ev: "c3-ban", days: [2, 2] } } },
       { label: "Chưa, lo làm nội dung đã", me: ["Chưa đâu", "Tớ muốn lo nội dung trước"],
@@ -269,7 +269,7 @@ export const CHAPTER_EVENTS = [
             ok: { say: ["Ờ thì cũng có người tin"], fx: { rep: -2 }, set: "blame" },
             bad: { say: ["Người ta tìm ra cậu chọn xưởng rẻ nhất", "Giờ còn bị chửi gấp đôi"], fx: { rep: -12, hot: 12, mood: -8 }, set: "blamebad" } },
           { label: "Im lặng, xoá bình luận", me: ["Xoá hết bình luận đi", "Vài bữa người ta quên"],
-            ok: { say: ["Ờm...", "Người ta chụp màn hình hết rồi đó cậu"], fx: { rep: -10, hot: 15, mood: -4 }, set: "silent" } },
+            ok: { say: ["Ờm...", "Người ta chụp màn hình hết rồi đó cậu", "Trí thông minh giản dị"], fx: { rep: -10, hot: 15, mood: -4 }, set: "silent" } },
         ],
       },
       brandgood: {
@@ -337,9 +337,9 @@ export const CHAPTER_EVENTS = [
         choices: [
           { label: "Xin lỗi chuyện cũ", me: ["Hồi đó tớ nói hơi quá", "Xin lỗi cậu"], ok: { say: ["...", "Ừ, thôi bỏ qua"], fx: { vote: 6, rep: 4 } } },
           { label: "Doạ ngược lại", me: ["Đăng đi, tớ cũng còn giữ vài thứ đó"], risk: "talk",
-            ok: { say: ["Thôi được rồi", "Coi như tớ chưa nói gì"], fx: { hot: 5 } },
+            ok: { say: ["Thôi được rồi", "Coi như tớ chưa nói gì", "Mỏ hỗn có đào tạo ghê"], fx: { hot: 5 } },
             bad: { say: ["Đăng rồi đó"], fx: { vote: -12, rep: -6, hot: 12 } } },
-          { label: "Kệ, muốn đăng thì đăng", me: ["Muốn đăng thì đăng"], ok: { say: ["Đăng thật đó nha"], fx: { vote: -6, hot: 8 } } },
+          { label: "Kệ, muốn đăng thì đăng", me: ["Muốn đăng thì đăng", "Giữ ảnh chụp lâu vậy, đi làm công ty không tớ xin cho"], ok: { say: ["Đăng thật đó nha"], fx: { vote: -6, hot: 8 } } },
         ],
       },
       base: {
@@ -376,7 +376,7 @@ export const CHAPTER_EVENTS = [
           { label: "Mua phiếu", me: ["Ok, mình chuyển khoản"], p: 0.6,
             ok: { say: ["Chạy liền nha bạn"], fx: { pay: -1, vote: 20 } },
             bad: { say: ["Innex phát hiện phiếu ảo rồi", "Bên mình không chịu trách nhiệm đâu nha"], fx: { pay: -1, vote: -10, rep: -15, hot: 20 } } },
-          { label: "Từ chối", me: ["Thắng bằng phiếu ảo thì thắng làm gì"], ok: { say: ["Tuỳ bạn"], fx: { vote: 2, rep: 3 } } },
+          { label: "Từ chối", me: ["Thắng bằng phiếu ảo thì thắng làm gì", "Làm ăn kiểu này có ngày phải kính thưa hội đồng xét xử đó"], ok: { say: ["Tuỳ bạn"], fx: { vote: 2, rep: 3 } } },
           { label: "Chụp màn hình đăng lên", me: ["Để mọi người cùng xem lời mời này"], risk: "caption",
             ok: { say: ["Bạn làm gì vậy!"], fx: { vote: 8, rep: 6, hot: 12 } },
             bad: { say: ["Bên mình có nói gì đâu", "Bạn cắt ghép đó"], fx: { hot: 8, rep: -2 } } },
@@ -394,14 +394,14 @@ export const CHAPTER_EVENTS = [
         msgs: ["Cậu ơi lên mạng coi nè", "Mấy khách được Tiệm nhà {name} hoàn tiền với tặng hàng hồi đó", "Rủ nhau quay video kêu gọi bầu cho cậu", "Có người nói vì vụ đó mà tin cậu tới giờ"],
         choices: [
           { label: "Đăng lại cảm ơn", me: ["Để tớ chia sẻ lại cảm ơn mọi người"], ok: { say: ["Lượt chia sẻ đang tăng vù vù"], fx: { vote: 12, rep: 4, mood: 8 } } },
-          { label: "Nhắn cảm ơn từng người", me: ["Tớ nhắn cảm ơn từng người"], ok: { say: ["Cậu đúng là..."], fx: { vote: 8, rep: 2, mood: 10 } } },
+          { label: "Nhắn cảm ơn từng người", me: ["Tớ nhắn cảm ơn từng người"], ok: { say: ["Cậu đúng là...", "Giành chùa với Phật luôn"], fx: { vote: 8, rep: 2, mood: 10 } } },
         ],
       },
       silent: {
         msgs: ["Cậu ơi có biến", "Có người đào lại vụ {product} lỗi hồi đó", "Bài đó lên top tìm kiếm đúng tuần bình chọn"],
         choices: [
           { label: "Xin lỗi, hoàn tiền dù muộn", me: ["Hồi đó tớ sai", "Giờ tớ hoàn tiền cho ai còn giữ hoá đơn"], ok: { say: ["Muộn còn hơn không"], fx: { sale: -0.5, rep: 5, vote: 2 } } },
-          { label: "Im lặng chờ qua tuần", me: ["Kệ, qua tuần là hết"], ok: { say: ["Hừm..."], fx: { vote: -12, rep: -6 } } },
+          { label: "Im lặng chờ qua tuần", me: ["Kệ, qua tuần là hết"], ok: { say: ["Hừm...", "Dự án ma"], fx: { vote: -12, rep: -6 } } },
           { label: "Đổ cho anti-fan", me: ["Anti-fan dựng chuyện thôi"], risk: "talk",
             ok: { say: ["Cũng có người tin"], fx: { vote: -2 } },
             bad: { say: ["Khách cũ đăng luôn hoá đơn rồi kìa"], fx: { vote: -15, rep: -10, hot: 15 } } },
@@ -458,7 +458,7 @@ export const CHAPTER_EVENTS = [
     title: "Cậu ổn không?",
     msgs: ["Dạo này tớ thấy cậu đăng bài mà nhìn mệt lắm", "Story toàn ba giờ sáng", "Cậu có muốn nghỉ một chút không"],
     choices: [
-      { label: "Nghỉ hẳn, sống chill", me: ["Chắc tớ nghỉ thật", "Tắt app, đi ngủ, về ăn cơm mẹ nấu"], ok: { say: ["Ừa, tớ ủng hộ cậu"], do: "end-chill" } },
+      { label: "Nghỉ hẳn, sống chill", me: ["Chắc tớ nghỉ thật", "Tắt app, đi ngủ, về ăn cơm mẹ nấu"], ok: { say: ["Ừa, tớ ủng hộ cậu", "Vì sức khỏe bán rẻ đồng tiền"], do: "end-chill" } },
       { label: "Nghỉ vài ngày rồi quay lại", me: ["Tớ nghỉ vài ngày thôi"], ok: { say: ["Vậy mới đúng chứ"], fx: { mood: 35, hot: -20 }, do: "rest" } },
       { label: "Tớ ổn mà", me: ["Tớ ổn mà"], ok: { say: ["Ừa...", "Có gì nói tớ nha"], fx: { mood: 5 } } },
     ],
