@@ -53,7 +53,7 @@ export function pixText(g, s, x, y, col, k = 1) {
 export const pixWidth = (s, k = 1) => [...s].reduce((n, ch) => n + ((FONT[ch] || FONT[" "]).length / 5 + 1) * k, 0) - k;
 
 // món vẽ ở ve-mon.js (khung 24 × 28)
-import { drinkIcon, drawDrink, emptyMug, emptyIced, pastryIcon, DW, DH } from "./ve-mon.js";
+import { drinkIcon, drawDrink, pastryIcon, DW, DH } from "./ve-mon.js";
 import { DRINKS } from "./mon.js";
 export { drinkIcon };
 
@@ -335,56 +335,195 @@ function drawCase(g) {
 }
 
 // ---------- đồ trên quầy ----------
+// vẽ lại theo tờ tham khảo 2 (tham-khao/2-do-pha-che.png) và luật vẽ chung; vị trí và chỗ chạm (SPOTS) giữ như cũ
+const Q = {
+  steel: { o: "#4e5274", d: "#6a7094", s: "#8a90b0", b: "#aab2ca", l: "#c8d0e2", h: "#eef2fa" },
+  rose:  { o: "#a4506e", d: "#b0546f", s: "#c9617f", b: "#e0708f", l: "#f08aa6", h: "#ffc2d1" },
+  milk:  { o: "#7d7f9e", d: "#c9cfe2", s: "#dfe4f0", b: "#f4f6fb", l: "#fbfcff", h: "#ffffff" },
+  sky:   { o: "#34508a", d: "#4a74b8", s: "#5f8fd8", b: "#7fb0f0", l: "#a8cdfa", h: "#dcefff" },
+  ice:   { o: "#5f86c0", d: "#8fb6e6", s: "#a8cbf2", b: "#c6e2ff", l: "#e2f1ff", h: "#ffffff" },
+  lime:  { o: "#4f6a2a", d: "#6a8a30", s: "#86a83a", b: "#a8cc4f", l: "#c8e27a", h: "#eef8b8" },
+  cocoa: { o: "#4e2c2a", d: "#6a3a30", s: "#84503a", b: "#a8684a", l: "#c98d6e", h: "#e6b494" },
+  cup:   { o: "#7a86b8", d: "#a9b6dc", s: "#c4d0ee", b: "#e0e8fa", l: "#eef3ff", h: "#ffffff" },
+};
+// vẽ một vật theo hàng: rows[j] = [mép trái, mép phải) tính từ x. Viền tự quanh bóng vật, trong tô khối sáng trên trái, tối dưới phải
+function shape(g, x, y, rows, p, glint = true) {
+  const inside = (i, j) => j >= 0 && j < rows.length && i >= rows[j][0] && i < rows[j][1];
+  rows.forEach(([a, b], j) => {
+    for (let i = a; i < b; i++) {
+      let c;
+      if (!inside(i - 1, j) || !inside(i + 1, j) || !inside(i, j - 1) || !inside(i, j + 1)) c = p.o;
+      else if (!inside(i, j + 2)) c = !inside(i + 2, j) ? p.d : p.s;            // hàng đáy trong
+      else if (!inside(i + 2, j)) c = p.s;                                       // mép phải trong
+      else if (!inside(i, j - 2) || !inside(i - 2, j)) c = p.l;                  // mép trên, mép trái trong
+      else if (glint && !inside(i - 3, j) && inside(i, j - 3) && inside(i, j + 4)) c = p.h;   // vệt lóa dọc bên trái
+      else c = p.b;
+      R(g, x + i, y + j, 1, 1, c);
+    }
+  });
+}
+const span = (w, ins) => ins.map((k) => [k, w - k]);                // hàng đối xứng: ins = độ thụt mỗi bên
+// hình vẽ bằng chữ: mỗi ký tự là một màu trong pal, "." là trong suốt
+function spr(g, x, y, rows, pal) { rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) R(g, x + i, y + j, 1, 1, pal[ch]); })); }
+const foot = (g, x, w, Y) => shade(g, x + 2, Y - 3, w, 4);          // bóng đổ xuống dưới phải của vật đặt trên quầy
+
+// cốc sứ trống trên đĩa: dải hồng, tim nhỏ
+const MUG_EMPTY = [
+  "...oooooooooooooooo.......",
+  "...ohllllllllllllso.......",
+  "...oiiiiiiiiiiiiiio.......",
+  "...olhbbbbbbbbbbsso.......",
+  "...olhbbbbbbbbbbssoooo....",
+  "...oqpppppppppppPPolbbo...",
+  "...oPPPPPPPPPPPPPPo.olbo..",
+  "...olhbbkkbkkbbbsso.obso..",
+  "...olhbbkqkkkbbbsso.obso..",
+  "...olbbbbkkkbbbbsso.lbso..",
+  "...olbbbbbkbbbbbssolbsdo..",
+  "...olhbbbbbbbbbbssoooo....",
+  "...olbbbbbbbbbbbsso.......",
+  "...osssssssssssssdo.......",
+  "....oooooooooooooo........",
+  "..oooooooooooooooooooooo..",
+  ".ohllllllllllllllllllllso.",
+  "oqppppppppppppppppppppppPo",
+  ".osssssssssssssssssssssdo.",
+  "..oooooooooooooooooooooo..",
+];
+const MUG_PAL = { o: P.cream.o, h: "#ffffff", l: P.cream.l, b: P.cream.b, s: P.cream.s, d: P.cream.d, i: "#d2b8aa", p: P.pink.b, P: P.pink.s, q: P.pink.l, k: "#ff8fab" };
+
+// chồng ba ly nhựa trong: ly trên lồi miệng lên trên ly dưới
+function cupStack(g, x, y) {      // 22 × 30
+  for (let n = 0; n < 3; n++) {
+    const top = y + n * 4, rows = [];
+    for (let j = 0; j < 22; j++) { const k = j < 2 ? 0 : 1 + Math.floor((j - 2) / 7); rows.push([k, 22 - k]); }
+    shape(g, x, top, rows, Q.cup);
+    R(g, x + 1, top + 2, 20, 1, Q.cup.s);                                     // gờ dưới miệng ly
+    if (n === 2) for (const i of [7, 11, 15]) R(g, x + i, top + 6, 1, 11, Q.cup.s);   // gân ly
+  }
+}
+
+// máy pha espresso hồng: hai đồng hồ trên mặt kem, tay cầm gỗ, khay hứng bằng thép
+function gauge(g, x, y) {         // 9 × 9
+  spr(g, x, y, ["..ooooo..", ".ollllso.", "olwwwwwso", "olwwkwwso", "olwkkwwso", "olwwwwwso", "olwwwwwdo", ".osssddo.", "..ooooo.."],
+    { o: Q.steel.o, l: Q.steel.h, s: Q.steel.s, d: Q.steel.d, w: "#fffdf8", k: "#5a3a4a" });
+}
+function machine(g, x, Y, now, pouring) {     // 48 × 64, x = mép trái
+  shade(g, x + 47, Y - 58, 3, 58);
+  // thanh hâm cốc trên nóc
+  for (const px of [x + 6, x + 40]) R(g, px, Y - 62, 2, 3, Q.steel.s);
+  block(g, x + 4, Y - 64, 40, 3, Q.steel);
+  // nắp máy hồng đậm, bo góc
+  shape(g, x, Y - 60, span(48, [2, 1, 0, 0, 0, 0, 0]), Q.rose, false);
+  // thân máy
+  shape(g, x + 1, Y - 54, span(46, Array(48).fill(0)), P.pink);
+  // mặt kem có hai đồng hồ và đèn tim
+  block(g, x + 6, Y - 50, 36, 16, P.cream);
+  gauge(g, x + 10, Y - 47); gauge(g, x + 29, Y - 47);
+  heartPx(g, x + 21, Y - 45, "#ff8fab", "#a4506e");
+  // hốc đặt cốc: tường sau màu kem tối, bóng dưới mặt máy
+  const rx = x + 10, rw = 28, ry = Y - 30, rh = 22;
+  R(g, rx, ry, rw, rh, P.cream.s); R(g, rx, ry, rw, 3, P.cream.d); R(g, rx, ry, 2, rh, P.pink.s);
+  R(g, rx + rw - 1, ry, 1, rh, P.pink.l); R(g, rx, ry - 1, rw, 1, P.pink.s);
+  // đầu pha + tay cầm gỗ
+  block(g, x + 16, ry, 16, 5, Q.steel);
+  block(g, x + 18, ry + 4, 12, 5, Q.steel);
+  shape(g, x + 29, ry + 5, [[0, 15], [0, 16], [0, 16], [0, 15]], P.wood, false);
+  R(g, x + 21, ry + 9, 2, 2, Q.steel.d); R(g, x + 25, ry + 9, 2, 2, Q.steel.d);       // hai vòi
+  // chân máy + khay hứng có lưới
+  shape(g, x, Y - 7, span(48, [0, 0, 0, 0, 0, 1]), Q.rose, false);
+  R(g, x + 3, Y - 1, 7, 1, Q.rose.o); R(g, x + 38, Y - 1, 7, 1, Q.rose.o);
+  block(g, x + 10, Y - 11, 28, 5, Q.steel);
+  for (let i = x + 12; i < x + 36; i += 3) R(g, i, Y - 9, 2, 1, Q.steel.d);
+  if (pouring) {
+    const k = Math.floor(now / 90) % 2;
+    for (const sx of [x + 21, x + 25]) { R(g, sx, ry + 11, 2, 9, "#6a3a26"); R(g, sx, ry + 11 + k * 3, 1, 3, "#a0603a"); R(g, sx, ry + 17 - k * 3, 1, 2, "#a0603a"); }
+    R(g, x + 19, Y - 11, 10, 1, "#6a3a26");
+    // hơi nước lượn lên từ nóc máy
+    const p = Math.floor(now / 160) % 3;
+    for (const [bx, by] of [[x + 10, Y - 68], [x + 34, Y - 70]]) {
+      g.globalAlpha = 0.9;
+      for (let j = 0; j < 6; j++) { const sx = bx + [0, 1, 1, 0, -1, -1][(j + p) % 6], sy = by - j - p; R(g, sx + 1, sy + 1, 2, 1, P.lav.l); R(g, sx, sy, 2, 1, "#ffffff"); }
+      g.globalAlpha = 1;
+    }
+  }
+}
+
+// bình sữa thủy tinh: nắp xanh, nhãn xanh có mặt bò
+function milkBottle(g, x, Y) {   // 18 × 34
+  const y = Y - 34;
+  foot(g, x, 18, Y);
+  shape(g, x, y + 4, [[5, 13], [5, 13], [5, 13], [5, 13], [4, 14], [3, 15], [2, 16], [1, 17], ...Array(22).fill([0, 18]), [1, 17]], Q.milk);
+  shape(g, x + 4, y, span(10, [0, 0, 0, 0, 0, 0]), Q.sky, false);
+  R(g, x + 5, y + 5, 8, 1, Q.milk.d);                                       // bóng dưới nắp
+  // nhãn
+  shape(g, x + 2, y + 15, span(14, Array(12).fill(0)), Q.sky, false);
+  R(g, x + 3, y + 16, 12, 10, Q.sky.l); R(g, x + 3, y + 25, 12, 1, Q.sky.b); R(g, x + 14, y + 16, 1, 10, Q.sky.b);
+  // mặt bò
+  spr(g, x + 5, y + 17, [".o....o.", "owwwwwwo", "owkwwkwo", "owwwwwwo", ".oppppo.", ".oppppo.", "..oooo.."],
+    { o: "#5a3a4a", w: "#ffffff", k: "#5a3a4a", p: "#ffc2d1" });
+  R(g, x + 6, y + 18, 2, 1, "#5a3a4a");                                      // đốm bò
+}
+
+// xô đá thép: đá xanh nhạt chất trên miệng, bông tuyết trước mặt
+function iceCube(g, x, y) { shape(g, x, y, span(7, [1, 0, 0, 0, 0, 0, 1]), Q.ice, false); R(g, x + 2, y + 2, 1, 1, "#ffffff"); }
+function iceBin(g, x, Y, now, pouring) {  // 30 × 26
+  for (const [dx, dy] of [[4, -25], [11, -27], [18, -26], [8, -22], [15, -22], [21, -21], [2, -20]]) iceCube(g, x + dx, Y + dy);
+  foot(g, x + 2, 26, Y);
+  shape(g, x + 2, Y - 15, span(26, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]), Q.steel);
+  block(g, x, Y - 18, 30, 5, Q.steel);
+  R(g, x + 1, Y - 13, 28, 1, Q.steel.d);
+  spr(g, x + 12, Y - 11, ["o.o.o", ".ooo.", "ooooo", ".ooo.", "o.o.o"].map((r) => r.replace(/o/g, "w")), { w: "#ffffff" });
+  if (pouring) { const p = Math.floor(now / 100) % 2; iceCube(g, x + 10 + p * 4, Y - 33 - p * 2); }
+}
+
+// hộp thiếc trên kệ: nắp và thân cùng màu, nhãn kem có hình
+function tin(g, x, y, p, mark) {   // 22 × 24
+  shade(g, x + 3, y + 21, 18, 3);
+  shape(g, x + 1, y + 5, span(20, Array(19).fill(0)), p);
+  shape(g, x, y, span(22, [1, 0, 0, 0, 0, 0]), p, false);
+  R(g, x + 2, y + 6, 18, 1, p.d);                                           // bóng dưới nắp
+  block(g, x + 5, y + 9, 12, 11, P.cream);
+  if (mark === "leaf") spr(g, x + 7, y + 11, ["....oo", "..oggo", ".oglgo", "oglggo", "oggo..", ".o...."], { o: P.leaf.o, g: P.leaf.b, l: P.leaf.h });
+  if (mark === "bean") spr(g, x + 8, y + 11, [".ooo..", "occco.", "ocdcco", "occdco", ".occco", "..ooo."], { o: Q.cocoa.o, c: Q.cocoa.b, d: Q.cocoa.d });
+}
+
+function trashBin(g, x, Y) {      // 24 × 28
+  foot(g, x + 1, 22, Y);
+  shape(g, x + 1, Y - 21, Array.from({ length: 21 }, (_, j) => { const k = Math.floor(j / 10); return [k, 22 - k]; }), Q.steel);
+  shape(g, x, Y - 27, span(24, [5, 2, 1, 0, 0, 0, 0]), Q.steel, false);
+  R(g, x + 6, Y - 25, 12, 2, Q.steel.o); R(g, x + 6, Y - 25, 12, 1, "#3a3c58");   // khe nắp lật
+  R(g, x + 2, Y - 21, 20, 1, Q.steel.d);
+  spr(g, x + 8, Y - 16, ["..ooo...", "oooooooo", ".o.o.o..", ".o.o.o..", ".o.o.o..", ".o.o.o..", ".ooooo.."], { o: Q.steel.s });   // hình thùng rác
+}
+
 // now: mili giây, để máy pha có hơi nước khi đang rót; pour = { part, until } hoặc null
 export function drawStations(g, now, pour, hl, owned = []) {
-  const Y = COUNTER_Y;
-  // thùng rác
-  R(g, 4, Y - 22, 20, 22, "#9aa4b8"); R(g, 2, Y - 25, 24, 4, "#7a8498"); R(g, 11, Y - 28, 6, 3, "#7a8498");
-  for (const x of [8, 13, 18]) R(g, x, Y - 18, 2, 14, "#7a8498");
+  const Y = COUNTER_Y, part = pour && pour.part;
+  trashBin(g, 3, Y);
   // cốc sứ trống và chồng ly nhựa trống
-  emptyMug(g, 128, Y - 28);
-  emptyIced(g, 154, Y - 34); emptyIced(g, 154, Y - 31); emptyIced(g, 154, Y - 28);
-  // máy pha espresso hồng
-  R(g, 186, Y - 58, 48, 10, "#e0708f"); R(g, 188, Y - 60, 44, 2, "#ff9fb8");
-  R(g, 188, Y - 48, 44, 34, "#ff8fab"); R(g, 190, Y - 46, 4, 30, "#ffc2d1");
-  R(g, 200, Y - 42, 20, 10, "#fff6ea"); R(g, 202, Y - 40, 7, 6, "#5a3a4a"); R(g, 211, Y - 40, 7, 6, "#5a3a4a");   // mặt đồng hồ áp suất
-  R(g, 204, Y - 14, 12, 4, "#5a3a4a"); R(g, 207, Y - 10, 6, 3, "#3a2a2a");                                     // vòi
-  R(g, 222, Y - 16, 12, 3, "#5a3a4a"); R(g, 230, Y - 22, 3, 8, "#5a3a4a");                                    // tay cầm
-  R(g, 192, Y - 4, 36, 4, "#9aa4b8"); R(g, 190, Y - 2, 40, 2, "#7a8498");                                     // khay hứng
-  if (pour && pour.part === "shot") {
-    R(g, 209, Y - 7, 2, 5, "#5a3428");
-    const p = Math.floor(now / 160) % 3; R(g, 196 + p * 2, Y - 66 - p, 3, 3, "#ffffff"); R(g, 216 - p, Y - 70 + p, 3, 3, "#ffffff");
-  }
-  // bình sữa
-  R(g, 242, Y - 26, 18, 26, "#ffffff"); R(g, 244, Y - 30, 14, 4, "#ffffff"); R(g, 246, Y - 34, 10, 4, "#4f8fd8");
-  R(g, 244, Y - 18, 14, 8, "#bfe0ff"); R(g, 248, Y - 16, 6, 4, "#ffffff"); R(g, 242, Y - 1, 18, 1, "#e6d6c6");
-  if (pour && pour.part === "milk") { const p = Math.floor(now / 120) % 2; R(g, 250, Y - 40 - p * 2, 2, 2, "#ffffff"); }
-  // xô đá
-  R(g, 268, Y - 16, 26, 16, "#c4ccd8"); R(g, 266, Y - 18, 30, 3, "#9aa4b8"); R(g, 270, Y - 12, 22, 2, "#dde3ec");
-  for (const [dx, dy] of [[4, -22], [10, -24], [16, -21], [21, -23]]) { R(g, 266 + dx, Y + dy, 5, 5, "#e9fbff"); R(g, 266 + dx, Y + dy, 5, 1, "#ffffff"); }
-  if (pour && pour.part === "ice") { const p = Math.floor(now / 100) % 2; R(g, 276 + p * 4, Y - 30, 4, 4, "#e9fbff"); }
+  foot(g, 128, 24, Y); spr(g, 127, Y - 20, MUG_EMPTY, MUG_PAL);
+  foot(g, 156, 22, Y); cupStack(g, 156, Y - 30);
+  machine(g, 186, Y, now, part === "shot");
+  milkBottle(g, 242, Y);
+  if (part === "milk") { const p = Math.floor(now / 120) % 2; R(g, 250, Y - 40 - p * 2, 2, 2, "#ffffff"); R(g, 252, Y - 44 + p * 2, 1, 1, "#ffffff"); }
+  iceBin(g, 266, Y, now, part === "ice");
   // kệ nhỏ trên tường: hộp trà xanh lá, hộp cacao nâu (Mốc 2, chỉ hiện khi đã mở món)
   const hasTea = owned.includes("milktea"), hasCocoa = owned.includes("choco");
   if (hasTea || hasCocoa) {
-    R(g, 236, 130, 64, 4, "#8f5f3c"); R(g, 236, 134, 64, 1, "#6e4630");
-    R(g, 240, 135, 2, 4, "#6e4630"); R(g, 294, 135, 2, 4, "#6e4630");
+    shade(g, 238, 135, 64, 2);
+    block(g, 236, 130, 64, 5, P.wood);
+    for (const bx of [241, 291]) { shape(g, bx, 134, [[0, 4], [0, 4], [0, 3], [0, 2]], P.wood, false); }
   }
-  if (hasTea) {
-    const tx = 242, ty = 106;
-    R(g, tx, ty + 4, 20, 20, "#5a3a4a"); R(g, tx + 1, ty + 5, 18, 18, "#6fc28f"); R(g, tx + 2, ty + 6, 3, 16, "#9be0b2");
-    R(g, tx - 1, ty, 22, 5, "#5a3a4a"); R(g, tx, ty + 1, 20, 3, "#3f9a6a");
-    R(g, tx + 7, ty + 9, 6, 9, "#fff6ea"); R(g, tx + 9, ty + 10, 2, 7, "#3f9a6a"); R(g, tx + 8, ty + 12, 4, 3, "#3f9a6a");   // lá trà
-    if (pour && pour.part === "tea") { const p = Math.floor(now / 120) % 2; R(g, tx + 9, ty - 6 - p * 2, 3, 3, "#9be0b2"); }
-  }
-  if (hasCocoa) {
-    const cx = 274, cy = 106;
-    R(g, cx, cy + 4, 20, 20, "#5a3a4a"); R(g, cx + 1, cy + 5, 18, 18, "#a8684a"); R(g, cx + 2, cy + 6, 3, 16, "#c98d6e");
-    R(g, cx - 1, cy, 22, 5, "#5a3a4a"); R(g, cx, cy + 1, 20, 3, "#ff8fab");
-    R(g, cx + 6, cy + 10, 8, 8, "#fff6ea"); R(g, cx + 7, cy + 11, 6, 6, "#6e3a26"); R(g, cx + 9, cy + 13, 2, 2, "#a8684a");   // hạt cacao
-    if (pour && pour.part === "cocoa") { const p = Math.floor(now / 120) % 2; R(g, cx + 9, cy - 6 - p * 2, 3, 3, "#c98d6e"); }
-  }
-  // khay đặt ly đang pha
-  R(g, CUP_SPOT.x - 4, Y - 4, 36, 4, "#b07a50"); R(g, CUP_SPOT.x - 4, Y - 4, 36, 1, "#d7a67a");
+  const steam = (x, c) => { const p = Math.floor(now / 120) % 2; R(g, x, 100 - p * 2, 3, 3, c); R(g, x + 4, 96 + p * 2, 2, 2, c); };
+  if (hasTea) { tin(g, 241, 106, Q.lime, "leaf"); if (part === "tea") steam(250, P.leaf.l); }
+  if (hasCocoa) { tin(g, 273, 106, Q.cocoa, "bean"); if (part === "cocoa") steam(282, Q.cocoa.l); }
+  // khay gỗ đặt ly đang pha
+  const tx = CUP_SPOT.x - 4;
+  shade(g, tx + 2, Y - 3, 36, 4);
+  block(g, tx, Y - 5, 36, 5, P.wood);
+  R(g, tx + 3, Y - 4, 30, 2, P.wood.s); R(g, tx + 3, Y - 4, 30, 1, P.wood.d);   // lòng khay
+  block(g, tx, Y - 7, 4, 7, P.wood); block(g, tx + 32, Y - 7, 4, 7, P.wood);    // hai thành khay
   // chỗ đang sáng (gợi ý bước kế tiếp)
   if (hl) for (const k of hl) {
     const r = SPOTS[k]; if (!r) continue; const a = 0.25 + 0.2 * Math.sin(now / 220); g.globalAlpha = a;
