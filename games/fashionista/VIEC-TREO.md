@@ -331,6 +331,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Nhờ AI vẽ hình rồi đưa thẳng vào game: không làm. AI chỉ vẽ hình tham khảo.
 
 ## Đã xong
+- [x] 06/12 · Sửa lag khi đi bộ (vẽ hình Lina ở luồng phụ `song/ve-nen.js`, nhớ hình 6 bộ gần nhất) + ảnh đăng Innex hết mờ (lưu PNG 150×150 thay JPEG 96). Bài đăng cũ vẫn mờ vì ảnh đã lưu sẵn.
 - [x] 06/12 · Bản đồ Port Lumi (PR #71).
 - [x] 06/12 · Lina đi bộ + 6 pose chụp ảnh (PR #64).
 - [x] 06/12 · Vẽ lại căn hộ + nội thất, tờ 4+5 (PR #66).
