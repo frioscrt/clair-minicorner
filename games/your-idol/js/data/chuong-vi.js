@@ -376,7 +376,7 @@ export const CHAPTER_EVENTS = [
           { label: "Mua phiếu", me: ["Ok, mình chuyển khoản"], p: 0.6,
             ok: { say: ["Chạy liền nha bạn"], fx: { pay: -1, vote: 20 } },
             bad: { say: ["Innex phát hiện phiếu ảo rồi", "Bên mình không chịu trách nhiệm đâu nha"], fx: { pay: -1, vote: -10, rep: -15, hot: 20 } } },
-          { label: "Từ chối", me: ["Thắng bằng phiếu ảo thì thắng làm gì", "Làm ăn kiểu này có ngày phải kính thưa hội đồng xét xử đó"], ok: { say: ["Tuỳ bạn"], fx: { vote: 2, rep: 3 } } },
+          { label: "Từ chối", me: ["Thắng bằng phiếu ảo thì thắng làm gì"], ok: { say: ["Tuỳ bạn"], fx: { vote: 2, rep: 3 } } },
           { label: "Chụp màn hình đăng lên", me: ["Để mọi người cùng xem lời mời này"], risk: "caption",
             ok: { say: ["Bạn làm gì vậy!"], fx: { vote: 8, rep: 6, hot: 12 } },
             bad: { say: ["Bên mình có nói gì đâu", "Bạn cắt ghép đó"], fx: { hot: 8, rep: -2 } } },
@@ -402,7 +402,7 @@ export const CHAPTER_EVENTS = [
         choices: [
           { label: "Xin lỗi, hoàn tiền dù muộn", me: ["Hồi đó tớ sai", "Giờ tớ hoàn tiền cho ai còn giữ hoá đơn"], ok: { say: ["Muộn còn hơn không"], fx: { sale: -0.5, rep: 5, vote: 2 } } },
           { label: "Im lặng chờ qua tuần", me: ["Kệ, qua tuần là hết"], ok: { say: ["Hừm...", "Dự án ma"], fx: { vote: -12, rep: -6 } } },
-          { label: "Đổ cho anti-fan", me: ["Anti-fan dựng chuyện thôi"], risk: "talk",
+          { label: "Đổ cho anti-fan", me: ["Anti-fan dựng chuyện thôi", "Kính thưa hội đồng xét xử"], risk: "talk",
             ok: { say: ["Cũng có người tin"], fx: { vote: -2 } },
             bad: { say: ["Khách cũ đăng luôn hoá đơn rồi kìa"], fx: { vote: -15, rep: -10, hot: 15 } } },
         ],
