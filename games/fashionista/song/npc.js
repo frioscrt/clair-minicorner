@@ -82,6 +82,24 @@ export const NPCS = [
       { days: [0], from: 14 * 60, to: 18 * 60, at: "fountain", x: 648, street: "vmarket" },
     ],
   },
+  // phiên 3.5a: bạn mới ở Boho Beach (mở cấp 3), tên Claude đặt tạm. Làm dreamcatcher, vòng hạt bán ở chòi macramé dưới cổng biển.
+  {
+    id: "willow", name: "Willow", likes: ["boho", "casual"], zone: "bbeach",
+    base: { skin: "#d9a07a", eye: "#5a8a6a", hair: { id: "wavyLong", color: "#e8c07a" }, necklace: { id: "coin" }, bracelet: { id: "beaded" } },
+    looks: {
+      spring: { top: { id: "offshoulder", colors: ["#fff3e0"] }, skirt: { id: "tiered", colors: ["#c9734a"] }, shoes: { id: "espadrilles" }, tie: { id: "flower" } },
+      summer: { dress: { id: "sundress", colors: ["#ffe48a"] }, shoes: { id: "moccasins" }, hat: { id: "sunhat" }, bag: { id: "rattan" } },
+      autumn: { top: { id: "chunkycardi", colors: ["#c9803a"] }, skirt: { id: "maxiFlared", colors: ["#8fae7a"] }, shoes: { id: "western" }, earrings: { id: "tassel" } },
+      winter: { top: { id: "poncho", colors: ["#c9734a"] }, bottom: { id: "flare", colors: ["#7a5a3a"] }, shoes: { id: "slouchy" }, other: { id: "shawl", colors: ["#fff3e0"] } },
+    },
+    // ngày ở chòi dưới cổng; chiều nằm võng giữa hai cây dừa; tối nhóm lửa trại trên bãi. Chủ nhật dậy muộn, chòi mở trưa.
+    schedule: [
+      { days: [0, 1, 2, 3, 4, 5], from: 10 * 60, to: 17 * 60, at: "hut", x: 200, street: "bbeach" },
+      { days: [6], from: 12 * 60, to: 17 * 60, at: "hut", x: 200, street: "bbeach" },
+      { days: [0, 1, 2, 3, 4, 5, 6], from: 17 * 60, to: 19 * 60, at: "hammock", x: 690, street: "bbeach" },
+      { days: [0, 1, 2, 3, 4, 5, 6], from: 19 * 60, to: 22 * 60, at: "bonfire", x: 1186, street: "bbeach" },
+    ],
+  },
 ];
 export const npcById = (id) => NPCS.find((n) => n.id === id) || null;
 
@@ -100,7 +118,7 @@ export function whereIs(npc, t) {
   }
   return null;
 }
-// mọi NPC đang đứng trên phố `street` ("street" = phố chính, "vmarket" = Vintage Market): [{ npc, x }]
+// mọi NPC đang đứng trên phố `street` ("street" = phố chính, "vmarket" = Vintage Market, "bbeach" = Boho Beach): [{ npc, x }]
 export function onStreet(t, street = "street") {
   return NPCS.map((npc) => ({ npc, w: whereIs(npc, t) })).filter((o) => o.w && o.w.at !== "shop" && o.w.street === street).map((o) => ({ npc: o.npc, x: o.w.x, at: o.w.at }));
 }
@@ -229,6 +247,27 @@ LINES.hazel = {
   again: { en: ["Back already? I haven't found anything new yet!", "Want to hear the gramophone again?"], vi: ["Quay lại rồi hả? Tớ chưa kịp tìm thêm món mới!", "Nghe lại cái máy hát không?"] },
   m5: { en: ["I saved this old brooch for you. Just kidding… or am I?"], vi: ["Tớ để dành cái ghim cài áo cổ này cho cậu. Đùa thôi… mà chắc không đùa đâu."] },
   m10: { en: ["When the auction house opens, let's go together. I'll teach you how to bid!"], vi: ["Khi nào nhà đấu giá mở, mình đi chung nha. Tớ chỉ cậu cách trả giá!"] },
+};
+
+LINES.willow = {
+  intro: { en: ["Hey hey! New face on the beach? I'm Willow.", "I knot dreamcatchers and bead bracelets. Sit, stay, listen to the waves!"], vi: ["Ê ê! Mặt mới trên bãi hả? Tớ là Willow.", "Tớ thắt dreamcatcher với xâu vòng hạt. Ngồi chơi đi, nghe sóng biển nè!"] },
+  morning: { en: ["I found the prettiest shells at low tide this morning.", "Sea breeze, bare feet, coconut water. Perfect start."], vi: ["Sáng nay nước ròng, tớ nhặt được mấy vỏ sò xinh xỉu.", "Gió biển, chân trần, nước dừa. Mở đầu ngày hoàn hảo."] },
+  afternoon: { en: ["This hammock is the best seat in Port Lumi. Don't tell Mira.", "The sun makes everything slow and golden."], vi: ["Cái võng này là chỗ ngồi xịn nhất Port Lumi. Đừng mách Mira nha.", "Nắng làm mọi thứ chậm lại, vàng ươm."] },
+  evening: { en: ["Bonfire time! Come sit, the logs are warm.", "Look, the sparks look like tiny stars going home."], vi: ["Tới giờ lửa trại! Ngồi đi, khúc gỗ ấm lắm.", "Nhìn kìa, tàn lửa bay lên như sao nhỏ đi về nhà."] },
+  spring: { en: ["Spring tides bring the best driftwood."], vi: ["Triều mùa xuân dạt vào toàn gỗ đẹp."] },
+  summer: { en: ["Summer! Flower crowns are mandatory, sorry not sorry."], vi: ["Mùa hè! Vòng hoa đội đầu là bắt buộc, xin lỗi nha."] },
+  autumn: { en: ["Autumn beach is quiet. Just me, the gulls and a big cardigan."], vi: ["Biển mùa thu vắng ghê. Chỉ có tớ, hải âu với cái áo len to sụ."] },
+  winter: { en: ["Even in winter I come here. The sea doesn't take days off."], vi: ["Mùa đông tớ vẫn ra đây. Biển có nghỉ ngày nào đâu."] },
+  newYear: { en: ["Happy New Year! I wished on a shell. Can't tell you what!"], vi: ["Chúc mừng năm mới! Tớ ước với vỏ sò rồi. Không kể đâu!"] },
+  beachDay: { en: ["BEACH DAY! My favourite day of the whole year!", "Everyone's on my beach today. I love it!"], vi: ["BEACH DAY! Ngày tớ thích nhất cả năm!", "Hôm nay cả phố ra bãi của tớ. Mê ghê!"] },
+  halloween: { en: ["Halloween! I'm a mermaid who lost her tail."], vi: ["Halloween! Tớ hoá nàng tiên cá bị mất đuôi."] },
+  christmas: { en: ["Merry Christmas! I hung shells on a palm tree. Beach Christmas!"], vi: ["Giáng sinh vui vẻ! Tớ treo vỏ sò lên cây dừa. Noel bãi biển nè!"] },
+  love: { en: ["Okay that outfit is pure sunshine. I love it!", "You look like you just walked out of a summer festival!"], vi: ["Trời, bộ này như nắng luôn á. Tớ mê!", "Nhìn cậu như vừa đi lễ hội mùa hè về vậy!"] },
+  like: { en: ["Cute! Add something flowy and you're a beach queen.", "Ooh, comfy and pretty. Good vibes."], vi: ["Xinh nè! Thêm món gì bay bay là thành nữ hoàng bãi biển.", "Ồ, thoải mái mà xinh. Vibe tốt đó."] },
+  meh: { en: ["So sharp! Aren't you warm though?", "Hmm, try some beads and sandals. Trust me!"], vi: ["Gọn gàng ghê! Mà cậu không nóng hả?", "Hừm, thử đeo vòng hạt với mang xăng-đan xem. Tin tớ!"] },
+  again: { en: ["Back already? The waves missed you.", "Want to help me sort shells by colour?"], vi: ["Quay lại rồi hả? Sóng nhớ cậu đó.", "Phụ tớ xếp vỏ sò theo màu không?"] },
+  m5: { en: ["I made you a bracelet. Same colour as the sea at 6 pm."], vi: ["Tớ làm cho cậu cái vòng tay nè. Màu y như biển lúc 6 giờ chiều."] },
+  m10: { en: ["The sand here hides little treasures, you know. One day I'll show you where to dig!"], vi: ["Cát ở đây giấu kho báu nhỏ đó nha. Hôm nào tớ chỉ cậu chỗ đào!"] },
 };
 
 // chọn câu (hàm r(n) trả số ngẫu nhiên 0..n-1, để máy kiểm cố định được). Trả về mảng câu theo ngôn ngữ lang.

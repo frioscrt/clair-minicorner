@@ -590,8 +590,8 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.3c: bài Innex cố định theo ngày", JSON.stringify(postsOn(12)) === JSON.stringify(postsOn(12)), true);
   const all = []; for (let d = 1; d <= 200; d++) all.push(...postsOn(d));
   eq("3.3c: bài đăng đúng chỗ, đúng khung giờ của chỗ đó", all.every((p) => { const sp = SPOTS[p.who].find((s) => s.x === p.x); return sp && p.min >= sp.h[0] * 60 && p.min < sp.h[1] * 60; }), true);
-  eq("3.3c: ai cũng có đăng, không ngày nào quá 4 bài (3.4 thêm Hazel)", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 4], [true, true]);
-  eq("3.4: bài của Mira, Rose, Kai không đổi khi thêm Hazel", postsOn(12).filter((p) => p.who !== "hazel").map((p) => p.who + p.min).join(), "mira705");
+  eq("3.3c: ai cũng có đăng, không ngày nào quá 5 bài (3.4 thêm Hazel, 3.5a thêm Willow)", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 5], [true, true]);
+  eq("3.4: bài của Mira, Rose, Kai không đổi khi thêm Hazel", postsOn(12).filter((p) => p.who !== "hazel" && p.who !== "willow").map((p) => p.who + p.min).join(), "mira705");
   eq("3.4: bài Hazel chụp ở Vintage Market, chỉ hiện từ cấp 2", [all.filter((p) => p.who === "hazel").every((p) => p.street === "vmarket"), feedAt({ day: 30, min: 1439 }, 30, 1).some((p) => p.who === "hazel"), feedAt({ day: 30, min: 1439 }, 30, 2).some((p) => p.who === "hazel")], [true, false, true]);
   eq("3.3c: bài hôm nay chưa tới giờ thì chưa hiện", feedAt({ day: 30, min: 7 * 60 }).some((p) => p.day === 30), false);
   eq("3.3c: bảng tin chỉ lấy 3 ngày gần nhất, mới nhất lên đầu", (() => { const f = feedAt({ day: 30, min: 23 * 60 }); return [f.every((p) => p.day >= 28), f.every((p, i) => i === 0 || f[i - 1].day * 1440 + f[i - 1].min >= p.day * 1440 + p.min)]; })(), [true, true]);
@@ -736,6 +736,32 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 960 }, { place: { where: "auction", x: 300 }, auction: fin.auction }))));
   eq("3.4b: lưu ván trong nhà đấu giá, mở lại giữ chỗ và phiên đã đấu", [sv.place.where, sv.place.x, sv.auction.day, sv.auction.won], ["auction", 300, 9, [lot.code]]);
   eq("3.4b: ván chưa từng đấu giá không có mục auction", "auction" in makeSave({}, [], { day: 1, min: 600 }, {}), false);
+}
+
+// ---- phiên 3.5a: Boho Beach ----
+{
+  const bz = ZONES.find((z) => z.id === "boho");
+  eq("3.5a: Boho Beach mở ở cấp 3, đi tới phố bbeach", [bz.place, zoneOpen(bz, 2), zoneOpen(bz, 3)], ["bbeach", false, true]);
+  eq("3.5a: ghim bản đồ nằm trong khu Boho", zoneAt(bz.pin[0], bz.pin[1])?.id, "boho");
+  const bc = shopStock("bclothes", 9, CATALOG, 3), bs = shopStock("bshoes", 9, CATALOG, 3);
+  const all = (st, k) => st.codes.map((c) => CATALOG.find((x) => x.code === c)).filter(Boolean).every((c) => sellsIn(k, c));
+  eq("3.5a: hai tiệm luôn style boho, mỗi ngày", [1, 2, 5, 13].map((d) => [shopStock("bclothes", d, CATALOG).style, shopStock("bshoes", d, CATALOG).style]), [1, 2, 5, 13].map(() => ["boho", "boho"]));
+  eq("3.5a: Driftwood bán quần áo, Sandy Toes bán giày tất, đủ món theo cấp", [all(bc, "bclothes"), all(bs, "bshoes"), bc.codes.length, bs.codes.length], [true, true, 12, 12]);
+  const boho = (st) => st.codes.filter((c) => CATALOG.find((x) => x.code === c).styles.includes("boho")).length;
+  eq("3.5a: Driftwood phần lớn đồ boho; Sandy Toes đủ 7 đôi giày boho có trong kho thì bày hết", [boho(bc) >= 10, boho(shopStock("bshoes", 9, CATALOG, 6)) >= 6], [true, true]);
+  eq("3.5a: kệ boho khác kệ Velvet Attic cùng ngày", bc.codes.join() === shopStock("vclothes", 9, CATALOG, 3).codes.join(), false);
+  const wl = npcById("willow");
+  eq("3.5a: Willow ở chòi 11:00 thứ Ba, trên phố Boho, không hiện ở phố chính hay Vintage", [whereIs(wl, { day: 2, min: 660 }), onStreet({ day: 2, min: 660 }).some((o) => o.npc.id === "willow"), onStreet({ day: 2, min: 660 }, "vmarket").some((o) => o.npc.id === "willow"), onStreet({ day: 2, min: 660 }, "bbeach").map((o) => o.npc.id)],
+    [{ at: "hut", x: 200, street: "bbeach" }, false, false, ["willow"]]);
+  eq("3.5a: Chủ nhật Willow dậy muộn; chiều nằm võng, tối lửa trại, khuya về nhà", [whereIs(wl, { day: 7, min: 660 }), whereIs(wl, { day: 7, min: 780 })?.at, whereIs(wl, { day: 3, min: 1080 })?.at, whereIs(wl, { day: 3, min: 1200 })?.at, whereIs(wl, { day: 3, min: 1340 })], [null, "hut", "hammock", "bonfire", null]);
+  eq("3.5a: Willow thích boho, có đủ lời thoại hai thứ tiếng", [wl.likes.includes("boho"), ["intro", "morning", "afternoon", "evening", "love", "like", "meh", "again", "m5", "m10", "beachDay"].every((k) => LINES.willow[k]?.en?.length && LINES.willow[k]?.vi?.length)], [true, true]);
+  const wall = []; for (let d = 1; d <= 200; d++) wall.push(...postsOn(d).filter((p) => p.who === "willow"));
+  eq("3.5a: bài Willow chụp ở Boho Beach, chỉ hiện từ cấp 3", [wall.length > 30, wall.every((p) => p.street === "bbeach"), feedAt({ day: 30, min: 1439 }, 30, 2).some((p) => p.who === "willow"), feedAt({ day: 30, min: 1439 }, 30, 3).some((p) => p.who === "willow")], [true, true, false, true]);
+  eq("3.5a: Willow có trong danh bạ tin nhắn", PEOPLE.includes("willow"), true);
+  const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "bclothes", x: 300 }, shops: { bclothes: shopToday("bclothes", 9, null, CATALOG, 3) } }))));
+  eq("3.5a: lưu ván trong Driftwood, mở lại giữ chỗ và kệ", [sv.place.where, sv.place.x, sv.shops.bclothes.codes.length], ["bclothes", 300, 12]);
+  const sb = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "bbeach", x: 1100 } }))));
+  eq("3.5a: lưu ván trên phố Boho Beach, mở lại giữ chỗ", [sb.place.where, sb.place.x], ["bbeach", 1100]);
 }
 
 const real = { pass, fail };
