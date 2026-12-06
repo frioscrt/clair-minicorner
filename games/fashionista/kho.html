@@ -114,7 +114,8 @@ $("starter").addEventListener("click", (e) => { F.starter = !F.starter; e.curren
 $("q").addEventListener("input", (e) => { F.q = e.target.value.trim().toLowerCase(); render(); });
 
 const chips = (e) => `<span class="chip r-${e.rarity}">${RVI[e.rarity]}</span>` + (e.starter ? `<span class="chip starter">Khởi đầu</span>` : "") +
-  e.styles.map((s) => `<span class="chip">${STYLES[s]}</span>`).join("");
+  e.styles.map((s) => `<span class="chip">${STYLES[s]}</span>`).join("") +
+  `<span class="chip">${["sweet", "chic", "cool"].filter((k) => e.stats[k]).map((k) => ({ sweet: "🌸", chic: "💎", cool: "⚡" })[k] + e.stats[k]).join(" ")}${e.dreamy ? " ✨" : ""}</span>`;
 
 // ảnh nhỏ chỉ vẽ khi cuộn tới (kho sẽ có ~500 món)
 const io = new IntersectionObserver((es) => es.forEach((en) => {
@@ -145,6 +146,7 @@ $("list").addEventListener("click", (ev) => {
     <dl><dt>Ô mặc</dt><dd>${s.vi} (${GROUPS.find((g) => g.k === s.g).vi})</dd>
     <dt>Độ hiếm</dt><dd>${RVI[e.rarity]}${e.starter ? " · đồ khởi đầu của Lina" : ""}</dd>
     <dt>Style</dt><dd>${e.styles.map((x) => STYLES[x]).join(", ") || "—"}</dd>
+    <dt>Chỉ số</dt><dd>🌸 Sweet ${e.stats.sweet} · 💎 Chic ${e.stats.chic} · ⚡ Cool ${e.stats.cool}${e.dreamy ? " · ✨ Dreamy" : ""} <small>(máy tính; sửa tay ở chi-so.js)</small></dd>
     <dt>Hợp đề</dt><dd>${e.themes.map((x) => THEMES[x]).join(", ") || "—"}</dd>
     <dt>Màu gốc (đổi được)</dt><dd>${e.colors.length ? e.colors.map((c) => `<span class="sw" style="background:${c}"></span>`).join("") : "theo màu tóc"}</dd></dl></div>`;
   toCanvas(drawLina(lookFor(e)), $("dlgBody").querySelector("canvas"));

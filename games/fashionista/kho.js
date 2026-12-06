@@ -11,6 +11,7 @@ import { hat, headband, clip, bow, tie } from "./do/dau.js";
 import { earrings, necklace, bracelet, glasses, bag, other, back } from "./do/phu-kien.js";
 export { RARITY, STYLES, THEMES } from "./the.js";
 import { XF, W, H } from "./hd.js";
+import { statsOf, isDreamy } from "./chi-so.js";
 
 // nhóm để gom tab trong game; vi = tên tiếng Việt cho trang kho
 export const GROUPS = [
@@ -48,8 +49,10 @@ export const ONE_OF = { bottom: "skirt", skirt: "bottom" };
 export const SLOT = Object.fromEntries(SLOTS.map((s) => [s.k, s]));
 
 // mỗi món một dòng: mã "ô/tên" là duy nhất trong cả kho
+// stats { sweet, chic, cool } + dreamy (nhãn ✨): thêm ở phiên 3.2 (chi-so.js); các trường cũ giữ nguyên để game khác đọc được
 export const CATALOG = SLOTS.flatMap((s) => Object.entries(s.set).map(([id, it]) => ({
   code: `${s.k}/${id}`, slot: s.k, group: s.g, id, name: it.name, colors: it.colors || [], ...it.tags,
+  stats: statsOf(`${s.k}/${id}`, it.tags), dreamy: isDreamy(it.tags.styles, it.tags.themes),
 })));
 export const item = (slot, id) => SLOT[slot] && SLOT[slot].set[id];
 // khung cắt ghi theo toạ độ gốc, đổi sang điểm ảnh thật theo dáng hiện tại

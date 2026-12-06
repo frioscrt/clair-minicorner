@@ -261,6 +261,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 .jobbar{--f:var(--lav);border-radius:12px;padding:5px 8px 5px 12px;margin:3px 3px 10px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font:400 19px/1.1 var(--pxf);flex:none}
 .jobbar .fn{color:#2f7f73}.jobbar .st{color:#e0a020;letter-spacing:1px}.jobbar .tip{font-size:16px;color:var(--ink2)}
 .jobbar button{min-height:28px;font-size:16px;padding:0 8px;margin:0 0 0 auto}
+.item .stt{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;font:400 14px/1 var(--pxf);color:var(--ink2)}.item .stt i{font-style:normal;white-space:nowrap}.item .stt i.need{color:var(--ink);background:var(--butter);border-radius:4px;padding:0 2px}
 .item .fit{position:absolute;top:-7px;left:-7px;width:24px;height:24px;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:50%;font:400 13px/1 sans-serif}
 .photo{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
 .photo>.polaroid{position:sticky;top:0;align-self:start}
@@ -396,7 +397,8 @@ import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE,
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
-import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine } from "./song/thi.js";
+import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
+import { STATS, STAT_ICON } from "./chi-so.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
 {
@@ -1191,6 +1193,13 @@ function leaveShop() {
   $("shop").hidden = true; dropJobs("shelf"); clock.release("shop"); react("happy", 2000); persist();
 }
 const itemOf = (code) => CATALOG.find((c) => c.code === code);
+// phiên 3.2: chỉ số món trên ô đồ (🌸 Sweet · 💎 Chic · ⚡ Cool, bỏ số 0) + ✨ nếu là đồ Dreamy; need = chỉ số trận Runway đang đòi (tô nổi)
+function statBadge(it, need = null) {
+  if (!it || !it.stats) return "";
+  const parts = STATS.filter((k) => it.stats[k]).map((k) => `<i class="${k === need ? "need" : ""}">${STAT_ICON[k]}${it.stats[k]}</i>`);
+  if (it.dreamy) parts.push(`<i title="Dreamy">✨</i>`);
+  return `<span class="stt">${parts.join("")}</span>`;
+}
 function tryLook() {
   const it = tryCode && itemOf(tryCode);
   return it ? lookWith(it.slot, it.id, look) : look;
@@ -1209,7 +1218,7 @@ function renderShop() {
   grid.innerHTML = shelf.codes.map((code) => {
     const it = itemOf(code), mine = owned.has(code);
     return `<button class="item" aria-pressed="${code === tryCode}" data-c="${code}"><canvas></canvas>${it.name}
-      <span class="rar ${it.rarity}">${tr("rarity")[it.rarity] || ""}</span>
+      <span class="rar ${it.rarity}">${tr("rarity")[it.rarity] || ""}</span>${statBadge(it)}
       ${mine ? `<span class="own">✓ ${tr("owned")}</span>` : `<span class="price"><span class="coin-i"></span>${priceOf(it)}</span>`}</button>`;
   }).join("");
   dropJobs("shelf");
@@ -1451,12 +1460,12 @@ function renderItems() {
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
   // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá)
   const s = SLOT[tab], ids = Object.keys(s.set).filter((id) => has(tab, id));
-  const fitTheme = job ? shootById(job).theme : duel ? rivalById(duel).theme : null;
+  const fitTheme = job ? shootById(job).theme : duel ? rivalById(duel).theme : null, needStat = duel ? rivalById(duel).stat : null;
   if (!s.need) ids.unshift("");
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
     const fit = fitTheme && id && (s.set[id].tags?.themes || []).includes(fitTheme);
-    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? '<i class="fit">📷</i>' : ""}${id ? s.set[id].name : tr("none")}</button>`;
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? '<i class="fit">📷</i>' : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(itemOf(`${tab}/${id}`), needStat) : ""}</button>`;
   }).join("") + (ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
@@ -1929,10 +1938,11 @@ function openJobs() {
 
 // ================= Lumi Runway: đấu với đối thủ (Đợt 2 nhiệm vụ, song/thi.js) =================
 const rivalCache = new Map();
-function rivalSprite(r, expr = null) {
-  const key = r.id + "|" + expr;
+const rivalLv = () => rivalLevel(clock.t.day, myLv());
+function rivalSprite(r, expr = null, lv = rivalLv()) {
+  const key = r.id + "|" + expr + "|" + lv, lk = rivalLook(r, lv, CATALOG);
   if (rivalCache.has(key)) return rivalCache.get(key);
-  const c = document.createElement("canvas"); toCanvas(drawLina(expr ? { ...r.look, expr } : r.look), c);
+  const c = document.createElement("canvas"); toCanvas(drawLina(expr ? { ...lk, expr } : lk), c);
   rivalCache.set(key, c); return c;
 }
 const styleT = (s) => tr("styleName")[s] || STYLES[s] || s;
@@ -1945,18 +1955,20 @@ function enterRunway() {
 function openRunway(here, pick) {
   const n = unlockedRivals(duels), today = duelToday(duels, clock.t);
   const sel = rivalById(pick) && isRivalOpen(duels, pick) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
-  const them = rivalScore(sel, CATALOG).total, mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
+  const lv = rivalLv(), them = rivalScore(sel, CATALOG, lv).total, mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
+  const statName = (k) => `${STAT_ICON[k]} ${tr("statName")[k]}`, beatLv = duels.lv[sel.id] || 0;
   const judges = JUDGES.map((id) => { const j = npcById(id); return `<span class="jg"><canvas width="40" height="40" data-face="${id}"></canvas><span><b>${j.name}</b><br>♥ ${j.likes.map(styleT).join(", ")}</span></span>`; }).join("");
   const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday") : !nextRival(duels) ? tr("duelDone") : "";
   sheet(`<div class="ttl px">${tr("runway")}</div>
     <p>${tr("runwayP")}</p>
     <div class="rivals">${RIVALS.map((r, i) => i < n
-      ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
+      ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)} · ${STAT_ICON[r.stat]}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
       : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${tr("rivalLocked")}</span></div>`).join("")}</div>
     <div class="rv-pick frame px"><div>
-      <h3>${sel.name} <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
+      <h3>${sel.name} <span class="tag">${tr("rivalLv", { n: lv })}</span> <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
       <p>${LL(sel.tag)}</p>
-      <p><b>${tr("rivalScoreT", { n: them })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}</p></div></div>
+      <p>${tr("needStat", { s: statName(sel.stat) })}</p>
+      <p><b>${tr("rivalScoreT", { n: them })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}${wins && lv > beatLv ? ` · <span class="gain">${tr("rivalNewLv", { n: lv })}</span>` : ""}</p></div></div>
     <div class="judges">${judges}</div>
     <p class="rule">${tr("judgeRule")}</p>
     ${note ? `<p><b>${note}</b></p>` : ""}
@@ -1974,32 +1986,34 @@ function startDuel(id) {
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
 function showDuelBar() {
-  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG), them = rivalScore(r, CATALOG);
-  $("jobName").textContent = tr("duelBar", { name: r.name, th: themeOf(r.theme) });
-  $("jobFit").textContent = tr("duelPts", { n: me.total });
+  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG, r.stat), them = rivalScore(r, CATALOG, rivalLv());
+  $("jobName").textContent = tr("duelBar", { name: r.name, th: themeOf(r.theme), s: STAT_ICON[r.stat] });
+  $("jobFit").textContent = tr("duelPts", { n: me.total, c: me.charm, s: STAT_ICON[r.stat] });
   $("jobStars").textContent = tr("duelVs", { name: r.name, n: them.total });
   $("jobFit").className = "fn " + (me.total > them.total ? "ahead" : "behind"); $("jobStars").className = "st";
   $("jobCancel").textContent = tr("duelCancel"); $("jobBar").querySelector(".tip").textContent = tr("duelTip");
 }
 function walkNow() {
   const r = rivalById(duel);
-  const res = finishDuel(duels, duel, clock.t, look, CATALOG, coins, owned);
+  const res = finishDuel(duels, duel, clock.t, look, CATALOG, coins, owned, myLv());
   if (!res.ok) {
     duel = null; showJobBar(); renderItems();
     toast(res.why === "closed" ? tr("runwayClosed", { t: timeText(OPEN_RW) }) : tr("duelToday")); return;
   }
   duels = res.duels; coins = res.coins; owned = res.owned; showCoins();
-  res.fans = gainFans(res.result === "win" ? GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0] : GAIN.duelOther);
+  // thắng lại ở cấp mới: follower nhân thêm theo cấp đối thủ (phiên 3.2)
+  const fan0 = GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
+  res.fans = gainFans(res.result === "win" ? Math.round(fan0 * (res.newLv ? 1 + FANS_LV * (res.lv - 1) : 1)) : GAIN.duelOther);
   res.fabric = duelFabric(r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
-  // Clair chốt 06/12: mỗi trận thắng tặng 1 bản vẽ món siêu hiếm (dùng ở phòng may)
-  res.plan = res.result === "win" ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);
+  // bản vẽ món siêu hiếm (dùng ở phòng may): thắng lần đầu chắc chắn có; thắng lại 15% (phiên 3.2, Clair chốt 06/12)
+  res.plan = res.plan ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);
   const worn = clone(look);
   duel = null; closeDress(); persist();
   showDuel(r, res, worn);
 }
 // sân khấu kết quả: Lina bên trái, đối thủ bên phải, người thắng được đèn rọi vàng + vương miện nhỏ
 const DW = 200, DH = 150;
-function paintRunway(cv, lk, r, result) {
+function paintRunway(cv, lk, r, result, lv = rivalLv()) {
   cv.width = DW; cv.height = DH;
   const g = cv.getContext("2d"), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   g.imageSmoothingEnabled = false;
@@ -2016,7 +2030,7 @@ function paintRunway(cv, lk, r, result) {
   spot(56, win); spot(144, lose);
   const put = (sp, cx) => { g.fillStyle = "rgba(60,30,20,.3)"; g.beginPath(); g.ellipse(cx, 143, 16, 3, 0, 0, 7); g.fill(); g.drawImage(sp, Math.round(cx - W / 2), 143 - H + 1); };
   const me = document.createElement("canvas"); toCanvas(drawLina({ ...lk, expr: win ? "excited" : lose ? "embarrassed" : "happy" }), me);
-  put(me, 56); put(rivalSprite(r, lose ? "excited" : win ? "embarrassed" : "happy"), 144);
+  put(me, 56); put(rivalSprite(r, lose ? "excited" : win ? "embarrassed" : "happy", lv), 144);
   const crown = (cx) => { R(cx - 7, 4, 14, 4, "#ffd34a"); for (const dx of [-7, -1, 5]) R(cx + dx, 0, 2, 4, "#ffd34a"); R(cx - 1, 5, 2, 2, "#e0485e"); };
   if (win) crown(56); if (lose) crown(144);
   // chữ VS ở giữa
@@ -2030,13 +2044,13 @@ function showDuel(r, res, lk) {
   sheet(`<div class="ttl px">${tr("duelT")}</div>
     <h3 class="verdict ${res.result}">${head}</h3>
     <div class="duel"><div class="duel-stage"><canvas id="duelCv"></canvas></div><div>
-      <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}</tbody>
-        <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
+      <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}<tr><td class="ch">${STAT_ICON[r.stat]}</td><td><b>${tr("charm")}</b> <small>${tr("statName")[r.stat]}</small></td><td class="${res.me.charm > res.them.charm ? "hi" : ""}">${res.me.charm}</td><td class="${res.them.charm > res.me.charm ? "hi" : ""}">${res.them.charm}</td></tr></tbody>
+        <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b> <small>${tr("rivalLv", { n: res.lv })}</small></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
       <p class="say px"><b>${r.name}:</b> ${LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
       <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · 👥 ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · 🎁 ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · 🎁 ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
       ${res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "duel");
-  paintRunway($("duelCv"), lk, r, res.result);
+  paintRunway($("duelCv"), lk, r, res.result, res.lv);
   const c = $("sheetCard");
   c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
   c.querySelector("[data-yes]").onclick = closeSheet;

@@ -13,6 +13,7 @@
 // v11 (phòng may): thêm sew (vải và kệ vải: { fabric: { [loại]: n }, rackDay, rackN, made }, xem song/may.js);
 //   place.where có thêm "sewing" (phòng may trong nhà riêng).
 // v12 (Đợt 3, phiên 3.1): thêm social (follower, cấp đã chúc mừng, ngày đăng bài, bài đã đăng, ngày đăng gần nhất của từng món; xem song/mang.js).
+//   Phiên 3.2 (vẫn v12): duels có thêm lv ({ [id]: cấp cao nhất của đối thủ đã thắng }); ván cũ thiếu thì tự tính.
 // Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1 (v1, v2);
 // ván v1–v3 chưa có owned thì trả owned = null, người gọi tự tính từ đồ khởi đầu + look + tủ look (song/qua.js).
 import { START, norm } from "./dong-ho.js";

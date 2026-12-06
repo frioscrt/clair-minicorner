@@ -89,7 +89,7 @@ export function trendsFor(day) {
 }
 
 // ---------- chấm bài ----------
-export const RAR_PTS = { common: 3, rare: 6, super: 9 };
+export const RAR_PTS = { common: 3, rare: 6, super: 9 };   // chỉ dùng khi món chưa có chỉ số
 export const HIT_MIN = 2;   // cần ít nhất 2 món đúng trend mới tính là bắt trend
 const has = (it, t) => (t.kind === "style" ? it.styles : it.themes)?.includes(t.key);
 // món đang mặc (theo kho), bỏ ô trống
@@ -102,7 +102,8 @@ export function wornItems(look, catalog) {
 // điểm bài = chất lượng bộ × hợp trend × độ mới. follower mới = (30 + 0,6 × follower^0,8) × điểm × may rủi ±15% theo ngày
 export function scorePost(social, day, look, catalog, trends = trendsFor(day)) {
   const items = wornItems(look, catalog);
-  const pts = items.reduce((s, it) => s + (RAR_PTS[it.rarity] || 3), 0);
+  // chất lượng = tổng chỉsố các món (phiên 3.2: 🌸+💎+⚡, thường 2–4 · hiếm 5–7 · rất hiếm 8–10); món chưa có chỉ số thì theo độ hiếm
+  const pts = items.reduce((s, it) => s + (it.stats ? it.stats.sweet + it.stats.chic + it.stats.cool : RAR_PTS[it.rarity] || 3), 0);
   const quality = 0.5 + pts / 30;
   const hits = trends.map((t) => ({ ...t, n: items.filter((it) => has(it, t)).length }));
   let trendF = 1, best = null;
