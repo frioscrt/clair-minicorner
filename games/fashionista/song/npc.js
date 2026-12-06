@@ -100,6 +100,26 @@ export const NPCS = [
       { days: [0, 1, 2, 3, 4, 5, 6], from: 19 * 60, to: 22 * 60, at: "bonfire", x: 1186, street: "bbeach" },
     ],
   },
+  // phiên 3.6a: bạn mới ở Glass Office (mở cấp 4), tên Claude đặt tạm. Làm PR cho nhãn hàng trong toà Lumi Tower (3.6b: nhãn hàng gửi hộp quà).
+  {
+    id: "audrey", name: "Audrey", likes: ["office", "elegant"], zone: "goffice",
+    base: { skin: "#e8b896", eye: "#4a5a8a", hair: { id: "sideBob", color: "#2a2030" }, earrings: { id: "pearlStud" }, bag: { id: "handbag", colors: ["#ffc2d1"] } },
+    looks: {
+      spring: { top: { id: "blazer", colors: ["#c9b6ff"] }, skirt: { id: "pencil", colors: ["#4a5a8a"] }, shoes: { id: "pointed" } },
+      summer: { dress: { id: "sheath", colors: ["#bfe8ff"] }, shoes: { id: "mules" }, glasses: { id: "halfRim" } },
+      autumn: { top: { id: "trench", colors: ["#e0c49a"] }, bottom: { id: "culottes", colors: ["#4a5a8a"] }, shoes: { id: "loafers" } },
+      winter: { top: { id: "woolcoat", colors: ["#fdfdff"] }, bottom: { id: "slim", colors: ["#5a3a4a"] }, shoes: { id: "chelsea" }, other: { id: "scarf", colors: ["#ffc2d1"] } },
+    },
+    // ngày thường: sáng mua cà phê ở quầy, trưa ăn trên ghế dài, tối ngồi đài phun nước. Thứ Bảy dậy muộn; Chủ nhật đọc sách trên ghế.
+    schedule: [
+      { days: [0, 1, 2, 3, 4], from: 8 * 60, to: 10 * 60, at: "kiosk", x: 1100, street: "goffice" },
+      { days: [0, 1, 2, 3, 4], from: 12 * 60, to: 14 * 60, at: "bench", x: 650, street: "goffice" },
+      { days: [0, 1, 2, 3, 4], from: 18 * 60, to: 20 * 60, at: "fountain", x: 1392, street: "goffice" },
+      { days: [5], from: 10 * 60, to: 13 * 60, at: "kiosk", x: 1100, street: "goffice" },
+      { days: [5], from: 15 * 60, to: 19 * 60, at: "fountain", x: 1392, street: "goffice" },
+      { days: [6], from: 11 * 60, to: 16 * 60, at: "bench", x: 650, street: "goffice" },
+    ],
+  },
 ];
 export const npcById = (id) => NPCS.find((n) => n.id === id) || null;
 
@@ -271,6 +291,26 @@ LINES.willow = {
 };
 
 // chọn câu (hàm r(n) trả số ngẫu nhiên 0..n-1, để máy kiểm cố định được). Trả về mảng câu theo ngôn ngữ lang.
+LINES.audrey = {
+  intro: { en: ["Oh hi! You must be Lina, the blogger everyone posts about. I'm Audrey.", "I do PR for fashion brands up in Lumi Tower. Brands love new faces, you know!"], vi: ["Ồ chào! Chắc cậu là Lina, blogger ai cũng đăng về đó. Tớ là Audrey.", "Tớ làm PR cho mấy nhãn thời trang trên toà Lumi Tower. Nhãn hàng mê gương mặt mới lắm nha!"] },
+  morning: { en: ["Oat latte, extra foam. Then twelve emails. Then another latte.", "Morning! The tower looks so pretty when the sun hits the glass."], vi: ["Latte yến mạch, nhiều bọt. Rồi mười hai cái email. Rồi thêm ly latte nữa.", "Chào buổi sáng! Nắng chiếu lên kính toà nhà đẹp ghê."] },
+  afternoon: { en: ["Lunch break! Ten minutes of sunshine before the next meeting.", "My boss wants a campaign by Friday. It's Monday. Help."], vi: ["Nghỉ trưa! Mười phút nắng trước cuộc họp tiếp theo.", "Sếp muốn chiến dịch xong trước thứ Sáu. Nay mới thứ Hai. Cứu."] },
+  evening: { en: ["Shoes off, feet in the breeze. Office life is done for today.", "The fountain lights up at night. Best part of my day."], vi: ["Cởi giày, cho chân hóng gió. Hết giờ làm rồi.", "Tối đài phun nước lên đèn. Khúc đẹp nhất trong ngày của tớ."] },
+  spring: { en: ["Spring collections everywhere! My inbox is all pastel."], vi: ["Đâu đâu cũng bộ sưu tập xuân! Hộp thư tớ toàn màu pastel."] },
+  summer: { en: ["Summer in a blazer? Only if it's linen."], vi: ["Mùa hè mặc blazer hả? Chỉ khi là vải lanh."] },
+  autumn: { en: ["Trench coat season. My favourite season, obviously."], vi: ["Mùa áo trench. Mùa tớ thích nhất, khỏi nói."] },
+  winter: { en: ["Winter means scarves, and scarves mean I can wear pink to work."], vi: ["Mùa đông là có khăn, có khăn là được đeo màu hồng đi làm."] },
+  newYear: { en: ["Happy New Year! My resolution: answer emails before lunch."], vi: ["Chúc mừng năm mới! Quyết tâm năm nay: trả lời email trước giờ trưa."] },
+  beachDay: { en: ["Beach Day? I'll be at my desk. In sunglasses, though."], vi: ["Beach Day hả? Tớ vẫn ngồi bàn làm việc. Nhưng đeo kính râm."] },
+  halloween: { en: ["Halloween! I'm going as a very scary deadline."], vi: ["Halloween! Tớ hoá trang thành cái deadline đáng sợ."] },
+  christmas: { en: ["Merry Christmas! The lobby tree is taller than me this year."], vi: ["Giáng sinh vui vẻ! Cây thông ở sảnh năm nay cao hơn tớ."] },
+  love: { en: ["Okay, that is a campaign look. Can I send your photo to my team?", "Polished and pretty. You'd walk into any meeting and own it!"], vi: ["Trời, bộ này lên chiến dịch được luôn. Cho tớ gửi ảnh cậu cho team nha?", "Gọn mà xinh. Cậu vào cuộc họp nào cũng làm chủ luôn!"] },
+  like: { en: ["Nice! Add a blazer and you're ready for a pitch.", "Cute and neat. Good choice!"], vi: ["Xinh nè! Thêm cái blazer là đi thuyết trình được.", "Dễ thương mà gọn. Chọn hay đó!"] },
+  meh: { en: ["Fun outfit! Not sure my boss would get it, though.", "Hmm, try something with sharp lines. Trust me, it works here."], vi: ["Bộ vui ghê! Mà chắc sếp tớ không hiểu đâu.", "Hừm, thử đồ có đường cắt gọn xem. Tin tớ, ở đây hợp lắm."] },
+  again: { en: ["Back again? Want to hear about my terrible meeting?", "I have five minutes. Let's chat!"], vi: ["Quay lại hả? Muốn nghe kể cuộc họp tệ hại của tớ không?", "Tớ có năm phút. Nói chuyện chút đi!"] },
+  m5: { en: ["I showed your posts to my team. They said 'who is she?' In a good way!"], vi: ["Tớ cho team xem bài của cậu. Họ hỏi 'cô ấy là ai vậy?'. Theo nghĩa tốt nha!"] },
+  m10: { en: ["Between us: a few brands are asking about you. Keep an eye on the lockers in my lobby!"], vi: ["Nói nhỏ nè: vài nhãn hàng đang hỏi về cậu đó. Để ý tủ gửi đồ ở sảnh toà tớ nha!"] },
+};
 export function dialog(id, res, t, lang = "en", r = (n) => Math.floor(Math.random() * n)) {
   const S = LINES[id], g = (k) => (S[k] && (S[k][lang] || S[k].en)) || [], one = (k) => { const a = g(k); return a.length ? a[r(a.length)] : null; };
   const out = [];

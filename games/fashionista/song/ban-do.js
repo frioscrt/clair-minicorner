@@ -15,7 +15,7 @@ export const ZONES = [
   { id: "maple", name: "Maple Lane", open: true, place: "lane", box: [80, 20, 200, 84], plate: [139, 89], pin: [107, 36] },
   { id: "vintage", lv: 2, name: "Vintage Market", open: false, place: "vmarket", box: [6, 26, 66, 82], plate: [41, 89], pin: [30, 34] },   // phiên 3.4
   { id: "neon", lv: 5, name: "Neon Y2K", open: false, box: [212, 32, 274, 82], plate: [243, 89] },
-  { id: "glass", lv: 4, name: "Glass Office", open: false, box: [6, 98, 66, 146], plate: [38, 141] },
+  { id: "glass", lv: 4, name: "Glass Office", open: false, place: "goffice", box: [6, 98, 66, 146], plate: [38, 141], pin: [46, 124] },   // phiên 3.6a
   { id: "boho", lv: 3, name: "Boho Beach", open: false, place: "bbeach", box: [212, 98, 278, 162], plate: [245, 166], pin: [226, 130] },   // phiên 3.5a (ghim trên bãi cát, không đè bảng Neon Y2K)
   // phiên 3.3b (Clair 06/12): tiệm giày cạnh khu Glass Office, mở cùng khu (cấp 4); salon cạnh khu Neon Y2K, mở cùng khu (cấp 5).
   // Chạm trên bản đồ là vào thẳng trong tiệm (chưa có phố riêng). Tên tiệm Clair có thể đổi sau.
