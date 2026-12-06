@@ -12,6 +12,7 @@
 // v10 (Đợt 2 nhiệm vụ): thêm duels (đấu với đối thủ ở Lumi Runway: { day, wins: { [id]: n }, best: { [id]: điểm } }, xem song/thi.js).
 // v11 (phòng may): thêm sew (vải và kệ vải: { fabric: { [loại]: n }, rackDay, rackN, made }, xem song/may.js);
 //   place.where có thêm "sewing" (phòng may trong nhà riêng).
+// v12 (Đợt 3, phiên 3.1): thêm social (follower, cấp đã chúc mừng, ngày đăng bài, bài đã đăng, ngày đăng gần nhất của từng món; xem song/mang.js).
 // Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1 (v1, v2);
 // ván v1–v3 chưa có owned thì trả owned = null, người gọi tự tính từ đồ khởi đầu + look + tủ look (song/qua.js).
 import { START, norm } from "./dong-ho.js";
@@ -21,10 +22,11 @@ import { cleanHouse } from "./nha.js";
 import { cleanJobs } from "./viec.js";
 import { cleanDuels } from "./thi.js";
 import { cleanSew } from "./may.js";
+import { cleanSocial } from "./mang.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
-export const V = 11;
+export const V = 12;
 export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riêng: chưa mua nhà thì ra Maple Lane
 export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing"];
 
@@ -38,6 +40,7 @@ export function makeSave(look, closet, life, extra = {}) {
   out.house = cleanHouse(extra.house, out.home.own);
   out.duels = cleanDuels(extra.duels);
   out.sew = cleanSew(extra.sew);
+  out.social = cleanSocial(extra.social);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -53,7 +56,7 @@ function cleanShop(s) {
 
 // Trả về { look, closet, life } hoặc null nếu không phải ván Fashionista. look/closet còn thô: người gọi tự migrateLook.
 export function readSave(d) {
-  if (!d || typeof d !== "object" || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(d.v)) return null;
+  if (!d || typeof d !== "object" || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(d.v)) return null;
   if (d.look != null && typeof d.look !== "object") return null;
   const life = d.v >= 3 && d.life ? { ...norm(d.life), lastMorning: +d.life.lastMorning || 0 } : { ...START, lastMorning: 0 };
   const owned = d.v >= 4 && Array.isArray(d.owned) ? d.owned.filter((c) => typeof c === "string") : null;
@@ -63,6 +66,7 @@ export function readSave(d) {
   out.house = cleanHouse(d.v >= 8 ? d.house : null, out.home.own);
   out.duels = cleanDuels(d.v >= 10 ? d.duels : null);
   out.sew = cleanSew(d.v >= 11 ? d.sew : null);
+  out.social = cleanSocial(d.v >= 12 ? d.social : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

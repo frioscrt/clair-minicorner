@@ -175,6 +175,27 @@ h2::before{content:"✦ ";color:var(--pink)}
 .friend h4{margin:0;font:400 22px var(--pxf)}
 .friend .hs{color:#e0485e;font:400 20px var(--pxf)}
 .friend p{margin:2px 0 0!important;font-size:17px!important;line-height:1.25}
+/* Đợt 3 phiên 3.1: follower, điện thoại, Đăng bài */
+#fans{cursor:pointer;gap:6px;padding:6px 11px}#fans small{white-space:nowrap}@media (max-height:430px){#fans small{display:none}}#fans.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.15)}}#fans .fi{font-size:22px}
+.phone-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.phone-top .bar{flex:1;height:12px;background:var(--paper);box-shadow:0 0 0 2px var(--ink);border-radius:6px;overflow:hidden}.phone-top .bar i{display:block;height:100%;background:var(--pink)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 12px}
+.apps button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;font:400 19px/1 var(--pxf)}
+.apps button b{font-size:34px;line-height:1}.apps button small{font:400 14px var(--pxf);color:var(--ink2)}
+.apps button:disabled{opacity:.55}
+.trends{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.trend{background:var(--paper);box-shadow:0 0 0 2px var(--ink);border-radius:8px;padding:4px 9px;font:400 19px/1.1 var(--pxf)}
+.trend.hit{background:#fff0c2}.trend small{display:block;font-size:14px;color:var(--ink2)}.trend .nw{color:#e0485e}
+.post{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.post canvas,.post img{width:clamp(120px,38dvh,200px);aspect-ratio:1;image-rendering:pixelated;box-shadow:0 0 0 3px var(--ink);border-radius:8px;background:#fff;display:block}
+.post p{margin:0 0 5px;font:400 19px/1.15 var(--pxf)}.post .gain{font-size:23px;color:#e0485e}
+.cmts{margin:4px 0 6px;padding:0;list-style:none;font:400 17px/1.2 var(--pxf)}.cmts b{color:var(--sea2);font-weight:400}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin:6px 0 10px}
+.posts figure{margin:0;text-align:center;font:400 14px/1.1 var(--pxf);color:var(--ink2)}
+.posts img{width:100%;aspect-ratio:1;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink);border-radius:6px;background:#fff;display:block;margin-bottom:3px}
+.lvup{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:6px 0 10px}
+.lvup canvas{width:64px;height:64px;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:8px}
+@media (max-height:430px){.apps button b{font-size:28px}.post p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.talk-box .nx{animation:none}}
 /* ---- trang trí (Mốc 5): thanh chọn kiểu ở đáy màn, tiệm nội thất ---- */
 #deco{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(820px,calc(100% - 28px));--f:var(--cream);border-radius:16px;padding:10px 14px 12px;z-index:2}
@@ -297,8 +318,8 @@ h2::before{content:"✦ ";color:var(--pink)}
 <div id="roomWrap">
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
-    <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div></div>
-    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+    <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div><div class="pill px" id="fans" role="button" tabindex="0"><span class="fi">👥</span><b>0</b><small>Lv 1</small></div></div>
+    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openPhone" aria-label="Phone">📱</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
@@ -369,7 +390,8 @@ import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLa
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
-import { MW, MH, ZONES, zoneAt, zoneOf, drawMap, drawPin } from "./song/ban-do.js";
+import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin } from "./song/ban-do.js";
+import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN } from "./song/mang.js";
 import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
@@ -401,6 +423,8 @@ let shoots = defaultJobs(), job = null;
 let duels = defaultDuels(), duel = null;
 // phòng may (song/may.js): vải đang có, kệ vải của ngày, số món đã may
 let sew = defaultSew();
+// Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
+let social = defaultSocial();
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 function showCoins() { $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins"); }
 const clock = makeClock(START);
@@ -434,7 +458,7 @@ function furniture() {
   const g = c.getContext("2d"); g.translate(ox, 0); drawFurniture(g, home, season());
   furniLayer = c; furniKey = key; return c;
 }
-let streetLayer = null, streetSeason = "", cam = 0;
+let streetLayer = null, streetSeason = "", cam = 0, linaSX = 200;   // linaSX: Lina đang ở đâu trên màn (để app Đăng bài chụp)
 // Lina trong phòng: hình vẽ lại chỉ khi đổi đồ hoặc đổi biểu cảm; đi lại chỉ là dời chỗ
 const lina = { x: 230, to: 230, then: null, walk: 0, sprite: null, key: "", foot: H - 1 };
 let tempExpr = null, tempUntil = 0;
@@ -489,7 +513,7 @@ function drawStreetView() {
   drawNpcs(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawStreetLight(rg, cam, RW, min, se, isOpen(min));
 }
@@ -534,11 +558,13 @@ function startTalk(id) {
   const npc = npcById(id), w = whereIs(npc, clock.t);
   if (!w) { toast(tr("npcGone", { name: npc.name })); return; }
   const res = talk(friends, id, clock.t, look, CATALOG);
-  friends = res.friends; persist();
+  friends = res.friends;
+  const fanUp = res.milestone ? gainFans(GAIN.heart[res.milestone]) : 0;
+  persist();
   talkLines = dialog(id, res, clock.t, lang()); talkIdx = 0; talkId = id;
   if (id === "kai") { const k = kaiJobLine(); if (k) talkLines.push(k); }
   faceOf(npc, $("talkFace")); $("talkName").textContent = npc.name; $("talkHearts").textContent = heartRow(res.hearts);
-  $("talkUp").textContent = res.gained ? tr("heartUp", { n: res.gained, name: npc.name }) : "";
+  $("talkUp").textContent = (res.gained ? tr("heartUp", { n: res.gained, name: npc.name }) : "") + (fanUp ? " · " + tr("fansUp", { n: fanUp }) : "");
   $("talkText").textContent = talkLines[0]; $("talk").hidden = false; clock.hold("talk"); $("hint").hidden = true;
   react(res.verdict === "love" ? "excited" : res.verdict === "meh" ? "embarrassed" : "happy", 4000);
 }
@@ -547,6 +573,7 @@ function nextTalk() {
   const was = talkId;
   $("talk").hidden = true; clock.release("talk"); talkId = null; showShopChat();
   if (was === "kai" && !shotToday(shoots, clock.t) && nextShoot(shoots)) offerJob();
+  levelSoon();
 }
 $("talk").addEventListener("click", nextTalk);
 addEventListener("keydown", (e) => { if (!$("talk").hidden && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); nextTalk(); } });
@@ -573,7 +600,7 @@ function drawRoom() {
   const [sp, bob] = linaPose();
   const lx = Math.round(ox + lina.x - W / 2), ly = B + 2 - lina.foot - bob;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, lx, ly);
+  rg.drawImage(sp, lx, ly); linaSX = lx + W / 2;
   drawLamp(rg, home, ox, drawLight(rg, RW, ox, min, se) || 0);
 }
 // chế độ trang trí: viền nhấp nháy quanh mọi món, món đang chọn viền hồng đậm
@@ -598,7 +625,7 @@ function drawLaneView() {
   drawShopSign(rg, cam, isOpenRW(min), RUNWAY_SIGN_X);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawLaneLight(rg, cam, RW, min, se, isOpen(min), !!house.bought, isOpenRW(min));
 }
@@ -660,7 +687,7 @@ function drawHouseView() {
   else {
     const [sp, bob] = linaPose();
     rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-    rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
+    rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   }
   drawLamp(rg, hh, FO - cam, drawHouseLight(rg, cam, RW, min, se));
 }
@@ -684,7 +711,7 @@ function drawGalleryView() {
   rg.drawImage(layer, -cam, 0);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawGalleryLight(rg, cam, RW, min, se, galEntries);
 }
 // chạm một khung: ảnh lớn, sao, ngày chụp, nút mặc lại bộ đó
@@ -722,7 +749,7 @@ function drawSewingView() {
   rg.drawImage(sewLayer, -cam, 0);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob);
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawSewingLight(rg, cam, RW, min, se);
 }
 const FN = () => tr("fabricName");
@@ -1019,12 +1046,12 @@ function openMap() {
   const here = zoneOf(place), pc = (v, all) => (v / all * 100).toFixed(2) + "%";
   sheet(`<div class="ttl px">Port Lumi</div>
     <div class="map"><canvas class="mapc" width="${MW}" height="${MH}" aria-label="${tr("mapLabel")}"></canvas>
-      ${ZONES.map((z) => `<button class="plate${z.open ? "" : " lock"}${z === here ? " here" : ""}" data-zone="${z.id}" style="left:${pc(z.plate[0], MW)};top:${pc(z.plate[1], MH)}">${z.open ? "" : "🔒 "}${z.name}</button>`).join("")}
+      ${ZONES.map((z) => { const op = zoneOpen(z, myLv()); return `<button class="plate${op ? "" : " lock"}${z === here ? " here" : ""}" data-zone="${z.id}" style="left:${pc(z.plate[0], MW)};top:${pc(z.plate[1], MH)}">${op ? "" : "🔒 "}${z.name}</button>`; }).join("")}
       ${here ? `<canvas class="pin" width="15" height="18" style="left:${pc(here.pin[0], MW)};top:${pc(here.pin[1], MH)}"></canvas>` : ""}
     </div>
     <p class="map-note" id="mapNote">${tr("mapP")}</p>`, "map");
   const c = $("sheetCard"), cv = c.querySelector(".mapc");
-  drawMap(cv.getContext("2d"), season(), !!house.bought, 0);
+  drawMap(cv.getContext("2d"), season(), !!house.bought, 0, myLv());
   const pin = c.querySelector(".pin"); if (pin) { const g = pin.getContext("2d"); g.translate(2, 2); drawPin(g); }
   cv.addEventListener("click", (e) => {
     const r = cv.getBoundingClientRect(), z = zoneAt((e.clientX - r.left) / r.width * MW, (e.clientY - r.top) / r.height * MH);
@@ -1033,7 +1060,8 @@ function openMap() {
   c.querySelectorAll("[data-zone]").forEach((b) => b.onclick = () => goZone(ZONES.find((z) => z.id === b.dataset.zone)));
 }
 function goZone(z) {
-  if (!z.open) { $("mapNote").textContent = pick(tr("mapLocked")).replace("{name}", z.name); react("curious"); return; }
+  if (!zoneOpen(z, myLv())) { $("mapNote").textContent = pick(tr("mapLocked")).replace("{name}", z.name) + (z.lv ? " (" + tr("lvN", { n: z.lv }) + ")" : ""); react("curious"); return; }
+  if (!z.place) { $("mapNote").textContent = tr("zoneSoon", { name: z.name }); react("happy"); return; }
   closeSheet();
   if (z.place === place) { toast(tr("mapHere")); return; }
   $("hint").hidden = true; lina.then = null;
@@ -1291,6 +1319,7 @@ function morningGift(day) {
   sheet(`<div class="ttl px">${tr("giftTitle")}</div>
     <div class="gift"><div class="pic">${pic}</div><div>${head}</div></div>
     <div class="wk">${wk}</div>
+    <p class="tag">📈 ${tr("trendsT")}: ${trendsFor(day).map((t) => "#" + trendName(t) + (t.age === 0 ? " ✨" : "")).join(" · ")}</p>
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "gift");
   const img = $("sheetCard").querySelector("img"); if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement("span"), { textContent: "🎁", style: "font-size:48px" })); };
   $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); react("happy"); };
@@ -1556,7 +1585,7 @@ function sheet(html, reason) {
   $("sheetCard").innerHTML = html; $("sheetCard").scrollTop = 0; $("sheet").hidden = false; $("sheet").dataset.reason = reason;
   clock.hold("sheet");
 }
-function closeSheet() { $("sheet").hidden = true; clock.release("sheet"); }
+function closeSheet() { $("sheet").hidden = true; clock.release("sheet"); levelSoon(); }
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
 function openMenu() {
   let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
@@ -1641,6 +1670,129 @@ function openFriends() {
   c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
   c.querySelector("[data-close]").onclick = closeSheet;
 }
+// ================= follower, cấp, điện thoại, Đăng bài (Đợt 3 phiên 3.1, song/mang.js) =================
+const myLv = () => levelOf(social.followers);
+const trendName = (t) => (t.kind === "style" ? tr("styleName")[t.key] : tr("theme")[t.key]) || t.key;
+function showFans() {
+  const b = $("fans"); b.querySelector("b").textContent = short(social.followers);
+  b.querySelector("small").textContent = tr("lvN", { n: myLv() }); b.title = tr("fansN", { n: social.followers });
+}
+// cộng follower từ một việc; trả về số đã cộng. Lên cấp thì hiện tấm chúc mừng khi các tấm khác đã đóng
+function gainFans(n) {
+  const a = addFollowers(social, n); social = a.social; showFans(); persist();
+  if (a.gained) { const b = $("fans"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+  return a.gained;
+}
+let lvTimer;
+function levelSoon() { clearTimeout(lvTimer); lvTimer = setTimeout(showLevelUp, 400); }
+function showLevelUp() {
+  if (!$("sheet").hidden || !$("talk").hidden || !$("dress").hidden || !$("shop").hidden) return;
+  if (myLv() <= social.seenLv) return;
+  const n = social.seenLv + 1, L = levelInfo(n), from = npcById(L.from);
+  social = { ...social, seenLv: n }; persist(); showFans();
+  const zone = ZONES.find((z) => z.id === L.zone);
+  const zl = L.zone === "week" ? tr("lvUpWeek") : zone ? tr(zone.place ? "lvUpZone" : "lvUpZoneSoon", { z: zone.name }) : "";
+  sheet(`<div class="ttl px">${tr("lvUpT")}</div><h3>🎉 ${tr("lvUpH", { n, name: tr("lvName")[L.id] })}</h3>
+    <div class="lvup"><canvas width="56" height="56" data-face="${from.id}"></canvas><p class="say px"><b>${from.name}:</b> ${tr("lvMsg")[L.from][n]}</p></div>
+    <p>🗺️ ${zl}</p>
+    <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "levelup");
+  faceOf(from, $("sheetCard").querySelector("[data-face]"));
+  $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
+  react("excited", 4000);
+}
+$("fans").addEventListener("click", () => openPhone("profile"));
+$("fans").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPhone("profile"); } });
+
+// đầu điện thoại: cấp + thanh tiến độ
+function phoneTop() {
+  const p = progress(social.followers);
+  return `<div class="phone-top"><b>👥 ${short(social.followers)}</b><span class="tag">${tr("lvN", { n: p.lv })} · ${tr("lvName")[p.cur.id]}</span><span class="bar"><i style="width:${Math.round(p.pct * 100)}%"></i></span>${p.next ? `<span class="tag">${short(p.next.min)}</span>` : ""}</div>`;
+}
+// Điện thoại (chốt 11A): 4 app. Phiên 3.1 làm Đăng bài + Trang cá nhân; Innex, Tin nhắn làm ở phiên 3.3c
+function openPhone(app) {
+  if (app === "post") return openPost();
+  if (app === "profile") return openProfile();
+  sheet(`<div class="ttl px">📱 ${tr("phone")}</div>${phoneTop()}
+    <div class="apps">
+      <button class="pink" data-app="post"><b>📸</b>${tr("appPost")}${postedToday(social, clock.t.day) ? `<small>✓</small>` : ""}</button>
+      <button class="lav" data-app="profile"><b>👤</b>${tr("appProfile")}</button>
+      <button disabled><b>📰</b>${tr("appFeed")}<small>${tr("appSoon")}</small></button>
+      <button disabled><b>💬</b>${tr("appMsg")}<small>${tr("appSoon")}</small></button>
+    </div>
+    <p>${tr("phoneHint")}</p>
+    <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "phone");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-app]").forEach((b) => b.onclick = () => openPhone(b.dataset.app));
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+$("openPhone").addEventListener("click", () => openPhone());
+// ảnh chụp: cắt khung vuông quanh Lina từ cảnh đang vẽ (phông là chỗ Lina đang đứng)
+const SNAP = 150;
+function snapshot(cv) {
+  const sx = Math.round(Math.max(0, Math.min(RW - SNAP, linaSX - SNAP / 2))), sy = RH - SNAP - 4;
+  cv.width = cv.height = SNAP; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+  g.drawImage(room, sx, sy, SNAP, SNAP, 0, 0, SNAP, SNAP);
+  return cv;
+}
+function trendChips(r) {
+  return `<div class="trends">${r.hits.map((t) => `<span class="trend${t.n >= HIT_MIN ? " hit" : ""}">#${trendName(t)} ${"🔥".repeat(t.heat)}
+    <small>${t.age === 0 ? `<span class="nw">${tr("trendNew")}</span> · ` : ""}${t.left <= 1 ? tr("trendLast") : tr("trendLeft", { n: t.left })} · ${t.n} ✓</small></span>`).join("")}</div>`;
+}
+function openPost() {
+  const day = clock.t.day, done = postedToday(social, day), r = scorePost(social, day, look, CATALOG);
+  sheet(`<div class="ttl px">📸 ${tr("appPost")}</div>${phoneTop()}
+    <p class="tag">📈 ${tr("trendsT")} · ${tr("trendTip")}</p>${trendChips(r)}
+    <div class="post"><canvas id="postCv"></canvas><div>
+      <p><b>${r.best ? "✨ " + tr("postHit", { t: trendName(r.best), n: r.best.n }) : tr("postMiss")}</b></p>
+      <p>${tr("postFresh", { p: Math.round(r.freshAvg * 100) })} <small class="tag">${tr("postFreshTip")}</small></p>
+      <p>📍 ${tr("postAt", { w: tr("where")[place] || place })}</p>
+      ${done ? `<p><b>${tr("postDone")}</b></p>` : !r.items ? `<p><b>${tr("postEmpty")}</b></p>` : ""}
+      <div class="row"><button class="pink" data-post ${done || !r.items ? "disabled" : ""}>${tr("postBtn")}</button><button data-back>${tr("back")}</button></div>
+    </div></div>`, "post");
+  snapshot($("postCv"));
+  const c = $("sheetCard");
+  c.querySelector("[data-post]").onclick = doPost;
+  c.querySelector("[data-back]").onclick = () => openPhone();
+}
+function thumbOf(cv) {
+  const t = document.createElement("canvas"); t.width = t.height = 96;
+  const g = t.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, 96, 96);
+  try { return t.toDataURL("image/jpeg", 0.75); } catch (e) { return ""; }
+}
+function doPost() {
+  const cv = $("postCv"), img = cv ? thumbOf(cv) : "";
+  const out = makePost(social, clock.t.day, look, CATALOG, place, img);
+  if (!out.ok) { toast(tr(out.why === "today" ? "postDone" : "postEmpty")); return; }
+  social = out.social; showFans(); persist();
+  const r = out.res, cm = commentsFor(clock.t.day, r, lang());
+  sheet(`<div class="ttl px">📸 ${tr("postRes")}</div>${phoneTop()}
+    <div class="post"><img src="${img}" alt=""><div>
+      <p class="gain">👥 ${tr("postGain", { n: r.gained })}</p>
+      ${r.best && r.best.age === 0 ? `<p>✨ ${tr("postFirst", { t: trendName(r.best) })}</p>` : r.best ? `<p>✨ ${tr("postHit", { t: trendName(r.best), n: r.best.n })}</p>` : ""}
+      <p>${tr("postLikes", { n: short(r.likes), c: r.comments })}</p>
+      <ul class="cmts">${cm.map((x) => `<li><b>@${x.who}</b> ${x.text}</li>`).join("")}</ul>
+      <div class="row"><button class="pink" data-yes>${tr("yay")}</button><button data-prof>${tr("appProfile")}</button></div>
+    </div></div>`, "posted");
+  const c = $("sheetCard");
+  c.querySelector("[data-yes]").onclick = closeSheet;
+  c.querySelector("[data-prof]").onclick = openProfile;
+  react(r.best ? "excited" : "happy", 4000);
+}
+function openProfile() {
+  const p = progress(social.followers), nx = p.next;
+  const zone = nx && (nx.zone === "week" ? tr("week") : ZONES.find((z) => z.id === nx.zone)?.name);
+  const posts = social.posts.length ? `<div class="posts">${social.posts.map((q) => `<figure>${q.img ? `<img src="${q.img}" alt="">` : ""}${tr("profDay", { d: q.day })}<br>+${short(q.gained)}${q.trend ? " #" + trendName({ kind: TREND_KIND(q.trend), key: q.trend }) : ""}</figure>`).join("")}</div>` : `<p>${tr("profNone")}</p>`;
+  sheet(`<div class="ttl px">👤 ${tr("appProfile")}</div>${phoneTop()}
+    <h3>Lina · ${tr("lvName")[p.cur.id]}</h3>
+    <p>${tr("fansN", { n: social.followers.toLocaleString() })}</p>
+    <p class="tag">${nx ? tr("profNext", { n: (nx.min - social.followers).toLocaleString(), name: tr("lvName")[nx.id] }) + (zone ? " · " + tr("profUnlock", { z: zone }) : "") : tr("profMax")}</p>
+    <h4>${tr("profPosts")}</h4>${posts}
+    <div class="row"><button class="pink" data-post>📸 ${tr("appPost")}</button><button data-back>${tr("back")}</button></div>`, "profile");
+  const c = $("sheetCard");
+  c.querySelector("[data-post]").onclick = openPost;
+  c.querySelector("[data-back]").onclick = () => openPhone();
+}
+const TREND_KIND = (k) => (tr("styleName")[k] ? "style" : "theme");
 // ================= buổi chụp với Kai (Đợt 1 nhiệm vụ, song/viec.js) =================
 const LL = (o) => (o && (o[lang()] || o.en)) || "";
 const themeT = (sh) => tr("theme")[sh.theme] || sh.theme;
@@ -1733,6 +1885,7 @@ function shootNow() {
     job = null; showJobBar(); toast(tr("jobToday")); return;
   }
   shoots = res.jobs; coins = res.coins; owned = res.owned; showCoins();
+  res.fans = gainFans(GAIN.shoot[res.stars] || 0);
   res.fabric = shootFabric(sh.theme, res.stars, clock.t.day); sew = addFabric(sew, res.fabric);
   job = null; closeDress(); persist();
   showPhoto(sh, res);
@@ -1744,7 +1897,7 @@ function showPhoto(sh, res) {
       <div class="stars">${starRow(res.stars)}</div>
       <p>${tr("photoFits", { h: res.hits.length, n: res.n, th: themeT(sh) })}</p>
       <p class="say px"><b>Kai:</b> ${LL(KAI["s" + res.stars])}</p>
-      <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${gift ? `<br>🎁 ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>🎁 ${tr("photoBonus", { n: res.bonus })}` : ""}${fabLine(res.fabric, "<br>")}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${res.fans ? ` · 👥 ${tr("fansUp", { n: res.fans })}` : ""}${gift ? `<br>🎁 ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>🎁 ${tr("photoBonus", { n: res.bonus })}` : ""}${fabLine(res.fabric, "<br>")}</p>
       ${photoRows()}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "photo");
   // dáng + biểu cảm: dáng ngẫu nhiên, biểu cảm đi kèm dáng; chạm nút để đổi. Ảnh đẹp nhất của buổi thì nhớ vào phòng trưng bày
@@ -1836,6 +1989,7 @@ function walkNow() {
     toast(res.why === "closed" ? tr("runwayClosed", { t: timeText(OPEN_RW) }) : tr("duelToday")); return;
   }
   duels = res.duels; coins = res.coins; owned = res.owned; showCoins();
+  res.fans = gainFans(res.result === "win" ? GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0] : GAIN.duelOther);
   res.fabric = duelFabric(r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
   // Clair chốt 06/12: mỗi trận thắng tặng 1 bản vẽ món siêu hiếm (dùng ở phòng may)
   res.plan = res.result === "win" ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);
@@ -1879,7 +2033,7 @@ function showDuel(r, res, lk) {
       <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
       <p class="say px"><b>${r.name}:</b> ${LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
-      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${prize ? ` · 🎁 ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · 🎁 ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · 👥 ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · 🎁 ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · 🎁 ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
       ${res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "duel");
   paintRunway($("duelCv"), lk, r, res.result);
@@ -1916,7 +2070,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends, home, house, jobs: shoots, duels, sew });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, friends, home, house, jobs: shoots, duels, sew, social });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -1939,6 +2093,7 @@ function apply(d) {
   shoots = d.jobs || defaultJobs(); job = null;
   duels = d.duels || defaultDuels(); duel = null;
   sew = d.sew || defaultSew();
+  social = d.social || defaultSocial();
   place = ["street", "lane", "house", "gallery", "sewing"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
   const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : 230);
@@ -1946,12 +2101,13 @@ function apply(d) {
   lina.x = lina.to = Math.max(lim[0], Math.min(lim[1], x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;
-  drawScene(); renderTabs(); renderItems(); showClock(); showCoins();
+  drawScene(); renderTabs(); renderItems(); showClock(); showCoins(); showFans();
 }
 let fromDisk = null;
 try { fromDisk = readSave(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
 if (fromDisk) apply(fromDisk);
 if (!owned) owned = startOwned(CATALOG, [look]);
+showFans();
 (async () => {
   try {
     if (!window.claude) return;
@@ -1991,7 +2147,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+window.__fashionista = { openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
