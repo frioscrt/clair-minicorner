@@ -165,7 +165,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Bàn giao gần nhất
 
-- 06/12 · **Gọn màn sau khi chụp ảnh, PR chờ Clair xem và gộp.** Hai tab Dáng / Biểu cảm + nút hình (cách A; Clair đang chọn giữa A / B nút hình không tab / C tab + nút chữ, ảnh so ở thư mục dự án `fashionista/gon-anh-chup/`). Ván không đổi. Thử bằng Playwright cỡ iPad ngang và điện thoại ngang (đổi tab, chạm hình đổi dáng và mặt, ảnh vẽ lại đúng; phòng trưng bày dùng chung), chưa thử máy thật. Dọn kèm: bỏ các dòng "PR chờ gộp" đã gộp (#57 phòng may, #64 đi bộ + pose, #66 căn hộ, #71 bản đồ).
+- 06/12 · **Gọn màn sau khi chụp ảnh, PR chờ Clair xem và gộp.** Hai tab Dáng / Biểu cảm + nút hình (Clair chốt cách A 06/12, bỏ B nút hình không tab và C tab + nút chữ; ảnh so ở thư mục dự án `fashionista/gon-anh-chup/`). Ván không đổi. Thử bằng Playwright cỡ iPad ngang và điện thoại ngang (đổi tab, chạm hình đổi dáng và mặt, ảnh vẽ lại đúng; phòng trưng bày dùng chung), chưa thử máy thật. Dọn kèm: bỏ các dòng "PR chờ gộp" đã gộp (#57 phòng may, #64 đi bộ + pose, #66 căn hộ, #71 bản đồ).
 
 - 06/12 · **Bản đồ Port Lumi xong, đã gộp (PR #71).** Như mục "Bản đồ Port Lumi" trong Phương án đã chốt. Code `song/ban-do.js` (khu, vùng chạm, vẽ bản đồ, ghim), giao diện trong `index.html` (nút Map, `openMap`, `goZone`), chữ ở `chu.js`. Ván không đổi. `kiem-gio.mjs` 228 ca + 1 ca cố ý sai (thêm 6 ca bản đồ, thử dời một bảng tên ra ngoài bản đồ thì bị bắt). Ảnh ở thư mục dự án `fashionista/ban-do/`. Thử bằng Playwright cỡ iPad ngang và điện thoại ngang (mở bản đồ, chạm khu khoá, chạm hình Maple Lane, chạm bảng Main Street, chạm khu đang đứng; trong căn hộ không có nút Map), chưa thử máy thật.
 
