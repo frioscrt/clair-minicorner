@@ -38,7 +38,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
     - [x] 3.5b đối thủ khu Sienna (khung 2 bảng STREET STARS) + rương ẩn (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất). Cách chơi rương: **Clair chọn 06/12 "dò rương trên bãi"**: mỗi ngày 1 rương vùi ở chỗ ngẫu nhiên trên bãi (cố định theo ngày), cát lấp lánh gợi ý chỗ, chạm vào để đào. (Đã gạt: bản đồ kho báu, nhặt vỏ sò đổi rương.)
   - [ ] 3.6 Glass Office (cấp 4), chia 2 PR như 3.4/3.5:
     - [x] 3.6a phố + THE TAILORED (quần áo công sở) + Lumi Sparkle dời lên phố + NPC Audrey (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
-    - [ ] 3.6b đối thủ khu (khung 3 bảng STREET STARS, mở cấp 4) + hộp quà nhãn hàng ở tủ gửi đồ sảnh Lumi Tower. Cách chơi hộp quà: chờ Clair chọn (Claude đề xuất "nhãn hàng nhờ đăng bài": nhãn nhắn nhờ đăng bài mặc ≥2 món style của nhãn, đạt thì sáng hôm sau có hộp ở tủ gửi đồ).
+    - [ ] 3.6b đối thủ khu (khung 3 bảng STREET STARS, mở cấp 4) + hộp quà nhãn hàng ở tủ gửi đồ sảnh Lumi Tower. Cách chơi hộp quà: **Clair chọn 06/12 "nhãn hàng nhờ đăng bài"**: nhãn hàng nhắn tin (app Tin nhắn) nhờ đăng bài mặc ≥2 món style của nhãn; đăng đạt thì sáng hôm sau có hộp quà ở tủ gửi đồ sảnh Lumi Tower (`LOCKER` ở `song/pho-5.js`), chạm để mở ra món. (Đã gạt: hộp bất ngờ theo follower, thẻ nhãn hàng sưu tầm.) Số nhãn, tần suất lời nhờ, quà ra gì: Claude đặt mặc định khi làm.
   - [ ] 3.7 Neon Y2K (cấp 5): phố, tiệm, NPC, đối thủ, sự kiện đêm.
   - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
   - Khu nào quá to cho một phiên (vẽ phố + vào trong tiệm + trò riêng) thì chia đôi.
