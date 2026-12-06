@@ -173,12 +173,21 @@ import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
 import { iconURL } from "./icon.js";
 import { tagImg } from "./icon-trend.js";
+import * as A from "./am-thanh.js";
 
 const $ = (id) => document.getElementById(id);
 const stage = $("stage"), layer = $("layer"), g = $("cv").getContext("2d");
 g.imageSmoothingEnabled = false;
 const FAST = new URLSearchParams(location.search).has("fast");   // ?fast để thử nhanh (bỏ chờ)
 const wait = (ms) => new Promise((r) => setTimeout(r, FAST ? 30 : ms));
+
+// ---------- âm thanh (./am-thanh.js): nút nào cũng kêu "tách", trừ khi việc của nút đã có tiếng riêng ----------
+let sndAt = 0;
+function sfx(name, o) { sndAt = performance.now(); A.sfx(name, o); }
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("button, .btn") || e.target.closest(".card")) return;
+  const t0 = performance.now(); setTimeout(() => { if (sndAt < t0) A.sfx("tap"); }, 0);
+}, true);
 
 // ---------- sân khấu 480 × 270 phóng vừa màn hình ----------
 function fit() {
@@ -222,6 +231,7 @@ const tagsOf = (code) => { const it = itemOf(code); return [...new Set([...it.st
 const trendText = (tags) => tags.map((t) => "#" + tagName(t)).join(" + ");
 function scene(kind, people = []) {
   stage.className = kind;
+  A.music(kind === "studio" ? "chup" : "sparkle");
   g.clearRect(0, 0, QW, QH);
   const decor = decorOf(corner, CORNER);
   if (kind === "shop") drawShop(g, decor); else if (kind === "shelf") drawShelf(g, decor); else drawStudio(g);
@@ -262,7 +272,7 @@ function board(marks = []) {
 function showOpen() {
   newDay();
   scene("shop", [[junoPic("happy"), JUNO_X, FLOOR - H - 12], [linaPic("smile"), 350, FLOOR - H]]);
-  board();
+  board(); sfx("board", { at: 0.15 });
   if (SHIFT) {
     const s = el(`${tr("shiftHi", { l: day.lv.level })}<small>${tr("shiftRules")}</small>
       <div class="row"><button class="pink" data-go>${tr("startBtn")} ▸</button></div>`, "bub px left", { left: 96, top: 148, width: 246, "--tailY": "8px" });
@@ -290,7 +300,7 @@ function showCorner() {
     cat: CORNER, corner, coins: save.coins, lv: levelOf(save.xp).level, QW, QH, drawScene: drawShopScene,
     t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
     icon: (id) => iconURL(id),
-    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); hud(); },
+    onChange: (c, coins) => { if (coins < save.coins) sfx("pay"); setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); hud(); },
     onClose: () => showOpen(),
   });
 }
@@ -320,7 +330,7 @@ function quiz(ci, qi) {
     if (done) return; done = true;
     const code = b.dataset.code, ok = code === q.answer;
     day.answers[ci][qi] = code;
-    b.classList.add(ok ? "right" : "wrong");
+    b.classList.add(ok ? "right" : "wrong"); sfx(ok ? "right" : "wrong");
     b.insertAdjacentHTML("beforeend", `<span class="stamp">${tagImg(ok ? "right" : "wrong")}</span>`);
     if (!ok) items.find((x) => x.dataset.code === q.answer).classList.add("right");
     // mỗi ô hiện nhãn của món để người chơi hiểu vì sao đúng/sai (nhãn của trend tô hồng)
@@ -334,7 +344,7 @@ function quiz(ci, qi) {
 // xong một bộ: Lina nói kết quả ngay trên kệ
 function collectionDone(ci) {
   const col = day.plan.collections[ci], r = grade(col, day.answers[ci]);
-  day.results[ci] = r;
+  day.results[ci] = r; sfx(r.pass ? "pass" : "fail");
   scene("shelf", [[linaPic(r.pass ? "excited" : "disappointed"), 14, FLOOR - H]]);
   el(`${tr("colN", { a: ci + 1, b: COLLECTIONS })} · ${trendText(col.tags)}`, "banner");
   // bày lại 4 món đúng của bộ lên kệ
@@ -382,7 +392,7 @@ function studio(ci) {
     b.cards.forEach((c, i) => { els[i].classList.toggle("open", c.open); els[i].classList.toggle("done", c.done); });
     side.innerHTML = `${tr("pairsLeft")}: ${b.found}/${b.pairs}<br>${tr("missLeft")}<div class="lives">${Array.from({ length: b.miss }, (_, k) => `<i class="${k < b.missed ? "gone" : ""}">${tagImg("life")}</i>`).join("")}</div>`;
   };
-  paint();
+  paint(); sfx("deal");
   let busy = false;
   // đèn studio: mọi thẻ lộ mặt 1,5 giây rồi úp lại
   if (fx.peek) { busy = true; els.forEach((x) => x.classList.add("open")); wait(1500).then(() => { els.forEach((x) => x.classList.remove("open")); busy = false; }); }
@@ -391,16 +401,19 @@ function studio(ci) {
     const i = +d.dataset.i, ev = flip(b, i);
     if (!ev) return;
     hint.hidden = true;
+    sfx("flip");
+    if (ev === "pair" || ev === "win") sfx("pair", { at: 0.12, i: b.found - 1 });
     paint();
     if (ev === "wrong") {
       busy = true; els[b.first].classList.add("oops"); els[i].classList.add("oops");
+      sfx("unflip", { at: 0.45 });
       await wait(750); els.forEach((x) => x.classList.remove("oops")); hide(b); busy = false; paint();
     } else if (ev === "win" || ev === "lose") { busy = true; await wait(450); adDone(ci, ev === "win", passed, col); }
   };
   if (window.__ls) window.__ls.board = b;
 }
 async function adDone(ci, win, passed, col) {
-  day.ads[ci] = win;
+  day.ads[ci] = win; sfx(win ? "adWin" : "adLose");
   if (win) for (let k = 0; k < 6; k++) { flash(g, 0.7 - k * 0.12); await wait(40); }
   if (win) { drawStudio(g); g.drawImage(linaPic("excited"), 10, FLOOR - H); }
   const next = passed[passed.indexOf(ci) + 1];
@@ -428,6 +441,7 @@ function showSummary() {
       <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${pay.total}</b></div>
       ${best ? `<p>★ ${tr("best")}</p>` : ""}${lvNote}
       <div class="row" style="display:flex;justify-content:center;margin-top:4px"><button class="pink" data-next>${tr("nextDay")} ▸</button></div>`, "receipt", { left: 330, top: 60, width: 140 });
+  sfx("pay", { at: 0.3 }); if (after.level > before.level) sfx("lvup", { at: 0.9 });
   r.querySelector("[data-next]").onclick = () => { save = endDay(save, { cols, ads, pay }); persist(); showOpen(); };
 }
 
@@ -442,6 +456,7 @@ function shiftSummary() {
       <span>${tr("sumCols")}</span><b>${cols}/${COLLECTIONS}</b><span>${tr("sumAds")}</span><b>${ads}/${cols}</b>
       <span class="tot">${tr("shiftBonus")}</span><b class="tot"><span class="coin-i"></span> ${bonus}</b></div>
       <div class="row" style="display:flex;justify-content:center;margin-top:4px"><button class="pink" data-next>${tr("shiftOut")} ▸</button></div>`, "receipt", { left: 330, top: 60, width: 140 });
+  if (bonus) sfx("pay", { at: 0.3 });
   r.querySelector("[data-next]").onclick = (e) => { e.target.disabled = true; sendShift({ type: "lumi-sparkle:shift", served: ads, xp: ads, cols, ads, tips: bonus }); };
 }
 
@@ -449,12 +464,17 @@ function shiftSummary() {
 function showMenu() {
   $("box").innerHTML = `<p>${tr("menuInfo", { d: save.day, c: save.coins, x: save.xp })}</p><p>${tr("bkInfo")}</p>
     <button class="pink" data-back>${tr("back")}</button><button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
-    <button data-lang>${tr("lang")}</button><a class="btn" href="../../">${tr("home")}</a>`;
+    <button data-lang>${tr("lang")}</button>
+    <button data-snd aria-pressed="${A.settings.sfx}">${tr(A.settings.sfx ? "sfxOn" : "sfxOff")}</button>
+    <button data-mus aria-pressed="${A.settings.music}">${tr(A.settings.music ? "musOn" : "musOff")}</button><a class="btn" href="../../">${tr("home")}</a>`;
   $("sheet").hidden = false;
   const q = (s) => $("box").querySelector(s);
   q("[data-back]").onclick = () => ($("sheet").hidden = true);
   q("[data-save]").onclick = saveBackup;
   q("[data-load]").onclick = () => $("restoreFile").click();
+  // công tắc Tiếng / Nhạc dùng chung với Fashionista và các tiệm khác
+  q("[data-snd]").onclick = (e) => { const on = !A.settings.sfx; A.settings.setSfx(on); e.currentTarget.textContent = tr(on ? "sfxOn" : "sfxOff"); e.currentTarget.setAttribute("aria-pressed", on); sfx("toggle"); };
+  q("[data-mus]").onclick = (e) => { const on = !A.settings.music; A.settings.setMusic(on); e.currentTarget.textContent = tr(on ? "musOn" : "musOff"); e.currentTarget.setAttribute("aria-pressed", on); sfx("toggle"); };
   q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); $("sheet").hidden = true; showOpen(); };
 }
 $("menuBtn").onclick = showMenu;

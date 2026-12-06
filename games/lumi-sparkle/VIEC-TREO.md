@@ -11,6 +11,12 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 - [ ] Sau này Fashionista import `bo-suu-tap.js` + `lat-hinh.js` cho việc làm thêm ở tiệm giày của Lina (tin tuyển dụng).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 5, âm thanh PR 4): Thêm tiếng và nhạc, dùng bộ chung `games/chung/am-thanh.js` (không sửa file chung). Phần riêng ở `am-thanh.js` của tiệm.
+  - Tiếng thu sẵn (Kenney Casino Audio, CC0) ở `games/chung/tieng/lumi-sparkle/`: lật thẻ, úp thẻ khi lật sai, xào thẻ đầu màn chụp.
+  - Tiếng tự tạo ghép từ bộ chung: quiz đúng (chuông lấp lánh) / sai (trượt xuống nhẹ), bộ đạt / không đạt, ghép đúng cặp (chuông cao dần theo số cặp), chụp quảng cáo xong (màn trập + lấp lánh + chúc mừng), hoá đơn (xu), lên cấp, bảng trend, nút bấm "tách", mua đồ ở góc trang trí.
+  - Hai bài nhạc: "sparkle" trong tiệm và kệ quiz (kalimba + piano điện, nhún kiểu street, nửa sau hộp nhạc), "chup" ở phòng chụp (hộp nhạc, nhanh hơn, vỗ tay). Chế độ ca (?shift=1) không phát nhạc riêng.
+  - Menu thêm nút Tiếng / Nhạc (dùng chung công tắc với Fashionista và các tiệm).
+  - File nghe thử ở thư mục dự án `am-thanh/nghe-thu-pr4-sparkle/`. Kiểm bằng Playwright, chưa kiểm trên máy thật.
 - 06/12/2026 (phiên 4): Thêm "chế độ ca" cho việc làm thêm của Lina bên Fashionista (3.3c PR 3). Mở `index.html?shift=1&xp=..&n=..&lang=..&lina=..` (phần chung `../chung/ca-lam.js`): Lina mang mặt, tóc Fashionista, vẫn kẹp sao; cấp việc theo số màn quảng cáo; không Menu, không góc trang trí, không đọc/ghi ván; hoá đơn chỉ có thưởng quảng cáo (`shiftBonus`: 20/màn, đủ 3 màn +10, tạm), "Tan ca" gửi { ads, xp, tips } về. Chơi riêng vẫn như cũ.
 - 06/12/2026 (phiên 3): Thêm góc "Nâng cấp & trang trí" (Clair duyệt: mỗi game làm thêm một góc, theo mẫu Lumi Curl/Boutique, dùng chung `games/chung/goc-tiem*.js`).
   - Nút tím "Nâng cấp & trang trí" trong bong bóng chào của Juno, cạnh "Bắt đầu ca". Màn toàn cảnh: trái là tiệm có Juno và Lina, chọn món thấy ngay; phải là sổ Trang trí / Nâng cấp.
@@ -38,3 +44,4 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 - Bản đầu (06/12/2026, PR #84).
 - Ảnh món dùng icon kho đồ vẽ (06/12/2026).
 - Góc Nâng cấp & trang trí (06/12/2026, chờ Clair duyệt giá).
+- Âm thanh (06/12/2026, âm thanh PR 4).
