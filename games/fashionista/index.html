@@ -55,6 +55,13 @@ button:disabled{opacity:.45;cursor:default}
 .coin-i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffd34a;box-shadow:inset -2px -2px 0 #e0a030,0 0 0 2px var(--ink);vertical-align:-1px;margin-right:6px}
 #coins{font-size:23px;align-items:center}
 #hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:8px 16px;font:400 18px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
+/* nút ← → giữ để đi: hai góc dưới, vừa ngón cái khi cầm ngang */
+.pad{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));width:66px;height:66px;min-height:0;padding:0;margin:0;border-radius:50%;--f:var(--cream);touch-action:none;-webkit-touch-callout:none;display:grid;place-items:center;z-index:1}
+.pad::before{content:"";width:26px;height:30px;background:var(--ink);clip-path:polygon(0 50%,100% 0,100% 100%)}
+.pad.r::before{clip-path:polygon(0 0,100% 50%,0 100%)}
+.pad.l{left:max(16px,env(safe-area-inset-left))}.pad.r{right:max(16px,env(safe-area-inset-right))}
+.pad.on{--f:var(--butter);transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
+#hint{max-width:calc(100vw - 200px)}
 #fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:400 36px var(--pxf)}
 #fade.on{opacity:1;pointer-events:auto}
 
@@ -257,6 +264,7 @@ h2::before{content:"✦ ";color:var(--pink)}
     <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div></div>
     <div class="hud-r"><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
+  <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
   <div id="fade" aria-hidden="true"></div>
   <div id="deco" class="px" hidden><div class="dh"><b class="px" id="decoTitle">Decorate</b><span id="decoHint"></span><button class="sea" id="decoDone" data-t="decoDone">Done ✓</button></div><div class="styles" id="decoStyles"></div><p class="deco-note" id="decoNote" hidden></p></div>
@@ -717,6 +725,39 @@ room.addEventListener("pointerdown", (e) => {
   walkTo(Math.max(24 - ox, Math.min(BASE_W - 24 + ox, bx)), null);
 });
 function walkTo(x, then) { lina.to = x; lina.then = then; }
+// ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
+const walkLim = () => place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : [24 - ox, BASE_W - 24 + ox];
+const walkBlocked = () => !!deco || clock.reasons.some((k) => k !== "hidden");
+let hold = 0, holdAt = 0;
+function holdWalk(dir) {
+  if (walkBlocked()) return;
+  hold = dir; holdAt = performance.now(); lina.then = null; $("hint").hidden = true;
+  $(dir < 0 ? "padL" : "padR").classList.add("on");
+}
+function stopWalk() {
+  if (!hold) return;
+  const [a, b] = walkLim();
+  lina.to = performance.now() - holdAt < 220 ? Math.max(a, Math.min(b, lina.x + hold * 24)) : lina.x;
+  hold = 0; $("padL").classList.remove("on"); $("padR").classList.remove("on");
+}
+for (const [id, dir] of [["padL", -1], ["padR", 1]]) {
+  const el = $(id);
+  el.addEventListener("pointerdown", (e) => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); holdWalk(dir); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(ev, stopWalk);
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+addEventListener("keydown", (e) => {
+  if (e.repeat || !$("dress").hidden || !$("shop").hidden) return;
+  if (e.key === "ArrowLeft") holdWalk(-1); else if (e.key === "ArrowRight") holdWalk(1);
+});
+addEventListener("keyup", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") stopWalk(); });
+let padShown = true;
+function syncPad() {
+  const show = !walkBlocked() && $("dress").hidden && $("shop").hidden;
+  if (!show && hold) stopWalk();
+  if (show !== padShown) { padShown = show; $("padL").hidden = $("padR").hidden = !show; }
+  if (hold) { const [a, b] = walkLim(); lina.to = hold < 0 ? a : b; }
+}
 const SPEED = 70;   // điểm ảnh mỗi giây
 function stepWalk(dt) {
   const d = lina.to - lina.x;
@@ -1652,6 +1693,7 @@ function frame(now) {
   const dt = Math.min(250, now - last); last = now;
   const running = !clock.paused;
   clock.tick(dt);
+  syncPad();
   if (!clock.reasons.includes("wardrobe") && !clock.reasons.includes("shop") && !clock.reasons.includes("move")) stepWalk(dt);
   const m = Math.floor(clock.t.min);
   if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); }
