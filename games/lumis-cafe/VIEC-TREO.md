@@ -1,7 +1,12 @@
 # Lumis Café · việc treo
 
 ## Đang treo
-- Mốc 2 = PR (nhánh `claude/project-thread-5l5b45`), chờ Clair chơi thử và nói "gộp". Giá mở món (80 / 120 / 160 xu) và giá bán là tớ tự đặt, Clair chỉnh được.
+- **Vẽ lại quán theo luật vẽ chung** (Clair đồng ý 06/12, đủ 3 tờ tham khảo trong `tham-khao/`). Luật: `thiet-ke/luat-ve-chung.md`; ghi chú từng tờ: cuối `thiet-ke/prompt-lumis-cafe.md`. Mỗi dòng một phiên:
+  - [ ] Tờ 1 `1-canh-quan.png`: tường sọc, ốp chân tường, sàn gỗ, kệ hũ cà phê + cây, khung bảng menu, đèn thả, cửa sổ, cửa + chuông + biển OPEN, quầy sọc hồng + tủ kính (`drawRoom`, `drawCounter` trong quan.js). Bảng menu vẫn vẽ món và giá xu thật, không lấy chữ "50k".
+  - [ ] Tờ 2 `2-do-pha-che.png`: máy pha (cả lúc rót), bình sữa, xô đá, hộp trà, hộp cacao, cốc sứ trống, chồng ly nhựa, thùng rác, đĩa, khay (`drawStations`). Tủ bánh bày croissant + bánh kem dâu, không lấy muffin.
+  - [ ] Tờ 3 `3-mon.png`: 7 món đang bán + các bước pha (ve-mon.js, khung 24 × 28 giữ nguyên).
+  - Giữ nguyên bố cục, chỗ chạm (`SPOTS`) và cỡ khung; chỉ đổi hình. Món dư trong ảnh (máy xay, lọ tip, chuông quầy, biển CLOSED, Iced Latte, cookie, muffin) chưa đưa vào game, Clair chốt sau.
+- Mốc 2 đã gộp (PR #60). Giá mở món (80 / 120 / 160 xu) và giá bán là tớ tự đặt, Clair chỉnh được.
 - Các mốc sau (tớ đề xuất, Clair chưa chốt):
   - Mốc 3: trang trí quán (bàn ghế, đèn, cây) như Decorate bên Fashionista.
   - Mốc 4: khách quen có tên và tim (Lina, Kai, Madame Rose ghé quán).
