@@ -258,3 +258,6 @@ export function starPx(g, x, y, on) {    // sao 9 × 9
   rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "o") R(g, x + i, y + j, 1, 1, o); else if (ch === "c") R(g, x + i, y + j, 1, 1, c); }));
   if (on) sparkle(g, x + 3, y + 3, "#fff6d6");
 }
+
+// dùng lại cho kệ đồ (ke.js)
+export { P, block, shape, heartPx, sparkle, ellipse, shade };
