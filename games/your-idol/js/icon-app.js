@@ -1,6 +1,6 @@
 // Icon app vẽ lại theo tờ tham khảo 2 (tham-khao/2-icon-app.png), theo luật vẽ chung:
 // viền theo màu từng icon (không dùng mực gần đen), ô kẹo bóng có gờ dưới, vệt sáng góc trái trên.
-// Hình bên trong 16×16, "." trong suốt, "o" là viền (màu viền của ô). Bánh răng và trăng tính bằng công thức.
+// Hình bên trong 20×20, "." trong suốt, "o" là viền (màu viền của ô).
 
 // Bốn sắc của ô: L sáng (gờ trên), M thân, D gờ dưới, O viền.
 const TILE = {
@@ -19,178 +19,113 @@ const TILE = {
 // Màu hình bên trong (chung): c kem, C kem tối, y vàng sao, s bóng xám nhạt.
 const COMMON = { c: "#fff4d8", C: "#efd9a6", y: "#ffd966", w: "#ffffff", s: "#e3e6ee" };
 
+// Hình bên trong 20×20 (khoảng 70% ô 30 như tờ mẫu). Vẽ bằng khối rồi tự thêm viền "o" quanh hình.
+const N = 20;
+function grid() { return Array.from({ length: N }, () => Array(N).fill(".")); }
+function rect(g, x, y, w, h, c) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < N) g[j][i] = c; }
+function disc(g, cx, cy, r, c) { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (Math.hypot(i + 0.5 - cx, j + 0.5 - cy) <= r) g[j][i] = c; }
+function cut(g, cx, cy, r) { disc(g, cx, cy, r, "."); }
+function pix(g, list, c) { for (const [i, j] of list) g[j][i] = c; }
+function art(rows, g, x, y, map) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== " ") g[y + j][x + i] = map ? map[r[i]] || r[i] : r[i]; }); }
+function outline(g) {
+  const at = (x, y) => g[y] && g[y][x] && g[y][x] !== "." && g[y][x] !== "o";
+  return g.map((row, y) => row.map((v, x) => v !== "." ? v : (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1) ? "o" : ".")));
+}
+const sparkle = (g, x, y) => { pix(g, [[x, y - 2], [x, y - 1], [x - 1, y], [x - 2, y], [x + 1, y], [x + 2, y], [x, y + 1], [x, y + 2]], "y"); g[y][x] = "w"; };
+const small = (g, x, y) => { pix(g, [[x, y - 1], [x - 1, y], [x + 1, y], [x, y + 1]], "y"); g[y][x] = "w"; };
+const done = g => g.map(r => r.join(""));
+
+function innex() {
+  const g = grid();
+  disc(g, 7, 4.5, 2.4, "c");
+  rect(g, 3, 8, 6, 2, "c"); rect(g, 5, 8, 4, 9, "c"); rect(g, 3, 15, 8, 2, "c"); rect(g, 3, 16, 8, 1, "C"); rect(g, 7, 9, 1, 6, "C");
+  const o = outline(g); sparkle(o, 15, 5); return done(o);
+}
+function chat() {
+  const g = grid();
+  rect(g, 2, 3, 16, 11, "w"); pix(g, [[2, 3], [17, 3], [2, 13], [17, 13]], ".");
+  rect(g, 3, 13, 14, 1, "s"); pix(g, [[4, 14], [5, 14], [4, 15]], "w");
+  for (const x of [5, 9, 13]) rect(g, x, 7, 2, 2, "d");
+  return done(outline(g));
+}
+function trend() {
+  const g = grid();
+  for (let y = 1; y <= 13; y++) { const w = (y - 1) * 0.5; for (let x = 0; x < N; x++) if (Math.abs(x + 0.5 - 9.5 - (13 - y) * 0.12) <= w) g[y][x] = "c"; }
+  disc(g, 10, 12.6, 6, "c");
+  for (let y = 5; y <= 11; y++) { const w = (y - 5) * 0.45; for (let x = 0; x < N; x++) if (Math.abs(x + 0.5 - 14.6) <= w) g[y][x] = "c"; }
+  for (let y = 8; y <= 15; y++) { const w = (y - 8) * 0.5; for (let x = 0; x < N; x++) if (Math.abs(x + 0.5 - 10) <= w) g[y][x] = "p"; }
+  disc(g, 10, 14.3, 3.2, "p"); disc(g, 10, 15, 1.7, "r");
+  return done(outline(g));
+}
+function vi() {
+  const g = grid();
+  rect(g, 1, 4, 17, 13, "M"); pix(g, [[1, 4], [17, 4], [1, 16], [17, 16]], ".");
+  rect(g, 2, 4, 15, 1, "L"); rect(g, 2, 16, 15, 1, "D"); rect(g, 2, 7, 9, 1, "D");
+  rect(g, 11, 8, 8, 6, "o"); rect(g, 12, 9, 6, 4, "L"); rect(g, 12, 12, 6, 1, "D");
+  rect(g, 14, 10, 2, 2, "y"); g[11][15] = "Y";
+  return done(outline(g));
+}
+function shop() {
+  const g = grid();
+  rect(g, 7, 1, 6, 1, "o"); rect(g, 6, 2, 1, 4, "o"); rect(g, 13, 2, 1, 4, "o");
+  rect(g, 3, 6, 14, 12, "M"); rect(g, 3, 6, 14, 1, "L"); rect(g, 3, 17, 14, 1, "D");
+  art([" hhh  hhh ", "hccchhccch", "hcccccccch", " hcccccch ", "  hcccch  ", "   hcch   ", "    hh    "], g, 5, 8);
+  return done(outline(g));
+}
+function thongke() {
+  const g = grid();
+  for (const [x, top] of [[1, 11], [8, 7], [15, 2]]) { rect(g, x, top, 4, 17 - top, "c"); rect(g, x, 16, 4, 1, "C"); rect(g, x + 3, top, 1, 16 - top, "C"); }
+  return done(outline(g));
+}
+function lich() {
+  const g = grid();
+  rect(g, 1, 3, 18, 15, "w"); rect(g, 1, 3, 18, 4, "P"); rect(g, 1, 7, 18, 1, "Q"); rect(g, 1, 16, 18, 1, "s");
+  for (const y of [9, 13]) for (const x of [3, 7, 11, 15]) rect(g, x, y, 2, 2, "p");
+  const o = outline(g);
+  for (const x of [5, 13]) { rect(o, x, 1, 2, 4, "o"); o[2][x] = "w"; }
+  return done(o);
+}
+function anh() {
+  const g = grid();
+  rect(g, 1, 3, 18, 15, "w"); rect(g, 1, 16, 18, 1, "s");
+  rect(g, 3, 5, 14, 10, "B"); disc(g, 13.5, 7.6, 1.7, "y");
+  for (let x = 3; x < 17; x++) for (let y = 5; y < 15; y++) {
+    const m1 = y >= 8 + Math.abs(x - 7), m2 = y >= 10 + Math.abs(x - 13);
+    if (m1 || m2) g[y][x] = y >= 13 ? "G" : "g";
+  }
+  return done(outline(g));
+}
+function caidat() {
+  const g = grid(), step = Math.PI * 2 / 8;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const dx = i + 0.5 - 10, dy = j + 0.5 - 10, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + step / 2;
+    const f = ((a / step) % 1 + 1) % 1, tooth = Math.abs(f - 0.5) < 0.24;
+    if (r > 2.7 && (r <= 6.4 || (r <= 8.6 && tooth))) g[j][i] = dy > 3 ? "C" : "c";
+  }
+  return done(outline(g));
+}
+function sleep() {
+  const g = grid();
+  disc(g, 8.6, 10.6, 7.6, "c"); cut(g, 12.8, 7.6, 6.2);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (g[j][i] === "c" && i + j > 21) g[j][i] = "C";
+  const o = outline(g); sparkle(o, 16, 4); small(o, 16, 16); return done(o);
+}
+
 const G = {
-  innex: { pal: {}, rows: [
-    "................",
-    "................",
-    ".....ooo........",
-    "....occco....y..",
-    "....occco...yyy.",
-    ".....ooo.....y..",
-    "................",
-    "...oooooo.......",
-    "...occcco.......",
-    "....occco.......",
-    "....occco.......",
-    "....occco.......",
-    "...occccco......",
-    "...oCCCCCo......",
-    "...ooooooo......",
-    "................"] },
-  chat: { pal: { d: "#4aa3ac" }, rows: [
-    "................",
-    "................",
-    "...oooooooooo...",
-    "..owwwwwwwwwwo..",
-    ".owwwwwwwwwwwwo.",
-    ".owwwwwwwwwwwwo.",
-    ".owddwwddwwddwo.",
-    ".owddwwddwwddwo.",
-    ".owwwwwwwwwwwwo.",
-    ".osssssssssssso.",
-    "..owoooooooooo..",
-    "..owo...........",
-    "..oo............",
-    "................",
-    "................",
-    "................"] },
-  trend: { pal: { p: "#ffb38c", r: "#ff8a7a" }, rows: [
-    "......o.........",
-    ".....oco........",
-    ".....occo.......",
-    "....occco...o...",
-    "....occcco.oco..",
-    "...occcccoocco..",
-    "...occccccccco..",
-    "..occcccpcccco..",
-    "..occccpppccco..",
-    ".occccpppppccco.",
-    ".occcpppppppcco.",
-    ".occcppprpppcco.",
-    ".occcpprrrppcco.",
-    "..occcppppppco..",
-    "...occcccccco...",
-    "....oooooooo...."] },
-  vi: { pal: { L: "#ffb4a4", M: "#f4927f", D: "#d8746a", y: "#ffd24d", Y: "#e0a93a" }, rows: [
-    "................",
-    "................",
-    "................",
-    "..oooooooooooo..",
-    ".oLLLLLLLLLLLLo.",
-    ".oMMMMMMMMMMMMo.",
-    ".oMMMMMMMooooooo",
-    ".oMMMMMMMoLLLLLo",
-    ".oMMMMMMMoLLyyLo",
-    ".oMMMMMMMoLLYYLo",
-    ".oMMMMMMMoDDDDDo",
-    ".oMMMMMMMooooooo",
-    ".oMMMMMMMMMMMMo.",
-    ".oDDDDDDDDDDDDo.",
-    "..oooooooooooo..",
-    "................"] },
-  shop: { pal: { L: "#ffd6e8", M: "#ffbfda", D: "#f39cc0" }, rows: [
-    "................",
-    ".....oooooo.....",
-    "....oo....oo....",
-    "....o......o....",
-    "....o......o....",
-    "..oooooooooooo..",
-    "..oLLLLLLLLLLo..",
-    "..oMMMMMMMMMMo..",
-    "..oMMccMMccMMo..",
-    "..oMccccccccMo..",
-    "..oMccccccccMo..",
-    "..oMMccccccMMo..",
-    "..oMMMccccMMMo..",
-    "..oMMMMccMMMMo..",
-    "..oDDDDDDDDDDo..",
-    "...oooooooooo..."] },
-  lich: { pal: { P: "#ff9dba", Q: "#ef7fa2", p: "#ffa8c2" }, rows: [
-    "................",
-    "....oo....oo....",
-    ".oooooooooooooo.",
-    ".oPPooPPPPooPPo.",
-    ".oPPPPPPPPPPPPo.",
-    ".oQQQQQQQQQQQQo.",
-    ".owwwwwwwwwwwwo.",
-    ".owppwwppwwppwo.",
-    ".owppwwppwwppwo.",
-    ".owwwwwwwwwwwwo.",
-    ".owppwwppwwppwo.",
-    ".owppwwppwwppwo.",
-    ".osssssssssssso.",
-    ".oooooooooooooo.",
-    "................",
-    "................"] },
-  anh: { pal: { B: "#c4ecff", g: "#86cf86", G: "#5fae6c", y: "#ffd25a" }, rows: [
-    "................",
-    "................",
-    ".oooooooooooooo.",
-    ".owwwwwwwwwwwwo.",
-    ".owBBBBBBByyBwo.",
-    ".owBBBBBBByyBwo.",
-    ".owBBBBBBBBBBwo.",
-    ".owBBBgBBBBBBwo.",
-    ".owBBgggBBBgBwo.",
-    ".owBgggggBgggwo.",
-    ".owggggGgggGgwo.",
-    ".owGGGGGGGGGGwo.",
-    ".owwwwwwwwwwwwo.",
-    ".osssssssssssso.",
-    ".oooooooooooooo.",
-    "................"] },
-  thongke: { pal: {}, rows: [
-    "................",
-    "................",
-    "...........oooo.",
-    "...........occo.",
-    "...........occo.",
-    "......oooo.occo.",
-    "......occo.occo.",
-    "......occo.occo.",
-    ".oooo.occo.occo.",
-    ".occo.occo.occo.",
-    ".occo.occo.occo.",
-    ".occo.occo.occo.",
-    ".oCCo.oCCo.oCCo.",
-    ".oooo.oooo.oooo.",
-    "................",
-    "................"] },
-  caidat: { pal: { c: "#fbf8ff", C: "#e6ddf5" }, rows: gear() },
-  sleep: { pal: {}, rows: moon() },
+  innex:   { pal: {}, rows: innex() },
+  chat:    { pal: { d: "#4aa3ac" }, rows: chat() },
+  trend:   { pal: { p: "#ffb38c", r: "#ff8a7a" }, rows: trend() },
+  vi:      { pal: { L: "#ffb4a4", M: "#f4927f", D: "#d8746a", y: "#ffd24d", Y: "#e0a93a" }, rows: vi() },
+  shop:    { pal: { L: "#ffd6e8", M: "#ffbfda", D: "#f39cc0", h: "#e0709c" }, rows: shop() },
+  lich:    { pal: { P: "#ff9dba", Q: "#ef7fa2", p: "#ffa8c2" }, rows: lich() },
+  anh:     { pal: { B: "#c4ecff", g: "#86cf86", G: "#5fae6c", y: "#ffd25a" }, rows: anh() },
+  thongke: { pal: {}, rows: thongke() },
+  caidat:  { pal: { c: "#fbf8ff", C: "#e6ddf5" }, rows: caidat() },
+  sleep:   { pal: {}, rows: sleep() },
 };
 
-// Bánh răng 8 răng, lỗ giữa; viền tự thêm quanh hình và quanh lỗ, nửa dưới tối hơn.
-function gear() {
-  const f = [
-    "................", "......cccc......", "..cc..cccc..cc..", "..cccccccccccc..",
-    "...cccccccccc...", "...cccccccccc...", ".cccccc..cccccc.", ".ccccc....ccccc.",
-    ".ccccc....ccccc.", ".cccccc..cccccc.", "...cccccccccc...", "...cccccccccc...",
-    "..cccccccccccc..", "..cc..cccc..cc..", "......cccc......", "................"];
-  return outline(f.map((r, y) => r.split("").map(v => v === "c" && y >= 10 ? "C" : v)));
-}
-
-// Trăng khuyết vàng + hai ngôi sao lấp lánh.
-function moon() {
-  const fill = [];
-  for (let y = 0; y < 16; y++) { fill.push([]); for (let x = 0; x < 16; x++) {
-    const big = Math.hypot(x + 0.5 - 7, y + 0.5 - 8) <= 6.2, cut = Math.hypot(x + 0.5 - 10.6, y + 0.5 - 6.6) <= 4.9;
-    fill[y].push(big && !cut ? (x + y > 15 ? "C" : "c") : ".");
-  } }
-  const rows = outline(fill).map(r => r.split(""));
-  for (const [x, y] of [[13, 1], [12, 2], [13, 2], [14, 2], [13, 3], [13, 11], [12, 12], [14, 12], [13, 12], [13, 13]]) if (rows[y][x] === ".") rows[y][x] = "y";
-  return rows.map(r => r.join(""));
-}
-
-function outline(fill) {
-  const at = (x, y) => fill[y] && fill[y][x] && fill[y][x] !== "." && fill[y][x] !== "o";
-  return fill.map((row, y) => row.map((v, x) => v !== "." ? v : (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1) ? "o" : ".")).join(""));
-}
-
-G.innex.rows = G.innex.rows.map(r => "." + r.slice(0, 15)); // nhích sang phải cho cân
-
 for (const [k, g] of Object.entries(G)) g.rows.forEach((r, i) => {
-  if (r.length !== 16 || g.rows.length !== 16) throw new Error(`icon ${k} dòng ${i} dài ${r.length}`);
+  if (r.length !== N || g.rows.length !== N) throw new Error(`icon ${k} dòng ${i} dài ${r.length}`);
 });
 
 export const ICON_IDS = Object.keys(G);
@@ -216,13 +151,13 @@ export function drawIconTile(canvas, id, color, sz = 30) {
   R(x, r, 2, 3, 1, "#ffffffcc"); R(x, 2, r, 1, 2, "#ffffffcc");          // vệt bóng góc
   const g = G[id]; if (!g) return;
   const pal = { ...COMMON, ...g.pal, o: t.O };
-  // Ô to: hình 16×16 giữa mặt ô (nhích lên vì gờ dưới). Ô nhỏ (<26): co hình 16 → 12 bằng cách bỏ hàng/cột trống ở mép.
+  // Ô to: hình 20×20 giữa mặt ô (nhích lên vì gờ dưới). Ô nhỏ (<26): co hình lại cho vừa.
   const rows = sz >= 26 ? g.rows : shrink(g.rows, sz - 6);
   const n = rows.length, ox = Math.floor((sz - n) / 2), oy = Math.floor((sz - bev - n) / 2);
   rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const c = pal[row[i]]; if (c) R(x, ox + i, oy + j, 1, 1, c); } });
 }
 
-// Co hình vuông 16 về cỡ k: lấy mẫu gần nhất nhưng ưu tiên giữ ô viền để nét không đứt.
+// Co hình vuông về cỡ k: lấy mẫu gần nhất nhưng ưu tiên giữ ô viền để nét không đứt.
 function shrink(rows, k) {
   const N = rows.length, out = [];
   for (let j = 0; j < k; j++) {
