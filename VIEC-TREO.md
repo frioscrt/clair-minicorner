@@ -28,7 +28,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
     - [x] Lumis Café (Mira dẫn khách đầu tiên).
     - [ ] Sunny Farm (gợi ý: Beary hoặc nhân vật nông trại dẫn: gieo hạt → tưới → thu hoạch → bán; có màn chọn người chơi trước).
     - [x] Lumi Boutique (Madame Rose dẫn khách đầu tiên: cửa → bong bóng → kệ còn thiếu → món hợp nhất → Xong).
-    - [ ] Lumi Curl.
+    - [x] Lumi Curl (Suri dẫn khách đầu tiên: cửa → bong bóng → ảnh mẫu → từng dụng cụ và đúng lựa chọn trên khay theo ảnh → Sấy → Xong; trong lúc hướng dẫn chỉ cho cắt đúng kiểu được chỉ).
     - [ ] Lumi Sparkle.
     - [ ] Your Idol (dẫn tạo tài khoản → đăng bài → đi ngủ; điện thoại nhiều app nên chỉ dẫn những bước đầu).
     - [ ] Fashionista (game lớn nhất: chỉ dẫn những việc đầu tiên như đi lại, mở tủ đồ, thay đồ; phần sau để trang Cách chơi).

@@ -24,6 +24,8 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 button[disabled]{opacity:.5;cursor:default}
 .pink{--f:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
 .butter{--f:var(--butter)}
+.lav{--f:var(--lav)}
+.ti{width:16px;height:16px;image-rendering:pixelated;vertical-align:-2px}
 
 #game{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
 .hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
@@ -141,12 +143,14 @@ import { levelOf, LEVELS, TOOLS, toolOpen, colorsFor, PASTEL_LV, guestsFor, summ
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang, useLang } from "./chu.js";
 import { shiftQuery, sendShift } from "../chung/ca-lam.js";
-import { iconURL } from "./icon.js";
+import { iconURL, iconCanvas } from "./icon.js";
 import { CORNER } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
 import * as SND from "../chung/am-thanh.js";
 import { dryerOn, dryerMove, dryerOff, foam } from "./am-thanh.js";
+import { seen, markSeen, forget, guide, howTo, sceneRect } from "../chung/huong-dan.js";
+import { tagImg } from "../lumi-sparkle/icon-trend.js";   // icon pixel vẽ sẵn bên Lumi Sparkle (chỉ đọc), thay emoji
 import { linaPic, suriPic, guestBase, guestPic, headPic, toCanvas, W, H, HEAD, THUMB, setLinaFace } from "./nguoi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -175,7 +179,7 @@ let shift = null, floats = [];
 function newShift() {
   const lv = levelOf(save.xp);
   shift = { list: guestsFor(save.day, lv.guests, lv.level), lv: lv.level, i: -1, done: [], earned: 0, guest: null, wait: 0.6 };
-  floats = [];
+  floats = []; startTut();
 }
 function nextGuest() {
   shift.i++;
@@ -200,6 +204,7 @@ function step(now) {
 }
 function tick(dt) {
   if (!shift.guest) {
+    if (tutPraise) return;   // hướng dẫn: Suri khen xong (bấm Hiểu rồi) mới có khách tiếp
     if (shift.i < shift.list.length) { shift.wait -= dt; if (shift.wait <= 0) nextGuest(); }
     return;
   }
@@ -229,6 +234,90 @@ function draw(now) {
   floats = floats.filter((f) => now - f.t0 < 1400);
   for (const f of floats) if (now >= f.t0) drawFloat(g, f.s, f.x, Math.round(f.y - (now - f.t0) / 40), f.col);
   placeBubble();
+  runGuide();
+}
+
+// ---------- hướng dẫn chơi lần đầu (Clair chọn kiểu B: Suri nói ở khung dưới, ngón tay chỉ chỗ cần chạm) ----------
+// Chạy ở khách đầu tiên của lần chơi đầu. Tiệm không tính giờ, khách không bỏ về; trong lúc hướng dẫn chỉ cho cắt đúng kiểu
+// ngón tay chỉ (cắt rồi không sửa được). Xong (hoặc Bỏ qua) thì nhớ lại, không hiện nữa. Chơi lại: Menu → Cách chơi.
+let tut = false, tutPraise = false, tutPhoto = false, tutScroll = "";
+const startTut = () => { tut = !seen("lumi-curl"); tutPraise = false; tutPhoto = false; tutScroll = ""; };
+function endTut() { tut = false; tutPraise = false; markSeen("lumi-curl"); guide.hide(); lastHud = ""; updateHud(); }
+let face = null;
+function suriFace() {   // mặt Suri cắt từ hình đứng quầy (giống ô mặt ở xe đẩy)
+  if (face) return face;
+  face = document.createElement("canvas"); face.width = face.height = 30;
+  face.getContext("2d").drawImage(suriPic(), 21, 22, 30, 30, 0, 0, 30, 30);
+  return face;
+}
+// việc kế tiếp trên bàn làm tóc: so tóc đang có với ảnh mẫu, theo đúng thứ tự luật (gội → cắt → uốn → nhuộm → sấy → búi → kẹp)
+function nextStep(h, want, lv) {
+  const can = (t) => toolOpen(t, lv);
+  if (!h.washed || (want.treat && !h.treat)) return { tool: "wash", sel: `[data-wash="${want.treat ? 1 : 0}"]`, say: want.treat ? "g.mask" : "g.shampoo" };
+  if (h.cut !== want.cut && !h.form && cutsFrom(h).includes(want.cut) && can("cut")) return { tool: "cut", sel: `[data-cut="${want.cut}"]`, x: tr("cuts." + want.cut) };
+  if (h.tex !== want.tex && showId({ ...h, form: null }) !== showId({ ...want, form: null }) && can("perm") && perm(h, want.tex).ok)
+    return { tool: "perm", sel: `[data-perm="${want.tex}"]`, x: tr("tex." + want.tex) };
+  if (h.color !== want.color && can("dye") && colorsFor(lv).includes(want.color)) return { tool: "dye", sel: `[data-dye="${want.color}"]`, x: tr("colors." + want.color) };
+  if (h.wet) return { tool: "dry" };
+  const f = want.form || "", a = want.acc || "";
+  if ((h.form || "") !== f && can("updo") && style(h, f || null).ok) return { tool: "updo", sel: `[data-form="${f}"]`, x: f ? tr("forms." + f) : tr("none") };
+  if ((h.acc || "") !== a && can("acc") && accessorize(h, a || null).ok) return { tool: "acc", sel: `[data-acc="${a}"]`, x: a ? tr("accs." + a) : tr("none") };
+  return { done: true };
+}
+function runGuide() {
+  if (!tut || !shift || !$("sheet").hidden || document.querySelector(".hd-page")) { if (guide.on) guide.hide(); return; }
+  const base = { who: "Suri", face: suriFace(), skip: tr("g.skip"), onSkip: endTut };
+  if (tutPraise) return guide.say({ ...base, skip: null, text: tr("g.praise", { n: shift.list.length }), btn: tr("g.ok"), onBtn: endTut });
+  const gst = shift.guest;
+  if (!gst || gst.state === "in" || gst.state === "out") return guide.say({ ...base, text: tr("g.door"), at: sceneRect(cv, QW, QH, [426, 70, 50, 124]), ring: true, hand: false });
+  if (gst.state !== "wait") return guide.hide();
+  if ($("work").hidden) return guide.say({ ...base, text: tr("g.ask"), at: $("bubble").hidden ? null : $("bubble"), ring: true });
+  // bàn làm tóc: giới thiệu ảnh mẫu, rồi chỉ từng dụng cụ, từng lựa chọn trên khay, cuối cùng nút Xong
+  if (!tutPhoto) return guide.say({ ...base, text: tr("g.photo"), at: document.querySelector(".polaroid"), ring: true, hand: false, btn: tr("g.ok"), onBtn: () => { tutPhoto = true; } });
+  // Suri vừa nhắc lỗi (chạm nhầm): đưa lời nhắc vào khung nói, vì khung che mất dòng nhắc ở xe đẩy
+  const warn = work.warn ? work.say + " " : "";
+  if (work.rub) {
+    const r = $("fx").getBoundingClientRect();
+    return guide.say({ ...base, text: tr(work.rub.kind === "wash" ? "g.rub" : "g.rubDry"), at: { x: r.x + r.width * 0.15, y: r.y + r.height * 0.06, w: r.width * 0.7, h: r.height * 0.4 }, ring: true });
+  }
+  const st = nextStep(gst.h, gst.want, shift.lv);
+  if (st.done) return guide.say({ ...base, text: warn + tr("g.done"), at: $("doneBtn"), ring: true });
+  if (work.tool !== st.tool) {
+    const text = st.tool === "wash" ? tr("g.wash") : st.tool === "dry" ? tr("g.dry") : tr("g.tool", { t: tr("tools." + st.tool) });
+    return guide.say({ ...base, text: warn + text, at: $("tools").querySelector(`[data-tool="${st.tool}"]`), ring: true });
+  }
+  const el = $("tray").querySelector(st.sel);
+  if (el && tutScroll !== st.sel) { tutScroll = st.sel; el.scrollIntoView({ block: "nearest" }); }
+  guide.say({ ...base, text: warn + tr(st.say || "g." + st.tool, { x: st.x }), at: el, ring: true });
+}
+
+// ---------- trang Cách chơi (mở từ Menu) ----------
+function showHowTo(back) {
+  onClose = null; $("sheet").hidden = true;
+  const cnv = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; return [c, x]; };
+  // 1: ảnh mẫu trên tấm polaroid; 2: dầu gội + vòi gội; 3: kéo, uốn, nhuộm; 4: máy sấy + ba sao
+  const q = guestsFor(3, 1, 3)[0], base = guestBase(q.seed);
+  const [ph, p1] = cnv(60, 72);
+  p1.fillStyle = "#5a3a4a"; p1.fillRect(0, 0, 60, 72); p1.fillStyle = "#fff"; p1.fillRect(2, 2, 56, 68); p1.fillStyle = "#eaf6fc"; p1.fillRect(4, 4, 52, 60);
+  p1.drawImage(headPic(base, q.seed, { ...q.want, wet: false }, "smile", THUMB), 4, 4);
+  const [wa, p2] = cnv(40, 32);
+  p2.drawImage(iconCanvas("shampoo"), 4, 12, 16, 16); p2.drawImage(iconCanvas("wash"), 20, 2, 16, 16);
+  const [mk, p3] = cnv(52, 20);
+  ["cut", "perm", "dye"].forEach((id, i) => p3.drawImage(iconCanvas(id), 1 + i * 17, 2, 16, 16));
+  const [dr, p4] = cnv(40, 34);
+  p4.drawImage(iconCanvas("dry"), 12, 0, 16, 16);
+  for (let i = 0; i < 3; i++) starPx(p4, 3 + i * 12, i === 1 ? 20 : 23, true);
+  howTo({
+    title: tr("g.howT"), note: tr("g.howNote"), ok: tr("g.ok"), replay: SHIFT ? null : tr("g.replay"),
+    cards: [
+      { pic: ph, title: tr("g.h1"), text: tr("g.h1d") },
+      { pic: wa, title: tr("g.h2"), text: tr("g.h2d") },
+      { pic: mk, title: tr("g.h3"), text: tr("g.h3d") },
+      { pic: dr, title: tr("g.h4"), text: tr("g.h4d") },
+    ],
+    onOk: () => showMenu(back),
+    onReplay: () => { forget("lumi-curl"); if (shift) startTut(); else toast(tr("g.replayOk")); showMenu(back); },
+  });
 }
 
 // ---------- bong bóng khách: lời nói + ảnh mẫu nhỏ ----------
@@ -352,6 +441,7 @@ $("tray").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const h = shift.guest.h, d = b.dataset;
   if (d.wash != null) startRub("wash", d.wash === "1");
+  else if (d.cut && tut && d.cut !== h.cut && nextStep(h, shift.guest.want, shift.lv).sel !== `[data-cut="${d.cut}"]`) say(tr("g.pickCut"), true);
   else if (d.cut) { if (d.cut !== h.cut && apply(cut(h, d.cut))) SND.play("curl-snip"); }
   else if (d.perm) { if (apply(perm(h, d.perm))) { SND.play("curl-spray"); SND.play(d.perm === "straight" ? "curl-straight" : "curl-boing", { i: d.perm === "curly" ? 1 : 0, at: 0.35 }); } }
   else if (d.dye) { if (apply(dye(h, d.dye))) SND.play("curl-dye"); }
@@ -398,6 +488,7 @@ function finishGuest() {
   const gst = shift.guest;
   if (!ready(gst.h) || work.rub) { say(tr("needDone"), true); return; }
   const s = score(gst.h, gst.want), pay = payFor(gst.services, s.stars);
+  if (tut) tutPraise = true;
   pay.tip += fx["tip" + s.stars] || 0;                     // ghế êm, trà mời khách
   gst.stars = s.stars; gst.state = "pay"; gst.t = 0;
   gst.expr = s.stars === 3 ? "inLove" : s.stars === 2 ? "happy" : "speechless";
@@ -421,6 +512,7 @@ function updateHud() {
   const lv = levelOf(save.xp), today = !shift ? 0 : SHIFT ? shift.done.reduce((a, x) => a + x.tip, 0) : shift.earned, gst = shift && shift.guest;
   let hint = "";
   if (shift && shift.i < shift.list.length) hint = !gst || gst.state === "in" ? tr("walking") : gst.state === "wait" ? tr("tapGuest") : "";
+  if (tut) hint = "";   // Suri đang hướng dẫn: không cần dòng gợi ý
   const n = shift ? tr("guestN", { a: Math.min(shift.list.length, shift.i + 1 || 1), b: shift.list.length }) : "";
   const key = [save.day, save.xp, save.coins + today, hint, n, getLang()].join("|");
   if (key === lastHud) return; lastHud = key;
@@ -510,7 +602,7 @@ function showSummary() {
   sheet(`<div class="ttl px">${tr("sumT")}</div><h3>${tr("sumP", { n: save.day })}</h3>
     <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("stars")}</span><b>${s.stars} ★</b><span>${tr("fees")}</span><b>${s.fees}</b><span>${tr("tips")}</span><b>${s.tips}</b>
     <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
-    ${best ? `<p>★ ${tr("best")}</p>` : ""}${after.level > before.level ? `<p>🎉 ${tr("lvUp", { n: after.level, g: after.guests, t: newAt(after.level) })}</p>` : ""}
+    ${best ? `<p>★ ${tr("best")}</p>` : ""}${after.level > before.level ? `<p>${tagImg("party")} ${tr("lvUp", { n: after.level, g: after.guests, t: newAt(after.level) })}</p>` : ""}
     <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
   SND.play(after.level > before.level ? "lvup" : "notify", { at: 0.15 });
   $("sheetCard").querySelector("[data-next]").onclick = () => {
@@ -526,6 +618,7 @@ function backupNote() {
 function showMenu(back = null) {
   sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
       <button class="pink" data-back>${tr("back")}</button>
+      <button class="lav" data-how>${tr("g.howBtn")}</button>
       <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
       <button data-lang>${tr("lang")}</button>
       <button class="butter" data-snd aria-pressed="${SND.settings.sfx}">${tr(SND.settings.sfx ? "sfxOn" : "sfxOff")}</button>
@@ -535,6 +628,7 @@ function showMenu(back = null) {
   const q = (s) => $("sheetCard").querySelector(s);
   q("[data-back]").onclick = closeSheet;
   q("[data-save]").onclick = saveBackup;
+  q("[data-how]").onclick = () => showHowTo(back);
   q("[data-load]").onclick = () => $("restoreFile").click();
   // công tắc Tiếng / Nhạc dùng chung với Fashionista và các tiệm khác (lưu ở máy)
   const sw = (b, on, k) => { b.textContent = tr(on ? k + "On" : k + "Off"); b.setAttribute("aria-pressed", on); };
@@ -573,7 +667,7 @@ document.addEventListener("visibilitychange", () => { paused = document.hidden; 
 // chỉ khi thử nhanh: làm xong khách đang chờ (gội + sấy rồi bấm Xong) để máy thử chơi hết một ca
 if (SPEED > 1) window.__auto = () => { const q = shift && shift.guest; if (!q || q.state !== "wait") return false; openWork(); q.h = dry(wash(q.h).h).h; finishGuest(); return true; };
 if (SPEED > 1) window.__lc = { state: () => shift && shift.guest && { state: shift.guest.state, want: shift.guest.want, h: shift.guest.h, i: shift.i, n: shift.list.length },
-  setXp: (x) => { save = makeSave({ ...save, xp: x }); lastHud = ""; updateHud(); } };
+  setXp: (x, day) => { save = makeSave({ ...save, xp: x, day: day || save.day }); lastHud = ""; updateHud(); } };
 
 translate();
 SND.music("salon");   // chế độ ca: bộ chung tự bỏ qua, nhạc Fashionista vẫn chạy
