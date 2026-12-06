@@ -7,88 +7,184 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff6ea;--ink:#2d2a32;--muted:#7a7380;--card:#fff;--line:#f1dfc8;--pink:#ff7aa0;--green:#7cc35a;--amber:#f2b33d}
+/* Màu theo thiet-ke/luat-ve-chung.md: viền không đen, mực #5a3a4a */
+:root{--ink:#5a3a4a;--muted:#8a6f7a;--pink:#ff8fab;--pinkD:#e0708f;--edge:#e8c9d3;
+  --wood:#c98d5e;--woodM:#b07a50;--woodD:#8f5f3c;--butter:#ffe7a6;--cream:#fff6ea}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;
-  background-image:radial-gradient(#f3e2cc 1.5px,transparent 1.5px);background-size:22px 22px}
-main{max-width:860px;margin:0 auto;padding:40px 16px 56px}
-h1{font:700 clamp(32px,7vw,48px)/1.05 "Pixelify Sans",monospace;margin:0;color:var(--ink)}
-h1 span{color:var(--pink)}
-.sub{color:var(--muted);margin:8px 0 28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-a.game{display:flex;flex-direction:column;background:var(--card);border-radius:20px;text-decoration:none;color:inherit;
-  border:2px solid var(--line);box-shadow:0 6px 0 var(--line);overflow:hidden;transition:transform .12s}
-a.game:hover,a.game:focus-visible{transform:translateY(-3px)}
-a.game:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-.thumb{height:170px;display:grid;place-items:center}
-.thumb img,.thumb canvas{image-rendering:pixelated}
-.thumb img{width:112px;height:112px;border-radius:24px}
-.thumb canvas{height:160px;width:80px}
-.farm{background:linear-gradient(#bfe8ff 60%,#9bd67a 60%)}
-.idol{background:linear-gradient(135deg,#ece6ff,#d8f3ef)}
-.idol img{width:auto!important;height:150px!important;border-radius:10px!important}
-.cafe{background:linear-gradient(#ffe7a6 62%,#ffd6e2 62%)}
-.cafe img{width:auto!important;height:150px!important;border-radius:10px!important}
-.boutique{background:linear-gradient(#ffe6ee 62%,#ffd3de 62%)}
-.boutique img{width:auto!important;height:150px!important;border-radius:10px!important}
-.sparkle{background:linear-gradient(#e6f7f1 62%,#c98d5e 62%)}
-.sparkle img{width:auto!important;height:150px!important;border-radius:10px!important}
-.curl{background:linear-gradient(#e4f7f0 62%,#f2c995 62%)}
-.curl img{width:auto!important;height:150px!important;border-radius:10px!important}
-.fashion{background:linear-gradient(#ffc29a,#ffe6c2 55%,#3aa3b0 55%,#3aa3b0 75%,#c98d5e 75%)}
-.info{padding:14px 16px 16px}
-.info b{font:700 22px "Pixelify Sans",monospace;display:block}
-.info p{margin:4px 0 10px;color:var(--muted);font-size:15px}
-.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px}
-.tag.mid{background:#e6f5dc;color:#3f7a24}
-.tag.early{background:#fff0d6;color:#9a6512}
-.tag.ok{background:#dcefff;color:#2c6aa8}
-footer{margin-top:36px;color:var(--muted);font-size:14px;text-align:center}
-@media(prefers-reduced-motion:reduce){a.game{transition:none}}
+body{margin:0;color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;background:#c98d5e}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* Tường giấy sọc hồng + sàn gỗ */
+.wall{background:repeating-linear-gradient(90deg,#ffe3ea 0 22px,#fff1f4 22px 44px);padding:28px 16px 44px;
+  border-bottom:12px solid var(--edge);box-shadow:0 6px 0 #d9b3c0}
+.floor{background:repeating-linear-gradient(0deg,var(--wood) 0 30px,var(--woodM) 30px 33px);padding:30px 16px 56px}
+
+/* Biển gỗ treo tên trang + Lina chào */
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sign{background:var(--wood);color:var(--cream);padding:10px 18px 8px;box-shadow:0 0 0 3px var(--woodD),4px 10px 0 3px #8f5f3c55}
+h1{font:700 clamp(28px,6vw,46px)/1.05 "Pixelify Sans",monospace;margin:0}
+h1 span{color:var(--butter)}
+.hello{display:flex;align-items:flex-end;gap:8px}
+.hello canvas{width:72px;height:144px;image-rendering:pixelated;margin-bottom:-44px}
+.bub{background:#fff;padding:7px 12px;font-weight:800;font-size:14px;box-shadow:0 0 0 3px var(--edge);margin-bottom:58px;position:relative;max-width:190px}
+.bub::after{content:"";position:absolute;right:-9px;bottom:10px;width:6px;height:6px;background:#fff;box-shadow:0 0 0 3px var(--edge)}
+
+h2{font:700 24px "Pixelify Sans",monospace;margin:34px 0 4px}
+.lead{margin:0 0 20px;color:var(--muted);font-size:15px}
+.floor h2{color:var(--cream);text-shadow:0 2px 0 var(--woodD)}
+.floor .lead{color:#ffe7c8}
+
+/* Thẻ viền pixel: viền 3px, góc bậc thang, bóng cứng phía dưới */
+a.g{display:flex;flex-direction:column;background:#fff;color:inherit;text-decoration:none;position:relative;z-index:1;
+  box-shadow:0 -3px 0 var(--edge),0 3px 0 var(--edge),-3px 0 0 var(--edge),3px 0 0 var(--edge),0 9px 0 #f0d9c2,3px 6px 0 #f0d9c2,-3px 6px 0 #f0d9c2;
+  transition:transform .12s}
+a.g:hover,a.g:focus-visible{transform:translateY(-3px)}
+a.g:focus-visible{outline:3px solid var(--pinkD);outline-offset:5px}
+.th{aspect-ratio:5/3;overflow:hidden;background:#ffe6ee;border-bottom:3px solid var(--edge)}
+.th img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+.th.curl img{transform:scale(1.07)}
+.th.idol{display:grid;place-items:center;background:#ffeef3 radial-gradient(#f6cfdc 1.5px,transparent 1.5px) 0 0/14px 14px}
+.th.idol img{width:auto;height:86%;object-fit:contain}
+.in{padding:10px 13px 13px;display:flex;flex-direction:column;flex:1}
+.in b{font:700 20px "Pixelify Sans",monospace;display:block;line-height:1.15}
+.in p{margin:3px 0 10px;color:var(--muted);font-size:14px;flex:1}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.t{font:800 12px Nunito;padding:1px 8px;background:#fff0d6;color:#9a6512;box-shadow:0 0 0 2px #f2dcb2}
+.t.ok{background:#e6f5dc;color:#3f7a24;box-shadow:0 0 0 2px #cfe6bf}
+.t.lv{background:#ffe3ea;color:#b4506f;box-shadow:0 0 0 2px #f6c3d2}
+.t.who{background:#f3eaff;color:#6c4fb0;box-shadow:0 0 0 2px #e0d2fb}
+
+/* Game mẹ: thẻ to, viền hồng đậm, dải "Game mẹ" */
+a.g.mom{box-shadow:0 -4px 0 var(--pink),0 4px 0 var(--pink),-4px 0 0 var(--pink),4px 0 0 var(--pink),0 12px 0 #f3b7c8,4px 8px 0 #f3b7c8,-4px 8px 0 #f3b7c8}
+.mom .in{padding:14px 18px 18px}
+.mom .in b{font-size:32px}
+.mom .in p{font-size:16px}
+.ribbon{position:absolute;top:10px;left:-4px;background:var(--pink);color:#fff;font:700 15px "Pixelify Sans",monospace;padding:3px 12px 3px 10px;z-index:2;
+  box-shadow:0 0 0 2px var(--pinkD)}
+
+/* Port Lumi: Fashionista giữa, 4 tiệm bốn góc, đường nối vẽ bằng SVG phía sau */
+.town{position:relative;display:grid;grid-template-columns:1fr 2.1fr 1fr;grid-template-areas:"cafe mom boutique" "sparkle mom curl";
+  column-gap:64px;row-gap:30px;align-items:center}
+.town .mom{grid-area:mom}
+#g-cafe{grid-area:cafe}#g-boutique{grid-area:boutique}#g-sparkle{grid-area:sparkle}#g-curl{grid-area:curl}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.links path{fill:none;stroke:var(--pinkD);stroke-width:4;stroke-dasharray:8 6;shape-rendering:crispEdges}
+.links rect{fill:var(--butter);stroke:var(--woodD);stroke-width:2;shape-rendering:crispEdges}
+.note{margin:22px 0 0;font-size:14px;color:var(--muted);text-align:center}
+
+/* Góc riêng */
+.solo{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:26px}
+
+footer{margin-top:40px;color:#ffe7c8;font-size:14px;text-align:center}
+
+/* Điện thoại: Fashionista trên cùng, các tiệm xếp dọc, một đường chạy dọc bên trái rẽ vào từng tiệm */
+@media (max-width:760px){
+  .town{grid-template-columns:1fr;grid-template-areas:"mom" "cafe" "boutique" "sparkle" "curl";row-gap:22px;padding-left:34px}
+  .town .mom{margin-left:-34px}
+  .town a.g:not(.mom){flex-direction:row}
+  .town a.g:not(.mom) .th{width:42%;flex:none;border-bottom:0;border-right:3px solid var(--edge)}
+  .town a.g:not(.mom) .in p{font-size:13px}
+  .mom .in b{font-size:26px}
+  .solo{grid-template-columns:1fr 1fr;gap:18px}
+  .hello canvas{margin-bottom:-30px}
+}
+@media (max-width:420px){.solo{grid-template-columns:1fr}.town a.g:not(.mom) .th{width:40%}}
+@media (prefers-reduced-motion:reduce){a.g{transition:none}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Clair's <span>Mini Corner</span></h1>
-  <p class="sub">Mấy game nhỏ tớ tự làm, để chơi một mình, chơi với bạn, hoặc cho các bé ở nhà.</p>
-  <div class="grid">
-    <a class="game" href="games/sunny-farm/">
-      <div class="thumb farm"><img src="assets/sunny-farm.png" alt=""></div>
-      <div class="info"><b>Sunny Farm</b><p>Nông trại nhỏ: trồng cây, nuôi thú, ghé trại nhau, tặng quà.</p><span class="tag mid">Đang làm · khá nhiều rồi</span></div>
+<div class="wall"><div class="wrap">
+  <header>
+    <div class="sign"><h1>Clair's <span>Mini Corner</span></h1></div>
+    <div class="hello"><div class="bub">Chào cậu! Ghé Port Lumi chơi với tớ nha.</div><canvas id="lina" width="72" height="144" aria-hidden="true"></canvas></div>
+  </header>
+
+  <h2>Port Lumi</h2>
+  <p class="lead">Thị trấn cảng nơi Lina sống. Fashionista là game mẹ, bốn tiệm quanh phố là game nhỏ, dần dần sẽ nối vào thành chỗ Lina đi làm thêm.</p>
+
+  <div class="town" id="town">
+    <svg class="links" id="links" aria-hidden="true"></svg>
+    <a class="g mom" href="games/fashionista/">
+      <span class="ribbon">Game mẹ</span>
+      <div class="th"><img src="assets/fashionista.png" alt=""></div>
+      <div class="in"><b>Fashionista</b><p>Lina dọn về Port Lumi: phối đồ, đăng bài kéo follower, thi Runway, sửa nhà, đi làm thêm khắp phố.</p>
+        <div class="row"><span class="t">Đang làm Đợt 3</span><span class="t who">Vai: Lina</span></div></div>
     </a>
-    <a class="game" href="games/fashionista/">
-      <div class="thumb fashion"><canvas id="lina" width="72" height="144" aria-hidden="true"></canvas></div>
-      <div class="info"><b>Fashionista</b><p>Phòng thử đồ của Lina ở bến cảng Port Lumi: phối đồ, đổi màu, lưu tủ.</p><span class="tag early">Mới bắt đầu</span></div>
+    <a class="g" id="g-cafe" href="games/lumis-cafe/">
+      <div class="th"><img src="assets/lumis-cafe.png" alt=""></div>
+      <div class="in"><b>Lumis Café</b><p>Mira pha nước cho khách quen, nhận tip.</p><div class="row"><span class="t lv">Làm thêm từ cấp 1</span></div></div>
     </a>
-    <a class="game" href="games/your-idol/">
-      <div class="thumb idol"><img src="assets/your-idol.png" alt=""></div>
-      <div class="info"><b>Your Idol</b><p>Từ vô danh thành idol mạng: bắt trend, đăng bài, kéo follower trên Innex.</p><span class="tag ok">Chơi được</span></div>
+    <a class="g" id="g-boutique" href="games/lumi-boutique/">
+      <div class="th"><img src="assets/lumi-boutique.png" alt=""></div>
+      <div class="in"><b>Lumi Boutique</b><p>Nghe khách kể dịp sắp đi, phối đồ cho khách.</p><div class="row"><span class="t lv">Làm thêm từ cấp 2</span></div></div>
     </a>
-    <a class="game" href="games/lumis-cafe/">
-      <div class="thumb cafe"><img src="assets/lumis-cafe.png" alt=""></div>
-      <div class="info"><b>Lumis Café</b><p>Vào vai Mira, chủ quán cà phê ở Port Lumi: pha nước, giao cho khách, nhận tip.</p><span class="tag early">Mới bắt đầu</span></div>
+    <a class="g" id="g-sparkle" href="games/lumi-sparkle/">
+      <div class="th"><img src="assets/lumi-sparkle.png" alt=""></div>
+      <div class="in"><b>Lumi Sparkle</b><p>Gom bộ sưu tập theo trend, lật hình làm quảng cáo.</p><div class="row"><span class="t lv">Làm thêm từ cấp 4</span></div></div>
     </a>
-    <a class="game" href="games/lumi-boutique/">
-      <div class="thumb boutique"><img src="assets/lumi-boutique.png" alt=""></div>
-      <div class="info"><b>Lumi Boutique</b><p>Lina làm thêm ở tiệm của Madame Rose: nghe khách kể dịp sắp đi, phối đồ cho khách, nhận tip.</p><span class="tag early">Mới bắt đầu</span></div>
-    </a>
-    <a class="game" href="games/lumi-sparkle/">
-      <div class="thumb sparkle"><img src="assets/lumi-sparkle.png" alt=""></div>
-      <div class="info"><b>Lumi Sparkle</b><p>Lina làm quảng cáo ở tiệm giày, tất, trang sức của chị Juno: gom bộ sưu tập theo trend, lật hình chụp quảng cáo.</p><span class="tag early">Mới bắt đầu</span></div>
-    </a>
-    <a class="game" href="games/lumi-curl/">
-      <div class="thumb curl"><img src="assets/lumi-curl.png" alt=""></div>
-      <div class="info"><b>Lumi Curl</b><p>Lina làm thêm ở tiệm tóc của Suri: khách đưa ảnh kiểu tóc, gội, cắt, uốn, nhuộm, búi cho giống ảnh.</p><span class="tag early">Mới bắt đầu</span></div>
+    <a class="g" id="g-curl" href="games/lumi-curl/">
+      <div class="th curl"><img src="assets/lumi-curl.png" alt=""></div>
+      <div class="in"><b>Lumi Curl</b><p>Khách đưa ảnh, gội, cắt, uốn, nhuộm cho giống.</p><div class="row"><span class="t lv">Làm thêm từ cấp 5</span></div></div>
     </a>
   </div>
-  <footer>Trang tạm · sẽ thêm game dần</footer>
-</main>
+  <p class="note">Cấp ghi trên mỗi tiệm là lúc tiệm mở việc làm thêm trong Fashionista (đang làm dần). Chơi riêng từng tiệm thì vào luôn được.</p>
+</div></div>
+
+<div class="floor"><div class="wrap">
+  <h2>Góc riêng</h2>
+  <p class="lead">Hai game đứng riêng, không nối với Port Lumi.</p>
+  <div class="solo">
+    <a class="g" href="games/sunny-farm/">
+      <div class="th"><img src="assets/sunny-farm-canh.png" alt=""></div>
+      <div class="in"><b>Sunny Farm</b><p>Trồng cây, nuôi thú, ghé trại nhau, tặng quà. Bốn người chơi chung một máy.</p><div class="row"><span class="t ok">Chơi được</span></div></div>
+    </a>
+    <a class="g" href="games/your-idol/">
+      <div class="th idol"><img src="assets/your-idol.png" alt=""></div>
+      <div class="in"><b>Your Idol</b><p>Từ vô danh thành idol mạng: bắt trend, đăng bài, kéo follower trên Innex.</p><div class="row"><span class="t ok">Chơi được</span></div></div>
+    </a>
+  </div>
+  <footer>Mấy game nhỏ Clair tự làm, để chơi một mình, chơi với bạn, hoặc cho các bé ở nhà.</footer>
+</div></div>
+
+<script>
+// Vẽ đường nối từ mỗi tiệm về Fashionista. Máy tính: đường ngang từ mép trong của tiệm.
+// Điện thoại: một đường dọc bên trái chạy từ đáy Fashionista, rẽ vào từng tiệm.
+(function () {
+  const town = document.getElementById("town"), svg = document.getElementById("links");
+  const mom = town.querySelector(".mom"), shops = [...town.querySelectorAll("a.g:not(.mom)")];
+  const NS = "http://www.w3.org/2000/svg", r = (x) => Math.round(x / 2) * 2;
+  function el(tag, a) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); }
+  function draw() {
+    svg.innerHTML = "";
+    const o = town.getBoundingClientRect(), box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - o.left, r: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top }; };
+    const m = box(mom), phone = getComputedStyle(town).gridTemplateColumns.split(" ").length === 1;
+    if (phone) {
+      const x = r(14), last = box(shops[shops.length - 1]);
+      el("path", { d: `M${x} ${r(m.b + 10)} V${r((last.t + last.b) / 2)}` });
+      for (const s of shops) { const b = box(s), y = r((b.t + b.b) / 2); el("path", { d: `M${x} ${y} H${r(b.l - 4)}` }); el("rect", { x: x - 6, y: y - 6, width: 12, height: 12 }); }
+      return;
+    }
+    for (const s of shops) {
+      const b = box(s), y = r((b.t + b.b) / 2), left = b.r < m.l;
+      const x1 = r(left ? b.r + 4 : b.l - 4), x2 = r(left ? m.l - 4 : m.r + 4);
+      const yM = r(Math.min(Math.max(y, m.t + 40), m.b - 40));
+      const xMid = r((x1 + x2) / 2);
+      el("path", { d: `M${x1} ${y} H${xMid} V${yM} H${x2}` });
+      el("rect", { x: xMid - 6, y: y - 6, width: 12, height: 12 });
+    }
+  }
+  addEventListener("resize", draw);
+  addEventListener("load", draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+  draw();
+})();
+</script>
 <script type="module">
 import { W, H } from "./games/fashionista/hd.js";
 import { drawLina } from "./games/fashionista/lina-hd.js";
 try {
-  const cv = document.getElementById("lina"), buf = drawLina();
-  cv.getContext("2d").putImageData(new ImageData(buf, W, H), 0, 0);
+  const cv = document.getElementById("lina");
+  cv.getContext("2d").putImageData(new ImageData(drawLina(), W, H), 0, 0);
 } catch (e) {}
 </script>
 </body>
