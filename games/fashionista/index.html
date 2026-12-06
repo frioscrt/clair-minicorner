@@ -62,6 +62,23 @@ button:disabled{opacity:.45;cursor:default}
 .pad.l{left:max(16px,env(safe-area-inset-left))}.pad.r{right:max(16px,env(safe-area-inset-right))}
 .pad.on{--f:var(--butter);transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
 #hint{max-width:calc(100vw - 200px)}
+/* ---- bản đồ: mỗi khu phố một ô, địa điểm là nút có hình vẽ ---- */
+.card.wide{max-width:900px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:6px}
+.dist{--f:var(--d);border-radius:12px;padding:8px 10px 10px;position:relative}
+.dist h4{margin:0;font:400 25px var(--pxf)}.dist small{display:block;font:400 17px var(--pxf);color:var(--ink2);margin-bottom:6px}
+.dist .road{height:6px;margin:2px 0 8px;background:repeating-linear-gradient(90deg,var(--ink) 0 10px,transparent 10px 16px);opacity:.35;border-radius:3px}
+.dist.locked{filter:grayscale(.8);opacity:.75}
+.places{display:flex;flex-direction:column;gap:12px}
+.place{position:relative;display:flex;align-items:center;gap:10px;width:100%;margin:0;min-height:48px;padding:4px 10px;text-align:left;font-size:21px;line-height:1}
+.place canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}
+.place span{flex:1}
+.place em{position:absolute;top:-11px;right:8px;font-style:normal;font-size:15px;line-height:1;color:#fff;background:var(--pink);border-radius:6px;padding:2px 6px;box-shadow:0 0 0 2px var(--ink)}
+.places .place:first-child{margin-top:4px}
+@media(max-height:500px){.map{gap:8px}.dist h4{font-size:22px}.dist small{font-size:15px}.place{font-size:19px;min-height:42px}.place canvas{width:26px;height:26px}}
+.place em.sale{background:var(--sea)}
+.place.here{--f:var(--pink2)}
+.place:disabled{opacity:1;cursor:default;color:var(--ink2)}
 #fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:400 36px var(--pxf)}
 #fade.on{opacity:1;pointer-events:auto}
 
@@ -274,7 +291,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
     <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div></div>
-    <div class="hud-r"><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+    <div class="hud-r"><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="lav" id="openMap">Map</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
@@ -348,6 +365,7 @@ import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HE
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
 import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine } from "./song/thi.js";
+import { DISTRICTS, MAP_T, hereId, placeById, drawIcon } from "./song/ban-do.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
 {
@@ -779,6 +797,7 @@ function applyLang() {
   $("hint").textContent = tr(place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : "hint");
   $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
+  $("openMap").textContent = MT("map");
   if (deco) renderDeco();
   showClock(); renderTabs(); renderItems();
 }
@@ -1007,11 +1026,11 @@ function openDeco() {
   if (place !== "home" && place !== "house") return;
   if (place === "house") lina.x = lina.to = BX + 180;   // camera về phòng ngủ
   deco = { slot: null }; clock.hold("deco"); lina.to = lina.x; lina.then = null;
-  $("hint").hidden = true; $("deco").hidden = false; $("openDeco").hidden = true; $("openDress").hidden = true; $("openMenu").hidden = true;
+  $("hint").hidden = true; $("deco").hidden = false; $("openDeco").hidden = true; $("openDress").hidden = true; $("openMenu").hidden = true; $("openMap").hidden = true;
   renderDeco();
 }
 function closeDeco() {
-  deco = null; clock.release("deco"); $("deco").hidden = true; $("openDress").hidden = false; $("openMenu").hidden = false;
+  deco = null; clock.release("deco"); $("deco").hidden = true; $("openDress").hidden = false; $("openMenu").hidden = false; $("openMap").hidden = false;
   applyLang(); persist(); react("happy", 2000);
 }
 function renderDeco() {
@@ -1468,6 +1487,7 @@ $("openDress").addEventListener("click", () => {
 // ================= menu, sao lưu =================
 function sheet(html, reason) {
   $("sheetCard").innerHTML = html; $("sheetCard").scrollTop = 0; $("sheet").hidden = false; $("sheet").dataset.reason = reason;
+  $("sheetCard").classList.toggle("wide", reason === "map");
   clock.hold("sheet");
 }
 function closeSheet() { $("sheet").hidden = true; clock.release("sheet"); }
@@ -1508,6 +1528,32 @@ function openMenu() {
   c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { persist(); location.href = b.dataset.go; });
 }
 $("openMenu").addEventListener("click", openMenu);
+// ---- bản đồ đi nhanh (song/ban-do.js): chạm địa điểm thì màn mờ rồi Lina đứng ở đó, đồng hồ vẫn chạy ----
+const MT = (k) => MAP_T[lang()]?.[k] ?? MAP_T.en[k];
+const NEEDS = { house: () => house.bought };
+const opened = (o) => !o.need || (NEEDS[o.need]?.() ?? false);
+function openMap() {
+  const here = hereId(place, lina.x);
+  sheet(`<div class="ttl px">${MT("map")}</div><p>${MT("mapP")}</p>
+    <div class="map">${DISTRICTS.map((d) => { const ok = opened(d);
+      return `<section class="dist px${ok ? "" : " locked"}" style="--d:${d.color}"><h4>${LL(d.name)}</h4><small>${ok ? LL(d.note) : MT("locked")}</small><div class="road"></div>
+        <div class="places">${d.places.map((p) => { const on = ok && opened(p);
+          const tag = p.id === here ? `<em>${MT("here")}</em>` : p.forSale && !house.bought ? `<em class="sale">${MT("sale")}</em>` : "";
+          return `<button class="place${p.id === here ? " here" : ""}" data-p="${p.id}"${on ? "" : " disabled"}><canvas width="32" height="32" data-i="${on ? p.icon : "lock"}"></canvas><span>${LL(p.name)}</span>${tag}</button>`; }).join("")}</div></section>`; }).join("")}</div>
+    <div class="row"><button class="pink" data-close>${MT("close")}</button></div>`, "map");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-i]").forEach((cv) => drawIcon(cv, cv.dataset.i));
+  c.querySelector("[data-close]").onclick = closeSheet;
+  c.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => travel(b.dataset.p));
+}
+function travel(id) {
+  const [d, p] = placeById(id);
+  if (!p || !opened(d) || !opened(p)) return;
+  closeSheet(); $("hint").hidden = true;
+  if (p.where === place) { walkTo(p.x, null); return; }   // cùng cảnh thì đi bộ tới
+  moveTo(p.where, p.x, MT("go").replace("{p}", LL(p.name)));
+}
+$("openMap").addEventListener("click", openMap);
 // ---- danh sách bạn bè (Mốc 4): tim thân thiết, gu, thường gặp ở đâu ----
 function scheduleText(npc) {
   const P = tr("places"), seen = new Set(), out = [];
@@ -1845,7 +1891,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+window.__fashionista = { openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, openMap, travel };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
