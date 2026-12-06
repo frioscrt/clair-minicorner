@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8fdcc0">
+<title>Lumi Curl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Lumi Curl (bản đầu): Lina làm thêm ở tiệm tóc của Suri, làm tóc cho khách giống tấm ảnh khách mang tới.
+   Cùng kiểu giao diện với Lumi Boutique (phần CSS chung chép từ đó): khung pixel viền đậm, pastel, chữ VT323, chỉ chơi màn hình ngang. */
+:root{--pxf:"VT323",monospace;color-scheme:light;--ink:#5a3a4a;--ink2:#8a6476;--cream:#fff6ea;--paper:#fffdf8;--pink:#ff8fab;--pink2:#ffc2d1;--butter:#ffd86b;--sea:#3aa3b0;--sea2:#2b7f8c;--lav:#c9b6ff;--shade:rgba(90,58,74,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#3a2232;color:var(--ink);font:20px/1.3 var(--pxf);font-synthesis:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+.px,button,.btn{--f:var(--paper);background:var(--f);border:3px solid var(--ink);border-radius:10px;
+  box-shadow:inset 0 3px 0 0 rgba(255,255,255,.75),inset 0 -3px 0 0 rgba(90,58,74,.14),0 4px 0 0 var(--shade)}
+button,.btn{font:400 21px/1 var(--pxf);min-height:42px;padding:0 14px;margin:3px;color:var(--ink);cursor:pointer;letter-spacing:.3px;display:inline-flex;align-items:center;justify-content:center}
+button:active,.btn:active{transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
+button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-offset:4px}
+button[disabled]{opacity:.5;cursor:default}
+.pink{--f:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.butter{--f:var(--butter)}
+
+#game{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+.hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud .r,.hud .l{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.pill{--f:var(--cream);margin:3px;padding:4px 12px;font:400 24px/1.1 var(--pxf);display:flex;align-items:center;gap:8px}
+.pill small{font:400 18px var(--pxf);color:var(--ink2)}
+.xp{width:54px;height:10px;border:2px solid var(--ink);border-radius:5px;background:#fff;overflow:hidden}
+.xp i{display:block;height:100%;background:var(--butter)}
+.coin-i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffd34a;box-shadow:inset -2px -2px 0 #e0a030,0 0 0 2px var(--ink);margin-right:2px}
+#hint{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:6px 14px;font:400 19px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:min(92vw,720px)}
+#bubble{position:fixed;transform:translate(-50%,-100%);--f:#fff;padding:6px 12px 8px;font:400 19px/1.15 var(--pxf);max-width:min(46vw,300px);text-align:center;cursor:pointer;z-index:2}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink)}
+#bubble .chips{margin-top:4px}
+.chip{display:inline-block;background:#ffe6ee;border:2px solid var(--pink2);border-radius:99px;padding:0 8px;margin:1px;font-size:18px;white-space:nowrap}
+.chip.s{background:#efe8ff;border-color:var(--lav)}
+
+#sheet{position:fixed;inset:0;background:rgba(40,22,34,.5);display:grid;place-items:center;padding:14px;z-index:5}
+.card{--f:var(--cream);border-radius:16px;position:relative;padding:44px 22px 16px;max-width:600px;width:100%;max-height:calc(100dvh - 30px);overflow:auto;margin-top:10px}
+.card::before{content:"";position:absolute;inset:5px;border:2px solid var(--pink2);border-radius:10px;pointer-events:none}
+.card .ttl{position:absolute;top:-4px;left:22px;--f:var(--pink);color:#fff;font:400 23px/1 var(--pxf);padding:7px 14px;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.card h3{font:400 30px var(--pxf);margin:0 0 4px}
+.card p{margin:4px 0 10px;color:var(--ink2);font-size:19px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 18px;margin:6px 0 12px;font-size:22px}
+.sum b{font-weight:400;text-align:right}
+.sum .tot{border-top:2px dashed var(--pink2);padding-top:4px;font-size:26px}
+.menu{display:grid;grid-template-columns:minmax(170px,.8fr) 1.2fr;gap:16px}
+.menu .col{display:flex;flex-direction:column}
+.menu .col>*{width:calc(100% - 6px);justify-content:flex-start;padding-left:16px}
+.menu .info{--f:var(--paper);padding:12px 14px;margin:3px;align-self:start;font-size:18px;color:var(--ink2)}
+.menu .info p{margin:0 0 8px;font-size:18px}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:8px 16px;font:400 21px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8;border-radius:6px;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--pink);color:#fff6ea;place-items:center;text-align:center;padding:24px}
+#rotate b{display:block;font:400 34px var(--pxf);margin:12px 0 6px}
+#rotate .phone{width:48px;height:80px;border:5px solid #fff4e6;border-radius:10px;margin:auto;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rotate{display:grid}}
+@media (max-height:420px){.card{padding:40px 18px 12px}.card h3{font-size:26px}.pill{font-size:21px}.items{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.items button canvas{width:56px;height:56px}.tabs button{min-height:32px;font-size:18px;padding:0 8px}}
+:root{--mint:#8fdcc0;--mint2:#cdeee2}
+#bubble canvas{display:block;margin:4px auto 0;image-rendering:pixelated;width:52px;height:60px;border:3px solid #fff;outline:2px solid var(--ink);background:#eaf6fc;transform:rotate(-3deg)}
+
+/* cảnh bàn làm tóc: toàn màn hình, tường tiệm phía sau, trái là gương, phải là xe đẩy dụng cụ */
+#work{position:fixed;inset:0;z-index:6;background:repeating-linear-gradient(90deg,#e4f7f0 0 16px,#d6f1e8 16px 32px);display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:12px;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#work::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:repeating-linear-gradient(90deg,#f2c995 0 60px,#e6b483 60px 62px);border-top:3px solid #c98d5e;z-index:-1}
+.mirrorWrap{position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+.frame{position:relative;height:min(100%,calc(100dvh - 40px),600px);aspect-ratio:64/86;border:10px solid #ffcf5a;border-radius:46% 46% 14px 14px / 30% 30% 14px 14px;
+  box-shadow:0 0 0 3px #8a5a2e,inset 0 0 0 3px #8a5a2e,0 6px 0 3px rgba(90,58,74,.25);background:linear-gradient(160deg,#e2f4fb 0 40%,#cdeaf6 40% 55%,#e2f4fb 55%);overflow:hidden}
+.frame canvas{position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:64/80;image-rendering:pixelated}
+#fx{touch-action:none;cursor:pointer}
+#fx.rub{cursor:grab}
+.polaroid{position:absolute;left:-6px;top:4px;background:#fff;padding:5px 5px 2px;border:2px solid var(--ink);transform:rotate(-6deg);box-shadow:0 4px 0 rgba(90,58,74,.25);text-align:center;z-index:2;width:min(34%,150px)}
+.polaroid canvas{display:block;width:100%;image-rendering:pixelated;background:#eaf6fc;aspect-ratio:52/60}
+.polaroid span{display:block;font-size:16px;line-height:1.1;margin-top:2px}
+.polaroid::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:var(--pink);border:2px solid var(--ink)}
+.polaroid .ask{display:block;background:#ffe6ee;border-radius:6px;font-size:15px;margin:2px 0}
+.cart{display:flex;flex-direction:column;min-height:0;--f:#ffe6ee;border-radius:16px;padding:8px;position:relative;margin-bottom:6px}
+.cart::after{content:"";position:absolute;left:18px;right:18px;bottom:-12px;height:10px;background:radial-gradient(circle at 10px 5px,#6a7094 5px,transparent 6px) left/calc(100% - 0px) 10px no-repeat,radial-gradient(circle at calc(100% - 10px) 5px,#6a7094 5px,transparent 6px)}
+.tools{display:flex;flex-wrap:wrap;gap:2px}
+.tools button{min-height:40px;font-size:18px;padding:0 8px;margin:2px;gap:4px}
+.tools button[aria-pressed=true]{--f:var(--pink);color:#fff}
+.tools button.lock{opacity:.55}
+.tools button .lk{font-size:14px;color:var(--ink2)}
+.tray{flex:1 1 0;overflow:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding:6px 2px;align-content:start;
+  border-top:2px dashed var(--pink2);margin-top:4px}
+.tray button{flex-direction:column;height:auto;padding:4px 2px 6px;margin:0;font-size:16px;line-height:1.05;gap:2px}
+.tray button canvas{image-rendering:pixelated;width:52px;height:60px}
+.tray button[aria-pressed=true]{--f:#fff0b8;outline:3px solid var(--pink);outline-offset:-1px}
+.tray .sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.15)}
+.tray .bottle{font-size:34px;line-height:1.1}
+.tray .msg{grid-column:1/-1;text-align:center;color:var(--ink2);font-size:19px;padding:6px}
+.bar{grid-column:1/-1;height:16px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:0 10%}
+.bar i{display:block;height:100%;background:var(--sea);transition:width .1s}
+.foot{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:2px dashed var(--pink2);padding-top:6px}
+.suri{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.suri canvas{width:40px;height:40px;image-rendering:pixelated;border-radius:50%;border:2px solid var(--ink);background:#fff;flex:none}
+.suri span{font-size:17px;line-height:1.1;color:var(--ink)}
+.suri.warn span{color:#c9617f}
+@media (max-height:420px){.tools button{min-height:34px;font-size:16px;padding:0 6px}.tray button canvas{width:44px;height:50px}.tray{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game" width="480" height="270" aria-label="Lumi Curl hair salon. Suri at the desk, Lina by the styling chair."></canvas>
+<div class="hud">
+  <div class="l"><div class="pill px" id="dayP">Day 1</div><div class="pill px" id="lvP">Lv 1 <span class="xp"><i id="xpBar"></i></span></div></div>
+  <div class="r"><div class="pill px" id="coins"><span class="coin-i"></span><span id="coinN">0</span></div><button id="menuBtn" data-t="menu">Menu</button></div>
+</div>
+<div id="bubble" class="px" hidden></div>
+<p id="hint" class="px" hidden></p>
+<div id="sheet" hidden><div class="card px" id="sheetCard" role="dialog" aria-modal="true"></div></div>
+<div id="work" hidden>
+  <div class="mirrorWrap"><div class="frame">
+    <canvas id="mirror" width="64" height="80"></canvas><canvas id="fx" width="64" height="80"></canvas>
+  </div>
+  <div class="polaroid"><canvas id="photo" width="52" height="60"></canvas><span id="photoT"></span><span class="ask" id="askT" hidden></span></div></div>
+  <div class="cart px">
+    <div class="tools" id="tools"></div>
+    <div class="tray" id="tray"></div>
+    <div class="foot"><div class="suri" id="suri"><canvas id="suriFace" width="28" height="28"></canvas><span id="suriT"></span></div><button class="pink" id="doneBtn">Done!</button></div>
+  </div>
+</div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<div id="rotate" role="alert"><div><div class="phone"></div><b data-t="rotateT">Turn your device sideways</b><span data-t="rotateS">Lumi Curl plays in landscape.</span></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { QW, QH, FLOOR, SURI_X, LINA_X, SPOT_X, DOOR_X, drawRoom, drawCounter, drawFloat, starPx } from "./tiem.js";
+import { CUTS, FORMS, COLORS, ACCS, showId, wash, dry, cut, perm, dye, style, accessorize, cutsFrom, ready, score, payFor, lenOf, needsForm } from "./dich-vu.js";
+import { levelOf, LEVELS, TOOLS, toolOpen, colorsFor, PASTEL_LV, guestsFor, summary } from "./khach.js";
+import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
+import { tr, pick, getLang, setLang } from "./chu.js";
+import { linaPic, suriPic, guestBase, guestPic, headPic, toCanvas, W, H, HEAD, THUMB } from "./nguoi.js";
+
+const $ = (id) => document.getElementById(id);
+const cv = $("game"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get("speed") || 1));   // ?speed=10 để thử nhanh
+
+// ---------- ván ----------
+let save = NEW_SAVE;
+try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+// ---------- một ngày ----------
+// shift = { list, i, done: [{ stars, fee, tip }], earned, guest }
+let shift = null, floats = [];
+function newShift() {
+  const lv = levelOf(save.xp);
+  shift = { list: guestsFor(save.day, lv.guests, lv.level), lv: lv.level, i: -1, done: [], earned: 0, guest: null, wait: 0.6 };
+  floats = [];
+}
+function nextGuest() {
+  shift.i++;
+  if (shift.i >= shift.list.length) { shift.guest = null; setTimeout(showSummary, 600); return; }
+  const q = shift.list[shift.i];
+  shift.guest = { ...q, base: guestBase(q.seed), h: { ...q.from }, x: DOOR_X, state: "in", t: 0, expr: "smile", line: pick(tr("ask"), () => (q.seed % 991) / 991) };
+}
+
+// ---------- nền tĩnh ----------
+const room = document.createElement("canvas"); room.width = QW; room.height = QH;
+drawRoom(room.getContext("2d"));
+
+// ---------- vòng lặp ----------
+let last = performance.now(), paused = false;
+function step(now) {
+  const dt = Math.min(0.1, (now - last) / 1000) * SPEED; last = now;
+  if (shift && !paused && $("sheet").hidden && $("work").hidden) tick(dt);
+  draw(now);
+  requestAnimationFrame(step);
+}
+function tick(dt) {
+  if (!shift.guest) {
+    if (shift.i < shift.list.length) { shift.wait -= dt; if (shift.wait <= 0) nextGuest(); }
+    return;
+  }
+  const gst = shift.guest; gst.t += dt;
+  if (gst.state === "in" || gst.state === "out") {
+    const target = gst.state === "in" ? SPOT_X : DOOR_X + 10, d = target - gst.x, sp = 60 * dt;
+    gst.x += Math.abs(d) <= sp ? d : Math.sign(d) * sp;
+    if (Math.abs(target - gst.x) < 0.5) {
+      if (gst.state === "in") { gst.state = "wait"; gst.t = 0; }
+      else { shift.guest = null; shift.wait = 0.8; }
+    }
+  } else if (gst.state === "pay" && gst.t > 2.8) { gst.state = "out"; gst.t = 0; }
+  updateHud();
+}
+function draw(now) {
+  g.drawImage(room, 0, 0);
+  g.drawImage(suriPic(), SURI_X, FLOOR - H - 14);
+  drawCounter(g);
+  const gst = shift && shift.guest;
+  g.drawImage(linaPic(gst && gst.state === "pay" ? (gst.stars === 3 ? "excited" : "happy") : "smile"), LINA_X, FLOOR - H);
+  if (gst) {
+    const moving = gst.state === "in" || gst.state === "out";
+    const walk = moving ? Math.floor(gst.t * 6) % 4 : null, dir = gst.state === "in" ? -1 : 1;
+    g.drawImage(guestPic(gst.base, gst.seed, gst.h, { walk, dir, expr: gst.expr }), Math.round(gst.x), FLOOR - H);
+    if (gst.state === "pay") for (let i = 0; i < 3; i++) starPx(g, Math.round(gst.x) + 22 + i * 10, FLOOR - H - 4 - (i === 1 ? 3 : 0), i < gst.stars);
+  }
+  floats = floats.filter((f) => now - f.t0 < 1400);
+  for (const f of floats) if (now >= f.t0) drawFloat(g, f.s, f.x, Math.round(f.y - (now - f.t0) / 40), f.col);
+  placeBubble();
+}
+
+// ---------- bong bóng khách: lời nói + ảnh mẫu nhỏ ----------
+let bubbleKey = "";
+function placeBubble() {
+  const gst = shift && shift.guest, b = $("bubble");
+  const show = gst && (gst.state === "wait" || gst.state === "pay") && $("work").hidden && $("sheet").hidden;
+  if (!show) { if (!b.hidden) b.hidden = true; bubbleKey = ""; return; }
+  const key = [shift.i, gst.state, getLang()].join("|");
+  if (key !== bubbleKey) {
+    bubbleKey = key;
+    if (gst.state === "wait") {
+      b.innerHTML = `${gst.line}${gst.want.treat ? `<div class="chips"><span class="chip">🧴 ${tr("svc.treat")}</span></div>` : ""}<canvas width="52" height="60"></canvas>`;
+      b.querySelector("canvas").getContext("2d").drawImage(headPic(gst.base, gst.seed, { ...gst.want, wet: false }, "smile", THUMB), 0, 0);
+    } else b.innerHTML = gst.reply;
+  }
+  const r = cv.getBoundingClientRect(), s = Math.min(r.width / QW, r.height / QH);
+  const ox = r.left + (r.width - QW * s) / 2, oy = r.top + (r.height - QH * s) / 2;
+  b.style.left = ox + (gst.x + W / 2) * s + "px";
+  b.style.top = oy + (FLOOR - H + (gst.state === "pay" ? -16 : 6)) * s + "px";
+  b.hidden = false;
+}
+$("bubble").addEventListener("pointerdown", () => { const gst = shift && shift.guest; if (gst && gst.state === "wait") openWork(); });
+function toScene(e) {
+  const b = cv.getBoundingClientRect(), s = Math.min(b.width / QW, b.height / QH);
+  return [(e.clientX - b.left - (b.width - QW * s) / 2) / s, (e.clientY - b.top - (b.height - QH * s) / 2) / s];
+}
+cv.addEventListener("pointerdown", (e) => {
+  const gst = shift && shift.guest;
+  if (!gst) return;
+  const [x, y] = toScene(e);
+  if (gst.state === "wait" && x >= gst.x + 8 && x < gst.x + 64 && y >= FLOOR - H && y < FLOOR + 4) openWork();
+});
+
+// ---------- bàn làm tóc ----------
+// work = { tool, rub: null | { kind: "wash" | "dry", treat, p (0..1), marks: [[x,y,r]] }, say, warn }
+let work = null;
+function openWork() {
+  const gst = shift.guest;
+  work = { tool: null, rub: null, say: tr("suriTip"), warn: false };
+  const ph = $("photo").getContext("2d"); ph.clearRect(0, 0, 52, 60);
+  ph.drawImage(headPic(gst.base, gst.seed, { ...gst.want, wet: false }, "smile", THUMB), 0, 0);
+  $("photoT").textContent = tr("photo");
+  $("askT").hidden = !gst.want.treat; $("askT").textContent = "🧴 " + tr("svc.treat");
+  const sf = $("suriFace").getContext("2d"); sf.clearRect(0, 0, 28, 28); sf.drawImage(suriPic(), 21, 22, 30, 30, 0, 0, 28, 28);
+  $("work").hidden = false;
+  renderWork();
+}
+const ICON = { wash: "🚿", cut: "✂️", perm: "🌀", dye: "🎨", dry: "💨", updo: "🎀", acc: "💎" };
+function say(s, warn = false) { work.say = s; work.warn = warn; $("suriT").textContent = s; $("suri").classList.toggle("warn", warn); }
+function apply(res) {
+  const gst = shift.guest;
+  if (!res.ok) { say(tr("why." + res.why), true); return false; }
+  gst.h = res.h; say(tr("suriTip")); renderWork(); return true;
+}
+function drawMirror() {
+  const gst = shift.guest, m = $("mirror").getContext("2d");
+  m.clearRect(0, 0, 64, 80);
+  m.drawImage(headPic(gst.base, gst.seed, gst.h, gst.h.wet ? "curious" : "smile"), 0, 0);
+  drawFx();
+}
+function drawFx() {
+  const f = $("fx").getContext("2d"); f.clearRect(0, 0, 64, 80);
+  if (!work.rub) return;
+  // bọt (gội) hoặc hơi nóng (sấy): chấm tròn pixel, chỉ nằm trên phần tóc đỉnh đầu
+  const dot = (cx, cy, r, c) => { f.fillStyle = c; for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); f.fillRect(Math.round(cx) - w, Math.round(cy) + j, w * 2 + 1, 1); } };
+  const M = work.rub.marks.map(([x, y, r]) => [x, Math.min(y, 30), Math.round(r)]);
+  if (work.rub.kind === "wash") {                       // viền xanh trước, lòng trắng sau để bọt dính thành đám
+    for (const [x, y, r] of M) dot(x, y, r + 1, "#9cc6dc");
+    for (const [x, y, r] of M) dot(x, y, r, "#ffffff");
+    for (const [x, y, r] of M) { f.fillStyle = "#e2f4fb"; f.fillRect(Math.round(x) - 1, Math.round(y) + r - 1, r, 1); }
+  } else { f.globalAlpha = 0.6; for (const [x, y, r] of M) dot(x, y - 4, r, "#ffffff"); f.globalAlpha = 1; }
+}
+function renderWork() {
+  const gst = shift.guest, lv = shift.lv;
+  $("tools").innerHTML = TOOLS.map((t) => {
+    const open = toolOpen(t.id, lv);
+    return `<button data-tool="${t.id}" aria-pressed="${work.tool === t.id}" class="${open ? "" : "lock"}">${ICON[t.id]} ${tr("tools." + t.id)}${open ? "" : ` <span class="lk">🔒${t.lv}</span>`}</button>`;
+  }).join("");
+  renderTray();
+  drawMirror();
+  $("suriT").textContent = work.say; $("suri").classList.toggle("warn", work.warn);
+  $("doneBtn").textContent = tr("done");
+  $("doneBtn").disabled = !ready(gst.h) || !!work.rub;
+}
+// ô lựa chọn trên khay: ảnh xem trước là chính đầu khách sau khi làm
+function thumbBtn(attr, h, label, on) {
+  return `<button ${attr} aria-pressed="${on}"><canvas data-prev='${JSON.stringify(h)}' width="52" height="60"></canvas>${label}</button>`;
+}
+function renderTray() {
+  const gst = shift.guest, h = gst.h, t = work.tool, el = $("tray");
+  let html = "";
+  if (work.rub) {
+    html = `<div class="msg">${tr(work.rub.kind === "wash" ? "rub" : "rubDry")}</div><div class="bar"><i style="width:${Math.round(work.rub.p * 100)}%"></i></div>`;
+  } else if (!t) html = `<div class="msg">${tr("pickTool")}</div>`;
+  else if (t === "wash") html = `<button data-wash="0"><span class="bottle">🧴</span>${tr("shampoo")}</button><button data-wash="1"><span class="bottle">🫙</span>${tr("mask")}</button>`;
+  else if (t === "cut") html = cutsFrom(h).sort((a, b) => CUTS[b] - CUTS[a]).map((c) => { const r = cut(h, c); return thumbBtn(`data-cut="${c}"`, r.ok ? r.h : { ...h, cut: c }, tr("cuts." + c), h.cut === c); }).join("");
+  else if (t === "perm") html = ["straight", "wavy", "curly"].map((x) => { const r = perm(h, x); return thumbBtn(`data-perm="${x}"`, r.ok ? r.h : h, tr("tex." + x), h.tex === x); }).join("");
+  else if (t === "dye") html = colorsFor(shift.lv).map((c) => `<button data-dye="${c}" aria-pressed="${h.color === c}"><span class="sw" style="background:${COLORS[c].hex}"></span>${tr("colors." + c)}</button>`).join("");
+  else if (t === "updo") html = `<button data-form="" aria-pressed="${!h.form}"><span class="bottle">✋</span>${tr("none")}</button>` +
+    Object.keys(FORMS).filter((f) => lenOf(h.cut) >= FORMS[f]).map((f) => thumbBtn(`data-form="${f}"`, { ...h, form: f, wet: false }, tr("forms." + f), h.form === f)).join("");
+  else if (t === "acc") html = `<button data-acc="" aria-pressed="${!h.acc}"><span class="bottle">✋</span>${tr("none")}</button>` +
+    ACCS.filter((a) => !needsForm(a) || h.form).map((a) => thumbBtn(`data-acc="${a}"`, { ...h, acc: a, wet: false }, tr("accs." + a), h.acc === a)).join("");
+  el.innerHTML = html;
+  for (const c of el.querySelectorAll("canvas[data-prev]")) c.getContext("2d").drawImage(headPic(gst.base, gst.seed, JSON.parse(c.dataset.prev), "smile", THUMB), 0, 0);
+}
+$("tools").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tool]"); if (!b || work.rub) return;
+  const id = b.dataset.tool, T = TOOLS.find((t) => t.id === id);
+  if (!toolOpen(id, shift.lv)) { say(tr("nextUnlock", { n: T.lv, t: tr("tools." + id) }), true); return; }
+  const gst = shift.guest;
+  if (id === "dry") {
+    if (!gst.h.wet) { say(tr("why.dryAlready"), true); return; }
+    work.tool = id; startRub("dry"); return;
+  }
+  work.tool = work.tool === id ? null : id;
+  renderWork();
+});
+$("tray").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const h = shift.guest.h, d = b.dataset;
+  if (d.wash != null) startRub("wash", d.wash === "1");
+  else if (d.cut) { if (d.cut !== h.cut) apply(cut(h, d.cut)); }
+  else if (d.perm) apply(perm(h, d.perm));
+  else if (d.dye) apply(dye(h, d.dye));
+  else if (d.form != null) apply(style(h, d.form || null));
+  else if (d.acc != null) apply(accessorize(h, d.acc || null));
+});
+// xoa bọt / sấy: kéo ngón tay (hoặc chuột) trên gương cho tới khi đầy thanh
+function startRub(kind, treat = false) {
+  work.rub = { kind, treat, p: 0, marks: [] };
+  say(tr(kind === "wash" ? "rub" : "rubDry"));
+  $("fx").classList.add("rub");
+  renderWork();
+}
+let lastPt = null;
+function rubAt(e, tap) {
+  if (!work || !work.rub) return;
+  const r = $("fx").getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * 64, y = ((e.clientY - r.top) / r.height) * 80;
+  if (y > 62) return;                                         // chỉ tính trên đầu
+  const d = tap ? 10 : lastPt ? Math.hypot(x - lastPt[0], y - lastPt[1]) : 0;
+  lastPt = [x, y];
+  const rub = work.rub;
+  rub.p = Math.min(1, rub.p + d / 700);
+  rub.marks.push([x, y, rub.kind === "wash" ? 2 + Math.random() * 3 : 3 + Math.random() * 2]);
+  if (rub.marks.length > 90) rub.marks.shift();
+  drawFx();
+  const bar = $("tray").querySelector(".bar i"); if (bar) bar.style.width = Math.round(rub.p * 100) + "%";
+  if (rub.p >= 1) finishRub();
+}
+function finishRub() {
+  const gst = shift.guest, rub = work.rub;
+  work.rub = null; lastPt = null; $("fx").classList.remove("rub");
+  if (rub.kind === "wash") { gst.h = wash(gst.h, rub.treat).h; work.tool = null; say(tr("rinsed")); }
+  else { gst.h = dry(gst.h).h; work.tool = null; say(tr("dried")); }
+  renderWork();
+}
+$("fx").addEventListener("pointerdown", (e) => { lastPt = null; rubAt(e, true); });
+$("fx").addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") rubAt(e, false); });
+$("fx").addEventListener("pointerup", () => { lastPt = null; });
+$("doneBtn").addEventListener("click", finishGuest);
+
+function finishGuest() {
+  const gst = shift.guest;
+  if (!ready(gst.h) || work.rub) { say(tr("needDone"), true); return; }
+  const s = score(gst.h, gst.want), pay = payFor(gst.services, s.stars);
+  gst.stars = s.stars; gst.state = "pay"; gst.t = 0;
+  gst.expr = s.stars === 3 ? "inLove" : s.stars === 2 ? "happy" : "speechless";
+  gst.reply = pick(tr("r" + s.stars));
+  shift.done.push({ stars: s.stars, fee: pay.fee, tip: pay.tip });
+  shift.earned += pay.fee + pay.tip;
+  const cx = gst.x + W / 2, t0 = performance.now();
+  floats.push({ s: "+" + pay.fee, x: cx, y: FLOOR - H - 18, t0: t0 + 300, col: "#ffd86b" });
+  if (pay.tip) floats.push({ s: "+" + pay.tip + " " + tr("tip"), x: cx, y: FLOOR - H - 2, t0: t0 + 700, col: "#ff8fab" });
+  $("work").hidden = true; work = null;
+  updateHud();
+}
+
+// ---------- chữ trên màn hình ----------
+let lastHud = "";
+function updateHud() {
+  const lv = levelOf(save.xp), today = shift ? shift.earned : 0, gst = shift && shift.guest;
+  let hint = "";
+  if (shift && shift.i < shift.list.length) hint = !gst || gst.state === "in" ? tr("walking") : gst.state === "wait" ? tr("tapGuest") : "";
+  const n = shift ? tr("guestN", { a: Math.min(shift.list.length, shift.i + 1 || 1), b: shift.list.length }) : "";
+  const key = [save.day, save.xp, save.coins + today, hint, n, getLang()].join("|");
+  if (key === lastHud) return; lastHud = key;
+  $("dayP").innerHTML = `${tr("day", { n: save.day })}${n ? ` <small>${n}</small>` : ""}`;
+  $("lvP").firstChild.textContent = tr("lv", { n: lv.level }) + " ";
+  $("xpBar").style.width = (lv.to ? Math.min(100, ((save.xp - lv.from) / (lv.to - lv.from)) * 100) : 100) + "%";
+  $("coinN").textContent = save.coins + today;
+  $("hint").hidden = !hint; $("hint").textContent = hint;
+}
+function translate() {
+  document.documentElement.lang = getLang();
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = tr(el.dataset.t);
+  lastHud = ""; bubbleKey = ""; updateHud();
+}
+let tt = 0;
+function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
+
+// dịch vụ mở ở đúng cấp n (để báo "mở thêm")
+function newAt(n) {
+  const t = TOOLS.filter((x) => x.lv === n).map((x) => tr("tools." + x.id));
+  if (n === PASTEL_LV) t.push(tr("pastel"));
+  return t.join(", ");
+}
+function openList(n) {
+  const t = TOOLS.filter((x) => x.lv <= n).map((x) => tr("tools." + x.id));
+  if (n >= PASTEL_LV) t.push(tr("pastel"));
+  return t.join(", ");
+}
+
+// ---------- hộp thoại ----------
+let onClose = null;
+function sheet(html, close = null) { $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+function closeSheet() { $("sheet").hidden = true; const f = onClose; onClose = null; if (typeof f === "function") f(); }
+$("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") && onClose !== "lock") closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
+
+function showOpen() {
+  const lv = levelOf(save.xp), nx = LEVELS.find((L) => L.level === lv.level + 1);
+  sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP", { g: lv.guests })}</p>
+    <p>“${tr("suriHi")}” <i>— Suri</i></p><p>${tr("rules")}</p>
+    <p>${tr("unlocks", { t: openList(lv.level) })}${nx ? " " + tr("nextUnlock", { n: nx.level, t: newAt(nx.level) }) : ""}</p>
+    <p>${tr("lv", { n: lv.level })} · ${lv.to ? tr("xpTo", { a: save.xp - lv.from, b: lv.to - lv.from }) : tr("xpMax")}</p>
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+  $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
+  $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
+}
+function showSummary() {
+  const s = summary(shift.done), best = s.total > save.best && save.day > 1;
+  const before = levelOf(save.xp), after = levelOf(save.xp + s.stars);
+  sheet(`<div class="ttl px">${tr("sumT")}</div><h3>${tr("sumP", { n: save.day })}</h3>
+    <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("stars")}</span><b>${s.stars} ★</b><span>${tr("fees")}</span><b>${s.fees}</b><span>${tr("tips")}</span><b>${s.tips}</b>
+    <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
+    ${best ? `<p>★ ${tr("best")}</p>` : ""}${after.level > before.level ? `<p>🎉 ${tr("lvUp", { n: after.level, g: after.guests, t: newAt(after.level) })}</p>` : ""}
+    <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
+  $("sheetCard").querySelector("[data-next]").onclick = () => {
+    save = endDay(save, s); persist(); shift = null; onClose = null; closeSheet(); lastHud = ""; updateHud(); showOpen();
+  };
+}
+function backupNote() {
+  let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
+  const d = daysSince(Date.now(), at);
+  if (d == null) return tr("bkNone");
+  return (d <= 0 ? tr("bkToday") : d === 1 ? tr("bkYest") : tr("bkDays", { n: d })) + (d >= 7 ? tr("bkOld") : "");
+}
+function showMenu(back = null) {
+  sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
+      <button class="pink" data-back>${tr("back")}</button>
+      <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
+      <button data-lang>${tr("lang")}</button><a class="btn" href="../../">${tr("home")}</a></div>
+    <div class="info px"><p>${tr("menuInfo", { d: save.day, c: save.coins, s: save.served, x: save.xp })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
+  const q = (s) => $("sheetCard").querySelector(s);
+  q("[data-back]").onclick = closeSheet;
+  q("[data-save]").onclick = saveBackup;
+  q("[data-load]").onclick = () => $("restoreFile").click();
+  q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); if (work) renderWork(); showMenu(back); };
+}
+$("menuBtn").onclick = () => showMenu(!shift ? showOpen : shift.guest == null && shift.i >= shift.list.length ? showSummary : null);
+
+async function saveBackup() {
+  const name = backupName(), file = new File([backupText(save)], name, { type: "application/json" });
+  const done = (msg) => { try { localStorage.setItem(BACKUP_AT, Date.now()); } catch (e) {} toast(msg); };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Lumi Curl backup" }); done(tr("bkSaved")); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  done(tr("bkFile"));
+}
+$("restoreFile").addEventListener("change", () => {
+  const f = $("restoreFile").files[0]; $("restoreFile").value = ""; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const d = parseBackup(String(r.result));
+    if (!d) { toast(tr("bkBad")); return; }
+    sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
+      <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); shift = null; work = null; $("work").hidden = true; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
+  };
+  r.readAsText(f);
+});
+
+document.addEventListener("visibilitychange", () => { paused = document.hidden; last = performance.now(); });
+if (SPEED > 1) window.__lc = { state: () => shift && shift.guest && { state: shift.guest.state, want: shift.guest.want, h: shift.guest.h, i: shift.i, n: shift.list.length },
+  setXp: (x) => { save = makeSave({ ...save, xp: x }); lastHud = ""; updateHud(); } };
+
+translate();
+showOpen();
+requestAnimationFrame(step);
+</script>
+</body>
+</html>
