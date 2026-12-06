@@ -11,6 +11,7 @@ import { makeSave, readSave, parseBackup, backupText, backupName, backupNote, V 
 import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, scoreLook, finishShoot, giftForShoot, totalStars, STAR_COINS, GIFT_FALLBACK } from "./viec.js";
 import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
+import * as AU from "./dau-gia.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
@@ -695,6 +696,46 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.4b: hạt giống quà của 5 người cũ không đổi", prizeFor(RIVALS[0], 6, new Set(), CATALOG), prizeFor(ALL_RIVALS[0], 6, new Set(), CATALOG));
   eq("3.4b: bảng Street Stars đủ 4 khung, chưa quá số khu", ZONE_SLOTS >= ZONE_RIVALS.length && ZONE_SLOTS === 4, true);
   eq("3.4b: Margaret lên cấp theo ngày như người khác, bộ cấp sau mạnh hơn", [2, 3, 4].every((lv) => rivalScore(mg, CATALOG, lv).total > rivalScore(mg, CATALOG, lv - 1).total), true);
+}
+
+// ---- phiên 3.4b: nhà đấu giá ----
+{
+  const none = new Set(), lot = AU.lotFor(9, none, CATALOG, 2), it = CATALOG.find((c) => c.code === lot.code);
+  eq("3.4b: giờ nhà đấu giá: mở 14–18, phiên 15–17", [AU.isOpenAU(13 * 60 + 59), AU.isOpenAU(14 * 60), AU.isSessionAU(14 * 60 + 59), AU.isSessionAU(15 * 60), AU.isSessionAU(17 * 60), AU.isOpenAU(18 * 60)], [false, true, false, true, false, false]);
+  eq("3.4b: món của ngày cố định theo ngày", JSON.stringify(AU.lotFor(9, none, CATALOG, 2)), JSON.stringify(lot));
+  const lots = Array.from({ length: 300 }, (_, d) => AU.lotFor(d + 1, none, CATALOG, 2)), its = lots.map((l) => CATALOG.find((c) => c.code === l.code));
+  eq("3.4b: món đấu giá: hiếm/rất hiếm, không giới hạn, không tóc", its.every((c) => (c.rarity === "rare" || c.rarity === "super") && !isLimited(c) && c.slot !== "hair"), true);
+  const sup = lots.filter((l) => l.rarity === "super").length;
+  eq("3.4b: rất hiếm khoảng 1/3 số ngày (cấp 2)", sup > 70 && sup < 130, true);
+  eq("3.4b: cấp 1 không ra rất hiếm", Array.from({ length: 100 }, (_, d) => AU.lotFor(d + 1, none, CATALOG, 1).rarity).every((r) => r === "rare"), true);
+  eq("3.4b: phần lớn là đồ vintage", its.filter((c) => c.styles.includes("vintage")).length > 250, true);
+  eq("3.4b: giá khởi điểm nửa giá tiệm, trần khách trong khoảng", lots.every((l) => l.start === AU.START[l.rarity] && l.ceil.every((c) => c >= AU.CEIL[l.rarity][0] && c <= AU.CEIL[l.rarity][1] && c % 5 === 0)), true);
+  eq("3.4b: món Lina đã có không lên sàn", AU.lotFor(9, new Set([lot.code]), CATALOG, 2).code !== lot.code, true);
+  eq("3.4b: có hết đồ hiếm thì không có món", AU.lotFor(9, new Set(CATALOG.map((c) => c.code)), CATALOG, 2), null);
+  eq("3.4b: làm tròn giá lên bội 5", [AU.raise(60, 10), AU.raise(60, 25), AU.raise(200, 10), AU.raise(225, 25)], [70, 75, 220, 285]);
+  // phiên có trần cố định để kiểm
+  const L = { code: lot.code, rarity: "rare", start: 60, ceil: [100, 130] };
+  let st = AU.startAuction(L);
+  eq("3.4b: mở màn: khách 1 giữ giá khởi điểm", [st.price, st.lead, st.done], [60, "finch", false]);
+  eq("3.4b: thiếu xu thì không trả được", [AU.linaBid(st, 10, 50).ok, AU.linaBid(st, 10, 50).why], [false, "coins"]);
+  let r = AU.linaBid(st, 10, 999); st = r.state;
+  eq("3.4b: Lina +10% (70) → khách 2 trả theo 80 (tới lượt người chưa trả)", [st.price, st.lead], [80, "plum"]);
+  st = AU.linaBid(st, 25, 999).state;   // 100 → finch cần 110 > 100 nên bỏ; plum 110 ≤ 130 trả theo
+  eq("3.4b: +25% → khách hết trần thì bỏ, khách còn trần trả theo", [st.price, st.lead, st.in], [110, "plum", ["plum"]]);
+  st = AU.linaBid(st, 10, 999).state;   // 125 → plum cần 140 > 130: bỏ → Lina thắng
+  eq("3.4b: không ai trả theo: Lina thắng ở giá của mình", [st.done, st.winner, st.price, st.log.at(-1).act], [true, "lina", 125, "sold"]);
+  eq("3.4b: phiên xong không trả giá thêm", AU.linaBid(st, 10, 999).why, "done");
+  const fin = AU.finishAuction(AU.defaultAuction(), st, { day: 9, min: 960 }, 300, new Set());
+  eq("3.4b: thắng: trừ xu, món vào tủ, ghi ngày", [fin.won, fin.coins, fin.owned.has(lot.code), fin.auction.day, fin.auction.won], [true, 175, true, 9, [lot.code]]);
+  eq("3.4b: hôm nay đã đấu", [AU.auctionToday(fin.auction, { day: 9 }), AU.auctionToday(fin.auction, { day: 10 })], [true, false]);
+  const ps = AU.linaBid(AU.startAuction(L), 0, 999).state;
+  eq("3.4b: Lina bỏ: khách trần cao hơn mua ở giá vừa vượt trần người kia", [ps.done, ps.winner, ps.price], [true, "plum", 110]);
+  const pf = AU.finishAuction(AU.defaultAuction(), ps, { day: 9 }, 300, new Set());
+  eq("3.4b: thua không mất xu, không thêm món", [pf.won, pf.coins, pf.owned.size, pf.auction.day], [false, 300, 0, 9]);
+  eq("3.4b: ván đấu giá: dọn dữ liệu hỏng", [AU.cleanAuction(null), AU.cleanAuction({ day: "4", won: ["a", "a", 3], hazel: 1 })], [{ day: 0, won: [], hazel: false }, { day: 4, won: ["a"], hazel: true }]);
+  const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 960 }, { place: { where: "auction", x: 300 }, auction: fin.auction }))));
+  eq("3.4b: lưu ván trong nhà đấu giá, mở lại giữ chỗ và phiên đã đấu", [sv.place.where, sv.place.x, sv.auction.day, sv.auction.won], ["auction", 300, 9, [lot.code]]);
+  eq("3.4b: ván chưa từng đấu giá không có mục auction", "auction" in makeSave({}, [], { day: 1, min: 600 }, {}), false);
 }
 
 const real = { pass, fail };

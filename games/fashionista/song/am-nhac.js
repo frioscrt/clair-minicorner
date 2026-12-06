@@ -4,7 +4,10 @@
 // pho  = phố chính, Maple Lane: huýt sáo + đàn gảy kiểu ukulele, vỗ tay, đi dạo vui.
 // tiem = trong tiệm và sảnh Runway: hộp nhạc + piano điện kiểu jazz nhẹ, búng tay.
 // Buổi tối (19:00–6:00) cùng bài nhưng chậm hơn, mờ tiếng cao (mood "night").
-import { registerSongs, music } from "../../chung/am-thanh.js";
+import { registerSongs, registerSounds, music } from "../../chung/am-thanh.js";
+
+// phiên 3.4b: búa đấu giá gõ gỗ (i = số lần gõ)
+registerSounds({ gavel: (t, i, S) => { for (let k = 0; k < (i || 1); k++) { S.noise(t + k * 0.32, { dur: 0.05, vol: 0.4, hp: 80, lp: 1100 }); const o = S.osc(t + k * 0.32, 180, "sine", 0.08, 0.25, S.out); o.frequency.exponentialRampToValueAtTime(90, t + k * 0.32 + 0.07); } } });
 
 registerSongs({
   nha: {
@@ -46,7 +49,7 @@ registerSongs({
 });
 
 const SONG_OF = { home: "nha", house: "nha", sewing: "nha", gallery: "nha", street: "pho", lane: "pho", boutique: "tiem", homeshop: "tiem", shoeshop: "tiem", salon: "tiem", runway: "tiem",
-  vmarket: "pho", vclothes: "tiem", vshoes: "tiem" };   // phiên 3.4: Vintage Market dùng tạm nhạc phố, hai tiệm dùng nhạc tiệm
+  vmarket: "pho", vclothes: "tiem", vshoes: "tiem", auction: "tiem" };   // phiên 3.4: Vintage Market dùng tạm nhạc phố, hai tiệm dùng nhạc tiệm
 /** Gọi mỗi khung hình: chọn bài theo nơi Lina đứng và giờ trong game (phút từ 0:00). */
 export function musicFor(place, min) {
   const m = ((min % 1440) + 1440) % 1440;
@@ -55,6 +58,6 @@ export function musicFor(place, min) {
 // mặt đường dưới chân Lina
 const FLOOR = { street: "concrete", lane: "concrete", vmarket: "concrete", boutique: "carpet", vclothes: "carpet", runway: "carpet" };
 export const floorOf = (place, season) => (place === "street" || place === "lane" || place === "vmarket") && season === "winter" ? "snow" : FLOOR[place] || "wood";
-const INDOOR = new Set(["home", "house", "sewing", "gallery", "boutique", "homeshop", "shoeshop", "salon", "runway", "vclothes", "vshoes"]);
+const INDOOR = new Set(["home", "house", "sewing", "gallery", "boutique", "homeshop", "shoeshop", "salon", "runway", "vclothes", "vshoes", "auction"]);
 /** Đi qua cửa (trong nhà ↔ ngoài phố) thì có tiếng mở/đóng cửa. */
 export const throughDoor = (from, to) => INDOOR.has(from) !== INDOOR.has(to);

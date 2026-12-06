@@ -163,6 +163,7 @@
 #ph .hire{margin:6px 5px;padding:5px 6px 6px;background:#fff6df;clip-path:var(--c3);box-shadow:inset 0 0 0 1px #f0c97a}
 #ph .hire .ph{display:flex;align-items:center;gap:4px;margin-bottom:3px}
 #ph .hire p{margin:0 0 3px}
+#ph .hire.auc{background:#fbeee6;box-shadow:inset 0 0 0 1px #c98a8a}#ph .hire.auc img.rava{width:18px;height:18px;background:#fff;border-radius:3px;image-rendering:auto}
 #ph .tagj{margin-left:auto;background:#e8a23a;color:#fff;padding:1px 3px 0;clip-path:var(--c1)}
 #ph .jcard .btn{display:inline-block;width:auto;padding:2px 5px 1px;flex:none}
 #ph .jnext{margin:6px 6px 4px;padding:5px 6px;background:#fff6df;clip-path:var(--c3)}

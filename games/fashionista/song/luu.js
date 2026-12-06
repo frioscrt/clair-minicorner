@@ -25,6 +25,7 @@ import { cleanDuels } from "./thi.js";
 import { cleanSew } from "./may.js";
 import { cleanSocial } from "./mang.js";
 import { cleanWork } from "./lam-them.js";
+import { cleanAuction } from "./dau-gia.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -35,9 +36,12 @@ export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riê
 // phiên 3.3c PR 2 (vẫn v12): thêm work = việc làm thêm { jobs: { [tiệm]: { n, served, late, miss } }, shift: ca đã nhận } (song/lam-them.js);
 //   chỉ ghi khi đã từng nhận ca (ván cũ giữ y như trước).
 const withWork = (out, w) => { const v = cleanWork(w); if (v.shift || Object.keys(v.jobs).length) out.work = v; return out; };
+// phiên 3.4b (vẫn v12): auction = { day, won, hazel } (nhà đấu giá, song/dau-gia.js); chỉ ghi khi đã từng vào phiên.
+const withAuction = (out, a) => { const v = cleanAuction(a); if (v.day || v.won.length || v.hazel) out.auction = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
+// phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
 // phiên 3.4 (vẫn v12): thêm "vmarket" (phố Vintage Market), "vclothes" (VELVET ATTIC), "vshoes" (TICK TOCK SHOES); shops thêm vclothes, vshoes.
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes"];
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction"];
 export const SHOP_KEYS = ["shoes", "salon", "vclothes", "vshoes"];
 const cleanShops = (s) => Object.fromEntries(SHOP_KEYS.map((k) => [k, cleanShop(s && s[k])]));
 // chỉ ghi shops khi đã vào một trong các tiệm đó (ván cũ giữ y như trước)
@@ -56,6 +60,7 @@ export function makeSave(look, closet, life, extra = {}) {
   out.social = cleanSocial(extra.social);
   withShops(out, extra.shops);
   withWork(out, extra.work);
+  withAuction(out, extra.auction);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -88,6 +93,7 @@ export function readSave(d) {
   out.social = cleanSocial(d.v >= 12 ? d.social : null);
   withShops(out, d.v >= 12 ? d.shops : null);
   withWork(out, d.v >= 12 ? d.work : null);
+  withAuction(out, d.v >= 12 ? d.auction : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

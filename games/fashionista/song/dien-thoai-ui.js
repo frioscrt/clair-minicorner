@@ -150,8 +150,10 @@ export function makePhone(api) {
     const mine = s.posts.filter((q) => q.day >= t.day - 2).map((q) => ({ k: q.day * 1440 + 1439, html: minePost(q) }));
     const all = [...npc, ...mine].sort((a, b) => b.k - a.k).map((x) => x.html).join("");
     const hire = api.hiring().map(hirePost).join("");
+    const au = api.auctionPost && api.auctionPost();   // phiên 3.4b: món đấu giá hôm nay
+    const auc = au ? `<article class="hire auc"><div class="ph"><img class="rava" src="${esc(au.img)}" alt=""><span class="who">${esc(au.meta)}</span><span class="tagj">${esc(au.tag)}</span></div><p>${esc(au.text)}</p></article>` : "";
     return `<div class="trbox"><div class="h">${esc(tr("trendsT"))}</div><div class="trs">${trs}</div></div>
-      ${hire}${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
+      ${hire}${auc}${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
   }
   // tin tuyển part-time (phiên 3.3c PR 2): ghim đầu bảng tin, chạm nút là vào cuộc trò chuyện với chủ tiệm
   function hirePost(j) {
