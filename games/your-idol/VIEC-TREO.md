@@ -27,7 +27,6 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 ## Đang treo
 
 - [ ] 06/12 · Clair duyệt chữ 31 sự kiện Phiên 3 (bản in dễ đọc: thư mục dự án `your-idol/phien-3/su-kien-de-duyet.md`) và 9 câu lóng mới.
-- [ ] 06/12 · Clair duyệt chữ Phiên 5 (bản in: thư mục dự án `your-idol/phien-5/chu-de-duyet.md`), 3 câu lóng mới, và kết thúc thứ sáu "Ngôi sao đang lên" tớ thêm vào.
 - [ ] 05/12 · Phiên 6: đánh bóng pixel art, âm thanh, đổi nhãn thành "Chơi được".
 - [ ] Sau phiên 6 · Nối với Fashionista (khi Fashionista vẽ xong tủ đồ).
   - 06/12 Clair nhắc: sự kiện Your Idol không bê thẳng sang được. Lúc nối thì máy chạy sự kiện (`js/events.js`) dùng lại nguyên, còn danh sách sự kiện phải lọc lại: giữ / sửa cho hợp chuyện thời trang / bỏ, rồi viết thêm sự kiện thời trang (bị chê đồ, tuần lễ thời trang, nhãn hàng gửi đồ).
@@ -41,7 +40,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 - **Màn kết thúc** kiểu bản tin: hình pixel, tít, số liệu, chương đã qua. Nút **Chơi tiếp** (mùa khép, chơi mãi; tẩy chay thì uy tín về 15, chill thì tâm trạng về 70), **Chơi lại có thưởng** (tài khoản mới giữ nửa phần cấp kỹ năng: cấp 7 → 4), **Bộ sưu tập** (6 ô, ô chưa gặp ghi gợi ý cách gặp; lưu riêng ở `minicorner-yourIdol-endings`, chơi lại không mất). Bộ sưu tập cũng mở từ Cài đặt.
 - **Cày liên tục:** từ ngày thứ 5 liền dùng hết năng lượng mà không đi chơi, mỗi tối tâm trạng tụt thêm; màn Đi ngủ cảnh báo từ ngày thứ 4.
 - **Cân lại** (máy chạy thử `kiem-thu/can-bang.mjs`, 8 ván mỗi kiểu, tới ngày 60): đồ nghề cộng còn 60%, khoá học đắt dần ×2,4 mỗi cấp (trước ×2), tiền quảng cáo 10đ/lượt xem (trước 15đ), người lạ khám phá bài tăng nhẹ. Kết quả: chơi bừa 100–340K (giữa 214K), chơi khéo không mua 245–465K, chơi khéo + mua sắm 800K–2,2M (giữa 1,2M, chạm 1M khoảng ngày 52–58). Kiểm luật kết thúc: `kiem-thu/ket-thuc.mjs` (12 ca, có ca cố ý sai).
-- **Chữ mới chờ duyệt:** 3 câu lóng: "Tòa không chơi, tòa không hiểu được đâu" (cậu đổ lỗi cho xưởng), "Thua Phật mỗi cái áo cà sa" (bạn thân khi cậu tặng hàng thật cho khách mua nhầm), "Ra đường tớ nể mỗi cậu" (cậu khen đối thủ đã đổi phong cách). Các câu lóng Phiên 1b–3 vẫn chờ như cũ.
+- **Clair đã duyệt 06/12** chữ Phiên 5, kết thúc thứ sáu "Ngôi sao đang lên", và 3 câu lóng: "Tòa không chơi, tòa không hiểu được đâu" (cậu đổ lỗi cho xưởng), "Thua Phật mỗi cái áo cà sa" (bạn thân khi cậu tặng hàng thật cho khách mua nhầm), "Ra đường tớ nể mỗi cậu" (cậu khen đối thủ đã đổi phong cách). Các câu lóng Phiên 1b–3 vẫn chờ như cũ.
 - Phiên sau: Phiên 6 (đánh bóng pixel art, âm thanh, đổi nhãn "Chơi được"). Lúc chơi thử nhớ để ý: bot chơi luôn được uy tín 100, nên Ngôi sao drama và Bị tẩy chay chỉ gặp khi chơi kiểu câu view, đá xéo; nếu thấy khó gặp quá thì cân lại uy tín.
 
 ## Đã bác
@@ -52,6 +51,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đã xong
 
+- [x] 06/12 · Clair duyệt chữ Phiên 5, kết thúc "Ngôi sao đang lên", 3 câu lóng.
 - [x] 06/12 · Phiên 5: chương 3 (thương hiệu riêng), chương 4 (Idol của năm), 6 kết thúc, chơi tiếp / chơi lại có thưởng, bộ sưu tập, cân lại độ khó.
 - [x] 06/12 · Clair duyệt chữ Phiên 4 (2 chương, Shop, 3 câu lóng).
 - [x] 06/12 · Phiên 4: tiền, Ví, Shop, cấp bậc, tiền quảng cáo, Chương 1 (đối thủ) + Chương 2 (công ty quản lý).
