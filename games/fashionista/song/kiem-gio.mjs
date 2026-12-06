@@ -738,7 +738,6 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.4b: ván chưa từng đấu giá không có mục auction", "auction" in makeSave({}, [], { day: 1, min: 600 }, {}), false);
 }
 
-const real = { pass, fail };
 // ---- phiên 3.5a: Boho Beach ----
 {
   const bz = ZONES.find((z) => z.id === "boho");
@@ -765,6 +764,7 @@ const real = { pass, fail };
   eq("3.5a: lưu ván trên phố Boho Beach, mở lại giữ chỗ", [sb.place.where, sb.place.x], ["bbeach", 1100]);
 }
 
+const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----
 const caught = !eq("(cố ý sai) 60 giây thật = 2 giờ game", r(advance({ day: 1, min: 0 }, 250)), { day: 1, min: 0.5 });
 console.log(`\n${real.pass} ca đúng, ${real.fail} ca sai. Ca cố ý sai ${caught ? "bị bắt đúng" : "KHÔNG bị bắt: máy kiểm hỏng"}.`);
