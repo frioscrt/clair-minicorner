@@ -34,7 +34,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
     - [x] 3.4b nhà đấu giá AUCTION, Clair chọn kiểu "1 món mỗi phiên" 06/12 (xong cùng Margaret, PR chờ Clair gộp; xem Bàn giao gần nhất).
   - [ ] 3.5 Boho Beach (cấp 3), chia 2 PR như 3.4 (Claude đề xuất 06/12):
     - [x] 3.5a phố + tiệm DRIFTWOOD (quần áo) + SANDY TOES (giày) + NPC Willow (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
-    - [ ] 3.5b đối thủ khu (khung 2 bảng STREET STARS) + rương ẩn. Cách chơi rương: Claude đưa thẻ 3 cách (dò rương trên bãi / bản đồ kho báu / nhặt vỏ sò đổi rương), nghiêng cách 1; Clair chưa chọn.
+    - [ ] 3.5b đối thủ khu (khung 2 bảng STREET STARS) + rương ẩn. Cách chơi rương: **Clair chọn 06/12 "dò rương trên bãi"**: mỗi ngày 1 rương vùi ở chỗ ngẫu nhiên trên bãi (cố định theo ngày), cát lấp lánh gợi ý chỗ, chạm vào để đào. (Đã gạt: bản đồ kho báu, nhặt vỏ sò đổi rương.)
   - [ ] 3.6 Glass Office (cấp 4): phố, tiệm, NPC, đối thủ, hộp quà nhãn hàng.
   - [ ] 3.7 Neon Y2K (cấp 5): phố, tiệm, NPC, đối thủ, sự kiện đêm.
   - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
@@ -220,7 +220,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Phiên này: gộp main; sửa máy kiểm đếm thiếu (13 ca 3.5a nằm sau dòng chốt số đếm nên không được tính); ghim bản đồ khu Boho dời xuống bãi cát (trước đè lên bảng tên Neon Y2K). `kiem-gio.mjs` 436 ca + ca cố ý sai.
   - Thử Playwright iPad ngang 1180×820 (Anh) + điện thoại ngang 844×390 (Việt): bản đồ → phố Boho, nói chuyện Willow, vào Driftwood lục giá, ra phố, vào Sandy Toes lục giá, đêm có lửa trại, Willow ở võng 18h, tải lại giữ chỗ, mở điện thoại; không lỗi. Ảnh ở thư mục dự án `fashionista/dot-3-5/`. Chưa thử máy thật.
   - Prompt ChatGPT **tờ 15** (phố + 2 tiệm) đã thêm vào `thiet-ke/prompt-fashionista-canh.md`; có ảnh thì vẽ lại như tờ 14.
-  - Phiên sau: 3.5b (đối thủ khu ở khung 2 bảng STREET STARS + rương ẩn). Cách chơi rương Clair chưa chọn (dò rương trên bãi / bản đồ kho báu / nhặt vỏ sò đổi rương; Claude nghiêng cách 1).
+  - Phiên sau: 3.5b (đối thủ khu ở khung 2 bảng STREET STARS + rương ẩn). Rương: Clair đã chọn "dò rương trên bãi" (xem Đang treo).
 
 - 06/12 · **Phiên 3.4b: đối thủ khu Margaret + nhà đấu giá, PR chờ Clair gộp.**
   - **Margaret** (`ZONE_RIVALS` ở `song/thi.js`, nối sau 5 người cũ trong `ALL_RIVALS` để hạt giống quà cũ không đổi): vintage, đòi Chic, đề Hẹn hò, 110 xu, thắng lần đầu tặng đồ giới hạn loại theo mùa, 150 follower. Bộ cấp 1 được 25 điểm (giữa Nina 24 và Vivi 26). Mở khi Lina tới cấp 2, không cần thắng ai; thắng Margaret không mở Nina. Lên cấp 2 thì tấm Lên cấp ghi thêm dòng đối thủ mới. Lời thoại hai thứ tiếng (gọi Lina là "cưng").
