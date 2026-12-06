@@ -70,7 +70,7 @@ button[disabled]{opacity:.5;cursor:default}
 .tabs button[aria-pressed=true]{--f:var(--pink);color:#fff}
 .tabs button.has::after{content:"●";color:var(--sea2);margin-left:4px;font-size:14px}
 .tabs button[aria-pressed=true].has::after{color:#fff}
-.items{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:6px 2px;align-content:start}
+.items{flex:1 1 0;overflow:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;padding:6px 2px;align-content:start}
 .items button{flex-direction:column;height:auto;padding:4px 2px 6px;margin:0;font-size:16px;line-height:1.05;gap:2px}
 .items button canvas{image-rendering:pixelated;width:64px;height:64px;object-fit:contain}
 .items button[aria-pressed=true]{--f:#fff0b8;outline:3px solid var(--pink);outline-offset:-1px}
@@ -78,6 +78,19 @@ button[disabled]{opacity:.5;cursor:default}
 .foot{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:2px dashed var(--pink2);padding-top:6px}
 .foot small{color:var(--ink2);font-size:17px;line-height:1.1}
 
+.items button{position:relative}
+.items button.rare{--f:#f2ecff}
+.items button.super{--f:#fff6d6}
+.items .rr{position:absolute;top:2px;right:3px;font-size:13px;line-height:1;padding:1px 4px;border-radius:5px;background:var(--lav);color:#fff}
+.items .super .rr{background:#e0a030}
+#shelves{position:fixed;inset:0;z-index:4;background:#3a2232}
+#shelfCv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+.sbub{position:fixed;transform:translate(-50%,-100%);--f:#fff;padding:8px 12px 10px;font:400 19px/1.15 var(--pxf);text-align:center;z-index:2;width:max-content;max-width:min(60vw,300px)}
+.sbub::after{content:"";position:absolute;left:var(--tail,50%);bottom:-11px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink)}
+#roseBubble{transform:translate(-20%,-100%);--tail:20%;max-width:min(40vw,240px)}
+.sbub b{display:block;font-weight:400;font-size:23px}
+.sbub small{display:block;color:var(--ink2);font-size:16px;line-height:1.1;margin:2px 0 4px}
+.sbub button{min-height:36px;font-size:19px}
 .toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:8px 16px;font:400 21px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8;border-radius:6px;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--pink);color:#fff6ea;place-items:center;text-align:center;padding:24px}
@@ -106,15 +119,23 @@ button[disabled]{opacity:.5;cursor:default}
     <div class="foot"><small id="needT"></small><button class="pink" id="doneBtn">Done!</button></div>
   </div>
 </div></div>
+<div id="shelves" hidden>
+  <canvas id="shelfCv" width="680" height="300" aria-label="Shop shelves"></canvas>
+  <div class="hud"><div class="l"><button id="shBack" data-t="back">Back</button></div><div class="r"><div class="pill px"><span class="coin-i"></span><span id="shCoin">0</span></div></div></div>
+  <div id="roseBubble" class="px sbub" hidden></div>
+  <div id="shBubble" class="px sbub" hidden></div>
+</div>
 <input type="file" id="restoreFile" accept="application/json,.json" hidden>
 <div id="rotate" role="alert"><div><div class="phone"></div><b data-t="rotateT">Turn your device sideways</b><span data-t="rotateS">Lumi Boutique plays in landscape.</span></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
 import { QW, QH, FLOOR, LINA_X, ROSE_X, SPOT_X, DOOR_X, drawRoom, drawCounter, drawFloat, starPx } from "./tiem.js";
-import { stockOf, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, EMOJI } from "./khach.js";
-import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
+import { stockOf, stockWith, stylesWith, themesWith, SHOP, canBuy, RACKS, itemOf, complete, score, payFor, levelOf, guestsFor, summary, EMOJI } from "./khach.js";
+import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, buyRack, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang } from "./chu.js";
+import { drawShelf, KW, KH } from "./ke.js";
+import { heartPx } from "./tiem.js";
 import { linaPic, rosePic, guestLook, dressed, toCanvas, thumb, W, H } from "./nguoi.js";
 import { drawLina } from "../fashionista/lina-hd.js";
 
@@ -127,14 +148,16 @@ const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get
 let save = NEW_SAVE;
 try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
-const STOCK = stockOf();
+// giá đồ = giá đầu + các giá đã mở bằng xu; tính lại khi mua giá hoặc mở file sao lưu
+let STOCK = stockOf(stockWith(save.racks));
+const restock = () => { STOCK = stockOf(stockWith(save.racks)); };
 
 // ---------- ca làm ----------
 // shift = { list: khách của ca, i: khách đang phục vụ, done: [{ stars, sales, tip }], earned, guest }
 let shift = null, floats = [];
 function newShift() {
   const lv = levelOf(save.xp);
-  shift = { list: guestsFor(save.day, lv.guests, STOCK), i: -1, done: [], earned: 0, guest: null, wait: 0.6 };
+  shift = { list: guestsFor(save.day, lv.guests, STOCK, stylesWith(save.racks), themesWith(save.racks)), i: -1, done: [], earned: 0, guest: null, wait: 0.6 };
   floats = [];
 }
 function nextGuest() {
@@ -250,7 +273,7 @@ function renderStudio() {
   $("tabs").innerHTML = RACKS.map((k) => `<button data-tab="${k}" aria-pressed="${k === tab}" class="${pickO[k] ? "has" : ""}">${tr("racks." + k)}</button>`).join("");
   const list = STOCK[tab];
   $("items").innerHTML = (tab === "acc" ? `<button data-code="" aria-pressed="${!pickO.acc}"><canvas width="1" height="1"></canvas>${tr("none")}</button>` : "") +
-    list.map((c) => { const it = itemOf(c); return `<button data-code="${c}" aria-pressed="${pickO[tab] === c}"><canvas data-th="${c}"></canvas>${it.name}<span class="tg">${[...it.themes, ...it.styles].map((t) => EMOJI[t] || "").join("")}</span></button>`; }).join("");
+    list.map((c) => { const it = itemOf(c); return `<button data-code="${c}" aria-pressed="${pickO[tab] === c}" class="${it.rarity}">${it.rarity !== "common" ? `<span class="rr">${tr("rarity." + it.rarity)}</span>` : ""}<canvas data-th="${c}"></canvas>${it.name}<span class="tg">${[...it.themes, ...it.styles].map((t) => EMOJI[t] || "").join("")}</span></button>`; }).join("");
   for (const c of $("items").querySelectorAll("canvas[data-th]")) { const t = thumb(c.dataset.th); c.width = t.width; c.height = t.height; c.getContext("2d").drawImage(t, 0, 0); }
   const mc = $("mirror"), m = mc.getContext("2d");
   m.clearRect(0, 0, W, H);
@@ -322,7 +345,7 @@ function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on
 
 // ---------- hộp thoại ----------
 let onClose = null;
-function sheet(html, close = null) { $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+function sheet(html, close = null, wide = false) { $("sheetCard").classList.toggle("wide", wide); $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
 function closeSheet() { $("sheet").hidden = true; const f = onClose; onClose = null; if (typeof f === "function") f(); }
 $("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") && onClose !== "lock") closeSheet(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
@@ -332,10 +355,97 @@ function showOpen() {
   sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP", { g: lv.guests })}</p>
     <p>“${tr("roseHi")}” <i>— Madame Rose</i></p><p>${tr("rules")}</p>
     <p>${tr("lv", { n: lv.level })} · ${lv.to ? tr("xpTo", { a: save.xp - lv.from, b: lv.to - lv.from }) : tr("xpMax")}</p>
-    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-racks>${tr("racksBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
   $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
   $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
+  $("sheetCard").querySelector("[data-racks]").onclick = showShop;
 }
+// ---------- mở thêm kệ bằng xu (chỉ giữa hai ca, từ màn mở cửa) ----------
+// Clair chốt 06/12: không dùng khung hộp thoại. Bấm "Kệ đồ" thì chuyển sang cảnh tường kệ toàn màn hình:
+// Madame Rose đứng bên trái, 6 kệ đứng cạnh nhau, kệ chưa mở phủ khăn hồng. Chạm kệ thì hiện bong bóng nhỏ ngay trên kệ.
+const SW = 680, SH = 300, S_FLOOR = 252, S_X0 = 96;
+const shelfX = (i) => S_X0 + i * (KW + 8);
+let shopSel = null;
+function drawShelfRoom() {
+  const g = $("shelfCv").getContext("2d"); g.imageSmoothingEnabled = false;
+  const F = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  // tường sọc hồng, phào kem, ốp chân tường, sàn caro (như cảnh tiệm)
+  F("#ffe6ee", 0, 0, SW, 236);
+  for (let x = 0; x < SW; x += 16) F("#ffd9e4", x, 0, 8, 236);
+  for (let y = 30; y < 180; y += 22) for (let x = (y / 22) % 2 ? 4 : 12; x < SW; x += 16) { F("#ffc2d1", x + 1, y, 1, 1); F("#ffc2d1", x, y + 1, 3, 1); F("#ffc2d1", x + 1, y + 2, 1, 1); }
+  F("#9c7a7e", 0, 0, SW, 10); F("#fff6ea", 0, 0, SW, 9); F("#f0c8d4", 0, 10, SW, 2);
+  F("#9c7a7e", 0, 196, SW, 1); F("#efe0d0", 0, 197, SW, 39); F("#fff6ea", 0, 197, SW, 2);
+  for (let x = 4; x < SW; x += 40) { F("#dcc6bc", x, 204, 34, 26); F("#fffbf4", x + 1, 205, 32, 24); F("#efe0d0", x + 2, 206, 30, 22); }
+  F("#dcc6bc", 0, 233, SW, 3);
+  let y = 236;
+  for (let row = 0, h = 10; y < SH; row++, h += 3) {
+    for (let x = -((row % 2) * 12), i = 0; x < SW; x += 24, i++) { F(i % 2 ? "#fff6ea" : "#ffd3de", x, y, 24, h); F(i % 2 ? "#ffffff" : "#ffe6ee", x, y, 24, 1); F("#e8c0c8", x + 23, y, 1, h); }
+    F("#e8c0c8", 0, y + h - 1, SW, 1); y += h;
+  }
+  // dây cờ tim trên tường
+  for (let x = 20; x < SW; x += 22) { const yy = 34 + Math.round(Math.sin(x / 40) * 4); heartPx(g, x, yy, (x / 22) % 2 < 1 ? "#ff8fab" : "#c9b6ff", "#a4506e"); }
+  for (let x = 0; x < SW; x += 2) F("#c98d5e", x, 33 + Math.round(Math.sin((x + 3) / 40) * 4), 2, 1);
+  // 6 kệ
+  SHOP.forEach((r, i) => {
+    const x = shelfX(i), sel = r.id === shopSel;
+    g.fillStyle = sel ? "rgba(255,143,171,.5)" : "rgba(90,58,106,.16)";
+    g.beginPath(); g.ellipse(x + KW / 2, S_FLOOR + 2, KW / 2 + (sel ? 4 : 0), sel ? 6 : 4, 0, 0, 7); g.fill();
+    drawShelf(g, r.id, x, S_FLOOR - KH, !save.racks.includes(r.id));
+    if (sel) heartPx(g, x + KW / 2 - 3, S_FLOOR - KH - 18, "#ff8fab", "#a4506e");
+  });
+  // Madame Rose đứng trước, bên trái
+  g.drawImage(rosePic(), 8, SH - 6 - H);
+}
+// đặt bong bóng HTML theo toạ độ trong cảnh
+function scenePos(cv, x, y, w, h) {
+  const r = cv.getBoundingClientRect(), s = Math.min(r.width / w, r.height / h);
+  return [r.left + (r.width - w * s) / 2 + x * s, r.top + (r.height - h * s) / 2 + y * s];
+}
+function showShop() {
+  $("sheet").hidden = true; onClose = null;
+  $("shelves").hidden = false; shopSel = null;
+  renderShop();
+}
+function renderShop() {
+  const lv = levelOf(save.xp).level;
+  $("shCoin").textContent = save.coins;
+  drawShelfRoom();
+  const cv = $("shelfCv"), b = $("shBubble"), rb = $("roseBubble");
+  if (!shopSel) {
+    b.hidden = true; rb.hidden = false; rb.textContent = tr("roseShelf");
+    const [px, py] = scenePos(cv, 44, SH - 6 - H - 4, SW, SH); rb.style.left = px + "px"; rb.style.top = py + "px";
+    return;
+  }
+  rb.hidden = true;
+  const i = SHOP.findIndex((x) => x.id === shopSel), r = SHOP[i], st = canBuy(r.id, save, lv), n = RACKS.reduce((a, k) => a + (r.stock[k] || []).length, 0);
+  const what = r.style ? tr("shopStyle", { s: tr("styles." + r.style) }) : tr(r.rarity === "super" ? "shopSuper" : "shopRare");
+  const th = (r.themes || []).map((t) => tr("themeT." + t)).join(", ");
+  const btn = st === "owned" ? `<button disabled>${tr("owned")}</button>`
+    : st === "level" ? `<button disabled>${tr("needLv", { n: r.lv })}</button>`
+    : `<button class="${st === "ok" ? "pink" : ""}" data-buy ${st === "ok" ? "" : "disabled"}>${tr("buy")} · <span class="coin-i"></span>&nbsp;${r.price}</button>`;
+  b.innerHTML = `<b>${tr("rackNames." + r.id)}</b><small>${tr("shopItems", { n })} · ${what}${th ? " " + tr("shopThemes", { t: th }) : ""}</small>${btn}`;
+  b.hidden = false;
+  const [px, py] = scenePos(cv, shelfX(i) + KW / 2, S_FLOOR - KH - 20, SW, SH);
+  b.style.left = Math.max(b.offsetWidth / 2 + 8, Math.min(innerWidth - b.offsetWidth / 2 - 8, px)) + "px"; b.style.top = py + "px";
+  b.style.setProperty("--tail", px - (parseFloat(b.style.left) - b.offsetWidth / 2) + "px");
+  const buy = b.querySelector("[data-buy]");
+  if (buy) buy.onclick = () => {
+    const next = buyRack(save, r.id);
+    if (next === save) return;
+    save = next; persist(); restock(); lastHud = ""; updateHud();
+    toast(tr("boughtRack", { r: tr("rackNames." + r.id) }));
+    renderShop();
+  };
+}
+$("shelfCv").addEventListener("pointerdown", (e) => {
+  const cv = $("shelfCv"), r = cv.getBoundingClientRect(), s = Math.min(r.width / SW, r.height / SH);
+  const x = (e.clientX - r.left - (r.width - SW * s) / 2) / s, y = (e.clientY - r.top - (r.height - SH * s) / 2) / s;
+  const i = SHOP.findIndex((_, k) => x >= shelfX(k) - 4 && x < shelfX(k) + KW + 4);
+  shopSel = i >= 0 && y > S_FLOOR - KH - 24 && y < S_FLOOR + 8 ? SHOP[i].id : null;
+  renderShop();
+});
+$("shBack").onclick = () => { $("shelves").hidden = true; showOpen(); };
+addEventListener("resize", () => { if (!$("shelves").hidden) renderShop(); });
 function showSummary() {
   const s = summary(shift.done), best = s.total > save.best && save.day > 1;
   const before = levelOf(save.xp), after = levelOf(save.xp + s.stars);
@@ -387,7 +497,7 @@ $("restoreFile").addEventListener("change", () => {
     if (!d) { toast(tr("bkBad")); return; }
     sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
       <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
-    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); restock(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); lastHud = ""; updateHud(); showOpen(); };
     $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
   };
   r.readAsText(f);

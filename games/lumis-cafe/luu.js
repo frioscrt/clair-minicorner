@@ -1,6 +1,7 @@
 // Ván lưu của Lumis Café: riêng, không đọc không ghi ván game khác (Clair chốt 06/12: game nhỏ ghi phần của nó).
 // v1 (Mốc 1): { day: ngày đang tới, coins, served: tổng khách đã phục vụ, best: ca nhiều xu nhất }.
 // v2 (Mốc 2): thêm owned = các món đã mở bằng xu (mã trong UNLOCKS). Ván v1 tự lên v2 với owned rỗng.
+// Cấp (số khách mỗi ngày, ca.js) tính từ served nên không cần trường mới: ván cũ vào là có cấp ngay.
 // Ván chỉ ghi khi đóng cửa xong một ca; tắt game giữa ca thì ca đó làm lại từ đầu.
 export const KEY = "lumis-cafe";
 export const BACKUP_AT = "lumis-cafe:backup-at";

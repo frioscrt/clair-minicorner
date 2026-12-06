@@ -12,6 +12,7 @@
   - Mốc 4: khách quen có tên và tim (Lina, Kai, Madame Rose ghé quán).
 
 ## Bàn giao gần nhất
+- 06/12/2026: Bỏ ca tính giờ, đổi sang số khách mỗi ngày như Lumi Boutique (Clair chốt: cấp 1 = 6 khách, +2 mỗi cấp, tối đa 14 ở cấp 5). Cấp tính theo tổng khách đã phục vụ, mốc tạm 0 / 20 / 50 / 90 / 140 (`LEVELS` trong ca.js), nên ván cũ vào là có cấp ngay, không lên ván. Góc trên bỏ đồng hồ, hiện "Ngày n · Khách a/b"; màn mở cửa nói cấp và số khách hôm nay; tổng kết báo lên cấp; Menu thêm cấp. Tip vẫn bớt theo giây khách chờ. Khách tới cách 9–16 giây, hàng tối đa 3, quầy trống thì khách kế tới trong 3 giây. Phần ca làm (cấp, khách tới) nằm riêng ở `ca.js`, không vẽ, không đọc ván, để Fashionista dùng lại cho ca làm thêm của Lina. Máy kiểm 43 đạt (2 ca cố ý sai). Ảnh: thư mục dự án `lumis-cafe/khach-moi-ngay/`.
 - 06/12/2026: Vẽ lại tờ 3 xong, đủ cả 3 tờ. Cốc sứ dải hồng có tim, quai tròn có lỗ, đĩa lót; nhìn thấy mặt nước trong cốc: espresso có vành crema vàng, latte có tim sữa, socola nóng có kem tươi xoáy và cốm hồng; khói hai sợi lượn màu hồng xám (thấy được cả trên bảng menu xanh lẫn bong bóng trắng). Ly đá: thân nhựa trong viền xanh tím, nắp vòm, ống hút hồng nghiêng, đá viên trắng nổi trên mặt (chưa có nước thì đá chất dưới đáy), trân châu to dưới đáy trà sữa, tim hồng trên ly có cà phê, giọt nước bên ngoài khi có đá. Bánh: croissant múi cong hai đầu, lát bánh kem dâu có lớp kem + dâu cắt và quả dâu trên chóp, đĩa kem vành hồng. Món cũng hiện đúng ở bảng menu, bong bóng khách, tủ kính. Vị trí, `SPOTS`, cỡ khung không đổi; máy kiểm 38 đạt. Ảnh trước/sau: thư mục dự án `lumis-cafe/to-3/`.
 - 06/12/2026: Vẽ lại tờ 2 xong (đồ trên quầy trong quan.js). Máy espresso hồng có nóc thép, mặt kem hai đồng hồ + đèn tim, hốc đặt cốc, đầu pha thép tay cầm gỗ, khay hứng có lưới; lúc rót có hai dòng cà phê và hơi nước lượn. Cốc sứ dải hồng có tim trên đĩa, chồng 3 ly nhựa trong, bình sữa thủy tinh nắp xanh nhãn mặt bò, xô đá thép có bông tuyết, hộp thiếc trà (xanh lá, hình lá) và cacao (nâu, hình hạt) trên kệ gỗ có giá đỡ, thùng rác nắp lật, khay gỗ có thành. Hàm `shape` (vẽ theo hàng, tự viền và tô khối) và `spr` (vẽ bằng chữ) dùng lại được cho tờ 3. Vị trí, `SPOTS` không đổi. Ảnh: thư mục dự án `lumis-cafe/to-2/`.
 - 06/12/2026: Vẽ lại tờ 1 xong (`drawRoom`, `drawCounter`, tủ kính trong quan.js). Tường sọc dọc kem/vàng bơ, dầm trần gỗ, ốp chân tường bạc hà có ván dọc, sàn gỗ mật ong so le có vân, kệ 3 hũ (hạt cà phê, lá trà, đường viên) + chậu cây dây leo, bảng phấn khung gỗ (tim, gạch chân lượn sóng, giá có đồng xu nhỏ), đèn thả hồng, cửa sổ nhìn ra phố (mái hiên sọc, cột đèn, hộp hoa), cửa vòm có kính, chuông đồng, biển OPEN treo dây, quầy sọc hồng kem + mặt gỗ, tủ kính khung bo. Bảng màu 6 sắc `P` và hàm `block`/`archBlock`/`shade` ở đầu phần căn quán, tờ 2 dùng lại được. Bố cục, `SPOTS`, cỡ khung không đổi. Đồ trên quầy (máy pha, bình sữa, kệ hộp trà/cacao…) vẫn nét cũ, chờ tờ 2. Ảnh: thư mục dự án `lumis-cafe/to-1/`.
@@ -23,8 +24,10 @@
 ## Đã bác
 - Đọc ván chéo / quà chéo giữa game café và Fashionista (Clair 06/12: game nhỏ ghi phần của nó; phần quán bên Fashionista làm thẳng trong Fashionista).
 - Đồng hồ chạy liên tục như Fashionista (chọn mỗi ngày một ca).
+- Ca tính giờ 8:00–14:00 (Clair 06/12: đổi sang số khách mỗi ngày như Lumi Boutique).
 
 ## Đã xong
 - Mốc 1 (06/12/2026).
 - Mốc 2 (06/12/2026): mở món bằng xu, khách gọi 2 món.
 - Vẽ lại quán theo luật vẽ chung, đủ 3 tờ (06/12/2026).
+- Ca theo số khách mỗi ngày, có cấp (06/12/2026).

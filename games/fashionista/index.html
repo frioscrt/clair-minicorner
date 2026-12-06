@@ -303,6 +303,26 @@ h2::before{content:"✦ ";color:var(--pink)}
 .judges b{font-weight:400;color:var(--ink);font-size:18px}
 .jg{display:flex;align-items:center;gap:6px}.jg canvas{width:34px;height:34px;flex:none;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:6px}
 .card p.rule{font-size:16px;margin:2px 3px 8px}
+/* bảng chọn đối thủ kiểu bảng áp phích trong sảnh (Clair dặn 06/12): nền kem, khung vàng, thẻ tên vàng */
+#sheet[data-reason=runway] .card{--f:#fff6ea;border:4px solid #c9962e;box-shadow:inset 0 0 0 4px #ffd86b,inset 0 0 0 6px #e8b84a,0 4px 0 0 var(--shade);background-image:radial-gradient(#f6e2c8 1px,transparent 1.5px);background-size:14px 14px}
+#sheet[data-reason=runway] .card::before,#sheet[data-reason=runway] .card::after{content:"✦";position:absolute;inset:auto;border:0;top:14px;color:#e8b84a;font:400 20px/1 sans-serif}
+#sheet[data-reason=runway] .card::before{right:18px}#sheet[data-reason=runway] .card::after{right:44px;color:#ff8fab;font-size:14px;top:20px}
+#sheet[data-reason=runway] .card .ttl{--f:#ff8fab}
+#sheet[data-reason=runway] .card .ttl::before{content:"♛ ";color:#ffe07a}
+.rw-vs{display:flex;justify-content:center;margin:2px 0 -2px}.rw-vs span{background:#ff8fab;color:#fff6ea;border:3px solid #c94f72;border-radius:8px;padding:2px 12px;font:400 22px/1 var(--pxf);letter-spacing:2px;box-shadow:0 3px 0 0 #c9962e}
+#sheet[data-reason=runway] .rivals{background:#fffaf2;border:3px solid #e8b84a;border-radius:10px;padding:10px 6px 6px;box-shadow:inset 0 0 0 2px #fff1c8}
+#sheet[data-reason=runway] .rival{--f:#ffd86b;border:3px solid #c9962e;border-radius:6px;padding:4px 4px 6px;box-shadow:inset 0 2px 0 0 #fff1a8,0 3px 0 0 rgba(150,100,40,.35);gap:3px}
+#sheet[data-reason=runway] .rival canvas{width:68px;height:88px;background:#ffd6e2;border-radius:2px;box-shadow:0 0 0 2px #c9962e}
+#sheet[data-reason=runway] .rival b{display:block;align-self:stretch;margin:2px 4px 0;background:#ffe7a6;border:2px solid #c9962e;border-radius:4px;font-size:17px;color:var(--ink);line-height:1.2}
+#sheet[data-reason=runway] .rival span{color:#7a5a4a}
+#sheet[data-reason=runway] .rival .won{color:#e0485e}
+#sheet[data-reason=runway] .rival[aria-pressed=true]{--f:#ff8fab;border-color:#c94f72;transform:translateY(-3px);box-shadow:inset 0 2px 0 0 #ffd6e2,0 0 0 3px #fff6ea,0 0 0 6px #ff8fab}
+#sheet[data-reason=runway] .rival[aria-pressed=true] span{color:#fff6ea}#sheet[data-reason=runway] .rival[aria-pressed=true] .won,#sheet[data-reason=runway] .rival[aria-pressed=true] .gain{color:#fff6ea}
+#sheet[data-reason=runway] .rival.lock{opacity:1;--f:#e4dbff;background:#e4dbff;border:3px solid #a896d8;border-radius:6px;padding:4px 4px 6px}
+#sheet[data-reason=runway] .rival.lock canvas{background:#cdbdf0;box-shadow:0 0 0 2px #a896d8;filter:none}
+#sheet[data-reason=runway] .rival.lock b{background:#f1ecff;border-color:#a896d8;color:#8f7cc8}
+#sheet[data-reason=runway] .rv-pick{--f:#fffaf2;border-color:#c9962e;box-shadow:inset 0 0 0 2px #ffe7a6,0 4px 0 0 rgba(150,100,40,.35)}
+#sheet[data-reason=runway] .jg canvas{background:#ffd6e2;box-shadow:0 0 0 2px #c9962e}
 .jobbar .fn.ahead{color:#2f9e55}.jobbar .fn.behind{color:#d04a5a}
 .duel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .duel-stage{box-shadow:0 0 0 3px var(--ink),4px 6px 0 rgba(40,22,34,.25);border-radius:8px;overflow:hidden;line-height:0}
@@ -403,6 +423,7 @@ import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE,
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
+import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
 import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
 import { STATS, STAT_ICON } from "./chi-so.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
@@ -601,6 +622,7 @@ function drawRoom() {
   if (place === "house") { drawHouseView(); return; }
   if (place === "gallery") { drawGalleryView(); return; }
   if (place === "sewing") { drawSewingView(); return; }
+  if (place === "runway") { drawRunwayView(); return; }
   if (place === "boutique") { drawBoutiqueView(); return; }
   if (place === "homeshop") { drawHomeShopView(); return; }
   const min = clock.t.min, se = season();
@@ -953,8 +975,8 @@ function tintWrap() {
 function applyLang() {
   document.documentElement.lang = lang();
   document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
-  room.setAttribute("aria-label", tr(place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : "roomLabel"));
-  $("hint").textContent = tr(place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : "hint");
+  room.setAttribute("aria-label", tr(place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : "roomLabel"));
+  $("hint").textContent = tr(place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : "hint");
   $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : place === "boutique" || place === "homeshop" ? "leave" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
   $("openMap").hidden = place !== "street" && place !== "lane";
@@ -1005,6 +1027,15 @@ room.addEventListener("pointerdown", (e) => {
     walkTo(Math.max(SEW_WALK[0], Math.min(SEW_WALK[1], wx)), null);
     return;
   }
+  if (place === "runway") {   // sảnh Lumi Runway (phiên 3.3a)
+    const wx = rx + cam, pi = posterAt(wx, ry);
+    if (pi >= 0) { walkTo(posterGo(pi), "poster:" + pi); return; }
+    for (const [k, s] of Object.entries(RUN_SPOTS)) {
+      if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
+    }
+    walkTo(Math.max(RUN_WALK[0], Math.min(RUN_WALK[1], wx)), null);
+    return;
+  }
   if (place === "gallery") {
     const wx = rx + cam;
     for (const [k, s] of Object.entries(GAL_SPOTS)) {
@@ -1046,7 +1077,7 @@ room.addEventListener("pointerdown", (e) => {
 });
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
-const walkLim = () => place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : [24 - ox, BASE_W - 24 + ox];
+const walkLim = () => place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
 const walkBlocked = () => !!deco || !!digging || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
@@ -1103,6 +1134,13 @@ function use(k) {
   else if (k === "swatch" || k === "hcounter") renderFurni();
   else if (k.startsWith("fs:")) renderFurniSlot(k.slice(3));
   else if (k === "runway") enterRunway();
+  else if (k === "rexit") moveTo("lane", LANE_SPOTS.runway.go, tr("leaveRunway"));
+  else if (k === "stage") stageDoor();
+  else if (k === "board") openRunway(isOpenRW(clock.t.min));
+  else if (k.startsWith("poster:")) tapPoster(+k.slice(7));
+  else if (k === "cabinet") { const n = RIVALS.filter((r) => duels.wins[r.id]).length; toast(n ? tr("cabinetT", { n, all: RIVALS.length }) : tr("cabinetNone")); react(n ? "excited" : "curious"); }
+  else if (k === "desk") { toast(pick(tr("deskT"))); react("happy"); }
+  else if (k === "sofa") { toast(pick(tr("sofaT"))); react("pleased"); }
   else if (k === "soon") { toast(pick(tr("soon"))); react("curious"); }
   else if (k === "house") { if (house.bought) moveTo("house", HOUSE_IN, tr("welcomeHome")); else askHouse(); }
   else if (k === "exit") moveTo("lane", LANE_HOUSE.go, tr("leaveHouse"));
@@ -1804,6 +1842,7 @@ $("openDress").addEventListener("click", () => {
   else if (place === "house") walkTo(HOUSE_SPOTS.closet.go, "closet");
   else if (place === "gallery") walkTo(GAL_SPOTS.gexit.go, "gexit");
   else if (place === "sewing") walkTo(SEW_SPOTS.sexit.go, "sexit");
+  else if (place === "runway") walkTo(RUN_SPOTS.rexit.go, "rexit");
   else if (place === "boutique") walkTo(BT_SPOTS.bexit.go, "bexit");
   else if (place === "homeshop") walkTo(HS_SPOTS.hexit.go, "hexit");
   else walkTo(goOf(slotById("wardrobe")), "wardrobe");
@@ -1846,7 +1885,7 @@ function openMenu() {
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-friends]").onclick = () => { closeSheet(); openFriends(); };
   c.querySelector("[data-jobs]").onclick = () => { closeSheet(); openJobs(); };
-  c.querySelector("[data-duels]").onclick = () => { closeSheet(); openRunway(place === "lane" && isOpenRW(clock.t.min)); };
+  c.querySelector("[data-duels]").onclick = () => { closeSheet(); openRunway((place === "lane" || place === "runway") && isOpenRW(clock.t.min)); };
   c.querySelector("[data-restore]").onclick = () => $("restoreFile").click();
   c.querySelector("[data-lang]").onclick = () => { setLang(lang() === "en" ? "vi" : "en"); applyLang(); closeSheet(); openMenu(); };
   c.querySelector("[data-art]").onclick = () => { closeSheet(); openArt(); };
@@ -2167,9 +2206,40 @@ function rivalSprite(r, expr = null, lv = rivalLv()) {
 }
 const styleT = (s) => tr("styleName")[s] || STYLES[s] || s;
 const themeOf = (th) => tr("theme")[th] || th;
+// phiên 3.3a: chạm Lumi Runway thì Lina vào sảnh; bảng chọn đối thủ mở ở cửa STAGE hoặc khi chạm áp phích
 function enterRunway() {
   if (!isOpenRW(clock.t.min)) { toast(tr("runwayClosed", { t: timeText(OPEN_RW) })); react("disappointed"); return; }
+  moveTo("runway", RUN_IN, tr("toRunway"));
+}
+function stageDoor() {
+  if (!isOpenRW(clock.t.min)) { toast(tr("runwayClosed", { t: timeText(OPEN_RW) })); react("disappointed"); return; }
   openRunway(true);
+}
+function tapPoster(i) {
+  const r = RIVALS[i];
+  if (!r || i >= unlockedRivals(duels)) { toast(tr("posterLocked")); react("curious"); return; }
+  openRunway(isOpenRW(clock.t.min), r.id);
+}
+// lớp tĩnh của sảnh: vẽ lại khi đối thủ mở thêm, thắng thêm, hay đối thủ lên cấp (áp phích đổi đồ)
+let lobbyLayer = null, lobbyKey = "";
+function lobbyNow() {
+  const n = unlockedRivals(duels), lv = rivalLv(), wins = RIVALS.map((r) => !!duels.wins[r.id]);
+  const key = n + "|" + lv + "|" + wins.join("");
+  if (key !== lobbyKey) {
+    lobbyKey = key;
+    lobbyLayer = drawLobby(RIVALS.map((r, i) => ({ img: i < n ? rivalSprite(r, null, lv) : null, won: wins[i], name: r.name })), wins);
+  }
+  return lobbyLayer;
+}
+function drawRunwayView() {
+  const layer = lobbyNow(), now = performance.now();
+  cam = Math.round(Math.max(0, Math.min(RUNW - RW, lina.x - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  rg.drawImage(layer, -cam, 0);
+  const [sp, bob] = linaPose();
+  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  drawLobbyLight(rg, cam, RW, now);
 }
 // bảng chọn đối thủ: here = đang đứng ở Lumi Runway trong giờ mở cửa (mới có nút thi)
 function openRunway(here, pick) {
@@ -2181,6 +2251,7 @@ function openRunway(here, pick) {
   const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday") : !nextRival(duels) ? tr("duelDone") : "";
   sheet(`<div class="ttl px">${tr("runway")}</div>
     <p>${tr("runwayP")}</p>
+    <div class="rw-vs"><span>VS</span></div>
     <div class="rivals">${RIVALS.map((r, i) => i < n
       ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)} · ${STAT_ICON[r.stat]}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
       : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${tr("rivalLocked")}</span></div>`).join("")}</div>
@@ -2195,7 +2266,15 @@ function openRunway(here, pick) {
     <div class="row">${here && !today ? `<button class="pink" data-yes>${tr("duelGo")}</button>` : ""}<button data-no>${tr(here && !today ? "duelLater" : "back")}</button></div>`, "runway");
   const c = $("sheetCard");
   c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
-  c.querySelectorAll("[data-rv]").forEach((cv) => { const sp = rivalSprite(rivalById(cv.dataset.rv)); cv.width = 60; cv.height = 120; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(sp, 6, 0, 60, 120, 0, 0, 60, 120); });
+  // áp phích: mặt đối thủ (cắt như bảng áp phích trong sảnh); chưa mở thì bóng tím
+  c.querySelectorAll("[data-rv]").forEach((cv) => {
+    cv.width = 34; cv.height = 44; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    if (cv.classList.contains("hide")) {
+      g.fillStyle = "#a896d8"; g.beginPath(); g.ellipse(17, 17, 8, 9, 0, 0, 7); g.ellipse(17, 46, 14, 13, 0, 0, 7); g.fill();
+      g.fillStyle = "#bcaee6"; g.beginPath(); g.ellipse(14, 14, 3, 3, 0, 0, 7); g.fill(); return;
+    }
+    g.drawImage(rivalSprite(rivalById(cv.dataset.rv)), 19, 6, 34, 44, 0, 0, 34, 44);
+  });
   c.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => openRunway(here, b.dataset.r));
   const yes = c.querySelector("[data-yes]"); if (yes) yes.onclick = () => { closeSheet(); startDuel(sel.id); };
   c.querySelector("[data-no]").onclick = closeSheet;
@@ -2328,10 +2407,10 @@ function apply(d) {
   duels = d.duels || defaultDuels(); duel = null;
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial();
-  place = ["street", "lane", "house", "gallery", "sewing", "boutique", "homeshop"].includes(d.place?.where) ? d.place.where : "home";
+  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
-  const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : 230);
-  const lim = place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : [24, BASE_W - 24];
+  const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : 230);
+  const lim = place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : [24, BASE_W - 24];
   lina.x = lina.to = Math.max(lim[0], Math.min(lim[1], x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;

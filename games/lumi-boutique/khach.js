@@ -13,6 +13,53 @@ export const START_STOCK = {
   shoes: ["sneakers", "lowTop", "running", "maryjane", "loafers", "ballet", "slides", "boots"],
   acc: ["hat/beret", "hat/baseball", "bag/tote", "bag/backpack", "glasses/round", "necklace/ribbonChoker", "necklace/pearl"],
 };
+// ---------- giá mở thêm bằng xu (Clair chốt 4A 06/12; giá xu và thứ tự: phương án A, chờ Clair chốt) ----------
+// style: giá style mới, mở thì thêm style đó vào danh sách khách đòi. lv: cấp tối thiểu để mua.
+export const SHOP = [
+  { id: "boho", style: "boho", price: 300, lv: 1, stock: {
+    top: ["offshoulder", "chunkycardi", "longcardi"], bottom: ["flare"], skirt: ["tiered", "longTiered", "maxiStraight"],
+    dress: ["wrapDress", "smockedDress"], shoes: ["espadrilles", "wedgeHeels"], acc: ["hat/sunhat", "bag/rattan", "bracelet/beaded"] } },
+  { id: "street", style: "street", themes: ["concert"], price: 300, lv: 1, stock: {
+    top: ["bomber", "oversizedhoodie", "denim"], bottom: ["baggy", "cargoPants", "skinny"], skirt: ["cargoSkirt"],
+    dress: ["hoodieDress"], shoes: ["highTop", "dad", "combat"], acc: ["hat/bucket", "bag/sling", "necklace/chainN"] } },
+  { id: "y2k", style: "y2k", themes: ["party", "concert"], price: 300, lv: 1, stock: {
+    top: ["crop", "tube", "halter", "croppedhoodie"], bottom: ["denimShorts", "trackPants"], skirt: ["mini", "denimSkirt"],
+    dress: ["bodycon"], shoes: ["platformSneakers", "chunky"], acc: ["clip/butterfly", "bag/miniBackpack", "necklace/chokerCharm"] } },
+  { id: "elegant", style: "elegant", themes: ["party"], price: 300, lv: 1, stock: {
+    top: ["turtleneck", "ruffle", "suit"], bottom: ["culottes"], skirt: ["pencil", "midiFlared", "maxiFlared"],
+    dress: ["sheath", "columnDress"], shoes: ["pumps", "strappy", "kitten"], acc: ["bag/handbag", "earrings/drop", "glasses/catEye"] } },
+  { id: "rare", rarity: "rare", themes: ["party", "concert"], price: 900, lv: 2, stock: {
+    top: ["trench", "cable", "knitvest", "varsity", "puffer", "poncho", "lace"],
+    bottom: ["laceShorts", "ruffleShorts", "paperbag", "palazzo", "ripped"],
+    skirt: ["ruffleMulti", "laceSkirt", "boho", "kilt", "balloon"],
+    dress: ["laceDress", "ruffleDress", "halterDress", "offShoulderDress", "idolDress", "jumpsuit"],
+    shoes: ["western", "tassel", "ribbonHeels", "wedgeSneakers", "platformBoots"],
+    acc: ["hat/floppy", "glasses/sunCat", "bag/heartBag", "bag/suitcase", "necklace/layered"] } },
+  { id: "super", rarity: "super", themes: ["party"], price: 2500, lv: 4, stock: {
+    top: ["victorian"], bottom: ["patchwork"], skirt: ["patchworkSkirt", "sheer"],
+    dress: ["kimonoDress", "cheongsam", "classicLolita", "gown"], shoes: ["ethereal"], acc: ["hat/crown", "bracelet/statement"] } },
+];
+export const shopOf = (id) => SHOP.find((r) => r.id === id) || null;
+// gộp giá đầu với các giá đã mở
+export function stockWith(owned = []) {
+  const out = {};
+  for (const k of RACKS) out[k] = [...START_STOCK[k]];
+  for (const id of owned) { const r = shopOf(id); if (r) for (const k of RACKS) for (const x of r.stock[k] || []) if (!out[k].includes(x)) out[k].push(x); }
+  return out;
+}
+// style khách đòi được: 5 style đầu + style của các giá đã mở
+export const stylesWith = (owned = []) => [...STYLES, ...owned.map((id) => shopOf(id)?.style).filter(Boolean)];
+// dịp khách đòi được: 7 dịp đầu + dịp của các giá đã mở
+export const themesWith = (owned = []) => ALL_THEMES.filter((t) => THEMES.includes(t) || owned.some((id) => (shopOf(id)?.themes || []).includes(t)));
+// mua được không: "owned" đã mở, "level" chưa đủ cấp, "coins" thiếu xu, "ok"
+export function canBuy(id, save, level) {
+  const r = shopOf(id);
+  if (!r || (save.racks || []).includes(id)) return "owned";
+  if (level < r.lv) return "level";
+  if (save.coins < r.price) return "coins";
+  return "ok";
+}
+
 // các ô khách mặc (Clair chọn 3A): áo + quần hoặc chân váy, hoặc một bộ đầm; giày; thêm 1 phụ kiện tuỳ chọn
 export const RACKS = ["top", "bottom", "skirt", "dress", "shoes", "acc"];
 const BY_CODE = new Map(CATALOG.map((it) => [it.code, it]));
@@ -26,9 +73,12 @@ export function stockOf(stock = START_STOCK) {
 
 // ---------- yêu cầu của khách (Clair chọn 2A: một đề + một style) ----------
 export const THEMES = ["school", "picnic", "beach", "date", "interview", "sports", "travel"];
+// dịp mới Tiệc, Concert: chỉ có khi mở giá mang dịp đó (themes trong SHOP), ngày đầu giữ như bản đầu
+export const ALL_THEMES = [...THEMES, "party", "concert"];
 export const STYLES = ["casual", "cute", "office", "sporty", "vintage"];
-export const EMOJI = { school: "🎒", picnic: "🧺", beach: "🏖️", date: "💕", interview: "💼", sports: "⚽", travel: "✈️",
-  casual: "👕", cute: "🎀", office: "👔", sporty: "👟", vintage: "🎞️" };
+export const EMOJI = { school: "🎒", picnic: "🧺", beach: "🏖️", date: "💕", interview: "💼", sports: "⚽", travel: "✈️", party: "🎉", concert: "🎤",
+  casual: "👕", cute: "🎀", office: "👔", sporty: "👟", vintage: "🎞️",
+  boho: "🌻", street: "🧢", y2k: "💿", elegant: "💎" };
 
 // điểm một món: hợp đề +1, hợp style +1
 export const pts = (it, req) => (it ? (it.themes.includes(req.theme) ? 1 : 0) + (it.styles.includes(req.style) ? 1 : 0) : 0);
@@ -115,9 +165,9 @@ export function bestFor(req, st) {
 }
 // các cặp (đề, style) hợp lẽ thường và làm được 3 sao với giá hiện có.
 // Hợp lẽ thường: trên giá có ít nhất 2 món mang cả đề lẫn style đó (bỏ mấy cặp kỳ như "phỏng vấn + sporty").
-export function feasible(st) {
+export function feasible(st, styles = STYLES, themes = THEMES) {
   const all = RACKS.flatMap((k) => st[k] || []).map(itemOf), out = [];
-  for (const theme of THEMES) for (const style of STYLES) {
+  for (const theme of themes) for (const style of styles) {
     if (all.filter((it) => it.themes.includes(theme) && it.styles.includes(style)).length < 2) continue;
     const b = bestFor({ theme, style }, st);
     if (b && b.stars === 3) out.push({ theme, style });
@@ -131,8 +181,8 @@ export const REGULARS = [
   { id: "kai", styles: ["sporty"] },
 ];
 // danh sách khách của một ca: n khách, mỗi khách một yêu cầu; không lặp y hệt yêu cầu ngay trước
-export function guestsFor(day, n, st) {
-  const r = rng(day * 9973 + 7), ok = feasible(st), out = [], met = new Set();
+export function guestsFor(day, n, st, styles = STYLES, themes = THEMES) {
+  const r = rng(day * 9973 + 7), ok = feasible(st, styles, themes), out = [], met = new Set();
   for (let i = 0; i < n; i++) {
     let who = null;
     if (day >= 2 && i > 0 && r() < 0.18) {
@@ -142,8 +192,10 @@ export function guestsFor(day, n, st) {
     let pool = who ? ok.filter((q) => REGULARS.find((x) => x.id === who).styles.includes(q.style)) : ok;
     if (!pool.length) { who = null; pool = ok; }
     const prev = out[out.length - 1];
-    let req = pickOne(r, pool);
-    if (prev && pool.length > 1) for (let k = 0; k < 4 && req.theme === prev.req.theme && req.style === prev.req.style; k++) req = pickOne(r, pool);
+    // chọn style trước rồi mới chọn dịp, để style mới mở (ít cặp) vẫn hay được khách đòi như style cũ
+    const draw = () => { const sts = [...new Set(pool.map((q) => q.style))], sty = pickOne(r, sts); return pickOne(r, pool.filter((q) => q.style === sty)); };
+    let req = draw();
+    if (prev && pool.length > 1) for (let k = 0; k < 4 && req.theme === prev.req.theme && req.style === prev.req.style; k++) req = draw();
     out.push({ who, req: { ...req }, seed: Math.floor(r() * 1e9) });
   }
   return out;

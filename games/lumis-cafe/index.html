@@ -80,7 +80,7 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 <body>
 <canvas id="game" width="480" height="270" aria-label="Lumis Café. Mira behind the counter, customers waiting on the right."></canvas>
 <div class="hud">
-  <div class="pill px" id="clock">Day 1 <small>8:00</small></div>
+  <div class="pill px" id="clock">Day 1 <small>0/6</small></div>
   <div class="r"><div class="pill px" id="coins"><span class="coin-i"></span><span id="coinN">0</span></div><button id="menuBtn" data-t="menu">Menu</button></div>
 </div>
 <p id="hint" class="px" hidden></p>
@@ -91,7 +91,8 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 
 <script type="module">
 import { QW, QH, MIRA, SLOTS_X, DOOR_X, FLOOR, SPOTS, CUP_SPOT, hit, shown, drawRoom, drawCounter, drawStations, drawCup, drawBubble, drawFloat, drinkIcon } from "./quan.js";
-import { DRINKS, drinkOf, addPart, tipFor, SHIFT_SEC, MAX_QUEUE, clockAt, clockText, rng, nextGap, pickOrder, summary, menuOf, buy, UNLOCKS, UNLOCK_IDS, TWO_FROM_DAY, TWO_MIN_MENU } from "./mon.js";
+import { levelOf, newShiftState, arrivalTick } from "./ca.js";
+import { DRINKS, drinkOf, addPart, tipFor, rng, pickOrder, summary, menuOf, buy, UNLOCKS, UNLOCK_IDS, TWO_FROM_DAY, TWO_MIN_MENU } from "./mon.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang } from "./chu.js";
 import { miraPic, randomLook, guestPic, W, H } from "./nguoi.js";
@@ -106,10 +107,10 @@ try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catc
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
 // ---------- ca làm ----------
-let shift = null;   // { sec, nextAt, r, guests, served, closing, done }
+let shift = null;   // { sec, nextAt, total, arrived, closing (ca.js) + r, guests, served, earned, done }
 let cup = null, pour = null, floats = [], miraHappy = 0, gid = 0;
 function newShift() {
-  shift = { sec: 0, nextAt: 2, r: rng(save.day * 7919 + 13), guests: [], served: [], earned: 0, closing: false, done: false };
+  shift = { ...newShiftState(levelOf(save.served).guests), r: rng(save.day * 7919 + 13), guests: [], served: [], earned: 0, done: false };
   cup = null; pour = null; floats = [];
 }
 const inLine = () => shift ? shift.guests.filter((x) => x.state !== "out") : [];
@@ -139,12 +140,7 @@ function step(now) {
 // chỉ khi thử nhanh (?speed=): cho máy kiểm biết khách đầu hàng gọi gì
 if (SPEED > 1) window.__front = () => { const f = shift && inLine().find((x) => x.state === "wait"); return f ? { order: f.order, need: need(f), x: f.x } : null; };
 function tick(dt, now) {
-  shift.sec += dt;
-  if (!shift.closing && shift.sec >= SHIFT_SEC) shift.closing = true;
-  if (!shift.closing && shift.sec >= shift.nextAt) {
-    if (inLine().length < MAX_QUEUE) { spawn(); shift.nextAt = shift.sec + nextGap(shift.r); }
-    else shift.nextAt = shift.sec + 2;
-  }
+  if (arrivalTick(shift, dt, inLine().length, shift.r)) spawn();
   // khách đi tới chỗ xếp hàng, khách xong thì đi ra cửa
   const line = inLine();
   for (const gst of shift.guests) {
@@ -251,7 +247,7 @@ function serve(gst) {
 let lastHud = "";
 function updateHud() {
   const today = shift ? shift.earned : 0;   // tiền món đã giao (kể cả khách 2 món mới nhận 1) + tip
-  const min = shift ? clockAt(shift.sec) : clockAt(0);
+  const lv = levelOf(save.served), total = shift ? shift.total : lv.guests, done = shift ? shift.served.length : 0;
   let hint = "";
   if (shift && !shift.done) {
     const waiting = inLine().some((x) => x.state === "wait");
@@ -261,9 +257,9 @@ function updateHud() {
     else if (waiting) hint = save.owned.includes("case") ? tr("hNoCupCase") : tr("hNoCup");
     else hint = shift.closing ? tr("hClosing") : tr("hIdle");
   }
-  const key = [save.day, Math.floor(min), save.coins + today, hint, getLang()].join("|");
+  const key = [save.day, done, total, save.coins + today, hint, getLang()].join("|");
   if (key === lastHud) return; lastHud = key;
-  $("clock").innerHTML = `${tr("day", { n: save.day })} <small>${clockText(min)}</small>`;
+  $("clock").innerHTML = `${tr("day", { n: save.day })} <small>${tr("guestsN", { a: done, b: total })}</small>`;
   $("coinN").textContent = save.coins + today;
   $("hint").hidden = !hint; $("hint").textContent = hint;
 }
@@ -292,7 +288,7 @@ function recipeHtml() {
 function paintIcons() { for (const c of $("sheetCard").querySelectorAll("canvas[data-icon]")) drinkIcon(c.getContext("2d"), c.dataset.icon, 0, 0); }
 
 function showOpen() {
-  sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP")}</p>
+  sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP", { l: levelOf(save.served).level, n: levelOf(save.served).guests })}</p>
     ${save.day >= TWO_FROM_DAY && menu().length >= TWO_MIN_MENU ? `<p>${tr("twoTip")}</p>` : ""}
     <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button class="butter" data-shop>${tr("shopBtn")}</button><button data-menu>${tr("menu")}</button></div>
     <h4 style="font:400 22px var(--pxf);margin:12px 0 2px">${tr("recipes")}</h4>${recipeHtml()}`, "lock");
@@ -323,10 +319,11 @@ function showShop() {
 }
 function showSummary() {
   const s = summary(shift.served), best = s.total > save.best && save.day > 1;
+  const was = levelOf(save.served), now = levelOf(save.served + s.served), up = now.level > was.level ? now : null;
   sheet(`<div class="ttl px">${tr("sumT")}</div><h3>${tr("sumP", { n: save.day })}</h3>
     <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("sales")}</span><b>${s.sales}</b><span>${tr("tips")}</span><b>${s.tips}</b>
     <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
-    ${best ? `<p>★ ${tr("best")}</p>` : ""}
+    ${best ? `<p>★ ${tr("best")}</p>` : ""}${up ? `<p>▲ ${tr("levelUp", { l: up.level, n: up.guests })}</p>` : ""}
     <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
   $("sheetCard").querySelector("[data-next]").onclick = () => {
     save = endDay(save, s); persist(); shift = null; onClose = null; closeSheet(); updateHud(); showOpen();
@@ -343,7 +340,7 @@ function showMenu(back = null) {
       <button class="pink" data-back>${tr("back")}</button>
       <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
       <button data-lang>${tr("lang")}</button><a class="btn" href="../../">${tr("home")}</a></div>
-    <div class="info px"><p>${tr("menuInfo", { d: save.day, c: save.coins, s: save.served })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift && !shift.done ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
+    <div class="info px"><p>${tr("menuInfo", { d: save.day, l: levelOf(save.served).level, c: save.coins, s: save.served })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift && !shift.done ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
   const q = (s) => $("sheetCard").querySelector(s);
   q("[data-back]").onclick = closeSheet;
   q("[data-save]").onclick = saveBackup;

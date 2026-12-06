@@ -29,9 +29,9 @@ export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
 export const V = 12;
 export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riêng: chưa mua nhà thì ra Maple Lane
-// phiên 3.3 (vẫn v12): place.where có thêm "boutique" (trong Lumi Boutique), "homeshop" (trong Lumi Home);
+// phiên 3.3a: thêm "runway" (sảnh Lumi Runway). Phiên 3.3 (vẫn v12): thêm "boutique" (trong Lumi Boutique), "homeshop" (trong Lumi Home);
 //   shop thêm lv (cấp lúc xếp kệ) và dug (các giá đã lục hôm nay).
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "boutique", "homeshop"];
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop"];
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
