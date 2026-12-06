@@ -1,6 +1,7 @@
 // Kiểm bằng máy phần tính toán của Lumis Café: node kiem.mjs
 // Có một ca cố ý sai ở cuối (phải báo TRƯỢT) để chắc máy kiểm không "đạt hết" vô tội vạ.
-import { DRINKS, drinkOf, addPart, tipFor, clockAt, clockText, SHIFT_SEC, rng, summary, menuOf, buy, pickOrder, UNLOCKS } from "./mon.js";
+import { DRINKS, drinkOf, addPart, tipFor, rng, summary, menuOf, buy, pickOrder, UNLOCKS } from "./mon.js";
+import { levelOf, newShiftState, arrivalTick, MAX_QUEUE } from "./ca.js";
 import { readSave, makeSave, endDay, parseBackup, backupText, NEW_SAVE } from "./luu.js";
 
 let pass = 0, fail = 0;
@@ -19,7 +20,25 @@ eq("cốc rỗng không ra món", drinkOf(make("hot")), null);
 eq("cho espresso hai lần bị chặn", addPart(make("hot", "shot"), "shot").why, "twice");
 eq("chưa có ly thì không cho vào được", addPart(null, "milk").why, "noCup");
 eq("tip theo giây chờ", [0, 15, 16, 30, 31, 45, 46, 300].map((w) => tipFor(w)), [3, 3, 2, 2, 1, 1, 0, 0]);
-eq("ca 3 phút, 8:00 → 14:00", [SHIFT_SEC, clockText(clockAt(0)), clockText(clockAt(90)), clockText(clockAt(999))], [180, "8:00", "11:00", "14:00"]);
+// ca theo số khách (Clair chốt 06/12): cấp 1 = 6 khách, +2 mỗi cấp, tối đa 14
+eq("khách mỗi ngày theo cấp", [0, 19, 20, 50, 90, 140, 9999].map((n) => [levelOf(n).level, levelOf(n).guests]), [[1, 6], [1, 6], [2, 8], [3, 10], [4, 12], [5, 14], [5, 14]]);
+eq("ván cũ đã phục vụ 60 khách vào là cấp 3", levelOf(readSave({ v: 2, day: 6, served: 60 }).served).level, 3);
+// chạy giả một ca: mỗi khách tới thì được giao sau 5 giây
+function sim(total, serveSec = 5) {
+  const st = newShiftState(total), r = rng(7), line = [];
+  let came = 0, maxLine = 0, t = 0;
+  while (t < 3600 && !(st.closing && !line.length)) {
+    t += 0.1;
+    while (line.length && t - line[0] >= serveSec) line.shift();
+    if (arrivalTick(st, 0.1, line.length, r)) { came++; line.push(t); }
+    maxLine = Math.max(maxLine, line.length);
+  }
+  return { came, maxLine, closing: st.closing, t: Math.round(t) };
+}
+const s6 = sim(6), s14 = sim(14, 40);
+eq("ca 6 khách: vào đúng 6 rồi đóng cửa", [s6.came, s6.closing], [6, true]);
+eq("quầy trống thì khách kế tới nhanh (6 khách < 60 giây)", s6.t < 60, true);
+eq("giao chậm thì hàng không quá 3 người, vẫn đủ 14 khách", [s14.came, s14.maxLine <= MAX_QUEUE], [14, true]);
 eq("cùng hạt giống thì cùng chuỗi", [rng(5)(), rng(5)()][0] === [rng(5)(), rng(5)()][1], true);
 const sum = summary([{ items: ["latte"], tip: 3 }, { items: ["espresso"], tip: 0 }]);
 eq("tổng kết ca", sum, { served: 2, sales: 20, tips: 3, total: 23 });
@@ -56,6 +75,7 @@ eq("sao lưu rồi mở lại", parseBackup(backupText(makeSave({ day: 5, coins:
 eq("sao lưu giữ món đã mở", parseBackup(backupText(makeSave({ day: 5, owned: ["case"] }))).owned, ["case"]);
 eq("file sao lưu của Fashionista thì không nhận", parseBackup(JSON.stringify({ game: "fashionista", v: 1, day: 3 })), null);
 eq("mọi món đều có giá dương", Object.values(DRINKS).every((d) => d.price > 0), true);
+eq("CA CỐ Ý SAI 2: cấp 1 phải là 6 khách, không phải 4", levelOf(0).guests, 4, true);
 // ca cố ý sai: latte mà thiếu sữa thì KHÔNG được ra latte
 eq("CA CỐ Ý SAI", drinkOf(make("hot", "shot")), "latte", true);
 

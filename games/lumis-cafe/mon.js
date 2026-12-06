@@ -69,23 +69,11 @@ export function tipFor(waited, n = 1) {
 }
 export const heartsFor = tipFor;   // số tim trên bong bóng = số xu tip nếu giao ngay lúc này
 
-// ca làm: 8:00 → 14:00, 30 giây thật = 1 giờ trong quán (cả ca 3 phút)
-export const OPEN = 8 * 60, CLOSE = 14 * 60, SEC_PER_HOUR = 30;
-export const SHIFT_SEC = ((CLOSE - OPEN) / 60) * SEC_PER_HOUR;
-export const MAX_QUEUE = 3;
-export const clockAt = (sec) => OPEN + Math.min(SHIFT_SEC, Math.max(0, sec)) * (60 / SEC_PER_HOUR);
-export function clockText(min) {
-  const h = Math.floor(min / 60), m = Math.floor(min % 60);
-  return `${h}:${String(m).padStart(2, "0")}`;
-}
-
 // số ngẫu nhiên có hạt giống, để mỗi ngày gọi món khác nhau mà kiểm bằng máy được
 export function rng(seed) {
   let s = seed >>> 0 || 1;
   return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
-// khoảng chờ tới khách kế tiếp (giây). Khách đầu tới sau 2 giây.
-export const nextGap = (r) => 9 + r() * 7;
 export const pickDrink = (r, menu = BASE_MENU) => menu[Math.floor(r() * menu.length)];
 // món khách gọi: 1 món, hoặc 2 món khác nhau (từ ngày 2, khoảng 1/3 số khách, khi quán bán từ 4 món trở lên)
 export const TWO_FROM_DAY = 2, TWO_CHANCE = 0.33, TWO_MIN_MENU = 4;
