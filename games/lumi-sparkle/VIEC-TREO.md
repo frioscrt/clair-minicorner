@@ -6,10 +6,16 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 - [ ] Các ý tớ đề xuất, Clair chưa chốt:
   - Số lượt sai và mốc cấp là tớ đặt tạm (xem dưới), Clair chơi thử rồi chỉnh.
+  - Góc "Nâng cấp & trang trí": món, giá, cấp mở là số tạm tớ đặt (chỉnh ở `goc.js`), chờ Clair duyệt.
   - Mua thêm hàng bằng xu (như kệ bên Lumi Boutique), khách quen Mira/Kai ghé, Juno nhắn tin.
 - [ ] Sau này Fashionista import `bo-suu-tap.js` + `lat-hinh.js` cho việc làm thêm ở tiệm giày của Lina (tin tuyển dụng).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (phiên 3): Thêm góc "Nâng cấp & trang trí" (Clair duyệt: mỗi game làm thêm một góc, theo mẫu Lumi Curl/Boutique, dùng chung `games/chung/goc-tiem*.js`).
+  - Nút tím "Nâng cấp & trang trí" trong bong bóng chào của Juno, cạnh "Bắt đầu ca". Màn toàn cảnh: trái là tiệm có Juno và Lina, chọn món thấy ngay; phải là sổ Trang trí / Nâng cấp.
+  - Trang trí 6 chỗ: tường (tim hồng 120, chấm bi tím 150, trời sao 250 cấp 2), sàn (caro tím 180, đá mài 300 cấp 2), đèn (cầu kính 120, mặt trăng 180, bóng disco 400 cấp 3), bảng hiệu (hồng 80, bạc hà 100, neon 300 cấp 2), cây mới (trầu bà 80, xương rồng tim 100, cọ nhỏ 200 cấp 2), thảm mới (chấm tím 90, ngôi sao 140, caro Y2K 220 cấp 2). Đồ mặc định vẽ y hệt tiệm cũ (đã so từng điểm ảnh). Tường và sàn đổi theo cả ở cảnh kệ quiz.
+  - Nâng cấp: máy ảnh mới 200 (chụp quảng cáo sai thêm 2 lần), sổ tay trend 250 (mỗi câu quiz gạch sẵn 1 món sai), đèn studio 400 cấp 2 (đầu màn chụp mọi thẻ lộ mặt 1,5 giây), màn LED 600 cấp 3 (+10 xu mỗi màn quảng cáo, có dòng riêng trên hoá đơn). Icon 16 × 16 ở `icon.js`.
+  - Ván thêm trường `corner`, đi theo file sao lưu; ván cũ vẫn chạy. Máy kiểm: 57 đạt (thêm 14 ca, có ca cố ý sai).
 - 06/12/2026 (phiên 2): Clair thấy ảnh pixel cắt từ người mẫu khó chọn, bảo dùng bản kho đồ vẽ. Giờ mọi ảnh món (kệ quiz, thẻ lật, ảnh quảng cáo) lấy icon vẽ sẵn của Fashionista `games/fashionista/icon/hinh/<ô>/<tên>.png` (đủ cả 170 món tiệm dùng). Icon nào thiếu hoặc tải hỏng thì tự lùi về ảnh cắt cũ (đã thử chặn icon giày: lùi đúng). Hàm `iconUrl` trong `nguoi.js`.
 - 06/12/2026: Bản đầu chơi được. Clair chốt 1A 2A 3A 4A, mục 5 ok.
   - Tên tiệm **Lumi Sparkle**, chủ là NPC mới **chị Juno** (gu street/y2k: tóc bob tím, hoodie lửng, khuyên vòng). Juno vẽ trong `nguoi.js`, chưa thêm vào danh sách NPC của Fashionista.
@@ -29,3 +35,4 @@ Game nhỏ thứ 6 của Mini Corner: Lina làm thêm ở tiệm giày, tất, p
 ## Đã xong
 - Bản đầu (06/12/2026, PR #84).
 - Ảnh món dùng icon kho đồ vẽ (06/12/2026).
+- Góc Nâng cấp & trang trí (06/12/2026, chờ Clair duyệt giá).
