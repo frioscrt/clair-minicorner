@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3aa3b0">
+<title>Lumis Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Lumis Café (Mốc 1): quán cà phê của Mira ở Port Lumi. Cùng kiểu giao diện B với Fashionista:
+   khung pixel viền đậm, bóng cứng, pastel, chữ VT323 cho cả Anh lẫn Việt, chỉ chơi màn hình ngang. */
+:root{--pxf:"VT323",monospace;color-scheme:light;--ink:#5a3a4a;--ink2:#8a6476;--cream:#fff6ea;--paper:#fffdf8;--pink:#ff8fab;--pink2:#ffc2d1;--butter:#ffd86b;--sea:#3aa3b0;--sea2:#2b7f8c;--lav:#c9b6ff;--shade:rgba(90,58,74,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#2a1c18;color:var(--ink);font:20px/1.3 var(--pxf);font-synthesis:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+.px,button,.btn{--f:var(--paper);background:var(--f);border:3px solid var(--ink);border-radius:10px;
+  box-shadow:inset 0 3px 0 0 rgba(255,255,255,.75),inset 0 -3px 0 0 rgba(90,58,74,.14),0 4px 0 0 var(--shade)}
+button,.btn{font:400 21px/1 var(--pxf);min-height:42px;padding:0 14px;margin:3px;color:var(--ink);cursor:pointer;letter-spacing:.3px;display:inline-flex;align-items:center;justify-content:center}
+button:active,.btn:active{transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
+button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-offset:5px}
+.pink{--f:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.butter{--f:var(--butter)}
+.sea{--f:var(--sea);color:#fff;text-shadow:0 2px 0 rgba(20,60,70,.4)}
+
+#game{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud .r{display:flex;gap:6px;align-items:center}
+.pill{--f:var(--cream);margin:3px;padding:5px 14px;font:400 26px/1.1 var(--pxf);display:flex;align-items:center;gap:10px}
+.pill small{font:400 18px var(--pxf);color:var(--ink2)}
+.coin-i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffd34a;box-shadow:inset -2px -2px 0 #e0a030,0 0 0 2px var(--ink);margin-right:2px}
+#hint{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:7px 16px;font:400 19px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:min(92vw,720px)}
+
+#sheet{position:fixed;inset:0;background:rgba(40,22,34,.5);display:grid;place-items:center;padding:16px;z-index:5}
+.card{--f:var(--cream);border-radius:16px;position:relative;padding:46px 22px 18px;max-width:600px;width:100%;max-height:calc(100dvh - 36px);overflow:auto;margin-top:10px}
+.card::before{content:"";position:absolute;inset:5px;border:2px solid var(--pink2);border-radius:10px;pointer-events:none}
+.card .ttl{position:absolute;top:-4px;left:22px;--f:var(--pink);color:#fff;font:400 23px/1 var(--pxf);padding:7px 14px;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.card h3{font:400 30px var(--pxf);margin:0 0 4px}
+.card p{margin:4px 0 12px;color:var(--ink2);font-size:19px}
+.card .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.recipes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.recipes div{--f:var(--paper);padding:8px 6px;text-align:center;font-size:19px}
+.recipes canvas{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto 2px}
+.recipes small{display:block;color:var(--ink2);font-size:16px;line-height:1.15}
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 18px;margin:6px 0 12px;font-size:22px}
+.sum b{font-weight:400;text-align:right}
+.sum .tot{border-top:2px dashed var(--pink2);padding-top:4px;font-size:26px}
+.menu{display:grid;grid-template-columns:minmax(170px,.8fr) 1.2fr;gap:16px}
+.menu .col{display:flex;flex-direction:column}
+.menu .col>*{width:calc(100% - 6px);justify-content:flex-start;padding-left:16px}
+.menu .info{--f:var(--paper);padding:12px 14px;margin:3px;align-self:start;font-size:18px;color:var(--ink2)}
+.menu .info p{margin:0 0 8px;font-size:18px}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:8px 16px;font:400 21px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8;border-radius:6px;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--sea);color:#fff6ea;place-items:center;text-align:center;padding:24px}
+#rotate b{display:block;font:400 34px var(--pxf);margin:12px 0 6px}
+#rotate .phone{width:48px;height:80px;border:5px solid #fff4e6;border-radius:10px;margin:auto;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rotate{display:grid}}
+@media (max-height:420px){.card{padding:42px 18px 12px}.card h3{font-size:26px}.pill{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="game" width="480" height="270" aria-label="Lumis Café. Mira behind the counter, customers waiting on the right."></canvas>
+<div class="hud">
+  <div class="pill px" id="clock">Day 1 <small>8:00</small></div>
+  <div class="r"><div class="pill px" id="coins"><span class="coin-i"></span><span id="coinN">0</span></div><button id="menuBtn" data-t="menu">Menu</button></div>
+</div>
+<p id="hint" class="px" hidden></p>
+<div id="sheet" hidden><div class="card px" id="sheetCard" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<div id="rotate" role="alert"><div><div class="phone"></div><b data-t="rotateT">Turn your device sideways</b><span data-t="rotateS">Lumis Café plays in landscape.</span></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { QW, QH, MIRA, SLOTS_X, DOOR_X, FLOOR, SPOTS, CUP_SPOT, hit, drawRoom, drawCounter, drawStations, drawCup, drawBubble, drawFloat, drinkIcon } from "./quan.js";
+import { DRINKS, drinkOf, addPart, tipFor, heartsFor, SHIFT_SEC, MAX_QUEUE, clockAt, clockText, rng, nextGap, pickDrink, summary } from "./mon.js";
+import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
+import { tr, pick, getLang, setLang } from "./chu.js";
+import { miraPic, randomLook, guestPic, W, H } from "./nguoi.js";
+
+const $ = (id) => document.getElementById(id);
+const cv = $("game"), g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+
+// ---------- ván ----------
+let save = NEW_SAVE;
+try { save = readSave(JSON.parse(localStorage.getItem(KEY))) || NEW_SAVE; } catch (e) {}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+// ---------- ca làm ----------
+let shift = null;   // { sec, nextAt, r, guests, served, closing, done }
+let cup = null, pour = null, floats = [], miraHappy = 0, gid = 0;
+function newShift() {
+  shift = { sec: 0, nextAt: 2, r: rng(save.day * 7919 + 13), guests: [], served: [], closing: false, done: false };
+  cup = null; pour = null; floats = [];
+}
+const inLine = () => shift ? shift.guests.filter((x) => x.state !== "out") : [];
+
+function spawn() {
+  const r = shift.r, look = randomLook(r);
+  shift.guests.push({ id: ++gid, look, drink: pickDrink(r), x: DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 });
+}
+
+// ---------- nền tĩnh vẽ một lần ----------
+const room = document.createElement("canvas"); room.width = QW; room.height = QH;
+drawRoom(room.getContext("2d"));
+
+// ---------- vòng lặp ----------
+let last = performance.now(), paused = false;
+const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get("speed") || 1));   // ?speed=10 để thử nhanh
+function step(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (shift && !shift.done && !paused && $("sheet").hidden) tick(dt * SPEED, now);
+  draw(now);
+  requestAnimationFrame(step);
+}
+function tick(dt, now) {
+  shift.sec += dt;
+  if (!shift.closing && shift.sec >= SHIFT_SEC) shift.closing = true;
+  if (!shift.closing && shift.sec >= shift.nextAt) {
+    if (inLine().length < MAX_QUEUE) { spawn(); shift.nextAt = shift.sec + nextGap(shift.r); }
+    else shift.nextAt = shift.sec + 2;
+  }
+  // khách đi tới chỗ xếp hàng, khách xong thì đi ra cửa
+  const line = inLine();
+  for (const gst of shift.guests) {
+    const target = gst.state === "out" ? DOOR_X + 4 : SLOTS_X[line.indexOf(gst)];
+    const d = target - gst.x, sp = 70 * dt;
+    gst.x += Math.abs(d) <= sp ? d : Math.sign(d) * sp;
+    if (gst.state === "in" && Math.abs(target - gst.x) < 1) gst.state = "wait";
+    if (gst.state === "out" && Math.abs(target - gst.x) < 1) gst.fade -= dt * 3;
+  }
+  shift.guests = shift.guests.filter((x) => x.fade > 0);
+  if (pour && now >= pour.until) { cup = pour.cup; pour = null; }
+  if (shift.closing && !shift.guests.length && !pour) { shift.done = true; setTimeout(showSummary, 700); }
+  updateHud();
+}
+
+function draw(now) {
+  g.drawImage(room, 0, 0);
+  g.drawImage(miraPic(now < miraHappy ? "happy" : "smile"), MIRA.x, MIRA.y);
+  drawCounter(g);
+  drawStations(g, now, pour, highlights());
+  drawCup(g, pour ? pour.cup : cup);
+  if (shift) {
+    const order = [...shift.guests].sort((a, b) => b.x - a.x);
+    for (const gst of order) {
+      g.globalAlpha = Math.max(0, gst.fade);
+      g.drawImage(guestPic(gst, exprOf(gst)), Math.round(gst.x), FLOOR - H);
+      g.globalAlpha = 1;
+    }
+    for (const gst of order) if (gst.state === "wait") drawBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 30, gst.drink, heartsFor(shift.sec - gst.since), shift.sec < gst.oops);
+  }
+  floats = floats.filter((f) => now - f.t0 < 1200);
+  for (const f of floats) drawFloat(g, f.s, f.x, Math.round(f.y - (now - f.t0) / 40), f.col);
+}
+function exprOf(gst) {
+  if (gst.state === "out") return gst.tip >= 3 ? "inLove" : gst.tip >= 1 ? "happy" : "smile";
+  if (shift.sec < gst.oops) return "confused";
+  return heartsFor(shift.sec - gst.since) <= 0 ? "bored" : "smile";
+}
+// gợi ý bước kế tiếp cho khách đứng đầu hàng: sáng chỗ cần chạm
+function highlights() {
+  if (!shift || pour) return null;
+  const front = inLine().find((x) => x.state === "wait");
+  if (!front) return null;
+  const d = DRINKS[front.drink];
+  if (!cup) return [d.cup === "hot" ? "mug" : "icedCup"];
+  if (cup.cup !== d.cup) return ["bin"];
+  const need = d.parts.filter((p) => !cup.parts.includes(p));
+  if (cup.parts.some((p) => !d.parts.includes(p))) return ["bin"];
+  return need.length ? need : null;
+}
+
+// ---------- chạm ----------
+function toScene(e) {
+  const b = cv.getBoundingClientRect(), s = Math.min(b.width / QW, b.height / QH);
+  return [(e.clientX - b.left - (b.width - QW * s) / 2) / s, (e.clientY - b.top - (b.height - QH * s) / 2) / s];
+}
+cv.addEventListener("pointerdown", (e) => {
+  if (!shift || shift.done) return;
+  const [x, y] = toScene(e);
+  // khách: chạm người hoặc bong bóng
+  const gst = inLine().filter((k) => x >= k.x + 14 && x < k.x + 58 && y >= FLOOR - H - 32 && y < FLOOR).sort((a, b) => a.x - b.x)[0];
+  if (gst) return serve(gst);
+  if (pour) return toast(tr("pouring"));
+  if (hit(SPOTS.bin, x, y)) { if (cup) { cup = null; toast(tr("tossed")); } return; }
+  if (hit(SPOTS.mug, x, y) || hit(SPOTS.icedCup, x, y)) {
+    if (cup) return toast(tr("hasCup"));
+    cup = { cup: hit(SPOTS.mug, x, y) ? "hot" : "iced", parts: [] }; updateHud(); return;
+  }
+  for (const part of ["shot", "milk", "ice"]) if (hit(SPOTS[part], x, y)) {
+    if (cup && cup.cup === "hot" && part === "ice") return toast(tr("hotIce"));
+    const r = addPart(cup, part);
+    if (!r.ok) return toast(r.why === "twice" ? tr("twice", { p: tr("parts." + part) }) : tr(r.why));
+    pour = { part, cup: r.cup, until: performance.now() + (part === "shot" ? 900 : 500) };
+    return;
+  }
+});
+function serve(gst) {
+  if (gst.state !== "wait") return;
+  if (!cup || pour) { toast(tr("tapOrder", { d: tr("drinks." + gst.drink) })); return; }
+  if (drinkOf(cup) !== gst.drink) { gst.oops = shift.sec + 1.6; toast(pick(tr("wrong"))); return; }
+  const tip = tipFor(shift.sec - gst.since), price = DRINKS[gst.drink].price;
+  shift.served.push({ drink: gst.drink, tip });
+  gst.state = "out"; gst.tip = tip; cup = null;
+  miraHappy = performance.now() + 900;
+  const cx = gst.x + W / 2, t0 = performance.now();
+  floats.push({ s: "+" + price, x: cx, y: FLOOR - H - 18, t0, col: "#ffd86b" });
+  if (tip) floats.push({ s: "+" + tip + " TIP", x: cx, y: FLOOR - H - 2, t0: t0 + 150, col: "#ff8fab" });
+  toast(pick(tr("thanks")));
+  updateHud();
+}
+
+// ---------- chữ trên màn hình ----------
+let lastHud = "";
+function updateHud() {
+  const today = shift ? summary(shift.served).total : 0;
+  const min = shift ? clockAt(shift.sec) : clockAt(0);
+  let hint = "";
+  if (shift && !shift.done) {
+    const waiting = inLine().some((x) => x.state === "wait");
+    const c = pour ? pour.cup : cup;
+    if (c) { const id = drinkOf(c); hint = c.parts.length ? tr("hCup", { c: id ? tr("drinks." + id) : [tr("cups." + c.cup), ...c.parts.map((p) => tr("parts." + p))].join(" + ") }) : tr("hEmpty"); }
+    else if (waiting) hint = tr("hNoCup");
+    else hint = shift.closing ? tr("hClosing") : tr("hIdle");
+  }
+  const key = [save.day, Math.floor(min), save.coins + today, hint, getLang()].join("|");
+  if (key === lastHud) return; lastHud = key;
+  $("clock").innerHTML = `${tr("day", { n: save.day })} <small>${clockText(min)}</small>`;
+  $("coinN").textContent = save.coins + today;
+  $("hint").hidden = !hint; $("hint").textContent = hint;
+}
+function translate() {
+  document.documentElement.lang = getLang();
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = tr(el.dataset.t);
+  lastHud = ""; updateHud();
+}
+let tt = 0;
+function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1600); }
+
+// ---------- hộp thoại ----------
+let onClose = null;
+function sheet(html, close = null) { $("sheetCard").innerHTML = html; $("sheet").hidden = false; onClose = close; const b = $("sheetCard").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+function closeSheet() { $("sheet").hidden = true; const f = onClose; onClose = null; if (f) f(); }
+$("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") && onClose !== "lock") closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
+
+function recipeHtml() {
+  return `<div class="recipes">${Object.keys(DRINKS).map((id) => {
+    const d = DRINKS[id], parts = [d.cup === "hot" ? tr("rMug") : tr("rIced"), ...d.parts.map((p) => tr({ shot: "rShot", milk: "rMilk", ice: "rIce" }[p]))];
+    return `<div class="px"><canvas width="14" height="14" data-icon="${id}"></canvas>${tr("drinks." + id)}<small>${parts.join(" + ")}</small><small>${d.price} ${tr("coins").toLowerCase()}</small></div>`;
+  }).join("")}</div>`;
+}
+function paintIcons() { for (const c of $("sheetCard").querySelectorAll("canvas[data-icon]")) drinkIcon(c.getContext("2d"), c.dataset.icon, 0, 0); }
+
+function showOpen() {
+  sheet(`<div class="ttl px">${tr("title")}</div><h3>${tr("openT", { n: save.day })}</h3><p>${tr("openP")}</p>
+    <h4 style="font:400 22px var(--pxf);margin:6px 0 2px">${tr("recipes")}</h4>${recipeHtml()}
+    <div class="row"><button class="pink" data-open>${tr("openBtn")}</button><button data-menu>${tr("menu")}</button></div>`, "lock");
+  paintIcons();
+  $("sheetCard").querySelector("[data-open]").onclick = () => { newShift(); onClose = null; closeSheet(); updateHud(); };
+  $("sheetCard").querySelector("[data-menu]").onclick = () => showMenu(showOpen);
+}
+function showSummary() {
+  const s = summary(shift.served), best = s.total > save.best && save.day > 1;
+  sheet(`<div class="ttl px">${tr("sumT")}</div><h3>${tr("sumP", { n: save.day })}</h3>
+    <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("sales")}</span><b>${s.sales}</b><span>${tr("tips")}</span><b>${s.tips}</b>
+    <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
+    ${best ? `<p>★ ${tr("best")}</p>` : ""}
+    <div class="row"><button class="pink" data-next>${tr("nextDay")}</button></div>`, "lock");
+  $("sheetCard").querySelector("[data-next]").onclick = () => {
+    save = endDay(save, s); persist(); shift = null; onClose = null; closeSheet(); updateHud(); showOpen();
+  };
+}
+function backupNote() {
+  let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
+  const d = daysSince(Date.now(), at);
+  if (d == null) return tr("bkNone");
+  return (d <= 0 ? tr("bkToday") : d === 1 ? tr("bkYest") : tr("bkDays", { n: d })) + (d >= 7 ? tr("bkOld") : "");
+}
+function showMenu(back = null) {
+  sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
+      <button class="pink" data-back>${tr("back")}</button>
+      <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
+      <button data-lang>${tr("lang")}</button><a class="btn" href="../../">${tr("home")}</a></div>
+    <div class="info px"><p>${tr("menuInfo", { d: save.day, c: save.coins, s: save.served })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift && !shift.done ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
+  const q = (s) => $("sheetCard").querySelector(s);
+  q("[data-back]").onclick = closeSheet;
+  q("[data-save]").onclick = saveBackup;
+  q("[data-load]").onclick = () => $("restoreFile").click();
+  q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); showMenu(back); };
+}
+$("menuBtn").onclick = () => showMenu(!shift ? showOpen : shift.done ? showSummary : null);
+
+async function saveBackup() {
+  const name = backupName(), file = new File([backupText(save)], name, { type: "application/json" });
+  const done = (msg) => { try { localStorage.setItem(BACKUP_AT, Date.now()); } catch (e) {} toast(msg); };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Lumis Café backup" }); done(tr("bkSaved")); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  done(tr("bkFile"));
+}
+$("restoreFile").addEventListener("change", () => {
+  const f = $("restoreFile").files[0]; $("restoreFile").value = ""; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const d = parseBackup(String(r.result));
+    if (!d) { toast(tr("bkBad")); return; }
+    sheet(`<div class="ttl px">${tr("bkTitle")}</div><h3>${tr("bkQ")}</h3><p>${tr("bkP", { d: d.day, c: d.coins })}<br>${tr("bkWarn")}${shift ? " " + tr("midShift") : ""}</p>
+      <div class="row"><button class="pink" data-yes>${tr("bkYes")}</button><button data-no>${tr("no")}</button></div>`, "lock");
+    $("sheetCard").querySelector("[data-yes]").onclick = () => { save = makeSave(d); persist(); shift = null; onClose = null; closeSheet(); toast(tr("bkOpened")); updateHud(); showOpen(); };
+    $("sheetCard").querySelector("[data-no]").onclick = () => { onClose = null; closeSheet(); if (!shift) showOpen(); };
+  };
+  r.readAsText(f);
+});
+
+document.addEventListener("visibilitychange", () => { paused = document.hidden; last = performance.now(); });
+
+translate();
+showOpen();
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

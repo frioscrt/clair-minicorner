@@ -1,0 +1,197 @@
+// Vẽ quán Lumis Café bằng canvas 2D, pixel, nhìn ngang (Mốc 1).
+// Khung cảnh rộng QW × QH điểm ảnh, phóng to cho vừa màn hình (giữ nét pixel).
+// Trái: Mira đứng sau quầy, trên quầy là đồ pha chế. Phải: khách đứng xếp hàng, cửa ra vào ở góc phải.
+// Người (Mira, khách) vẽ bằng drawLina của Fashionista, khung 72 × 144.
+
+export const QW = 480, QH = 270;
+export const COUNTER_Y = 172;                       // mặt quầy
+export const FLOOR = 266;                           // chân khách
+export const MIRA = { x: 34, y: 76 };
+export const SLOTS_X = [304, 356, 408];             // chỗ đứng xếp hàng (mép trái hình 72 × 144), 0 = sát quầy
+export const DOOR_X = 430;
+export const CUP_SPOT = { x: 56, y: 140 };          // ly đang pha đặt trên khay trước mặt Mira (vẽ to gấp đôi)
+
+// vùng chạm trên quầy [x, y, rộng, cao]; rộng rãi hơn hình để dễ chạm trên điện thoại
+export const SPOTS = {
+  bin: [0, 140, 30, 50],
+  mug: [126, 136, 28, 54],
+  icedCup: [154, 136, 26, 54],
+  shot: [182, 108, 56, 82],
+  milk: [238, 132, 28, 58],
+  ice: [266, 140, 34, 50],
+};
+export const hit = (r, x, y) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+
+export function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+
+// ---------- chữ pixel 3 × 5 (chép từ Fashionista song/pho.js, thêm vài chữ) ----------
+const FONT = {
+  A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110", E: "111100110100111",
+  F: "111100110100100", I: "111010010010111", L: "100100100100111", M: "1000111011101011000110001", N: "1000111001101011001110001",
+  O: "010101101101010", P: "110101110100100", S: "011100010001110", T: "111010010010010", U: "101101101101111", H: "101101111101101",
+  G: "011100101101011", W: "1000110001101011010101010", K: "101101110101101", V: "101101101101010", R: "110101110101101", Y: "101101010010010",
+  " ": "000000000000000", "'": "010010000000000", "+": "000010111010000",
+  0: "111101101101111", 1: "010110010010111", 2: "110001010100111", 3: "111001011001111", 4: "101101111001001",
+  5: "111100111001111", 6: "111100111101111", 7: "111001010010010", 8: "111101111101111", 9: "111101111001111",
+};
+export function pixText(g, s, x, y, col, k = 1) {
+  g.fillStyle = col;
+  for (const ch of s) {
+    const f = FONT[ch] || FONT[" "], w = f.length / 5;
+    for (let i = 0; i < f.length; i++) if (f[i] === "1") g.fillRect(x + (i % w) * k, y + Math.floor(i / w) * k, k, k);
+    x += (w + 1) * k;
+  }
+}
+export const pixWidth = (s, k = 1) => [...s].reduce((n, ch) => n + ((FONT[ch] || FONT[" "]).length / 5 + 1) * k, 0) - k;
+
+// ---------- món nhỏ (bong bóng gọi món, bảng menu): khung 14 × 14 ----------
+export function drinkIcon(g, id, x, y) {
+  if (id === "iced") {
+    R(g, x + 9, y, 2, 4, "#ff8fab");                                   // ống hút
+    R(g, x + 2, y + 3, 10, 2, "#5a3a4a");                              // nắp
+    for (let i = 0; i < 9; i++) { const w = 8 - Math.floor(i / 4); R(g, x + 7 - Math.ceil(w / 2) - 0, y + 5 + i, w + 1, 1, i < 2 ? "#e9fbff" : "#9a6a48"); }
+    R(g, x + 4, y + 7, 2, 2, "#ffffff"); R(g, x + 7, y + 9, 2, 2, "#ffffff");
+    return;
+  }
+  const small = id === "espresso";
+  const w = small ? 8 : 10, h = small ? 6 : 8, cx = x + (small ? 3 : 1), cy = y + 14 - h - 2;
+  R(g, cx, cy, w, h, "#ffffff"); R(g, cx, cy + h - 1, w, 1, "#e6d6c6");
+  R(g, cx + w, cy + 1, 2, 1, "#ffffff"); R(g, cx + w + 1, cy + 1, 1, 3, "#ffffff"); R(g, cx + w, cy + 3, 2, 1, "#ffffff");
+  R(g, cx + 1, cy, w - 2, 2, small ? "#5a3428" : "#e8c79a");
+  if (!small) { R(g, cx + 4, cy, 2, 1, "#fff6ea"); }
+  R(g, x, y + 12, 14, 2, "#e6d6c6");                                   // đĩa lót
+}
+
+// ---------- căn quán (phần đứng yên, vẽ một lần) ----------
+export function drawRoom(g) {
+  // tường kem sọc vàng bơ như mặt tiền quán ngoài phố
+  R(g, 0, 0, QW, 158, "#ffe7a6");
+  for (let y = 10; y < 140; y += 10) R(g, 0, y, QW, 1, "#f6dc94");
+  R(g, 0, 0, QW, 6, "#8f5f3c"); R(g, 0, 6, QW, 2, "#b07a50");
+  // ốp chân tường xanh biển
+  R(g, 0, 138, QW, 20, "#3aa3b0"); R(g, 0, 138, QW, 2, "#2b7f8c");
+  for (let x = 6; x < QW; x += 16) R(g, x, 142, 8, 14, "#4fb7c3");
+  // sàn gỗ
+  R(g, 0, 158, QW, QH - 158, "#c98d5e");
+  for (let y = 166; y < QH; y += 12) R(g, 0, y, QW, 1, "#b47a4e");
+  for (let y = 158, r = 0; y < QH; y += 12, r++) for (let x = (r % 2) * 30; x < QW; x += 60) R(g, x, y, 1, 12, "#b47a4e");
+  R(g, 0, 158, QW, 2, "#a96f45");
+
+  // kệ sau lưng Mira: hũ cà phê, chậu cây
+  R(g, 8, 34, 124, 4, "#8f5f3c"); R(g, 8, 38, 124, 2, "#6e4630");
+  for (const [x, c] of [[14, "#ff8fab"], [32, "#ffd86b"], [50, "#c9b6ff"]]) { R(g, x, 18, 12, 16, "#fff6ea"); R(g, x, 18, 12, 4, c); R(g, x + 2, 26, 8, 6, "#8a5a3c"); }
+  R(g, 98, 24, 14, 10, "#e0913a"); R(g, 100, 12, 4, 12, "#3fae86"); R(g, 104, 8, 4, 16, "#4fc49a"); R(g, 108, 14, 3, 10, "#3fae86");
+  R(g, 116, 22, 12, 12, "#ffffff"); R(g, 118, 24, 8, 3, "#5a3428");
+
+  // bảng menu phấn
+  const bx = 150, by = 14, bw = 140, bh = 72;
+  R(g, bx - 4, by - 4, bw + 8, bh + 8, "#8f5f3c"); R(g, bx, by, bw, bh, "#3d4f86"); R(g, bx, by, bw, 2, "#5d6fa6");
+  const t = "LUMIS CAFE", tw = pixWidth(t, 2);
+  pixText(g, t, bx + Math.floor((bw - tw) / 2), by + 6, "#fff6ea", 2);
+  R(g, bx + 10, by + 20, bw - 20, 1, "#7d8fc6");
+  [["espresso", "8"], ["latte", "12"], ["iced", "10"]].forEach(([id, p], i) => {
+    const yy = by + 26 + i * 15;
+    R(g, bx + 30, yy, 18, 14, "#fff6ea"); drinkIcon(g, id, bx + 32, yy);
+    for (let d = 0; d < 9; d++) R(g, bx + 54 + d * 6, yy + 7, 2, 1, "#7d8fc6");
+    pixText(g, p, bx + 112 - pixWidth(p, 2), yy + 2, "#ffd86b", 2);
+  });
+  // đèn thả
+  for (const lx of [138, 304]) { R(g, lx, 8, 1, 10, "#5a3a4a"); R(g, lx - 6, 18, 13, 6, "#ff8fab"); R(g, lx - 2, 24, 5, 2, "#fff4b0"); }
+
+  // cửa sổ nhìn ra phố
+  R(g, 314, 34, 84, 76, "#8f5f3c"); R(g, 318, 38, 76, 68, "#bfe8ff");
+  R(g, 318, 86, 76, 20, "#ffd6e2"); R(g, 318, 96, 76, 10, "#c98d5e");
+  R(g, 355, 38, 2, 68, "#8f5f3c"); R(g, 318, 70, 76, 2, "#8f5f3c");
+  R(g, 322, 42, 3, 18, "#ffffff"); R(g, 328, 42, 2, 10, "#ffffff");
+  R(g, 310, 108, 92, 5, "#b07a50");
+  for (const [dx, c] of [[4, "#ff8fab"], [16, "#ffd86b"], [70, "#ff8fab"], [80, "#c9b6ff"]]) { R(g, 312 + dx, 100, 6, 8, "#ffffff"); R(g, 312 + dx, 96, 6, 4, c); }
+
+  // cửa ra vào có chuông
+  R(g, DOOR_X - 2, 46, 48, 112, "#8f5f3c"); R(g, DOOR_X + 2, 50, 40, 108, "#a8d8e6");
+  R(g, DOOR_X + 2, 104, 40, 54, "#8f5f3c"); R(g, DOOR_X + 6, 108, 32, 46, "#b07a50");
+  R(g, DOOR_X + 6, 54, 3, 30, "#ffffff"); R(g, DOOR_X + 34, 120, 4, 4, "#ffd86b");
+  R(g, DOOR_X + 21, 40, 2, 6, "#5a3a4a"); R(g, DOOR_X + 18, 46, 8, 5, "#ffd86b"); R(g, DOOR_X + 21, 51, 2, 1, "#e0a030");
+  // biển "OPEN" treo cửa
+  R(g, DOOR_X + 8, 62, 28, 13, "#fff6ea"); R(g, DOOR_X + 8, 62, 28, 1, "#ff8fab");
+  pixText(g, "OPEN", DOOR_X + 9, 66, "#e0485e", 1);
+}
+
+// ---------- quầy (vẽ sau Mira để che chân) ----------
+export function drawCounter(g) {
+  R(g, 0, COUNTER_Y + 12, 300, QH - COUNTER_Y - 12, "#fff6ea");
+  for (let x = 4; x < 300; x += 24) { R(g, x, COUNTER_Y + 18, 18, QH - COUNTER_Y - 24, "#ffd6e2"); R(g, x, COUNTER_Y + 18, 18, 2, "#ffc2d1"); }
+  R(g, 0, QH - 6, 300, 6, "#e6c9a8");
+  R(g, 298, COUNTER_Y, 4, QH - COUNTER_Y, "#8f5f3c");
+  R(g, 0, COUNTER_Y, 302, 12, "#e9c8a0"); R(g, 0, COUNTER_Y, 302, 2, "#fff0dc"); R(g, 0, COUNTER_Y + 10, 302, 2, "#b07a50");
+}
+
+// ---------- đồ trên quầy ----------
+// now: mili giây, để máy pha có hơi nước khi đang rót; pour = { part, until } hoặc null
+export function drawStations(g, now, pour, hl) {
+  const Y = COUNTER_Y;
+  // thùng rác
+  R(g, 4, Y - 22, 20, 22, "#9aa4b8"); R(g, 2, Y - 25, 24, 4, "#7a8498"); R(g, 11, Y - 28, 6, 3, "#7a8498");
+  for (const x of [8, 13, 18]) R(g, x, Y - 18, 2, 14, "#7a8498");
+  // chồng cốc sứ
+  for (let i = 0; i < 3; i++) { const y = Y - 10 - i * 9; R(g, 130, y, 18, 9, "#ffffff"); R(g, 130, y + 8, 18, 1, "#e6d6c6"); R(g, 148, y + 2, 3, 5, "#ffffff"); R(g, 132, y + 2, 14, 1, "#ffc2d1"); }
+  // chồng ly đá trong
+  for (let i = 0; i < 4; i++) { const y = Y - 26 + i * 3; R(g, 158, y, 16, 3, i % 2 ? "#cfeef6" : "#e6fbff"); }
+  R(g, 160, Y - 14, 12, 14, "#d6f2f8"); R(g, 158, Y - 28, 16, 2, "#5a3a4a");
+  // máy pha espresso hồng
+  R(g, 186, Y - 58, 48, 10, "#e0708f"); R(g, 188, Y - 60, 44, 2, "#ff9fb8");
+  R(g, 188, Y - 48, 44, 34, "#ff8fab"); R(g, 190, Y - 46, 4, 30, "#ffc2d1");
+  R(g, 200, Y - 42, 20, 10, "#fff6ea"); R(g, 202, Y - 40, 7, 6, "#5a3a4a"); R(g, 211, Y - 40, 7, 6, "#5a3a4a");   // mặt đồng hồ áp suất
+  R(g, 204, Y - 14, 12, 4, "#5a3a4a"); R(g, 207, Y - 10, 6, 3, "#3a2a2a");                                     // vòi
+  R(g, 222, Y - 16, 12, 3, "#5a3a4a"); R(g, 230, Y - 22, 3, 8, "#5a3a4a");                                    // tay cầm
+  R(g, 192, Y - 4, 36, 4, "#9aa4b8"); R(g, 190, Y - 2, 40, 2, "#7a8498");                                     // khay hứng
+  if (pour && pour.part === "shot") {
+    R(g, 209, Y - 7, 2, 5, "#5a3428");
+    const p = Math.floor(now / 160) % 3; R(g, 196 + p * 2, Y - 66 - p, 3, 3, "#ffffff"); R(g, 216 - p, Y - 70 + p, 3, 3, "#ffffff");
+  }
+  // bình sữa
+  R(g, 242, Y - 26, 18, 26, "#ffffff"); R(g, 244, Y - 30, 14, 4, "#ffffff"); R(g, 246, Y - 34, 10, 4, "#4f8fd8");
+  R(g, 244, Y - 18, 14, 8, "#bfe0ff"); R(g, 248, Y - 16, 6, 4, "#ffffff"); R(g, 242, Y - 1, 18, 1, "#e6d6c6");
+  if (pour && pour.part === "milk") { const p = Math.floor(now / 120) % 2; R(g, 250, Y - 40 - p * 2, 2, 2, "#ffffff"); }
+  // xô đá
+  R(g, 268, Y - 16, 26, 16, "#c4ccd8"); R(g, 266, Y - 18, 30, 3, "#9aa4b8"); R(g, 270, Y - 12, 22, 2, "#dde3ec");
+  for (const [dx, dy] of [[4, -22], [10, -24], [16, -21], [21, -23]]) { R(g, 266 + dx, Y + dy, 5, 5, "#e9fbff"); R(g, 266 + dx, Y + dy, 5, 1, "#ffffff"); }
+  if (pour && pour.part === "ice") { const p = Math.floor(now / 100) % 2; R(g, 276 + p * 4, Y - 30, 4, 4, "#e9fbff"); }
+  // khay đặt ly đang pha
+  R(g, CUP_SPOT.x - 4, Y - 4, 36, 4, "#b07a50"); R(g, CUP_SPOT.x - 4, Y - 4, 36, 1, "#d7a67a");
+  // chỗ đang sáng (gợi ý bước kế tiếp)
+  if (hl) for (const k of hl) { const r = SPOTS[k]; if (!r) continue; const a = 0.25 + 0.2 * Math.sin(now / 220); g.globalAlpha = a; R(g, r[0] + 2, Y + 2, r[2] - 4, 3, "#fff4b0"); g.globalAlpha = 1; }
+}
+
+// ly đang pha, vẽ to gấp k lần trên khay
+export function drawCup(g, cup, x = CUP_SPOT.x, y = CUP_SPOT.y, k = 2) {
+  if (!cup) return;
+  const P = (px, py, w, h, c) => R(g, x + px * k, y + py * k, w * k, h * k, c);
+  const has = (p) => cup.parts.includes(p);
+  if (cup.cup === "hot") {
+    P(1, 6, 12, 10, "#ffffff"); P(1, 15, 12, 1, "#e6d6c6"); P(13, 8, 2, 1, "#ffffff"); P(14, 8, 1, 5, "#ffffff"); P(13, 12, 2, 1, "#ffffff");
+    P(2, 9, 10, 1, "#ffc2d1");
+    const fill = has("shot") && has("milk") ? "#c98d5e" : has("shot") ? "#5a3428" : has("milk") ? "#fffaf0" : null;
+    if (fill) { P(2, 6, 10, 2, fill); if (has("milk") && has("shot")) { P(5, 6, 4, 1, "#fff6ea"); P(6, 7, 2, 1, "#fff6ea"); } }
+    else P(2, 6, 10, 1, "#efe3d4");
+  } else {
+    P(9, 0, 2, 6, "#ff8fab");
+    P(1, 3, 12, 2, "#5a3a4a");
+    const fill = has("shot") ? (has("milk") ? "#c98d5e" : "#7a4a2a") : has("milk") ? "#fffaf0" : null;
+    for (let i = 0; i < 11; i++) { const w = 10 - Math.floor(i / 4), lx = 7 - Math.ceil(w / 2); P(lx, 5 + i, w + 1, 1, fill && i >= 2 ? fill : "#e2f6fb"); }
+    if (has("ice")) { P(3, 8, 3, 3, "#ffffff"); P(7, 10, 3, 3, "#ffffff"); P(5, 13, 2, 2, "#ffffff"); }
+  }
+}
+
+// bong bóng gọi món trên đầu khách: món, tim (= tip còn lại), dấu "!" khi vừa giao nhầm
+export function drawBubble(g, cx, y, drink, hearts, oops) {
+  const x = cx - 15;
+  R(g, x, y, 30, 26, "#5a3a4a"); R(g, x + 2, y + 2, 26, 22, "#ffffff"); R(g, x + 1, y + 1, 28, 24, "#5a3a4a"); R(g, x + 2, y + 2, 26, 22, "#ffffff");
+  R(g, cx - 3, y + 26, 6, 2, "#5a3a4a"); R(g, cx - 1, y + 28, 2, 2, "#5a3a4a"); R(g, cx - 2, y + 25, 4, 2, "#ffffff");
+  drinkIcon(g, drink, x + 8, y + 3);
+  for (let i = 0; i < 3; i++) heart(g, x + 6 + i * 7, y + 18, i < hearts ? "#ff6f91" : "#e8dde2");
+  if (oops) { R(g, x + 26, y - 6, 8, 12, "#e0485e"); R(g, x + 29, y - 4, 2, 5, "#ffffff"); R(g, x + 29, y + 2, 2, 2, "#ffffff"); }
+}
+function heart(g, x, y, c) { R(g, x, y, 2, 2, c); R(g, x + 3, y, 2, 2, c); R(g, x, y + 1, 5, 2, c); R(g, x + 1, y + 3, 3, 1, c); R(g, x + 2, y + 4, 1, 1, c); }
+
+// chữ bay lên (xu, tip) bằng chữ pixel
+export function drawFloat(g, s, x, y, col) { const w = pixWidth(s, 2); pixText(g, s, x - (w >> 1) + 1, y + 1, "#5a3a4a", 2); pixText(g, s, x - (w >> 1), y, col, 2); }

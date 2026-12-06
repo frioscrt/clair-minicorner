@@ -170,9 +170,10 @@ export function drawStreet(season = "spring") {
   R(g, 684, 0, 252, 160, "#ffe7a6");
   for (let y = 8; y < 160; y += 10) R(g, 684, y, 252, 1, "#f6dc94");
   R(g, 680, 0, 260, 5, "#8f5f3c");
-  const cs = "CAFE", cw = pixWidth(cs, 4);
-  R(g, 856 - 48, 8, 96, 32, "#3d4f86"); R(g, 856 - 48, 8, 96, 2, "#5d6fa6"); R(g, 856 - 48, 38, 96, 2, "#2a3560");
-  pixText(g, cs, 856 - Math.floor(cw / 2), 14, "#fff6ea", 4);
+  // Clair đặt tên quán 06/12: Lumis Café (cũng là tên game quán cà phê riêng của Mira trên Mini Corner)
+  const cs = "LUMIS CAFE", cw = pixWidth(cs, 3);
+  R(g, 856 - 68, 8, 136, 32, "#3d4f86"); R(g, 856 - 68, 8, 136, 2, "#5d6fa6"); R(g, 856 - 68, 38, 136, 2, "#2a3560");
+  pixText(g, cs, 856 - Math.floor(cw / 2), 17, "#fff6ea", 3);
   R(g, 686, 44, 248, 3, "#2b7f8c");
   for (let x = 688; x < 934; x += 16) { R(g, x, 47, 8, 13, "#3aa3b0"); R(g, x + 8, 47, 8, 13, "#fff6ea"); }
   R(g, 686, 60, 248, 2, "#2b7f8c");
