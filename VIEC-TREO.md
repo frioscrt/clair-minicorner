@@ -20,7 +20,6 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
   - Thêm vào bước bàn giao (skill `/ban-giao` ở repo `tools`) một dòng: có tờ tham khảo mới thì ghi vào bảng.
 - [ ] 06/12 · **Sửa README** (theo đề xuất mục 6): README đang lỗi thời (chỉ kể 3 game, gọi trang chính là "trang tạm"). Kể đủ các game, các thư mục chung (`thiet-ke/`, `games/chung/`, `assets/`), trỏ tới file này; khi làm icon thì thêm vài dòng về icon/manifest vào README (không tạo file hướng dẫn riêng). Có thể làm chung phiên với việc trên.
 - [ ] 06/12 · **Âm thanh cho 5 game Port Lumi** (Fashionista + 4 tiệm). Clair muốn **hay và phong phú, có cả tiếng Lina di chuyển** (bước chân). Hướng đã đánh giá: một bộ tiếng giao diện dùng chung `games/chung/am-thanh.js` (bấm, mở/đóng, mua, nhận xu, lên cấp, thông báo, công tắc Tiếng/Nhạc) + tiếng riêng từng game (máy pha, đá, rót nước; móc áo, vải; kéo, máy sấy, xịt nước; bước chân Lina) + nhạc nền riêng. Sunny Farm và Your Idol (Góc riêng) giữ tiếng của chúng. Chưa chốt: thời điểm (Claude đề xuất sau Fashionista 3.3c) và tiếng tự tạo bằng Web Audio hay file thu sẵn (phong phú hơn nhưng nặng hơn, phải tìm nguồn miễn phí). Hỏi Clair hai câu này khi mở phiên. Lưu ý: iPhone/iPad chỉ phát tiếng sau lần chạm đầu.
-- [ ] 06/12 · Gom code dùng chung đang nằm trong thư mục game khác về `games/chung/` khi có phiên đụng tới (bảng màu `PAL` ở `lumi-curl/icon.js`, hàm vẽ ở `lumi-boutique/tiem.js`), chạy kiểm mọi game dùng nó. Ưu tiên thấp. (Claude đề xuất trong mục 1; Clair mới chốt phần 1A, mục này chưa chốt riêng.)
 
 ## Luật đã chốt
 
