@@ -19,7 +19,7 @@ export const SURI = { ...BLANK, skin: "#f6cdb2", eye: "#7a4a2a", hair: { id: "si
 
 const colOf = (it, k = 0) => (it && it.colors && it.colors[k]) || "#ffc2d1";
 // vẽ nhỏ rồi phóng 2 lần (như đồ trên giá Lumi Boutique)
-function big(g, x, y, w, h, fn, k = 2) {
+export function big(g, x, y, w, h, fn, k = 2) {
   const c = document.createElement("canvas"); c.width = w + 4; c.height = h + 4;
   const t = c.getContext("2d"); t.translate(2, 2); put(t, w, h, fn, { M: 2 });
   g.save(); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(x - 2 * k), Math.round(y - 2 * k), (w + 4) * k, (h + 4) * k); g.restore();
@@ -41,13 +41,13 @@ export const SP_SPOTS = {
   counter:{ x0: 712, x1: 876, y0: 60,  go: 740 },
 };
 // một chiếc giày nhỏ (khung 16×12) theo kiểu: 0 sneaker/giày bệt, 1 boot, 2 cao gót
-function shoeS(t, it, kind) {
+export function shoeS(t, it, kind) {
   const r = ramp(colOf(it)), c2 = it && it.colors && it.colors[1];
   if (kind === 1) { R(t, 2, 0, 6, 8, r.b); R(t, 2, 0, 6, 1, r.l); R(t, 2, 8, 12, 3, r.b); R(t, 2, 10, 12, 2, r.d); if (c2) R(t, 2, 2, 6, 1, c2); }
   else if (kind === 2) { R(t, 5, 5, 9, 3, r.b); R(t, 1, 3, 5, 4, r.b); R(t, 1, 7, 2, 5, r.d); R(t, 11, 8, 4, 2, r.d); R(t, 6, 5, 4, 1, r.l); if (c2) P(t, 4, 4, c2); }
   else { R(t, 1, 5, 14, 4, r.b); R(t, 1, 2, 7, 4, r.b); R(t, 1, 9, 14, 2, "#fff6ea"); R(t, 2, 3, 4, 1, r.l); R(t, 9, 5, 4, 1, c2 || "#fff6ea"); }
 }
-function sockS(t, it) {
+export function sockS(t, it) {
   const r = ramp(colOf(it)), c2 = it && it.colors && it.colors[1];
   R(t, 1, 0, 6, 14, r.b); R(t, 1, 0, 6, 2, c2 || r.l); R(t, 1, 12, 10, 4, r.b); R(t, 8, 14, 3, 2, r.d); R(t, 2, 3, 1, 9, r.l);
   if (c2) for (let y = 5; y < 12; y += 3) R(t, 1, y, 6, 1, c2);
@@ -67,7 +67,7 @@ function wallShelf(g, w, items, kind, col) {
   });
 }
 // bục bậc thang trắng có tấm thảm hồng cho giày cao gót
-function heelStand(g, items, mat = "#ffd6e2") {
+export function heelStand(g, items, mat = "#ffd6e2") {
   put(g, 120, 96, (t) => {
     const w = ramp("#fff6ea"), pk = ramp(mat);
     box(t, 0, 66, 120, 30, w); box(t, 12, 36, 96, 30, w); box(t, 30, 6, 60, 30, w);
@@ -77,7 +77,7 @@ function heelStand(g, items, mat = "#ffd6e2") {
   items.slice(0, spots.length).forEach((it, i) => big(g, spots[i][0], spots[i][1], 16, 12, (t) => shoeS(t, it, 2)));
 }
 // giá tất: cột tròn có các móc, tất treo
-function sockTree(g, items) {
+export function sockTree(g, items) {
   const gd = ramp(C.gold);
   put(g, 88, 136, (t) => {
     box(t, 41, 8, 6, 120, gd); ball(t, 44, 6, 5, 5, gd); box(t, 22, 128, 44, 6, gd);

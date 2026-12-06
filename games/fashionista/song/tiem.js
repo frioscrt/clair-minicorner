@@ -230,7 +230,7 @@ export function hangingPlant(g, x) {
 export const at = (g, x, y, fn) => { g.save(); g.translate(x, y); fn(); g.restore(); };
 
 // móc áo + món treo (hình đơn giản theo ô, màu theo màu đầu tiên của món)
-function hanger(g, x, y) { const r = ramp(C.gold); R(g, x, y, 2, 4, r.d); R(g, x - 9, y + 4, 20, 2, r.b); R(g, x - 11, y + 6, 4, 2, r.b); R(g, x + 9, y + 6, 4, 2, r.b); }
+export function hanger(g, x, y) { const r = ramp(C.gold); R(g, x, y, 2, 4, r.d); R(g, x - 9, y + 4, 20, 2, r.b); R(g, x - 11, y + 6, 4, 2, r.b); R(g, x + 9, y + 6, 4, 2, r.b); }
 // k = 2: vẽ cỡ nhỏ rồi phóng nguyên 2 lần cho to, rõ như ảnh tham khảo
 export function garment(g, it, x, y, k = 2) {
   if (k !== 1) {
@@ -250,7 +250,7 @@ export function garment(g, it, x, y, k = 2) {
   }, { M: 4 }));
 }
 // đồ nhỏ trong tủ kính phụ kiện: trang sức tròn, kính, túi
-function trinket(g, it, x, y) {
+export function trinket(g, it, x, y) {
   const s = it.slot;
   if (["glasses", "necklace", "bracelet", "earrings"].includes(s)) {
     const c = document.createElement("canvas"); c.width = 12; c.height = 10;
