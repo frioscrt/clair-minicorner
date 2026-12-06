@@ -4,7 +4,7 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 
 ## Đang treo
 - [ ] Các ý tớ đề xuất, Clair chưa chốt:
-  - Tường kệ (Clair chốt 06/12) đã làm bản đầu, chờ Clair nhận xét nét vẽ. Kệ vẽ bằng code trong `ke.js`, ảnh tham khảo ở project files `lumi-boutique/mo-gia/tham-khao-ke.png`.
+  - Cảnh tường kệ đã làm, chờ Clair nhận xét. Chỗ tớ thấy còn yếu: 6 kệ khoá nhìn gần giống nhau; đầm Thanh lịch hơi cứng. Kệ vẽ bằng code trong `ke.js`, ảnh tham khảo ở project files `lumi-boutique/mo-gia/tham-khao-ke.png`.
   - Vẽ kệ mới lên khung cảnh tiệm (mở giá nào thì thấy thêm giá đó trong tiệm). Hiện mới chỉ có trong bảng phối đồ.
   - Khách đòi thêm màu yêu thích, ngân sách (2B, Clair để bản sau).
   - Trang trí tiệm như Decorate bên Fashionista.
@@ -15,7 +15,7 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 - 06/12/2026 (phiên 2): Mở thêm kệ đồ bằng xu. Clair chốt phương án A. Clair dặn: trong game gọi là **kệ**, không gọi "giá" (dễ lẫn với giá tiền).
   - Nút "Kệ đồ" trên màn mở cửa (chỉ mua giữa hai ca). 6 kệ, tự chọn thứ tự (`SHOP` trong khach.js): Boho, Street, Y2K, Thanh lịch 300 xu mỗi giá (12–15 món thường mang đúng style đó); giá đồ hiếm 900 xu từ cấp 2 (33 món); giá đồ rất hiếm 2.500 xu từ cấp 4 (11 món). Mua xong ghi ván ngay.
   - Mở giá style thì khách bắt đầu đòi style đó (khách chọn style trước rồi mới chọn dịp, nên style mới hay được đòi, khoảng 1/6 khách). Hai dịp mới Tiệc, Concert chỉ có sau khi mở giá Street (Concert), Y2K (cả hai), Thanh lịch (Tiệc), hiếm (cả hai), rất hiếm (Tiệc). Ngày đầu giữ y như bản đầu.
-  - Bảng mở kệ là một bức tường trong tiệm: 6 kệ đứng cạnh nhau, kệ chưa mở phủ khăn hồng có ổ khoá tim; chạm kệ thì có tim chỉ vào và bên dưới hiện tên, đồ gì, nút "Mở · xu".
+  - Mở kệ là một cảnh tường kệ toàn màn hình, không khung hộp thoại (Clair không thích kiểu menu khung, 06/12): Madame Rose đứng bên trái nói "Cưng muốn mở kệ nào?", 6 kệ đứng cạnh nhau, kệ chưa mở phủ khăn hồng có ổ khoá tim. Chạm kệ thì có tim chỉ vào và bong bóng nhỏ ngay trên kệ: tên, đồ gì, nút "Mở · xu". Nút "Về tiệm" góc trái, xu góc phải.
   - Trên bảng phối đồ, món hiếm có nền tím + nhãn "Hiếm", món rất hiếm nền vàng + nhãn "Rất hiếm".
   - Ván thêm `racks`; ván cũ, file sao lưu cũ vẫn mở được. Sửa luôn lỗi bảng phối đồ: giá có trên một hàng món thì các ô chồng lên nhau, giờ cuộn được.
   - Máy kiểm: 62 đạt (có ca cố ý sai).

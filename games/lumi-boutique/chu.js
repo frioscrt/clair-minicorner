@@ -40,7 +40,7 @@ const en = {
   shopItems: "{n} pieces", shopStyle: "Customers start asking for {s}.", shopRare: "Rare pieces: you earn 30 coins for each one sold.", shopSuper: "Very rare pieces: you earn 90 coins for each one sold.",
   shopThemes: "New occasions: {t}.", buy: "Open", owned: "Open ✓", needLv: "From Lv {n}", needCoins: "Need {p}", boughtRack: "{r} is open! Find the new pieces on the shelves.",
   rackNames: { boho: "Boho shelf", street: "Street shelf", y2k: "Y2K shelf", elegant: "Elegant shelf", rare: "Rare shelf", super: "Very rare shelf" },
-  rarity: { rare: "Rare", super: "Very rare" },
+  rarity: { rare: "Rare", super: "Very rare" }, roseShelf: "Which shelf shall we open, darling? Tap one to see it.",
 };
 
 const vi = {
@@ -80,7 +80,7 @@ const vi = {
   shopItems: "{n} món", shopStyle: "Khách bắt đầu đòi style {s}.", shopRare: "Đồ hiếm: mỗi món khách mua, cậu được 30 xu.", shopSuper: "Đồ rất hiếm: mỗi món khách mua, cậu được 90 xu.",
   shopThemes: "Dịp mới: {t}.", buy: "Mở", owned: "Đã mở ✓", needLv: "Từ cấp {n}", needCoins: "Cần {p}", boughtRack: "Đã mở {r}! Món mới nằm trên các kệ.",
   rackNames: { boho: "Kệ Boho", street: "Kệ Street", y2k: "Kệ Y2K", elegant: "Kệ Thanh lịch", rare: "Kệ đồ hiếm", super: "Kệ đồ rất hiếm" },
-  rarity: { rare: "Hiếm", super: "Rất hiếm" },
+  rarity: { rare: "Hiếm", super: "Rất hiếm" }, roseShelf: "Cưng muốn mở kệ nào? Chạm vào kệ để xem nhé.",
 };
 
 const DICT = { en, vi };
