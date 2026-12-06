@@ -12,6 +12,7 @@ Game nhỏ thứ 7 của Mini Corner: Lina làm thêm ở tiệm tóc Lumi Curl 
 - [ ] Kiểm trên máy thật của Clair (chưa kiểm lần nào).
 
 ## Bàn giao gần nhất
+- 06/12/2026 (cùng phiên): Clair chê emoji xấu, đưa tờ icon ChatGPT vẽ (project files `lumi-curl/icon/tham-khao-icon.png`). Tớ vẽ lại 11 icon 16 × 16 bằng code trong `icon.js` (dụng cụ, gỡ ra, dầu gội, hũ ủ hấp, ổ khoá), thay hết emoji trong game.
 - 06/12/2026: Bản đầu chơi được. Clair chọn cách chơi A "làm theo ảnh mẫu".
   - Khách bước vào, bong bóng có lời nói + ảnh nhỏ kiểu tóc muốn làm (có thể xin thêm "Ủ hấp"). Chạm khách mở bàn làm tóc toàn màn hình: trái là gương to có khách, ảnh mẫu ghim góc gương; phải là xe đẩy 7 dụng cụ, khay lựa chọn có ảnh xem trước trên chính đầu khách; dưới là Suri nhắc.
   - Luật (`dich-vu.js`, không vẽ, không DOM, Fashionista import được): gội trước mới cắt/uốn/nhuộm; tóc chỉ cắt ngắn đi; tóc ngắn không uốn, uốn xoăn cần tóc dài; uốn và nhuộm làm tóc ướt lại; sấy khô rồi mới búi/tết, gắn kẹp; chun buộc cần buộc tóc trước; đang búi thì không cắt. Phải gội và sấy khô mới bấm Xong.

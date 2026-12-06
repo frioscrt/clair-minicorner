@@ -88,14 +88,16 @@ button[disabled]{opacity:.5;cursor:default}
 .tools button{min-height:40px;font-size:18px;padding:0 8px;margin:2px;gap:4px}
 .tools button[aria-pressed=true]{--f:var(--pink);color:#fff}
 .tools button.lock{opacity:.55}
-.tools button .lk{font-size:14px;color:var(--ink2)}
+.tools button .lk{font-size:15px;color:var(--ink2);display:inline-flex;align-items:center}
 .tray{flex:1 1 0;overflow:auto;display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding:6px 2px;align-content:start;
   border-top:2px dashed var(--pink2);margin-top:4px}
 .tray button{flex-direction:column;height:auto;padding:4px 2px 6px;margin:0;font-size:16px;line-height:1.05;gap:2px}
 .tray button canvas{image-rendering:pixelated;width:52px;height:60px}
 .tray button[aria-pressed=true]{--f:#fff0b8;outline:3px solid var(--pink);outline-offset:-1px}
 .tray .sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.15)}
-.tray .bottle{font-size:34px;line-height:1.1}
+.ic{width:26px;height:26px;image-rendering:pixelated;flex:none}
+.ic.s{width:16px;height:16px;vertical-align:-2px;margin-right:1px}
+.tray .big{width:48px;height:48px;image-rendering:pixelated;margin:6px 0}
 .tray .msg{grid-column:1/-1;text-align:center;color:var(--ink2);font-size:19px;padding:6px}
 .bar{grid-column:1/-1;height:16px;border:3px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden;margin:0 10%}
 .bar i{display:block;height:100%;background:var(--sea);transition:width .1s}
@@ -138,6 +140,7 @@ import { CUTS, FORMS, COLORS, ACCS, showId, wash, dry, cut, perm, dye, style, ac
 import { levelOf, LEVELS, TOOLS, toolOpen, colorsFor, PASTEL_LV, guestsFor, summary } from "./khach.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang } from "./chu.js";
+import { iconURL } from "./icon.js";
 import { linaPic, suriPic, guestBase, guestPic, headPic, toCanvas, W, H, HEAD, THUMB } from "./nguoi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -220,7 +223,7 @@ function placeBubble() {
   if (key !== bubbleKey) {
     bubbleKey = key;
     if (gst.state === "wait") {
-      b.innerHTML = `${gst.line}${gst.want.treat ? `<div class="chips"><span class="chip">🧴 ${tr("svc.treat")}</span></div>` : ""}<canvas width="52" height="60"></canvas>`;
+      b.innerHTML = `${gst.line}${gst.want.treat ? `<div class="chips"><span class="chip">${ic("mask", "ic s")} ${tr("svc.treat")}</span></div>` : ""}<canvas width="52" height="60"></canvas>`;
       b.querySelector("canvas").getContext("2d").drawImage(headPic(gst.base, gst.seed, { ...gst.want, wet: false }, "smile", THUMB), 0, 0);
     } else b.innerHTML = gst.reply;
   }
@@ -251,12 +254,12 @@ function openWork() {
   const ph = $("photo").getContext("2d"); ph.clearRect(0, 0, 52, 60);
   ph.drawImage(headPic(gst.base, gst.seed, { ...gst.want, wet: false }, "smile", THUMB), 0, 0);
   $("photoT").textContent = tr("photo");
-  $("askT").hidden = !gst.want.treat; $("askT").textContent = "🧴 " + tr("svc.treat");
+  $("askT").hidden = !gst.want.treat; $("askT").innerHTML = ic("mask", "ic s") + " " + tr("svc.treat");
   const sf = $("suriFace").getContext("2d"); sf.clearRect(0, 0, 28, 28); sf.drawImage(suriPic(), 21, 22, 30, 30, 0, 0, 28, 28);
   $("work").hidden = false;
   renderWork();
 }
-const ICON = { wash: "🚿", cut: "✂️", perm: "🌀", dye: "🎨", dry: "💨", updo: "🎀", acc: "💎" };
+const ic = (id, cls = "ic") => `<img class="${cls}" src="${iconURL(id)}" alt="">`;
 function say(s, warn = false) { work.say = s; work.warn = warn; $("suriT").textContent = s; $("suri").classList.toggle("warn", warn); }
 function apply(res) {
   const gst = shift.guest;
@@ -285,7 +288,7 @@ function renderWork() {
   const gst = shift.guest, lv = shift.lv;
   $("tools").innerHTML = TOOLS.map((t) => {
     const open = toolOpen(t.id, lv);
-    return `<button data-tool="${t.id}" aria-pressed="${work.tool === t.id}" class="${open ? "" : "lock"}">${ICON[t.id]} ${tr("tools." + t.id)}${open ? "" : ` <span class="lk">🔒${t.lv}</span>`}</button>`;
+    return `<button data-tool="${t.id}" aria-pressed="${work.tool === t.id}" class="${open ? "" : "lock"}">${ic(t.id)} ${tr("tools." + t.id)}${open ? "" : ` <span class="lk">${ic("lock", "ic s")}${t.lv}</span>`}</button>`;
   }).join("");
   renderTray();
   drawMirror();
@@ -303,13 +306,13 @@ function renderTray() {
   if (work.rub) {
     html = `<div class="msg">${tr(work.rub.kind === "wash" ? "rub" : "rubDry")}</div><div class="bar"><i style="width:${Math.round(work.rub.p * 100)}%"></i></div>`;
   } else if (!t) html = `<div class="msg">${tr("pickTool")}</div>`;
-  else if (t === "wash") html = `<button data-wash="0"><span class="bottle">🧴</span>${tr("shampoo")}</button><button data-wash="1"><span class="bottle">🫙</span>${tr("mask")}</button>`;
+  else if (t === "wash") html = `<button data-wash="0">${ic("shampoo", "big")}${tr("shampoo")}</button><button data-wash="1">${ic("mask", "big")}${tr("mask")}</button>`;
   else if (t === "cut") html = cutsFrom(h).sort((a, b) => CUTS[b] - CUTS[a]).map((c) => { const r = cut(h, c); return thumbBtn(`data-cut="${c}"`, r.ok ? r.h : { ...h, cut: c }, tr("cuts." + c), h.cut === c); }).join("");
   else if (t === "perm") html = ["straight", "wavy", "curly"].map((x) => { const r = perm(h, x); return thumbBtn(`data-perm="${x}"`, r.ok ? r.h : h, tr("tex." + x), h.tex === x); }).join("");
   else if (t === "dye") html = colorsFor(shift.lv).map((c) => `<button data-dye="${c}" aria-pressed="${h.color === c}"><span class="sw" style="background:${COLORS[c].hex}"></span>${tr("colors." + c)}</button>`).join("");
-  else if (t === "updo") html = `<button data-form="" aria-pressed="${!h.form}"><span class="bottle">✋</span>${tr("none")}</button>` +
+  else if (t === "updo") html = `<button data-form="" aria-pressed="${!h.form}">${ic("none", "big")}${tr("none")}</button>` +
     Object.keys(FORMS).filter((f) => lenOf(h.cut) >= FORMS[f]).map((f) => thumbBtn(`data-form="${f}"`, { ...h, form: f, wet: false }, tr("forms." + f), h.form === f)).join("");
-  else if (t === "acc") html = `<button data-acc="" aria-pressed="${!h.acc}"><span class="bottle">✋</span>${tr("none")}</button>` +
+  else if (t === "acc") html = `<button data-acc="" aria-pressed="${!h.acc}">${ic("none", "big")}${tr("none")}</button>` +
     ACCS.filter((a) => !needsForm(a) || h.form).map((a) => thumbBtn(`data-acc="${a}"`, { ...h, acc: a, wet: false }, tr("accs." + a), h.acc === a)).join("");
   el.innerHTML = html;
   for (const c of el.querySelectorAll("canvas[data-prev]")) c.getContext("2d").drawImage(headPic(gst.base, gst.seed, JSON.parse(c.dataset.prev), "smile", THUMB), 0, 0);
