@@ -532,3 +532,7 @@ button.rank{border:0;font:inherit;cursor:pointer}
 .tog .sw i{position:absolute;top:1px;left:1px;width:8px;height:8px;background:#fff;box-shadow:0 1px #b8aec0}
 .tog .sw.on{background:var(--pink)}
 .tog .sw.on i{left:11px}
+.hearts{position:relative;height:0;pointer-events:none}
+.hearts span{position:absolute;bottom:4px;width:9px;height:9px;opacity:0;animation:fly 1.6s steps(12) forwards}
+.hearts svg{width:9px;height:9px;display:block}
+@keyframes fly{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-60px)}}

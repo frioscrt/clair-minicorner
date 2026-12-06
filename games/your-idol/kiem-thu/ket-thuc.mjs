@@ -29,4 +29,4 @@ s = st.newGame({ name: "G", handle: "g", niche: "food", look: "a" }, rnd); s.day
 s = st.newGame({ name: "H", handle: "h", niche: "food", look: "a" }, rnd); s.day = 60; s.followers = 2e6; s.vote = { start: 58, f0: 2e6, rep0: 80, pts: 0 }; st.sleep(s, rnd); ok(!s.ended, "đang bình chọn ở ngày 60 → chờ đêm trao giải");
 // 5. thưởng chơi lại
 ok(JSON.stringify(SE.bonusSkills({ skills: { photo: 7, video: 10, talk: 1, caption: 2 } })) === JSON.stringify({ photo: 4, video: 5, talk: 1, caption: 1 }), "thưởng: 7→4, 10→5, 1→1, 2→1");
-const album = SE.loadAlbum(); ok(Object.keys(album).length === 5, "bộ sưu tập có 5 kết thúc khác nhau: " + Object.keys(album).join(","));
+const album = SE.loadAlbum(); ok(Object.keys(album).length === 6, "bộ sưu tập có 6 kết thúc khác nhau: " + Object.keys(album).join(","));

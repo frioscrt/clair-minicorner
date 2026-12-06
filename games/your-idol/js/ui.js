@@ -371,6 +371,38 @@ function finishPost(choice, r, live = null) {
     ${S.levelUps.map(k => `<p class="h" style="margin:0 0 6px;color:var(--violet)">Kỹ năng ${SKILLS[k]} lên cấp ${S.skills[k]}!</p>`).join("")}
     ${rankUpLine()}
     <button class="btn" data-act="close-feed">Xem bảng tin</button>`);
+  celebrate(r.viral ? 14 : r.tier >= 3 ? 10 : r.tier === 2 ? 5 : 0);
+}
+
+// Chuyển động nhỏ ở màn kết quả (Phiên 6): số chạy lên, tim bay khi bài chạy tốt.
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function celebrate(hearts) {
+  const sheet = screen.querySelector(".overlay .sheet");
+  if (!sheet || calm()) return;
+  sheet.querySelectorAll(".rows .num").forEach(el => {
+    const m = el.textContent.match(/^([+]?)([\d.,]+)([KMB]?)(đ?)$/);
+    if (!m) return;
+    const end = m[3] ? parseFloat(m[2]) : parseInt(m[2].replace(/[.,]/g, ""), 10);
+    if (!(end > 0)) return;
+    const t0 = performance.now(), dur = 700;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), v = end * (1 - Math.pow(1 - k, 3));
+      el.textContent = k < 1 ? m[1] + (m[3] ? v.toFixed(1) : Math.round(v)) + m[3] + m[4] : m.input;
+      if (k < 1) requestAnimationFrame(step); };
+    el.textContent = m[1] + "0" + m[4]; requestAnimationFrame(step);
+  });
+  const box = sheet.querySelector("canvas.art");
+  if (!box || !hearts) return;
+  const wrap = document.createElement("div"); wrap.className = "hearts";
+  for (let i = 0; i < hearts; i++) {
+    const h = document.createElement("span");
+    h.innerHTML = svg(ICONS.heartF);
+    h.style.left = (10 + Math.random() * 80).toFixed(0) + "%";
+    h.style.animationDelay = (Math.random() * 0.8).toFixed(2) + "s";
+    h.style.color = ["#ff7aa0", "#e0435c", "#ffb6c9"][i % 3];
+    wrap.appendChild(h);
+  }
+  box.insertAdjacentElement("afterend", wrap);
+  setTimeout(() => wrap.remove(), 2600);
 }
 
 function rankUpLine() {
