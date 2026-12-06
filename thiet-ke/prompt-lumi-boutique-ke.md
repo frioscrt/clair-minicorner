@@ -1,5 +1,7 @@
 # Prompt ChatGPT vẽ tham khảo · Lumi Boutique: kệ mở thêm
 
+Clair chốt 06/12: bảng mở kệ làm kiểu **tường kệ trong tiệm** (6 kệ đứng cạnh nhau, kệ khoá phủ khăn hồng, chạm kệ mới hiện tên, giá xu, nút Mở).
+
 Một tờ, dán cả khung vào ChatGPT. Luật vẽ chung đã ghép sẵn ở cuối prompt.
 
 Nhận ảnh về thì soát nhanh: viền có đen không, có chỗ mờ/chuyển màu mịn không, mỗi kệ nhìn ra đúng style không, chữ nhãn đúng chưa. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project, tớ nhìn rồi vẽ lại bằng code (ảnh AI không đưa thẳng vào game).
@@ -9,7 +11,7 @@ Nhận ảnh về thì soát nhanh: viền có đen không, có chỗ mờ/chuy�
 ## Tờ 1 · Sáu kệ đồ + kệ đang khoá
 
 ```
-Draw one reference sheet titled "Lumi Boutique — Shop Shelves (Pixel)". It shows 6 small clothing shelves that a player can unlock in a cute boutique game, plus how a locked shelf looks. Each shelf is a small standalone object, front view, about as wide as it is tall (it will become a 64 x 64 pixel icon), with 3–4 clothing pieces on it so the style is obvious at a glance.
+Draw one reference sheet titled "Lumi Boutique — Shop Shelves (Pixel)". It shows 6 small clothing shelves that a player can unlock in a cute boutique game, plus how a locked shelf looks. Each shelf is a standing piece of shop furniture, front view, a bit taller than wide (about 3 : 4, it will become a 72 x 96 pixel sprite), with 3–4 clothing pieces on it so the style is obvious at a glance. All 6 shelves share the same height and floor line, because in the game they stand side by side against one boutique wall.
 
 Row 1 (style shelves):
 1. "Boho" — a rattan / wicker shelf with a small macramé hanging, a straw sun hat, a flowy tiered cream skirt, an off-shoulder peach top, espadrilles, and one sunflower. Warm cream, terracotta and sage colors.
@@ -22,6 +24,8 @@ Row 2 (special shelves):
 6. "Very rare" — an ornate gold display cabinet with a small crown on top and a pink velvet curtain tied to one side, holding a ball gown, a kimono-style dress and a crown on a cushion. Gold, rose pink, cream, a few gold sparkles.
 
 Row 3 (locked state, same 6 shelves): each shelf covered by a soft pink cloth sheet with a small brass heart-shaped padlock tag hanging in front. The shape of each shelf still shows through the cloth so the player can guess what it is.
+
+Bottom strip: all 6 shelves (unlocked) standing side by side against a soft pink striped boutique wall with a cream wainscot and pink-cream checker floor, to show how they look together.
 
 STYLE RULES (follow strictly):
 - Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.

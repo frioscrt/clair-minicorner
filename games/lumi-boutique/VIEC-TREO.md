@@ -4,7 +4,7 @@ Game nhỏ thứ 5 của Mini Corner: Lina làm thêm ở tiệm quần áo Lumi
 
 ## Đang treo
 - [ ] Các ý tớ đề xuất, Clair chưa chốt:
-  - Clair 06/12: bảng mở kệ và icon kệ đang xấu, cần làm lại. Prompt ChatGPT vẽ tham khảo ở `thiet-ke/prompt-lumi-boutique-ke.md`; chờ Clair chọn hướng bảng và gửi ảnh.
+  - Clair 06/12: bảng mở kệ và icon kệ đang xấu, cần làm lại. Prompt ChatGPT vẽ tham khảo ở `thiet-ke/prompt-lumi-boutique-ke.md`; Clair chốt hướng A "tường kệ trong tiệm": bảng là một bức tường pixel có 6 kệ đứng cạnh nhau (cao bằng nhau, chung sàn), kệ khoá phủ khăn hồng + ổ khoá tim; chạm kệ mới hiện tên, giá xu, nút Mở. Chờ ảnh tham khảo của Clair rồi vẽ.
   - Vẽ kệ mới lên khung cảnh tiệm (mở giá nào thì thấy thêm giá đó trong tiệm). Hiện mới chỉ có trong bảng phối đồ.
   - Khách đòi thêm màu yêu thích, ngân sách (2B, Clair để bản sau).
   - Trang trí tiệm như Decorate bên Fashionista.
