@@ -102,6 +102,8 @@ import { CORNER, pourMs, waitedWith, tipWith, perItem, withBonus } from "./goc.j
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
 import { iconURL } from "./icon.js";
+import * as SND from "../chung/am-thanh.js";
+import { partSound, take, toss, doorBell, startMusic } from "./am-thanh.js";
 
 const $ = (id) => document.getElementById(id);
 const cv = $("game"), g = cv.getContext("2d");
@@ -136,6 +138,7 @@ const inLine = () => shift ? shift.guests.filter((x) => x.state !== "out") : [];
 const menu = () => menuOf(save.owned);
 function spawn() {
   const r = shift.r, look = randomLook(r), order = pickOrder(r, menu(), save.day);
+  doorBell();
   shift.guests.push({ id: ++gid, look, order, got: order.map(() => false), x: DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 });
 }
 const need = (gst) => gst.order.filter((_, i) => !gst.got[i]);
@@ -227,20 +230,22 @@ cv.addEventListener("pointerdown", (e) => {
   const gst = inLine().filter((k) => x >= k.x + 14 && x < k.x + 58 && y >= FLOOR - H - 46 && y < FLOOR).sort((a, b) => a.x - b.x)[0];
   if (gst) return serve(gst);
   if (pour) return toast(tr("pouring"));
-  if (hit(SPOTS.bin, x, y)) { if (cup) { cup = null; toast(tr("tossed")); } return; }
+  if (hit(SPOTS.bin, x, y)) { if (cup) { cup = null; toss(); toast(tr("tossed")); } return; }
   if (hit(SPOTS.mug, x, y) || hit(SPOTS.icedCup, x, y)) {
     if (cup) return toast(tr("hasCup"));
-    cup = { cup: hit(SPOTS.mug, x, y) ? "hot" : "iced", parts: [] }; updateHud(); return;
+    cup = { cup: hit(SPOTS.mug, x, y) ? "hot" : "iced", parts: [] }; take(cup.cup); updateHud(); return;
   }
   for (const k of ["croissant", "cake"]) if (shown(k, save.owned) && hit(SPOTS[k], x, y)) {   // tủ bánh: lấy đĩa bánh
     if (cup) return toast(tr("hasCup"));
-    cup = { cup: "plate", parts: [k] }; updateHud(); return;
+    cup = { cup: "plate", parts: [k] }; take("plate"); updateHud(); return;
   }
   for (const part of ["shot", "milk", "ice", "tea", "cocoa"]) if (shown(part, save.owned) && hit(SPOTS[part], x, y)) {
     if (cup && cup.cup === "hot" && part === "ice") return toast(tr("hotIce"));
     const r = addPart(cup, part);
     if (!r.ok) return toast(r.why === "twice" ? tr("twice", { p: tr("parts." + part) }) : tr(r.why));
-    pour = { part, cup: r.cup, until: performance.now() + pourMs(part === "shot" ? 900 : 500, fx) };   // máy pha mới: rót nhanh gấp đôi
+    const base = part === "shot" ? 900 : 500, ms = pourMs(base, fx);
+    pour = { part, cup: r.cup, until: performance.now() + ms };   // máy pha mới: rót nhanh gấp đôi
+    partSound(part, ms < base);
     return;
   }
 });
@@ -248,9 +253,10 @@ function serve(gst) {
   if (gst.state !== "wait") return;
   if (!cup || pour) { toast(tr("tapOrder", { d: need(gst).map((id) => tr("drinks." + id)).join(" + ") })); return; }
   const id = drinkOf(cup), i = gst.order.findIndex((o, k) => o === id && !gst.got[k]);
-  if (i < 0) { gst.oops = shift.sec + 1.6; toast(pick(tr("wrong"))); return; }
+  if (i < 0) { gst.oops = shift.sec + 1.6; SND.play("err"); toast(pick(tr("wrong"))); return; }
   const got = DRINKS[id].price + perItem(fx);   // cốc in logo: thêm xu mỗi món
   gst.got[i] = true; cup = null; shift.earned += got;
+  SND.play("coin");
   miraHappy = performance.now() + 900;
   const cx = gst.x + W / 2, t0 = performance.now();
   floats.push({ s: "+" + got, x: cx, y: FLOOR - H - 18, t0, col: "#ffd86b" });
@@ -259,6 +265,7 @@ function serve(gst) {
   const tip = tipWith(hearts(gst), fx);   // hũ tip to: tip gấp đôi
   shift.served.push({ items: gst.order, tip });
   gst.state = "out"; gst.tip = tip; shift.earned += tip;
+  if (tip) SND.play("sparkle", { at: 0.15 });
   if (tip) floats.push({ s: "+" + tip + " TIP", x: cx, y: FLOOR - H - 2, t0: t0 + 150, col: "#ff8fab" });
   toast(pick(tr("thanks")));
   updateHud();
@@ -319,7 +326,7 @@ function showShiftOpen() {
 }
 function shiftOver() {
   const s = summary(shift.served);
-  toast(tr("shiftDone"));
+  toast(tr("shiftDone")); SND.play("win");
   const msg = { type: "lumis-cafe:shift", served: s.served, sales: s.sales, tips: s.tips };
   setTimeout(() => { if (parent !== window) parent.postMessage(msg, location.origin === "null" ? "*" : location.origin); else window.__shiftResult = msg; }, 1200);
 }
@@ -349,7 +356,7 @@ function showCorner() {
     cat: CORNER, corner, coins: save.coins, lv: levelOf(save.served).level, QW, QH, drawScene: drawCafeScene,
     t: tr, name: (id) => tr("corner.names." + id), desc: (id) => tr("corner.desc." + id), slotName: (id) => tr("corner.slots." + id),
     icon: (id) => iconURL(id),
-    onChange: (c, coins) => { setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); paintRoom(); lastHud = ""; updateHud(); },
+    onChange: (c, coins) => { SND.play(coins < save.coins ? "buy" : "pop"); setCorner(c); save = makeSave({ ...save, coins, corner: c }); persist(); paintRoom(); lastHud = ""; updateHud(); },
     onClose: () => showOpen(),
   });
 }
@@ -367,6 +374,7 @@ function showShop() {
   for (const b of $("sheetCard").querySelectorAll("[data-buy]")) b.onclick = () => {
     const r = buy(save, b.dataset.buy);
     if (!r.ok) return;
+    SND.play("buy");
     save = r.save; persist(); paintRoom(); lastHud = ""; updateHud();
     toast(tr("bought", { d: tr("u." + b.dataset.buy) }));
     showShop();
@@ -376,6 +384,7 @@ function showShop() {
 function showSummary() {
   const s = withBonus(summary(shift.served), shift.served, fx), best = s.total > save.best && save.day > 1;
   const was = levelOf(save.served), now = levelOf(save.served + s.served), up = now.level > was.level ? now : null;
+  SND.play(up ? "lvup" : "win");
   sheet(`<div class="ttl px">${tr("sumT")}</div><h3>${tr("sumP", { n: save.day })}</h3>
     <div class="sum"><span>${tr("served")}</span><b>${s.served}</b><span>${tr("sales")}</span><b>${s.sales}</b><span>${tr("tips")}</span><b>${s.tips}</b>${s.cups ? `<span>${tr("cupsLine")}</span><b>${s.cups}</b>` : ""}
     <span class="tot">${tr("total")}</span><b class="tot"><span class="coin-i"></span> ${s.total}</b></div>
@@ -395,13 +404,17 @@ function showMenu(back = null) {
   sheet(`<div class="ttl px">${tr("menu")}</div><div class="menu"><div class="col">
       <button class="pink" data-back>${tr("back")}</button>
       <button data-save>${tr("saveBk")}</button><button data-load>${tr("openBk")}</button>
-      <button data-lang>${tr("lang")}</button><a class="btn" href="../../">${tr("home")}</a></div>
+      <button data-lang>${tr("lang")}</button><button class="butter" data-snd aria-pressed="${SND.settings.sfx}">${tr(SND.settings.sfx ? "sfxOn" : "sfxOff")}</button><button class="butter" data-mus aria-pressed="${SND.settings.music}">${tr(SND.settings.music ? "musOn" : "musOff")}</button><a class="btn" href="../../">${tr("home")}</a></div>
     <div class="info px"><p>${tr("menuInfo", { d: save.day, l: levelOf(save.served).level, c: save.coins, s: save.served })}</p><p>${tr("bkInfo")}</p><p>${backupNote()}</p>${shift && !shift.done ? `<p>${tr("paused")}</p>` : ""}</div></div>`, back || null);
   const q = (s) => $("sheetCard").querySelector(s);
   q("[data-back]").onclick = closeSheet;
   q("[data-save]").onclick = saveBackup;
   q("[data-load]").onclick = () => $("restoreFile").click();
   q("[data-lang]").onclick = () => { setLang(getLang() === "en" ? "vi" : "en"); translate(); showMenu(back); };
+  // công tắc Tiếng / Nhạc dùng chung với Fashionista và các tiệm (lưu ở máy)
+  const sw = (b, on, k) => { b.textContent = tr(on ? k + "On" : k + "Off"); b.setAttribute("aria-pressed", on); };
+  q("[data-snd]").onclick = (e) => { const on = !SND.settings.sfx; SND.settings.setSfx(on); sw(e.currentTarget, on, "sfx"); SND.play("toggle"); };
+  q("[data-mus]").onclick = (e) => { const on = !SND.settings.music; SND.settings.setMusic(on); sw(e.currentTarget, on, "mus"); SND.play("toggle"); };
 }
 $("menuBtn").onclick = () => showMenu(!shift ? showOpen : shift.done ? showSummary : null);
 
@@ -433,6 +446,9 @@ $("restoreFile").addEventListener("change", () => {
 document.addEventListener("visibilitychange", () => { paused = document.hidden; last = performance.now(); });
 
 translate();
+// tiếng bấm nút (nút mua và công tắc có tiếng riêng); nhạc quán bắt đầu sau lần chạm đầu (chế độ ca: không có nhạc quán)
+document.addEventListener("click", (e) => { const b = e.target.closest("button, a.btn"); if (b && !b.matches("[data-buy], [data-snd], [data-mus]") && !b.disabled) SND.play("tap"); }, true);
+startMusic();
 if (SHIFT) { $("menuBtn").hidden = true; document.title = "Lumis Café · " + tr("shiftTtl"); }
 showOpen();
 requestAnimationFrame(step);
