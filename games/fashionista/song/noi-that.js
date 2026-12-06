@@ -6,6 +6,10 @@
 // về góc trên trái của box (sàn ở y = h), trừ kiểu Cozy vẽ y như cũ theo toạ độ phòng (abs).
 // Ván lưu: home = { use: { [chỗ]: bộ }, own: ["chỗ/bộ", ...] }; kiểu Cozy luôn có, không ghi vào own.
 import { B, DX } from "./phong.js";
+import { artOf } from "./ban-ve.js";
+import { NEW } from "./noi-that-moi.js";
+// kiểu vẽ của một chỗ theo bản đang chọn: bản vẽ lại 06/12 (song/noi-that-moi.js) hoặc bản cũ trong SLOTS bên dưới
+export const variant = (s, set, ver = artOf("furni")) => (ver === "new" && NEW[s.id]?.[set]) || s.v[set] || s.v.cozy;
 
 function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 function O(g, x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); }
@@ -370,19 +374,19 @@ function inBox(g, s, v, fn) {
   fn(); g.restore();
 }
 // lớp đồ đạc (vẽ lại khi đổi kiểu hoặc đổi mùa); g đã dịch ox
-export function drawFurniture(g, home, season) {
-  for (const id of DRAW_ORDER) { const s = slotById(id), v = s.v[home.use[id]] || s.v.cozy; inBox(g, s, v, () => v.draw(g, season)); }
+export function drawFurniture(g, home, season, ver = artOf("furni")) {
+  for (const id of DRAW_ORDER) { const s = slotById(id), v = variant(s, home.use[id], ver); inBox(g, s, v, () => v.draw(g, season)); }
 }
 // kim đồng hồ treo tường (mỗi khung hình)
-export function drawLive(g, home, ox, min) {
-  const s = slotById("clock"), v = s.v[home.use.clock] || s.v.cozy;
+export function drawLive(g, home, ox, min, ver = artOf("furni")) {
+  const s = slotById("clock"), v = variant(s, home.use.clock, ver);
   if (!v.live) return;
   g.save(); g.translate(ox, 0); inBox(g, s, v, () => v.live(g, min)); g.restore();
 }
 // đèn đầu giường sáng khi tối (gọi sau lớp tối)
 export function drawLamp(g, home, ox, dark) {
   if (dark <= 0.2) return;
-  const k = Math.min(1, (dark - 0.2) * 3), s = slotById("nightstand"), v = s.v[home.use.nightstand] || s.v.cozy;
+  const k = Math.min(1, (dark - 0.2) * 3), s = slotById("nightstand"), v = variant(s, home.use.nightstand);
   const [sx, sy, sw, sh] = v.shade, lx = ox + DX + s.box[0] + sx + sw / 2, ly = s.box[1] + sy + sh / 2;
   g.save(); g.globalCompositeOperation = "lighter";
   const gr = g.createRadialGradient(lx, ly, 2, lx, ly, 70);
@@ -393,7 +397,7 @@ export function drawLamp(g, home, ox, dark) {
 }
 // hình nhỏ một kiểu cho bảng chọn: vừa khung size×size, phóng nguyên lần
 export function thumb(cv, slot, set, season = "spring", size = 72) {
-  const s = slotById(slot), v = s.v[set], [bx, by, w, h] = s.box, pad = 6;
+  const s = slotById(slot), v = variant(s, set), [bx, by, w, h] = s.box, pad = 6;
   const tw = w + pad * 2, th = h + pad * 2, sc = Math.max(1, Math.floor(Math.min(size / tw, size / th)));
   const tmp = document.createElement("canvas"); tmp.width = tw; tmp.height = th;
   const t = tmp.getContext("2d"); t.translate(pad, pad);
