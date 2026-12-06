@@ -10,6 +10,8 @@
 // v9 (Đợt 1 nhiệm vụ): thêm jobs (buổi chụp với Kai: { day, best: { [id]: { stars, look, day? } } }, xem song/viec.js).
 //   Sau đó (phòng trưng bày, vẫn v9): place.where có thêm "gallery" (phòng trưng bày trong nhà riêng).
 // v10 (Đợt 2 nhiệm vụ): thêm duels (đấu với đối thủ ở Lumi Runway: { day, wins: { [id]: n }, best: { [id]: điểm } }, xem song/thi.js).
+// v11 (phòng may): thêm sew (vải và kệ vải: { fabric: { [loại]: n }, rackDay, rackN, made }, xem song/may.js);
+//   place.where có thêm "sewing" (phòng may trong nhà riêng).
 // Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1 (v1, v2);
 // ván v1–v3 chưa có owned thì trả owned = null, người gọi tự tính từ đồ khởi đầu + look + tủ look (song/qua.js).
 import { START, norm } from "./dong-ho.js";
@@ -18,11 +20,13 @@ import { cleanHome } from "./noi-that.js";
 import { cleanHouse } from "./nha.js";
 import { cleanJobs } from "./viec.js";
 import { cleanDuels } from "./thi.js";
+import { cleanSew } from "./may.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
-export const V = 10;
-export const PLACES = ["home", "street", "lane", "house", "gallery"];
+export const V = 11;
+export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riêng: chưa mua nhà thì ra Maple Lane
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing"];
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
@@ -33,7 +37,8 @@ export function makeSave(look, closet, life, extra = {}) {
   };
   out.house = cleanHouse(extra.house, out.home.own);
   out.duels = cleanDuels(extra.duels);
-  if ((out.place.where === "house" || out.place.where === "gallery") && !out.house.bought) out.place = { where: "lane", x: null };
+  out.sew = cleanSew(extra.sew);
+  if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
 
@@ -48,7 +53,7 @@ function cleanShop(s) {
 
 // Trả về { look, closet, life } hoặc null nếu không phải ván Fashionista. look/closet còn thô: người gọi tự migrateLook.
 export function readSave(d) {
-  if (!d || typeof d !== "object" || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(d.v)) return null;
+  if (!d || typeof d !== "object" || ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(d.v)) return null;
   if (d.look != null && typeof d.look !== "object") return null;
   const life = d.v >= 3 && d.life ? { ...norm(d.life), lastMorning: +d.life.lastMorning || 0 } : { ...START, lastMorning: 0 };
   const owned = d.v >= 4 && Array.isArray(d.owned) ? d.owned.filter((c) => typeof c === "string") : null;
@@ -57,7 +62,8 @@ export function readSave(d) {
     friends: d.v >= 6 ? cleanFriends(d.friends) : {}, home: cleanHome(d.v >= 7 ? d.home : null), jobs: cleanJobs(d.v >= 9 ? d.jobs : null) };
   out.house = cleanHouse(d.v >= 8 ? d.house : null, out.home.own);
   out.duels = cleanDuels(d.v >= 10 ? d.duels : null);
-  if ((out.place.where === "house" || out.place.where === "gallery") && !out.house.bought) out.place = { where: "lane", x: null };
+  out.sew = cleanSew(d.v >= 11 ? d.sew : null);
+  if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
 
