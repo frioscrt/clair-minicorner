@@ -214,6 +214,17 @@ h2::before{content:"✦ ";color:var(--pink)}
 .fgrid .act{white-space:nowrap}
 .fgrid .rar{font:400 15px var(--pxf);color:var(--ink2)}.fgrid .rar.rare{color:#3a7fd0}.fgrid .rar.super{color:#c0508a}
 #sheet[data-reason=sew] .card{max-width:780px}
+/* ---- bản đồ Port Lumi (song/ban-do.js) ---- */
+#sheet[data-reason=map] .card{max-width:min(900px,calc((100dvh - 150px) * 1.5 + 44px));padding-top:40px}
+.map{position:relative;width:100%;aspect-ratio:3/2;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px var(--ink);container-type:inline-size}
+.map .mapc{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+.map .plate{position:absolute;transform:translate(-50%,-50%);margin:0;min-height:0;padding:.15em .5em;font:400 clamp(9px,2.3cqw,19px)/1.1 var(--pxf);white-space:nowrap;--f:#f2c58f;color:#5a3a4a;border-radius:8px}
+.map .plate.lock{--f:#efe3d8;color:#8a7480}
+.map .plate.here{--f:var(--pink);color:#fff;text-shadow:0 2px 0 rgba(90,58,74,.35)}
+.map .pin{position:absolute;width:5%;height:auto;transform:translate(-50%,-100%);image-rendering:pixelated;pointer-events:none;animation:pinb 1s ease-in-out infinite}
+@keyframes pinb{50%{margin-top:-1.2%}}
+@media (max-height:430px){#sheet[data-reason=map] .card{max-width:min(900px,calc((100dvh - 108px) * 1.5 + 24px));padding:30px 10px 6px}.map-note{margin-top:4px!important;font-size:15px!important}}
+.map-note{text-align:center;margin:10px 0 0;font:400 18px var(--pxf);color:var(--ink2);min-height:22px}
 /* ---- cầm dọc: bắt xoay máy ---- */
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--sea);color:#fff6ea;place-items:center;text-align:center;padding:24px}
 #rotate b{display:block;font:400 34px var(--pxf);margin:12px 0 6px}
@@ -282,7 +293,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
     <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div></div>
-    <div class="hud-r"><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
@@ -353,6 +364,7 @@ import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLa
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
+import { MW, MH, ZONES, zoneAt, zoneOf, drawMap, drawPin } from "./song/ban-do.js";
 import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
@@ -818,6 +830,7 @@ function applyLang() {
   $("hint").textContent = tr(place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : "hint");
   $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
+  $("openMap").hidden = place !== "street" && place !== "lane";
   if (deco) renderDeco();
   showClock(); renderTabs(); renderItems();
 }
@@ -993,6 +1006,35 @@ function moveTo(where, x, msg) {
 }
 const goOut = () => moveTo("street", HOME_X, tr("goingOut"));
 const goHome = () => moveTo("home", SPOTS.door.go, tr("backHome"));
+
+// ---- bản đồ Port Lumi (Clair chốt 06/12): đi kèm biển chỉ đường, chỉ là đường tắt giữa các khu ----
+// Nút Map chỉ hiện ngoài phố. Chạm khu mở thì sang khu đó (màn mờ như đi qua biển), khu khoá thì Lina nói chưa mở.
+const ZONE_X = { street: () => HOME_X, lane: () => LANE_IN };   // Main Street: trước cửa căn hộ; Maple Lane: chỗ đứng khi đi qua biển sang
+function openMap() {
+  const here = zoneOf(place), pc = (v, all) => (v / all * 100).toFixed(2) + "%";
+  sheet(`<div class="ttl px">Port Lumi</div>
+    <div class="map"><canvas class="mapc" width="${MW}" height="${MH}" aria-label="${tr("mapLabel")}"></canvas>
+      ${ZONES.map((z) => `<button class="plate${z.open ? "" : " lock"}${z === here ? " here" : ""}" data-zone="${z.id}" style="left:${pc(z.plate[0], MW)};top:${pc(z.plate[1], MH)}">${z.open ? "" : "🔒 "}${z.name}</button>`).join("")}
+      ${here ? `<canvas class="pin" width="15" height="18" style="left:${pc(here.pin[0], MW)};top:${pc(here.pin[1], MH)}"></canvas>` : ""}
+    </div>
+    <p class="map-note" id="mapNote">${tr("mapP")}</p>`, "map");
+  const c = $("sheetCard"), cv = c.querySelector(".mapc");
+  drawMap(cv.getContext("2d"), season(), !!house.bought, 0);
+  const pin = c.querySelector(".pin"); if (pin) { const g = pin.getContext("2d"); g.translate(2, 2); drawPin(g); }
+  cv.addEventListener("click", (e) => {
+    const r = cv.getBoundingClientRect(), z = zoneAt((e.clientX - r.left) / r.width * MW, (e.clientY - r.top) / r.height * MH);
+    if (z) goZone(z);
+  });
+  c.querySelectorAll("[data-zone]").forEach((b) => b.onclick = () => goZone(ZONES.find((z) => z.id === b.dataset.zone)));
+}
+function goZone(z) {
+  if (!z.open) { $("mapNote").textContent = pick(tr("mapLocked")).replace("{name}", z.name); react("curious"); return; }
+  closeSheet();
+  if (z.place === place) { toast(tr("mapHere")); return; }
+  $("hint").hidden = true; lina.then = null;
+  moveTo(z.place, ZONE_X[z.place](), z.place === "lane" ? tr("toLane") : tr("toStreet"));
+}
+$("openMap").addEventListener("click", openMap);
 
 // ---- mua nhà Maple House (Mốc 6) ----
 function askHouse() {
