@@ -1,0 +1,238 @@
+// Vẽ các cảnh của Lumi Sparkle bằng canvas 2D, pixel, nhìn ngang, khung QW × QH (phóng to cho vừa màn hình).
+//   drawShop: trong tiệm (quầy trang sức kính có chị Juno, bảng trend bằng bần, tường kệ giày, cửa)
+//   drawShelf: cận cảnh kệ trưng bày 4 ô có đèn rọi (quiz gom bộ sưu tập)
+//   drawStudio: phòng chụp quảng cáo (phông giấy, hai đèn hộp, máy ảnh trên chân) cho màn lật hình
+// Vẽ theo thiet-ke/luat-ve-chung.md: viền theo màu vật, đèn từ trên trái, 6 sắc.
+// R, block, shape, pixText, heartPx và bảng màu P chép từ Lumi Boutique (games/lumi-boutique/tiem.js).
+
+export const QW = 480, QH = 270, FLOOR = 264, WALL_B = 192;
+export const JUNO_X = 22, LINA_X = 196;
+// chỗ đặt HTML lên cảnh (toạ độ trong khung QW × QH)
+export const BOARD = { x: 160, y: 30, w: 160, h: 112 };              // bảng trend
+export const CUBBY = (i) => ({ x: 118 + i * 90, y: 82, w: 82, h: 100 }); // 4 ô kệ trưng bày
+export const TABLE = { x: 96, y: 20, w: 288, h: 242 };                // vùng bày thẻ trong phòng chụp
+
+export function R(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+const FONT = {
+  A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110", E: "111100110100111",
+  F: "111100110100100", I: "111010010010111", L: "100100100100111", M: "1000111011101011000110001", N: "1000111001101011001110001",
+  O: "010101101101010", P: "110101110100100", S: "011100010001110", T: "111010010010010", U: "101101101101111", H: "101101111101101",
+  G: "011100101101011", W: "1000110001101011010101010", K: "101101110101101", V: "101101101101010", R: "110101110101101", Y: "101101010010010",
+  " ": "000000000000000",
+};
+export function pixText(g, s, x, y, col, k = 1) {
+  g.fillStyle = col;
+  for (const ch of s) {
+    const f = FONT[ch] || FONT[" "], w = f.length / 5;
+    for (let i = 0; i < f.length; i++) if (f[i] === "1") g.fillRect(x + (i % w) * k, y + Math.floor(i / w) * k, k, k);
+    x += (w + 1) * k;
+  }
+}
+const pixWidth = (s, k = 1) => [...s].reduce((n, ch) => n + ((FONT[ch] || FONT[" "]).length / 5 + 1) * k, 0) - k;
+
+// bảng màu 6 sắc: viền · bóng đậm · bóng · gốc · sáng · lóa
+export const P = {
+  wood:  { o: "#5e3a3e", d: "#7a4b42", s: "#8f5f3c", b: "#b07a50", l: "#c98d5e", h: "#e6b483" },
+  honey: { o: "#7a4b42", d: "#9a6444", s: "#b07a50", b: "#c98d5e", l: "#dca474", h: "#f2c995" },
+  pink:  { o: "#a4506e", d: "#c9617f", s: "#e0708f", b: "#ff9fb8", l: "#ffc2d1", h: "#ffe6ee" },
+  cream: { o: "#9c7a7e", d: "#dcc6bc", s: "#efe0d0", b: "#fff6ea", l: "#fffbf4", h: "#ffffff" },
+  butter:{ o: "#a8783a", d: "#cf9c42", s: "#ecbc4e", b: "#ffd86b", l: "#ffe7a6", h: "#fff6d6" },
+  lav:   { o: "#6e5a9a", d: "#9a84d0", s: "#ad98e8", b: "#c9b6ff", l: "#ddd0ff", h: "#f2ecff" },
+  teal:  { o: "#2a6574", d: "#2f8290", s: "#3aa3b0", b: "#4fb7c3", l: "#79cfd3", h: "#b4ecea" },
+  brass: { o: "#8a5a2e", d: "#b07a30", s: "#d99a3a", b: "#ffcf5a", l: "#ffe08a", h: "#fff6c8" },
+  glass: { o: "#6e8aa8", d: "#9cc6dc", s: "#b2d8ea", b: "#cdeaf6", l: "#e2f4fb", h: "#ffffff" },
+  steel: { o: "#4e5274", d: "#6a7094", s: "#8a90b0", b: "#aab2ca", l: "#c8d0e2", h: "#eef2fa" },
+  cork:  { o: "#7a4b42", d: "#a8743e", s: "#c48f52", b: "#d9a868", l: "#e8c48a", h: "#f6dcae" },
+  mint:  { o: "#2f6a5a", d: "#5aa890", s: "#7cc8ac", b: "#a8e6cc", l: "#ccf4e2", h: "#effff8" },
+  ink:   { o: "#3a2a3a", d: "#4a3a4e", s: "#5a4a60", b: "#6e5e76", l: "#8a7a92", h: "#b0a2b8" },
+};
+function shade(g, x, y, w, h, a = 0.16) { g.globalAlpha = a; R(g, x, y, w, h, "#5a3a6a"); g.globalAlpha = 1; }
+export function block(g, x, y, w, h, p, line = true) {
+  if (line) {
+    R(g, x + 1, y, w - 2, 1, p.o); R(g, x + 1, y + h - 1, w - 2, 1, p.o); R(g, x, y + 1, 1, h - 2, p.o); R(g, x + w - 1, y + 1, 1, h - 2, p.o);
+    x++; y++; w -= 2; h -= 2;
+  }
+  if (w <= 0 || h <= 0) return;
+  R(g, x, y, w, h, p.b); R(g, x, y, w, 1, p.l); R(g, x, y, 1, h, p.l);
+  R(g, x, y + h - 1, w, 1, p.s); R(g, x + w - 1, y, 1, h, p.s); R(g, x + w - 1, y + h - 1, 1, 1, p.d);
+  if (w > 2 && h > 2) R(g, x, y, 1, 1, p.h);
+}
+function shape(g, x, y, rows, p, glint = true) {
+  const inside = (i, j) => j >= 0 && j < rows.length && i >= rows[j][0] && i < rows[j][1];
+  rows.forEach(([a, b], j) => {
+    for (let i = a; i < b; i++) {
+      let c;
+      if (!inside(i - 1, j) || !inside(i + 1, j) || !inside(i, j - 1) || !inside(i, j + 1)) c = p.o;
+      else if (!inside(i, j + 2)) c = !inside(i + 2, j) ? p.d : p.s;
+      else if (!inside(i + 2, j)) c = p.s;
+      else if (!inside(i, j - 2) || !inside(i - 2, j)) c = p.l;
+      else if (glint && !inside(i - 3, j) && inside(i, j - 3) && inside(i, j + 4)) c = p.h;
+      else c = p.b;
+      R(g, x + i, y + j, 1, 1, c);
+    }
+  });
+}
+export function heartPx(g, x, y, c, o) {
+  const rows = [".oo.oo.", "occocco", "occccco", ".occco.", "..oco..", "...o..."];
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === "o") R(g, x + i, y + j, 1, 1, o); else if (ch === "c") R(g, x + i, y + j, 1, 1, c); }));
+}
+export function sparkle(g, x, y, c, big = false) {
+  R(g, x, y - 1, 1, 3, c); R(g, x - 1, y, 3, 1, c);
+  if (big) { R(g, x, y - 3, 1, 2, c); R(g, x, y + 2, 1, 2, c); R(g, x - 3, y, 2, 1, c); R(g, x + 2, y, 2, 1, c); }
+}
+function ellipse(g, cx, cy, rx, ry, c) {
+  g.fillStyle = c;
+  for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(1 - (j * j) / (ry * ry || 1))); g.fillRect(cx - w, cy + j, w * 2, 1); }
+}
+// giày nhỏ 14 × 7 trên kệ tường
+function shoe(g, x, y, p) {
+  shape(g, x, y, [[0, 5], [0, 6], [0, 10], [0, 13], [0, 14], [0, 14], [0, 14]], p, false);
+  R(g, x + 1, y + 6, 13, 1, p.o);
+}
+function boot(g, x, y, p) {
+  shape(g, x, y, [[0, 6], [0, 6], [0, 6], [0, 6], [0, 6], [0, 6], [0, 9], [0, 12], [0, 12], [0, 12]], p, false);
+}
+
+// ---------- tường + sàn chung ----------
+function wall(g, w = QW, wb = WALL_B) {
+  // giấy dán tường bạc hà, sọc dọc nhạt, chấm sao nhỏ
+  R(g, 0, 0, w, wb, "#e6f7f1");
+  for (let x = 0; x < w; x += 18) R(g, x, 0, 9, wb, "#d8f1e8");
+  for (let y = 24; y < wb - 50; y += 24) for (let x = (y / 24) % 2 ? 4 : 13; x < w; x += 18) sparkle(g, x, y, "#b4e2d2");
+  block(g, -2, 0, w + 4, 10, P.cream); R(g, 0, 10, w, 2, "#c4e4d8");
+  block(g, -2, wb - 46, w + 4, 6, P.cream);
+  R(g, 0, wb - 40, w, 40, P.lav.l);
+  for (let x = 4; x < w; x += 40) { block(g, x, wb - 36, 34, 32, P.lav, true); R(g, x + 3, wb - 33, 28, 1, P.lav.h); }
+  R(g, 0, wb - 3, w, 3, P.lav.d);
+  // sàn gỗ mật ong, ván dài so le
+  R(g, 0, wb, w, QH - wb, P.honey.b);
+  let y = wb;
+  for (let row = 0, h = 8; y < QH; row++, h += 2) {
+    R(g, 0, y, w, 1, P.honey.l);
+    for (let x = (row % 2) * 30; x < w; x += 60) R(g, x, y, 1, h, P.honey.s);
+    R(g, 0, y + h - 1, w, 1, P.honey.s);
+    y += h;
+  }
+  shade(g, 0, wb, w, 3, 0.18);
+}
+
+// ---------- cảnh trong tiệm ----------
+export function drawShop(g) {
+  wall(g);
+  // bảng hiệu LUMI SPARKLE trên quầy
+  const SY = 54;
+  block(g, 6, SY, 140, 30, P.wood);
+  block(g, 9, SY + 3, 134, 24, P.lav);
+  const T = "LUMI SPARKLE", tw = pixWidth(T, 2);
+  pixText(g, T, 76 - (tw >> 1) + 1, SY + 9, P.lav.o, 2);
+  pixText(g, T, 76 - (tw >> 1), SY + 8, "#fff6ea", 2);
+  sparkle(g, 15, SY + 13, "#fff6c8", true); sparkle(g, 137, SY + 13, "#fff6c8", true);
+  R(g, 26, 10, 1, SY - 10, P.brass.o); R(g, 126, 10, 1, SY - 10, P.brass.o);
+
+  // đèn thả hình ngôi sao
+  for (const lx of [178, 300, 410]) {
+    R(g, lx, 10, 1, 14, P.steel.o);
+    shape(g, lx - 6, 24, [[5, 8], [4, 9], [0, 13], [1, 12], [2, 11], [2, 11], [1, 5], [0, 3]].map(([a, b], j) => (j >= 6 ? [a, b] : [a, b])), P.butter, false);
+    R(g, lx - 1, 34, 3, 2, "#fff6c8");
+  }
+
+  // bảng trend: khung gỗ, mặt bần, ba ghim tim (chữ HTML đặt lên trên)
+  const B = BOARD;
+  block(g, B.x, B.y, B.w, B.h, P.wood);
+  block(g, B.x + 4, B.y + 4, B.w - 8, B.h - 8, P.cork, false);
+  for (let i = 0; i < 90; i++) { const x = B.x + 6 + ((i * 37) % (B.w - 12)), y = B.y + 6 + ((i * 53) % (B.h - 12)); R(g, x, y, 1, 1, i % 2 ? P.cork.s : P.cork.l); }
+  for (let i = 0; i < 3; i++) heartPx(g, B.x + 26 + i * 50, B.y + 6, "#ff8fab", P.pink.o);
+  shade(g, B.x + 2, B.y + B.h, B.w, 2, 0.2);
+
+  // tường kệ giày bên phải
+  const kx = 340, kw = 104;
+  block(g, kx, 40, kw, 150, P.wood);
+  R(g, kx + 3, 43, kw - 6, 144, P.wood.d);
+  const cols = [P.pink, P.lav, P.teal, P.butter, P.cream, P.ink, P.brass, P.mint];
+  for (let r = 0; r < 4; r++) {
+    const y = 48 + r * 36;
+    block(g, kx + 2, y + 26, kw - 4, 5, P.honey);
+    for (let i = 0; i < 4; i++) {
+      const p = cols[(r * 3 + i) % cols.length], x = kx + 8 + i * 24;
+      if ((r + i) % 3 === 0) boot(g, x + 2, y + 16, p); else shoe(g, x, y + 19, p);
+    }
+  }
+  // giá treo tất cạnh kệ
+  block(g, 450, 60, 24, 3, P.brass); R(g, 461, 63, 1, 129, P.brass.o); block(g, 455, 188, 14, 4, P.wood);
+  [P.pink, P.mint, P.lav].forEach((p, i) => { const x = 452 + i * 7; shape(g, x, 64, [[0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 6], [0, 6]], p, false); });
+
+  // quầy kính trang sức (vẽ sau Juno bằng drawCounter)
+}
+export function drawCounter(g) {
+  const x = 4, y = 186, w = 126, h = 78;
+  block(g, x, y + 22, w, h - 22, P.lav);
+  R(g, x + 4, y + 30, w - 8, 1, P.lav.s);
+  for (let i = 0; i < 4; i++) block(g, x + 8 + i * 30, y + 36, 24, 32, P.lav, true);
+  // mặt kính có đồ trang sức bên trong
+  block(g, x - 2, y, w + 4, 24, P.glass);
+  R(g, x + 2, y + 4, w - 4, 16, "#dff2fa");
+  const jw = [P.butter, P.pink, P.teal, P.lav, P.brass];
+  for (let i = 0; i < 10; i++) { const jx = x + 8 + i * 12, jy = y + 10 + (i % 2) * 4; ellipse(g, jx, jy, 3, 2, jw[i % jw.length].o); R(g, jx - 1, jy - 1, 2, 1, jw[i % jw.length].h); }
+  for (let i = 0; i < 6; i++) R(g, x + 6 + i * 22, y + 3, 6, 1, "#ffffff");
+  block(g, x - 4, y + 20, w + 8, 4, P.cream);
+  sparkle(g, x + 30, y + 8, "#ffffff"); sparkle(g, x + 96, y + 13, "#ffffff");
+}
+
+// ---------- cận cảnh kệ trưng bày (quiz) ----------
+export function drawShelf(g) {
+  wall(g);
+  // băng rôn treo trên cùng (chữ HTML đặt lên trên)
+  R(g, 140, 10, 1, 28, P.steel.o); R(g, 440, 10, 1, 28, P.steel.o);
+  block(g, 112, 36, 356, 26, P.pink);
+  for (let x = 116; x < 464; x += 12) heartPx(g, x, 63, x % 24 ? "#ffc2d1" : "#c9b6ff", P.pink.o);
+  // tủ trưng bày gỗ, 4 ô có đèn rọi
+  const x0 = 110, w = 364;
+  block(g, x0, 74, w, 126, P.wood);
+  for (let i = 0; i < 4; i++) {
+    const c = CUBBY(i);
+    R(g, c.x, c.y, c.w, c.h, "#fff2e0");
+    R(g, c.x, c.y, c.w, 2, P.wood.d); R(g, c.x, c.y, 2, c.h, P.wood.d);
+    // nón sáng đèn rọi
+    g.globalAlpha = 0.35; g.fillStyle = "#fff6c8";
+    for (let j = 0; j < c.h - 22; j++) { const hw = 8 + Math.round(j * 0.36); g.fillRect(c.x + c.w / 2 - hw, c.y + 6 + j, hw * 2, 1); }
+    g.globalAlpha = 1;
+    block(g, c.x + c.w / 2 - 6, c.y + 1, 12, 5, P.brass);
+    // bục trưng nhỏ
+    block(g, c.x + 12, c.y + c.h - 18, c.w - 24, 18, P.cream);
+    R(g, c.x + 14, c.y + c.h - 16, c.w - 28, 1, P.cream.h);
+  }
+  block(g, x0 - 4, 196, w + 8, 8, P.honey);
+  shade(g, x0, 204, w, 3, 0.2);
+  // chậu cây nhỏ cạnh tủ
+  block(g, 92, 168, 14, 22, P.pink);
+  for (const [dx, dy] of [[-2, -10], [4, -16], [9, -9], [2, -5]]) ellipse(g, 98 + dx, 166 + dy, 4, 6, "#5bbf7f");
+}
+
+// ---------- phòng chụp quảng cáo ----------
+export function drawStudio(g) {
+  R(g, 0, 0, QW, QH, "#4a3a52");
+  for (let x = 0; x < QW; x += 20) R(g, x, 0, 10, QH, "#52425a");
+  // phông giấy hồng cuộn từ trên xuống, cong ra sàn
+  block(g, 78, 2, 324, 8, P.steel);
+  R(g, 84, 10, 312, 200, P.pink.l);
+  R(g, 84, 10, 2, 200, P.pink.h); R(g, 394, 10, 2, 200, P.pink.b);
+  for (let j = 0; j < 30; j++) R(g, 84 - j, 210 + j, 312 + j * 2, 1, j < 10 ? P.pink.l : "#ffd2dd");
+  R(g, 54, 240, 372, QH - 240, "#ffd2dd");
+  // hai đèn hộp
+  for (const [x, flip] of [[18, 1], [418, -1]]) {
+    R(g, x + 21, 96, 2, 168, P.steel.o);
+    R(g, x + 6, 262, 32, 2, P.steel.o);
+    block(g, x, 62, 44, 40, P.cream);
+    R(g, x + 4, 66, 36, 32, "#fffbe0");
+    sparkle(g, x + 22, 82, "#ffffff", true);
+  }
+  // máy ảnh trên chân, góc phải dưới
+  const cx = 432, cy = 160;
+  for (const d of [-14, 0, 14]) for (let j = 0; j < 90; j++) R(g, cx + 10 + Math.round((d * j) / 90), cy + 18 + j, 1, 1, P.steel.o);
+  block(g, cx - 4, cy, 30, 20, P.ink);
+  block(g, cx + 2, cy - 5, 10, 6, P.ink);
+  ellipse(g, cx + 10, cy + 10, 6, 6, P.steel.o); ellipse(g, cx + 10, cy + 10, 4, 4, "#6a86c8"); R(g, cx + 8, cy + 8, 2, 2, "#ffffff");
+  R(g, cx + 20, cy + 3, 3, 2, "#ff5a6e");
+}
+// đèn flash: phủ trắng mờ cả cảnh
+export function flash(g, a) { g.globalAlpha = a; R(g, 0, 0, QW, QH, "#ffffff"); g.globalAlpha = 1; }
