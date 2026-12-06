@@ -314,3 +314,28 @@ STYLE RULES (follow strictly):
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
 (For this sheet only, ignore the card grid for the top: use the two panels described above plus the row of cards below them, each with a short English label under it, plus the title bar on top.)
 ```
+
+---
+
+## Tờ 13 · Bên trong tiệm giày Lumi Sparkle và salon Lumi Curl (phiên 3.3b, 06/12)
+
+Phiên 3.3b đã vẽ tạm hai phòng bằng code (ảnh ở thư mục dự án `fashionista/dot-3-3b/`) để chơi được ngay. Gửi tờ này ngay sau tờ 12 trong cùng cuộc trò chuyện (hoặc đính kèm ảnh tờ 12) để hai tiệm cùng nét với Lumi Boutique. Phải giữ đúng thứ tự đồ từ trái sang phải vì đó là chỗ chạm trong game. Tên tiệm cậu định đổi sau thì sửa chữ trên bảng hiệu trong prompt trước khi gửi.
+
+```
+Draw a reference sheet titled "Lumi Sparkle & Lumi Curl — Interiors (Pixel)". Two shop interiors in the same style as the Lumi Boutique interior, each seen straight from the front as a side-view 2D game room (like a cozy side-scrolling game interior, the floor is a strip along the bottom, about 3.5:1 wide). No people or animals anywhere (characters are drawn separately and stand in front of the counter and shelves).
+
+Panel 1 "Lumi Sparkle" (a small shoe and sock shop with a playful street / Y2K touch; lilac-and-white striped wallpaper, purple ceiling trim, pale lavender wainscot, light herringbone wood floor, small warm pendant lamps), left to right: a purple entrance door · a tall pink wall shelf with 3 tiers of sneakers and flat shoes · a tall lavender wall shelf with 3 tiers of boots · a round lilac velvet try-on pouf with a small gold-framed floor mirror for feet · a white stepped display stand (3 steps) with high heels on each step · a gold sock tree (a pole with arms) with colorful socks and tights hanging · a gold-framed glass treasure case with a little crown on top holding one special pair · a lavender glass jewelry-style checkout counter with a pastel cash register, and a cork board behind it with 3 pinned trend cards (hearts on top). A purple "LUMI SPARKLE" sign with two small gold stars on the upper wall.
+
+Panel 2 "Lumi Curl" (a cute hair salon; pink-and-white striped wallpaper, pink ceiling trim, butter-yellow wainscot, wood floor), left to right: a pink entrance door · a two-tier wooden wall shelf of mannequin heads wearing different hairstyles (bob, long, buns, twin tails) · a styling station: a tall gold arched mirror, a pink salon chair on a chrome base, a small lavender tool cart with bottles · a pink pegboard with hair clips and bows pinned in rows · a gold stand with headbands and scrunchies hanging · a wall rail with three hats on pegs (beret, sun hat, bucket hat) and hat boxes on the floor below · a shampoo basin with a small shelf of colorful bottles · a pink striped checkout counter with a big pair of scissors pictured on the front panel and a pastel cash register. A pink "LUMI CURL" sign with a small heart on the upper wall.
+
+Bottom row of cards "Shop props": Sneaker Shelf · Boot Shelf · Heel Stand · Sock Tree · Try-on Pouf · Sparkle Counter · Hairstyle Heads Shelf · Styling Chair & Mirror · Clip Pegboard · Headband Stand · Hat Rail · Shampoo Basin · Salon Counter
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
+(For this sheet only, ignore the card grid for the top: use the two panels described above plus the row of cards below them, each with a short English label under it, plus the title bar on top.)
+```

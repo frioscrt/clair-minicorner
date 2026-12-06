@@ -31,9 +31,49 @@ const lvOk = (lv) => Math.max(1, Math.min(6, Math.floor(+lv || 1)));
 export const shelfSize = (lv) => 8 + 2 * (lvOk(lv) - 1);
 export const superCount = (lv) => lvOk(lv) >= 5 ? 2 : lvOk(lv) >= RARE_LV ? 1 : 0;
 export const rareCount = (lv) => 1 + Math.floor(lvOk(lv) / 2);
-export const sellsHere = (c) => !!c && BOUTIQUE_SLOTS.includes(c.slot) && !isLimited(c);
-// món nằm ở giá nào: rất hiếm vào tủ kính, còn lại theo ô
-export const rackOf = (c) => !c ? null : c.rarity === "super" ? "rare" : (RACKS.find((r) => r.slots.includes(c.slot)) || RACKS[3]).id;
+
+// Phiên 3.3b: ba tiệm ở trung tâm dùng chung phép tính kệ, mỗi tiệm một bộ giá (9A: tiệm chia theo loại đồ).
+// slots: ô đồ tiệm bán · racks: giá trong phòng (giá có lv thì mở từ cấp đó) · seed: để kệ ba tiệm không trùng nhịp
+// · rackFor(món): món thường nằm giá nào (mặc định theo ô).
+const SNEAK = new Set(["sneakers", "lowTop", "highTop", "platformSneakers", "chunky", "dad", "sport", "running", "slipOn", "velcro", "wedgeSneakers", "colorBlock",
+  "ballet", "maryjane", "loafers", "penny", "tassel", "oxford", "derby", "boat", "moccasins", "espadrilles", "mules", "slides", "school"]);
+const BOOTS = new Set(["boots", "chelsea", "laceUp", "combat", "hiking", "biker", "western", "kneeHigh", "overKnee", "slouchy", "platformBoots"]);
+export const SHOPS = {
+  boutique: { id: "boutique", seed: 101, slots: BOUTIQUE_SLOTS, racks: RACKS },
+  shoes: {
+    id: "shoes", seed: 211, slots: ["shoes", "socks"],
+    racks: [
+      { id: "sneak", slots: ["shoes"] },          // sneaker + giày bệt
+      { id: "boots", slots: ["shoes"] },
+      { id: "heels", slots: ["shoes"] },
+      { id: "socks", slots: ["socks"] },
+      { id: "srare", slots: [], lv: 3 },          // tủ kính đồ rất hiếm
+    ],
+    rackFor: (c) => c.slot === "socks" ? "socks" : SNEAK.has(c.id) ? "sneak" : BOOTS.has(c.id) ? "boots" : "heels",
+  },
+  salon: {
+    id: "salon", seed: 307, slots: ["hair", "clip", "bow", "headband", "tie", "hat"],
+    racks: [
+      { id: "wigs", slots: ["hair"] },            // kệ đầu ma-nơ-canh đội kiểu tóc
+      { id: "clips", slots: ["clip", "bow"] },
+      { id: "bands", slots: ["headband", "tie"] },
+      { id: "hats", slots: ["hat"] },
+    ],
+  },
+};
+const cfgOf = (k) => typeof k === "string" ? SHOPS[k] || SHOPS.boutique : k || SHOPS.boutique;
+export const sellsIn = (k, c) => !!c && cfgOf(k).slots.includes(c.slot) && !isLimited(c);
+export const sellsHere = (c) => sellsIn("boutique", c);
+const hasRare = (cfg) => cfg.racks.some((r) => r.lv && !r.slots.length);
+const rareId = (cfg) => (cfg.racks.find((r) => r.lv && !r.slots.length) || {}).id;
+// món nằm ở giá nào: rất hiếm vào tủ kính (tiệm nào có tủ), còn lại theo ô
+export function rackOf(c, k = "boutique") {
+  if (!c) return null;
+  const cfg = cfgOf(k);
+  if (c.rarity === "super" && hasRare(cfg)) return rareId(cfg);
+  if (cfg.rackFor) return cfg.rackFor(c);
+  return (cfg.racks.find((r) => r.slots.includes(c.slot)) || cfg.racks[0]).id;
+}
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -45,19 +85,19 @@ function shuffle(list, r) {
   return a;
 }
 
-// kệ của ngày `day` ở cấp `lv`: { style, lv, codes }. Style theo ngày như cũ (cua-hang.js).
-// Món thường chia đều cho 4 giá (áo · quần/chân váy · váy liền · phụ kiện) để giá nào cũng có đồ.
-export function boutiqueStock(day, catalog, lv = 1) {
-  const L = lvOk(lv), r = rng(day * 7919 + 101), style = styleFor(day), sell = catalog.filter(sellsHere);
+// kệ của ngày `day` ở cấp `lv`: { style, lv, codes }. Style theo ngày như cũ (cua-hang.js), ba tiệm cùng style trong ngày.
+// Món thường chia đều cho các giá thường để giá nào cũng có đồ.
+export function shopStock(k, day, catalog, lv = 1) {
+  const cfg = cfgOf(k), L = lvOk(lv), r = rng(day * 7919 + cfg.seed), style = styleFor(day), sell = catalog.filter((c) => sellsIn(cfg, c));
   const inStyle = shuffle(sell.filter((c) => (c.styles || []).includes(style)), r), rest = shuffle(sell, r);
   const out = [], N = shelfSize(L);
   const take = (pool, ok) => { const c = pool.find((x) => ok(x) && !out.includes(x.code)); if (c) out.push(c.code); return !!c; };
-  // chỉ 5 món rất hiếm bán ở tiệm quần áo: style hôm nay không có thì tủ đồ hiếm lấy món rất hiếm style khác
-  for (let i = 0; i < superCount(L); i++) take(inStyle, (x) => x.rarity === "super") || take(rest, (x) => x.rarity === "super") || take(inStyle, (x) => x.rarity === "rare");
+  // rất hiếm chỉ ở tiệm có tủ kính; style hôm nay không có thì lấy món rất hiếm style khác, hết nữa thì món hiếm
+  if (hasRare(cfg)) for (let i = 0; i < superCount(L); i++) take(inStyle, (x) => x.rarity === "super") || take(rest, (x) => x.rarity === "super") || take(inStyle, (x) => x.rarity === "rare");
   for (let i = 0; i < rareCount(L); i++) take(inStyle, (x) => x.rarity === "rare") || take(rest, (x) => x.rarity === "rare");
-  const groups = RACKS.slice(0, 4);
-  for (let k = 0, miss = 0; out.length < N && miss < 4; k++) {
-    const g = groups[k % 4], ok = (x) => x.rarity === "common" && g.slots.includes(x.slot);
+  const groups = cfg.racks.filter((g) => g.slots.length), n = groups.length;
+  for (let i = 0, miss = 0; out.length < N && miss < n; i++) {
+    const g = groups[i % n], ok = (x) => x.rarity === "common" && rackOf(x, cfg) === g.id;
     if (take(inStyle, ok) || take(rest, ok)) miss = 0; else miss++;
   }
   while (out.length < N && take(inStyle, (x) => x.rarity !== "super"));
@@ -65,30 +105,34 @@ export function boutiqueStock(day, catalog, lv = 1) {
   const rank = { common: 0, rare: 1, super: 2 }, rar = Object.fromEntries(catalog.map((c) => [c.code, c.rarity]));
   return { style, lv: L, codes: out.sort((a, b) => (rank[rar[a]] ?? 0) - (rank[rar[b]] ?? 0)) };
 }
+export const boutiqueStock = (day, catalog, lv = 1) => shopStock("boutique", day, catalog, lv);
 
 // kệ hôm nay: dùng kệ đã lưu nếu cùng ngày và cùng cấp (lên cấp giữa ngày thì xếp lại kệ to hơn, vẫn giữ các giá đã lục)
-export function boutiqueToday(day, saved, catalog, lv = 1) {
-  const L = lvOk(lv), ok = new Set(catalog.filter(sellsHere).map((c) => c.code));
-  const dug = saved && saved.day === day && Array.isArray(saved.dug) ? saved.dug.filter((k) => RACKS.some((r) => r.id === k)) : [];
+export function shopToday(k, day, saved, catalog, lv = 1) {
+  const cfg = cfgOf(k), L = lvOk(lv), ok = new Set(catalog.filter((c) => sellsIn(cfg, c)).map((c) => c.code));
+  const dug = saved && saved.day === day && Array.isArray(saved.dug) ? saved.dug.filter((x) => cfg.racks.some((r) => r.id === x)) : [];
   if (saved && saved.day === day && saved.lv === L && Array.isArray(saved.codes) && saved.codes.length && saved.codes.every((c) => ok.has(c)))
-    return { day, style: saved.style, lv: L, codes: saved.codes.slice(), dug };
-  return { day, ...boutiqueStock(day, catalog, L), dug };
+    return { day, style: saved.style, lv: L, codes: saved.codes.slice(), dug, kind: cfg.id };
+  return { day, ...shopStock(cfg, day, catalog, L), dug, kind: cfg.id };
 }
+export const boutiqueToday = (day, saved, catalog, lv = 1) => shopToday("boutique", day, saved, catalog, lv);
 
+const kindOf = (shelf) => (shelf && shelf.kind) || "boutique";
 // món trên một giá
-export const rackItems = (shelf, rack, catalog) => shelf.codes.map((c) => catalog.find((x) => x.code === c)).filter((c) => c && rackOf(c) === rack);
+export const rackItems = (shelf, rack, catalog) => shelf.codes.map((c) => catalog.find((x) => x.code === c)).filter((c) => c && rackOf(c, kindOf(shelf)) === rack);
 // món giảm giá dưới đáy giá (cố định theo ngày + giá): mã món hoặc null. Không giảm món rất hiếm.
 export function discountOn(shelf, rack, catalog) {
-  const i = RACKS.findIndex((r) => r.id === rack); if (i < 0 || rack === "rare") return null;
-  const r = rng(shelf.day * 3571 + i * 97 + 13);
+  const cfg = cfgOf(kindOf(shelf)), i = cfg.racks.findIndex((r) => r.id === rack);
+  if (i < 0 || rack === rareId(cfg)) return null;
+  const r = rng(shelf.day * 3571 + i * 97 + 13 + (cfg.seed - 101));
   if (r() >= DISC_CHANCE) return null;
-  const list = rackItems(shelf, rack, catalog);
+  const list = rackItems(shelf, rack, catalog).filter((c) => c.rarity !== "super");
   return list.length ? list[Math.floor(r() * list.length)].code : null;
 }
 // giá một món ở tiệm hôm nay (đã tính giảm giá)
 export function priceIn(shelf, code, catalog) {
   const it = catalog.find((c) => c.code === code); if (!it) return 0;
-  const p = PRICE[it.rarity] ?? PRICE.common, rack = rackOf(it);
+  const p = PRICE[it.rarity] ?? PRICE.common, rack = rackOf(it, kindOf(shelf));
   return discountOn(shelf, rack, catalog) === code ? Math.round(p * (1 - DISC_OFF)) : p;
 }
 // lục giá: { shelf, first } (first = lần đầu hôm nay → được follower)
@@ -96,7 +140,7 @@ export function dig(shelf, rack) {
   if (shelf.dug.includes(rack)) return { shelf, first: false };
   return { shelf: { ...shelf, dug: [...shelf.dug, rack] }, first: true };
 }
-export const rackOpen = (rack, lv) => lvOk(lv) >= (RACKS.find((r) => r.id === rack)?.lv || 1);
+export const rackOpen = (rack, lv, k = "boutique") => lvOk(lv) >= (cfgOf(k).racks.find((r) => r.id === rack)?.lv || 1);
 
 // trả tiền giỏ đồ ở quầy: { ok, coins, owned, paid: [mã], why }
 export function payBasket(basket, shelf, coins, owned, catalog) {
@@ -130,12 +174,12 @@ export const BT_SPOTS = {
   counter: { x0: 712, x1: 876, y0: 60,  go: 740 },
 };
 
-const C = { wall: "#e9f7f2", stripe: "#d4efe6", trim: "#ff9fb8", trimD: "#e0708f", wood: "#c98d5e", woodD: "#8f5f3c", gold: "#e9b949", cream: "#fff6ea" };
+export const C = { wall: "#e9f7f2", stripe: "#d4efe6", trim: "#ff9fb8", trimD: "#e0708f", wood: "#c98d5e", woodD: "#8f5f3c", gold: "#e9b949", cream: "#fff6ea" };
 const colOf = (it, k = 0) => (it && it.colors && it.colors[k]) || "#ffc2d1";
 
 // tường + sàn chung cho phòng tiệm (vẽ lại 06/12 theo tham-khao/canh/12-trong-tiem.png):
 // tường sọc to, gờ trần có dải kem, ốp chân tường hồng có ô, sàn gỗ xương cá ngả hồng
-function shell(g, w, wall, stripe, trim, wains = "#ffd9e3") {
+export function shell(g, w, wall, stripe, trim, wains = "#ffd9e3") {
   R(g, 0, 0, w, 162, wall);
   for (let x = 0; x < w; x += 22) { R(g, x, 12, 11, 116, stripe); R(g, x + 11, 12, 1, 116, ramp(stripe).d); }
   // gờ trần: dải màu + dải kem có răng cưa nhỏ
@@ -155,7 +199,7 @@ function shell(g, w, wall, stripe, trim, wains = "#ffd9e3") {
   for (let y = 166, k = 0; y < RH; y += 6, k++) for (let x = (k % 2) * 12 - 12; x < w; x += 24) { R(g, x, y, 12, 1, "#d39c7c"); R(g, x + 12, y + 1, 1, 5, "#d39c7c"); R(g, x + 1, y + 1, 10, 1, "#f4cfb4"); }
 }
 // cửa vòm có ô kính 4 ô, tay nắm vàng
-function door(g, x, col) {
+export function door(g, x, col) {
   const r = ramp(col), cr = ramp(C.cream);
   put(g, 46, 130, (t) => {
     for (let y = 0; y < 130; y++) { const k = y < 23 ? Math.sqrt(1 - ((23 - y) / 23) ** 2) : 1, hw = Math.round(23 * k); R(t, 23 - hw, y, hw * 2, 1, y < 2 ? cr.l : cr.b); }
@@ -170,7 +214,7 @@ function door(g, x, col) {
   void x;
 }
 // chậu cây treo trần
-function hangingPlant(g, x) {
+export function hangingPlant(g, x) {
   R(g, x + 10, 12, 1, 10, "#8f5f3c");
   put(g, 22, 40, (t) => {
     R(t, 10, 0, 1, 4, "#8f5f3c"); R(t, 4, 4, 14, 1, "#b07a50");
@@ -179,7 +223,7 @@ function hangingPlant(g, x) {
     for (const [lx, n] of [[3, 7], [8, 5], [15, 8], [19, 5]]) for (let k = 0; k < n; k++) ball(t, lx + (k % 2 ? 1 : -1), 12 + k * 3, 2, 1.5, ramp(k % 2 ? "#6ab35a" : "#8fd07a"), false);
   }, { M: 4 });
 }
-const at = (g, x, y, fn) => { g.save(); g.translate(x, y); fn(); g.restore(); };
+export const at = (g, x, y, fn) => { g.save(); g.translate(x, y); fn(); g.restore(); };
 
 // móc áo + món treo (hình đơn giản theo ô, màu theo màu đầu tiên của món)
 function hanger(g, x, y) { const r = ramp(C.gold); R(g, x, y, 2, 4, r.d); R(g, x - 9, y + 4, 20, 2, r.b); R(g, x - 11, y + 6, 4, 2, r.b); R(g, x + 9, y + 6, 4, 2, r.b); }
@@ -266,7 +310,7 @@ function accCase(g) {
 }
 // tủ đồ rất hiếm: khung vàng có vương miện, kính, chân vàng; khoá thì phủ khăn hồng + ổ khoá tim
 function crown(t, x, y, gd) { R(t, x, y + 5, 18, 5, gd.b); R(t, x, y + 9, 18, 1, gd.d); for (const k of [0, 7, 14]) { R(t, x + k, y, 4, 5, gd.b); R(t, x + k + 1, y, 2, 1, gd.h); } ball(t, x + 9, y + 7, 1.5, 1.5, ramp("#ff8fab"), false); }
-function rareCase(g, open) {
+export function rareCase(g, open) {
   const gd = ramp(C.gold);
   if (open) {
     put(g, 62, 108, (t) => {
@@ -299,11 +343,11 @@ function counterFront(g) {
   }, { floor: [0, 164] });
 }
 // máy tính tiền màn hình xám tím
-function counterBack(g) {
+export function counterBack(g) {
   const m = ramp("#d6d0e8"), s = ramp("#a99fc8");
   put(g, 34, 26, (t) => { box(t, 0, 16, 34, 10, m); for (let i = 0; i < 4; i++) R(t, 4 + i * 7, 19, 5, 2, m.d); box(t, 12, 0, 20, 14, m); R(t, 14, 2, 16, 10, s.b); R(t, 15, 3, 4, 1, s.h); R(t, 20, 14, 4, 2, m.d); }, {});
 }
-function vase(g, white = false) {
+export function vase(g, white = false) {
   put(g, 24, 30, (t) => {
     box(t, 7, 18, 10, 12, ramp(white ? "#fff6ea" : "#bfe8ff"));
     for (const [x, y] of [[5, 8], [12, 4], [19, 9], [9, 13], [16, 14]]) { R(t, x, y + 3, 1, 6, "#5aa860"); ball(t, x, y, 3, 3, ramp(white ? "#fff6ea" : "#ff8fab")); if (white) R(t, x, y, 1, 1, "#ffd86b"); }
@@ -311,7 +355,7 @@ function vase(g, white = false) {
   }, {});
 }
 // gương đứng bầu dục khung vàng, nơ trên đỉnh, chân vàng
-function mirror(g) {
+export function mirror(g) {
   const gd = ramp(C.gold);
   put(g, 50, 128, (t) => {
     E(t, 25, 60, 18, 50, gd.d); E(t, 24, 59, 18, 50, gd.b); E(t, 23, 57, 15, 46, gd.l); E(t, 25, 60, 14, 45, "#dff3fb");
@@ -321,7 +365,7 @@ function mirror(g) {
   }, { floor: [8, 42] });
 }
 // cây lá to chậu trắng
-function plant(g) {
+export function plant(g) {
   put(g, 30, 64, (t) => {
     box(t, 7, 44, 16, 20, ramp("#fff6ea")); R(t, 7, 47, 16, 1, ramp("#fff6ea").d);
     for (const [x, y, rx, ry] of [[15, 10, 6, 9], [7, 20, 6, 7], [23, 20, 6, 7], [10, 32, 7, 6], [21, 33, 7, 6], [15, 24, 6, 8]]) ball(t, x, y, rx, ry, ramp("#6fbf5e"));
@@ -329,7 +373,7 @@ function plant(g) {
   }, { floor: [6, 24] });
 }
 // đèn thả trần chao vàng
-function hangingLamp(g, x) {
+export function hangingLamp(g, x) {
   R(g, x, 12, 1, 12, "#8f5f3c");
   at(g, x - 9, 22, () => put(g, 18, 14, (t) => {
     const y = ramp("#ffe7a6"), gd = ramp(C.gold);
@@ -337,7 +381,7 @@ function hangingLamp(g, x) {
   }, {}));
 }
 // biển tên bo tròn có tim hai đầu (nhà: mái nhà nhỏ)
-function signBoard(g, x, y, text, col, home = false) {
+export function signBoard(g, x, y, text, col, home = false) {
   const w = pixWidth(text, 2) + (home ? 20 : 30), r = ramp(col);
   at(g, x, y, () => put(g, w, 22, (t) => {
     if (home) { for (let i = 0; i < 7; i++) R(t, w / 2 - 8 + i, 0 + 6 - i, 16 - i * 2, 1, r.b); }
@@ -347,7 +391,7 @@ function signBoard(g, x, y, text, col, home = false) {
   }, { drop: true }));
 }
 // bảng "TODAY'S STYLE" treo dây
-function styleSign(g, x, y, style) {
+export function styleSign(g, x, y, style) {
   const s = style.toUpperCase(), w = Math.max(64, pixWidth(s) + 12);
   R(g, x + w / 2, y - 10, 1, 1, "#8f5f3c"); for (let i = 0; i < 8; i++) { P(g, x + w / 2 - 1 - i * 3, y - 9 + i, "#8f5f3c"); P(g, x + w / 2 + 1 + i * 3, y - 9 + i, "#8f5f3c"); }
   at(g, x, y, () => put(g, w, 24, (t) => { box(t, 0, 0, w, 24, ramp("#ffe7a6")); inset(t, 3, 3, w - 6, 18, ramp("#fff6ea")); pixText(t, "TODAY", 6, 5, "#e0708f"); pixText(t, s, 6, 13, "#3aa3b0"); }, { drop: true }));

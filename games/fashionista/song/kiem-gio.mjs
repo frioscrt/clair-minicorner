@@ -16,6 +16,7 @@ import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "..
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
 import { ZONES, zoneAt, zoneOf, zoneOpen, MW, MH } from "./ban-do.js";
 import { LEVELS, levelOf, progress, ZONE_LEVEL, GAIN, defaultSocial, cleanSocial, addFollowers, trendsFor, scorePost, makePost, postedToday, commentsFor, short, TREND_STYLES, TREND_THEMES } from "./mang.js";
+import { SHOPS, shopStock, shopToday, sellsIn } from "./tiem.js";
 import { boutiqueStock, boutiqueToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, shelfSize, sellsHere, BOUTIQUE_SLOTS, RACKS, DISC_OFF, showSet, BT_SPOTS, BTW, BT_WALK } from "./tiem.js";
 import { mustSleep } from "./dong-ho.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
@@ -408,7 +409,7 @@ eq("ván v10 cũ: chưa có vải", readSave({ ...JSON.parse(JSON.stringify(s10)
 eq("chưa mua nhà mà đứng trong phòng may: ra Maple Lane", readSave({ ...JSON.parse(JSON.stringify(s11)), house: { bought: 0 } }).place.where, "lane");
 
 // ---- bản đồ Port Lumi ----
-eq("bản đồ: 6 khu, mở đúng Main Street + Maple Lane", [ZONES.length, ZONES.filter((z) => z.open).map((z) => z.place)], [6, ["street", "lane"]]);
+eq("bản đồ: 6 khu + 2 tiệm, mở đúng Main Street + Maple Lane", [ZONES.length, ZONES.filter((z) => z.open).map((z) => z.place)], [8, ["street", "lane"]]);
 eq("bản đồ: khu, bảng tên, ghim nằm trong bản đồ", ZONES.every((z) => z.box[0] >= 0 && z.box[2] <= MW && z.box[1] >= 0 && z.box[3] <= MH && z.plate[0] > 0 && z.plate[0] < MW && z.plate[1] > 0 && z.plate[1] < MH && (!z.pin || zoneAt(...z.pin) === z)), true);
 eq("bản đồ: các khu không chồng nhau", ZONES.every((a) => ZONES.every((b) => a === b || a.box[2] < b.box[0] || b.box[2] < a.box[0] || a.box[3] < b.box[1] || b.box[3] < a.box[1])), true);
 eq("bản đồ: chạm giữa mỗi khu ra đúng khu", ZONES.map((z) => zoneAt((z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2)?.id), ZONES.map((z) => z.id));
@@ -419,8 +420,10 @@ eq("bản đồ: ghim theo chỗ đứng", [zoneOf("street")?.id, zoneOf("lane")
 eq("cấp: mốc follower", [0, 499, 500, 1999, 2000, 6000, 14999, 15000, 40000, 1e9].map(levelOf), [1, 1, 2, 2, 3, 4, 4, 5, 6, 6]);
 eq("cấp 2–5 mở lần lượt Vintage, Boho, Glass, Neon", ZONE_LEVEL, { vintage: 2, boho: 3, glass: 4, neon: 5, week: 6 });
 eq("bản đồ: khu mở theo cấp", [1, 2, 3, 4, 5].map((lv) => ZONES.filter((z) => zoneOpen(z, lv)).map((z) => z.id).join(",")),
-  ["main,maple", "main,maple,vintage", "main,maple,vintage,boho", "main,maple,vintage,glass,boho", "main,maple,vintage,neon,glass,boho"]);
-eq("bản đồ: số cấp ở ZONES khớp mang.js", ZONES.filter((z) => z.lv).every((z) => ZONE_LEVEL[z.id] === z.lv), true);
+  ["main,maple", "main,maple,vintage", "main,maple,vintage,boho", "main,maple,vintage,glass,boho,sparkle", "main,maple,vintage,neon,glass,boho,sparkle,curl"]);
+eq("bản đồ: số cấp ở ZONES khớp mang.js", ZONES.filter((z) => z.lv && !z.shop).every((z) => ZONE_LEVEL[z.id] === z.lv), true);
+// 3.3b (Clair 06/12): tiệm giày mở cùng Glass Office (cấp 4), salon cùng Neon Y2K (cấp 5)
+eq("3.3b: tiệm giày mở cấp 4, salon cấp 5, đúng khu bên cạnh", ["sparkle", "curl"].map((id) => ZONES.find((z) => z.id === id)).map((z) => [z.place, z.lv]), [["shoeshop", ZONE_LEVEL.glass], ["salon", ZONE_LEVEL.neon]]);
 eq("tiến độ: 1250 follower = nửa đường lên cấp 3", (({ lv, pct }) => [lv, pct])(progress(1250)), [2, 0.5]);
 eq("tiến độ cấp cuối: không có cấp sau", progress(50000).next, null);
 let so = defaultSocial(), a1 = addFollowers(so, 520);
@@ -544,6 +547,24 @@ eq("12 giờ đêm: bắt ngủ từ 0:00 tới trước 7:00", [{ day: 2, min: 
 eq("đồng hồ qua 23:59 thì phải ngủ, ngủ xong dậy 7:00 ngày đó", (() => { const t2 = advance({ day: 3, min: 1439.9 }, 200); return [t2.day, mustSleep(t2), sleep(t2)]; })(), [4, true, { day: 4, min: 420 }]);
 eq("ván lưu nhớ Lina đang trong tiệm", readSave(makeSave({}, [], { day: 2, min: 600 }, { place: { where: "boutique", x: 300 }, shop: { ...sh1, dug: ["acc"] } })).place, { where: "boutique", x: 300 });
 eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave(makeSave({}, [], { day: 4, min: 600 }, { shop: { ...sh1, dug: ["acc"] } })).shop; return [s.lv, s.dug]; })(), [1, ["acc"]]);
+
+// ---- phiên 3.3b: tiệm giày Lumi Sparkle, salon Lumi Curl ----
+{
+  const all = (k) => [1, 3, 6].flatMap((lv) => Array.from({ length: 30 }, (_, i) => shopStock(k, i + 1, CATALOG, lv)));
+  eq("3.3b: tiệm giày chỉ bán giày + tất, không đồ giới hạn", all("shoes").every((s) => s.codes.every((c) => { const it = itm(c); return ["shoes", "socks"].includes(it.slot) && sellsIn("shoes", it); })), true);
+  eq("3.3b: salon bán tóc, kẹp, nơ, băng đô, dây buộc, mũ", all("salon").every((s) => s.codes.every((c) => ["hair", "clip", "bow", "headband", "tie", "hat"].includes(itm(c).slot))), true);
+  eq("3.3b: Lumi Boutique không bán giày, tất, tóc, đồ cài tóc", all("boutique").every((s) => s.codes.every((c) => !["shoes", "socks", "hair", "clip", "bow", "headband", "tie", "hat"].includes(itm(c).slot))), true);
+  eq("3.3b: kệ hai tiệm to dần theo cấp (8 → 12 → 18)", ["shoes", "salon"].map((k) => [1, 3, 6].map((lv) => shopStock(k, 9, CATALOG, lv).codes.length)), [[8, 12, 18], [8, 12, 18]]);
+  eq("3.3b: tiệm giày cấp 1–2 không có rất hiếm, cấp 3 có trong tủ kính", [1, 2, 3].map((lv) => { const s = shopToday("shoes", 2, null, CATALOG, lv); return rackItems(s, "srare", CATALOG).length > 0 && s.codes.some((c) => itm(c).rarity === "super"); }), [false, false, true]);
+  eq("3.3b: tiệm giày cấp 1 giá thường nào cũng có đồ", (() => { const s = shopToday("shoes", 3, null, CATALOG, 1); return ["sneak", "boots", "heels", "socks"].every((r) => rackItems(s, r, CATALOG).length > 0); })(), true);
+  eq("3.3b: salon cấp 1 giá nào cũng có đồ", (() => { const s = shopToday("salon", 3, null, CATALOG, 1); return SHOPS.salon.racks.every((r) => rackItems(s, r.id, CATALOG).length > 0); })(), true);
+  eq("3.3b: ba tiệm cùng style trong ngày, kệ không trùng nhau", [5, 12].map((d) => { const a = shopStock("boutique", d, CATALOG, 2), b = shopStock("shoes", d, CATALOG, 2), c = shopStock("salon", d, CATALOG, 2); return a.style === b.style && b.style === c.style && new Set([...a.codes, ...b.codes, ...c.codes]).size === a.codes.length + b.codes.length + c.codes.length; }), [true, true]);
+  const ss = shopToday("shoes", 7, null, CATALOG, 2);
+  eq("3.3b: giá tiền ở tiệm giày đọc đúng kệ tiệm giày", ss.codes.every((c) => priceIn(ss, c, CATALOG) > 0 && rackOf(itm(c), "shoes") !== null), true);
+  eq("3.3b: lục giá, lưu ván, mở lại giữ kệ và giá đã lục", (() => { const d1 = dig(ss, "boots").shelf, back = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 7, min: 600 }, { place: { where: "shoeshop", x: 120 }, shops: { shoes: d1 } })))); return [back.place.where, shopToday("shoes", 7, back.shops.shoes, CATALOG, 2).dug, shopToday("shoes", 7, back.shops.shoes, CATALOG, 2).codes.join() === ss.codes.join()]; })(), ["shoeshop", ["boots"], true]);
+  eq("3.3b: ván chưa vào hai tiệm thì không ghi shops", "shops" in makeSave({}, [], { day: 1, min: 500 }, {}), false);
+  eq("3.3b: trả tiền ở tiệm giày", (() => { const c = ss.codes.find((x) => itm(x).rarity === "common"); const r = payBasket([c], ss, 100, new Set(), CATALOG); return [r.ok, r.coins, r.owned.has(c)]; })(), [true, 60, true]);
+}
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----
