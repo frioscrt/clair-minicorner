@@ -35,3 +35,18 @@ export function arrivalTick(st, dt, inLine, r) {
   else st.nextAt = st.sec + nextGap(r);
   return true;
 }
+
+// ---------- chế độ ca (Fashionista 3.3c): Lina làm thêm ở quán của Mira ----------
+// Cấp việc của Lina (lưu bên Fashionista, tính bằng levelOf ở trên theo tổng khách Lina đã phục vụ) quyết định món phải pha:
+// cấp 1 ba món gốc · cấp 2 thêm socola nóng · cấp 3 thêm trà sữa · cấp 4+ thêm tủ bánh. Mã món mở như UNLOCKS của mon.js.
+export const SHIFT_UNLOCKS = [[], ["choco"], ["choco", "milktea"], ["choco", "milktea", "case"]];
+export const shiftOwned = (level) => SHIFT_UNLOCKS[Math.max(1, Math.min(SHIFT_UNLOCKS.length, level)) - 1];
+// đọc tham số chế độ ca trên địa chỉ: ?shift=1&served=..&n=..&lina=<json tóc/da/mắt>. Không phải chế độ ca thì null.
+export function shiftParams(search) {
+  const q = new URLSearchParams(search);
+  if (q.get("shift") !== "1") return null;
+  const served = Math.max(0, Math.floor(+q.get("served") || 0)), n = Math.max(0, Math.floor(+q.get("n") || 0));
+  let lina = null; try { lina = JSON.parse(q.get("lina") || "null"); } catch (e) {}
+  const lv = levelOf(served);
+  return { served, n, day: n + 1, level: lv.level, guests: lv.guests, owned: shiftOwned(lv.level), lang: q.get("lang") === "vi" ? "vi" : q.get("lang") === "en" ? "en" : null, lina: lina && typeof lina === "object" ? lina : null };
+}

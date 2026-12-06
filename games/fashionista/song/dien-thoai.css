@@ -150,6 +150,27 @@
 /* chấm số tin chưa đọc trên nút điện thoại ở thanh trên */
 .ph-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;background:#e0435c;color:#fff;font:400 17px/20px var(--pxf);text-align:center;border-radius:10px;box-shadow:0 0 0 2px #fff6ea}
 #ph .htag{color:var(--violet)}
-#ph .apps4{grid-template-columns:repeat(4,1fr);padding:0 1px}
+#ph .apps4{grid-template-columns:repeat(5,1fr);padding:0 1px}
 #ph .icon{width:auto}
 #ph .icon span{font-size:10px}
+/* phiên 3.3c PR 2: việc làm thêm */
+#ph .brow.me{align-self:flex-end}
+#ph .brow.me .bubble{background:#e6dcff;color:var(--violet-d)}
+#ph .replies{flex:none;display:flex;flex-direction:column;gap:3px;padding:4px 5px 4px;box-shadow:0 -1px #e6dbe2}
+#ph .replies p{margin:0 0 1px}
+#ph .rbtn{display:block;width:100%;text-align:left;padding:3px 6px 2px!important;background:#f1edff!important;color:var(--violet-d);clip-path:var(--c2)}
+#ph .rbtn:active{background:#e0d6ff!important}
+#ph .hire{margin:6px 5px;padding:5px 6px 6px;background:#fff6df;clip-path:var(--c3);box-shadow:inset 0 0 0 1px #f0c97a}
+#ph .hire .ph{display:flex;align-items:center;gap:4px;margin-bottom:3px}
+#ph .hire p{margin:0 0 3px}
+#ph .tagj{margin-left:auto;background:#e8a23a;color:#fff;padding:1px 3px 0;clip-path:var(--c1)}
+#ph .jcard .btn{display:inline-block;width:auto;padding:2px 5px 1px;flex:none}
+#ph .jnext{margin:6px 6px 4px;padding:5px 6px;background:#fff6df;clip-path:var(--c3)}
+#ph .jnext.none{background:#f4f1f5;color:var(--muted)}
+#ph .jnext p{margin-top:2px}
+#ph .jcard{display:flex;align-items:center;gap:6px;padding:5px 6px;box-shadow:0 1px #efe6ec}
+#ph .jcard .rava{width:26px;height:26px;flex:none}
+#ph .jcard.lock .rava{filter:grayscale(1) brightness(.85)}
+#ph .jt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#ph .jl{color:var(--muted);text-align:right;max-width:52px}
+#ph .apps4 .icon span{font-size:9px;letter-spacing:-.3px}

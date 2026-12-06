@@ -12,6 +12,7 @@
   - Mốc 4: khách quen có tên và tim (Lina, Kai, Madame Rose ghé quán).
 
 ## Bàn giao gần nhất
+- 06/12/2026: Thêm "chế độ ca" cho ca làm thêm của Lina bên Fashionista (3.3c PR 2). Mở `index.html?shift=1&served=..&n=..&lang=..&lina=..`: Lina đứng quầy thay Mira (mặc đồng phục + tạp dề), món theo cấp việc Lina (`shiftOwned` ở ca.js), không đọc/ghi ván quán, ẩn Menu/mở món/góc trang trí, xong khách cuối thì `postMessage` kết quả { served, sales, tips } về Fashionista. Chơi riêng vẫn như cũ. Máy kiểm 61 đạt. Thử nhanh có thêm `window.__auto()` (chỉ khi `?speed=`) giao món đúng cho khách đầu hàng.
 - 06/12/2026: Thêm góc "Nâng cấp & trang trí" (Clair duyệt: mỗi game làm thêm một góc, theo mẫu Lumi Curl/Boutique/Sparkle, dùng chung `games/chung/goc-tiem*.js`). Thay cho "Mốc 3: trang trí quán".
   - Nút xanh "Nâng cấp & trang trí" ở màn mở cửa, cạnh "Mở món mới". Màn toàn cảnh: trái là quán có Mira, chọn món thấy ngay; phải là sổ Trang trí / Nâng cấp. Cấp ở đây là cấp quán (`ca.js`).
   - Trang trí 6 chỗ: tường (sọc hồng 120, tim bạc hà 150, sao tím 250 cấp 2), sàn (caro hồng 180, gạch bông 300 cấp 2), đèn (cầu kính 120, tách sứ 180, dây đèn nhỏ 400 cấp 3), mặt quầy (sọc bạc hà 120, sọc tím 150, ốp gỗ 250 cấp 2), hoa cửa sổ (hướng dương 60, tulip 90, dâu tây 200 cấp 2), thảm chỗ khách xếp hàng (tim hồng 90, sọc vàng 140, bầu dục bạc hà 220 cấp 2). Đồ mặc định vẽ y hệt quán cũ (đã so từng điểm ảnh).

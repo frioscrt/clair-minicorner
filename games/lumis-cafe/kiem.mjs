@@ -1,7 +1,7 @@
 // Kiểm bằng máy phần tính toán của Lumis Café: node kiem.mjs
 // Có một ca cố ý sai ở cuối (phải báo TRƯỢT) để chắc máy kiểm không "đạt hết" vô tội vạ.
 import { DRINKS, drinkOf, addPart, tipFor, rng, summary, menuOf, buy, pickOrder, UNLOCKS } from "./mon.js";
-import { levelOf, newShiftState, arrivalTick, MAX_QUEUE } from "./ca.js";
+import { levelOf, newShiftState, arrivalTick, MAX_QUEUE, shiftParams, shiftOwned } from "./ca.js";
 import { readSave, makeSave, endDay, parseBackup, backupText, NEW_SAVE } from "./luu.js";
 import { CORNER, pourMs, waitedWith, tipWith, withBonus } from "./goc.js";
 import { checkCatalog, cornerOf, effects, buy as cbuy, EMPTY } from "../chung/goc-tiem.js";
@@ -53,6 +53,11 @@ eq("ván lạ thì bỏ", [readSave({ v: 9 }), readSave(null), readSave("x")], [
 eq("ván số âm/sai được dọn", readSave({ v: 1, day: -3, coins: "abc", served: 4.7 }), { v: 2, day: 1, coins: 0, served: 4, best: 0, owned: [], corner: { owned: [], decor: {} } });
 eq("ván Mốc 1 (v1) lên v2, giữ xu", readSave({ v: 1, day: 6, coins: 210, served: 40, best: 90 }), { v: 2, day: 6, coins: 210, served: 40, best: 90, owned: [], corner: { owned: [], decor: {} } });
 eq("món lạ trong owned bị bỏ", readSave({ v: 2, owned: ["choco", "pizza", "choco"] }).owned, ["choco"]);
+// chế độ ca (Fashionista 3.3c): tham số trên địa chỉ, cấp việc quyết định món
+eq("không có ?shift=1 thì là game thường", shiftParams("?speed=5"), null);
+eq("chế độ ca: 25 khách đã phục vụ = cấp 2, 8 khách, có socola", (({ level, guests, owned, day }) => [level, guests, owned, day])(shiftParams("?shift=1&served=25&n=4&lang=vi")), [2, 8, ["choco"], 5]);
+eq("chế độ ca: cấp 4+ đủ món", [menuOf(shiftOwned(4)).length, menuOf(shiftOwned(5)).length], [7, 7]);
+eq("chế độ ca: tóc Lina đọc được, chữ hỏng thì bỏ qua", [shiftParams("?shift=1&lina=" + encodeURIComponent('{"skin":"#fff"}')).lina.skin, shiftParams("?shift=1&lina=%7Bx").lina], ["#fff", null]);
 // Mốc 2: món mới
 const make2 = (c, ...parts) => parts.reduce((x, p) => addPart(x, p).cup, { cup: c, parts: [] });
 eq("cốc + cacao + sữa = socola nóng", drinkOf(make2("hot", "milk", "cocoa")), "choco");

@@ -46,6 +46,17 @@ export function miraPic(expr = null) {
 }
 export const miraBuf = (expr = null) => { const b = drawLina(expr ? { ...miraLook(), expr } : miraLook()); apron(b); return b; };
 
+// Lina đi làm thêm (Fashionista 3.3c): giữ tóc, da, mắt của Lina, mặc đồng phục quán (bộ của Mira) + tạp dề
+export function linaPic(face, expr = null) {
+  const k = "lina:" + expr;
+  if (!cache.has(k)) {
+    const f = face || {}, base = miraLook();
+    const lk = { ...base, skin: f.skin || base.skin, eye: f.eye || base.eye, hair: f.hair && f.hair.id ? f.hair : base.hair };
+    const buf = drawLina(expr ? { ...lk, expr } : lk); apron(buf); cache.set(k, toCanvas(buf));
+  }
+  return cache.get(k);
+}
+
 // ---------- khách: bộ đồ ngẫu nhiên từ kho Fashionista (đồ thường, bỏ đồ fantasy/theo mùa) ----------
 const HAIRS = ["#2a1c18", "#5a3428", "#8a5a3c", "#b9805a", "#e0b070", "#c94f3a", "#7a6a9a"];
 const EYES = ["#4f8fd8", "#7a4a2a", "#3fae86", "#5a3a4a"];
