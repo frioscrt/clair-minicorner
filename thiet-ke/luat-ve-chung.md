@@ -50,7 +50,7 @@ Màu da theo `SKINS` của Fashionista: `#ffe1cf` `#f6cdb2` `#e3ad88` `#b97e5a` 
 | Fashionista | người 72 × 144 |
 | Lumis Café | cảnh quán rộng 480 điểm ảnh, ly/món 24 × 28, người 72 × 144 |
 | Sunny Farm | điền khi làm |
-| Your Idol | điền khi làm |
+| Your Idol | màn hình điện thoại 178 × 360, icon app 30 × 32, ảnh bài rộng 178 (cao 0,6–1,15 lần rộng), người 72 × 144 |
 
 ## 6. Chỗ đang lệch (06/12/2026)
 

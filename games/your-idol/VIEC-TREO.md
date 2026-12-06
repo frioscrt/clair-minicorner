@@ -26,6 +26,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
+- [ ] Vẽ lại theo luật vẽ chung (`thiet-ke/luat-ve-chung.md`). 06/12: đã soạn 6 prompt ChatGPT ở `thiet-ke/prompt-your-idol.md` (điện thoại + màn chính, 10 icon app, nút nhỏ, 2 tờ ảnh bài 8 chủ đề, đồ bày thêm). Đang chờ Clair gửi ảnh tham khảo; nhận ảnh đạt thì lưu vào `games/your-idol/tham-khao/`, rồi vẽ lại mỗi phiên một tờ. Viền đổi từ `#2d2a32` (gần đen) sang viền theo màu từng vật. Ảnh chụp game hiện tại để đính kèm: project files `your-idol/hien-tai/`.
 - [ ] Sau phiên 6 · Nối với Fashionista (khi Fashionista vẽ xong tủ đồ).
   - 06/12 Clair nhắc: sự kiện Your Idol không bê thẳng sang được. Lúc nối thì máy chạy sự kiện (`js/events.js`) dùng lại nguyên, còn danh sách sự kiện phải lọc lại: giữ / sửa cho hợp chuyện thời trang / bỏ, rồi viết thêm sự kiện thời trang (bị chê đồ, tuần lễ thời trang, nhãn hàng gửi đồ).
 
