@@ -8,6 +8,9 @@ import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, tasteOf, talk, dialo
 import { SLOTS, SETS, defaultHome, cleanHome, buyStyle, useStyle, owns, slotAt, setCount, priceOfStyle } from "./noi-that.js";
 import { DX } from "./phong.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote, V } from "./luu.js";
+import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, scoreLook, finishShoot, giftForShoot, totalStars, STAR_COINS, GIFT_FALLBACK } from "./viec.js";
+import { CATALOG } from "../kho.js";
+import { isLimited as limitedC } from "./cua-hang.js";
 import { HOUSE_PRICE, defaultHouse, cleanHouse, buyHouse, houseHome, HOUSE_SPOTS, MANNEQUINS, BX, FO, HW, GX } from "./nha.js";
 
 let pass = 0, fail = 0;
@@ -59,15 +62,15 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
-eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), house: defaultHouse() });
-eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), house: defaultHouse() });
-eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), house: defaultHouse() });
+eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
+eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
+eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
 const s4 = makeSave(look, closet, { day: 7, min: 420, lastMorning: 7 }, { coins: 230, owned: new Set(["top/tee", "hair/bob"]) });
-eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), house: defaultHouse() });
+eq("ván v4 giữ xu, đồ đã có", readSave(JSON.parse(JSON.stringify(s4))), { look, closet, life: { day: 7, min: 420, lastMorning: 7 }, coins: 230, owned: ["hair/bob", "top/tee"], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse() });
 const s5 = makeSave(look, closet, { day: 8, min: 600 }, { coins: 5, owned: [], place: { where: "street", x: 412.6 }, shop: { day: 8, style: "cute", codes: ["top/a", 3] } });
 eq("ván v5 giữ chỗ đứng và kệ cửa hàng", [readSave(JSON.parse(JSON.stringify(s5))).place, readSave(JSON.parse(JSON.stringify(s5))).shop], [{ where: "street", x: 413 }, { day: 8, style: "cute", codes: ["top/a"] }]);
 eq("chỗ lạ thì về nhà", readSave({ ...s5, place: { where: "moon" } }).place, { where: "home", x: null });
-eq("không phải ván", readSave({ v: 9 }), null);
+eq("không phải ván", readSave({ v: 99 }), null);
 eq("file sao lưu đọc lại được", parseBackup(backupText(s3))?.life.day, 5);
 eq("file của game khác bị từ chối", parseBackup(JSON.stringify({ game: "sunny-farm", v: 3 })), null);
 eq("file hỏng bị từ chối", parseBackup("{abc"), null);
@@ -237,12 +240,50 @@ eq("dữ liệu nhà hỏng thì về chưa mua", cleanHouse("x"), hs0);
 eq("houseHome: kiểu riêng của nhà, kho kiểu chung", houseHome(hmB, { bought: 3, use: { ...hs0.use, rug: "mint" } }), { use: { ...hs0.use, rug: "mint" }, own: hmB.own });
 const s8 = makeSave(look, closet, { day: 20, min: 600 }, { home: hmB, house: { bought: 18, use: { ...hs0.use, bed: "princess" } }, place: { where: "house", x: 600 } });
 const r8 = readSave(JSON.parse(JSON.stringify(s8)));
-eq("ván v8 giữ nhà, kiểu giường trong nhà, đứng trong nhà", [s8.v, r8.house.bought, r8.house.use.bed, r8.home.use.bed, r8.place.where], [8, 18, "princess", hmB.use.bed, "house"]);
+eq("ván v8 giữ nhà, kiểu giường trong nhà, đứng trong nhà", [s8.v - V + 8, r8.house.bought, r8.house.use.bed, r8.home.use.bed, r8.place.where], [8, 18, "princess", hmB.use.bed, "house"]);
 eq("ván v7 cũ: chưa có nhà", readSave(JSON.parse(JSON.stringify(s7))).house, hs0);
 eq("ván ghi đứng trong nhà mà chưa mua nhà: ra Maple Lane", readSave({ ...s8, house: { bought: 0 } }).place.where, "lane");
 eq("phòng ngủ trong nhà nằm giữa phòng thay đồ và vườn", [BX > MANNEQUINS[2] + 20, FO + DX + 360 <= GX, GX < HW], [true, true, true]);
 eq("chạm tủ quần áo phòng ngủ trong nhà ra đúng chỗ", slotAt(DX + 300 + FO - FO, 100)?.id, "wardrobe");
 eq("chạm ma-nơ-canh không trùng tủ lớn", MANNEQUINS.every((x) => x - 18 > HOUSE_SPOTS.closet.x1), true);
+
+// ---- Đợt 1 nhiệm vụ: buổi chụp với Kai ----
+const J0 = defaultJobs(), ownJ = startOwned(CATALOG, []);
+const LKJ = (o) => ({ skin: "#ffe1cf", eye: "#4f8fd8", hair: { id: "long", color: "#b9805a" }, top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null, earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null, ...o });
+const picnicLook = LKJ({ top: { id: "tee" }, bottom: { id: "shorts" }, shoes: { id: "sneakers" }, headband: { id: "plain" } });
+eq("10 buổi chụp, mỗi buổi một đề có thật trong kho", [SHOOTS.length, SHOOTS.every((s) => CATALOG.some((c) => c.themes.includes(s.theme)))], [10, true]);
+eq("không buổi nào dùng đề Halloween (đồ giới hạn)", SHOOTS.some((s) => s.theme === "halloween"), false);
+eq("mới chơi: chỉ mở buổi 1, Kai mời buổi 1", [unlockedCount(J0), nextShoot(J0).id, isUnlocked(J0, "school")], [1, "picnic", false]);
+eq("bộ picnic đồ khởi đầu: 4/4 món hợp, 3 sao", scoreLook(picnicLook, "picnic", CATALOG), { n: 4, hits: ["top/tee", "bottom/shorts", "shoes/sneakers", "headband/plain"], stars: 3 });
+eq("tóc không tính là món", scoreLook(LKJ({}), "picnic", CATALOG), { n: 0, hits: [], stars: 0 });
+eq("2/4 món hợp: 2 sao", scoreLook(LKJ({ top: { id: "tee" }, bottom: { id: "shorts" }, shoes: { id: "maryjane" }, bow: { id: "big" } }), "picnic", CATALOG).stars, 2);
+eq("1/4 món hợp: 1 sao", scoreLook(LKJ({ top: { id: "sailor" }, skirt: { id: "pleated" }, shoes: { id: "sneakers" }, bow: { id: "big" } }), "picnic", CATALOG).stars, 1);
+// đủ 3 món hợp nhưng chưa tới 3/4: 2 sao
+eq("3/5 món hợp: 2 sao (chưa đủ 3/4)", scoreLook(LKJ({ top: { id: "tee" }, bottom: { id: "shorts" }, shoes: { id: "sneakers" }, bow: { id: "big" }, socks: { id: "thigh" } }), "picnic", CATALOG).stars, 2);
+const T1 = { day: 3, min: 700 };
+let fs = finishShoot(J0, "picnic", T1, LKJ({ top: { id: "sailor" } }), CATALOG, 10, ownJ);
+eq("0 món hợp đề: không tính, không mất lượt", [fs.ok, fs.why, fs.jobs.day, fs.coins], [false, "off", 0, 10]);
+eq("buổi chưa mở thì không chụp được", finishShoot(J0, "beach", T1, picnicLook, CATALOG, 10, ownJ).why, "locked");
+fs = finishShoot(J0, "picnic", T1, picnicLook, CATALOG, 10, ownJ);
+const g1 = fs.gift && CATALOG.find((c) => c.code === fs.gift);
+eq("3 sao lần đầu: +100 xu, tặng món hợp đề chưa có, không giới hạn", [fs.ok, fs.stars, fs.coins, !!g1, g1 && g1.themes.includes("picnic"), g1 && !limitedC(g1), g1 && !ownJ.has(g1.code), fs.owned.has(fs.gift)], [true, 3, 10 + STAR_COINS[3], true, true, true, true, true]);
+eq("ghi ngày chụp + ảnh đẹp nhất, mở buổi 2", [fs.jobs.day, fs.jobs.best.picnic.stars, fs.jobs.best.picnic.look.top.id, unlockedCount(fs.jobs), nextShoot(fs.jobs).id], [3, 3, "tee", 2, "school"]);
+eq("cùng ngày chụp lần hai: không cho", finishShoot(fs.jobs, "school", { day: 3, min: 900 }, picnicLook, CATALOG, 0, ownJ).why, "today");
+const fs2 = finishShoot(fs.jobs, "picnic", { day: 4, min: 700 }, LKJ({ top: { id: "tee" }, shoes: { id: "maryjane" } }), CATALOG, 0, fs.owned);
+eq("chụp lại kém hơn: được xu, không quà, giữ ảnh 3 sao", [fs2.ok, fs2.stars, fs2.coins, fs2.gift, fs2.jobs.best.picnic.stars, fs2.jobs.best.picnic.look.headband.id], [true, 1, STAR_COINS[1], null, 3, "plain"]);
+const allPicnic = new Set(CATALOG.filter((c) => c.themes.includes("picnic")).map((c) => c.code));
+const fs3 = finishShoot(J0, "picnic", T1, picnicLook, CATALOG, 0, allPicnic);
+eq("đủ hết đồ hợp đề: quà 3 sao thành xu", [fs3.gift, fs3.bonus, fs3.coins], [null, GIFT_FALLBACK, STAR_COINS[3] + GIFT_FALLBACK]);
+eq("quà 3 sao cố định theo ngày", giftForShoot(SHOOTS[0], 3, ownJ, CATALOG), fs.gift);
+const allDone = { day: 1, best: Object.fromEntries(SHOOTS.map((s) => [s.id, { stars: 3, look: null }])) };
+eq("đủ 3 sao mọi buổi: Kai hết việc mời, 30 sao", [nextShoot(allDone), totalStars(allDone), unlockedCount(allDone)], [null, 30, 10]);
+const mid = { day: 1, best: { picnic: { stars: 1 }, school: { stars: 3 } } };
+eq("buổi mới nhất chưa chụp thì Kai mời buổi đó trước", nextShoot(cleanJobs(mid)).id, "date");
+eq("dọn jobs lạ: bỏ buổi lạ, sao kẹp 0..3", cleanJobs({ day: "5", best: { picnic: { stars: 9 }, ghost: { stars: 2 }, beach: { stars: 0 } } }), { day: 5, best: { picnic: { stars: 3, look: null } } });
+const s9 = makeSave(look, closet, { day: 20, min: 600 }, { jobs: fs.jobs });
+const r9 = readSave(JSON.parse(JSON.stringify(s9)));
+eq("ván v9 giữ buổi chụp", [s9.v, r9.jobs.day, r9.jobs.best.picnic.stars], [9, 3, 3]);
+eq("ván v8 cũ: chưa chụp buổi nào", readSave(JSON.parse(JSON.stringify(s8))).jobs, J0);
 
 const real = { pass, fail };
 // ---- ca cố ý sai: phải trượt ----

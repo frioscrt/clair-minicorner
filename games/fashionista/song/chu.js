@@ -64,6 +64,14 @@ const en = {
   hearts: "Friendship",
   styleName: { casual: "Casual", cute: "Cute", vintage: "Vintage", y2k: "Y2K", office: "Office", boho: "Boho", elegant: "Elegant", sporty: "Sporty", street: "Street" },
   theme: { date: "Date", interview: "Interview", beach: "Beach day", party: "Party", school: "School", picnic: "Picnic", winter: "Winter", rainy: "Rainy day", concert: "Concert", wedding: "Wedding", halloween: "Halloween", holiday: "Holiday", travel: "Travel", sports: "Sports day" },
+  // Đợt 1 nhiệm vụ: buổi chụp với Kai
+  jobs: "Photo shoots", jobsP: "Kai the photographer hires Lina as a model. One shoot a day: find Kai around Port Lumi.",
+  jobTitle: "Kai's photo shoot", jobTheme: "Theme: {th}", jobGo: "Let's shoot! 📷", jobLater: "Not now", jobRedo: "Or redo a shoot:",
+  jobBar: "📷 {name} · wear things for \"{th}\"", jobFit: "{h}/{n} pieces fit", shoot: "📷 Shoot!", jobCancel: "✕ Cancel shoot",
+  jobFitTip: "📷 = fits the theme", jobLocked: "Locked", jobNew: "New!", jobStars: "{n}/{all} ★",
+  photoT: "Photo shoot", photoCoins: "+{n} coins", photoGift: "Bonus for 3 stars: {name}!", photoBonus: "Bonus for 3 stars: +{n} coins",
+  photoFits: "{h} of {n} pieces fit \"{th}\"", photoBest: "Best photo", jobCancelled: "Shoot cancelled",
+  jobHint: "Tap Kai on the street to do a photo shoot (once a day).", jobToday: "Today's shoot is done ✓",
   // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
   decorate: "Decorate", decoHint: "Tap a piece of furniture to change its style", decoDone: "Done ✓",
   decoPick: "Choose a style", decoOnly: "Only Cozy so far. Find more styles at Lumi Home on Maple Lane.", decoMore: "More styles at Lumi Home on Maple Lane",
@@ -156,6 +164,14 @@ const vi = {
   hearts: "Độ thân",
   styleName: { casual: "Thường ngày", cute: "Dễ thương", vintage: "Cổ điển", y2k: "Y2K", office: "Công sở", boho: "Boho", elegant: "Thanh lịch", sporty: "Thể thao", street: "Đường phố" },
   theme: { date: "Hẹn hò", interview: "Phỏng vấn", beach: "Đi biển", party: "Tiệc", school: "Đến trường", picnic: "Dã ngoại", winter: "Mùa đông", rainy: "Ngày mưa", concert: "Đi concert", wedding: "Đám cưới", halloween: "Halloween", holiday: "Lễ hội", travel: "Du lịch", sports: "Thể thao" },
+  // Đợt 1 nhiệm vụ: buổi chụp với Kai
+  jobs: "Buổi chụp ảnh", jobsP: "Kai, anh chàng nhiếp ảnh, thuê Lina làm mẫu. Mỗi ngày một buổi: đi tìm Kai quanh Port Lumi.",
+  jobTitle: "Buổi chụp của Kai", jobTheme: "Đề: {th}", jobGo: "Chụp thôi! 📷", jobLater: "Để sau", jobRedo: "Hoặc chụp lại buổi cũ:",
+  jobBar: "📷 {name} · mặc đồ hợp đề \"{th}\"", jobFit: "{h}/{n} món hợp đề", shoot: "📷 Chụp!", jobCancel: "✕ Huỷ buổi chụp",
+  jobFitTip: "📷 = hợp đề", jobLocked: "Chưa mở", jobNew: "Mới!", jobStars: "{n}/{all} ★",
+  photoT: "Ảnh chụp", photoCoins: "+{n} xu", photoGift: "Thưởng 3 sao: {name}!", photoBonus: "Thưởng 3 sao: +{n} xu",
+  photoFits: "{h}/{n} món hợp đề \"{th}\"", photoBest: "Ảnh đẹp nhất", jobCancelled: "Đã huỷ buổi chụp",
+  jobHint: "Chạm Kai trên phố để chụp ảnh (mỗi ngày một buổi).", jobToday: "Hôm nay chụp xong rồi ✓",
   // Mốc 5: đồ đạc, Maple Lane, tiệm nội thất
   decorate: "Trang trí", decoHint: "Chạm vào đồ đạc để đổi kiểu", decoDone: "Xong ✓",
   decoPick: "Chọn kiểu", decoOnly: "Mới có kiểu Cozy. Kiểu khác có bán ở Lumi Home, phố Maple Lane.", decoMore: "Thêm kiểu ở Lumi Home, phố Maple Lane",
