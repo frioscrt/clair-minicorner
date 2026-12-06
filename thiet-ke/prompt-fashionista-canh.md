@@ -387,3 +387,19 @@ STYLE RULES (follow strictly):
 - Tiny details (macramé knots, shells, fine weave) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
 - Sheet layout: soft pale-cream background, a rounded title bar at the top-left, the three panels stacked, then a row of rounded white-cream cards, one item per card, each with a short English label under it. Keep label text short and spelled correctly.
 ```
+
+## Tờ 15b · Sandy Toes: mặt tiền + bên trong (bù cho tờ 15, 06/12)
+
+Tờ 15 ChatGPT vẽ ngày 06/12 (`games/fashionista/tham-khao/canh-2/15-boho-beach.jpg`) chỉ có một tiệm quần áo và thiếu hẳn tiệm giày Sandy Toes. Gửi tờ này **trong cùng cuộc trò chuyện** đã vẽ tờ 15 (hoặc đính kèm ảnh tờ 15) để cùng nét.
+
+```
+Draw a small companion reference sheet titled "Sandy Toes — Shoe Shop (Pixel)", in exactly the same style, palette and frame layout as the "Boho Beach — Street & Shop" sheet you just drew. No people or animals anywhere.
+
+Panel 1 "Sandy Toes outside" (one building on the same weathered boardwalk with sand, dune grass and turquoise sea behind, about 2:1 wide): a coral-and-white striped wooden shoe shop with a teal tin roof, a white sign with coral letters "SANDY TOES", a coral-and-white scalloped awning, a shop window with wooden crate shelves of sandals, espadrilles and woven slides, shell wind chimes hanging by the window, and a teal door with a small round window. A bamboo tiki torch on each side.
+
+Panel 2 "Sandy Toes inside" (side-view 2D game room about 3.5:1 wide; pale aqua-and-white striped walls, a woven rattan wainscot, pale wood floor, round rattan pendant lamps), left to right: a teal entrance door · a stack of wooden fruit-crate shelves with sandals and espadrilles · a second crate shelf with boots and woven slides · a low rattan try-on chair with a small rattan-framed floor mirror · a cream stepped display stand (3 steps) with wedge sandals · a driftwood sock tree with ankle socks and lace socks · a bamboo-framed glass treasure case with seashells on top holding one special pair · a driftwood checkout counter with a small cash register. A driftwood "SANDY TOES" sign with coral letters on the upper wall.
+
+Bottom row of cards: Crate Shelf · Rattan Chair · Wedge Stand · Driftwood Sock Tree · Shell Treasure Case · Shoe Counter · Tiki Torch · Shell Wind Chime
+
+STYLE RULES: same as the previous sheet (chunky pixels, no black outlines, top-left light, warm boho beach pastels, dark details plum-brown #5a3a4a). Keep label text short and spelled correctly.
+```
