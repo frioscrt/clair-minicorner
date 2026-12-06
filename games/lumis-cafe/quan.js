@@ -9,7 +9,7 @@ export const FLOOR = 266;                           // chân khách
 export const MIRA = { x: 34, y: 76 };
 export const SLOTS_X = [304, 356, 408];             // chỗ đứng xếp hàng (mép trái hình 72 × 144), 0 = sát quầy
 export const DOOR_X = 430;
-export const CUP_SPOT = { x: 56, y: 140 };          // ly đang pha đặt trên khay trước mặt Mira (vẽ to gấp đôi)
+export const CUP_SPOT = { x: 58, y: 144 };          // ly đang pha đặt trên khay trước mặt Mira (vẽ to gấp đôi)
 
 // vùng chạm trên quầy [x, y, rộng, cao]; rộng rãi hơn hình để dễ chạm trên điện thoại
 export const SPOTS = {
@@ -44,23 +44,9 @@ export function pixText(g, s, x, y, col, k = 1) {
 }
 export const pixWidth = (s, k = 1) => [...s].reduce((n, ch) => n + ((FONT[ch] || FONT[" "]).length / 5 + 1) * k, 0) - k;
 
-// ---------- món nhỏ (bong bóng gọi món, bảng menu): khung 14 × 14 ----------
-export function drinkIcon(g, id, x, y) {
-  if (id === "iced") {
-    R(g, x + 9, y, 2, 4, "#ff8fab");                                   // ống hút
-    R(g, x + 2, y + 3, 10, 2, "#5a3a4a");                              // nắp
-    for (let i = 0; i < 9; i++) { const w = 8 - Math.floor(i / 4); R(g, x + 7 - Math.ceil(w / 2) - 0, y + 5 + i, w + 1, 1, i < 2 ? "#e9fbff" : "#9a6a48"); }
-    R(g, x + 4, y + 7, 2, 2, "#ffffff"); R(g, x + 7, y + 9, 2, 2, "#ffffff");
-    return;
-  }
-  const small = id === "espresso";
-  const w = small ? 8 : 10, h = small ? 6 : 8, cx = x + (small ? 3 : 1), cy = y + 14 - h - 2;
-  R(g, cx, cy, w, h, "#ffffff"); R(g, cx, cy + h - 1, w, 1, "#e6d6c6");
-  R(g, cx + w, cy + 1, 2, 1, "#ffffff"); R(g, cx + w + 1, cy + 1, 1, 3, "#ffffff"); R(g, cx + w, cy + 3, 2, 1, "#ffffff");
-  R(g, cx + 1, cy, w - 2, 2, small ? "#5a3428" : "#e8c79a");
-  if (!small) { R(g, cx + 4, cy, 2, 1, "#fff6ea"); }
-  R(g, x, y + 12, 14, 2, "#e6d6c6");                                   // đĩa lót
-}
+// món vẽ ở ve-mon.js (khung 24 × 28)
+import { drinkIcon, drawDrink, emptyMug, emptyIced, DW, DH } from "./ve-mon.js";
+export { drinkIcon };
 
 // ---------- căn quán (phần đứng yên, vẽ một lần) ----------
 export function drawRoom(g) {
@@ -90,10 +76,10 @@ export function drawRoom(g) {
   pixText(g, t, bx + Math.floor((bw - tw) / 2), by + 6, "#fff6ea", 2);
   R(g, bx + 10, by + 20, bw - 20, 1, "#7d8fc6");
   [["espresso", "8"], ["latte", "12"], ["iced", "10"]].forEach(([id, p], i) => {
-    const yy = by + 26 + i * 15;
-    R(g, bx + 30, yy, 18, 14, "#fff6ea"); drinkIcon(g, id, bx + 32, yy);
-    for (let d = 0; d < 9; d++) R(g, bx + 54 + d * 6, yy + 7, 2, 1, "#7d8fc6");
-    pixText(g, p, bx + 112 - pixWidth(p, 2), yy + 2, "#ffd86b", 2);
+    const cx = bx + 26 + i * 44;
+    R(g, cx - 15, by + 24, 30, 32, "#4a5c94");
+    drinkIcon(g, id, cx - 12, by + 26);
+    pixText(g, p, cx - (pixWidth(p, 2) >> 1), by + 59, "#ffd86b", 2);
   });
   // đèn thả
   for (const lx of [138, 304]) { R(g, lx, 8, 1, 10, "#5a3a4a"); R(g, lx - 6, 18, 13, 6, "#ff8fab"); R(g, lx - 2, 24, 5, 2, "#fff4b0"); }
@@ -132,11 +118,9 @@ export function drawStations(g, now, pour, hl) {
   // thùng rác
   R(g, 4, Y - 22, 20, 22, "#9aa4b8"); R(g, 2, Y - 25, 24, 4, "#7a8498"); R(g, 11, Y - 28, 6, 3, "#7a8498");
   for (const x of [8, 13, 18]) R(g, x, Y - 18, 2, 14, "#7a8498");
-  // chồng cốc sứ
-  for (let i = 0; i < 3; i++) { const y = Y - 10 - i * 9; R(g, 130, y, 18, 9, "#ffffff"); R(g, 130, y + 8, 18, 1, "#e6d6c6"); R(g, 148, y + 2, 3, 5, "#ffffff"); R(g, 132, y + 2, 14, 1, "#ffc2d1"); }
-  // chồng ly đá trong
-  for (let i = 0; i < 4; i++) { const y = Y - 26 + i * 3; R(g, 158, y, 16, 3, i % 2 ? "#cfeef6" : "#e6fbff"); }
-  R(g, 160, Y - 14, 12, 14, "#d6f2f8"); R(g, 158, Y - 28, 16, 2, "#5a3a4a");
+  // cốc sứ trống và chồng ly nhựa trống
+  emptyMug(g, 128, Y - 28);
+  emptyIced(g, 154, Y - 34); emptyIced(g, 154, Y - 31); emptyIced(g, 154, Y - 28);
   // máy pha espresso hồng
   R(g, 186, Y - 58, 48, 10, "#e0708f"); R(g, 188, Y - 60, 44, 2, "#ff9fb8");
   R(g, 188, Y - 48, 44, 34, "#ff8fab"); R(g, 190, Y - 46, 4, 30, "#ffc2d1");
@@ -162,34 +146,21 @@ export function drawStations(g, now, pour, hl) {
   if (hl) for (const k of hl) { const r = SPOTS[k]; if (!r) continue; const a = 0.25 + 0.2 * Math.sin(now / 220); g.globalAlpha = a; R(g, r[0] + 2, Y + 2, r[2] - 4, 3, "#fff4b0"); g.globalAlpha = 1; }
 }
 
-// ly đang pha, vẽ to gấp k lần trên khay
-export function drawCup(g, cup, x = CUP_SPOT.x, y = CUP_SPOT.y, k = 2) {
-  if (!cup) return;
-  const P = (px, py, w, h, c) => R(g, x + px * k, y + py * k, w * k, h * k, c);
-  const has = (p) => cup.parts.includes(p);
-  if (cup.cup === "hot") {
-    P(1, 6, 12, 10, "#ffffff"); P(1, 15, 12, 1, "#e6d6c6"); P(13, 8, 2, 1, "#ffffff"); P(14, 8, 1, 5, "#ffffff"); P(13, 12, 2, 1, "#ffffff");
-    P(2, 9, 10, 1, "#ffc2d1");
-    const fill = has("shot") && has("milk") ? "#c98d5e" : has("shot") ? "#5a3428" : has("milk") ? "#fffaf0" : null;
-    if (fill) { P(2, 6, 10, 2, fill); if (has("milk") && has("shot")) { P(5, 6, 4, 1, "#fff6ea"); P(6, 7, 2, 1, "#fff6ea"); } }
-    else P(2, 6, 10, 1, "#efe3d4");
-  } else {
-    P(9, 0, 2, 6, "#ff8fab");
-    P(1, 3, 12, 2, "#5a3a4a");
-    const fill = has("shot") ? (has("milk") ? "#c98d5e" : "#7a4a2a") : has("milk") ? "#fffaf0" : null;
-    for (let i = 0; i < 11; i++) { const w = 10 - Math.floor(i / 4), lx = 7 - Math.ceil(w / 2); P(lx, 5 + i, w + 1, 1, fill && i >= 2 ? fill : "#e2f6fb"); }
-    if (has("ice")) { P(3, 8, 3, 3, "#ffffff"); P(7, 10, 3, 3, "#ffffff"); P(5, 13, 2, 2, "#ffffff"); }
-  }
-}
+// ly đang pha, đặt trên khay trước mặt Mira
+export function drawCup(g, cup, x = CUP_SPOT.x, y = CUP_SPOT.y, t = 0) { drawDrink(g, x, y, cup, t); }
 
 // bong bóng gọi món trên đầu khách: món, tim (= tip còn lại), dấu "!" khi vừa giao nhầm
-export function drawBubble(g, cx, y, drink, hearts, oops) {
-  const x = cx - 15;
-  R(g, x, y, 30, 26, "#5a3a4a"); R(g, x + 2, y + 2, 26, 22, "#ffffff"); R(g, x + 1, y + 1, 28, 24, "#5a3a4a"); R(g, x + 2, y + 2, 26, 22, "#ffffff");
-  R(g, cx - 3, y + 26, 6, 2, "#5a3a4a"); R(g, cx - 1, y + 28, 2, 2, "#5a3a4a"); R(g, cx - 2, y + 25, 4, 2, "#ffffff");
-  drinkIcon(g, drink, x + 8, y + 3);
-  for (let i = 0; i < 3; i++) heart(g, x + 6 + i * 7, y + 18, i < hearts ? "#ff6f91" : "#e8dde2");
-  if (oops) { R(g, x + 26, y - 6, 8, 12, "#e0485e"); R(g, x + 29, y - 4, 2, 5, "#ffffff"); R(g, x + 29, y + 2, 2, 2, "#ffffff"); }
+export const BUBBLE_H = 40;
+export function drawBubble(g, cx, y, drink, hearts, oops, t = 0) {
+  const x = cx - 17, w = 34, h = 38;
+  R(g, x + 1, y, w - 2, h, "#5a3a4a"); R(g, x, y + 1, w, h - 2, "#5a3a4a");
+  R(g, x + 2, y + 1, w - 4, h - 2, "#ffffff"); R(g, x + 1, y + 2, w - 2, h - 4, "#ffffff");
+  R(g, x + 2, y + h - 4, w - 4, 2, "#f3e8ee");
+  R(g, cx - 3, y + h, 6, 1, "#5a3a4a"); R(g, cx - 2, y + h + 1, 4, 1, "#5a3a4a"); R(g, cx - 1, y + h + 2, 2, 1, "#5a3a4a");
+  R(g, cx - 2, y + h - 1, 4, 1, "#ffffff"); R(g, cx - 1, y + h, 2, 1, "#ffffff");
+  drinkIcon(g, drink, x + 5, y + 1, t);
+  for (let i = 0; i < 3; i++) heart(g, x + 7 + i * 7, y + 30, i < hearts ? "#ff6f91" : "#e8dde2");
+  if (oops) { R(g, x + w - 4, y - 6, 8, 12, "#e0485e"); R(g, x + w - 1, y - 4, 2, 5, "#ffffff"); R(g, x + w - 1, y + 2, 2, 2, "#ffffff"); }
 }
 function heart(g, x, y, c) { R(g, x, y, 2, 2, c); R(g, x + 3, y, 2, 2, c); R(g, x, y + 1, 5, 2, c); R(g, x + 1, y + 3, 3, 1, c); R(g, x + 2, y + 4, 1, 1, c); }
 
