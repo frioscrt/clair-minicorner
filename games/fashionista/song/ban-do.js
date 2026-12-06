@@ -35,6 +35,7 @@ export const DISTRICTS = [
       { id: "bed",     icon: "bed",    where: "house",   x: 640,  name: { en: "Bedroom", vi: "Phòng ngủ" } },
       { id: "garden",  icon: "flower", where: "house",   x: 930,  name: { en: "Garden", vi: "Khu vườn" } },
       { id: "gallery", icon: "frame",  where: "gallery", x: 28,   name: { en: "Photo gallery", vi: "Phòng trưng bày" } },
+      { id: "sewing",  icon: "needle", where: "sewing",  x: 28,   name: { en: "Sewing room", vi: "Phòng may" } },
     ],
   },
 ];
@@ -70,6 +71,7 @@ export const ICONS = {
   bed:    [["#a0684a", 1, 4, 2, 11], ["#a0684a", 13, 7, 2, 8], ["#fff", 3, 7, 4, 3], ["#ff8fab", 3, 10, 10, 3], ["#ffc2d1", 7, 9, 6, 1], [K, 3, 13, 10, 1]],
   flower: [["#5bb06a", 7, 8, 2, 7], ["#5bb06a", 4, 11, 3, 2], ["#ff8fab", 5, 2, 6, 6], ["#ffd86b", 7, 4, 2, 2], ["#ff8fab", 10, 9, 3, 3], ["#c9b6ff", 2, 7, 3, 3]],
   frame:  [["#e0a030", 1, 2, 14, 12], ["#8fd3e8", 3, 4, 10, 8], ["#5bb06a", 3, 9, 10, 3], ["#fff", 9, 5, 2, 2], [K, 6, 0, 4, 2]],
+  needle: [["#ff8fab", 2, 6, 8, 8], ["#ffc2d1", 3, 7, 6, 6], [K, 5, 6, 1, 8], [K, 3, 9, 6, 1], ["#c9c9d6", 11, 1, 2, 11], [K, 11, 1, 2, 1], ["#3aa3b0", 9, 3, 2, 1], ["#3aa3b0", 8, 4, 1, 3]],
   lock:   [[K, 5, 1, 6, 2], [K, 4, 2, 2, 5], [K, 10, 2, 2, 5], ["#ffd86b", 3, 7, 10, 8], [K, 7, 9, 2, 3]],
 };
 export function drawIcon(cv, kind, grey = false) {
