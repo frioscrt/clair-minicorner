@@ -29,7 +29,7 @@ export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
 export const V = 12;
 export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riêng: chưa mua nhà thì ra Maple Lane
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing"];
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway"];   // phiên 3.3a: thêm "runway" (sảnh Lumi Runway)
 
 export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);

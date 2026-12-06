@@ -287,6 +287,5 @@ STYLE RULES (follow strictly):
 - Palette: soft candy pastels. Main colors: pink #ffc2d1 / #ff8fab, warm cream #fff6ea, wood #c98d5e / #8f5f3c, butter yellow #ffd86b, mint-teal #4fb7c3, sky blue #bfe8ff, lavender #c9b6ff. Dark details use plum-brown #5a3a4a, not black.
 - Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
-(For this sheet only, ignore the card grid: use the panels described above, each with a short English label under it, plus the title bar on top.)
 (For this sheet only, ignore the card grid: use the panel described above plus the row of cards below it, each with a short English label under it, plus the title bar on top.)
 ```
