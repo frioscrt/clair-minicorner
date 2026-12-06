@@ -12,6 +12,7 @@ import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, s
 import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
 import * as AU from "./dau-gia.js";
+import * as CH from "./ruong.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
@@ -680,7 +681,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
 {
   const mg = rivalById("margaret"), D0 = defaultDuels();
   eq("3.4b: Margaret là đối thủ khu Vintage, mở cấp 2, vintage, đòi Chic, đề hẹn hò", [mg.zone, mg.lv, mg.style, mg.stat, mg.theme], ["vmarket", 2, "vintage", "chic", "date"]);
-  eq("3.4b: 5 đối thủ chính giữ nguyên thứ tự, Margaret nối cuối", ALL_RIVALS.map((r) => r.id), ["coco", "nina", "vivi", "jade", "bella", "margaret"]);
+  eq("3.4b: 5 đối thủ chính giữ nguyên thứ tự, Margaret nối sau", ALL_RIVALS.map((r) => r.id).slice(0, 6), ["coco", "nina", "vivi", "jade", "bella", "margaret"]);
   eq("3.4b: bộ đồ Margaret toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(mg.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.margaret[k].en && DUEL_LINES.margaret[k].vi) && !!mg.tag.vi], [true, true]);
   eq("3.4b: Margaret cấp 1 mạnh cỡ giữa Nina và Vivi", rivalScore(mg, CATALOG).total, 25);
   eq("3.4b: Lina cấp 1 chưa đấu được Margaret, cấp 2 thì được dù chưa thắng ai", [isRivalOpen(D0, "margaret", 1), isRivalOpen(D0, "margaret", 2), openRivals(D0, 2).map((r) => r.id)], [false, true, ["coco", "margaret"]]);
@@ -762,6 +763,44 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.5a: lưu ván trong Driftwood, mở lại giữ chỗ và kệ", [sv.place.where, sv.place.x, sv.shops.bclothes.codes.length], ["bclothes", 300, 12]);
   const sb = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "bbeach", x: 1100 } }))));
   eq("3.5a: lưu ván trên phố Boho Beach, mở lại giữ chỗ", [sb.place.where, sb.place.x], ["bbeach", 1100]);
+}
+
+// ---- phiên 3.5b: đối thủ khu Sienna + rương ẩn trên bãi ----
+{
+  const sn = rivalById("sienna"), D0 = defaultDuels();
+  eq("3.5b: Sienna là đối thủ khu Boho Beach, mở cấp 3, boho, đòi Cool, đề Concert", [sn.zone, sn.lv, sn.style, sn.stat, sn.theme], ["bbeach", 3, "boho", "cool", "concert"]);
+  eq("3.5b: Sienna nối sau Margaret, khung thứ hai của Street Stars", [ALL_RIVALS.map((r) => r.id).slice(5), ZONE_RIVALS.indexOf(sn)], [["margaret", "sienna"], 1]);
+  eq("3.5b: bộ đồ Sienna toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(sn.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.sienna[k].en && DUEL_LINES.sienna[k].vi) && !!sn.tag.vi], [true, true]);
+  eq("3.5b: Lina cấp 2 chưa đấu được Sienna, cấp 3 thì được", [isRivalOpen(D0, "sienna", 2), isRivalOpen(D0, "sienna", 3), openRivals(D0, 3).map((r) => r.id)], [false, true, ["coco", "margaret", "sienna"]]);
+  eq("3.5b: Sienna lên cấp theo ngày, bộ cấp sau mạnh hơn", [2, 3, 4].every((lv) => rivalScore(sn, CATALOG, lv).total > rivalScore(sn, CATALOG, lv - 1).total), true);
+  eq("3.5b: hạt giống quà của 5 người cũ và Margaret không đổi", [prizeFor(ALL_RIVALS[0], 6, new Set(), CATALOG), prizeFor(ALL_RIVALS[5], 6, new Set(), CATALOG)], [prizeFor(RIVALS[0], 6, new Set(), CATALOG), prizeFor(ZONE_RIVALS[0], 6, new Set(), CATALOG)]);
+  const own = new Set(CATALOG.filter((c) => c.starter).map((c) => c.code));
+  const s1 = finishDuel(D0, "sienna", { day: 20, min: 700 }, LKD({}), CATALOG, 0, own, 2);
+  eq("3.5b: Lina cấp 2 đấu Sienna bị chặn", [s1.ok, s1.why], [false, "locked"]);
+
+  // rương
+  const xs = []; for (let d = 1; d <= 300; d++) xs.push(CH.chestX(d));
+  eq("3.5b: chỗ vùi rương luôn nằm trên bãi, cố định theo ngày, đổi theo ngày", [xs.every((x) => x >= CH.CHEST_X0 && x <= CH.CHEST_X1), CH.chestX(17) === CH.chestX(17), new Set(xs).size > 150], [true, true, true]);
+  eq("3.5b: chỗ vùi trải khắp bãi (có ngày ở đầu, có ngày ở cuối)", [xs.some((x) => x < 400), xs.some((x) => x > 1000)], [true, true]);
+  eq("3.5b: chạm trúng chỗ vùi (lệch ≤ 18), chạm xa thì không", [CH.hitsChest(CH.chestX(5) + 18, 5), CH.hitsChest(CH.chestX(5) - 18, 5), CH.hitsChest(CH.chestX(5) + 19, 5)], [true, true, false]);
+  const kinds = {}; for (let d = 1; d <= 400; d++) { const l = CH.chestLoot(d, new Set(), CATALOG); kinds[l.kind === "item" ? l.rarity : "coins"] = (kinds[l.kind === "item" ? l.rarity : "coins"] || 0) + 1; }
+  eq("3.5b: 400 ngày ra đủ 4 loại quà, xu nhiều nhất, rất hiếm ít nhất", [Object.keys(kinds).sort(), kinds.coins > kinds.common && kinds.common > kinds.rare && kinds.rare > kinds.super], [["coins", "common", "rare", "super"], true]);
+  let okItems = true, okCoins = true;
+  for (let d = 1; d <= 400; d++) { const l = CH.chestLoot(d, own, CATALOG); if (l.kind === "item") { const c = CATALOG.find((x) => x.code === l.code); if (!c || !c.styles.includes("boho") || limitedC(c) || c.slot === "hair" || own.has(l.code) || c.rarity !== l.rarity) okItems = false; } else if (!(l.n >= 40 && l.n <= 120 && l.n % 10 === 0)) okCoins = false; }
+  eq("3.5b: món trong rương là đồ boho chưa có, không giới hạn, không tóc; xu 40–120 bội 10", [okItems, okCoins], [true, true]);
+  const allBoho = new Set(CATALOG.filter((c) => c.styles.includes("boho")).map((c) => c.code));
+  eq("3.5b: có đủ đồ boho rồi thì rương bù xu", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((d) => CH.chestLoot(d, allBoho, CATALOG).kind === "coins"), true);
+  const c0 = CH.defaultChest();
+  const g1 = CH.digChest(c0, 18, 2, 100, own, CATALOG);
+  eq("3.5b: cấp 2 chưa đào được rương", [g1.ok, g1.why], [false, "locked"]);
+  const g2 = CH.digChest(c0, 20, 3, 100, own, CATALOG), l20 = CH.chestLoot(20, own, CATALOG);
+  eq("3.5b: cấp 3 đào được, ghi ngày, cộng đúng quà", [g2.ok, g2.chest.day, g2.coins, g2.owned.size], [true, 20, 100 + (l20.kind === "coins" ? l20.n : 0), own.size + (l20.kind === "item" ? 1 : 0)]);
+  const g3 = CH.digChest(g2.chest, 20, 3, g2.coins, g2.owned, CATALOG);
+  eq("3.5b: mỗi ngày chỉ đào một lần; hôm sau đào lại được", [g3.ok, g3.why, CH.digChest(g2.chest, 21, 3, 0, own, CATALOG).ok], [false, "dug", true]);
+  eq("3.5b: đào xong không sửa ván cũ (đồ đã có giữ nguyên)", own.has(l20.code || "x"), false);
+  const sc = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 20, min: 700 }, { place: { where: "bbeach", x: 500 }, chest: g2.chest }))));
+  const sn0 = makeSave({}, [], { day: 2, min: 700 }, {});
+  eq("3.5b: ván lưu giữ ngày đã đào; ván chưa đào không có chest", [sc.chest, "chest" in sn0], [{ day: 20 }, false]);
 }
 
 const real = { pass, fail };

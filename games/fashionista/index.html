@@ -439,7 +439,9 @@ h2::before{content:"✦ ";color:var(--pink)}
 
 <script type="module">
 import { W, H } from "./hd.js";
-import { hudIcons, ic } from "./song/icon-hud.js";
+import { hudIcons, ic, iconURL } from "./song/icon-hud.js";
+import { chestX, chestOpen, dugToday, hitsChest, digChest, defaultChest, NEAR, CHEST_REACH } from "./song/ruong.js";
+import { drawSparkle, drawChest, drawSandBurst, drawGlow, drawDugSpot, SAND_Y } from "./song/ruong-ve.js";
 hudIcons();
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
 import { EXPRESSION } from "./bieu-cam.js";
@@ -454,7 +456,7 @@ import { RH, B, DX, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, se
 import { SCENES as ART_SCENES, artOf, setArt, artKey } from "./song/ban-ve.js";
 import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHome, owns, buyStyle, useStyle, setCount, priceOfStyle, drawFurniture, drawLive, drawLamp, thumb } from "./song/noi-that.js";
 import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
-import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign } from "./song/pho.js";
+import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign, pixText } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin } from "./song/ban-do.js";
@@ -506,7 +508,8 @@ let house = defaultHouse();
 let shoots = defaultJobs(), job = null;
 // Đợt 2 nhiệm vụ: đấu với đối thủ ở Lumi Runway (song/thi.js); duel = đối thủ đang thay đồ để đấu (null = không đấu)
 let duels = defaultDuels(), duel = null;
-let auction = defaultAuction(), bidding = null;   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
+let auction = defaultAuction(), bidding = null;
+let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên bãi (ngày đã đào) + cảnh đang đào { t0, loot, x, img }   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
 // phòng may (song/may.js): vải đang có, kệ vải của ngày, số món đã may
 let sew = defaultSew();
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
@@ -822,11 +825,68 @@ function drawBeachView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(bbLayer, -cam, 0);
   drawNpcs(now);
-  const [sp, bob] = linaPose();
+  drawChestSpot(now);
+  const [sp, bob] = linaPose(), shake = chestFx && now - chestFx.t0 < CHEST_DIG ? Math.round(Math.sin(now / 60)) : 0;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - W / 2) + shake, B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  drawChestLoot(now);
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawBeachLight(rg, cam, RW, min, se, isOpen(min), now);
+}
+// ---- phiên 3.5b: rương ẩn trên bãi Boho Beach ----
+// Lina đào CHEST_DIG ms (cát bắn), rương nhô lên CHEST_RISE ms, bật nắp, quà bay lên trên rương tới CHEST_END rồi rương nằm mở cả ngày.
+const CHEST_DIG = 1300, CHEST_RISE = 700, CHEST_END = 4200;
+function drawChestSpot(now) {
+  if (!chestOpen(myLv())) return;
+  const x = chestX(clock.t.day), sx = x - cam;
+  if (sx < -40 || sx > RW + 40) return;
+  if (chestFx) {
+    const t = now - chestFx.t0;
+    if (t < CHEST_DIG) { drawChest(rg, sx, 0.15 * (t / CHEST_DIG), 0); drawSandBurst(rg, sx, t / CHEST_DIG); return; }
+    const k = Math.min(1, (t - CHEST_DIG) / CHEST_RISE);
+    drawChest(rg, sx, 0.15 + 0.85 * k, k >= 1 ? 1 : 0);
+    if (k < 1) drawSandBurst(rg, sx, k);
+    return;
+  }
+  if (dugToday(chest, clock.t.day)) { drawDugSpot(rg, sx); return; }
+  drawSparkle(rg, sx, now, Math.max(0, 1 - Math.abs(lina.x - x) / NEAR));
+}
+function drawChestLoot(now) {
+  if (!chestFx) return;
+  const t = now - chestFx.t0 - CHEST_DIG - CHEST_RISE;
+  if (t < 0) return;
+  if (t > CHEST_END - CHEST_DIG - CHEST_RISE) { chestFx = null; return; }
+  const sx = chestFx.x - cam, k = Math.min(1, t / 900);
+  drawGlow(rg, sx, Math.min(1, t / 300) * (1 - Math.max(0, (t - 1800) / 900)));
+  const y = Math.round(SAND_Y - 18 - 26 * k), img = chestFx.img;
+  if (img && img.complete && img.naturalWidth) {
+    const s = 26; rg.fillStyle = "#fff6ea"; rg.fillRect(sx - s / 2 - 2, y - s - 2, s + 4, s + 4); rg.fillStyle = "#e8b440"; rg.strokeStyle = "#c98a2a"; rg.lineWidth = 1; rg.strokeRect(sx - s / 2 - 1.5, y - s - 1.5, s + 3, s + 3);
+    rg.imageSmoothingEnabled = false; rg.drawImage(img, sx - s / 2, y - s, s, s);
+  }
+  if (chestFx.loot.kind === "coins") { const tx = Math.round(sx + 17), ty = y - 16, txt = "+" + chestFx.loot.n; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pixText(rg, txt, tx + a, ty + b, "#5a3018"); pixText(rg, txt, tx, ty, "#ffe27a"); }
+}
+// chạm bãi: trúng chỗ vùi thì Lina đi tới cạnh rồi đào; đã đào hôm nay thì chỉ nói một câu
+function chestTap(wx, ry) {
+  if (!chestOpen(myLv()) || ry < SAND_Y - 40 || !hitsChest(wx, clock.t.day)) return false;
+  const x = chestX(clock.t.day), side = lina.x <= x ? -30 : 30;
+  walkTo(Math.max(BB_WALK[0], Math.min(BB_WALK[1], x + side)), dugToday(chest, clock.t.day) ? "chestDug" : "chest");
+  return true;
+}
+function digChestNow() {
+  if (chestFx) return;
+  const r = digChest(chest, clock.t.day, myLv(), coins, owned, CATALOG);
+  if (!r.ok) { toast(pick(tr("chestDugT"))); react("curious"); return; }
+  chest = r.chest; const loot = r.loot;
+  let img = null;
+  if (loot.kind === "item") { img = new Image(); img.src = "icon/hinh/" + loot.code + ".png"; }
+  else { img = new Image(); img.src = iconURL("coin"); }
+  chestFx = { t0: performance.now(), loot, x: chestX(clock.t.day), img };
+  react("curious", CHEST_DIG); sfx("dig"); setTimeout(() => SND.play("dig"), CHEST_DIG * 0.45);
+  coins = r.coins; owned = r.owned; persist();   // ghi ngay (tải lại giữa chừng không mất quà); ô xu, lời báo hiện lúc bật nắp
+  setTimeout(() => {
+    showCoins(); sfx("win"); react("excited", 2600);
+    toast(loot.kind === "item" ? tr("chestItem", { name: itemOf(loot.code).name, r: tr("chestRare")[loot.rarity] }) : tr("chestCoins", { n: loot.n }));
+  }, CHEST_DIG + CHEST_RISE);
 }
 // ---- nhà riêng Maple House (Mốc 6): cảnh cuộn ngang 3 phòng, camera theo Lina ----
 let houseLayer = null, houseSeason = "", houseFurni = null, houseFurniKey = "";
@@ -1275,6 +1335,8 @@ room.addEventListener("pointerdown", (e) => {
   }
   if (place === "bbeach") {   // phiên 3.5a: phố Boho Beach
     const wx = rx + cam, who = npcAt(wx, ry);
+    if (chestFx) return;
+    if (!who && chestTap(wx, ry)) return;
     if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(BB_WALK[0], Math.min(BB_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
     for (const [k, s] of Object.entries(BB_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
@@ -1313,7 +1375,7 @@ room.addEventListener("pointerdown", (e) => {
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
 const walkLim = () => place === "auction" ? AU_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
-const walkBlocked = () => !!deco || !!digging || !!bidding || clock.reasons.some((k) => k !== "hidden");
+const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!bidding || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
   if (walkBlocked()) return;
@@ -1370,6 +1432,8 @@ function use(k) {
   else if (k === "vclothes" || k === "vshoes" || k === "bclothes" || k === "bshoes") enterZoneShop(k);
   else if (k === "hammock") { toast(pick(tr("hammockT"))); react("pleased"); }
   else if (k === "bonfire") { const night = clock.t.min >= 19 * 60 || clock.t.min < 5 * 60; toast(pick(tr(night ? "bonfireNightT" : "bonfireT"))); react(night ? "happy" : "pleased"); }
+  else if (k === "chest") digChestNow();
+  else if (k === "chestDug") { toast(pick(tr("chestDugT"))); react("pleased"); }
   else if (k === "tower") { toast(pick(tr("towerT"))); react("curious"); }
   else if (k === "fountain") { toast(pick(tr("fountainT"))); react("pleased"); }
   else if (k === "auction") enterAuction();
@@ -2975,7 +3039,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -2999,6 +3063,7 @@ function apply(d) {
   shoots = d.jobs || defaultJobs(); job = null;
   duels = d.duels || defaultDuels(); duel = null;
   auction = d.auction || defaultAuction(); bidding = null;
+  chest = d.chest || defaultChest(); chestFx = null;
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial(); ensureInbox();
   work = d.work || defaultWork();
