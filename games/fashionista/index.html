@@ -52,7 +52,9 @@ button:disabled{opacity:.45;cursor:default}
 .cal-p{text-align:center;margin:8px 0 10px}
 .hud-r{display:flex;gap:6px}
 .hud-l{display:flex;gap:6px;align-items:flex-start}
-.coin-i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffd34a;box-shadow:inset -2px -2px 0 #e0a030,0 0 0 2px var(--ink);vertical-align:-1px;margin-right:6px}
+.coin-i{display:inline-block;width:18px;height:18px;background:var(--i-coin) center/contain no-repeat;image-rendering:pixelated;vertical-align:-3px;margin-right:6px}
+.ic{display:inline-block;width:1.1em;height:1.1em;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:-.18em;font-style:normal}
+.ic-coin{background-image:var(--i-coin)}.ic-fans{background-image:var(--i-fans)}.ic-phone{background-image:var(--i-phone)}.ic-basket{background-image:var(--i-basket)}.ic-gift{background-image:var(--i-gift)}.ic-camera{background-image:var(--i-camera)}.ic-chat{background-image:var(--i-chat)}.ic-lock{background-image:var(--i-lock)}
 #coins{font-size:23px;align-items:center}
 #hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:8px 16px;font:400 18px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
 /* nút ← → giữ để đi: hai góc dưới, vừa ngón cái khi cầm ngang */
@@ -112,7 +114,7 @@ button:disabled{opacity:.45;cursor:default}
 .gift{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:6px 0 10px}
 .gift .pic{width:96px;height:96px;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 3px var(--ink);border-radius:10px}
 .gift .pic img{width:88px;height:88px;image-rendering:pixelated;object-fit:contain}
-.gift .pic .coin-i{width:44px;height:44px;margin:0;box-shadow:inset -5px -5px 0 #e0a030,0 0 0 3px var(--ink)}
+.gift .pic .coin-i{width:48px;height:48px;margin:0}
 .gift h3{margin:0}
 .gift .pic.house{width:160px;height:112px;overflow:hidden}.gift .pic.house canvas{width:152px;height:auto;image-rendering:pixelated}
 .gift .pic.mq{height:120px}.gift .pic.mq canvas{height:112px;width:auto;image-rendering:pixelated}
@@ -156,7 +158,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 .shelf{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 .shelf .item{padding-bottom:8px}
 .shelf .price{display:flex;align-items:center;gap:2px;font:400 18px var(--pxf);color:var(--ink)}
-.shelf .price .coin-i{width:11px;height:11px;margin-right:4px}
+.shelf .price .coin-i{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
 .shelf .rar{font:400 15px var(--pxf);color:var(--ink2)}
 .shelf .rar.rare{color:#3a7fd0}.shelf .rar.super{color:#c0508a}
 .shelf .own{font:400 17px var(--pxf);color:var(--sea2)}
@@ -182,7 +184,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 .friend .hs{color:#e0485e;font:400 20px var(--pxf)}
 .friend p{margin:2px 0 0!important;font-size:17px!important;line-height:1.25}
 /* Đợt 3 phiên 3.1: follower, điện thoại, Đăng bài */
-#fans{cursor:pointer;gap:6px;padding:6px 11px}#fans small{white-space:nowrap}@media (max-height:430px){#fans small{display:none}}#fans.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.15)}}#fans .fi{font-size:22px}
+#fans{cursor:pointer;gap:6px;padding:6px 11px}#fans small{white-space:nowrap}@media (max-height:430px){#fans small{display:none}}#fans.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.15)}}#fans .fi{width:24px;height:24px}#coins .coin-i{width:22px;height:22px;vertical-align:-4px}
 .phone-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
 .phone-top .bar{flex:1;height:12px;background:var(--paper);box-shadow:0 0 0 2px var(--ink);border-radius:6px;overflow:hidden}.phone-top .bar i{display:block;height:100%;background:var(--pink)}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 12px}
@@ -345,8 +347,8 @@ h2::before{content:"✦ ";color:var(--pink)}
 <div id="roomWrap">
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
-    <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div><div class="pill px" id="fans" role="button" tabindex="0"><span class="fi">👥</span><b>0</b><small>Lv 1</small></div></div>
-    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openPhone" aria-label="Phone">📱</button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+    <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div><div class="pill px" id="fans" role="button" tabindex="0"><i class="ic ic-fans fi" aria-hidden="true"></i><b>0</b><small>Lv 1</small></div></div>
+    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openPhone" aria-label="Phone"><i class="ic ic-phone" style="width:26px;height:26px;vertical-align:-6px"></i></button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
@@ -365,7 +367,7 @@ h2::before{content:"✦ ";color:var(--pink)}
     </div>
   </section>
   <section class="right">
-    <div class="jobbar px" id="jobBar" hidden><span id="jobName"></span><span class="fn" id="jobFit"></span><span class="st" id="jobStars"></span><span class="tip" data-t="jobFitTip">📷 = fits the theme</span><button id="jobCancel" data-t="jobCancel">✕ Cancel shoot</button></div>
+    <div class="jobbar px" id="jobBar" hidden><span id="jobName"></span><span class="fn" id="jobFit"></span><span class="st" id="jobStars"></span><span class="tip"><i class="ic ic-camera"></i> <span data-t="jobFitTip">= fits the theme</span></span><button id="jobCancel" data-t="jobCancel">✕ Cancel shoot</button></div>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="tabs sub" role="tablist" id="subtabs"></div>
     <div class="panel px">
@@ -385,7 +387,7 @@ h2::before{content:"✦ ";color:var(--pink)}
     </div>
   </section>
   <section class="right">
-    <div class="shop-h"><span class="ttl px" id="shopTitle">Lumi Boutique</span><span class="theme" id="shopTheme"></span><button class="lav" id="shopChat" hidden></button><span class="pill px" id="shopBasket">🧺 0</span><span class="pill px" id="shopCoins"><span class="coin-i"></span><b>0</b></span></div>
+    <div class="shop-h"><span class="ttl px" id="shopTitle">Lumi Boutique</span><span class="theme" id="shopTheme"></span><button class="lav" id="shopChat" hidden></button><span class="pill px" id="shopBasket"><i class="ic ic-basket"></i> 0</span><span class="pill px" id="shopCoins"><span class="coin-i"></span><b>0</b></span></div>
     <div class="panel px">
       <div class="grid shelf" id="shelf"></div>
       <p class="shop-note" id="shopNote"></p>
@@ -401,6 +403,8 @@ h2::before{content:"✦ ";color:var(--pink)}
 
 <script type="module">
 import { W, H } from "./hd.js";
+import { hudIcons, ic } from "./song/icon-hud.js";
+hudIcons();
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
@@ -617,7 +621,7 @@ addEventListener("keydown", (e) => { if (!$("talk").hidden && (e.key === "Enter"
 // Madame Rose đứng quầy trong tiệm (12:00–21:00)
 function showShopChat() {
   const b = $("shopChat"), r = inShop(clock.t)[0];
-  b.hidden = !r; if (r) b.textContent = "💬 " + tr("chatWith", { name: r.name });
+  b.hidden = !r; if (r) b.innerHTML = ic("chat") + " " + tr("chatWith", { name: r.name });
 }
 $("shopChat").addEventListener("click", () => { const r = inShop(clock.t)[0]; if (r) startTalk(r.id); });
 function drawRoom() {
@@ -1245,7 +1249,7 @@ function openMap() {
   const here = zoneOf(place), pc = (v, all) => (v / all * 100).toFixed(2) + "%";
   sheet(`<div class="ttl px">Port Lumi</div>
     <div class="map"><canvas class="mapc" width="${MW}" height="${MH}" aria-label="${tr("mapLabel")}"></canvas>
-      ${ZONES.map((z) => { const op = zoneOpen(z, myLv()); return `<button class="plate${op ? "" : " lock"}${z === here ? " here" : ""}" data-zone="${z.id}" style="left:${pc(z.plate[0], MW)};top:${pc(z.plate[1], MH)}">${op ? "" : "🔒 "}${z.name}</button>`; }).join("")}
+      ${ZONES.map((z) => { const op = zoneOpen(z, myLv()); return `<button class="plate${op ? "" : " lock"}${z === here ? " here" : ""}" data-zone="${z.id}" style="left:${pc(z.plate[0], MW)};top:${pc(z.plate[1], MH)}">${op ? "" : ic("lock") + " "}${z.name}</button>`; }).join("")}
       ${here ? `<canvas class="pin" width="15" height="18" style="left:${pc(here.pin[0], MW)};top:${pc(here.pin[1], MH)}"></canvas>` : ""}
     </div>
     <p class="map-note" id="mapNote">${tr("mapP")}</p>`, "map");
@@ -1468,7 +1472,7 @@ function renderShop() {
   const shelf = curShelf();
   $("shopTheme").textContent = tr("shopToday", { th: tr("styleName")[shelf.style] || STYLES[shelf.style] || shelf.style });
   $("shopCoins").querySelector("b").textContent = coins;
-  $("shopBasket").textContent = `🧺 ${basket.length} · ${basketTotal()}`;
+  $("shopBasket").innerHTML = `${ic("basket")} ${basket.length} · ${basketTotal()}`;
   $("shopNote").textContent = shopNoteText();
   $("leave").textContent = tr("rackDone");
   const grid = $("shelf"), disc = discountOn(shelf, rackNow, CATALOG);
@@ -1476,7 +1480,7 @@ function renderShop() {
     const code = it.code, mine = owned.has(code), inB = basket.includes(code), p = priceIn(shelf, code, CATALOG);
     return `<button class="item" aria-pressed="${code === tryCode}" data-c="${code}"><canvas></canvas>${it.name}
       <span class="rar ${it.rarity}">${tr("rarity")[it.rarity] || ""}</span>${statBadge(it)}
-      ${mine ? `<span class="own">✓ ${tr("owned")}</span>` : `<span class="price"><span class="coin-i"></span>${code === disc ? `<s>${priceOf(it)}</s> ${p}` : p}${inB ? " 🧺" : ""}</span>`}
+      ${mine ? `<span class="own">✓ ${tr("owned")}</span>` : `<span class="price"><span class="coin-i"></span>${code === disc ? `<s>${priceOf(it)}</s> ${p}` : p}${inB ? " " + ic("basket") : ""}</span>`}
       ${code === disc && !mine ? `<span class="sale">-30%</span>` : ""}</button>`;
   }).join("");
   dropJobs("shelf");
@@ -1525,7 +1529,7 @@ function openCounter() {
       : `<p>${tr("basketEmpty")}</p>`}
     ${list.length ? `<p class="hprice px"><span class="coin-i"></span>${tr("total")}: <b>${total}</b> · ${tr("coinsN", { n: coins })}</p>` : ""}
     <div class="row">${list.length ? `<button class="pink" data-pay ${ok ? "" : "disabled"}>${ok ? tr("pay", { p: total }) : tr("needMore", { n: total - coins })}</button>` : ""}
-      ${rose ? `<button class="lav" data-talk>💬 ${tr("chatWith", { name: rose.name })}</button>` : ""}<button data-close>${tr("backBtn")}</button></div>`, "counter");
+      ${rose ? `<button class="lav" data-talk>${ic("chat")} ${tr("chatWith", { name: rose.name })}</button>` : ""}<button data-close>${tr("backBtn")}</button></div>`, "counter");
   const c = $("sheetCard");
   c.querySelectorAll("[data-c]").forEach((b) => { const it = itemOf(b.dataset.c), l = lookWith(it.slot, it.id, look); toCanvas(drawLina(l), b.querySelector("canvas"), ...cropArgs(it.slot, l)); });
   c.querySelectorAll("[data-out]").forEach((b) => b.onclick = () => { basket = basket.filter((x) => x !== b.closest("[data-c]").dataset.c); openCounter(); });
@@ -1637,13 +1641,13 @@ function morningGift(day) {
   const pic = it ? `<img src="icon/hinh/${it.slot}/${it.id}.png" alt="">` : `<span class="coin-i"></span>`;
   const head = it ? `<span class="tag">${tr("rarity")[it.rarity] || ""}</span><h3>${it.name}</h3><p>${tr("giftItem")}</p>`
     : `<h3>${tr("giftCoins", { n: g.n })}</h3><p>${wd === 6 ? tr("giftAll") : tr("giftNext")}</p>`;
-  const wk = weekPlan().map((p) => `<span class="${p.weekday < wd ? "got" : p.weekday === wd ? "now" : ""}">${tr("wd")[p.weekday]}<small>${p.kind === "coins" ? p.n : "🎁"}</small></span>`).join("");
+  const wk = weekPlan().map((p) => `<span class="${p.weekday < wd ? "got" : p.weekday === wd ? "now" : ""}">${tr("wd")[p.weekday]}<small>${p.kind === "coins" ? p.n : ic("gift")}</small></span>`).join("");
   sheet(`<div class="ttl px">${tr("giftTitle")}</div>
     <div class="gift"><div class="pic">${pic}</div><div>${head}</div></div>
     <div class="wk">${wk}</div>
     <p class="tag">📈 ${tr("trendsT")}: ${trendsFor(day).map((t) => "#" + trendName(t) + (t.age === 0 ? " ✨" : "")).join(" · ")}</p>
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "gift");
-  const img = $("sheetCard").querySelector("img"); if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement("span"), { textContent: "🎁", style: "font-size:48px" })); };
+  const img = $("sheetCard").querySelector("img"); if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "ic ic-gift", style: "width:48px;height:48px" })); };
   $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); react("happy"); };
 }
 
@@ -1779,7 +1783,7 @@ function renderItems() {
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
     const fit = fitTheme && id && (s.set[id].tags?.themes || []).includes(fitTheme);
-    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? '<i class="fit">📷</i>' : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(itemOf(`${tab}/${id}`), needStat) : ""}</button>`;
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(itemOf(`${tab}/${id}`), needStat) : ""}</button>`;
   }).join("") + (ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
@@ -2034,18 +2038,18 @@ $("fans").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key ==
 // đầu điện thoại: cấp + thanh tiến độ
 function phoneTop() {
   const p = progress(social.followers);
-  return `<div class="phone-top"><b>👥 ${short(social.followers)}</b><span class="tag">${tr("lvN", { n: p.lv })} · ${tr("lvName")[p.cur.id]}</span><span class="bar"><i style="width:${Math.round(p.pct * 100)}%"></i></span>${p.next ? `<span class="tag">${short(p.next.min)}</span>` : ""}</div>`;
+  return `<div class="phone-top"><b>${ic("fans")} ${short(social.followers)}</b><span class="tag">${tr("lvN", { n: p.lv })} · ${tr("lvName")[p.cur.id]}</span><span class="bar"><i style="width:${Math.round(p.pct * 100)}%"></i></span>${p.next ? `<span class="tag">${short(p.next.min)}</span>` : ""}</div>`;
 }
 // Điện thoại (chốt 11A): 4 app. Phiên 3.1 làm Đăng bài + Trang cá nhân; Innex, Tin nhắn làm ở phiên 3.3c
 function openPhone(app) {
   if (app === "post") return openPost();
   if (app === "profile") return openProfile();
-  sheet(`<div class="ttl px">📱 ${tr("phone")}</div>${phoneTop()}
+  sheet(`<div class="ttl px">${ic("phone")} ${tr("phone")}</div>${phoneTop()}
     <div class="apps">
       <button class="pink" data-app="post"><b>📸</b>${tr("appPost")}${postedToday(social, clock.t.day) ? `<small>✓</small>` : ""}</button>
       <button class="lav" data-app="profile"><b>👤</b>${tr("appProfile")}</button>
       <button disabled><b>📰</b>${tr("appFeed")}<small>${tr("appSoon")}</small></button>
-      <button disabled><b>💬</b>${tr("appMsg")}<small>${tr("appSoon")}</small></button>
+      <button disabled><b>${ic("chat")}</b>${tr("appMsg")}<small>${tr("appSoon")}</small></button>
     </div>
     <p>${tr("phoneHint")}</p>
     <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "phone");
@@ -2095,7 +2099,7 @@ function doPost() {
   const r = out.res, cm = commentsFor(clock.t.day, r, lang());
   sheet(`<div class="ttl px">📸 ${tr("postRes")}</div>${phoneTop()}
     <div class="post"><img src="${img}" alt=""><div>
-      <p class="gain">👥 ${tr("postGain", { n: r.gained })}</p>
+      <p class="gain">${ic("fans")} ${tr("postGain", { n: r.gained })}</p>
       ${r.best && r.best.age === 0 ? `<p>✨ ${tr("postFirst", { t: trendName(r.best) })}</p>` : r.best ? `<p>✨ ${tr("postHit", { t: trendName(r.best), n: r.best.n })}</p>` : ""}
       <p>${tr("postLikes", { n: short(r.likes), c: r.comments })}</p>
       <ul class="cmts">${cm.map((x) => `<li><b>@${x.who}</b> ${x.text}</li>`).join("")}</ul>
@@ -2197,7 +2201,7 @@ function showJobBar() {
   bar.hidden = !job && !duel;
   $("done").textContent = duel ? tr("walk") : job ? tr("shoot") : tr("done");
   if (duel) { showDuelBar(); return; }
-  $("jobCancel").textContent = tr("jobCancel"); bar.querySelector(".tip").textContent = tr("jobFitTip"); $("jobStars").className = "st"; $("jobFit").className = "fn";
+  $("jobCancel").textContent = tr("jobCancel"); bar.querySelector(".tip [data-t]").textContent = tr("jobFitTip"); $("jobStars").className = "st"; $("jobFit").className = "fn";
   if (!job) return;
   const sh = shootById(job), sc = scoreLook(look, sh.theme, CATALOG);
   $("jobName").textContent = tr("jobBar", { name: LL(sh.name), th: themeT(sh) });
@@ -2225,7 +2229,7 @@ function showPhoto(sh, res) {
       <div class="stars">${starRow(res.stars)}</div>
       <p>${tr("photoFits", { h: res.hits.length, n: res.n, th: themeT(sh) })}</p>
       <p class="say px"><b>Kai:</b> ${LL(KAI["s" + res.stars])}</p>
-      <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${res.fans ? ` · 👥 ${tr("fansUp", { n: res.fans })}` : ""}${gift ? `<br>🎁 ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>🎁 ${tr("photoBonus", { n: res.bonus })}` : ""}${fabLine(res.fabric, "<br>")}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${gift ? `<br>${ic("gift")} ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>${ic("gift")} ${tr("photoBonus", { n: res.bonus })}` : ""}${fabLine(res.fabric, "<br>")}</p>
       ${photoRows()}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "photo");
   // dáng + biểu cảm: dáng ngẫu nhiên, biểu cảm đi kèm dáng; chạm nút để đổi. Ảnh đẹp nhất của buổi thì nhớ vào phòng trưng bày
@@ -2350,7 +2354,7 @@ function showDuelBar() {
   $("jobFit").textContent = tr("duelPts", { n: me.total, c: me.charm, s: STAT_ICON[r.stat] });
   $("jobStars").textContent = tr("duelVs", { name: r.name, n: them.total });
   $("jobFit").className = "fn " + (me.total > them.total ? "ahead" : "behind"); $("jobStars").className = "st";
-  $("jobCancel").textContent = tr("duelCancel"); $("jobBar").querySelector(".tip").textContent = tr("duelTip");
+  $("jobCancel").textContent = tr("duelCancel"); $("jobBar").querySelector(".tip [data-t]").textContent = tr("duelTip");
 }
 function walkNow() {
   const r = rivalById(duel);
@@ -2406,7 +2410,7 @@ function showDuel(r, res, lk) {
       <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}<tr><td class="ch">${STAT_ICON[r.stat]}</td><td><b>${tr("charm")}</b> <small>${tr("statName")[r.stat]}</small></td><td class="${res.me.charm > res.them.charm ? "hi" : ""}">${res.me.charm}</td><td class="${res.them.charm > res.me.charm ? "hi" : ""}">${res.them.charm}</td></tr></tbody>
         <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b> <small>${tr("rivalLv", { n: res.lv })}</small></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
       <p class="say px"><b>${r.name}:</b> ${LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
-      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · 👥 ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · 🎁 ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · 🎁 ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · ${ic("gift")} ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · ${ic("gift")} ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
       ${res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "duel");
   paintRunway($("duelCv"), lk, r, res.result, res.lv);
