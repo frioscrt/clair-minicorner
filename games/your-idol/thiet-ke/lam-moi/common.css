@@ -1,0 +1,10 @@
+/* chung cho mọi kiểu: chữ to hơn + đậm màu hơn */
+.phone{font:12px/15px Galmuri11,monospace;--muted:#6a5f72;--ink:#231f29}
+.h{font:12px/15px Galmuri11,monospace}
+.opt small{font-size:12px;color:var(--muted)}
+.icon span{font:10px/13px Galmuri9,monospace}
+.icon{width:44px}.grid{grid-template-columns:repeat(4,44px)}
+.story{width:38px}.story .nm{width:38px;font:10px/13px Galmuri9,monospace}
+.thread .last{max-width:150px}
+.opt:disabled{opacity:.6}
+.social .bubble{clip-path:none}

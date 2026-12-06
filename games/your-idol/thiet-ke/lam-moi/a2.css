@@ -1,0 +1,42 @@
+/* A: Kẹo ngọt rực – thanh app hồng đậm, nền hồng nhạt, bài là thẻ trắng viền mực bóng cứng */
+.appwin.social{background:#fdf4f7}
+.social .appbar{background:#f6bfd1;color:#fff;box-shadow:0 2px #e3a3b9}
+.social .appbar .backbtn{color:#fff}
+.social .appbar .logo{color:#fff;text-shadow:1px 0 #fff,0 2px #e3a3b9,1px 2px #e3a3b9}
+.social .appbar .logo i{color:#fff1c2}
+.social .appbar .title.h{text-shadow:1px 0 currentColor,0 2px #e3a3b9}
+.social .appbar .ibtn{color:#fff}
+.stories{background:#fff;box-shadow:0 1px #a58c9b}
+.ig,.th,.tr-row{background:#fff;margin:6px 5px;box-shadow:0 0 0 1px #a58c9b,2px 2px 0 1px #f6bfd1;clip-path:none}
+.ig{padding:5px 0 6px}
+.mine-stats{background:#fff1c2;color:#a58c9b}
+.social .tabs{background:#f6bfd1;box-shadow:0 -2px #e3a3b9}
+.social .tabs button{color:#b0909f}.social .tabs button.on{color:#fff}
+.social .tabs button.on::after{background:#fff;height:2px;width:8px;margin-left:-4px}
+.social .tabs button.mid svg{background:#fff1c2;color:#a58c9b}
+.bubbles{background:#fdf4f7}
+.qr .opt{background:#fff}
+.opt{border-image-source:none!important;border:0;background:#fff;box-shadow:0 0 0 1px #a58c9b,1px 2px 0 1px #a58c9b;margin:1px 2px 3px 1px}
+.opt.on{background:#fff1c2;color:#a58c9b}
+.step>.lbl{color:#c0587e}
+.pill{background:#f6bfd1;box-shadow:inset 0 -2px #e3a3b9}
+.sec .h,.sec{color:#c0587e}
+.searchbar{background:#fff;box-shadow:0 0 0 1px #a58c9b}
+.wall{filter:saturate(1.5) contrast(1.05)}
+.widget{background:#fff;box-shadow:inset 0 0 0 1px #a58c9b}
+.dock{background:#ffffffd0}
+.social .bubble{box-shadow:none;border:1px solid #a58c9b!important;background:#fff}
+.social .brow.me .bubble{background:#f6bfd1;color:#fff}
+.opt{max-width:100%}
+/* dịu: chữ trên thanh hồng nhạt dùng màu mực, không dùng trắng */
+.social .appbar{color:#4a3a44}
+.social .appbar .backbtn,.social .appbar .ibtn{color:#4a3a44}
+.social .appbar .logo{color:#7b61ff;text-shadow:1px 0 #7b61ff,0 1px #fff,1px 1px #fff}
+.social .appbar .logo i{color:#24b5a5}
+.social .appbar .title.h{text-shadow:1px 0 currentColor}
+.social .tabs button{color:#b0909f}.social .tabs button.on{color:#4a3a44}
+.social .tabs button.on::after{background:#4a3a44}
+.social .tabs button.mid svg{background:#fff;color:#c0587e}
+.social .brow.me .bubble{background:#e9e1ff;color:#2d2a32}
+.opt.on{color:#2d2a32}
+.wall{filter:none}

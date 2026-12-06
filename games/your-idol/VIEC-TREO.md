@@ -26,28 +26,30 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
-- [ ] 06/12 · Clair duyệt chữ 31 sự kiện Phiên 3 (bản in dễ đọc: thư mục dự án `your-idol/phien-3/su-kien-de-duyet.md`) và 9 câu lóng mới.
 - [ ] Sau phiên 6 · Nối với Fashionista (khi Fashionista vẽ xong tủ đồ).
   - 06/12 Clair nhắc: sự kiện Your Idol không bê thẳng sang được. Lúc nối thì máy chạy sự kiện (`js/events.js`) dùng lại nguyên, còn danh sách sự kiện phải lọc lại: giữ / sửa cho hợp chuyện thời trang / bỏ, rồi viết thêm sự kiện thời trang (bị chê đồ, tuần lễ thời trang, nhãn hàng gửi đồ).
 
 ## Bàn giao gần nhất
 
-- 06/12/2026 · Xong Phiên 6 (Clair chọn 06/12: "vẽ cảnh cho ảnh bài đăng" + "nhạc nền chill 8-bit"). Ảnh chụp: thư mục dự án `your-idol/phien-6/`.
-- **Cảnh ảnh bài** (`js/canh.js`): mỗi chủ đề một khung cảnh pixel thay hình nhỏ giữa khung trống. Thời trang = góc thử đồ (tường sọc, giá treo, gương), Ăn uống = bàn khăn caro + đèn thả, Du lịch = biển núi (sáng / hoàng hôn / đêm), Học tập = bàn học + cửa sổ (ngày/đêm), Hài = sân khấu tia sáng + rèm, Làm đẹp = bàn trang điểm gương đèn, Thú cưng = phòng khách + thảm tròn, Đời sống = cửa sổ có rèm (sáng / trưa / mưa). Mỗi bài đổi nhẹ màu tường, giờ, đồ bày theo số bài nên bảng tin không lặp. Dùng cho mọi chỗ có ảnh: bảng tin, trang cá nhân, Ảnh, video, live.
-- **Chuyển động:** màn kết quả bài có số chạy lên, bài "Khá hot" trở lên có tim bay (máy bật giảm chuyển động thì tắt).
-- **Âm thanh** (`js/sound.js`, tạo ngay trong trình duyệt, không cần file): tiếng bấm, mở/đóng app, chọn, đăng bài, kết quả theo mức (flop / ổn / hot / bùng nổ), lên cấp kỹ năng, lên hạng, mua đồ (tiếng xu), đi ngủ + chuông sáng, tin nhắn mới, quà và tình huống khi live, màn kết thúc. Nhạc nền lo-fi 8-bit lặp, giai điệu đổi nhẹ mỗi vòng, bắt đầu từ lần chạm đầu tiên, tắt khi chuyển tab. Cài đặt có 2 công tắc riêng (lưu ở `minicorner-yourIdol-sound`).
-- **Thẻ trên Mini Corner** đổi thành "Chơi được".
-- Sửa phép kiểm `kiem-thu/ket-thuc.mjs`: dòng bộ sưu tập còn đòi 5 kết thúc từ trước khi có kết thúc thứ sáu, nay là 6.
-- Chưa nghe thử trên điện thoại thật (máy chạy thử không có loa): Clair chơi thử nhớ nghe xem nhạc có to quá hay lệch tông không.
-- Phiên sau: hết 6 phiên theo kế hoạch. Còn treo: duyệt câu lóng Phiên 1b–3, nối với Fashionista.
+- 06/12/2026 · Làm mới phần nhìn (Clair chê chữ nhỏ, mờ; hình chán). Ảnh chụp: thư mục dự án `your-idol/lam-moi/`.
+- **Chữ:** chữ thường đổi từ Galmuri 9 sang Galmuri 11 (to hơn khoảng 20%), màu chữ phụ đậm hơn. Galmuri 14 và Galmuri 11 Bold thiếu dấu tiếng Việt nên không dùng được; Galmuri 9 chỉ còn ở nhãn dưới icon, nhãn số trang cá nhân, ô nhập.
+- **Màu "kẹo ngọt dịu"** (Clair chọn A rồi chê hồng đậm chói, muốn dịu): thanh app hồng phấn, nền hồng rất nhạt, bài là thẻ trắng viền mận nhạt có bóng. Các app khác lấy màu app pha trắng 35%, chữ trên thanh dùng màu đậm của app thay chữ trắng. CSS ở cuối `style.css` (mục "Làm mới 06/12").
+- **Avatar từ kho Fashionista** (`js/lina-ava.js`): mỗi tài khoản một bộ ngẫu nhiên cố định theo tên (tóc, màu da, mắt, áo, quần/váy, giày, phụ kiện), vẽ Lina rồi cắt đầu. Người bình luận dùng chung 32 bộ. Người chơi bấm "Đổi kiểu khác" lúc tạo tài khoản; ván cũ tự có bộ mới theo mã cũ. Kho tải sau khi game hiện, vẽ lần lượt, lưu ảnh ở `minicorner-yourIdol-lina2`.
+- **Ảnh bài "trộn theo chủ đề"** (Clair chọn): thời trang, làm đẹp, du lịch, đời sống, hài có người đăng đứng trong cảnh; ăn uống, học tập, thú cưng bày thêm đồ (lọ hoa, bánh, bảng thực đơn; giấy nhớ, đồng hồ, cốc bút; cửa sổ, cây, ổ nằm, bóng). Trang xem nhanh: `thiet-ke/lam-moi/xem-anh.html`.
+- Chưa kiểm trên máy thật của Clair (chỉ giả lập iPhone 13). Chưa rõ Clair chơi trên máy nào; nếu chữ vẫn mờ thì hỏi máy để soi tiếp.
 
 ## Đã bác
+
+- 06/12 · Màu hồng đậm rực (bản A gốc), kiểu sticker caro (B), chỉ sửa chữ giữ màu cũ (C) · Clair chọn A nhưng màu dịu.
 
 - 06/12 · Chương 4 kiểu show thực tế 5 ngày, hoặc chuyện kiệt sức sau 1 triệu · Clair chọn Lễ trao giải Idol của năm.
 - 06/12 · Livestream tự chạy (xem chat, quà rồi ra kết quả, không phải chọn) · Clair chọn live có tình huống.
 - 05/12 · Chơi theo ngày thật (mỗi ngày ngoài đời mở một ngày game) · Clair chọn nút "Đi ngủ".
 
 ## Đã xong
+
+- [x] 06/12 · Làm mới phần nhìn: chữ to, màu kẹo ngọt dịu, avatar từ kho Fashionista, ảnh bài có nhân vật.
+- [x] 06/12 · Clair duyệt hết câu lóng Phiên 1b–3 và chữ 31 sự kiện; giữ kết thúc thứ sáu "Ngôi sao đang lên".
 
 - [x] 06/12 · Phiên 6: cảnh pixel cho ảnh bài 8 chủ đề, số chạy + tim bay, âm thanh + nhạc nền, thẻ "Chơi được".
 - [x] 06/12 · Clair duyệt chữ Phiên 5, kết thúc "Ngôi sao đang lên", 3 câu lóng.

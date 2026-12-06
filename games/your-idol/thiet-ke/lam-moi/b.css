@@ -1,0 +1,32 @@
+/* B: Sticker dán – nền caro hồng, thẻ như sticker viền trắng dày + bóng màu, tiêu đề to gấp đôi */
+.appwin.social{background:#ffd3e2 repeating-conic-gradient(#ffc2d6 0 25%,#ffd9e6 0 50%) 0 0/12px 12px}
+.social .appbar{background:#fff;box-shadow:0 1px #231f29,0 3px #7b61ff}
+.social .appbar .logo{font:24px/24px Galmuri11,monospace;color:#7b61ff;text-shadow:2px 0 #7b61ff,0 2px #ffb6c9,2px 2px #ffb6c9}
+.social .appbar .title.h{font:12px/15px Galmuri11;text-shadow:1px 0 currentColor}
+.social .appbar{height:28px}
+.stories{background:#ffffffcc;margin:5px;box-shadow:0 0 0 2px #fff,0 0 0 3px #231f29,3px 3px 0 3px #7b61ff}
+.ig,.th,.tr-row{background:#fff;margin:9px 7px;box-shadow:0 0 0 2px #fff,0 0 0 3px #231f29,3px 3px 0 3px #7b61ff}
+.ig:nth-child(odd),.tr-row:nth-child(odd){box-shadow:0 0 0 2px #fff,0 0 0 3px #231f29,3px 3px 0 3px #24b5a5}
+.th{box-shadow:0 0 0 2px #fff,0 0 0 3px #231f29,3px 3px 0 3px #f2b33d}
+.mine-stats{background:#7b61ff;color:#fff}.mine-stats .gain{color:#9ff2e6}
+.social .tabs{background:#fff;box-shadow:0 -1px #231f29,0 -3px #7b61ff}
+.social .tabs button.mid svg{background:#7b61ff;width:15px;height:15px}
+.bubbles{}
+.dayline{background:#fff;padding:0 4px;box-shadow:0 0 0 1px #231f29}
+.opt{border-image-source:none!important;border:0;background:#fff;box-shadow:0 0 0 1px #231f29,2px 2px 0 1px #ffb6c9;margin:1px 3px 4px 1px;padding:1px 4px 2px}
+.opt.on{background:#7b61ff;color:#fff;box-shadow:0 0 0 1px #231f29,2px 2px 0 1px #231f29}
+.opt.on small{color:#e7e0ff}
+.view.pad,.view:not(.flush){background:transparent}
+.step{background:#fff;padding:5px 5px 6px;box-shadow:0 0 0 2px #fff,0 0 0 3px #231f29;margin:3px 3px 12px}
+.step>.lbl{color:#7b61ff}
+.pill{background:#7b61ff;box-shadow:0 0 0 1px #231f29}
+.sec{background:#fff36b;display:inline-block;margin:6px 7px 0;padding:1px 5px;box-shadow:0 0 0 1px #231f29}
+.searchbar{background:#fff;box-shadow:0 0 0 1px #231f29;margin:7px}
+.wall{filter:saturate(1.4)}
+.widget{background:#fff;box-shadow:0 0 0 2px #fff,0 0 0 3px #231f29,3px 3px 0 3px #ff5c93;clip-path:none}
+.icon>span:not(.badge){background:#fff;padding:0 2px;text-shadow:none;box-shadow:0 0 0 1px #231f29}
+.date{background:#fff;padding:0 5px;box-shadow:0 0 0 1px #231f29}
+.social .bubble{box-shadow:none!important;border:1px solid #231f29!important;border-bottom-width:2px!important;background:#fff}
+.social .brow.me .bubble{background:#7b61ff;color:#fff}
+.icon span.badge{background:#e0435c;padding:0 2px;font:10px/11px Galmuri9}
+.icon span:not(.badge){background:#fff}

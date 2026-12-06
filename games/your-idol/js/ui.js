@@ -18,6 +18,7 @@ import { runLive } from "./live.js";
 import { seeded } from "./rand.js";
 import { svg, ICONS, drawPostArt, paint as paintRows } from "./sprites.js";
 import { sfx, initSound, soundOpt, setSound } from "./sound.js";
+import { linaBody, onLinaReady, HEAD, newSeed } from "./lina-ava.js";
 import { drawAppIcon, drawWallpaper, drawBigText, drawChart, theme, drawRoundAva, mix } from "./ve.js";
 
 const fitEl = document.getElementById("fit"), phone = document.getElementById("phone");
@@ -74,7 +75,7 @@ let themed = null;
 function setTheme(color) {
   if (themed === color) return;
   themed = color;
-  for (const [k, v] of Object.entries(theme(color))) screen.style.setProperty(k, v);
+  for (const [k, v] of Object.entries(theme(mix(color, "#ffffff", 0.35)))) screen.style.setProperty(k, v); // dịu bớt (Clair 06/12)
 }
 
 function render(anim = false) {
@@ -97,7 +98,7 @@ function paint(root) {
     drawBigText(c, c.dataset.big, c.dataset.font, c.dataset.color, c.dataset.shadow);
     c.style.width = c.width + "px"; c.style.height = c.height + "px";
   });
-  root.querySelectorAll("canvas[data-art]").forEach(c => drawPostArt(c, c.dataset.art, TOPICS[c.dataset.art].bg, +c.dataset.seed || 0));
+  root.querySelectorAll("canvas[data-art]").forEach(paintArt);
   root.querySelectorAll("canvas[data-rava]").forEach(paintRava);
   root.querySelectorAll("canvas[data-item]").forEach(c => {
     const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
@@ -114,7 +115,10 @@ function paint(root) {
 }
 
 const canvasPx = (attrs, w, h) => `<canvas ${attrs} width="${w}" height="${h}" style="width:${w}px;height:${h}px"></canvas>`;
-const art = (topic, seed, w, h, cls = "art") => canvasPx(`class="${cls}" data-art="${topic}" data-seed="${seed}"`, w, h);
+// person: hạt giống nhân vật đứng trong ảnh (chỉ các chủ đề có người, Clair chọn 06/12: "trộn theo chủ đề")
+const PEOPLE = new Set(["fashion", "beauty", "travel", "life", "funny"]);
+const art = (topic, seed, w, h, cls = "art", person = null) => canvasPx(`class="${cls}" data-art="${topic}" data-seed="${seed}"${person && PEOPLE.has(topic) ? ` data-person="${esc(person)}"` : ""}`, w, h);
+const paintArt = c => drawPostArt(c, c.dataset.art, TOPICS[c.dataset.art].bg, +c.dataset.seed || 0, c.dataset.person ? linaBody(c.dataset.person) : null);
 const ava = (look, s) => canvasPx(`data-ava="${esc(look)}"`, s, s);
 const bigText = (text, font, color, shadow = "", cls = "") =>
   `<canvas class="${cls}" data-big="${esc(text)}" data-font='${font}' data-color="${color}" data-shadow="${shadow}" aria-label="${esc(text)}"></canvas>`;
@@ -187,23 +191,57 @@ function appScreen(id, anim) {
 const contentW = () => SW - 18;
 
 // ---------- Ảnh đại diện tròn ----------
-// who: "me" | { color } (dân mạng) ; ring: "new" | "seen" | null
+// who: "me" | { color, name } (dân mạng; seed riêng nếu có) ; ring: "new" | "seen" | null
+// Mặt vẽ từ kho Fashionista (js/lina-ava.js), canvas phân giải gấp đôi "chấm" để giữ nét mặt Lina.
 function rava(size, who, ring = null) {
-  const w = who === "me" ? "me" : who.color;
-  return `<canvas class="rava" data-rava="${w}" data-size="${size}" data-ring="${ring || ""}" style="width:${size}px;height:${size}px"></canvas>`;
+  const seed = who === "me" ? S.look : who.seed || who.name || "";
+  const col = who === "me" ? "#ffb6c9" : who.color || "#ffb6c9";
+  return `<canvas class="rava" data-rava="${esc(seed)}" data-col="${col}" data-plain="${who !== "me" && who.plain ? 1 : ""}" data-size="${size}" data-ring="${ring || ""}" style="width:${size}px;height:${size}px"></canvas>`;
 }
-const npcLook = color => ({ hair: color, shirt: mix(color, "#2d2a32", 0.25), bg: mix(color, "#ffffff", 0.8) });
-const senderLook = from => ({ color: from === "Innex" ? "#7b61ff" : (NPCS.find(n => n.handle === from) || { color: colorOf(from) }).color });
+const poolSeed = name => "c" + (Math.abs([...String(name)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % 32);
+const senderLook = from => from === "Innex" ? { color: "#7b61ff", plain: true } : { color: (NPCS.find(n => n.handle === from) || { color: colorOf(from) }).color, name: from };
+const AVA_K = 2;
 function paintRava(c) {
-  const size = +c.dataset.size, w = c.dataset.rava;
-  const look = w === "me" ? (character().looks.find(l => l.id === S.look) || character().looks[0]) : npcLook(w);
-  drawRoundAva(c, size, { fill: look.bg, ring: c.dataset.ring || null, draw(tx, d) {
-    const k = Math.max(1, Math.floor(d / 16)), t = document.createElement("canvas");
-    t.width = t.height = 16 * k;
-    character().draw(t, w === "me" ? S.look : look);
-    tx.drawImage(t, Math.floor((d - 16 * k) / 2), Math.floor((d - 16 * k) / 2) + (d >= 20 ? 1 : 0));
-  } });
+  const size = +c.dataset.size, seed = c.dataset.rava, col = c.dataset.col, ringT = c.dataset.ring || null;
+  const k = AVA_K, N = size * k;
+  c.width = N; c.height = N;
+  const x = c.getContext("2d");
+  const ringW = ringT ? (size >= 30 ? 2 : 1) * k : 0, gap = ringT ? k : 0, o = ringW + gap, d = N - 2 * o;
+  const t = document.createElement("canvas"); t.width = t.height = d;
+  const tx = t.getContext("2d");
+  tx.fillStyle = mix(col, "#ffffff", 0.78); tx.fillRect(0, 0, d, d);
+  const body = !c.dataset.plain && seed ? linaBody(seed) : null;
+  if (body) {
+    const [hx, hy, hw, hh] = HEAD;
+    tx.imageSmoothingEnabled = d < hw;            // thu nhỏ thì làm mịn, phóng to thì giữ ô vuông
+    tx.drawImage(body, hx, hy, hw, hh, 0, Math.round(d * 0.04), d, d);
+  } else if (c.dataset.plain) {
+    const kk = Math.max(1, Math.floor(d / 16)), p = document.createElement("canvas");
+    p.width = p.height = 16 * kk;
+    character().draw(p, { hair: col, shirt: mix(col, "#2d2a32", 0.25), bg: mix(col, "#ffffff", 0.8) });
+    tx.imageSmoothingEnabled = false; tx.drawImage(p, 0, 0, d, d);
+  }
+  const img = tx.getImageData(0, 0, d, d), r = d / 2;
+  for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) if ((i + 0.5 - r) ** 2 + (j + 0.5 - r) ** 2 > r * r) img.data[(j * d + i) * 4 + 3] = 0;
+  tx.putImageData(img, 0, 0);
+  x.clearRect(0, 0, N, N);
+  if (ringT) {
+    const R = N / 2, cols = ["#ff9ab8", "#ffb27a", "#ffd56b", "#c79bff", "#9d8bff"];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const dd = (i + 0.5 - R) ** 2 + (j + 0.5 - R) ** 2;
+      if (dd <= R * R && dd > (R - ringW) ** 2) {
+        let cc = "#ddd2da";
+        if (ringT === "new") { const a = (Math.atan2(R - (j + 0.5), (i + 0.5) - R) / Math.PI + 1) / 2; cc = cols[Math.min(cols.length - 1, Math.floor(a * cols.length))]; }
+        x.fillStyle = cc; x.fillRect(i, j, 1, 1);
+      }
+    }
+  }
+  x.drawImage(t, o, o);
 }
+onLinaReady(seed => {
+  document.querySelectorAll("canvas[data-rava]").forEach(c => { if (c.dataset.rava === seed) paintRava(c); });
+  document.querySelectorAll("canvas[data-person]").forEach(c => { if (c.dataset.person === seed) paintArt(c); });
+});
 
 // ---------- Innex: bảng tin ----------
 const liked = new Set(), seenStories = new Set();
@@ -220,7 +258,7 @@ function findPost(key) {
 
 function postCard(p, mine, W = SW) {
   const key = mine ? "m" + p.id : "n" + p.handle + S.day;
-  const who = mine ? "me" : { color: p.color }, handle = esc(mine ? S.handle : p.handle);
+  const who = mine ? "me" : { color: p.color, name: p.handle }, handle = esc(mine ? S.handle : p.handle);
   const when = mine ? (p.type === "story" ? "Tin 24h" : SLOTS[p.slot].name) : `${1 + (p.likes % 11)} giờ`;
   const cap = mine ? esc(captionFor(p)) : esc(p.caption);
   const tag = p.trendTag ? ` <span class="tag">${esc(p.trendTag)}</span>` : "";
@@ -240,12 +278,12 @@ function postCard(p, mine, W = SW) {
   let media;
   if (p.type === "video") {
     const views = mine ? p.reach : p.likes * 9;
-    media = `<button class="vbox" data-act="reel" data-v="${k}" aria-label="${VIDEO_UI.watch}">${art(p.topic, seed, W, Math.round(W * 1.15), "art")}
+    media = `<button class="vbox" data-act="reel" data-v="${k}" aria-label="${VIDEO_UI.watch}">${art(p.topic, seed, W, Math.round(W * 1.15), "art", mine ? S.look : p.handle)}
       <span class="vplay">${svg(ICONS.play)}</span><span class="vviews">${svg(ICONS.play)} ${fmt(views)}</span></button>`;
   } else if (p.type === "live") {
-    media = `<div class="vbox">${art(p.topic, seed, W, Math.round(W * 0.62), "art")}
+    media = `<div class="vbox">${art(p.topic, seed, W, Math.round(W * 0.62), "art", mine ? S.look : p.handle)}
       <span class="vlive"><span class="live-tag">LIVE</span> đã kết thúc</span><span class="vviews">${svg(ICONS.eye)} ${fmt(p.peak || Math.round(p.reach * 0.3))}</span></div>`;
-  } else media = art(p.topic, seed, W, Math.round(W * 0.86), "art");
+  } else media = art(p.topic, seed, W, Math.round(W * 0.86), "art", mine ? S.look : p.handle);
   const money = mine && p.money ? ` · <span class="gold">+${fmt(p.money)}đ quà</span>` : "";
   const stats = mine ? `<div class="mine-stats">${fmt(p.reach)} lượt xem · <span class="gain">+${fmt(p.gained)} follower</span>${money} · ${esc(p.rating)}</div>` : "";
   return `<article class="ig">
@@ -261,7 +299,7 @@ function postCard(p, mine, W = SW) {
 function storiesRow() {
   const me = S.today.posts.find(p => p.type === "story");
   const items = [`<button class="story" data-act="${me ? "story-me" : "story-new"}">${rava(30, "me", me ? "new" : null)}${me ? "" : `<span class="plus">${svg(ICONS.plusS)}</span>`}<span class="nm">Tin của cậu</span></button>`];
-  NPCS.forEach((n, i) => items.push(`<button class="story" data-act="story" data-v="${i}">${rava(30, { color: n.color }, seenStories.has(n.handle + S.day) ? "seen" : "new")}<span class="nm">${esc(n.handle)}</span></button>`));
+  NPCS.forEach((n, i) => items.push(`<button class="story" data-act="story" data-v="${i}">${rava(30, { color: n.color, name: n.handle }, seenStories.has(n.handle + S.day) ? "seen" : "new")}<span class="nm">${esc(n.handle)}</span></button>`));
   return `<div class="stories">${items.join("")}</div>`;
 }
 
@@ -275,8 +313,8 @@ function feedView() {
 function showStory(i) {
   const n = NPCS[i], caps = NPC_CAPTIONS[n.topic];
   seenStories.add(n.handle + S.day);
-  overlay(`<div class="ph" style="padding:0 0 5px">${rava(18, { color: n.color })}<span class="who">${esc(n.handle)}</span><span class="muted">· Tin 24h</span></div>
-    ${art(n.topic, S.day * 7 + i, SW - 18, Math.round((SW - 18) * 1.1), "art")}
+  overlay(`<div class="ph" style="padding:0 0 5px">${rava(18, { color: n.color, name: n.handle })}<span class="who">${esc(n.handle)}</span><span class="muted">· Tin 24h</span></div>
+    ${art(n.topic, S.day * 7 + i, SW - 18, Math.round((SW - 18) * 1.1), "art", n.handle)}
     <p style="margin:6px 0 8px">${esc(caps[(S.day + i) % caps.length])}</p><button class="btn alt" data-act="close-render">Đóng</button>`);
 }
 
@@ -361,7 +399,7 @@ function finishPost(choice, r, live = null) {
   sfx(r.viral || r.tier >= 3 ? "viral" : r.tier === 2 ? "good" : r.tier === 1 ? "meh" : "flop", 0.15);
   if (S.levelUps.length) sfx("level", r.viral || r.tier >= 3 ? 1.1 : 0.7);
   if (S.rankUp) sfx("rank", 1.5);
-  overlay(`${art(post.topic, post.id, w, Math.round(w * 0.6), "art")}
+  overlay(`${art(post.topic, post.id, w, Math.round(w * 0.6), "art", S.look)}
     <div class="big h b">${r.rating.label}</div><p class="muted" style="margin:0">${r.rating.line}</p>
     <div class="rows"><div class="bx"><b class="num">${fmt(r.reach)}</b><span class="muted">lượt xem</span></div><div class="bx"><b class="num">${fmt(r.likes)}</b><span class="muted">lượt thích</span></div>
       <div class="bx"><b class="num">${fmt(r.comments)}</b><span class="muted">bình luận</span></div><div class="bx"><b class="num" style="color:var(--teal)">+${fmt(r.gained)}</b><span class="muted">follower mới</span></div></div>
@@ -423,7 +461,7 @@ function chapterIntro() {
 
 // ---------- Bình luận ----------
 function cmtRow(c) {
-  return `<div class="cm">${rava(16, { color: colorOf(c.who) })}<div class="cm-b"><div><span class="who ${c.anti ? "anti" : ""}">${esc(c.who)}</span> <span class="muted">${c.ago} phút</span></div>
+  return `<div class="cm">${rava(16, { color: colorOf(c.who), seed: poolSeed(c.who) })}<div class="cm-b"><div><span class="who ${c.anti ? "anti" : ""}">${esc(c.who)}</span> <span class="muted">${c.ago} phút</span></div>
     <div>${esc(c.text)}</div><div class="muted cm-r">Trả lời</div></div><span class="cm-l">${svg(ICONS.heartO)}<span class="muted">${c.likes || ""}</span></span></div>`;
 }
 function showComments(key) {
@@ -444,12 +482,12 @@ function showReel(key) {
   const { p, mine } = findPost(key);
   if (!p) return;
   closeReel();
-  const handle = mine ? S.handle : p.handle, who = mine ? "me" : { color: p.color };
+  const handle = mine ? S.handle : p.handle, who = mine ? "me" : { color: p.color, name: p.handle };
   const likes = p.likes, comments = mine ? p.comments : Math.round(p.likes * 0.08);
   const cap = mine ? captionFor(p) : p.caption;
   const el = document.createElement("div");
   el.className = "reel";
-  el.innerHTML = `${art(p.topic, mine ? p.id : p.likes, SW, SH, "reel-bg")}
+  el.innerHTML = `${art(p.topic, mine ? p.id : p.likes, SW, SH, "reel-bg", mine ? S.look : p.handle)}
     <div class="reel-prog"><i></i></div>
     <button class="reel-x" data-act="reel-close" aria-label="Đóng">${svg(ICONS.back)}</button>
     <div class="reel-side">
@@ -470,7 +508,7 @@ function profileView() {
   const pct = nr ? Math.round((S.followers - r.at) / (nr.at - r.at) * 100) : 100;
   const t = Math.floor((SW - 2) / 3);
   const list = profileTab === "grid"
-    ? (photos.length ? `<div class="pgrid">${photos.slice(0, 60).map(p => `<button data-act="${p.type === "video" ? "reel" : "photo"}" data-v="${p.type === "video" ? "m:" + p.id : p.id}" aria-label="${topicName(p.topic)}">${art(p.topic, p.id, t, t, "")}${tileMark(p)}</button>`).join("")}</div>`
+    ? (photos.length ? `<div class="pgrid">${photos.slice(0, 60).map(p => `<button data-act="${p.type === "video" ? "reel" : "photo"}" data-v="${p.type === "video" ? "m:" + p.id : p.id}" aria-label="${topicName(p.topic)}">${art(p.topic, p.id, t, t, "", S.look)}${tileMark(p)}</button>`).join("")}</div>`
       : `<div class="hint c">Chưa có ảnh nào. Bấm ô + ở dưới để đăng.</div>`)
     : (texts.length ? texts.slice(0, 30).map(p => postCard(p, true)).join("") : `<div class="hint c">Chưa có bài tâm sự nào.</div>`);
   return `<div class="pf">
@@ -488,7 +526,7 @@ const tileMark = p => p.type === "video" ? `<span class="tmark">${svg(ICONS.play
 function albumGrid(list, empty) {
   if (!list.length) return `<div class="card bx muted">${empty}</div>`;
   const s = Math.floor((contentW() - 6) / 3);
-  return `<div class="album">${list.slice(0, 60).map(p => `<button data-act="photo" data-v="${p.id}" aria-label="${topicName(p.topic)}, ${fmt(p.likes)} tim">${art(p.topic, p.id, s, s, "")}${tileMark(p)}</button>`).join("")}</div>`;
+  return `<div class="album">${list.slice(0, 60).map(p => `<button data-act="photo" data-v="${p.id}" aria-label="${topicName(p.topic)}, ${fmt(p.likes)} tim">${art(p.topic, p.id, s, s, "", S.look)}${tileMark(p)}</button>`).join("")}</div>`;
 }
 
 // ---------- Trend (kiểu danh sách thịnh hành) ----------
@@ -660,7 +698,7 @@ function statsView() {
 
 // ---------- Cài đặt, Ví, Shop ----------
 function settingsView() {
-  return `<div class="card bx"><div class="prof">${ava(S.look, 32)}<div><div class="h">${esc(S.name)}</div><div class="muted">@${esc(S.handle)} · ${topicName(S.niche)}</div></div></div></div>
+  return `<div class="card bx"><div class="prof">${rava(32, "me")}<div><div class="h">${esc(S.name)}</div><div class="muted">@${esc(S.handle)} · ${topicName(S.niche)}</div></div></div></div>
     <div class="card bx">${["sfx", "music"].map(k => `<button class="tog" data-act="snd" data-v="${k}" aria-pressed="${soundOpt()[k]}"><span>${SOUND_UI[k]}</span><span class="sw ${soundOpt()[k] ? "on" : ""}"><i></i></span></button>`).join("")}
       <div class="muted">${SOUND_UI.note}</div><div class="sep"></div><div class="muted">Ván tự lưu trên máy này sau mỗi lần bấm.</div></div>
     <button class="btn" data-act="album">${fill(ENDING_UI.albumN, { n: albumCount(), total: ENDING_ORDER.length })}</button>
@@ -782,7 +820,8 @@ function slug(t) {
 }
 
 function renderSetup() {
-  setupDraft = setupDraft || { name: "", handle: "", handleTouched: false, look: character().looks[0].id, niche: null };
+  setupDraft = setupDraft || { name: "", handle: "", handleTouched: false, look: null, niche: null };
+  if (!setupDraft.looks) { setupDraft.looks = [newSeed(), newSeed(), newSeed(), newSeed()]; setupDraft.look = setupDraft.looks[0]; }
   if (setupDraft.bonus === undefined) setupDraft.bonus = null;
   const d = setupDraft;
   const ok = d.name.trim() && d.niche;
@@ -797,8 +836,8 @@ function renderSetup() {
     <div class="step"><div class="lbl">Tên tài khoản</div>
       <input class="field" id="f-handle" maxlength="18" placeholder="cle.xinh" value="${esc(d.handle)}" autocomplete="off" autocapitalize="off"></div>
     <div class="step"><div class="lbl">Ảnh đại diện</div><div class="looks">
-      ${character().looks.map(l => `<button data-act="look" data-v="${l.id}" class="${l.id === d.look ? "on" : ""}" aria-label="${esc(l.name)}">${ava(l.id, 32)}</button>`).join("")}
-    </div></div>
+      ${d.looks.map((sd, i) => `<button data-act="look" data-v="${sd}" class="${sd === d.look ? "on" : ""}" aria-label="Kiểu ${i + 1}">${rava(32, { seed: sd, color: "#ffb6c9" })}</button>`).join("")}
+    </div><button class="btn alt roll" data-act="look-roll">Đổi kiểu khác</button></div>
     <div class="step" style="margin-bottom:2px"><div class="lbl">Mảng chính</div><div class="muted" style="margin:-2px 0 4px">Đăng đúng mảng thì bài chạy tốt hơn.</div><div class="opts">
       ${Object.entries(TOPICS).map(([k, t]) => `<button class="opt ${k === d.niche ? "on" : ""}" data-act="niche" data-v="${k}">${t.name}</button>`).join("")}
     </div></div></div>
@@ -945,6 +984,7 @@ screen.addEventListener("click", e => {
   if (!S) { // màn tạo tài khoản
     const d = setupDraft;
     if (act === "look") d.look = v;
+    if (act === "look-roll") { d.looks = [newSeed(), newSeed(), newSeed(), newSeed()]; d.look = d.looks[0]; }
     if (act === "niche") d.niche = v;
     if (act === "create") {
       S = newGame({ name: d.name.trim().slice(0, 16), handle: d.handle || slug(d.name), niche: d.niche, look: d.look, bonus: d.bonus || null });
@@ -1000,7 +1040,7 @@ screen.addEventListener("click", e => {
     case "end-keep": keepPlaying(S); save(S); closeOverlay(); route = { app: null }; render(); return;
     case "end-again": askAgain(); return;
     case "again-go": { const bonus = bonusSkills(S); closeOverlay(); wipe(); S = null;
-      setupDraft = { name: "", handle: "", handleTouched: false, look: character().looks[0].id, niche: null, bonus };
+      setupDraft = { name: "", handle: "", handleTouched: false, look: null, niche: null, bonus };
       route = { app: null }; innexTab = "feed"; renderSetup(); return; }
     case "end-back": endingScreen(); return;
     case "reset-ask":

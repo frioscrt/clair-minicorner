@@ -1,0 +1,30 @@
+/* A: Kẹo ngọt rực – thanh app hồng đậm, nền hồng nhạt, bài là thẻ trắng viền mực bóng cứng */
+.appwin.social{background:#ffe9f1}
+.social .appbar{background:#ff5c93;color:#fff;box-shadow:0 2px #c93a6d}
+.social .appbar .backbtn{color:#fff}
+.social .appbar .logo{color:#fff;text-shadow:1px 0 #fff,0 2px #c93a6d,1px 2px #c93a6d}
+.social .appbar .logo i{color:#fff36b}
+.social .appbar .title.h{text-shadow:1px 0 currentColor,0 2px #c93a6d}
+.social .appbar .ibtn{color:#fff}
+.stories{background:#fff;box-shadow:0 1px #231f29}
+.ig,.th,.tr-row{background:#fff;margin:6px 5px;box-shadow:0 0 0 1px #231f29,2px 2px 0 1px #ff5c93;clip-path:none}
+.ig{padding:5px 0 6px}
+.mine-stats{background:#fff36b;color:#231f29}
+.social .tabs{background:#ff5c93;box-shadow:0 -2px #c93a6d}
+.social .tabs button{color:#ffd0e0}.social .tabs button.on{color:#fff}
+.social .tabs button.on::after{background:#fff;height:2px;width:8px;margin-left:-4px}
+.social .tabs button.mid svg{background:#fff36b;color:#231f29}
+.bubbles{background:#ffe9f1}
+.qr .opt{background:#fff}
+.opt{border-image-source:none!important;border:0;background:#fff;box-shadow:0 0 0 1px #231f29,1px 2px 0 1px #231f29;margin:1px 2px 3px 1px}
+.opt.on{background:#fff36b;color:#231f29}
+.step>.lbl{color:#d23a72}
+.pill{background:#ff5c93;box-shadow:inset 0 -2px #c93a6d}
+.sec .h,.sec{color:#d23a72}
+.searchbar{background:#fff;box-shadow:0 0 0 1px #231f29}
+.wall{filter:saturate(1.5) contrast(1.05)}
+.widget{background:#fff;box-shadow:inset 0 0 0 1px #231f29}
+.dock{background:#ffffffd0}
+.social .bubble{box-shadow:none;border:1px solid #231f29!important;background:#fff}
+.social .brow.me .bubble{background:#ff5c93;color:#fff}
+.opt{max-width:100%}

@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>Xem thử ảnh bài có nhân vật</title>
+<style>body{background:#fdf4f7;margin:8px;font:14px sans-serif}canvas{image-rendering:pixelated;margin:3px;vertical-align:top}.big canvas{width:390px;height:336px}.sm canvas{width:128px;height:128px}</style>
+<p>Ảnh bài đăng: 8 chủ đề, có nhân vật ở 5 chủ đề (thời trang, làm đẹp, du lịch, đời sống, hài).</p>
+<div class="big" id="big"></div><div class="sm" id="sm"></div>
+<script type="module">
+import { drawScene } from "../../js/canh.js";
+import { linaBody, onLinaReady } from "../../js/lina-ava.js";
+const T = ["fashion", "beauty", "travel", "life", "funny", "food", "study", "pets"], PEOPLE = new Set(T.slice(0, 5));
+const cells = [];
+for (const [box, w, h, n] of [["big", 195, 168, 1], ["sm", 64, 64, 1]]) for (const t of T) for (let i = 0; i < n; i++) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; document.getElementById(box).appendChild(c);
+  cells.push({ c, t, seed: 3 + T.indexOf(t) * 5, who: PEOPLE.has(t) ? "npc" + T.indexOf(t) : null });
+}
+const draw = () => { let ok = true; for (const e of cells) { const b = e.who ? linaBody(e.who) : null; if (e.who && !b) ok = false; drawScene(e.c, e.t, e.seed, b); } window.done = ok; };
+onLinaReady(draw); draw();
+</script>

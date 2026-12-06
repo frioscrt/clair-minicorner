@@ -8,6 +8,25 @@ const PAL = { k: INK, w: "#ffffff", p: "#ff7aa0", r: "#e0435c", y: "#ffd25a", o:
   g: "#5aa85a", a: "#4bb8d6", c: "#a07850" };
 
 let X; // ctx đang vẽ
+let P = null; // nhân vật đứng trong ảnh (canvas Lina 72×144 từ kho Fashionista, chân ở y=140) hoặc null
+// Vẽ nhân vật: chân chạm footY, cao khoảng hT chấm. To thì phóng nguyên lần cho nét, nhỏ thì thu mịn.
+function person(cx, footY, hT, shade = "rgba(0,0,0,.16)") {
+  if (!P) return;
+  let k = hT / 140;
+  if (k >= 1) k = Math.floor(k);
+  const w = Math.round(72 * k), h = Math.round(144 * k), x = Math.round(cx - w / 2), y = Math.round(footY - 140 * k);
+  if (shade) shadow(cx, footY - 1, Math.round(26 * k), shade);
+  X.save(); X.imageSmoothingEnabled = k < 1; X.imageSmoothingQuality = "high";
+  X.drawImage(P, x, y, w, h);
+  X.restore();
+}
+// nửa người sau bàn/bậu cửa: eo (y≈78 trên hình Lina) nằm ở waistY, đỉnh đầu chạm gần topY
+function halfPerson(cx, waistY, topY) {
+  if (!P) return;
+  let k = (waistY - topY) / 76;
+  if (k >= 1) k = Math.floor(k);
+  person(cx, waistY + 62 * k, 140 * k, null);
+}
 const R = (x, y, w, h, c) => { X.fillStyle = c; X.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 // dải chuyển màu kiểu pixel: hai màu xen kẽ caro ở đường ranh
@@ -29,6 +48,21 @@ function subject(topic, cx, groundY, s) {
 }
 function shadow(cx, y, w, c) { R(cx - w / 2 + 1, y, w - 2, 1, c); R(cx - w / 2 + 2, y + 1, w - 4, 1, c); }
 
+// ---- đồ bày thêm (06/12: ảnh ăn uống, học tập, thú cưng không có người nên bày thêm đồ cho đỡ trống) ----
+function plant(x, gy, c = "#5aa85a") { R(x, gy - 7, 9, 7, "#d07a50"); R(x - 1, gy - 8, 11, 2, "#b0603a"); R(x + 4, gy - 16, 1, 8, "#3f8a3f"); R(x, gy - 14, 4, 3, c); R(x + 5, gy - 18, 4, 3, c); R(x + 5, gy - 12, 5, 3, c); R(x + 1, gy - 19, 3, 3, c); }
+function mug(x, gy, c) { R(x, gy - 8, 7, 8, c); R(x, gy - 8, 7, 1, "rgba(255,255,255,.5)"); R(x + 7, gy - 6, 2, 1, c); R(x + 8, gy - 6, 1, 4, c); R(x + 7, gy - 3, 2, 1, c); R(x + 2, gy - 12, 1, 2, "rgba(255,255,255,.8)"); R(x + 4, gy - 13, 1, 2, "rgba(255,255,255,.8)"); }
+function vase(x, gy, r) { R(x, gy - 9, 6, 9, "#9fd0ff"); R(x + 1, gy - 8, 1, 6, "#fff"); const fc = ["#ff7aa0", "#ffd25a", "#ffffff", "#c79bff"];
+  for (let i = 0; i < 3; i++) { const fx = x - 2 + i * 4, fy = gy - 16 - (i % 2) * 3; R(fx + 1, fy + 2, 1, 16 - (fy + 2 - (gy - 16)) - 9, "#3f8a3f"); R(fx, fy, 3, 3, pick(r, fc)); R(fx + 1, fy + 1, 1, 1, "#ffd25a"); } }
+function cake(x, gy) { R(x, gy - 2, 14, 2, "#ffffff"); R(x, gy - 1, 14, 1, "#d9cfd6"); R(x + 3, gy - 9, 8, 7, "#ffe0b0"); R(x + 3, gy - 6, 8, 1, "#ff9db8"); R(x + 3, gy - 10, 8, 2, "#fff6f0"); R(x + 6, gy - 12, 2, 2, "#e0435c"); }
+function notes(x, y, r) { const nc = ["#fff3a0", "#ffc2d4", "#bfe8ff", "#c9f2c9"]; for (let i = 0; i < 3; i++) { const nx = x + i * 9, ny = y + (i % 2) * 4; R(nx, ny, 7, 7, pick(r, nc)); R(nx + 1, ny + 2, 5, 1, "rgba(0,0,0,.2)"); R(nx + 1, ny + 4, 3, 1, "rgba(0,0,0,.2)"); R(nx + 3, ny - 1, 1, 1, "#e0435c"); } }
+function clock(x, y) { R(x + 1, y, 8, 10, INK); R(x, y + 1, 10, 8, INK); R(x + 1, y + 1, 8, 8, "#ffffff"); R(x + 2, y + 1, 6, 8, "#ffffff"); R(x + 4, y + 2, 1, 3, INK); R(x + 4, y + 4, 3, 1, INK); }
+function pencils(x, gy) { R(x, gy - 7, 7, 7, "#7b61ff"); R(x, gy - 7, 7, 1, "#9d8bff"); R(x + 1, gy - 12, 1, 5, "#ffd25a"); R(x + 3, gy - 13, 1, 6, "#e0435c"); R(x + 5, gy - 11, 1, 4, "#5aa85a"); }
+function ball(x, gy, c) { R(x + 1, gy - 6, 4, 6, c); R(x, gy - 5, 6, 4, c); R(x + 1, gy - 5, 1, 1, "#fff"); R(x, gy - 3, 6, 1, "rgba(255,255,255,.6)"); }
+function petBed(x, gy, c) { R(x, gy - 6, 26, 6, c); R(x + 2, gy - 8, 22, 2, c); R(x + 3, gy - 6, 20, 3, "rgba(255,255,255,.55)"); R(x, gy - 1, 26, 1, "rgba(0,0,0,.15)"); }
+// vẽ đồ bày ở cỡ q (đồ vẽ theo 1 chấm, ảnh to thì phóng nguyên lần), đáy đặt ở (x, gy)
+function at(q, x, gy, fn) { X.save(); X.translate(Math.round(x), Math.round(gy)); X.scale(q, q); fn(); X.restore(); }
+function bone(x, y) { R(x, y, 2, 3, "#fff"); R(x + 2, y + 1, 6, 1, "#fff"); R(x + 8, y, 2, 3, "#fff"); }
+
 const SCENES = {
   // Góc phòng thử đồ: tường sọc, sàn gỗ, giá treo đồ, gương.
   fashion(W, H, r, s) {
@@ -39,7 +73,7 @@ const SCENES = {
     R(0, gy, W, H - gy, "#d9a77a"); R(0, gy, W, 1, "#b07a52");
     for (let y = gy + 4; y < H; y += 5) R(0, y, W, 1, "#c99366");
     // giá treo
-    const rx = r() < 0.5 ? 3 : W - Math.round(W * 0.3) - 3, rw = Math.round(W * 0.3), ry = Math.round(gy * 0.22);
+    const rackL = r() < 0.5, rx = rackL ? 3 : W - Math.round(W * 0.3) - 3, rw = Math.round(W * 0.3), ry = Math.round(gy * 0.22);
     if (W > 70) {
       R(rx, ry, rw, 1, INK); R(rx + 1, ry, 1, gy - ry, INK); R(rx + rw - 2, ry, 1, gy - ry, INK);
       const cols = ["#ff7aa0", "#6fa8e8", "#ffd25a", "#5aa85a", "#b48cff", "#ffffff"];
@@ -49,15 +83,17 @@ const SCENES = {
       }
     }
     // gương đứng sau vật: khung gỗ vàng, mặt kính xanh nhạt có vệt sáng
-    const mw = 10 * s, mh = Math.min(gy - 4, 15 * s), mx = Math.round(W / 2 - mw / 2), my = gy - mh;
+    const mw = 10 * s, mh = Math.min(gy - 4, 15 * s), mx = Math.round((P ? (rackL ? W * 0.72 : W * 0.28) : W / 2) - mw / 2), my = gy - mh;
     R(mx - 2, my - 2, mw + 4, mh + 2, "#e0b050"); R(mx - 1, my - 1, mw + 2, mh + 1, "#c08a30");
     R(mx, my, mw, mh, "#e4f4ff"); R(mx + s, my + s, s, mh - 3 * s, "#ffffff"); R(mx + 3 * s, my + s, Math.max(1, s / 2), mh - 6 * s, "#ffffff");
+    if (P) { person(W / 2, gy + Math.round((H - gy) * 0.6), H * 0.86, "rgba(80,40,30,.25)"); sparkle(mx + mw - 3, my + 6, "#fff"); return; }
     shadow(W / 2, gy - 1, 10 * s, "rgba(80,40,30,.25)");
     subject("fashion", W / 2, gy, s);
     sparkle(W / 2 + 5 * s, gy - 10 * s, "#fff");
   },
   // Bàn ăn nhìn nghiêng: khăn caro, bát, đũa, ly nước.
   food(W, H, r, s) {
+    const s0 = s;
     const wall = pick(r, ["#ffe7b8", "#ffe0d0", "#e9f5d8"]);
     const gy = Math.round(H * 0.58);
     R(0, 0, W, gy, wall); dots(0, 0, W, gy, 6, "rgba(255,255,255,.6)", 1);
@@ -75,11 +111,19 @@ const SCENES = {
     for (let y = gy; y < H; y += 6) for (let x = ((y - gy) / 6) % 2 ? 0 : 6; x < W; x += 12) R(x, y, 6, 6, cl[0]);
     R(0, gy, W, 1, INK);
     const cy = gy + Math.round((H - gy) * 0.55);
+    if (W > 120) s = Math.max(2, Math.round(s * 0.7));
     shadow(W / 2, cy, 12 * s, "rgba(0,0,0,.18)");
     subject("food", W / 2, cy, s);
     if (W > 60) { // đũa + ly
       const dx = W / 2 + 7 * s; R(dx, cy - 2, 14, 1, "#a07850"); R(dx + 1, cy, 14, 1, "#a07850");
       const lx = W / 2 - 9 * s - 6; R(lx, cy - 12, 7, 12, "rgba(255,255,255,.75)"); R(lx, cy - 12, 1, 12, INK); R(lx + 6, cy - 12, 1, 12, INK); R(lx, cy - 1, 7, 1, INK); R(lx + 1, cy - 7, 5, 6, "#ffb347");
+    }
+    if (W > 120) { // bày thêm: lọ hoa, bánh ngọt, cốc trà, khung thực đơn trên tường
+      const q = Math.max(1, Math.floor(s0 / 3)), by = gy + 4 * q, side = r() < 0.5;
+      at(q, side ? 6 * q : W - 10 * q, by, () => vase(0, 0, r));
+      at(q, side ? W - 18 * q : 4 * q, cy + 2, () => cake(0, 0));
+      at(q, side ? W - 32 * q : 18 * q, by + q, () => mug(0, 0, pick(r, ["#ff9db8", "#ffffff", "#ffd25a"])));
+      at(q, side ? W - 32 * q : 6 * q, 6, () => { R(0, 0, 26, 18, "#7a5a3a"); R(1, 1, 24, 16, "#3d4a3f"); for (let i = 0; i < 4; i++) R(4, 4 + i * 3, 10 + ((i * 7) % 8), 1, "rgba(255,255,255,.7)"); });
     }
   },
   // Bờ biển: trời theo giờ (sáng/hoàng hôn/đêm), núi, biển, cát.
@@ -106,13 +150,15 @@ const SCENES = {
     const by = sy + sh;
     R(0, by, W, H - by, t === "night" ? "#b8a98a" : "#f3dca0"); R(0, by, W, 1, "#fff");
     dots(0, by, W, H - by, 5, "rgba(160,120,80,.4)");
+    const uL = r() < 0.5;
     if (W > 60) { // ô dù
-      const ux = r() < 0.5 ? W * 0.22 : W * 0.78, uy = by + Math.min(6, (H - by) / 2);
+      const ux = uL ? W * 0.22 : W * 0.78, uy = by + Math.min(6, (H - by) / 2);
       R(ux, uy - 16, 1, 16, "#7a5a3a");
       const uc = pick(r, ["#ff7aa0", "#ffd25a", "#e0435c"]);
       for (let i = 0; i < 6; i++) R(ux - 10 + i * 2 + 2, uy - 18 - (i < 3 ? i : 5 - i), 16 - i * 4 + 0, 1, uc);
       R(ux - 10, uy - 17, 21, 2, uc); R(ux - 10, uy - 15, 21, 1, "rgba(0,0,0,.15)");
     }
+    person(uL ? W * 0.6 : W * 0.4, by + Math.round((H - by) * 0.7), H * 0.74, "rgba(120,90,50,.25)");
   },
   // Bàn học: cửa sổ, đèn bàn, chồng sách, sách mở.
   study(W, H, r, s) {
@@ -133,6 +179,14 @@ const SCENES = {
       const bx = lx < W / 2 ? W - 26 : 8; // chồng sách
       const bc = ["#e0435c", "#6fa8e8", "#5aa85a", "#ffd25a"];
       for (let i = 0; i < 3; i++) { R(bx + (i % 2), gy - 5 - i * 5, 18, 5, bc[(i + ((r() * 4) | 0)) % 4]); R(bx + (i % 2) + 1, gy - 4 - i * 5, 16, 1, "rgba(255,255,255,.6)"); }
+    }
+    if (W > 120) { // bày thêm: giấy nhớ, đồng hồ, cốc bút, cốc nóng, cây nhỏ
+      const q = Math.max(1, Math.floor(s / 3));
+      s = Math.max(2, Math.round(s * 0.7));
+      at(q, wx + ww + 4, Math.round(gy * 0.12), () => notes(0, 0, r));
+      at(q, wx - 14 * q, Math.round(gy * 0.12), () => clock(0, 0));
+      at(q, W / 2 - 9 * s - 10 * q, gy + 5 * q, () => pencils(0, 0));
+      at(q, W / 2 + 8 * s + 2 * q, gy + 6 * q, () => mug(0, 0, pick(r, ["#ffffff", "#9fd0ff", "#ffc2d4"])));
     }
     subject("study", W / 2, gy + Math.round((H - gy) * 0.7), s);
   },
@@ -160,6 +214,11 @@ const SCENES = {
       paint(X, HA, { k: "#ff7aa0" }, Math.round(W * 0.12 + 10), Math.round(H * 0.12), 2);
       paint(X, HA, { k: "#6fa8e8" }, Math.round(W * 0.66), Math.round(H * 0.2), 2);
     }
+    if (P) {
+      person(cx, gy + 1, (gy + 1) * 0.86, "rgba(60,20,80,.3)");
+      const s2 = Math.max(1, s >> 1); subject("funny", W - 14 * s2, Math.round(H * 0.42), s2);
+      sparkle(cx - 22, gy - 40, "#fff"); sparkle(cx + 24, gy - 30, "#fff"); return;
+    }
     subject("funny", cx, gy - 1, s);
     sparkle(cx - 7 * s, gy - 11 * s, "#fff"); sparkle(cx + 7 * s, gy - 9 * s, "#fff");
   },
@@ -173,6 +232,7 @@ const SCENES = {
     R(mx - 2, my - 2, mw + 4, mh + 2, "#f0c8a0"); R(mx, my, mw, mh, "#eaf6ff"); R(mx + 3, my + 3, 2, mh - 8, "#fff"); R(mx + 7, my + 3, 1, mh - 14, "#fff");
     for (let x = mx; x <= mx + mw; x += Math.max(8, Math.round(mw / 6))) { R(x - 1, my - 4, 3, 3, "#fff6b0"); }
     for (let y = my + 6; y < gy - 4; y += Math.max(8, Math.round(mh / 4))) { R(mx - 4, y, 3, 3, "#fff6b0"); R(mx + mw + 1, y, 3, 3, "#fff6b0"); }
+    halfPerson(W / 2, gy + 2, my + 6);
     R(0, gy, W, H - gy, "#ffffff"); R(0, gy, W, 1, "#e6c0d6");
     for (let x = 0; x < W; x += 4) R(x + 1, gy + 2, 2, 1, "#f3c6dc");
     R(0, gy + 5, W, H - gy - 5, "#fbe6f0");
@@ -180,7 +240,7 @@ const SCENES = {
       const px = W / 2 + 8 * s; R(px, gy - 9, 7, 9, "#c6a8ff"); R(px + 2, gy - 12, 3, 3, "#ffd25a"); R(px + 1, gy - 8, 2, 4, "rgba(255,255,255,.6)");
       const qx = W / 2 - 8 * s - 12; R(qx, gy - 3, 12, 3, "#ff9db8"); R(qx + 1, gy - 5, 10, 2, "#ffc2d4");
     }
-    subject("beauty", W / 2, gy + 2, s);
+    if (P) subject("beauty", W / 2 - 13 * Math.max(1, s >> 1), gy + 3, Math.max(1, s >> 1)); else subject("beauty", W / 2, gy + 2, s);
     sparkle(mx + mw - 6, my + 8, "#fff"); sparkle(mx + 10, my + mh / 2, "#fff");
   },
   // Phòng khách: sàn gỗ, thảm tròn, cuộn len, bát ăn.
@@ -194,6 +254,15 @@ const SCENES = {
     }
     R(0, gy, W, H - gy, "#c99366");
     for (let y = gy + 4; y < H; y += 6) R(0, y, W, 1, "#b07a52");
+    if (W > 120) { // bày thêm: cửa sổ, cây, ổ nằm, bóng, xương đồ chơi
+      const q = Math.max(1, Math.floor(s / 3)), left = r() < 0.5, wx = left ? W - 18 * q - 8 : 8 + 14 * q;
+      at(q, wx, 4, () => { R(-1, 0, 18, 24, INK); R(0, 1, 16, 22, "#bfe8ff"); R(8, 1, 1, 22, INK); cloud(2, 4, 1, "#fff"); });
+      at(q, left ? 4 : W - 12 * q, gy, () => plant(0, 0, "#5aa85a"));
+      at(q, left ? W - 28 * q : 3, gy + Math.round((H - gy) * 0.45), () => petBed(0, 0, pick(r, ["#c79bff", "#ffb27a", "#9fd0ff"])));
+      at(q, left ? 8 * q : W - 12 * q, H - 2 * q, () => ball(0, 0, pick(r, ["#ffd25a", "#6fa8e8", "#ff7aa0"])));
+      at(q, left ? W - 40 * q : 30 * q, H - 5 * q, () => bone(0, 0));
+      s = Math.max(2, Math.round(s * 0.75));
+    }
     const rc = pick(r, ["#ff9db8", "#9fd0ff", "#ffd25a"]);
     const ry = gy + Math.round((H - gy) * 0.55), rw = Math.round(Math.min(W * 0.8, 20 * s)), rh = Math.max(6, Math.round((H - gy) * 0.4));
     for (let i = 0; i < rh; i++) { const k = 1 - Math.pow((i - rh / 2) / (rh / 2), 2), w = Math.round(rw * Math.sqrt(Math.max(0, k))); R(W / 2 - w / 2, ry - rh / 2 + i, w, 1, i % 3 ? rc : "#ffffff"); }
@@ -221,17 +290,19 @@ const SCENES = {
     const cc = pick(r, ["#ff9db8", "#ffd25a", "#9fd0ff"]);
     R(wx - 3, wy - 3, ww + 6, 2, "#a07850");
     R(wx - 2, wy - 1, Math.round(ww * 0.16), wh, cc); R(wx + ww - Math.round(ww * 0.16) + 2, wy - 1, Math.round(ww * 0.16), wh, cc);
+    halfPerson(W / 2, gy + 2, wy + 8);
     // bậu cửa
     R(0, gy, W, 3, "#ffffff"); R(0, gy + 3, W, 1, "#cfc4b8"); R(0, gy + 4, W, H - gy - 4, "#e8d6c0");
     if (W > 60) { // chậu cây
       const px = wx + 6; R(px, gy - 7, 9, 7, "#d07a50"); R(px - 1, gy - 8, 11, 2, "#b0603a");
       R(px + 4, gy - 16, 1, 8, "#3f8a3f"); R(px, gy - 14, 4, 3, "#5aa85a"); R(px + 5, gy - 18, 4, 3, "#5aa85a"); R(px + 5, gy - 12, 5, 3, "#5aa85a");
     }
-    subject("life", W / 2, gy + 1, s);
+    if (P) { const s2 = Math.max(1, s >> 1); subject("life", wx + ww - 10 * s2, gy + 1, s2); } else subject("life", W / 2, gy + 1, s);
   },
 };
 
-export function drawScene(canvas, topic, seed = 0) {
+export function drawScene(canvas, topic, seed = 0, body = null) {
+  P = body;
   const W = canvas.width, H = canvas.height;
   X = canvas.getContext("2d"); X.imageSmoothingEnabled = false;
   const r = seeded((seed * 2654435761) >>> 0 || 1);

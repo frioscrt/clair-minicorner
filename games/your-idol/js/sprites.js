@@ -46,7 +46,7 @@ export const TOPIC_ART = {
 for (const [k, v] of Object.entries(TOPIC_ART)) check(k, v);
 
 // Vẽ "ảnh" của một bài: từ Phiên 6 là cảnh nền pixel theo chủ đề (js/canh.js), đổi nhẹ theo seed.
-export function drawPostArt(canvas, topicKey, bg, seed = 0) { drawScene(canvas, topicKey, seed); }
+export function drawPostArt(canvas, topicKey, bg, seed = 0, person = null) { drawScene(canvas, topicKey, seed, person); }
 
 // Icon thanh dưới (9×9).
 export const ICONS = {
