@@ -2,6 +2,8 @@
 // v1 (Mốc 1): { day: ngày đang tới, coins, served: tổng khách đã phục vụ, best: ca nhiều xu nhất }.
 // v2 (Mốc 2): thêm owned = các món đã mở bằng xu (mã trong UNLOCKS). Ván v1 tự lên v2 với owned rỗng.
 // Cấp (số khách mỗi ngày, ca.js) tính từ served nên không cần trường mới: ván cũ vào là có cấp ngay.
+// Góc Nâng cấp & trang trí: thêm corner = { owned: [id đồ đã mua], decor: { chỗ: id đồ đang đặt } } (danh mục ở goc.js).
+// Ván cũ chưa có corner thì coi như chưa mua gì; vẫn là v2 vì chỉ thêm trường.
 // Ván chỉ ghi khi đóng cửa xong một ca; tắt game giữa ca thì ca đó làm lại từ đầu.
 export const KEY = "lumis-cafe";
 export const BACKUP_AT = "lumis-cafe:backup-at";
@@ -9,9 +11,14 @@ export const V = 2;
 import { UNLOCK_IDS } from "./mon.js";
 
 const n0 = (x, min = 0) => Math.max(min, Math.floor(+x || 0));
+const cornerRaw = (c) => {
+  const o = c && typeof c === "object" ? c : {}, d = o.decor && typeof o.decor === "object" ? o.decor : {};
+  return { owned: Array.isArray(o.owned) ? o.owned.filter((x) => typeof x === "string") : [],
+    decor: Object.fromEntries(Object.entries(d).filter(([, v]) => typeof v === "string")) };
+};
 export function makeSave(s = {}) {
   const owned = UNLOCK_IDS.filter((u) => Array.isArray(s.owned) && s.owned.includes(u));
-  return { v: V, day: n0(s.day, 1), coins: n0(s.coins), served: n0(s.served), best: n0(s.best), owned };
+  return { v: V, day: n0(s.day, 1), coins: n0(s.coins), served: n0(s.served), best: n0(s.best), owned, corner: cornerRaw(s.corner) };
 }
 export const NEW_SAVE = makeSave({ day: 1 });
 
