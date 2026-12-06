@@ -26,6 +26,7 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
 
 ## Đang treo
 
+- [ ] 06/12 · Clair duyệt 329 câu NPC mới (bình luận, caption dân mạng, chat live, tên tài khoản). Danh sách: project files `your-idol/them-cau-npc/cau-moi-de-duyet.md`. Clair hứa gom thêm câu thật từ Threads/TikTok để thêm vòng sau.
 - [ ] Vẽ lại theo luật vẽ chung (`thiet-ke/luat-ve-chung.md`), mỗi phiên một tờ. Prompt ở `thiet-ke/prompt-your-idol.md`. 06/12: đủ 6 ảnh tham khảo, đã soát đạt, lưu ở `games/your-idol/tham-khao/` (1-dien-thoai-man-chinh, 2-icon-app, 3-manh-giao-dien, 4-anh-bai-a, 5-anh-bai-b, 6-do-bay-them) + project files `your-idol/tham-khao/`.
   - 06/12 tờ 2 icon app: đã vẽ lại (`js/icon-app.js`, PR chờ Clair xem). Clair chọn vẽ hình to gần bằng tham khảo: hình trong ô 20×20 chấm (~70% ô 30). Trang xem nhanh `thiet-ke/ve-lai/xem-icon.html`, ảnh trước/sau project files `your-idol/ve-lai-icon/`. Biểu tượng "Cấp bậc" trong Ví vẫn kiểu cũ (không phải icon app).
   - 06/12 tờ 1 màn hình chính: đã vẽ lại (`js/dien-thoai.js`, PR chờ Clair xem). Vỏ máy hồng tô khối + nút bên + loa/camera, viền kem quanh màn (chỉ hiện khi chơi trên máy to/máy tính; điện thoại thì game phủ kín màn, không có vỏ). Hình nền trời xanh → tím → hồng chia dải, mây có bóng, lấp lánh, dải mây hồng sau dock. Đồng hồ to kem/tím oải hương viền tím. Ô Hôm nay cạnh Cài đặt, chỉ tim + follower + 3 tia sét (Clair chọn như tham khảo; bỏ dòng trend đang lên, chấm đỏ trên app Trend vẫn báo). Dock hồng mờ. Ảnh trước/sau project files `your-idol/ve-lai-man-chinh/`.
@@ -36,6 +37,8 @@ Bản thiết kế đầy đủ (Clair đã chốt 05/12/2026): https://claude.a
   - 06/12 Clair nhắc: sự kiện Your Idol không bê thẳng sang được. Lúc nối thì máy chạy sự kiện (`js/events.js`) dùng lại nguyên, còn danh sách sự kiện phải lọc lại: giữ / sửa cho hợp chuyện thời trang / bỏ, rồi viết thêm sự kiện thời trang (bị chê đồ, tuần lễ thời trang, nhãn hàng gửi đồ).
 
 ## Bàn giao gần nhất
+
+- 06/12/2026 · Thêm câu NPC (Clair: "thêm nhiều câu của npc cho sinh động"). Kho bình luận từ 120 lên 349 câu, caption dân mạng 27 lên 75, chat live 13 lên 39, tên fan 26 lên 46, anti 4 lên 10. Có thêm bình luận riêng cho ảnh và bài tâm sự (trước đây hai loại này không có). Tất cả nằm trong `js/data/vi.js`. Game chỉ có tiếng Việt, chưa có nút đổi ngôn ngữ. Chưa làm: trả lời qua lại dưới bình luận (fan bênh, anti cãi), chờ Clair chọn.
 
 - 06/12/2026 · Làm mới phần nhìn (Clair chê chữ nhỏ, mờ; hình chán). Ảnh chụp: thư mục dự án `your-idol/lam-moi/`.
 - **Chữ:** chữ thường đổi từ Galmuri 9 sang Galmuri 11 (to hơn khoảng 20%), màu chữ phụ đậm hơn. Galmuri 14 và Galmuri 11 Bold thiếu dấu tiếng Việt nên không dùng được; Galmuri 9 chỉ còn ở nhãn dưới icon, nhãn số trang cá nhân, ô nhập.

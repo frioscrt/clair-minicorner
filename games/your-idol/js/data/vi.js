@@ -92,14 +92,55 @@ export const NPCS = [
 
 // Caption mẫu của dân mạng theo chủ đề.
 export const NPC_CAPTIONS = {
-  fashion: ["Mặc lại đồ cũ mà như đồ mới, ai hiểu không", "Outfit hôm nay chấm mấy điểm nè", "Tủ đồ đầy mà sáng nào cũng không có gì mặc"],
-  food: ["Ăn xong mới nhớ ra chưa chụp", "Quán này ngon mà ít người biết, giữ bí mật giùm tớ", "Lần thứ ba thử làm bánh, lần này cháy ít hơn", "Ăn hết hộp kem lúc 2h sáng. +1 máy hối hận trong em"],
-  travel: ["Dậy 4h sáng chỉ để thấy cảnh này, đáng", "Đi lạc mà lại gặp chỗ đẹp", "Cuối tuần trốn khỏi thành phố một chút"],
-  study: ["Còn 3 chương mà đã 11h đêm", "Bàn học sạch được đúng 1 ngày", "Ai thi chung môn này điểm danh", "Đi thi quên thẻ sinh viên. Cạn phước thật rồi"],
-  funny: ["Tớ mà đi thi hài chắc rớt từ vòng gửi xe", "Mẹ: con ra đây mẹ nhờ tí. Tí của mẹ: 2 tiếng", "Hôm nay không có gì vui, nên tớ tự làm trò", "Bị gọi tên lên bảng mà chưa học bài. Xịt keo luôn"],
-  beauty: ["Son mới mua, màu ngoài đời khác màu trên mạng xíu", "Skincare 10 bước nhưng tớ chỉ làm 2", "Trang điểm xong thì hết giờ đi học"],
-  pets: ["Boss nhà tớ đòi ăn lúc 5h sáng", "Mèo ngồi lên bàn phím, gửi luôn tin nhắn", "Nó nhìn tớ như tớ vừa làm gì sai"],
-  life: ["Một buổi sáng chậm rãi hiếm hoi", "Dọn phòng xong thấy cuộc đời có ý nghĩa hơn", "Trời mưa, ở nhà, ly cacao, đủ rồi"],
+  fashion: [
+    "Mặc lại đồ cũ mà như đồ mới, ai hiểu không", "Outfit hôm nay chấm mấy điểm nè",
+    "Tủ đồ đầy mà sáng nào cũng không có gì mặc", "Đi học thôi mà phối đồ mất cả tiếng",
+    "Áo mới về, ai khen thì tớ cảm ơn", "Mặc đồ một màu cho đỡ nghĩ", "Hôm nay thấy mình xinh, có ai phản đối không",
+    "Chân váy này là nạn nhân của cơn mua sắm lúc nửa đêm", "Outfit đi cà phê, đẹp chưa mấy bà",
+  ],
+  food: [
+    "Ăn xong mới nhớ ra chưa chụp", "Quán này ngon mà ít người biết, giữ bí mật giùm tớ",
+    "Lần thứ ba thử làm bánh, lần này cháy ít hơn", "Ăn hết hộp kem lúc 2h sáng. +1 máy hối hận trong em",
+    "Tự nấu lần đầu, đừng ai hỏi vị", "Ly trà sữa thứ hai trong ngày, đừng nói mẹ tớ", "Bữa sáng đơn giản mà vui",
+    "Quán quen đổi chủ mà vẫn ngon", "Ăn xong mới thấy no, giờ hối hận", "Ai ăn chung không, tớ bao... tinh thần",
+  ],
+  travel: [
+    "Dậy 4h sáng chỉ để thấy cảnh này, đáng", "Đi lạc mà lại gặp chỗ đẹp", "Cuối tuần trốn khỏi thành phố một chút",
+    "Đi chơi về rồi mà chưa muốn đi học lại", "Chụp 100 tấm mới được 1 tấm ưng", "Mây đẹp tới mức quên chụp",
+    "Biển hôm nay xanh dữ", "Một ngày ở phố cổ, mỏi chân mà vui", "Lên kế hoạch đi chơi 3 tháng, đi được 2 ngày",
+  ],
+  study: [
+    "Còn 3 chương mà đã 11h đêm", "Bàn học sạch được đúng 1 ngày", "Ai thi chung môn này điểm danh",
+    "Đi thi quên thẻ sinh viên. Cạn phước thật rồi", "Học tới khuya, ly cà phê thứ hai",
+    "Ghi chép đẹp vậy mà không vào đầu chữ nào", "Ai cho tớ xin động lực với", "Thư viện hôm nay đông nghẹt",
+    "Học nhóm mà toàn ngồi kể chuyện", "Mai thi rồi mà giờ mới mở sách",
+  ],
+  funny: [
+    "Tớ mà đi thi hài chắc rớt từ vòng gửi xe", "Mẹ: con ra đây mẹ nhờ tí. Tí của mẹ: 2 tiếng",
+    "Hôm nay không có gì vui, nên tớ tự làm trò", "Bị gọi tên lên bảng mà chưa học bài. Xịt keo luôn",
+    "Tưởng đi chơi, hoá ra làm tài xế cho cả nhóm", "Đặt 5 cái báo thức, tắt cả 5", "Mua đồ online, nhận về size em bé",
+    "Tập thể dục 5 phút, nghỉ 50 phút", "Hỏi mẹ có thấy điện thoại đâu không, trong khi đang cầm nó",
+    "Thề mai dậy sớm. Hôm qua cũng thề y vậy",
+  ],
+  beauty: [
+    "Son mới mua, màu ngoài đời khác màu trên mạng xíu", "Skincare 10 bước nhưng tớ chỉ làm 2",
+    "Trang điểm xong thì hết giờ đi học", "Mặt mộc đi học, ai thấy thì đừng nói gì",
+    "Thử kiểu tóc mới, chưa biết đẹp hay không", "Son này hợp tông da tớ ghê",
+    "Đắp mặt nạ rồi lướt mạng, sống vậy là đủ", "Kẻ mắt bên trái đẹp, bên phải thì thôi",
+    "Da đẹp lên nhờ ngủ sớm, tin không",
+  ],
+  pets: [
+    "Boss nhà tớ đòi ăn lúc 5h sáng", "Mèo ngồi lên bàn phím, gửi luôn tin nhắn", "Nó nhìn tớ như tớ vừa làm gì sai",
+    "Mèo nhà tớ ngủ kiểu không giống ai", "Mua giường cho boss, boss nằm thùng giấy",
+    "Chó nhà tớ mới học được trò bắt tay", "Ăn gì cũng phải chia cho boss", "Đi học về là có đứa chạy ra đón",
+    "Boss ghét tắm, cả nhà ướt hết",
+  ],
+  life: [
+    "Một buổi sáng chậm rãi hiếm hoi", "Dọn phòng xong thấy cuộc đời có ý nghĩa hơn",
+    "Trời mưa, ở nhà, ly cacao, đủ rồi", "Dọn phòng xong rồi nằm lướt điện thoại tiếp",
+    "Một ngày không có deadline, hiếm ghê", "Mua cây về trồng, mong lần này sống", "Ngồi ban công nghe mưa",
+    "Tối nay ngủ sớm, hứa đó", "Đi chợ với mẹ, được mua kem",
+  ],
 };
 
 // Nhận xét bài theo điểm.
@@ -180,57 +221,203 @@ export const FANS = [
   "be.na.2k7", "hoi.ghien.tra.sua", "meo.luoi.biet", "tui.la.ngoc", "bap.ngo.nuong", "kem.dau.tay", "minh.thu.ne",
   "ga.con.lon.ton", "dua.hau.do", "sua.chua.nep.cam", "cu.hanh.tim", "nhim.xu.xi", "bong.bong.hong", "an.vat.24h",
   "thich.di.choi", "ca.chep.bay", "ngu.som.di", "hai.ca.ro", "banh.flan.mem", "chua.hoc.bai", "tram.cam.nhe",
-  "vit.vang.ne", "gau.truc.lan", "tom.tit.99", "ngoc.trai.den", "luot.top.dem",
+  "vit.vang.ne", "gau.truc.lan", "tom.tit.99", "ngoc.trai.den", "luot.top.dem", "xoai.lac.muoi", "be.bong.bi",
+  "tra.dao.cam.sa", "hong.ngu.duoc", "ca.vien.chien", "pha.le.tim", "mot.con.vit", "sinh.vien.nam.nhat",
+  "luot.toi.sang", "bun.bo.nong", "chi.thich.nam", "trang.tron.ne", "cun.con.mup", "ba.con.heo", "kho.ga.la.chanh",
+  "nho.xanh.xanh", "lanh.qua.di", "dua.ban.than", "may.trang.bay", "deadline.doi.toi",
 ];
-export const ANTIS = ["chuyen.gia.boc.phot", "khong.thich.ai", "anh.hung.ban.phim", "soi.ky.lam"];
+export const ANTIS = [
+  "chuyen.gia.boc.phot", "khong.thich.ai", "anh.hung.ban.phim", "soi.ky.lam", "chi.noi.that", "thich.cmt.dao",
+  "nguoi.qua.duong", "acc.phu.thoi", "khong.can.biet", "doc.mieng.chut",
+];
 
 // Bình luận dưới bài của người chơi. Theo độ nổ của bài: 0 Flop nhẹ · 1 Ổn áp · 2 Khá hot · 3 Nổ to · 4 Bùng nổ.
 export const COMMENTS = {
   tier: [
-    ["Ủa bài này đăng lúc nào vậy", "Lướt qua thả tim cho đỡ buồn nè", "Hơi nhạt xíu nha", "Chưa đủ wow", "Tớ là người thứ ba thấy bài này hả", "Cố lên, bài sau chắc chắn hay hơn"],
-    ["Thả tim cho cậu nè", "Cũng được phết", "Ghé chơi nè", "Đủ wow rồi đó", "Lần đầu thấy bài cậu mà thích ghê", "Xinh xỉu"],
-    ["Bài này lên bảng tin tớ ba lần rồi", "Follow liền chứ chờ gì", "Ra đường tớ nể mỗi cậu", "Slay quá trời", "Ai cho cậu giỏi vậy", "Đỉnh nóc kịch trần"],
-    ["Lướt đâu cũng thấy bài này", "Tới đây từ trang thịnh hành nè", "Lưu lại để tối xem tiếp", "Bài này nổ rồi mọi người ơi", "Đỉnh nóc kịch trần bay phấp phới", "Ra đường tớ nể mỗi cậu"],
-    ["Ai đưa bài này lên top vậy, đỉnh quá", "Lướt mạng hôm nay toàn thấy cậu", "Vừa mở app là gặp bài này. Mới niệm Phật cái phước tới liền", "Bài này vào lịch sử Innex rồi", "Share cho cả nhóm chat rồi nha", "Tớ là fan từ hồi chưa nổi nha mọi người"],
+    [
+      "Ủa bài này đăng lúc nào vậy", "Lướt qua thả tim cho đỡ buồn nè", "Hơi nhạt xíu nha", "Chưa đủ wow",
+      "Tớ là người thứ ba thấy bài này hả", "Cố lên, bài sau chắc chắn hay hơn", "Ghé qua để lại dấu chân nè",
+      "Sao ít tim vậy, thả giúp một cái nè", "Thuật toán ngủ quên rồi hả", "Bài này chìm oan ghê",
+      "Lướt mỏi tay mới thấy", "Comment cho bài lên xu hướng nè", "Ai đi ngang thả tim giúp bạn này với",
+      "Hơi flop nhưng tớ vẫn thích", "Ủa sao không ai tương tác vậy", "Tim đầu tiên là của tớ nha",
+      "Không sao, ai rồi cũng từng flop",
+    ],
+    [
+      "Thả tim cho cậu nè", "Cũng được phết", "Ghé chơi nè", "Đủ wow rồi đó", "Lần đầu thấy bài cậu mà thích ghê",
+      "Xinh xỉu", "Xinh dữ vậy bà", "Thấy là lướt chậm lại liền", "Ổn áp nha", "Đăng nhiều lên đi cậu", "Hợp gu tớ ghê",
+      "Tim nè, đừng hỏi", "Nhìn chill ghê", "Dễ thương khum chịu được", "Lần này đủ wow thật", "Thích ghê á",
+      "Comment dạo nhưng thật lòng",
+    ],
+    [
+      "Bài này lên bảng tin tớ ba lần rồi", "Follow liền chứ chờ gì", "Ra đường tớ nể mỗi cậu", "Slay quá trời",
+      "Ai cho cậu giỏi vậy", "Đỉnh nóc kịch trần", "Đỉnh chóp luôn", "U là trời, đẹp gì đâu", "Cái này phải share liền",
+      "Mê rồi đó, chịu trách nhiệm đi", "Follow từ bài này nè", "Sao giờ mới thấy acc này", "Xỉu ngang",
+      "Cho tớ xin vía với", "Ủa alo, ai cho đẹp vậy", "Real luôn, không đùa", "Lưu về máy rồi nha",
+    ],
+    [
+      "Lướt đâu cũng thấy bài này", "Tới đây từ trang thịnh hành nè", "Lưu lại để tối xem tiếp",
+      "Bài này nổ rồi mọi người ơi", "Đỉnh nóc kịch trần bay phấp phới", "Ra đường tớ nể mỗi cậu",
+      "Bài này đi khắp bảng tin rồi", "Ai lướt tới đây điểm danh", "Lên xu hướng là xứng đáng",
+      "Tớ đã xem bài này ba lần", "Từ hôm qua tới giờ toàn thấy bài này", "Tag đứa bạn vô coi nè",
+      "Bạn thân tớ gửi bài này qua đó", "Comment để khi nào nổi hơn quay lại", "Hot dữ thần",
+      "Nhóm chat tớ đang bàn về bài này",
+    ],
+    [
+      "Ai đưa bài này lên top vậy, đỉnh quá", "Lướt mạng hôm nay toàn thấy cậu",
+      "Vừa mở app là gặp bài này. Mới niệm Phật cái phước tới liền", "Bài này vào lịch sử Innex rồi",
+      "Share cho cả nhóm chat rồi nha", "Tớ là fan từ hồi chưa nổi nha mọi người", "Cả Innex đang nói về cậu đó",
+      "Đi đâu cũng nghe nhắc bài này", "Hồi đó mới mấy trăm follower, giờ nhìn mà muốn khóc",
+      "Từ fan cứng lên fan cứng nhất", "Comment ở đây để sau này kể với con cháu", "Chứng kiến lịch sử rồi mọi người ơi",
+      "Bốc trúng secret thật sự", "Lên top rồi, mở tiệc thôi", "Mấy acc lớn cũng share bài này kìa",
+    ],
   ],
-  clickbait: ["Xem tới cuối mà có gì đâu", "Tiêu đề một đằng, nội dung một nẻo", "Lại câu view, unfollow", "Câu view vượt mức pickleball rồi đó", "Biết là câu view mà vẫn bấm vào"],
-  offTrend: ["Gắn hashtag gì lạc quẻ vậy", "Spam hashtag hả cậu", "Trend này đâu phải chủ đề này đâu"],
-  earlyTrend: ["Bắt trend nhanh dữ", "Trend mới lên đã có bài rồi", "Người đầu tiên làm trend này mà tớ thấy"],
-  lateTrend: ["Trend cũ rồi bà ơi", "Giờ mới bắt trend này hả", "Trend này hôm qua hot lắm"],
+  clickbait: [
+    "Xem tới cuối mà có gì đâu", "Tiêu đề một đằng, nội dung một nẻo", "Lại câu view, unfollow",
+    "Câu view vượt mức pickleball rồi đó", "Biết là câu view mà vẫn bấm vào", "Mất ba phút cuộc đời",
+    "Trả lại thời gian cho tớ", "Câu view lộ liễu ghê", "Ủa rồi sốc chỗ nào", "Tưởng gì, hoá ra chỉ vậy",
+    "Lần sau tớ không bị lừa nữa đâu", "Tiêu đề gắt mà nội dung hiền khô", "Xem xong muốn đòi lại lượt view",
+  ],
+  offTrend: [
+    "Gắn hashtag gì lạc quẻ vậy", "Spam hashtag hả cậu", "Trend này đâu phải chủ đề này đâu", "Gắn sai hashtag rồi kìa",
+    "Hashtag một đằng, ảnh một nẻo", "Ủa liên quan gì trend vậy", "Tưởng bài về trend, vào xem hụt hẫng",
+    "Ké trend hơi gượng nha",
+  ],
+  earlyTrend: [
+    "Bắt trend nhanh dữ", "Trend mới lên đã có bài rồi", "Người đầu tiên làm trend này mà tớ thấy",
+    "Trend vừa lên đã thấy cậu rồi", "Bắt trend nhanh hơn tớ lướt", "Đúng là người đi đầu xu hướng",
+    "Trend nóng hổi luôn", "Tớ mới thấy trend này năm phút trước",
+  ],
+  lateTrend: [
+    "Trend cũ rồi bà ơi", "Giờ mới bắt trend này hả", "Trend này hôm qua hot lắm", "Trend này nguội rồi cậu ơi",
+    "Hôm qua mới hot, hôm nay hết rồi", "Bắt trend hơi trễ chuyến nha", "Chậm một nhịp rồi nè",
+    "Thôi muộn còn hơn không",
+  ],
   caption: {
-    honest: ["Đọc mà thương ghê", "Cảm ơn cậu đã chia sẻ thật lòng", "Tớ cũng từng vậy nè", "Thích cái kiểu không màu mè này"],
-    funny: ["Cười xỉu", "Tào lao bí đao mà tớ cười quá trời", "Ai cho cậu hài vậy", "Đọc caption xong cười một mình như dở"],
-    classy: ["Sang chảnh dữ", "Màu mè ba lá hẹ", "Sống chậm ghê ha", "Gu này tớ mê"],
+    honest: [
+      "Đọc mà thương ghê", "Cảm ơn cậu đã chia sẻ thật lòng", "Tớ cũng từng vậy nè", "Thích cái kiểu không màu mè này",
+      "Đọc xong thấy ấm lòng", "Ai cũng có ngày mệt mà, cố lên", "Tớ đọc ba lần luôn", "Không filter mà vẫn xinh",
+      "Thật lòng vậy nên mới thương", "Ôm cậu một cái nè",
+    ],
+    funny: [
+      "Cười xỉu", "Tào lao bí đao mà tớ cười quá trời", "Ai cho cậu hài vậy", "Đọc caption xong cười một mình như dở",
+      "Caption mặn quá trời", "Ai viết caption này, ra đây", "Chưa xem ảnh đã cười vì caption", "Mặn mòi ghê",
+      "Hài vậy chắc ngoài đời vui lắm", "Ủa sao cười hoài vậy nè",
+    ],
+    classy: [
+      "Sang chảnh dữ", "Màu mè ba lá hẹ", "Sống chậm ghê ha", "Gu này tớ mê", "Sang dữ thần", "Đẹp như ảnh tạp chí",
+      "Nhìn mà muốn đổi đời", "Có ai sống sang hơn cậu không", "Gu thẩm mỹ đỉnh ghê", "Thần thái này ai chịu nổi",
+    ],
   },
   topic: {
-    fashion: ["Áo mua ở đâu vậy cậu", "Outfit này mười điểm", "Phối đồ khéo ghê", "Xin link đồ với"],
-    food: ["Đói rồi đó", "Quán ở đâu chỉ tớ với", "Đăng đồ ăn giờ này? Anh nhắc em", "Nhìn thôi đã thấy ngon"],
-    travel: ["Cho tớ đi ké với", "Chỗ này ở đâu vậy cậu", "Đẹp như ảnh lịch", "Lưu lại để hè đi"],
-    study: ["Học chung với cậu nè", "Ai thi chung môn này điểm danh", "Bàn học gọn ghê", "Xem xong thấy có động lực hẳn"],
-    funny: ["Cười đau bụng", "Gửi cho đứa bạn thân liền", "Hài mà thật quá trời", "Xem đi xem lại vẫn cười"],
-    beauty: ["Son màu gì vậy cậu", "Da đẹp ghê", "Chỉ tớ cách đánh mắt này với", "Thử theo liền tối nay"],
-    pets: ["Boss cute xỉu", "Cho tớ xin bé về nuôi", "Mặt bé đáng yêu quá trời", "Mèo nhà tớ cũng y vậy"],
-    life: ["Góc này chill ghê", "Một ngày bình yên ghê", "Xem mà muốn sống chậm lại", "Thích mấy bài đời thường của cậu"],
+    fashion: [
+      "Áo mua ở đâu vậy cậu", "Outfit này mười điểm", "Phối đồ khéo ghê", "Xin link đồ với", "Cho xin info cái váy với",
+      "Phối kiểu này tớ chưa nghĩ ra luôn", "Màu này hợp cậu ghê", "Mặc gì cũng đẹp là sao", "Tủ đồ cậu chắc to lắm",
+      "Mai tớ mặc y chang", "Đôi giày đó mua ở đâu vậy", "Cái túi xinh xỉu", "Học phối đồ từ cậu nè",
+    ],
+    food: [
+      "Đói rồi đó", "Quán ở đâu chỉ tớ với", "Đăng đồ ăn giờ này? Anh nhắc em", "Nhìn thôi đã thấy ngon",
+      "Mới ăn xong mà đói lại", "Đăng lúc tớ đang nhịn ăn. Hơn cả khu tự trị", "Xin địa chỉ quán gấp",
+      "Tớ là nạn nhân của mấy bài đồ ăn", "Mai đi ăn liền", "Tag đứa bạn, đòi nó bao", "Giá bao nhiêu vậy cậu",
+      "Món này tớ ăn rồi, ngon thật",
+    ],
+    travel: [
+      "Cho tớ đi ké với", "Chỗ này ở đâu vậy cậu", "Đẹp như ảnh lịch", "Lưu lại để hè đi", "Muốn xách balo lên đi liền",
+      "Ảnh này làm hình nền được luôn", "Đi một mình hay đi với ai vậy", "Chỗ này phải đi một lần trong đời",
+      "Ghen tị ghê", "Tớ đang ngồi học mà thấy cái này", "Cho xin lịch trình với", "Nắng đẹp quá trời",
+    ],
+    study: [
+      "Học chung với cậu nè", "Ai thi chung môn này điểm danh", "Bàn học gọn ghê", "Xem xong thấy có động lực hẳn",
+      "Cho xin bí kíp tập trung", "Học giỏi mà còn xinh, ai chịu nổi", "Tớ mở bài này lấy động lực nè",
+      "Bàn học tớ bừa như bãi chiến trường", "Ba ngày nữa thi mà tớ chưa học chữ nào", "Học chung đi, tớ cũng đang ôn",
+      "Chữ đẹp ghê", "Chúc cậu thi tốt nha",
+    ],
+    funny: [
+      "Cười đau bụng", "Gửi cho đứa bạn thân liền", "Hài mà thật quá trời", "Xem đi xem lại vẫn cười",
+      "Cười tới mức mẹ hỏi bị gì", "Hài quá xá", "Lầy hết chỗ nói", "Xem lúc nửa đêm mà cười thành tiếng",
+      "Ai cũng có một đứa bạn như vầy", "Thề là cười không ngậm được miệng", "Tag bạn thân vô coi gấp",
+    ],
+    beauty: [
+      "Son màu gì vậy cậu", "Da đẹp ghê", "Chỉ tớ cách đánh mắt này với", "Thử theo liền tối nay", "Xin tên kem dưỡng",
+      "Da căng bóng ghê", "Tay nghề makeup đỉnh", "Trước với sau khác ghê", "Mặt mộc cũng xinh luôn",
+      "Tớ thử theo mà ra con gấu trúc", "Lưu lại học dần",
+    ],
+    pets: [
+      "Boss cute xỉu", "Cho tớ xin bé về nuôi", "Mặt bé đáng yêu quá trời", "Mèo nhà tớ cũng y vậy", "Bé tên gì vậy cậu",
+      "Nhìn mặt bé phán xét ghê", "Bé ngủ kiểu gì kỳ vậy", "Cho tớ xoa đầu bé với", "Boss nhà ai mà đáng yêu dữ",
+      "Đi làm kiếm tiền nuôi boss thôi", "Bé mập ú dễ thương ghê", "Mèo nhà tớ mà thấy chắc ghen",
+    ],
+    life: [
+      "Góc này chill ghê", "Một ngày bình yên ghê", "Xem mà muốn sống chậm lại", "Thích mấy bài đời thường của cậu",
+      "Ước gì ngày nào cũng chậm vậy", "Xem bài cậu tớ thấy bình yên", "Cái đèn đó mua ở đâu vậy", "Sống vậy mới là sống",
+      "Đời thường mà cuốn ghê", "Hôm nay tớ cũng y vậy", "Lưu lại làm động lực dọn phòng",
+    ],
   },
   skillLow: {
-    photo: ["Ảnh hơi mờ xíu nha", "Chụp nghiêng nghiêng sao á"],
-    video: ["Video giật giật", "Dựng hơi rối mắt nha"],
-    talk: ["Nói nhỏ quá nghe không rõ", "Hơi run ha"],
-    caption: ["Caption hơi lủng củng", "Đọc caption không hiểu lắm"],
+    photo: ["Ảnh hơi mờ xíu nha", "Chụp nghiêng nghiêng sao á", "Ảnh bị lóa nè", "Ảnh tối quá xíu", "Góc này dìm cậu rồi"],
+    video: [
+      "Video giật giật", "Dựng hơi rối mắt nha", "Âm thanh bị rè", "Cắt hơi gấp nha", "Nhạc với hình không khớp",
+      "Quay rung tay quá",
+    ],
+    talk: ["Nói nhỏ quá nghe không rõ", "Hơi run ha", "Nói hơi vấp nè", "Nói nhanh quá", "Hơi ngượng ha"],
+    caption: [
+      "Caption hơi lủng củng", "Đọc caption không hiểu lắm", "Caption sai chính tả kìa", "Đọc hai lần vẫn chưa hiểu",
+      "Caption hơi dài dòng",
+    ],
   },
   skillHigh: {
-    photo: ["Góc chụp có nghề ghê", "Ánh sáng đẹp quá"],
-    video: ["Chuyển cảnh mượt ghê", "Dựng video xịn quá"],
-    talk: ["Nói chuyện duyên ghê", "Nghe cậu nói mà cuốn"],
-    caption: ["Caption đỉnh, ai viết vậy", "Caption hay muốn chép về"],
+    photo: [
+      "Góc chụp có nghề ghê", "Ánh sáng đẹp quá", "Ảnh như chụp máy xịn", "Bố cục đẹp ghê",
+      "Chụp kiểu gì mà lung linh vậy", "Màu ảnh xinh xỉu",
+    ],
+    video: [
+      "Chuyển cảnh mượt ghê", "Dựng video xịn quá", "Dựng kiểu này đi thi được luôn", "Xem như phim ngắn",
+      "Nhạc khớp từng nhịp", "Video mượt như bơ",
+    ],
+    talk: [
+      "Nói chuyện duyên ghê", "Nghe cậu nói mà cuốn", "Nghe hoài không chán", "Giọng dễ thương ghê",
+      "Ăn nói khéo quá trời",
+    ],
+    caption: [
+      "Caption đỉnh, ai viết vậy", "Caption hay muốn chép về", "Caption chạm tới tim", "Caption có nghề",
+      "Viết hay vậy ra sách đi",
+    ],
   },
   type: {
-    video: ["Xem lại năm lần rồi", "Nhạc nền tên gì vậy", "Lướt tới đây phải dừng lại liền", "Làm phần hai đi"],
-    live: ["Hôm qua xem live vui ghê", "Live tiếp đi cậu", "Tiếc ghê, vào trễ không kịp xem live"],
-    story: ["Ghé xem tin nè", "Tin 24h mà muốn lưu lại ghê"],
+    video: [
+      "Xem lại năm lần rồi", "Nhạc nền tên gì vậy", "Lướt tới đây phải dừng lại liền", "Làm phần hai đi",
+      "Ai còn xem tới đây giơ tay", "Lướt qua rồi lướt lại", "Đoạn cuối hay nhất", "Vừa xem vừa nhún theo nhạc",
+      "Comment để quay lại xem tiếp", "Video này phải lên xu hướng", "Quay ở đâu vậy cậu",
+    ],
+    live: [
+      "Hôm qua xem live vui ghê", "Live tiếp đi cậu", "Tiếc ghê, vào trễ không kịp xem live",
+      "Live hôm qua cười muốn xỉu", "Mai mấy giờ live vậy cậu", "Live nhiều lên đi mà", "Bỏ lỡ live là tiếc cả đời",
+      "Lần sau live nhớ báo nha",
+    ],
+    story: [
+      "Ghé xem tin nè", "Tin 24h mà muốn lưu lại ghê", "Tin nay xinh ghê", "Lướt tin thấy cậu là dừng lại",
+      "Xem tin xong qua đây thả tim", "Đã xem tin, đã thả tim", "Mai có tin nữa không",
+    ],
+    photo: [
+      "Ảnh này đẹp thật", "Lưu về làm hình nền", "Ảnh có hồn ghê", "Bức này xứng đáng ghim lên đầu trang",
+      "Nhìn ảnh mà vui lây",
+    ],
+    confess: [
+      "Đọc xong ngồi im một lúc", "Ai cũng có lúc vậy mà", "Thương cậu ghê", "Viết ra được là giỏi rồi",
+      "Tớ hiểu cảm giác này", "Có gì cứ kể, tụi tớ nghe nè", "Đọc mà thấy chính mình trong đó",
+    ],
   },
-  fans: ["Fan cứng có mặt", "Bật thông báo rồi nha", "Ngày nào cũng đợi bài của cậu"],
-  anti: ["Lại là người này", "Unfollow cho nhẹ đầu", "Giả trân ghê", "Nổi nhờ câu view thôi mà"],
+  fans: [
+    "Fan cứng có mặt", "Bật thông báo rồi nha", "Ngày nào cũng đợi bài của cậu", "Thấy thông báo là chạy vô liền",
+    "Đu cậu từ hồi mới lập acc", "Một ngày không thấy bài cậu là thấy thiếu", "Ủng hộ cậu dài dài nha",
+    "Cậu đăng gì tớ cũng thả tim", "Có ai fan cứng giống tớ không", "Bài nào của cậu tớ cũng lưu",
+    "Luôn ở đây ủng hộ cậu nha",
+  ],
+  anti: [
+    "Lại là người này", "Unfollow cho nhẹ đầu", "Giả trân ghê", "Nổi nhờ câu view thôi mà",
+    "Bình thường mà cũng nổi ha", "Tưởng gì, xem xong thất vọng", "Nhạt như nước ốc", "Ai follow nổi vậy",
+    "Diễn hơi lố rồi", "Xem cho biết thôi chứ có gì đâu", "Đăng hoài, spam ghê", "Lại khoe nữa rồi",
+    "Ảnh chỉnh hơi quá tay nha", "Cũng thường thôi mà",
+  ],
   empty: "Chưa có bình luận nào.",
 };
 
@@ -241,8 +428,16 @@ export const VIDEO_UI = { sound: "Âm thanh gốc", views: "lượt xem", watch:
 // good/bad: mul = nhân điểm buổi live, rep = uy tín, mood = tâm trạng, hot = độ hot, gift = nhân tiền quà, say = dòng chat sau đó.
 export const LIVE = {
   start: "Cậu đang phát trực tiếp",
-  chatter: ["Chào cả nhà", "Mới vào nè", "Thả tim nè", "Live lâu lâu nha", "Ủa có tiếng không", "Ghé chơi nè", "Hôm nay live gì vậy",
-    "Xinh quá", "Tim tim tim", "Đang ăn cơm vừa xem", "Ai từ trang thịnh hành qua điểm danh", "Hello hello", "Nghe rõ nè"],
+  chatter: [
+    "Chào cả nhà", "Mới vào nè", "Thả tim nè", "Live lâu lâu nha", "Ủa có tiếng không", "Ghé chơi nè",
+    "Hôm nay live gì vậy", "Xinh quá", "Tim tim tim", "Đang ăn cơm vừa xem", "Ai từ trang thịnh hành qua điểm danh",
+    "Hello hello", "Nghe rõ nè", "Ủa mới live hả", "Bật thông báo mà giờ mới thấy", "Lần đầu vô live nè",
+    "Ai từ bảng tin qua điểm danh", "Hôm nay xinh ghê", "Tiếng nhỏ quá cậu ơi", "Cho xin tên bài nhạc nền",
+    "Chào từ Đà Nẵng", "Hà Nội có mặt", "Sài Gòn có mặt", "Đang học bài mà lén vô xem", "Live tới khuya đi",
+    "Thả tim mỏi tay luôn", "Đọc tên tớ với", "Đọc comment tớ đi mà", "Cười dễ thương ghê", "Haha", "Ủa lag hả",
+    "Hết lag rồi nè", "Cậu đang ăn gì đó", "Mai live tiếp không", "Hóng hóng", "Fan cứng có mặt",
+    "Ai còn thức điểm danh", "Đang nằm trên giường xem nè", "Chill ghê",
+  ],
   gifts: [{ name: "trái tim", v: 1000 }, { name: "ly trà sữa", v: 5000 }, { name: "bó hoa", v: 10000 }, { name: "vương miện", v: 50000 }],
   giftLine: "tặng {n} {gift}",
   joinLine: "vừa vào xem",
