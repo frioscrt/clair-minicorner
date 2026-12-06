@@ -84,4 +84,5 @@ STYLE RULES (follow strictly):
 
 - Món đang có trong game (tính cả Mốc 2): Espresso, Latte, Cà phê đá, Socola nóng, Trà sữa trân châu, Croissant, Bánh kem dâu. Các món khác trong Tờ 2, Tờ 3 (máy xay, hũ đường, lọ tip, Iced Latte, cookie, muffin, biển CLOSED…) là **để dành**, chưa có trong game; vẽ thêm vào game hay không thì Clair chốt sau.
 - Ảnh tham khảo lưu ở `games/lumis-cafe/tham-khao/` (bản gốc cỡ lớn ở thư mục dự án `lumis-cafe/tham-khao/`), như Fashionista.
+- Đã nhận: Tờ 1 cảnh quán (06/12, `1-canh-quan.png`). Bảng menu trong ảnh ghi giá kiểu "50k" và vẽ món khác game: bỏ qua, bảng menu trong game vẽ theo món và giá thật.
 - Vẽ lại theo `luat-ve-chung.md`, mỗi phiên một tờ.
