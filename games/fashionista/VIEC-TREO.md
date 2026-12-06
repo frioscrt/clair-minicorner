@@ -25,7 +25,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [ ] 3.3c (Clair chốt 06/12) việc làm thêm mở theo cấp cho có động lực cày: cấp 1 chỉ Lumis Cafe · cấp 2–3 thêm Lumi Boutique · cấp 4 thêm Lumi Sparkle · cấp 5 thêm salon Lumi Curl. Tên hai tiệm sau Clair có thể đổi cho hợp khu.
   - [ ] 3.3c chia 3 PR (Clair chốt 06/12, chọn cách A: vào ca là mở chính game nhỏ ở "chế độ ca" trong Fashionista, cấp việc lấy từ ván Fashionista, không đụng ván game nhỏ):
     - [x] PR 1 điện thoại mới kiểu Your Idol + 4 app Innex, Đăng bài, Tin nhắn, Trang cá nhân + 5 ô icon app vẽ lại (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
-    - [ ] PR 2 hệ thống ca (tin tuyển dụng trên Innex, nhắn chủ tiệm nhận ca, nhắc ca sáng, ca trong Lịch, đi muộn, bỏ ca, xin nghỉ, cấp việc từng tiệm) + Lumis Café (cấp 1). Thêm "chế độ ca" vào games/lumis-cafe (pull main trước: có phiên khác đang làm góc trang trí Lumis Café).
+    - [x] PR 2 hệ thống ca + Lumis Café (cấp 1) (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất)
     - [ ] PR 3 Lumi Boutique (cấp 2), Lumi Sparkle (cấp 4), salon Lumi Curl (cấp 5).
   - [ ] 3.3c Điện thoại của Lina (lọc từ Your Idol) + làm thêm part-time ở quán cà phê (chép từ Lumis Cafe), có nhận ca, nhắc ca, đi muộn, xin nghỉ, cấp việc theo tiệm. Các tiệm khác (Lumi Boutique, Lumi Sparkle, salon) thêm việc part-time khi làm tiệm đó. Clair dặn 06/12: giao diện điện thoại, app Đăng bài, Trang cá nhân của 3.1 còn chưa đẹp; phiên này lấy phần nhìn từ Your Idol sang cho đẹp.
   - [ ] 3.4 Vintage Market (cấp 2): phố, tiệm, NPC, đối thủ, đấu giá.
@@ -209,6 +209,18 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 06/12 · **Phiên 3.3c PR 2: hệ thống ca làm thêm + ca ở Lumis Cafe, PR chờ Clair gộp.**
+  - Luật ở `song/lam-them.js` (chỉ phép tính, `kiem-gio.mjs` 364 ca + ca cố ý sai; thử đổi cách tính trễ thì 3 ca bắt được). `JOBS`: Café cấp 1 (9:00–13:00, Mira), Boutique cấp 2 (12–16, Rose), Sparkle cấp 4 (13–17, Juno), salon cấp 5 (14–18, Suri); ba tiệm sau `ready: false`, PR 3 bật. Giờ ca, lương (Café 60/75/90/105/120 theo cấp việc) là số tạm tớ đặt.
+  - Innex: tin tuyển ghim đầu bảng tin (tiệm đã tới cấp), nút "Nhắn Mira" mở thẳng cuộc trò chuyện. Tin nhắn: với chủ tiệm có nút trả lời nhanh "Xin ca ngày mai" / "Xin nghỉ ca ngày mai"; tin Lina gửi nằm bên phải. Mỗi lần chỉ giữ một ca; ca luôn là ngày mai.
+  - App thứ 5 "Làm thêm" (ô tạp dề) trên màn chính điện thoại: ca sắp tới + 4 tiệm (cấp việc, số ca, lương; tiệm chưa tới cấp ghi "Mở ở cấp n"). Nhãn ô app rút gọn cho vừa 5 ô (Tin nhắn / Cá nhân; tiếng Anh Chats / Me).
+  - Sáng hôm có ca: Mira nhắn nhắc + thông báo trượt xuống đầu màn (chạm mở tin). Lịch: ngày có ca tô vàng có gạch cam + dòng "Ca ở …".
+  - Vào ca: hôm có ca chạm quán cà phê trên phố (từ 1 tiếng trước giờ ca tới hết ca) → tấm hỏi (báo muộn bao nhiêu, trừ bao nhiêu %) → mở chính game Lumis Café trong khung phủ cả màn, đồng hồ Fashionista dừng (lý do "shift"). Xong khách cuối, game quán gửi kết quả về; đồng hồ nhảy tới giờ hết ca (13:00); tấm "Tan ca": lương cấp việc + tip (tiền món là của quán), trừ % muộn, +follower (5 + 3 × cấp việc), lên cấp việc thì báo. Mira nhắn cảm ơn kèm số xu.
+  - Muộn: ≤15 phút không trừ; quá thì mỗi 30 phút muộn (tính từ giờ ca, làm tròn lên) trừ 5%. Bỏ ca (hết giờ ca, kể cả ngủ qua ngày) phạt nửa lương cấp việc, Mira nhắn. Xin nghỉ trước một ngày không phạt; tới ngày có ca thì không xin nghỉ được nữa.
+  - Ván vẫn v12: thêm `work` { jobs: { cafe: { n, served, late, miss } }, shift } (chỉ ghi khi đã từng nhận ca). Tin nhắn thêm loại ask/ok/off/offOk/remind/paid/noshow và cờ `me`.
+  - Lumis Café chế độ ca (`?shift=1&served=&n=&lang=&lina=`, `shiftParams`/`shiftOwned` ở `lumis-cafe/ca.js`): Lina (tóc, da, mắt từ Fashionista) mặc đồng phục + tạp dề đứng quầy; món theo cấp việc (cấp 2 thêm socola, 3 trà sữa, 4 tủ bánh); không đọc/ghi ván quán, không có Menu, mở món, góc trang trí; góc trên ghi "Ca n", ô xu chỉ đếm tip. Game quán chơi riêng vẫn y cũ (đã thử).
+  - Thử bằng Playwright iPad ngang và điện thoại ngang: xin ca, nhắc sáng, Lịch, vào ca muộn 40 phút, chơi hết ca thật (máy tự giao món ở `?speed=20`), tan ca, bỏ ca bị phạt, tải lại giữ đúng; không lỗi. Ảnh ở thư mục dự án `fashionista/dot-3-3c-ca/`. Chưa thử máy thật.
+  - Chưa có: bên trong quán cà phê để làm khách (vẫn chỉ câu nói); Juno, Suri chưa là NPC nên mặt trong app Làm thêm là ô trống (PR 3).
 
 - 06/12 · **Phiên 3.3c PR 1: điện thoại mới của Lina, PR chờ Clair gộp.**
   - Nút điện thoại ở thanh trên (và chạm ô follower) mở một chiếc điện thoại nổi giữa màn, cảnh mờ phía sau; đồng hồ game dừng khi mở (lý do "phone"). Chạm ra ngoài, vạch dưới màn chính hoặc Esc để cất máy. iPad ngang: có vỏ hồng, zoom 2; màn thấp (điện thoại ngang, cao < 600): bỏ vỏ, zoom ~1,5 cho chữ đủ to.

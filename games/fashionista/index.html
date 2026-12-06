@@ -343,6 +343,20 @@ h2::before{content:"✦ ";color:var(--pink)}
 @media (max-height:430px){.duel{gap:12px}.scores{font-size:17px}.scores td small{font-size:13px}}
 @media (max-height:430px){.photo{gap:12px}.stars{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.toast,#fade{transition:none}#rotate .phone{animation:none;transform:rotate(-90deg)}}
+/* phiên 3.3c PR 2: việc làm thêm. Ca mở chính game nhỏ trong khung phủ cả màn; thông báo điện thoại buổi sáng; ngày có ca trên Lịch */
+#shiftFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#2a1c18}
+#notif{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-140%);z-index:45;display:flex;align-items:center;gap:10px;width:min(460px,92vw);
+  padding:8px 12px;margin:0;text-align:left;--f:#fffdf8;font:400 19px/1.15 var(--pxf);transition:transform .3s steps(5);min-height:0;justify-content:flex-start}
+#notif.on{transform:translate(-50%,0)}
+#notif canvas{width:36px;height:38px;image-rendering:pixelated;flex:none}
+#notif b{display:block;font-weight:400;color:var(--ink2,#8a6476);font-size:16px}
+.cal span.job{background:#fff0b8}
+.cal span.job i{position:absolute;left:4px;right:4px;bottom:3px;height:4px;background:#e8a23a;border-radius:2px}
+.cal span.now.job{background:var(--pink)}
+.pay{display:grid;grid-template-columns:1fr auto;gap:3px 18px;margin:6px 0 10px;font-size:21px}
+.pay b{font-weight:400;text-align:right}
+.pay .tot{border-top:2px dashed var(--ink);padding-top:4px;font-size:25px}
+.pay .cut{color:#e0485e}
 </style>
 </head>
 <body>
@@ -402,6 +416,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 <div id="rotate" role="alert"><div><div class="phone"></div><b data-t="rotateT">Turn your device sideways</b><span data-t="rotateS">Fashionista plays in landscape.</span></div></div>
 <div class="toast" id="toast" role="status"></div>
+<button id="notif" class="px" hidden><canvas></canvas><span><b></b><span></span></span></button>
 
 <script type="module">
 import { W, H } from "./hd.js";
@@ -434,6 +449,8 @@ import { RIVALS, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, d
 import { STATS } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
+import { drawAppTile } from "./song/icon-app.js";
+import { JOBS, jobById, jobOfOwner, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
 import { statIcon } from "./icon-chi-so.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, boutiqueToday, BTW, BT_WALK, BT_IN, BT_SPOTS, ROSE_X, drawBoutique, HSW, HS_WALK, HS_IN, HS_SPOTS, SO, KEEPER_X, drawHomeShop, showSet } from "./song/tiem.js";
@@ -465,6 +482,8 @@ let duels = defaultDuels(), duel = null;
 let sew = defaultSew();
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
 let social = defaultSocial();
+// phiên 3.3c PR 2: việc làm thêm (song/lam-them.js): cấp việc từng tiệm, ca đã nhận
+let work = defaultWork(), onShift = null;
 // phiên 3.3: vào trong tiệm. basket = giỏ đồ ở Lumi Boutique (chưa trả tiền, ra khỏi tiệm thì trả lại giá);
 // digging = đang lục giá nào { rack, t0 }; rackNow = bảng món của giá đang mở
 let basket = [], digging = null, rackNow = null, forcing = false;
@@ -1222,7 +1241,7 @@ function use(k) {
   else if (k === "door") goOut();
   else if (k === "home") goHome();
   else if (k === "shop") enterShop();
-  else if (k === "cafe") { toast(pick(tr("cafeT"))); react("pleased"); }
+  else if (k === "cafe") { if (!tryShift("cafe")) { toast(pick(tr("cafeT"))); react("pleased"); } }
   else if (k === "bench") { toast(pick(tr("benchT"))); react("relieved"); }
   else if (k === "sea") { toast(pick(tr("seaT"))); react("excited"); }
   else if (k === "wardrobe") openDress();
@@ -1618,6 +1637,7 @@ function goSleep() {
   const f = $("fade"); f.textContent = "Z z z…"; f.classList.add("on");
   setTimeout(() => {
     clock.set(sleep(clock.t));
+    checkWork();
     const fresh = morningDue(clock.t, lastMorning);
     if (fresh) lastMorning = clock.t.day;
     persist();
@@ -1625,6 +1645,7 @@ function goSleep() {
     setTimeout(() => {
       f.classList.remove("on"); clock.release("sleep"); react("happy", 3500);
       morningNews(fresh);
+      remindShift();
       if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
     }, 900);
   }, 1100);
@@ -1662,14 +1683,15 @@ function openCalendar() {
   let cells = tr("wd").map((w) => `<b>${w}</b>`).join("") + "<i></i>".repeat(lead);
   for (let k = 0; k < SEASON_DAYS; k++) {
     const dd = first + k, ev = eventOn(dd);
-    cells += `<span class="${dd === day ? "now" : ""}${ev ? " ev" : ""}"${ev ? ` title="${tr("ev")[ev.id]}"` : ""}>${k + 1}${ev ? "<em>★</em>" : ""}</span>`;
+    const jb = work.shift && work.shift.day === dd;
+    cells += `<span class="${dd === day ? "now" : ""}${ev ? " ev" : ""}${jb ? " job" : ""}"${ev ? ` title="${tr("ev")[ev.id]}"` : ""}>${k + 1}${ev ? "<em>★</em>" : ""}${jb ? "<i></i>" : ""}</span>`;
   }
   const nx = nextEvent(day), evLine = !nx ? "" : nx.inDays === 0 ? tr("evToday", { e: tr("ev")[nx.event.id] })
     : nx.inDays === 1 ? tr("evTomorrow", { e: tr("ev")[nx.event.id] }) : tr("evIn", { e: tr("ev")[nx.event.id], n: nx.inDays });
   sheet(`<div class="ttl px">${tr("calendar")}</div>
     <h3 class="cal-h s-${seasonOf(day)}">${tr("yearSeason", { s: tr("seasons")[d.season], y: d.year })}</h3>
     <div class="cal">${cells}</div>
-    <p class="cal-p"><span class="tag">${tr("today")}: ${dateText(day, true)}</span><br>${evLine}</p>
+    <p class="cal-p"><span class="tag">${tr("today")}: ${dateText(day, true)}</span><br>${evLine}${work.shift ? `<br>${shiftLine()}` : ""}</p>
     <div class="row"><button class="pink" data-no>${tr("back")}</button></div>`, "calendar");
   $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
 }
@@ -2103,6 +2125,8 @@ const phone = makePhone({
   },
   celebrate: (r) => react(r.best ? "excited" : "happy", 4000),
   badge: () => showPhoneBadge(),
+  // phiên 3.3c PR 2: việc làm thêm
+  jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo,
 });
 function showPhoneBadge() { const n = unreadCount(social.inbox || []), b = $("phoneBadge"); if (!b) return; b.hidden = !n; b.textContent = n; }
 // tin nhắn: ván mới / ván cũ chưa có điện thoại mới thì ba người bạn nhắn chào, bù tin chúc mừng các cấp đã lên
@@ -2113,6 +2137,124 @@ const openProfile = () => openPhone("profile");
 function doPost() { phone.open("post"); $("ph").querySelector("[data-act=post]")?.click(); }
 $("openPhone").addEventListener("click", () => openPhone());
 const TREND_KIND = (k) => (tr("styleName")[k] ? "style" : "theme");
+// ================= việc làm thêm part-time (phiên 3.3c PR 2, song/lam-them.js) =================
+// Tin tuyển trên Innex → nhắn chủ tiệm xin ca ngày mai → sáng hôm đó điện thoại nhắc → tới tiệm vào ca = mở game nhỏ ở chế độ ca.
+const shopN = (id) => tr("shopName")[id] || id;
+const spanT = (job) => timeText(job.start) + "–" + timeText(endOf(job));
+const dayWord = (d) => d === clock.t.day ? tr("today") : d === clock.t.day + 1 ? tr("tmrw") : dateText(d);
+function shiftLine() { const sh = work.shift, job = jobById(sh.job); return tr("calJob", { shop: shopN(job.id), d: dayWord(sh.day), t: spanT(job) }); }
+function jobMsg(m) {
+  const job = jobOfOwner(m.from) || JOBS[0];
+  let x = tr("jobMsg")[m.k]; if (x && typeof x === "object") x = x[m.from] || x._;
+  return String(x || "").replaceAll("{t}", spanT(job)).replaceAll("{n}", m.n).replaceAll("{shop}", shopN(job.id));
+}
+function sendMsg(from, k, o = {}) {
+  social = { ...social, inbox: addMsg(social.inbox || [], { from, day: clock.t.day, min: Math.floor(clock.t.min) + (o.me ? 0 : 1), k, n: o.n || 0, me: !!o.me, read: !!o.read }) };
+  showPhoneBadge();
+}
+// nút trả lời nhanh trong cuộc trò chuyện với chủ tiệm (không phải chủ tiệm thì null: ô nhập "sắp trả lời được")
+function chatReplies(who) {
+  const job = jobOfOwner(who); if (!job) return null;
+  if (myLv() < job.lv) return { note: tr("noteLocked", { n: job.lv }), acts: [] };
+  const sh = work.shift;
+  if (!sh) return { note: "", acts: [{ k: "ask", label: tr("rAsk", { t: spanT(job) }) }] };
+  const sj = jobById(sh.job), when = tr("jobWhen", { shop: shopN(sj.id), d: dayWord(sh.day), t: spanT(sj) });
+  if (sh.job !== job.id) return { note: tr("noteBusy", { shop: shopN(sj.id), d: dayWord(sh.day) }), acts: [] };
+  if (canCancel(work, clock.t)) return { note: when, acts: [{ k: "off", label: tr("rOff") }] };
+  return { note: tr("noteToday", { t: timeText(job.start) }), acts: [] };
+}
+function chatReply(who, k) {
+  const job = jobOfOwner(who); if (!job) return;
+  if (k === "ask") { const r = book(work, clock.t, job.id, myLv()); if (!r.ok) return; work = r.work; sendMsg(who, "ask", { me: true }); sendMsg(who, "ok", { read: true }); }
+  if (k === "off") { const r = cancel(work, clock.t); if (!r.ok) return; work = r.work; sendMsg(who, "off", { me: true }); sendMsg(who, "offOk", { read: true }); }
+  persist();
+}
+function hiring() {
+  return jobPosts(myLv()).map((j) => ({ owner: j.owner, shop: shopN(j.id), text: tr("hireText")[j.id] || "", meta: tr("jobMeta", { t: spanT(j), w: wageOf(j, jobLevel(work, j.id).level) }) }));
+}
+function jobsInfo() {
+  return { shift: work.shift ? shiftLine() : "", list: JOBS.map((j) => {
+    const st = statOf(work, j.id), jl = jobLevel(work, j.id).level;
+    return { owner: j.owner, shop: shopN(j.id), lv: j.lv, locked: myLv() < j.lv, ready: j.ready, meta: tr("jobMeta", { t: spanT(j), w: wageOf(j, jl) }), stat: j.ready && st.n ? tr("jobStat", { l: jl, n: st.n }) : "" };
+  }) };
+}
+// thông báo trượt xuống đầu màn như điện thoại thật; chạm để mở cuộc trò chuyện
+let notifT = 0;
+function notify(from, text) {
+  const n = $("notif"); n.hidden = false;
+  drawAppTile(n.querySelector("canvas"), "msg", 30);
+  n.querySelector("b").textContent = tr("notifApp") + " · " + (npcById(from)?.name || from);
+  n.querySelector("span > span").textContent = text;
+  n.onclick = () => { n.classList.remove("on"); phone.open("chat", { with: from }); };
+  requestAnimationFrame(() => n.classList.add("on"));
+  clearTimeout(notifT); notifT = setTimeout(() => n.classList.remove("on"), 6500);
+}
+// sáng hôm có ca: chủ tiệm nhắn nhắc
+function remindShift() {
+  const sh = work.shift; if (!sh || sh.day !== clock.t.day) return;
+  const job = jobById(sh.job);
+  if ((social.inbox || []).some((m) => m.from === job.owner && m.k === "remind" && m.day === sh.day)) return;
+  sendMsg(job.owner, "remind"); persist();
+  const m = social.inbox[social.inbox.length - 1];
+  setTimeout(() => notify(job.owner, jobMsg(m)), 600);
+}
+// hết giờ ca mà chưa vào: phạt nửa lương, chủ tiệm nhắn
+function checkWork() {
+  if (onShift) return;
+  const r = settle(work, clock.t); if (!r) return;
+  work = r.work; coins = charge(coins, r.penalty); showCoins();
+  sendMsg(r.job.owner, "noshow", { n: r.penalty }); persist();
+  toast(tr("noShowP", { shop: shopN(r.job.id), d: r.day, n: r.penalty }));
+  const m = social.inbox[social.inbox.length - 1];
+  setTimeout(() => notify(r.job.owner, jobMsg(m)), 1800);
+}
+// chạm tiệm: hôm nay có ca thì hỏi vào ca. Trả false nếu không có ca (để tiệm nói câu thường)
+function tryShift(id) {
+  const s = shiftNow(work, clock.t);
+  if (s.state === "none" || s.state === "over" || s.job.id !== id) return false;
+  if (s.state === "early") { toast(tr("shiftEarly", { t: timeText(s.job.start) })); react("curious"); return true; }
+  const line = s.late > 15 ? tr("shiftLate", { m: s.late, p: s.pct }) : s.late > 0 ? tr("shiftGrace", { m: s.late }) : tr("shiftOnTime", { t: spanT(s.job) });
+  sheet(`<div class="ttl px">${tr("shiftTtl")}</div><h3>${tr("shiftQ", { shop: shopN(id) })}</h3>
+    <p>${line}</p><p>${tr("shiftTime", { t: timeText(endOf(s.job)) })}</p>
+    <div class="row"><button class="pink" data-yes>${tr("shiftGo")}</button><button data-no>${tr("shiftLater")}</button></div>`, "shift");
+  $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); startShift(s); };
+  $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+  return true;
+}
+// Clair chọn cách A: mở chính game nhỏ ở chế độ ca, phủ cả màn. Cấp việc lấy từ ván Fashionista, game nhỏ không đọc ván nào.
+const SHIFT_GAME = { cafe: "../lumis-cafe/index.html" };
+function startShift(s) {
+  const st = statOf(work, s.job.id), q = new URLSearchParams({ shift: "1", served: st.served, n: st.n, lang: lang(), lina: JSON.stringify({ skin: look.skin, eye: look.eye, hair: look.hair }) });
+  const sp = new URLSearchParams(location.search).get("speed"); if (sp) q.set("speed", sp);
+  onShift = { job: s.job.id, late: s.late };
+  clock.hold("shift"); persist();
+  const f = document.createElement("iframe"); f.id = "shiftFrame"; f.title = shopN(s.job.id); f.src = SHIFT_GAME[s.job.id] + "?" + q;
+  document.body.append(f);
+}
+addEventListener("message", (e) => {
+  const d = e.data; if (!onShift || !d || d.type !== "lumis-cafe:shift" || onShift.job !== "cafe") return;
+  const f = $("shiftFrame"); if (!f || e.source !== f.contentWindow) return;
+  endShift(d);
+});
+function endShift(res) {
+  const { job: id, late } = onShift, job = jobById(id);
+  const lv0 = jobLevel(work, id).level, pay = payFor(work, id, res, late), fin = finishShift(work, id, res, late);
+  work = fin.work; onShift = null;
+  coins += pay.total; showCoins();
+  clock.set(afterShift(clock.t, job));
+  $("shiftFrame")?.remove(); clock.release("shift");
+  sendMsg(job.owner, "paid", { n: pay.total });
+  const fans = gainFans(pay.fans); persist();
+  const nl = fin.up ? jobLevel(work, id) : null;
+  sheet(`<div class="ttl px">${tr("payT")}</div><h3>${tr("payH", { shop: shopN(id) })}</h3>
+    <div class="pay"><span>${tr("payServed")}</span><b>${res.served}</b><span>${tr("payWage", { l: lv0 })}</span><b>${pay.wage}</b><span>${tr("payTips")}</span><b>${pay.tips}</b>
+    ${pay.pct ? `<span class="cut">${tr("payLate", { p: pay.pct })}</span><b class="cut">−${pay.cut}</b>` : ""}
+    <span class="tot">${tr("payTotal")}</span><b class="tot"><span class="coin-i"></span> ${pay.total}</b></div>
+    <p>${tr("payFans", { n: fans })}${nl ? `<br>▲ ${tr("payUp", { l: nl.level, n: nl.guests, w: wageOf(job, nl.level) })}` : ""}</p>
+    <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "pay");
+  $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
+  react("excited", 4000);
+}
 // ================= buổi chụp với Kai (Đợt 1 nhiệm vụ, song/viec.js) =================
 const LL = (o) => (o && (o[lang()] || o.en)) || "";
 const themeT = (sh) => tr("theme")[sh.theme] || sh.theme;
@@ -2435,7 +2577,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -2460,6 +2602,7 @@ function apply(d) {
   duels = d.duels || defaultDuels(); duel = null;
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial(); ensureInbox();
+  work = d.work || defaultWork();
   place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
   const x0 = d.place?.x ?? (place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
@@ -2472,6 +2615,7 @@ function apply(d) {
 let fromDisk = null;
 try { fromDisk = readSave(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
 if (fromDisk) apply(fromDisk);
+checkWork();
 if (!owned) owned = startOwned(CATALOG, [look]);
 ensureInbox(); showFans();
 (async () => {
@@ -2507,7 +2651,7 @@ function frame(now) {
   syncPad();
   if (!clock.reasons.includes("wardrobe") && !clock.reasons.includes("shop") && !clock.reasons.includes("move")) stepWalk(dt);
   const m = Math.floor(clock.t.min);
-  if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); }
+  if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); checkWork(); }
   if (digging && now - digging.t0 >= DIG_MS) finishDig();
   // phiên 3.3: tiệm đóng cửa thì mời Lina ra phố
   if (["boutique", "homeshop", "shoeshop", "salon"].includes(place) && !isOpen(clock.t.min) && !clock.reasons.includes("move") && !forcing) closingTime();
@@ -2518,7 +2662,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+window.__fashionista = { get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>

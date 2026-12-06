@@ -24,6 +24,7 @@ import { cleanJobs } from "./viec.js";
 import { cleanDuels } from "./thi.js";
 import { cleanSew } from "./may.js";
 import { cleanSocial } from "./mang.js";
+import { cleanWork } from "./lam-them.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -31,6 +32,9 @@ export const V = 12;
 export const INSIDE = ["house", "gallery", "sewing"];   // chỗ trong nhà riêng: chưa mua nhà thì ra Maple Lane
 // phiên 3.3a: thêm "runway" (sảnh Lumi Runway). Phiên 3.3 (vẫn v12): thêm "boutique" (trong Lumi Boutique), "homeshop" (trong Lumi Home);
 //   shop thêm lv (cấp lúc xếp kệ) và dug (các giá đã lục hôm nay).
+// phiên 3.3c PR 2 (vẫn v12): thêm work = việc làm thêm { jobs: { [tiệm]: { n, served, late, miss } }, shift: ca đã nhận } (song/lam-them.js);
+//   chỉ ghi khi đã từng nhận ca (ván cũ giữ y như trước).
+const withWork = (out, w) => { const v = cleanWork(w); if (v.shift || Object.keys(v.jobs).length) out.work = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon"];
 const cleanShops = (s) => ({ shoes: cleanShop(s && s.shoes), salon: cleanShop(s && s.salon) });
@@ -49,6 +53,7 @@ export function makeSave(look, closet, life, extra = {}) {
   out.sew = cleanSew(extra.sew);
   out.social = cleanSocial(extra.social);
   withShops(out, extra.shops);
+  withWork(out, extra.work);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -80,6 +85,7 @@ export function readSave(d) {
   out.sew = cleanSew(d.v >= 11 ? d.sew : null);
   out.social = cleanSocial(d.v >= 12 ? d.social : null);
   withShops(out, d.v >= 12 ? d.shops : null);
+  withWork(out, d.v >= 12 ? d.work : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

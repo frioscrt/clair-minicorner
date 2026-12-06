@@ -11,8 +11,9 @@ import { threadsOf, unreadCount, markRead, feedAt } from "./dien-thoai.js";
 const APPS = [
   { id: "innex", tile: "innex", color: "#7b61ff", name: "appFeed" },
   { id: "post", tile: "post", color: "#4bb8d6", name: "appPost" },
-  { id: "chat", tile: "msg", color: "#3fbf7f", name: "appMsg" },
-  { id: "profile", tile: "profile", color: "#ff8f7a", name: "appProfile" },
+  { id: "chat", tile: "msg", color: "#3fbf7f", name: "appMsg", short: "appMsgS" },
+  { id: "jobs", tile: "job", color: "#e8a23a", name: "appJobs" },   // phiên 3.3c PR 2: việc làm thêm
+  { id: "profile", tile: "profile", color: "#ff8f7a", name: "appProfile", short: "appProfileS" },
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -80,7 +81,7 @@ export function makePhone(api) {
     setTheme(a ? (route.app === "innex" && route.tab === "profile" ? "#ff8f7a" : route.app === "innex" && route.tab === "post" ? "#4bb8d6" : a.color) : "#7b61ff");
     app.innerHTML = route.app ? appScreen(anim) : homeScreen();
     paint();
-    const v = app.querySelector(".view"); if (v) v.scrollTop = 0;
+    const v = app.querySelector(".view"); if (v) v.scrollTop = route.app === "chat" && route.with ? v.scrollHeight : 0;
   }
   function paint() {
     app.querySelectorAll("canvas[data-wall]").forEach((c) => drawWallpaper(c, SW, SH));
@@ -98,7 +99,7 @@ export function makePhone(api) {
     let badge = "";
     if (a.id === "chat") { const u = unreadCount(api.social().inbox); if (u) badge = `<span class="badge">${u}</span>`; }
     if (a.id === "post" && api.postedToday()) badge = `<span class="badge" style="background:#24b5a5">✓</span>`;
-    return `<button class="icon" data-act="open" data-v="${a.id}" aria-label="${esc(tr(a.name))}"><canvas data-tile="${a.tile}"></canvas><span>${esc(tr(a.name))}</span>${badge}</button>`;
+    return `<button class="icon" data-act="open" data-v="${a.id}" aria-label="${esc(tr(a.name))}"><canvas data-tile="${a.tile}"></canvas><span>${esc(tr(a.short || a.name))}</span>${badge}</button>`;
   }
   function homeScreen() {
     const t = api.now(), s = api.social(), p = api.progress(s.followers);
@@ -124,10 +125,14 @@ export function makePhone(api) {
       body = route.tab === "post" ? postView() : route.tab === "profile" ? profileView() : feedView();
       const T = { feed: ICONS.feed, post: ICONS.post, profile: ICONS.profile };
       tabs = `<nav class="ptabs">${Object.keys(T).map((k) => `<button data-act="tab" data-v="${k}" class="${k === route.tab ? "on" : ""} ${k === "post" ? "mid" : ""}" aria-label="${esc(tr(k === "feed" ? "appFeed" : k === "post" ? "appPost" : "appProfile"))}">${svg(T[k])}</button>`).join("")}</nav>`;
+    } else if (route.app === "jobs") {
+      title = `<span class="title h">${esc(tr("appJobs"))}</span>`; body = jobsView();
     } else if (route.app === "chat" && route.with) {
       title = `<span class="title dm-head"><canvas class="rava" width="18" height="18" data-face="${route.with}"></canvas><span class="h">${esc(api.npcName(route.with))}</span></span>`;
       back = "chats"; body = threadView();
-      foot = `<div class="composer">${esc(tr("msgNoReply"))}</div>`;
+      const rep = api.replies(route.with);
+      foot = rep ? `<div class="replies">${rep.note ? `<p class="muted">${esc(rep.note)}</p>` : ""}${rep.acts.map((a) => `<button class="rbtn" data-act="reply" data-v="${a.k}">${esc(a.label)}</button>`).join("")}</div>`
+        : `<div class="composer">${esc(tr("msgNoReply"))}</div>`;
     } else if (route.app === "chat") {
       title = `<span class="title h">${esc(tr("appMsg"))}</span>`; body = chatView();
     }
@@ -144,8 +149,23 @@ export function makePhone(api) {
     const npc = feedAt(t).map((p) => ({ k: p.day * 1440 + p.min, html: npcPost(p) }));
     const mine = s.posts.filter((q) => q.day >= t.day - 2).map((q) => ({ k: q.day * 1440 + 1439, html: minePost(q) }));
     const all = [...npc, ...mine].sort((a, b) => b.k - a.k).map((x) => x.html).join("");
+    const hire = api.hiring().map(hirePost).join("");
     return `<div class="trbox"><div class="h">${esc(tr("trendsT"))}</div><div class="trs">${trs}</div></div>
-      ${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
+      ${hire}${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
+  }
+  // tin tuyển part-time (phiên 3.3c PR 2): ghim đầu bảng tin, chạm nút là vào cuộc trò chuyện với chủ tiệm
+  function hirePost(j) {
+    return `<article class="hire"><div class="ph"><canvas class="rava" width="18" height="18" data-face="${j.owner}"></canvas><span class="who">${esc(j.shop)}</span><span class="tagj">${esc(tr("hiringTag"))}</span></div>
+      <p>${esc(j.text)}</p><p class="muted">${esc(j.meta)}</p>
+      <button class="btn" data-act="dm" data-v="${j.owner}">${esc(tr("hireBtn", { who: api.npcName(j.owner) }))}</button></article>`;
+  }
+  // app Việc làm thêm: ca sắp tới + từng tiệm (cấp việc, số ca, lương; tiệm chưa mở thì ghi cấp cần)
+  function jobsView() {
+    const d = api.jobsInfo();
+    const next = d.shift ? `<div class="jnext"><b class="h">${esc(tr("jobNextT"))}</b><p>${esc(d.shift)}</p></div>` : `<div class="jnext none"><p>${esc(tr("jobNone"))}</p></div>`;
+    return next + d.list.map((j) => `<div class="jcard ${j.locked ? "lock" : ""}"><canvas class="rava" width="26" height="26" data-face="${j.owner}"></canvas>
+      <div class="jt"><b>${esc(j.shop)}</b><span class="muted">${esc(j.meta)}</span>${j.stat ? `<span>${esc(j.stat)}</span>` : ""}</div>
+      ${j.locked || !j.ready ? `<span class="jl">${esc(j.locked ? tr("jobLocked", { n: j.lv }) : tr("jobSoon"))}</span>` : `<button class="btn" data-act="dm" data-v="${j.owner}">${esc(tr("jobMsgBtn"))}</button>`}</div>`).join("");
   }
   const whenText = (day, min) => { const t = api.now(); return day === t.day ? api.timeText(min) : tr("profDay", { d: day }); };
   function npcPost(p) {
@@ -202,7 +222,7 @@ export function makePhone(api) {
   }
 
   // ---------- Tin nhắn ----------
-  function msgText(m) { return m.k === "lv" ? (tr("lvMsg")[m.from] || {})[m.n] || "" : (tr("msgHi")[m.from] || ""); }
+  function msgText(m) { if (m.k !== "lv" && m.k !== "hi") return api.jobMsg(m); return m.k === "lv" ? (tr("lvMsg")[m.from] || {})[m.n] || "" : (tr("msgHi")[m.from] || ""); }
   function chatView() {
     const list = threadsOf(api.social().inbox);
     if (!list.length) return `<div class="hint c">${esc(tr("msgNone"))}</div>`;
@@ -217,6 +237,7 @@ export function makePhone(api) {
     return `<div class="bubbles">${th.msgs.map((m) => {
       const line = m.day !== lastDay ? `<div class="dayline">${m.day ? esc(api.dateText(m.day)) : esc(tr("msgEarlier"))}</div>` : "";
       lastDay = m.day;
+      if (m.me) return `${line}<div class="brow me"><div class="bubble">${esc(msgText(m))}</div></div>`;
       return `${line}<div class="brow"><canvas class="rava" width="14" height="14" data-face="${m.from}"></canvas><div class="bubble">${esc(msgText(m))}</div></div>`;
     }).join("")}</div>`;
   }
@@ -232,6 +253,8 @@ export function makePhone(api) {
       case "tab": if (v !== "post") result = null; route.tab = v; render(); break;
       case "chats": route.with = null; render(); break;
       case "thread": route.with = v; readThread(v); render(); break;
+      case "dm": route = { app: "chat", tab: "feed", with: v }; readThread(v); render(true); break;
+      case "reply": api.reply(route.with, v); readThread(route.with); render(); { const vw = app.querySelector(".view"); if (vw) vw.scrollTop = vw.scrollHeight; } break;
       case "post": {
         const c = app.querySelector("canvas[data-snap]");
         const out = api.doPost(c);

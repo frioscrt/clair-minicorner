@@ -7,17 +7,22 @@ export const INBOX_MAX = 60;
 // ---------- tin nhắn ----------
 // một tin: { from, day, min, k: loại ("hi" chào máy mới, "lv" chúc mừng lên cấp), n: số kèm (cấp), read }
 // chữ không lưu trong ván, chỉ lưu loại + số, để đổi ngôn ngữ vẫn đọc đúng.
-export const KINDS = ["hi", "lv"];
+// phiên 3.3c PR 2: việc làm thêm. me = Lina gửi (bong bóng bên phải). n = mã tiệm (số thứ tự trong JOBS) hoặc số xu.
+//   ask (Lina xin ca) · ok (chủ tiệm nhận, n = số thứ tự tiệm) · off (Lina xin nghỉ) · offOk · remind (sáng hôm có ca)
+//   paid (cảm ơn sau ca, n = xu) · noshow (bỏ ca, n = xu phạt)
+export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow"];
+const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow"];   // các tin này mỗi ngày gửi lại được
 export function cleanInbox(a) {
   if (!Array.isArray(a)) return [];
   return a.filter((m) => m && PEOPLE.includes(m.from) && KINDS.includes(m.k) && Number.isFinite(+m.day))
-    .map((m) => ({ from: m.from, day: Math.max(0, Math.floor(+m.day)), min: Math.max(0, Math.floor(+m.min || 0)), k: m.k, n: Math.floor(+m.n || 0), read: !!m.read }))
+    .map((m) => { const o = { from: m.from, day: Math.max(0, Math.floor(+m.day)), min: Math.max(0, Math.floor(+m.min || 0)), k: m.k, n: Math.floor(+m.n || 0), read: !!m.read }; if (m.me) o.me = true; return o; })
     .slice(-INBOX_MAX);
 }
-const same = (a, b) => a.from === b.from && a.k === b.k && a.n === b.n;
+const same = (a, b) => a.from === b.from && a.k === b.k && a.n === b.n && (!DAILY.includes(a.k) || (a.day === b.day && a.min === b.min));
 // thêm một tin (trùng loại + số với tin cũ thì bỏ qua). Trả về hộp mới.
 export function addMsg(inbox, m) {
-  const msg = { from: m.from, day: m.day, min: m.min || 0, k: m.k, n: m.n || 0, read: !!m.read };
+  const msg = { from: m.from, day: m.day, min: m.min || 0, k: m.k, n: m.n || 0, read: !!m.read || !!m.me };
+  if (m.me) msg.me = true;
   if (inbox.some((x) => same(x, msg))) return inbox;
   return [...inbox, msg].slice(-INBOX_MAX);
 }

@@ -20,6 +20,8 @@ const en = {
   twoTip: "Some customers now order two things. Serve them one at a time; they wait a bit longer.",
   openT: "Day {n} at Lumis Café", openP: "Mira ties her apron. Level {l}: {n} customers today.",
   openBtn: "Open the shop", recipes: "Recipes",
+  shiftTtl: "Part-time shift", shiftT: "Lina's shift at Lumis Café", shiftP: "Mira hands Lina an apron. Job level {l}: {n} customers to serve, then the shift is over.",
+  shiftBtn: "Start the shift", shiftN: "Shift {n}", shiftDone: "Last customer served! Clocking out…",
   rMug: "Mug", rIced: "Iced cup", rShot: "Espresso", rMilk: "Milk", rIce: "Ice",
   hNoCup: "A customer is waiting! Tap a mug (hot drinks) or a clear cup (iced drinks).",
   hEmpty: "Tap the coffee machine, the milk or the ice to fill the cup.",
@@ -74,6 +76,8 @@ const vi = {
   twoTip: "Giờ có khách gọi 2 món một lúc. Giao từng món một; khách chịu chờ lâu hơn chút.",
   openT: "Ngày {n} ở Lumis Café", openP: "Mira thắt tạp dề. Cấp {l}: hôm nay quán đón {n} khách.",
   openBtn: "Mở cửa quán", recipes: "Công thức",
+  shiftTtl: "Ca làm thêm", shiftT: "Ca của Lina ở Lumis Café", shiftP: "Mira đưa Lina chiếc tạp dề. Cấp việc {l}: phục vụ đủ {n} khách là tan ca.",
+  shiftBtn: "Vào ca", shiftN: "Ca {n}", shiftDone: "Xong khách cuối rồi! Tan ca thôi…",
   rMug: "Cốc sứ", rIced: "Ly đá", rShot: "Espresso", rMilk: "Sữa", rIce: "Đá",
   hNoCup: "Có khách đang chờ! Chạm cốc sứ (món nóng) hoặc ly trong (món đá).",
   hEmpty: "Chạm máy pha cà phê, bình sữa hoặc xô đá để cho vào ly.",
@@ -115,6 +119,8 @@ const DICT = { en, vi };
 let lang = "en";
 try { const s = localStorage.getItem(LKEY); if (LANGS.includes(s)) lang = s; } catch (e) {}
 export const getLang = () => lang;
+// chế độ ca bên Fashionista: theo ngôn ngữ Fashionista, không ghi đè lựa chọn ngôn ngữ của game quán
+export function useLang(l) { lang = LANGS.includes(l) ? l : lang; }
 export function setLang(l) { lang = LANGS.includes(l) ? l : "en"; try { localStorage.setItem(LKEY, lang); } catch (e) {} }
 // tr("day", { n: 3 }) → "Day 3"; khoá trỏ tới mảng/đối tượng thì trả nguyên
 export function tr(k, vars) {
