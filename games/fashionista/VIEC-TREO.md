@@ -151,6 +151,10 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
 
 ## Bàn giao gần nhất
 
+- 06/12 · **Bản đồ đi nhanh xong, PR #59 chờ Clair xem và gộp.** Nút Map (tím) cạnh Menu mở bản đồ chia theo khu phố (Clair chốt chia khu để sau thêm khu/tính năng cho tiện): Main Street (căn hộ, Lumi Boutique, Lumis Café, công viên bờ biển), Maple Lane (Maple House, có nhãn "For sale" khi chưa mua; Lumi Home; Lumi Runway), Trong Maple House (phòng thay đồ, phòng ngủ, vườn, phòng trưng bày, phòng may; chưa mua nhà thì cả ô xám có khoá). Chạm chỗ nào thì màn mờ rồi Lina đứng ở đó (cùng cảnh thì đi bộ tới), chỗ đang đứng có nhãn "You're here". Dữ liệu và hình nhỏ ở `song/ban-do.js` (DISTRICTS, thêm khu = thêm một ô, thêm chỗ = thêm một dòng; chữ Anh/Việt để luôn trong file đó). **Thêm cảnh/phòng mới thì nhớ thêm vào bản đồ và vào `walkLim` (giới hạn nút ← →) trong index.html.** Ảnh ở thư mục dự án `fashionista/ban-do/`. Thử bằng Playwright (cách chạy được: không mở server, dùng `page.route` trả file từ đĩa cho tên miền giả, cho phép fonts.googleapis/gstatic đi qua để có VT323), chưa thử máy thật.
+
+- 06/12 · **Nút ◀ ▶ giữ để Lina đi, đã gộp + đăng (PR #56).** Hai nút tròn ở hai góc dưới, có ở mọi cảnh Lina đi được; giữ là đi liên tục, thả là dừng, chạm nhanh bước 24 điểm ảnh; phím ← → trên máy tính. Nút tự ẩn khi thay đồ, mua sắm, menu, trò chuyện, ngủ, trang trí.
+
 - 06/12 · **Phòng may xong, PR chờ Clair xem và gộp.** Như mục "Phòng may" trong Phương án đã chốt. Code `song/may.js` (vải, kệ, bản vẽ, công thức, may, vẽ phòng, ánh sáng), cửa ở `song/nha.js`, giao diện trong `index.html` (chỗ đứng "sewing", sổ mẫu, kệ vải, bảng bản vẽ, vải thưởng sau buổi chụp và trận đấu). Ván v11 = v10 + `sew` ({fabric, rackDay, rackN, made, plans, planDay}). `kiem-gio.mjs` 217 ca + 1 ca cố ý sai. Ảnh ở thư mục dự án `fashionista/phong-may/`. Thử bằng Playwright (mua vải, mua bản vẽ, may 1 món thấy đồng hồ +1 giờ, đồ +1, vải trừ đúng, mặc luôn; không tải được font nên chữ hiện bằng font thay thế, nút có thể xuống dòng), chưa thử máy thật.
 
 - 06/12 · **Đợt 2 (đấu đối thủ) xong, đã gộp + đăng (PR #55).** Clair gộp không đổi gì.
