@@ -297,6 +297,26 @@ h2::before{content:"✦ ";color:var(--pink)}
 .judges b{font-weight:400;color:var(--ink);font-size:18px}
 .jg{display:flex;align-items:center;gap:6px}.jg canvas{width:34px;height:34px;flex:none;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:6px}
 .card p.rule{font-size:16px;margin:2px 3px 8px}
+/* bảng chọn đối thủ kiểu bảng áp phích trong sảnh (Clair dặn 06/12): nền kem, khung vàng, thẻ tên vàng */
+#sheet[data-reason=runway] .card{--f:#fff6ea;border:4px solid #c9962e;box-shadow:inset 0 0 0 4px #ffd86b,inset 0 0 0 6px #e8b84a,0 4px 0 0 var(--shade);background-image:radial-gradient(#f6e2c8 1px,transparent 1.5px);background-size:14px 14px}
+#sheet[data-reason=runway] .card::before,#sheet[data-reason=runway] .card::after{content:"✦";position:absolute;inset:auto;border:0;top:14px;color:#e8b84a;font:400 20px/1 sans-serif}
+#sheet[data-reason=runway] .card::before{right:18px}#sheet[data-reason=runway] .card::after{right:44px;color:#ff8fab;font-size:14px;top:20px}
+#sheet[data-reason=runway] .card .ttl{--f:#ff8fab}
+#sheet[data-reason=runway] .card .ttl::before{content:"♛ ";color:#ffe07a}
+.rw-vs{display:flex;justify-content:center;margin:2px 0 -2px}.rw-vs span{background:#ff8fab;color:#fff6ea;border:3px solid #c94f72;border-radius:8px;padding:2px 12px;font:400 22px/1 var(--pxf);letter-spacing:2px;box-shadow:0 3px 0 0 #c9962e}
+#sheet[data-reason=runway] .rivals{background:#fffaf2;border:3px solid #e8b84a;border-radius:10px;padding:10px 6px 6px;box-shadow:inset 0 0 0 2px #fff1c8}
+#sheet[data-reason=runway] .rival{--f:#ffd86b;border:3px solid #c9962e;border-radius:6px;padding:4px 4px 6px;box-shadow:inset 0 2px 0 0 #fff1a8,0 3px 0 0 rgba(150,100,40,.35);gap:3px}
+#sheet[data-reason=runway] .rival canvas{width:68px;height:88px;background:#ffd6e2;border-radius:2px;box-shadow:0 0 0 2px #c9962e}
+#sheet[data-reason=runway] .rival b{display:block;align-self:stretch;margin:2px 4px 0;background:#ffe7a6;border:2px solid #c9962e;border-radius:4px;font-size:17px;color:var(--ink);line-height:1.2}
+#sheet[data-reason=runway] .rival span{color:#7a5a4a}
+#sheet[data-reason=runway] .rival .won{color:#e0485e}
+#sheet[data-reason=runway] .rival[aria-pressed=true]{--f:#ff8fab;border-color:#c94f72;transform:translateY(-3px);box-shadow:inset 0 2px 0 0 #ffd6e2,0 0 0 3px #fff6ea,0 0 0 6px #ff8fab}
+#sheet[data-reason=runway] .rival[aria-pressed=true] span{color:#fff6ea}#sheet[data-reason=runway] .rival[aria-pressed=true] .won,#sheet[data-reason=runway] .rival[aria-pressed=true] .gain{color:#fff6ea}
+#sheet[data-reason=runway] .rival.lock{opacity:1;--f:#e4dbff;background:#e4dbff;border:3px solid #a896d8;border-radius:6px;padding:4px 4px 6px}
+#sheet[data-reason=runway] .rival.lock canvas{background:#cdbdf0;box-shadow:0 0 0 2px #a896d8;filter:none}
+#sheet[data-reason=runway] .rival.lock b{background:#f1ecff;border-color:#a896d8;color:#8f7cc8}
+#sheet[data-reason=runway] .rv-pick{--f:#fffaf2;border-color:#c9962e;box-shadow:inset 0 0 0 2px #ffe7a6,0 4px 0 0 rgba(150,100,40,.35)}
+#sheet[data-reason=runway] .jg canvas{background:#ffd6e2;box-shadow:0 0 0 2px #c9962e}
 .jobbar .fn.ahead{color:#2f9e55}.jobbar .fn.behind{color:#d04a5a}
 .duel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .duel-stage{box-shadow:0 0 0 3px var(--ink),4px 6px 0 rgba(40,22,34,.25);border-radius:8px;overflow:hidden;line-height:0}
@@ -2011,6 +2031,7 @@ function openRunway(here, pick) {
   const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday") : !nextRival(duels) ? tr("duelDone") : "";
   sheet(`<div class="ttl px">${tr("runway")}</div>
     <p>${tr("runwayP")}</p>
+    <div class="rw-vs"><span>VS</span></div>
     <div class="rivals">${RIVALS.map((r, i) => i < n
       ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)} · ${STAT_ICON[r.stat]}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
       : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${tr("rivalLocked")}</span></div>`).join("")}</div>
@@ -2025,7 +2046,15 @@ function openRunway(here, pick) {
     <div class="row">${here && !today ? `<button class="pink" data-yes>${tr("duelGo")}</button>` : ""}<button data-no>${tr(here && !today ? "duelLater" : "back")}</button></div>`, "runway");
   const c = $("sheetCard");
   c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
-  c.querySelectorAll("[data-rv]").forEach((cv) => { const sp = rivalSprite(rivalById(cv.dataset.rv)); cv.width = 60; cv.height = 120; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(sp, 6, 0, 60, 120, 0, 0, 60, 120); });
+  // áp phích: mặt đối thủ (cắt như bảng áp phích trong sảnh); chưa mở thì bóng tím
+  c.querySelectorAll("[data-rv]").forEach((cv) => {
+    cv.width = 34; cv.height = 44; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+    if (cv.classList.contains("hide")) {
+      g.fillStyle = "#a896d8"; g.beginPath(); g.ellipse(17, 17, 8, 9, 0, 0, 7); g.ellipse(17, 46, 14, 13, 0, 0, 7); g.fill();
+      g.fillStyle = "#bcaee6"; g.beginPath(); g.ellipse(14, 14, 3, 3, 0, 0, 7); g.fill(); return;
+    }
+    g.drawImage(rivalSprite(rivalById(cv.dataset.rv)), 19, 6, 34, 44, 0, 0, 34, 44);
+  });
   c.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => openRunway(here, b.dataset.r));
   const yes = c.querySelector("[data-yes]"); if (yes) yes.onclick = () => { closeSheet(); startDuel(sel.id); };
   c.querySelector("[data-no]").onclick = closeSheet;
