@@ -100,11 +100,17 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 
 Ý Clair (07/12): game có sự kiện đều đặn, kèm vài set đồ giới hạn theo chủ đề để dành cho sự kiện. Đã có sẵn: 4 lễ trên lịch (Tết, Beach Day, Halloween, Giáng sinh) mới chỉ có lời chào; 85 món giới hạn (fantasy, theo mùa, Halloween); tag Dreamy để sự kiện đòi "ít nhất x món Dreamy".
 
-- [ ] 7.1 Khung sự kiện: sự kiện có ngày bắt đầu, ngày kết thúc theo lịch trong game, banner trên Innex, nhiệm vụ sự kiện riêng, phần thưởng theo mốc điểm sự kiện.
-- [ ] 7.2 Sự kiện lễ đầu tiên gắn vào lễ đã có trên lịch (ví dụ Halloween: đấu Runway đề hoá trang, đòi món Dreamy, thưởng đồ Halloween).
-- [ ] 7.3 Set giới hạn mới theo chủ đề: Clair chọn chủ đề → prompt ChatGPT một tờ cho mỗi set → Claude vẽ lại bằng code, mỗi set một phiên.
-- [ ] 7.4 Lịch xoay vòng sự kiện để năm sau (28 ngày một năm) vẫn có việc, set cũ quay lại hoặc không.
-- **Cần chốt:** chủ đề các set đầu (ví dụ cổ tích, đại dương, lễ hội hoa…) và mỗi set mấy món · sự kiện theo ngày trong game hay theo ngày thật · lỡ sự kiện thì set có quay lại không · điểm sự kiện kiếm bằng gì.
+- [ ] 7.1 Khung sự kiện theo lịch trong game: sự kiện kéo dài 3–4 ngày, banner trên Innex, nhiệm vụ sự kiện riêng.
+- [ ] 7.2 Sự kiện đầu tiên gắn vào một lễ đã có trên lịch (ví dụ Halloween: Runway đề hoá trang, đòi món Dreamy).
+- [ ] 7.3 Set giới hạn mới: mỗi set một tờ ChatGPT → Claude vẽ lại bằng code, mỗi set một phiên.
+- [ ] 7.4 Sự kiện quay lại năm sau, kèm vài món mới.
+- **Đã chốt (Clair 07/12):**
+  - Chạy theo **ngày trong game**, mỗi sự kiện 3–4 ngày quanh lễ trên lịch.
+  - **8 sự kiện mỗi năm game** (28 ngày): 4 lễ (Tết, Beach Day, Halloween, Giáng sinh) + mỗi mùa thêm 1 sự kiện nhỏ.
+  - **Không có điểm sự kiện, thay bằng vé quay**: làm nhiệm vụ sự kiện, làm việc thường (đăng bài, Runway, chụp ảnh) mà mặc đồ hợp chủ đề hoặc đồ Dreamy thì được vé quay. Vé dùng để quay **banner gacha của set sự kiện**, ra món theo tỉ lệ hiếm (nối thẳng sang Đợt 8).
+  - Lỡ sự kiện: năm sau trong game quay lại, set cũ vẫn kiếm được, có thêm vài món mới.
+  - Set đầu: 4 set theo lễ + 4 set theo mùa (gợi ý Fairy Garden xuân, Mermaid hè, Autumn Forest thu, Snow Princess đông; tên và chủ đề cụ thể chốt lúc vẽ).
+  - Mỗi set 8–10 món đủ một bộ từ đầu tới chân; món đã có trong 85 món giới hạn thì gom vào set.
 
 ## Đợt 8. Gacha đồ
 
