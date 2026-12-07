@@ -6,7 +6,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 - Mỗi dòng `- [ ]` ở đợt mới là **một phiên** (to quá thì chia đôi). Làm xong đổi `- [x]`, ghi số PR.
 - Dòng **Cần chốt** là chỗ Clair phải chọn trước khi làm. Đầu đợt, Claude đưa 2–3 phương án, Clair chọn, rồi ghi phương án vào "Phương án đã chốt" trong `VIEC-TREO.md`.
 - Thứ tự các đợt mới (4 → 10) là Claude đề xuất, Clair đổi được.
-- Luật cũ vẫn giữ cho mọi đợt mới: không thanh năng lượng, không phạt khi bỏ việc (trừ ca part-time), đồng hồ chạy khi chơi; hình mới thì nhờ ChatGPT vẽ tham khảo trước rồi Claude vẽ lại bằng code; không emoji hệ thống trong game.
+- Giữ cho mọi đợt mới: không thanh năng lượng, đồng hồ chạy khi chơi; hình mới thì nhờ ChatGPT vẽ tham khảo trước rồi Claude vẽ lại bằng code; không emoji hệ thống trong game. "Không phạt" **không phải luật cứng** (Clair 07/12): đợt nào hợp thì có phạt, có mất được.
 
 ---
 
@@ -58,7 +58,12 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 - [ ] 4.3 Nhiệm vụ ngày: 1–2 việc mỗi sáng lấy từ các việc đã có (đăng bài bắt trend, chụp với Kai, thắng một trận Runway, lục một giá, nói chuyện NPC, mặc bộ hợp gu ai đó, may một món…). Bỏ qua không bị phạt.
 - [ ] 4.4 Main quest cấp 2–5: mỗi khu (Vintage Market, Boho Beach, Glass Office, Neon Y2K) một chuỗi: tới khu, vào hai tiệm, gặp NPC bạn mới, thử trò riêng của khu (đấu giá, đào rương, hộp quà, đêm diễn), xem áp phích đối thủ khu.
 - [ ] 4.5 Main quest cấp 6 dẫn vào Fashion Week (làm sau 3.8).
-- **Cần chốt:** sổ nhiệm vụ đặt ở đâu · thưởng nhiệm vụ ngày (xu, follower, vải, điểm gì riêng) · ván đang chơi giữa chừng thì main quest các cấp đã qua tính sao (tự xong hay vẫn hiện để làm lại lấy thưởng) · nhiệm vụ ngày có chuỗi điểm danh không.
+- **Đã chốt (Clair 07/12):**
+  - **Người giao việc là chính Lina**, không phải NPC: nút Nhiệm vụ, Lina tự nói suy nghĩ của mình rồi việc hiện ra. Ví dụ: "Hmm, chuyển đến Port Lumi rồi, ở đây đẹp thật, mình nên đi dạo chút nhỉ", "Mình muốn làm quen với ai đó ở đây". Dùng cho cả nhiệm vụ ngày lẫn main quest.
+  - **Sổ nhiệm vụ:** app Nhiệm vụ trong điện thoại + một dòng nhỏ ở góc màn hình nhắc bước main quest đang làm, có mũi tên chỉ đường.
+  - **Thưởng nhiệm vụ ngày:** xu + follower, thỉnh thoảng thêm vải hoặc một món của quán cà phê (Đợt 5). Điểm đổi vé gacha để Đợt 8 tính.
+  - **Chuỗi:** đếm tổng, cứ đủ 7 ngày làm xong nhiệm vụ ngày (không cần liền nhau) thì nhận một quà lớn.
+  - **Ván cũ:** ván của Clair chỉ để thử, sau này chơi lại từ đầu nên không cần tính. Cho người khác đã chơi trước khi có tính năng: main quest các cấp đã qua tự xong + quà bù gộp một lần (Claude đề xuất, chờ Clair gật).
 
 ## Đợt 5. Lina làm khách ở quán cà phê: món ăn uống + buff
 
