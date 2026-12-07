@@ -73,7 +73,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6 mốc) ở Claude Doc: https://claude.ai/artifact/8PT5jLa7RdvouQ6qZ2Bsbq
 
 - **Giờ lai:** đồng hồ chạy khi đang chơi, 1 phút thật = 1 giờ trong game, ngày/đêm đủ. Dừng khi mở phòng thử đồ, kho, cửa hàng, menu, khi đổi tab hay khoá màn hình. Tắt game mở lại thì giờ y lúc tắt (không chạy khi vắng). Ngủ là sang sáng hôm sau.
-- **Tự do hoàn toàn:** không lịch bắt buộc, không thanh năng lượng, không phạt khi bỏ việc. NPC có giờ giấc riêng (viết thành danh sách, không viết cứng), lỡ gặp thì hôm sau vẫn gặp được. Chỉ sự kiện đặc biệt mới có hạn.
+- **Tự do hoàn toàn:** không lịch bắt buộc, không thanh năng lượng, không phạt khi bỏ việc (07/12 Clair: "không phạt" không phải luật cứng của game, đợt mới hợp thì có phạt). NPC có giờ giấc riêng (viết thành danh sách, không viết cứng), lỡ gặp thì hôm sau vẫn gặp được. Chỉ sự kiện đặc biệt mới có hạn.
 - **Màn hình ngang cho cả game**, kể cả phòng thử đồ. Cầm máy dọc thì hiện lời nhắc xoay máy (bắt xoay, không tự xếp lại). Thay luật cũ "ưu tiên màn dọc".
 - **Căn phòng nhìn ngang**, Lina to như trong phòng thử đồ, chạm sàn để đi qua lại, chạm đồ đạc để dùng.
 - **Quà đăng nhập (cách nhận đồ số 7) tính theo ngày trong game:** mỗi sáng ngủ dậy một lần.
