@@ -23,7 +23,7 @@ export const NY_SPOTS = {
   stage:   { x0: 1050, x1: 1262, y0: 40,  go: 1156 },        // sân khấu dựng tạm (3.7b: sự kiện đêm)
   truck:   { x0: 1276, x1: 1446, y0: 40,  go: 1360 },        // xe đồ ăn
 };
-export const BOOTH_X = 984, TRUCK_X = 1268, STAGE_X = 1156;   // chỗ Roxy đứng
+export const BOOTH_X = 984, TRUCK_X = 1268, STAGE_X = 1212;   // chỗ Roxy đứng (sân khấu: cạnh loa phải, giữa sân khấu để Lina diễn)
 
 const INDIGO = "#3a2f5a", DPURPLE = "#5a4a8a", LILAC = "#c9b6ff", HOT = "#ff6fae", BUBBLE = "#ffc2d1", CHROME = "#d8dcea",
   CYAN = "#7fe8ff", LIME = "#c8f07a", BUTTER = "#ffd86b", PLUM = "#5a3a4a", WHITE = "#fdfdff", CREAM = "#fff6ea", MINT = "#9fdcc0";

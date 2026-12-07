@@ -77,6 +77,13 @@ export const ZONE_RIVALS = [
       top: { id: "bomber", colors: ["#2b2230"] }, skirt: { id: "utilitySkirt", colors: ["#c8c8d8"] }, shoes: { id: "biker", colors: ["#2b2230"] },
       earrings: { id: "climber" }, bracelet: { id: "leather" }, glasses: { id: "sunClassic" }, bag: { id: "sling" } }),
     tag: { en: "Glass Office start-up founder. Three cities a week, one carry-on.", vi: "Sáng lập start-up ở Glass Office. Một tuần ba thành phố, một vali xách tay." } },
+  // phiên 3.7b: đối thủ khu Neon Y2K (tên Claude đặt tạm, chờ Clair). Khác Jade (y2k tiệc, Cool): nữ hoàng trượt patin disco,
+  // đồ thể thao Y2K, đề Ngày hội thể thao (chưa đối thủ nào ra đề này), đòi Sweet.
+  { id: "nova", zone: "neon", lv: 5, stat: "sweet", name: "Nova", style: "sporty", theme: "sports", coins: 170, prize: "seasonal", fans: 300,
+    look: L({ skin: "#e8b896", eye: "#d85a9a", hair: { id: "twintail", color: "#ff9fc6" },
+      top: { id: "trackjacket", colors: ["#ff6fae", "#fdfdff"] }, bottom: { id: "trackShorts", colors: ["#c9b6ff", "#fdfdff"] }, socks: { id: "knee", colors: ["#fdfdff"] }, shoes: { id: "platformSneakers" },
+      earrings: { id: "starE" }, headband: { id: "knotted", colors: ["#7fe8ff"] }, bag: { id: "miniBackpack" } }),
+    tag: { en: "Neon Y2K's roller-disco queen. Skates to every party.", vi: "Nữ hoàng patin disco của Neon Y2K. Đi tiệc nào cũng trượt patin tới." } },
 ];
 export const ZONE_SLOTS = 4;   // hàng áp phích thứ hai: Vintage, Boho, Glass Office, Neon (khu chưa làm thì để trống)
 export const ALL_RIVALS = [...RIVALS, ...ZONE_RIVALS];
@@ -288,6 +295,11 @@ export const DUEL_LINES = {
     hi: { en: "Festival look? Easy. I live in one. Let's dance, Lina!", vi: "Đồ đi lễ hội hả? Dễ ợt. Tớ mặc vậy quanh năm mà. Quẩy thôi, Lina!" },
     win: { en: "Whoa, you stole the stage. Come jam by the bonfire sometime.", vi: "Ui, cậu cướp sân khấu luôn rồi. Hôm nào ra lửa trại quẩy chung nha." },
     lose: { en: "Good vibes, but the crowd's still mine. Next song!", vi: "Vibe được đó, mà khán giả vẫn là của tớ. Bài tiếp theo nha!" },
+  },
+  nova: {
+    hi: { en: "Sports day? I skated here, so I'm already warmed up. Ready, Lina?", vi: "Ngày hội thể thao hả? Tớ trượt patin tới đây nên khởi động xong rồi. Sẵn sàng chưa, Lina?" },
+    win: { en: "Whoa, you outskated me without skates! Rematch at the disco?", vi: "Trời, cậu thắng tớ mà chẳng cần patin! Tái đấu ở sàn disco nha?" },
+    lose: { en: "Good try! But the rink is still mine. Next lap!", vi: "Cố lắm đó! Mà sân trượt vẫn là của tớ. Vòng sau nha!" },
   },
   margaret: {
     hi: { en: "A tea date look? Pour yourself a cup, dear. This won't take long.", vi: "Đồ đi hẹn uống trà hả? Rót cho mình tách trà đi, cưng. Nhanh thôi mà." },

@@ -41,7 +41,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
     - [x] 3.6b (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất) đối thủ khu (khung 3 bảng STREET STARS, mở cấp 4) + hộp quà nhãn hàng ở tủ gửi đồ sảnh Lumi Tower. Cách chơi hộp quà: **Clair chọn 06/12 "nhãn hàng nhờ đăng bài"**: nhãn hàng nhắn tin (app Tin nhắn) nhờ đăng bài mặc ≥2 món style của nhãn; đăng đạt thì sáng hôm sau có hộp quà ở tủ gửi đồ sảnh Lumi Tower (`LOCKER` ở `song/pho-5.js`), chạm để mở ra món. (Đã gạt: hộp bất ngờ theo follower, thẻ nhãn hàng sưu tầm.) Số nhãn, tần suất lời nhờ, quà ra gì: Claude đặt mặc định khi làm.
   - [ ] 3.7 Neon Y2K (cấp 5), chia 2 PR như 3.4–3.6:
     - [x] 3.7a phố + PIXEL POP (quần áo Y2K) + salon Lumi Curl dời lên phố + NPC Roxy (07/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
-    - [ ] 3.7b đối thủ khu (khung 4 bảng STREET STARS, mở cấp 5) + sự kiện đêm ở sân khấu TONIGHT. Cách chơi sự kiện đêm: chờ Clair chọn (thẻ hỏi 07/12; Claude đề xuất "diễn đêm theo chủ đề": vài đêm mỗi tuần sân khấu mở 20–23h với một chủ đề, mặc đủ 2 món hợp chủ đề rồi chạm sân khấu để diễn, nhận 1 món đồ giới hạn; hai cách khác: sạp đồ giới hạn bán bằng xu ban đêm, săn tem đêm).
+    - [x] 3.7b (07/12, cùng PR với 3.7a; xem Bàn giao gần nhất) đối thủ khu Nova (khung 4 bảng STREET STARS, mở cấp 5) + đêm diễn ở sân khấu TONIGHT. Cách chơi: **Clair chọn 07/12 "diễn đêm theo chủ đề"**: thứ Tư, thứ Sáu, thứ Bảy sân khấu mở 20–23h với một chủ đề; mặc đủ 2 món hợp chủ đề rồi chạm sân khấu để diễn, nhận 1 món đồ giới hạn; mỗi đêm một lần. (Đã gạt: sạp đồ giới hạn bán bằng xu ban đêm, săn tem đêm.)
   - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
   - Khu nào quá to cho một phiên (vẽ phố + vào trong tiệm + trò riêng) thì chia đôi.
 - [ ] 06/12 (Clair): sau làm thêm ở quán, tin tuyển dụng mở thêm việc ở nơi khác: làm ở nông trại (lấy code Sunny Farm), làm ở tiệm quần áo (tư vấn phối đồ cho khách), làm ở salon (làm tóc cho khách). Tư vấn phối đồ và làm tóc còn có thể tách thành game nhỏ riêng trên Mini Corner. Bàn khi làm xong Đợt 3.
@@ -219,6 +219,15 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 07/12 · **Phiên 3.7b: đối thủ khu Nova + đêm diễn ở Neon Y2K, cùng PR #128 với 3.7a, chờ Clair gộp.**
+  - **Nova** (`ZONE_RIVALS` ở `song/thi.js`, nối sau Celeste): nữ hoàng patin disco, style sporty, đề Ngày hội thể thao, đòi Sweet (khác Jade y2k tiệc Cool), 170 xu, thắng lần đầu tặng đồ giới hạn loại theo mùa, 300 follower. Mở khi Lina tới cấp 5; khung thứ tư bảng STREET STARS tự hiện. **Tên Nova, lời thoại, số xu là tạm của Claude.**
+  - **Đêm diễn** (luật `song/dem-dien.js`): thứ Tư, thứ Sáu, thứ Bảy, 20–23h. Chủ đề xoay giữa Tiệc, Concert, Hẹn hò, Lễ hội (cố định theo ngày, hai đêm liền nhau không trùng). Bảng "PARTY NIGHT"… dưới chữ TONIGHT cả ngày hôm đó; trong giờ diễn có hai đèn rọi quét. Mặc ≥2 món hợp chủ đề (không tính tóc) rồi chạm sân khấu: Lina nhảy lên sân khấu, nốt nhạc + sao bay, món quà hiện cạnh Lina, lời báo +150 follower + tên món; xong bước xuống. Quà: đồ giới hạn chưa có, ưu tiên món hợp chủ đề; có hết thì 150 xu. Chưa đủ món thì Lina báo chủ đề và số món đang có; ngoài giờ/ngày thường thì Roxy có ở sân khấu thì nói chuyện, không thì Lina báo đêm diễn tới. Sáng hôm có đêm diễn Roxy nhắn chủ đề (khi đã có số Roxy). Không hộp thoại.
+  - Roxy đứng ở mé phải sân khấu (x 1212) để giữa sân khấu trống cho Lina diễn.
+  - Ván vẫn v12, thêm `night = { day }` (chỉ ghi khi đã từng diễn). Tin nhắn thêm loại nShow.
+  - `kiem-gio.mjs` 508 ca + ca cố ý sai; thử đổi số món cần 2 → 1 thì máy kiểm bắt được. Thử Playwright iPad ngang (Việt) + điện thoại ngang: đang diễn, nhận quà, chạm lại sau khi diễn, chưa đủ món, ngày thường gặp Roxy, tin Roxy buổi sáng, sảnh có áp phích Nova; không lỗi. Ảnh ở thư mục dự án `fashionista/dot-3-7b/`. Chưa thử máy thật.
+  - Chưa có / để Clair quyết: tên Nova; đêm nào, giờ, chủ đề, số món cần, quà; sân khấu vẽ tạm, có ảnh tờ 17 (hàng đồ dựng sự kiện) thì chỉnh.
+  - Phiên sau: 3.8 Fashion Week.
 
 - 07/12 · **Phiên 3.7a: phố Neon Y2K, PR chờ Clair gộp.**
   - Phố `song/pho-6.js` (place "neon", rộng 1560, theo bố cục prompt tờ 17): biển MAP crôm · cổng NEON Y2K + hàng bóng sao · toà **LUMI CURL** (salon cũ, nay đứng trên phố này; ra cửa salon thì về phố Neon, 21h đóng cửa cũng ra phố này; chấm Lumi Curl trên bản đồ vẫn giữ làm lối tắt) · đèn sao · **PIXEL POP** (quần áo, kệ luôn style y2k; bên trong dùng phòng Lumi Boutique đổi màu hồng–tím `POP_THEME`, có ảnh tờ 17 thì vẽ riêng) · buồng chụp ảnh PHOTO · máy bán nước · sân khấu dựng tạm TONIGHT (chỗ cho sự kiện đêm 3.7b) · xe đồ ăn có quả cầu disco · biển quảng cáo trên mái.

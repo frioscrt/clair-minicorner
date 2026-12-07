@@ -134,9 +134,9 @@ export const NPCS = [
     schedule: [
       { days: [0, 1, 2, 3, 4], from: 15 * 60, to: 18 * 60, at: "booth", x: 984, street: "neon" },
       { days: [0, 1, 2, 3, 4, 5, 6], from: 18 * 60, to: 20 * 60, at: "truck", x: 1268, street: "neon" },
-      { days: [0, 1, 2, 3, 4], from: 20 * 60, to: 23 * 60, at: "stage", x: 1156, street: "neon" },
+      { days: [0, 1, 2, 3, 4], from: 20 * 60, to: 23 * 60, at: "stage", x: 1212, street: "neon" },
       { days: [5, 6], from: 13 * 60, to: 18 * 60, at: "booth", x: 984, street: "neon" },
-      { days: [5, 6], from: 20 * 60, to: 24 * 60, at: "stage", x: 1156, street: "neon" },
+      { days: [5, 6], from: 20 * 60, to: 24 * 60, at: "stage", x: 1212, street: "neon" },
     ],
   },
 ];

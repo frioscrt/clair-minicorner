@@ -458,9 +458,10 @@ import { RH, B, DX, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, se
 import { SCENES as ART_SCENES, artOf, setArt, artKey } from "./song/ban-ve.js";
 import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHome, owns, buyStyle, useStyle, setCount, priceOfStyle, drawFurniture, drawLive, drawLamp, thumb } from "./song/noi-that.js";
 import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
-import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign, pixText } from "./song/pho.js";
+import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign, pixText, pixWidth } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
+import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, defaultNight, isShowDay, showTheme, nextShow, showLive, doneTonight, perform } from "./song/dem-dien.js";
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
@@ -487,7 +488,7 @@ import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { BBW, BB_WALK, BB_IN, BB_SPOTS, DRIFT_DOOR, SANDY_DOOR, drawBeach, drawBeachLight, DRIFT_KEEPER, SANDY_KEEPER } from "./song/pho-4.js";
 import { drawDrift, drawSandy } from "./song/tiem-4.js";
 import { GOW, GO_WALK, GO_IN, GO_SPOTS, SPARKLE_DOOR, TAILOR_DOOR, drawGlass, drawGlassLight, TAILOR_KEEPER, TAILOR_THEME } from "./song/pho-5.js";
-import { NYW, NY_WALK, NY_IN, NY_SPOTS, CURL_DOOR, POP_DOOR, drawNeon, drawNeonLight, POP_KEEPER, POP_THEME } from "./song/pho-6.js";
+import { NYW, NY_WALK, NY_IN, NY_SPOTS, CURL_DOOR, POP_DOOR, STAGE_TOP, drawNeon, drawNeonLight, POP_KEEPER, POP_THEME } from "./song/pho-6.js";
 import { SPW, SP_WALK, SP_IN, SP_SPOTS, JUNO, JUNO_X, drawShoeShop, SLW, SL_WALK, SL_IN, SL_SPOTS, SURI, SURI_X, drawSalon } from "./song/tiem-2.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
 {
@@ -865,6 +866,48 @@ function drawGlassView() {
 }
 // ---- phiên 3.7a: phố Neon Y2K (song/pho-6.js) ----
 let nyLayer = null, nySeason = "", nyChars = null;
+// phiên 3.7b: đêm diễn ở sân khấu TONIGHT (song/dem-dien.js). night = { day } đêm diễn gần nhất; showFx = cảnh đang diễn { t0, prize, img }
+let night = defaultNight(), showFx = null;
+const SHOW_X = 1150, SHOW_UP = 600, SHOW_END = 4600, SHOW_LIFT = B + 2 - (STAGE_TOP + 6);   // Lina nhảy lên mặt sân khấu, diễn, quà bay lên, rồi bước xuống
+// bảng chủ đề dưới chữ TONIGHT (chữ điểm ảnh không dấu: luôn tên tiếng Anh) + đèn rọi quét khi đang diễn ra
+function drawShowBoard(g, now, dark) {
+  const day = clock.t.day, th = showTheme(day); if (!th) return;
+  const s = th.toUpperCase() + " NIGHT", w = pixWidth(s, 1) + 10, x = 1156 - Math.round(w / 2) - cam, y = 72;
+  if (x > RW || x + w < 0) return;
+  g.fillStyle = "#5a3a4a"; g.fillRect(x - 1, y - 1, w + 2, 11); g.fillStyle = "#3a2f5a"; g.fillRect(x, y, w, 9);
+  pixText(g, s, x + 5, y + 2, dark > 0.2 ? "#c8f07a" : "#e0f2c4", 1);
+  if (!showLive(day, clock.t.min)) return;
+  g.save(); g.globalAlpha = 0.18 + 0.1 * dark;
+  for (const [bx, ph] of [[1076, 0], [1236, 1.7]]) {
+    const a = Math.sin(now / 900 + ph) * 26, fx = 1156 + a - cam, sx = bx - cam;
+    g.fillStyle = ph ? "#ff6fae" : "#7fe8ff"; g.beginPath(); g.moveTo(sx - 3, 46); g.lineTo(sx + 3, 46); g.lineTo(fx + 22, STAGE_TOP + 4); g.lineTo(fx - 22, STAGE_TOP + 4); g.fill();
+  }
+  g.restore();
+}
+function liftNow(now) {
+  if (!showFx) return 0;
+  const t = now - showFx.t0;
+  if (t < SHOW_UP) return Math.round(SHOW_LIFT * Math.min(1, t / SHOW_UP) + Math.sin(Math.min(1, t / SHOW_UP) * Math.PI) * 10);
+  if (t > SHOW_END - SHOW_UP) return Math.round(SHOW_LIFT * Math.max(0, (SHOW_END - t) / SHOW_UP));
+  return SHOW_LIFT + (Math.floor(t / 250) % 2) * 2;   // nhún theo nhạc
+}
+function drawShowFx(g, now) {
+  if (!showFx) return;
+  const t = now - showFx.t0, lx = SHOW_X - cam;
+  if (t >= SHOW_END) { showFx = null; return; }
+  if (t > SHOW_UP && t < SHOW_END - SHOW_UP) {
+    const cols = ["#ff6fae", "#7fe8ff", "#c8f07a", "#ffd86b"];
+    for (let i = 0; i < 6; i++) {   // nốt nhạc + sao bay lên quanh Lina
+      const k = ((t - SHOW_UP) / 1400 + i / 6) % 1, x = Math.round(lx + Math.sin(i * 2.1 + k * 4) * 34), y = Math.round(STAGE_TOP - 20 - k * 70);
+      g.fillStyle = cols[i % 4]; if (i % 2) { g.fillRect(x, y, 2, 6); g.fillRect(x - 3, y + 5, 4, 3); g.fillRect(x + 2, y, 3, 2); } else { g.fillRect(x - 1, y - 3, 3, 7); g.fillRect(x - 3, y - 1, 7, 3); }
+    }
+  }
+  if (t > 2600 && showFx.img?.complete) {   // quà bay lên cạnh Lina (trên đầu thì ra khỏi khung vì Lina đang đứng trên sân khấu)
+    const k = Math.min(1, (t - 2600) / 700), y = Math.round(STAGE_TOP - 30 - k * 34), s = 26, x = lx - 44;
+    g.fillStyle = "#5a3a4a"; g.fillRect(x - s / 2 - 3, y - 3, s + 6, s + 6); g.fillStyle = "#fff6ea"; g.fillRect(x - s / 2 - 2, y - 2, s + 4, s + 4);
+    g.imageSmoothingEnabled = false; g.drawImage(showFx.img, x - s / 2, y, s, s);
+  }
+}
 function drawNeonView() {
   const min = clock.t.min, se = season(), now = performance.now(), dark = seasonSky(min, se).dark;
   if (se !== nySeason || !nyLayer) { nySeason = se; nyLayer = drawNeon(se); }
@@ -874,14 +917,16 @@ function drawNeonView() {
   rg.drawImage(nyLayer, -cam, 0);
   // phủ tối + cửa sổ sáng + neon bật vẽ lên phố TRƯỚC người, để đèn không đè lên Lina; người vẽ riêng rồi tối đi một nửa (đứng dưới ánh neon)
   drawNeonLight(rg, cam, RW, min, se, isOpen(min));
+  drawShowBoard(rg, now, dark);
   if (!nyChars || nyChars.width !== RW || nyChars.height !== RH) { nyChars = document.createElement("canvas"); nyChars.width = RW; nyChars.height = RH; }
   const cg = nyChars.getContext("2d"); cg.clearRect(0, 0, RW, RH);
   drawNpcs(now, cg);
-  const [sp, bob] = linaPose();
-  cg.fillStyle = "rgba(60,30,20,.25)"; cg.beginPath(); cg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); cg.fill();
-  cg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  const [sp, bob] = linaPose(), up = liftNow(now);
+  cg.fillStyle = "rgba(60,30,20,.25)"; cg.beginPath(); cg.ellipse(lina.x - cam, B + 2 - (showFx ? SHOW_LIFT : 0), 15, 3, 0, 0, 7); cg.fill();
+  cg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob - up); linaSX = lina.x - cam;
   if (dark > 0) { cg.globalCompositeOperation = "source-atop"; cg.fillStyle = `rgba(40,24,80,${dark * 0.45})`; cg.fillRect(0, 0, RW, RH); cg.globalCompositeOperation = "source-over"; }
   rg.drawImage(nyChars, 0, 0);
+  drawShowFx(rg, now);
   drawStreetFall(rg, RW, se, now, dark);
 }
 // ---- phiên 3.5b: rương ẩn trên bãi Boho Beach ----
@@ -1431,6 +1476,7 @@ room.addEventListener("pointerdown", (e) => {
     return;
   }
   if (place === "neon") {   // phiên 3.7a: phố Neon Y2K
+    if (showFx) return;
     const wx = rx + cam, who = npcAt(wx, ry);
     if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(NY_WALK[0], Math.min(NY_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
     for (const [k, s] of Object.entries(NY_SPOTS)) {
@@ -1491,7 +1537,7 @@ room.addEventListener("pointerdown", (e) => {
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
 const walkLim = () => place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
-const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!bidding || clock.reasons.some((k) => k !== "hidden");
+const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!(showFx && place === "neon") || !!bidding || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
   if (walkBlocked()) return;
@@ -1546,7 +1592,8 @@ function use(k) {
   else if (k === "stall") stallTap();
   else if (k === "hut") hutTap();
   else if (k === "vclothes" || k === "vshoes" || k === "bclothes" || k === "bshoes" || k === "gclothes" || (k === "shoeshop" && place === "goffice") || k === "nclothes" || (k === "salon" && place === "neon")) enterZoneShop(k);
-  else if (k === "booth" || k === "truck" || k === "stage") roxyTap(k);
+  else if (k === "stage") stageTap();
+  else if (k === "booth" || k === "truck") roxyTap(k);
   else if (k === "vending") { toast(pick(tr("vendingT"))); react("happy"); }
   else if (k === "kiosk" || k === "gbench" || k === "gfountain") audreyTap(k);
   else if (k === "locker") lockerTap();
@@ -1833,6 +1880,38 @@ function roxyTap(k) {
   const night = clock.t.min >= 19 * 60 || clock.t.min < 5 * 60;
   toast(pick(tr(k === "stage" && night ? "stageNightT" : k + "T"))); react(k === "stage" && !night ? "curious" : "happy");
 }
+// sân khấu: đêm diễn đang mở thì Lina lên diễn (đủ món hợp chủ đề); không thì Roxy có ở đó thì nói chuyện, vắng thì Lina báo lịch
+function stageTap() {
+  if (showFx) return;
+  const day = clock.t.day, r = perform(night, day, clock.t.min, myLv(), look, coins, owned, CATALOG), thN = r.theme ? tr("theme")[r.theme] : "";
+  if (r.ok) {
+    night = r.night; coins = r.coins; owned = r.owned;
+    const f = gainFans(SHOW_FANS); persist();
+    lina.x = lina.to = SHOW_X; lina.then = null;
+    const img = new Image(); img.src = r.prize.kind === "item" ? "icon/hinh/" + r.prize.code + ".png" : iconURL("coin");
+    showFx = { t0: performance.now(), prize: r.prize, img };
+    react("excited", SHOW_END); sfx("win");
+    setTimeout(() => { showCoins(); toast(r.prize.kind === "item" ? tr("showWin", { f, name: itemOf(r.prize.code).name }) : tr("showWinCoins", { f, n: r.prize.n })); }, 2900);
+    return;
+  }
+  if (r.why === "few") { toast(tr("showFewT", { th: thN, need: SHOW_NEED, n: r.n })); react("disappointed"); return; }
+  if (r.why === "done") { toast(pick(tr("showDoneT"))); react("happy"); return; }
+  const rx = onStreet(clock.t, "neon").find((o) => o.npc.id === "roxy" && o.at === "stage");
+  if (rx) { startTalk("roxy"); return; }
+  if (r.why === "early") { toast(tr("showEarlyT", { th: thN })); react("excited"); return; }
+  if (r.why === "late") { toast(tr("showLateT")); react("pleased"); return; }
+  if (r.why === "noShow") { toast(tr("showNoT", { d: dateText(nextShow(day)) })); react("curious"); return; }
+  roxyTap("stage");
+}
+// sáng hôm có đêm diễn: Roxy nhắn chủ đề (cấp 5, đã có số Roxy)
+function showMorning() {
+  const day = clock.t.day, th = showTheme(day);
+  if (!th || myLv() < SHOW_LV || !(friends.roxy && friends.roxy.met)) return;
+  if ((social.inbox || []).some((m) => m.from === "roxy" && m.k === "nShow" && m.day === day)) return;
+  sendMsg("roxy", "nShow", { n: SHOW_THEMES.indexOf(th) }); persist();
+  const m = social.inbox[social.inbox.length - 1];
+  setTimeout(() => notify("roxy", jobMsg(m)), 3400);
+}
 // Glass Office: quầy cà phê, ghế dài, đài phun nước; Audrey đang ở chỗ đó thì nói chuyện, vắng thì Lina tự chơi
 function audreyTap(k) {
   const at = { kiosk: "kiosk", gbench: "bench", gfountain: "fountain" }[k];
@@ -2050,6 +2129,7 @@ function goSleep() {
       morningNews(fresh);
       remindShift();
       brandMorning();
+      showMorning();
       if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
     }, 900);
   }, 1100);
@@ -2584,6 +2664,7 @@ const dayWord = (d) => d === clock.t.day ? tr("today") : d === clock.t.day + 1 ?
 function shiftLine() { const sh = work.shift, job = jobById(sh.job); return tr("calJob", { shop: shopN(job.id), d: dayWord(sh.day), t: spanT(job) }); }
 function jobMsg(m) {
   if (m.k === "bAsk" || m.k === "bDone" || m.k === "bBox") return brandText(m);
+  if (m.k === "nShow") { const th = tr("theme")[SHOW_THEMES[m.n] || "party"]; return tr("showMsg").replaceAll("{th}", th).replaceAll("{n}", SHOW_NEED); }
   const job = jobOfOwner(m.from) || JOBS[0];
   let x = tr("jobMsg")[m.k]; if (x && typeof x === "object") x = x[m.from] || x._;
   return String(x || "").replaceAll("{t}", spanT(job)).replaceAll("{n}", m.n).replaceAll("{shop}", shopN(job.id));
@@ -3179,7 +3260,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -3205,6 +3286,7 @@ function apply(d) {
   auction = d.auction || defaultAuction(); bidding = null;
   chest = d.chest || defaultChest(); chestFx = null;
   brand = d.brand || defaultBrand(); boxFx = null;
+  night = d.night || defaultNight(); showFx = null;
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial(); ensureInbox();
   work = d.work || defaultWork();
@@ -3222,7 +3304,7 @@ try { fromDisk = readSave(JSON.parse(localStorage.getItem(KEY) || "null")); } ca
 if (fromDisk) apply(fromDisk);
 checkWork();
 if (!owned) owned = startOwned(CATALOG, [look]);
-ensureInbox(); showFans(); brandMorning();   // phiên 3.6b: ván đã tới cấp 4 thì có lời nhờ ngay, khỏi chờ sáng mai
+ensureInbox(); showFans(); brandMorning(); showMorning();   // phiên 3.6b: ván đã tới cấp 4 thì có lời nhờ ngay, khỏi chờ sáng mai
 (async () => {
   try {
     if (!window.claude) return;
