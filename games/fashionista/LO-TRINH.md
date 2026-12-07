@@ -5,7 +5,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 - `VIEC-TREO.md` vẫn là chỗ ghi chi tiết (phương án đã chốt, bàn giao, đã bác). File này chỉ là danh sách việc theo thứ tự.
 - Mỗi dòng `- [ ]` ở đợt mới là **một phiên** (to quá thì chia đôi). Làm xong đổi `- [x]`, ghi số PR.
 - Dòng **Cần chốt** là chỗ Clair phải chọn trước khi làm. Đầu đợt, Claude đưa 2–3 phương án, Clair chọn, rồi ghi phương án vào "Phương án đã chốt" trong `VIEC-TREO.md`.
-- Thứ tự các đợt mới (4 → 10) là Claude đề xuất, Clair đổi được.
+- Thứ tự các đợt mới (4 → 10) là Claude đề xuất, Clair đổi được. Đợt 4–9 đã bàn và chốt hướng ngày 07/12; lúc bắt đầu mỗi đợt chỉ chốt thêm vài chi tiết rồi làm.
 - Giữ cho mọi đợt mới: không thanh năng lượng, đồng hồ chạy khi chơi; hình mới thì nhờ ChatGPT vẽ tham khảo trước rồi Claude vẽ lại bằng code; không emoji hệ thống trong game. "Không phạt" **không phải luật cứng** (Clair 07/12): đợt nào hợp thì có phạt, có mất được.
 
 ---
@@ -126,20 +126,30 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
   - **Mỗi sáng 1 lượt miễn phí** ở máy thường.
   - **Máy đặt trên phố Neon Y2K** (vẽ thêm vào phố, chạm để quay).
   - Còn để lúc làm: tỉ lệ cụ thể, số mảnh đổi một món.
+  - **Chờ Clair:** Neon Y2K mở ở cấp 5, nên trước cấp 5 chưa quay được (kể cả lượt miễn phí). Giữ vậy, hay thêm một máy nhỏ ở phố chính?
 
 ## Đợt 9. Cày dài hạn sau cấp 6
 
 Ý Clair (07/12): muốn game chơi dài, cày cuốc được.
 
-- [ ] 9.1 Sau cảnh kết: cấp tiếp theo hoặc hạng mùa, đối thủ tiếp tục lên cấp, Fashion Week mỗi năm trong game.
-- [ ] 9.2 Mục tiêu sưu tập dài: phần trăm kho đồ, bộ sưu tập theo style, thành tựu bậc cao.
-- [ ] 9.3 Việc làm thêm ở chỗ khác (việc treo cũ của Clair 06/12): nông trại (Sunny Farm), tư vấn phối đồ ở tiệm quần áo, làm tóc ở salon; hai việc sau có thể tách thành game nhỏ riêng trên Mini Corner.
-- **Cần chốt:** sau cấp 6 cày bằng gì (cấp mới, hạng, mùa giải) · có cân lại số follower/xu cho chơi lâu không.
+- [ ] 9.1 Mùa giải: mỗi năm game làm lại bảng xếp hạng Runway.
+- [ ] 9.2 Đối thủ lên cấp tiếp sau cảnh kết; năm nào trong game cũng có Fashion Week, đối thủ mạnh hơn, quà mới.
+- [ ] 9.3 Sổ sưu tập theo style và theo set, đủ nhóm có quà; phần trăm kho hiện ở Trang cá nhân.
+- [ ] 9.4 Cho máy chạy thử 60–90 ngày game, chỉnh lại xu, follower, giá để lúc nào cũng còn mục tiêu.
+- **Đã chốt (Clair 07/12):** mùa giải Runway · đối thủ lên cấp + Fashion Week hằng năm · sổ sưu tập · cân số bằng chạy thử máy. Nông trại dời sang Đợt 10. Cách tính mùa giải, quà mùa: chốt lúc làm.
 
-## Đợt 10. Bản đồ mới (khi nào thích thì làm)
+## Đợt 10 trở đi. Các bản cập nhật
 
-- [ ] Khu hoặc thành phố mới mở thêm trên bản đồ, mỗi khu theo khuôn Đợt 3: phố, tiệm, NPC, đối thủ, trò riêng, main quest dẫn vào.
-- **Cần chốt:** khu gì, mở bằng gì.
+Clair 07/12: game cập nhật dần như game phát hành thật, mỗi bản thêm đồ, thêm tính năng, thêm sự kiện limited. Danh sách ý để chọn cho từng bản (Clair nghĩ thêm thì ghi vào đây):
+
+- [ ] Nông trại (lấy từ Sunny Farm), làm cùng một khu ngoại ô mới trên bản đồ
+- [ ] Bán bánh kem
+- [ ] Nấu ăn
+- [ ] Nhảy
+- [ ] Mở đảo mới
+- [ ] Thành phố mới
+- [ ] Thêm đồ vào kho, set limited mới theo sự kiện Clair nghĩ ra
+- Mỗi bản: bàn và chốt lúc làm, theo khuôn khu mới của Đợt 3 (phố, tiệm, NPC, đối thủ, trò riêng, main quest dẫn vào).
 
 ---
 
