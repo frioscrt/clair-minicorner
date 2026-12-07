@@ -403,3 +403,77 @@ Bottom row of cards: Crate Shelf · Rattan Chair · Wedge Stand · Driftwood Soc
 
 STYLE RULES: same as the previous sheet (chunky pixels, no black outlines, top-left light, warm boho beach pastels, dark details plum-brown #5a3a4a). Keep label text short and spelled correctly.
 ```
+
+---
+
+## Tờ 16 · Phố Glass Office + tiệm công sở + hộp quà nhãn hàng (phiên 3.6, cấp 4)
+
+Phố có luôn toà Lumi Sparkle (khi làm 3.6 thì tiệm giày dời lên phố này, theo kế hoạch cũ). Hàng đồ lẻ có hộp quà nhãn hàng đủ trạng thái (để trước cửa, đang mở, mở xong) và vài kiểu hộp của các nhãn khác nhau. Tên tiệm "THE TAILORED" và tên nhãn hàng tớ đặt tạm, cậu đổi thì sửa trong prompt.
+
+```
+Draw a reference sheet titled "Glass Office — Street & Shop (Pixel)". Same style as the Port Lumi street, Vintage Market and Lumi Sparkle interior sheets. No people or animals anywhere (characters are drawn separately and stand in front).
+
+Panel 1 "Glass Office street" (a side-view 2D game street, about 6:1 wide; a clean light-grey paved sidewalk along the bottom, a road strip below it, tall glass towers in soft sky-blue and lavender reflections behind; modern, tidy, elegant business district but still cute and pastel), left to right: a small metal signpost with an arrow saying "MAP" · a sleek white gate frame with a sky-blue sign "GLASS OFFICE" · a slim modern street lamp · "LUMI SPARKLE", the existing shoe shop as a small building: lilac front, purple sign with two gold stars, a window with a stepped stand of shoes, a purple door · a row of square planters with trimmed hedges and a modern bench · "THE TAILORED", an office-wear boutique on the ground floor of a glass tower, a navy-and-cream sign, a cream awning, a big glass window with two dress forms wearing a lavender blazer with pencil skirt and a cream blouse with wide trousers, and a glass revolving-style door · a small coffee kiosk with a sky-blue umbrella · a lobby entrance of a tall glass building with sliding doors and a parcel locker wall beside it (a pink gift box with a ribbon waiting on the step) · a round fountain with a modern sculpture of a ribbon loop · a bus stop with a glass shelter and a fashion poster.
+
+Panel 2 "The Tailored" interior (side-view room about 3.5:1 wide; pale sky-blue and white striped wallpaper, white ceiling trim, soft grey wainscot, light oak floor, round white pendant lamps), left to right: a glass entrance door · a white metal rail with blouses and shirts on hangers · a white metal rail with blazers and suit jackets · a slim rectangle standing mirror with a silver frame · a rail with pencil skirts, trousers and shift dresses · a white glass cabinet with laptop bags, totes, watches, pearl earrings and glasses · a silver treasure case with a little crown on top for one special piece · a white checkout counter with a pastel cash register, a small orchid in a pot, and a shelf of branded gift boxes behind it. A navy "THE TAILORED" sign on the upper wall.
+
+Bottom row of cards "Gift box props": Brand Box (pink with white ribbon) · Brand Box (lavender with gold seal) · Brand Box (mint with bow) · Brand Box (black-plum luxury with gold trim) · Box on Doorstep · Box Opening (lid up, sparkles) · Box Open (tissue paper and a folded item) · Thank-you Card · Parcel Locker · Coffee Kiosk · Modern Bench · Bus Stop
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft clean office pastels for this district. Main colors: white #fdfdff, cream #fff6ea, sky blue #bfe8ff, glass blue #8fc6e8, lavender #c9b6ff, soft grey #c8c8d8, navy #4a5a8a, silver #d8dcea, pink #ffc2d1, gold #ffd86b. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale background, a rounded title bar at the top-left, the panels stacked, then a row of rounded white cards, one item per card, each with a short English label under it. Keep label text short and spelled correctly.
+```
+
+---
+
+## Tờ 17 · Phố Neon Y2K ban đêm + tiệm Y2K + sự kiện đêm (phiên 3.7, cấp 5)
+
+Phố vẽ lúc tối vì trò của khu là sự kiện đêm; tớ sẽ tự pha màu ban ngày từ bản đêm. Phố có luôn toà Lumi Curl. Hàng đồ lẻ có đồ dựng sự kiện (sân khấu nhỏ, bàn DJ, sạp đồ giới hạn, bảng báo sự kiện). Luật vẽ chung cấm "glow", nên prompt dặn đèn neon chỉ là mảng màu sáng, không toả mờ. Tên tiệm "PIXEL POP" tớ đặt tạm.
+
+```
+Draw a reference sheet titled "Neon Y2K — Night Street & Shop (Pixel)". Same style as the Port Lumi street, Vintage Market and Lumi Curl interior sheets. No people or animals anywhere (characters are drawn separately and stand in front).
+
+Panel 1 "Neon Y2K street at night" (a side-view 2D game street, about 6:1 wide; a dark lavender paved sidewalk along the bottom, a road strip below it, a deep indigo-purple night sky with a few pixel stars and a crescent moon behind, city blocks with lit windows; playful Y2K pop mood, neon signs drawn as bright solid pixel tubes with NO glow or blur), left to right: a small chrome signpost with an arrow saying "MAP" · a chrome gate arch with a hot-pink neon sign "NEON Y2K" and a row of star-shaped bulbs · "LUMI CURL", the existing hair salon as a small building: pink-and-white front, pink sign with a heart, a window showing a salon chair and mirror, a pink door · a street lamp shaped like a big star · "PIXEL POP", a Y2K clothes shop with a chrome-and-pink front, a sign with bubble letters and a butterfly, a holographic striped awning, a big window with two dress forms wearing a baby-tee with low-rise cargo pants and a pink velour tracksuit, and a sliding door with heart decals · a photo booth with a curtain and a "PHOTO" sign · a vending machine of colorful drinks · a small open plaza with a pop-up event stage: a low platform with a star backdrop, two speakers, string lights and a "TONIGHT" banner · a food truck with a lit menu board and a disco ball on the roof · a rooftop billboard with a fashion ad.
+
+Panel 2 "Pixel Pop" interior (side-view room about 3.5:1 wide; bubblegum pink and lilac checker wallpaper, chrome ceiling trim, lavender wainscot, glossy white-and-pink checker floor, round bubble pendant lamps), left to right: a sliding door with heart decals · a chrome rail with baby-tees, crop tops and mini cardigans · a chrome rail with cargo pants, mini skirts and denim · a heart-shaped standing mirror with a pink frame · an inflatable-style clear chair next to a shelf with platform sneakers and chunky boots · a pink glass case with butterfly clips, tinted sunglasses, flip phones, mini bags and chain belts · a chrome treasure case with a little star crown on top for one special piece · a holographic checkout counter with a pastel cash register, a lava lamp and a CD player, and a wall of CDs and stickers behind it. A hot-pink neon "PIXEL POP" sign on the upper wall.
+
+Bottom row of cards "Night event props": Pop-up Stage · DJ Table · Speakers · Disco Ball · String Lights · Limited Stall (a small booth with a star sign and one special outfit) · Event Poster "TONIGHT" · Event Poster "SOLD OUT" · Photo Booth · Vending Machine · Food Truck · Star Street Lamp
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: Y2K pastels on a night background. Main colors: night indigo #3a2f5a, deep purple #5a4a8a, lilac #c9b6ff, hot pink #ff6fae, bubblegum pink #ffc2d1, chrome silver #d8dcea, cyan #7fe8ff, lime #c8f07a, butter yellow #ffd86b. Neon tubes are solid bright pixels, no halo. Dark details use plum-brown #5a3a4a or night indigo, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale background, a rounded title bar at the top-left, the panels stacked, then a row of rounded white cards, one item per card, each with a short English label under it. Keep label text short and spelled correctly.
+```
+
+---
+
+## Tờ 18 · Port Lumi Fashion Week + cảnh kết (phiên 3.8, cấp 6)
+
+Ba cảnh: mặt tiền toà Fashion Week, bên trong sàn diễn lớn (3 vòng mỗi Chủ nhật), và cảnh kết (bìa tạp chí + pháo hoa, chừa trống chỗ Lina vì tớ vẽ Lina bằng code). Vẽ lại bản đồ (tờ 1) để sau 3.8 như đã định, prompt tờ 1 có sẵn trong file này.
+
+```
+Draw a reference sheet titled "Port Lumi Fashion Week — Venue & Ending (Pixel)". Same style as all the earlier Port Lumi sheets. No people or animals anywhere (characters are drawn separately and stand in front; leave the marked empty spots empty).
+
+Panel 1 "Fashion Week venue, outside" (a side-view 2D game street, about 6:1 wide; a pale stone plaza along the bottom, the harbour and sea behind with a lighthouse far away, a soft evening sky in peach and lavender), left to right: a small signpost with an arrow saying "MAP" · a row of pink and gold flag banners on poles saying "FW" · a long pink carpet leading to the entrance, with gold rope stands on both sides and a "PHOTO WALL" step-and-repeat board covered in small star and heart logos · the grand venue: a big cream-and-gold pavilion with a curved glass dome, a large sign "PORT LUMI FASHION WEEK", tall arched glass doors, two topiary trees in gold pots · a ticket booth with a striped canopy · a big "WINNER" poster frame with one empty silhouette outline (the champion is drawn in later) · a newsstand with a stack of "LUMI" magazines · a flower arch made of pink roses.
+
+Panel 2 "Main runway hall" (side-view interior about 3.5:1 wide; deep plum velvet curtains, gold trim, a long glossy white runway in the middle with pink edge lights drawn as solid pixels, rows of empty chairs on both sides, two spotlights on stands, a huge backdrop with "FASHION WEEK" and a star; on the far left the backstage door with a star, a "THIS SUNDAY" board on the wall with three empty portrait frames in a row (for the three rivals of the week), on the far right a judges' table with three empty chairs, score cards and a small golden trophy).
+
+Panel 3 "Ending scene" (a single wide frame): a giant magazine cover frame on the left titled "LUMI" with a big empty space in the middle where the character will stand, and cover lines "PORT LUMI ICON" and "STYLE OF THE YEAR"; on the right the night sky over the harbour with pastel fireworks (pink, gold, mint, lavender, drawn as chunky pixel bursts), confetti falling, and the venue dome lit up.
+
+Bottom row of cards "Fashion Week props": Pink Carpet · Rope Stand · Photo Wall · Spotlight · Runway Chair · Judges' Table · Score Card · Golden Trophy · Crown Sash · Bouquet · Magazine Cover Frame · Firework (pink) · Firework (gold) · Confetti
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture, no glow.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color (pink item = deep plum-pink outline, wood = dark brown outline). Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. Use about 5 shades per color: darkest shadow, shadow, base, light, and a few single-pixel highlights. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream). Small soft drop shadow (1-2 pixels) below-right of objects that sit on something.
+- Palette: soft festive pastels. Main colors: pink #ffc2d1 / #ff8fab, cream #fff6ea, gold #ffd86b / #d9a441, plum velvet #6a3a5a, lavender #c9b6ff, mint #4fb7c3, peach #ffcfb0, sky blue #bfe8ff. Dark details use plum-brown #5a3a4a, not black.
+- Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
+- Sheet layout: soft pale background, a rounded title bar at the top-left, the panels stacked, then a row of rounded white cards, one item per card, each with a short English label under it. Keep label text short and spelled correctly.
+```

@@ -6,6 +6,8 @@
 // - Vẽ lại bằng code theo thiet-ke/luat-ve-chung.md (viền theo màu vật, sáng trên trái), không dùng ảnh AI.
 // Bảng tên khu là nút HTML đặt đè lên hình (index.html), ở đây chỉ trả toạ độ.
 import { R, P, E, box, ball, heart, put, ramp } from "./ve.js";
+import { artOf } from "./ban-ve.js";
+import { K as NEW_K, drawMapNew } from "./ban-do-moi.js";
 
 export const MW = 300, MH = 200;   // cỡ bản đồ (điểm ảnh), tỉ lệ 3:2 như tờ tham khảo
 
@@ -326,7 +328,11 @@ function compass(g, x, y) {
 
 // ---------- vẽ cả bản đồ ----------
 // season: mùa đang chạy; bought: đã mua Maple House chưa; now: thời gian (cho sóng nhấp nháy)
-export function drawMap(g, season = "spring", bought = false, now = 0, lv = 1) {
+// ver: "new" = bản vẽ lại 07/12 theo tờ 1 bộ mới (song/ban-do-moi.js, khung gấp đôi: canvas cỡ MW·mapRes() × MH·mapRes()),
+// "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export const mapRes = (ver = artOf("map")) => ver === "new" ? NEW_K : 1;
+export function drawMap(g, season = "spring", bought = false, now = 0, lv = 1, ver = artOf("map")) {
+  if (ver === "new") return drawMapNew(g, season, bought, now, lv, zoneOpen, ZONES);
   const se = GRASS[season] ? season : "spring";
   g.imageSmoothingEnabled = false;
   R(g, 0, 0, MW, MH, GRASS[se]);
