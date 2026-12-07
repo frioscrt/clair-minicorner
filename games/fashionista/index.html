@@ -75,7 +75,11 @@ button:disabled{opacity:.45;cursor:default}
 /* 07/12: cảnh mở đầu Chapter 1 cả màn hình (song/mo-dau.js); lời kể và tấm bảng chương là chữ pixel đè lên tranh */
 #intro{position:absolute;inset:0;z-index:45;background:#1a1230;overflow:hidden}#intro[hidden]{display:none}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-#introLine{position:absolute;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%);width:min(88%,760px);margin:0;padding:6px 14px;text-align:center;color:#fff6ea;font:400 clamp(19px,4dvh,30px)/1.2 var(--pxf);text-shadow:2px 2px 0 #5a3a6a,-1px 0 0 #5a3a6a,0 -1px 0 #5a3a6a;background:rgba(42,28,72,.5);border-radius:6px;opacity:0;transition:opacity .5s steps(4)}
+#introLine{position:absolute;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%);width:min(80%,760px);margin:0;padding:8px 44px;text-align:center;color:#fff6ea;font:400 clamp(19px,4dvh,30px)/1.25 var(--pxf);text-shadow:2px 2px 0 #3e3644;background:rgba(98,90,100,.94);border:3px solid #f6eef4;border-radius:4px;box-shadow:0 0 0 3px #4a4050;opacity:0;transition:opacity .5s steps(4)}
+/* 07/12 theo tranh mẫu: hộp lời kể xám đậm viền trắng, hai cành hoa điểm ảnh ở góc dưới (vẽ bằng bóng ô vuông, không dùng emoji) */
+#introLine::before,#introLine::after{content:"";position:absolute;bottom:10px;width:3px;height:3px;background:transparent;box-shadow:3px 0 #ffc2d1,0 3px #ffc2d1,6px 3px #ffc2d1,3px 6px #ffc2d1,3px 3px #ffe7a6,3px 9px #8fcf6a,3px 12px #8fcf6a,0 12px #8fcf6a,12px 6px #fff6ea,9px 9px #fff6ea,15px 9px #fff6ea,12px 12px #fff6ea,12px 9px #ffe7a6}
+@media (max-height:520px){#introLine{width:min(94%,900px);padding:3px 40px;bottom:max(6px,env(safe-area-inset-bottom));line-height:1.15}#introLine::before,#introLine::after{bottom:10px}}
+#introLine::before{left:12px;bottom:22px;transform:scale(1.4)}#introLine::after{right:30px;bottom:22px;transform:scale(1.4)}
 #introLine.on{opacity:1}
 #introTitle{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff6ea;font-family:var(--pxf);opacity:0;transition:opacity .8s steps(5);pointer-events:none}
 #introTitle.on{opacity:1}
