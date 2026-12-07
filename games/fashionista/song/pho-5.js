@@ -9,6 +9,8 @@ import { sunMin } from "./lich.js";
 import { RH, B } from "./phong.js";
 import { snowCap, pixText, pixWidth } from "./pho.js";
 import { R, P, E, ramp, box, inset, ball, glass, put } from "./ve.js";
+import { artOf } from "./ban-ve.js";
+import { drawGlassNew, lampsNew } from "./pho-5-moi.js";
 
 export const GOW = 1500;
 export const GO_WALK = [24, GOW - 24];
@@ -245,7 +247,9 @@ function busStop(g, season) {
   box(g, 1498, 60, 2, 100, m); ball(g, 1499, 58, 6, 6, ramp(SKY)); pixText(g, "B", 1497, 55, NAVY, 1);
 }
 
-export function drawGlass(season = "spring") {
+// ver: "new" = bản vẽ lại 07/12 theo tờ 16 (song/pho-5-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawGlass(season = "spring", ver = artOf("goffice")) {
+  if (ver === "new") return drawGlassNew(season);
   const c = document.createElement("canvas"); c.width = GOW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   skyline(g, season);
@@ -268,7 +272,7 @@ export function drawGlass(season = "spring") {
 const LIT = [[316, 106, 142, 46], [716, 102, 202, 50], [1155, 89, 84, 70]];
 const LAMPS = [276, 1308];
 const OFFICE = []; for (let i = 0; i < 70; i++) OFFICE.push([(i * 131) % GOW, 10 + ((i * 47) % 30) * 4]);
-export function drawGlassLight(g, cam, vw, min, season, open) {
+export function drawGlassLight(g, cam, vw, min, season, open, ver = artOf("goffice")) {
   const d = skyAt(sunMin(min, season)).dark;
   if (d <= 0) return;
   g.fillStyle = `rgba(22,26,66,${d * 0.9})`; g.fillRect(0, 0, vw, RH);
@@ -276,6 +280,7 @@ export function drawGlassLight(g, cam, vw, min, season, open) {
   const k = Math.min(1, (d - 0.2) * 3);
   g.fillStyle = `rgba(255,236,170,${0.7 * k})`;
   for (const [x, y] of OFFICE) { const lx = x - cam; if (lx > -12 && lx < vw) g.fillRect(lx, y, 7, 3); }
+  if (ver === "new") { lampsNew(g, cam, vw, k); if (open) for (const [x, y, w, h] of LIT) { g.fillStyle = `rgba(255,224,150,${0.55 * k})`; g.fillRect(x - cam, y, w, h); } return; }
   g.save(); g.globalCompositeOperation = "lighter";
   for (const x of LAMPS) {
     const lx = x + 16 - cam; if (lx < -90 || lx > vw + 90) continue;

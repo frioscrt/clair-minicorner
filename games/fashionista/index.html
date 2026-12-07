@@ -497,6 +497,7 @@ import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { BBW, BB_WALK, BB_IN, BB_SPOTS, DRIFT_DOOR, SANDY_DOOR, drawBeach, drawBeachLight, DRIFT_KEEPER, SANDY_KEEPER } from "./song/pho-4.js";
 import { drawDrift, drawSandy } from "./song/tiem-4.js";
 import { GOW, GO_WALK, GO_IN, GO_SPOTS, SPARKLE_DOOR, TAILOR_DOOR, drawGlass, drawGlassLight, TAILOR_KEEPER, TAILOR_THEME } from "./song/pho-5.js";
+import { drawTailor } from "./song/tiem-5.js";   // bên trong The Tailored vẽ theo tờ 16 (07/12)
 import { FWW, FW_WALK, FW_IN, FW_DOOR, FW_SPOTS, drawFweek, drawFweekLight, drawFwChamp } from "./song/pho-7.js";
 import { FWHW, FWH_WALK, FWH_IN, FWH_SPOTS, JUDGE_X, drawHallFw, drawHallBoard, drawHallLight } from "./song/san-dien.js";
 import { FW_LV, FW_RIVAL_LV, ROUNDS, FW_OPEN, FW_CLOSE, isOpenFW, isFwDay, weekOf, nextFwDay, fwPool, weekRivals, fwScore, defaultFw, cleanFw, champOf, shownChamp, fwStatus, finishRound, collectPrize, PRIZE_COINS, PRIZE_FANS, LINA, ROUND_NAMES } from "./song/tuan-le.js";
@@ -872,7 +873,7 @@ function drawBeachView() {
 let goLayer = null, goSeason = "";
 function drawGlassView() {
   const min = clock.t.min, se = season(), now = performance.now();
-  if (se !== goSeason || !goLayer) { goSeason = se; goLayer = drawGlass(se); }
+  if (se + artOf("goffice") !== goSeason || !goLayer) { goSeason = se + artOf("goffice"); goLayer = drawGlass(se); }   // đổi bản ở Hình cảnh thì vẽ lại
   cam = Math.round(Math.max(0, Math.min(GOW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   drawStreetSky(rg, cam, RW, min, se, now);
@@ -1134,10 +1135,10 @@ function drawBoxSpot(now) {
   if (boxFx) {
     const t = now - boxFx.t0;
     if (t > BOX_END) { boxFx = null; return; }
-    drawBoxOpen(rg, cam, t, boxFx.img, boxFx.loot.kind === "coins" ? boxFx.loot.n : 0);
+    drawBoxOpen(rg, cam, t, boxFx.img, boxFx.loot.kind === "coins" ? boxFx.loot.n : 0, boxFx.b);
     return;
   }
-  if (boxReady(brand, clock.t.day)) drawBoxWaiting(rg, cam, now);
+  if (boxReady(brand, clock.t.day)) drawBoxWaiting(rg, cam, now, brand.box.b);
 }
 // chạm tủ: hộp đã tới thì mở, chưa thì Lina nói tủ đang chờ gì
 function lockerTap() {
@@ -1310,7 +1311,7 @@ function smallShopLayers() {
   const by = {}; for (const r of SHOPS[kind].racks) by[r.id] = rackItems(sh, r.id, CATALOG);
   const st = STYLES[sh.style] || sh.style;   // chữ điểm ảnh không có dấu
   const L = kind === "shoes" ? drawShoeShop(by, sh.lv, st) : kind === "vshoes" ? drawTick(by, sh.lv, st)
-    : kind === "vclothes" ? drawAttic(by, sh.lv, st) : kind === "bclothes" ? drawDrift(by, sh.lv, st) : kind === "bshoes" ? drawSandy(by, sh.lv, st) : kind === "gclothes" ? drawBoutique(by, sh.lv, st, TAILOR_THEME) : kind === "nclothes" ? drawBoutique(by, sh.lv, st, POP_THEME) : drawSalon(by, st);
+    : kind === "vclothes" ? drawAttic(by, sh.lv, st) : kind === "bclothes" ? drawDrift(by, sh.lv, st) : kind === "bshoes" ? drawSandy(by, sh.lv, st) : kind === "gclothes" ? drawTailor(by, sh.lv, st) : kind === "nclothes" ? drawBoutique(by, sh.lv, st, POP_THEME) : drawSalon(by, st);
   shopCache[kind] = { k, L }; return L;
 }
 const SHOP_W = { shoes: SPW, salon: SLW, vclothes: BTW, vshoes: SPW, bclothes: BTW, bshoes: SPW, gclothes: BTW, nclothes: BTW };
@@ -2653,6 +2654,7 @@ function artPreview(cv, scene, ver) {
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
 const ART_PREVIEW = {
+  goffice: (g, ver, se) => { const cx = 690; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawGlass(se, ver), -cx, 0); },
   map: (g, ver, se) => { const k = mapRes(ver), c = document.createElement("canvas"); c.width = MW * k; c.height = MH * k; drawMap(c.getContext("2d"), se, !!house.bought, 0, myLv(), ver); g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); const h = RH - 8, w = h * 1.5; g.imageSmoothingEnabled = false; g.drawImage(c, Math.round((BASE_W - w) / 2), 4, w, h); },
   bshops: (g, ver) => { const L = drawDrift({}, 5, "", ver); g.drawImage(L.back, 0, 0); g.drawImage(L.front, 0, 0); },
   beach: (g, ver, se) => { const cx = 760; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawBeach(se, ver), -cx, 0); },
