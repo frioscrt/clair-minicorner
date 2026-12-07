@@ -13,6 +13,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
   - Mỗi game: `apple-touch-icon` 180 (iPhone/iPad chỉ đọc cái này), icon tab, `manifest.webmanifest` riêng trong thư mục game (icon 192 + 512, tên, tên ngắn, màu, `start_url`/`scope` = `./`, `display: standalone`). Mẫu: Sunny Farm.
   - Hình: một biểu tượng, không chữ, mỗi game một màu nền, theo `thiet-ke/luat-ve-chung.md` (không theo "4–6 màu" của ChatGPT). Gợi ý Claude, Clair chốt hình khi làm: Fashionista mặt Lina hoặc nơ (tránh trùng móc áo của Boutique), Lumis Café ly nước, Boutique móc áo/váy, Sparkle giày lấp lánh, Curl tóc xoăn hoặc kéo + lược, Your Idol điện thoại có tim. Android cắt tròn icon nên chừa lề.
   - Quy trình: ChatGPT vẽ một tờ 6 icon → Claude vẽ lại bằng code → xuất PNG.
+  - 07/12: Clair đổi ý, **tận dụng hình có sẵn, không vẽ lại** (bỏ bước ChatGPT vẽ tờ) và muốn Android cài được. Đã làm ở PR "icon + cài app": mỗi game icon 512/192/180/32 + manifest, bản đầu Claude chọn hình ; Clair chốt hình 07/12: Fashionista mặt Lina, Your Idol tim đôi, Café ly latte, Boutique túi mua sắm, Sparkle máy ảnh, Curl máy sấy. Không thêm service worker (Chrome không còn bắt buộc; đã thử: Chrome hiện lời mời cài cho cả 6 game, trang chính thì không). Còn treo: Your Idol chưa có nút sao lưu; lời nhắc chuyển ván iPhone mới ghi ở README, chưa có trong game.
   - **Ván lưu trên iPhone/iPad:** app thêm ra màn hình chính lưu riêng, tách khỏi Safari. Kèm hướng dẫn chuyển ván: sao lưu trong Safari → mở app → mở bản sao lưu (Fashionista và 4 tiệm đã có nút sao lưu; Your Idol cần kiểm). Đổi icon sau khi đã thêm thì phải xoá và thêm lại.
 - [ ] 06/12 · **Bổ sung luật vẽ + bảng tờ tham khảo** (ưu tiên trung bình, chỉ sửa tài liệu). Clair duyệt:
   - `thiet-ke/luat-ve-chung.md`: điền mục 5 cỡ của Lumi Curl, Lumi Sparkle, Sunny Farm; ghi rõ ngoại lệ 514 icon kho đồ (`games/fashionista/icon/hinh/`) là ảnh ChatGPT cắt ra đang dùng thẳng trong game (Fashionista, Lumi Sparkle), trái với luật "ảnh AI không đưa thẳng vào game"; ghi luôn khối STYLE trong `fashionista/icon/PROMPT-ICON.md` lệch luật viền (dùng viền đậm).
@@ -50,6 +51,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
 
 ## Bàn giao gần nhất
 
+- 07/12/2026 (icon): làm xong icon + manifest cho 6 game từ hình có sẵn, công cụ tạo lại ở `thiet-ke/icon-game/tao-icon.mjs`. Kiểm bằng Chromium giả lập Pixel 7 (có cửa sổ, qua xvfb): 6 game hiện lời mời cài, trang chính báo không có manifest. Chưa thử trên máy thật. Clair đã chốt hình (A/B/A/B/C/B).
 - 06/12/2026 (âm thanh PR 1): xong bộ tiếng chung + Fashionista, xem mục Âm thanh ở trên. Kiểm bằng Playwright: chưa chạm thì im, chạm rồi có bước chân gỗ + nhạc, ra phố đổi sang bước chân đá, tắt Nhạc thì im hẳn. Chưa kiểm trên máy thật của Clair. Phiên sau: PR 2 Lumis Café.
 - 06/12/2026: Tạo file này để ghi các mục Clair duyệt sau khi đánh giá đề xuất ChatGPT. Chưa làm việc nào. Phiên sau nên làm icon trước (ưu tiên cao).
 
