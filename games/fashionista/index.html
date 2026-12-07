@@ -3467,7 +3467,7 @@ function drawRunwayView() {
 function openRunway(here, pick) {
   const n = unlockedRivals(duels), today = duelToday(duels, clock.t);
   const my = myLv(), sel = rivalById(pick) && isRivalOpen(duels, pick, my) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
-  const lv = rivalLv(), them = rivalScore(sel, CATALOG, lv).total, mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
+  const lv = rivalLv(), mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
   const statName = (k) => `${statIcon(k, "m")} ${tr("statName")[k]}`, beatLv = duels.lv[sel.id] || 0;
   const judges = JUDGES.map((id) => { const j = npcById(id); return `<span class="jg"><canvas width="40" height="40" data-face="${id}"></canvas><span><b>${j.name}</b><br>♥ ${j.likes.map(styleT).join(", ")}</span></span>`; }).join("");
   const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday") : !nextRival(duels) ? tr("duelDone") : "";
@@ -3481,7 +3481,7 @@ function openRunway(here, pick) {
       <h3>${sel.name} <span class="tag">${tr("rivalLv", { n: lv })}</span> <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
       <p>${LL(sel.tag)}</p>
       <p>${tr("needStat", { s: statName(sel.stat) })}</p>
-      <p><b>${tr("rivalScoreT", { n: them })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}${wins && lv > beatLv ? ` · <span class="gain">${tr("rivalNewLv", { n: lv })}</span>` : ""}</p></div></div>
+      <p><b>${tr("rivalScoreT", { n: "???" })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}${wins && lv > beatLv ? ` · <span class="gain">${tr("rivalNewLv", { n: lv })}</span>` : ""}</p></div></div>
     <div class="judges">${judges}</div>
     <p class="rule">${tr("judgeRule", { p: THEME_PT, c: THEME_CAP })}</p>
     ${note ? `<p><b>${note}</b></p>` : ""}
@@ -3507,11 +3507,12 @@ function startDuel(id) {
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
 function showDuelBar() {
-  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG, r.stat), them = fwMode ? fwScore(r, CATALOG) : rivalScore(r, CATALOG, rivalLv());
+  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG, r.stat);
   $("jobName").innerHTML = (fwMode ? `<b>${LL(ROUND_NAMES[fwStatus(fw, clock.t, myLv(), CATALOG).round ?? 0])}</b> · ` : "") + tr("duelBar", { name: r.name, th: themeOf(r.theme), s: statIcon(r.stat, "m") });
   $("jobFit").innerHTML = tr("duelPts", { n: me.total, t: me.theme, c: me.charm, s: statIcon(r.stat, "m") });
-  $("jobStars").textContent = tr("duelVs", { name: r.name, n: them.total });
-  $("jobFit").className = "fn " + (me.total > them.total ? "ahead" : "behind"); $("jobStars").className = "st";
+  // Clair 07/12: giấu điểm đối thủ trước trận, chỉ lộ ở bảng kết quả
+  $("jobStars").textContent = tr("duelVs", { name: r.name, n: "???" });
+  $("jobFit").className = "fn"; $("jobStars").className = "st";
   $("jobCancel").textContent = tr("duelCancel"); $("jobBar").querySelector(".tip [data-t]").textContent = tr("duelTip");
 }
 function walkNow() {
