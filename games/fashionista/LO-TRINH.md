@@ -114,9 +114,18 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 
 ## Đợt 8. Gacha đồ
 
-- [ ] 8.1 Máy quay đồ (vị trí, hình máy, hiệu ứng mở): quay ra món theo bảng tỉ lệ thường / hiếm / rất hiếm, trùng món thì đổi thành thứ khác.
-- [ ] 8.2 Banner gacha theo sự kiện: set giới hạn của Đợt 7 có banner riêng trong thời gian sự kiện.
-- **Cần chốt:** quay bằng gì (xu, vé quay kiếm từ nhiệm vụ/thành tựu, hay cả hai) · có bảo hiểm (quay đủ n lần chắc ra món hiếm) không · trùng món đổi thành gì · mỗi ngày có lượt miễn phí không. Không có tiền thật.
+- [ ] 8.1 Máy gacha trên phố Neon Y2K: máy quay thường quanh năm, ra đồ trong kho 514 món theo tỉ lệ thường / hiếm / rất hiếm; hiệu ứng viên nang mở ra.
+- [ ] 8.2 Banner set sự kiện (Đợt 7) trên cùng máy, chỉ mở khi có sự kiện.
+- [ ] 8.3 Mảnh từ món trùng + bảng đổi mảnh.
+- **Đã chốt (Clair 07/12):**
+  - Có **máy quay thường quanh năm** + banner set khi có sự kiện.
+  - **Giá vé đắt hơn giá đồ thường ở tiệm** (đồ thường 40 xu): quay ra hiếm / rất hiếm thì lời, ra đồ thường thì thấy lỗ, cho vui. Claude đề xuất 80 xu/vé.
+  - Vé có từ nhiệm vụ ngày, quà chuỗi 7 ngày, thành tựu, việc trong sự kiện, và **mua bằng xu, tối đa 2 vé mỗi ngày**.
+  - Bảo hiểm: quay 10 lần chắc ra ít nhất 1 món hiếm; trên một banner, 40 lần chắc ra món đỉnh của set.
+  - Món trùng đổi thành **mảnh**, gom đủ đổi món còn thiếu trong set.
+  - **Mỗi sáng 1 lượt miễn phí** ở máy thường.
+  - **Máy đặt trên phố Neon Y2K** (vẽ thêm vào phố, chạm để quay).
+  - Còn để lúc làm: tỉ lệ cụ thể, số mảnh đổi một món.
 
 ## Đợt 9. Cày dài hạn sau cấp 6
 
