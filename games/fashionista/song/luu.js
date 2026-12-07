@@ -31,6 +31,7 @@ import { cleanNight } from "./dem-dien.js";
 import { cleanFw, fwUsed } from "./tuan-le.js";
 import { cleanBrand, brandUsed } from "./nhan-hang.js";
 import { cleanUsed } from "../../chung/ma-qua.js";
+import { cleanQuests } from "./nhiem-vu.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -52,6 +53,9 @@ const withNight = (out, n) => { const v = cleanNight(n); if (v.day) out.night = 
 const withFw = (out, f) => { const v = cleanFw(f); if (fwUsed(v)) out.fw = v; return out; };
 // 07/12 (vẫn v12): gifts = các code tặng quà đã dùng trong ván (16 ký tự đầu của băm, song/ma-qua.js); chỉ ghi khi đã nhập ít nhất một code.
 const withGifts = (out, g) => { const v = cleanUsed(g); if (v.length) out.gifts = v; return out; };
+// Đợt 4 (4.1, vẫn v12): quests = nhiệm vụ (song/nhiem-vu.js). Ván cũ chưa có trường này thì đọc ra null: game tự cho main quest
+//   các cấp đã qua xong + quà bù một lần, rồi từ đó luôn ghi (để khỏi bù lần nữa).
+const withQuests = (out, q) => { const v = cleanQuests(q); if (v) out.quests = v; return out; };
 const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.brand = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
@@ -85,6 +89,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withNight(out, extra.night);
   withFw(out, extra.fw);
   withGifts(out, extra.gifts);
+  withQuests(out, extra.quests);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -123,6 +128,7 @@ export function readSave(d) {
   withNight(out, d.v >= 12 ? d.night : null);
   withFw(out, d.v >= 12 ? d.fw : null);
   withGifts(out, d.v >= 12 ? d.gifts : null);
+  withQuests(out, d.v >= 12 ? d.quests : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

@@ -13,6 +13,7 @@ const APPS = [
   { id: "post", tile: "post", color: "#4bb8d6", name: "appPost" },
   { id: "chat", tile: "msg", color: "#3fbf7f", name: "appMsg", short: "appMsgS" },
   { id: "jobs", tile: "job", color: "#e8a23a", name: "appJobs" },   // phiên 3.3c PR 2: việc làm thêm
+  { id: "quest", tile: "quest", color: "#ff8fab", name: "qApp", short: "qAppS" },   // Đợt 4 (4.1): sổ nhiệm vụ (song/nhiem-vu-ui.js)
   { id: "profile", tile: "profile", color: "#ff8f7a", name: "appProfile", short: "appProfileS" },
   { id: "gift", tile: "gift", color: "#f27aa6", name: "appGift", short: "appGiftS" },   // 07/12: nhập mã quà (song/ma-qua.js)
 ];
@@ -102,6 +103,7 @@ export function makePhone(api) {
   function icon(a) {
     let badge = "";
     if (a.id === "chat") { const u = unreadCount(api.social().inbox); if (u) badge = `<span class="badge">${u}</span>`; }
+    if (a.id === "quest" && api.questBadge && api.questBadge()) badge = `<span class="badge">!</span>`;
     if (a.id === "post" && api.postedToday()) badge = `<span class="badge" style="background:#24b5a5">✓</span>`;
     return `<button class="icon" data-act="open" data-v="${a.id}" aria-label="${esc(tr(a.name))}"><canvas data-tile="${a.tile}"></canvas><span>${esc(tr(a.short || a.name))}</span>${badge}</button>`;
   }
@@ -131,6 +133,8 @@ export function makePhone(api) {
       tabs = `<nav class="ptabs">${Object.keys(T).map((k) => `<button data-act="tab" data-v="${k}" class="${k === route.tab ? "on" : ""} ${k === "post" ? "mid" : ""}" aria-label="${esc(tr(k === "feed" ? "appFeed" : k === "post" ? "appPost" : "appProfile"))}">${svg(T[k])}</button>`).join("")}</nav>`;
     } else if (route.app === "jobs") {
       title = `<span class="title h">${esc(tr("appJobs"))}</span>`; body = jobsView();
+    } else if (route.app === "quest") {
+      title = `<span class="title h">${esc(tr("qApp"))}</span>`; body = api.questView();
     } else if (route.app === "gift") {
       title = `<span class="title h">${esc(tr("appGift"))}</span>`; body = giftView();
     } else if (route.app === "chat" && route.with) {
@@ -284,6 +288,7 @@ export function makePhone(api) {
     switch (b.dataset.act) {
       case "close": close(); break;
       case "redeem": redeem(); break;
+      case "qthink": close(); api.questThink(); break;
       case "giftAgain": gift = { code: "", busy: false, err: "", got: null }; render(); break;
       case "home": result = null; route = { app: null, tab: "feed", with: null }; render(); break;
       case "open": open(v); break;
