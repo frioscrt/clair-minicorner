@@ -36,7 +36,7 @@ const RCYCLE = [
 ];
 export const RUN_BOB = RCYCLE.map((c) => c.bob);
 export const RUN_STEPS = [0, 3];
-const FAR = 0.82;
+export const TURN = { near: 1.08, far: 0.92 };   // quay chéo: nửa gần giãn, nửa xa ép, bề ngang giữ như lúc đứng (07/12: ép 0,82 làm Lina ốm đi, Clair chê)
 let LEAN = 1;
 
 // dời cẳng chân: mỗi nửa ảnh (trái / phải đường giữa x=36) dời ngang, dốc dần từ trên gối xuống mắt cá
@@ -72,7 +72,7 @@ function turn(src, dir) {
   for (let y = 0; y < H; y++) {
     const ln = Math.round(LEAN * dir * (1 - y / (H - 4)));
     for (let X = 0; X < W; X++) {
-      const d = (X - ln + 0.5 - 36) * dir, sx = Math.floor(36 + dir * (d > 0 ? d / FAR : d));
+      const d = (X - ln + 0.5 - 36) * dir, sx = Math.floor(36 + dir * (d > 0 ? d / TURN.far : d / TURN.near));
       if (sx < 0 || sx >= W) continue;
       const i = (y * W + X) * 4, j = (y * W + sx) * 4; out[i] = src[j]; out[i + 1] = src[j + 1]; out[i + 2] = src[j + 2]; out[i + 3] = src[j + 3];
     }
