@@ -9,6 +9,9 @@ import { sunMin } from "./lich.js";
 import { RH, B } from "./phong.js";
 import { snowCap, pixText, pixWidth } from "./pho.js";
 import { R, P, E, ramp, box, inset, ball, glass, heart, put } from "./ve.js";
+import { artOf } from "./ban-ve.js";
+import { drawNeonNew, drawNeonLightNew } from "./pho-6-moi.js";
+import { drawPopNew } from "./tiem-6-moi.js";
 
 export const NYW = 1560;
 export const NY_WALK = [24, NYW - 24];
@@ -262,7 +265,9 @@ function truck(g, season) {
   if (winter) R(g, 1280, 68, 150, 3, "#ffffff");
 }
 
-export function drawNeon(season = "spring") {
+// ver: "new" = bản vẽ lại 07/12 theo tờ 17 (song/pho-6-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawNeon(season = "spring", ver = artOf("neon")) {
+  if (ver === "new") return drawNeonNew(season);
   const c = document.createElement("canvas"); c.width = NYW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   blocks(g, season);
@@ -282,7 +287,8 @@ export function drawNeon(season = "spring") {
 
 // ban đêm: phủ tím đêm, cửa sổ sáng lấm tấm, cửa kính tiệm sáng khi mở, rồi ống neon bật màu sáng đặc (không toả mờ)
 const LIT = [[302, 104, 132, 48], [588, 102, 206, 50], [990, 82, 28, 52], [1302, 82, 66, 24]];
-export function drawNeonLight(g, cam, vw, min, season, open) {
+export function drawNeonLight(g, cam, vw, min, season, open, ver = artOf("neon")) {
+  if (ver === "new") return drawNeonLightNew(g, cam, vw, min, season, open);
   const d = skyAt(sunMin(min, season)).dark;
   if (d <= 0) return;
   g.fillStyle = `rgba(40,24,80,${d * 0.85})`; g.fillRect(0, 0, vw, RH);
@@ -303,4 +309,5 @@ export const POP_KEEPER = { ...BLANK, skin: "#f6cdb2", eye: "#7a4ab8", hair: { i
 
 // phòng PIXEL POP: dùng lại phòng Lumi Boutique (giữ vùng chạm BT_SPOTS), đổi màu Y2K; có ảnh tờ 17 thì vẽ riêng như tờ 14
 export const POP_THEME = { wall: "#ffd6e2", stripe: "#e3d2ff", trim: "#d8dcea", wains: "#c9b6ff", door: "#7fe8ff", sign: "PIXEL POP", signCol: HOT, signX: 520,
-  counter: "#e3d2ff", counterD: "#9a8ac8", mark: HOT };
+  counter: "#e3d2ff", counterD: "#9a8ac8", mark: HOT,
+  draw: (byRack, lv, style) => artOf("neon") === "new" ? drawPopNew(byRack, lv, style) : null };   // bản vẽ lại tờ 17: phòng riêng (song/tiem-6-moi.js)

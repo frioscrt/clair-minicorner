@@ -502,6 +502,7 @@ import { FWHW, FWH_WALK, FWH_IN, FWH_SPOTS, JUDGE_X, drawHallFw, drawHallBoard, 
 import { FW_LV, FW_RIVAL_LV, ROUNDS, FW_OPEN, FW_CLOSE, isOpenFW, isFwDay, weekOf, nextFwDay, fwPool, weekRivals, fwScore, defaultFw, cleanFw, champOf, shownChamp, fwStatus, finishRound, collectPrize, PRIZE_COINS, PRIZE_FANS, LINA, ROUND_NAMES } from "./song/tuan-le.js";
 import { CW as COVER_W, CH as COVER_H, drawCoverScene } from "./song/bia-tap-chi.js";
 import { NYW, NY_WALK, NY_IN, NY_SPOTS, CURL_DOOR, POP_DOOR, STAGE_TOP, drawNeon, drawNeonLight, POP_KEEPER, POP_THEME } from "./song/pho-6.js";
+import { drawShowProps } from "./song/pho-6-moi.js";
 import { SPW, SP_WALK, SP_IN, SP_SPOTS, JUNO, JUNO_X, drawShoeShop, SLW, SL_WALK, SL_IN, SL_SPOTS, SURI, SURI_X, drawSalon } from "./song/tiem-2.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
 {
@@ -897,6 +898,7 @@ function drawShowBoard(g, now, dark) {
   if (x > RW || x + w < 0) return;
   g.fillStyle = "#5a3a4a"; g.fillRect(x - 1, y - 1, w + 2, 11); g.fillStyle = "#3a2f5a"; g.fillRect(x, y, w, 9);
   pixText(g, s, x + 5, y + 2, dark > 0.2 ? "#c8f07a" : "#e0f2c4", 1);
+  if (artOf("neon") === "new") drawShowProps(g, cam, now, { show: true, live: showLive(day, clock.t.min), done: doneTonight(night, day) });   // bản vẽ lại tờ 17: áp phích, bàn DJ, cầu disco
   if (!showLive(day, clock.t.min)) return;
   g.save(); g.globalAlpha = 0.18 + 0.1 * dark;
   for (const [bx, ph] of [[1076, 0], [1236, 1.7]]) {
@@ -931,7 +933,7 @@ function drawShowFx(g, now) {
 }
 function drawNeonView() {
   const min = clock.t.min, se = season(), now = performance.now(), dark = seasonSky(min, se).dark;
-  if (se !== nySeason || !nyLayer) { nySeason = se; nyLayer = drawNeon(se); }
+  if (se + artOf("neon") !== nySeason || !nyLayer) { nySeason = se + artOf("neon"); nyLayer = drawNeon(se); }   // đổi bản vẽ ở Hình cảnh thì vẽ lại
   cam = Math.round(Math.max(0, Math.min(NYW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   drawStreetSky(rg, cam, RW, min, se, now);
@@ -2653,6 +2655,7 @@ function artPreview(cv, scene, ver) {
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
 const ART_PREVIEW = {
+  neon: (g, ver, se) => { const cx = 560, m = 22 * 60; drawStreetSky(g, cx, BASE_W, m, se, 0); g.drawImage(drawNeon(se, ver), -cx, 0); drawNeonLight(g, cx, BASE_W, m, se, true, ver); },
   map: (g, ver, se) => { const k = mapRes(ver), c = document.createElement("canvas"); c.width = MW * k; c.height = MH * k; drawMap(c.getContext("2d"), se, !!house.bought, 0, myLv(), ver); g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); const h = RH - 8, w = h * 1.5; g.imageSmoothingEnabled = false; g.drawImage(c, Math.round((BASE_W - w) / 2), 4, w, h); },
   bshops: (g, ver) => { const L = drawDrift({}, 5, "", ver); g.drawImage(L.back, 0, 0); g.drawImage(L.front, 0, 0); },
   beach: (g, ver, se) => { const cx = 760; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawBeach(se, ver), -cx, 0); },

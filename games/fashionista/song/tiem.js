@@ -413,6 +413,7 @@ export function styleSign(g, x, y, style) {
 export const BT_THEME = { wall: C.wall, stripe: "#cdeee3", trim: C.trim, wains: "#ffd9e3", door: "#6cc4b8", sign: "LUMI BOUTIQUE", signCol: "#ff8fab", signX: 520,
   counter: "#ffc2d1", counterD: "#e88aa4", mark: "#ff8fab" };
 export function drawBoutique(byRack, lv, style = "", th = BT_THEME) {
+  if (th.draw) { const own = th.draw(byRack, lv, style); if (own) return own; }   // tiệm có phòng vẽ riêng theo ảnh tham khảo (bản mới), bản cũ dùng phòng này đổi màu
   const back = document.createElement("canvas"); back.width = BTW; back.height = RH;
   const g = back.getContext("2d");
   shell(g, BTW, th.wall, th.stripe, th.trim, th.wains);
