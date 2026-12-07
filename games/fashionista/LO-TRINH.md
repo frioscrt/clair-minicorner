@@ -126,7 +126,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
   - **Mỗi sáng 1 lượt miễn phí** ở máy thường.
   - **Máy đặt trên phố Neon Y2K** (vẽ thêm vào phố, chạm để quay).
   - Còn để lúc làm: tỉ lệ cụ thể, số mảnh đổi một món.
-  - **Chờ Clair:** Neon Y2K mở ở cấp 5, nên trước cấp 5 chưa quay được (kể cả lượt miễn phí). Giữ vậy, hay thêm một máy nhỏ ở phố chính?
+  - Máy **chỉ có ở Neon Y2K** (Clair 07/12): trước cấp 5 chưa quay được, kể cả lượt miễn phí; vé kiếm trước đó cứ để dành.
 
 ## Đợt 9. Cày dài hạn sau cấp 6
 
