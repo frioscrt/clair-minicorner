@@ -1,7 +1,7 @@
 // Điện thoại của Lina (Đợt 3 phiên 3.3c): hộp tin nhắn + bảng tin Innex. Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
 // Phần nhìn lấy từ Your Idol (song/dien-thoai-ui.js). Ván riêng của Fashionista, không đọc ván Your Idol.
 
-export const PEOPLE = ["mira", "rose", "kai", "juno", "suri", "hazel", "willow", "audrey", "roxy"];   // juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm); hazel: phiên 3.4
+export const PEOPLE = ["mira", "rose", "kai", "juno", "suri", "hazel", "willow", "audrey", "roxy", "coco"];   // juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm); hazel: phiên 3.4; coco: đối thủ Runway, nhắn thách đấu ở Chapter 1
 const POSTERS = ["mira", "rose", "kai", "hazel", "willow", "audrey", "roxy"];                            // người đăng bài trên Innex (thêm ở cuối để bài của người cũ không đổi)
 export const POSTER_LV = { hazel: 2, willow: 3, audrey: 4, roxy: 5 };                                       // bài của bạn ở khu mới chỉ hiện khi Lina tới cấp mở khu đó
 export const INBOX_MAX = 60;
@@ -15,7 +15,8 @@ export const INBOX_MAX = 60;
 // phiên 3.6b: hộp quà nhãn hàng (Audrey nhắn, n = số thứ tự nhãn trong BRANDS của nhan-hang.js):
 //   bAsk (nhãn nhờ đăng bài) · bDone (đăng đạt, hộp có sáng mai) · bBox (sáng nay hộp đã ở tủ)
 // phiên 3.7b: nShow (Roxy báo sáng hôm có đêm diễn, n = số thứ tự chủ đề trong SHOW_THEMES của dem-dien.js)
-export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow"];
+// 07/12 Chapter 1: story (tin nhắn theo truyện, n = số thứ tự mã tin trong STORY_MSGS của song/chuyen.js)
+export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "story"];
 const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow"];   // các tin này mỗi ngày gửi lại được
 export function cleanInbox(a) {
   if (!Array.isArray(a)) return [];
@@ -57,8 +58,8 @@ export function seedInbox(inbox, t, seenLv, levels) {
 // selfie: người đăng đứng trong ảnh; Kai là nhiếp ảnh gia nên chụp cảnh, không có mình.
 export const SPOTS = {
   mira: [{ at: "cafe", x: 772, h: [8, 14] }, { at: "bench", x: 1150, h: [15, 18] }, { at: "sea", x: 1000, h: [18, 20] }],
-  rose: [{ at: "shopFront", x: 636, h: [9, 12] }, { at: "shopFront", x: 600, h: [9, 12] }],
-  kai: [{ at: "sea", x: 1206, h: [10, 13] }, { at: "park", x: 1062, h: [16, 20] }, { at: "cafe", x: 706, h: [13, 15] }],
+  rose: [{ at: "shopFront", x: 636, h: [8, 12] }, { at: "shopFront", x: 600, h: [8, 12] }],
+  kai: [{ at: "sea", x: 1206, h: [8, 13] }, { at: "park", x: 1062, h: [16, 20] }, { at: "cafe", x: 706, h: [13, 15] }],
   // street: ảnh chụp trên phố Vintage Market (song/pho-3.js) thay cho phố chính
   hazel: [{ at: "stall", x: 200, h: [9, 17], street: "vmarket" }, { at: "fountain", x: 648, h: [18, 20], street: "vmarket" }],
   // phiên 3.5a: ảnh chụp trên phố Boho Beach (song/pho-4.js)

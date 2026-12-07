@@ -175,7 +175,7 @@ eq("mua món thường: trừ xu, thêm vào đồ đã có", [b1.ok, b1.coins, 
 eq("không đủ xu thì không mua", buy("s/9", 100, new Set(), SHOP).why, "coins");
 eq("đã có rồi thì không mua lại", buy("s/0", 100, b1.owned, SHOP).why, "owned");
 eq("đúng giá thì mua được, còn 0 xu", buy("s/7", PRICE.rare, new Set(), SHOP).coins, 0);
-eq("tiệm mở 9:00, đóng 21:00", [isOpen(8 * 60 + 59), isOpen(9 * 60), isOpen(20 * 60 + 59), isOpen(21 * 60)], [false, true, true, false]);
+eq("tiệm mở 8:00, đóng 21:00 (07/12)", [isOpen(7 * 60 + 59), isOpen(8 * 60), isOpen(20 * 60 + 59), isOpen(21 * 60)], [false, true, true, false]);
 
 const limCat = [{ code: "x/fan", rarity: "common", styles: ["fantasy"], themes: [] }, { code: "x/hal", rarity: "common", styles: [], themes: ["halloween"] }, { code: "x/ok", rarity: "common", styles: ["cute"], themes: [] }];
 let limGift = false; for (let w = 1; w <= 50; w++) if (giftFor(w * 7, new Set(), limCat).code !== "x/ok") limGift = true;
@@ -339,7 +339,7 @@ eq("đồ khởi đầu hợp đề dã ngoại thắng Coco cấp 1", judgeLook
 eq("đồ khởi đầu dễ thương mà lạc đề thua Coco cấp 1", judgeLook(LKL({ dress: { id: "sundress" }, shoes: { id: "maryjane" }, bow: { id: "big" }, socks: { id: "knee" } }), "picnic", CATALOG, "sweet").total < rivalPts(RIVALS[0], 1), true);
 // mở dần, mỗi ngày 1 trận, giờ mở cửa
 eq("ban đầu chỉ mở Coco", [unlockedRivals(D0), isRivalOpen(D0, "nina"), nextRival(D0).id], [1, false, "coco"]);
-eq("Lumi Runway mở 10:00–20:00", [isOpenRW(599), isOpenRW(600), isOpenRW(1199), isOpenRW(1200)], [false, true, true, false]);
+eq("Lumi Runway mở 9:00–20:00 (07/12)", [isOpenRW(539), isOpenRW(540), isOpenRW(1199), isOpenRW(1200)], [false, true, true, false]);
 const ownD = new Set(["top/tee", "bottom/shorts", "shoes/sneakers", "headband/plain"]);
 const d1 = finishDuel(D0, "coco", TD, pic, CATALOG, 5, ownD);
 const pz = d1.prize && CATALOG.find((c) => c.code === d1.prize);

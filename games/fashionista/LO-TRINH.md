@@ -60,10 +60,10 @@ Mỗi chapter có ba việc chung: **viết nháp** truyện và thoại (Claude
 
 Truyện 3 ngày: Mira (bạn Innex, lần đầu gặp ngoài đời), ăn sáng ở Lumis Café, Madame Rose, Kai, bài đăng đầu, Coco thách đấu ở Lumi Runway (thua thì hôm sau đấu lại tới khi thắng), về nhà ngủ; ngày 2 Mira nhắn, mở làm thêm qua Innex; ngày 3 ca đầu ở quán Mira, lấy lương mua đồ, đăng bài, bảng "Hết Chapter 1". Bản nháp: project files `fashionista/chapter-1/nhap-chapter-1.md`.
 
-- [ ] C1.1 Viết nháp Chapter 1 (đang làm ở thread riêng, Clair đang duyệt từng đoạn)
-- [ ] C1.2 Cảnh mở đầu: xe tải chạy trên đường ven biển chở Lina tới Port Lumi
-- [ ] C1.3 Dựng Chapter 1 trên khung 4.2 (PR #143): viết lại thoại, thêm bước ăn sáng ở Lumis Café, Runway với Coco, về nhà ngủ, khoá làm thêm tới ngày 2, ca đầu, bảng hết chapter; dời giờ mở cửa sớm hơn (tạm: tiệm 8:00, Runway 9:00, Kai ra biển 8:00)
-- [ ] L.1 **Cờ nhớ chuyện + lời thoại theo điều kiện** (làm trước hoặc cùng C1.3, vì Chapter 1 cần Lina có câu đáp và nhánh thắng/thua): trường lưu `flags` (của cả game và từng NPC), câu thoại NPC có điều kiện (cấp, chapter, cờ, mức thân, thứ, mùa). Kèm NPC nhắc chuyện Lina vừa làm (thắng Runway, đăng bài hot, mua nhà).
+- [x] C1.1 Viết nháp Chapter 1 (Clair duyệt hết 07/12)
+- [x] C1.2 Cảnh mở đầu (PR #148, vẽ lại PR #150): xe tải chạy trên đường ven biển chở Lina tới Port Lumi
+- [x] C1.3 (07/12, cùng PR với L.1) Dựng Chapter 1 trên khung 4.2 (PR #143): viết lại thoại, thêm bước ăn sáng ở Lumis Café, Runway với Coco, về nhà ngủ, khoá làm thêm tới ngày 2, ca đầu, bảng hết chapter; dời giờ mở cửa sớm hơn (tạm: tiệm 8:00, Runway 9:00, Kai ra biển 8:00)
+- [x] L.1 (07/12, `song/chuyen.js`, máy kiểm `song/kiem-chuyen.mjs`) **Cờ nhớ chuyện + lời thoại theo điều kiện** (làm trước hoặc cùng C1.3, vì Chapter 1 cần Lina có câu đáp và nhánh thắng/thua): trường lưu `flags` (của cả game và từng NPC), câu thoại NPC có điều kiện (cấp, chapter, cờ, mức thân, thứ, mùa). Kèm NPC nhắc chuyện Lina vừa làm (thắng Runway, đăng bài hot, mua nhà).
 - [ ] L.2 **Bộ máy chuyện đời thường** (sau Chapter 1) + 5 thẻ đầu: thẻ dữ liệu có điều kiện, hiện qua tin nhắn / Innex / lời NPC / khoảnh khắc trên phố, 2–3 lựa chọn **không có cách an toàn**. Dùng chung bộ điều kiện với 7.1, không làm hai lần.
 - [ ] 4.3 Nhiệm vụ ngày, mở từ sau Chapter 1: 1–2 việc mỗi sáng lấy từ các việc đã có (đăng bài bắt trend, chụp với Kai, thắng một trận Runway, lục một kệ, nói chuyện NPC, mặc bộ hợp gu ai đó, may một món…). Bỏ qua không bị phạt.
 

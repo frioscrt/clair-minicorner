@@ -14,34 +14,78 @@
 //   streak: { n: tổng ngày đã xong nhiệm vụ ngày, last: ngày gần nhất được tính, big: số quà lớn đã nhận }, v: 1 }.
 
 // ---------- main quest ----------
-// Cấp 1 = phần hướng dẫn của game (phiên 4.2): Mira đón Lina ở căn hộ → tủ đồ → phố chính → Madame Rose + Lumi Boutique
-// → Kai + buổi chụp đầu → bài đăng đầu. Bốn việc nối nhau: xong việc này Lina mới nghĩ ra việc sau (nextMain lấy việc đầu chưa xong).
+// Cấp 1 = Chapter 1 "Hello, Port Lumi" (Clair duyệt thoại 07/12, bản chốt ở thư mục dự án fashionista/chapter-1/nhap-chapter-1.md).
+// Truyện 3 ngày, các việc nối nhau: xong việc này Lina mới nghĩ ra việc sau (nextMain lấy việc đầu chưa xong mà điều kiện đúng).
+// Giữ id lv1Mira…lv1Post của chuỗi 4.2 để ván đang chơi dở đi tiếp được.
 // guest: NPC đứng ở chỗ đó trong lúc làm bước này (ngoài giờ giấc thường), chạm vào để nói chuyện.
 // aim.slot: đồ đạc trong căn hộ (song/noi-that.js), game tự đổi ra chỗ đứng.
-// Thưởng là số tạm, chờ Clair duyệt (cả chuỗi 450 xu + 150 follower, chưa đủ lên cấp 2).
+// when: điều kiện để Lina nghĩ ra việc này (song/chuyen.js, check). side: việc phụ chạy song song với việc chính
+//   (Chapter 1: đấu lại Coco khi thua). after / afterWin / afterLose: cảnh thoại diễn ra ngay khi xong bước (chữ ở chu-chuyen.js: scene).
+// Thưởng là số tạm, chờ Clair duyệt.
 export const MIRA_HOME_X = 96;   // chỗ Mira đứng trong căn hộ, cạnh cửa
+const MIRA_HOME = { npc: "mira", place: "home", x: MIRA_HOME_X };
 export const MAIN = [
+  // Đoạn 1: Mira gõ cửa → thay đồ (Mira đứng xem rồi nói một câu) → ăn sáng với Mira ở Lumis Café
   { id: "lv1Mira", kind: "main", lv: 1, reward: { coins: 50, fans: 20 },
     steps: [
-      { on: "talk", match: { npc: "mira" }, guest: { npc: "mira", place: "home", x: MIRA_HOME_X }, aim: { place: "home", x: MIRA_HOME_X } },
-      { on: "dress", aim: { place: "home", slot: "wardrobe" } },
-      { on: "go", match: { place: "street" }, aim: { place: "street", x: 330 } },
+      { on: "talk", match: { npc: "mira" }, guest: MIRA_HOME, aim: { place: "home", x: MIRA_HOME_X } },
+      { on: "dress", guest: MIRA_HOME, aim: { place: "home", slot: "wardrobe" }, after: "c1Dressed" },
+      { on: "talk", match: { npc: "mira" }, aim: { npc: "mira" } },
     ] },
+  // Đoạn 2: Madame Rose
   { id: "lv1Rose", kind: "main", lv: 1, reward: { coins: 100, fans: 30 },
     steps: [
       { on: "talk", match: { npc: "rose" }, aim: { npc: "rose" } },
       { on: "dig", match: { place: "boutique" }, aim: { place: "boutique", x: 122 } },
     ] },
+  // Đoạn 3: Kai (Lina có câu đáp; chụp xong Kai nói thêm)
   { id: "lv1Kai", kind: "main", lv: 1, reward: { coins: 100, fans: 40 },
     steps: [
       { on: "talk", match: { npc: "kai" }, aim: { npc: "kai" } },
-      { on: "shoot", aim: { npc: "kai" } },
+      { on: "shoot", aim: { npc: "kai" }, after: "c1KaiShot" },
     ] },
+  // Đoạn 4: bài đăng đầu (xong thì Coco bình luận rồi nhắn tin: TRIGGERS c1Coco ở chuyen.js)
   { id: "lv1Post", kind: "main", lv: 1, reward: { coins: 200, fans: 60 },
     steps: [
       { on: "post" },
     ] },
+  // Đoạn 5: Lumi Runway. Thua cũng qua việc này (tối vẫn về ngủ), nhưng chapter chưa xong tới khi thắng (c1Rematch).
+  { id: "c1Coco", kind: "main", lv: 1, reward: { coins: 50, fans: 30 }, when: { flag: "convo_coco1" },
+    steps: [
+      { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 }, after: "c1Judges" },
+      { on: "duel", match: { rival: "coco" }, aim: { place: "runway", x: 230 }, afterWin: "c1CocoWin", afterLose: "c1CocoLose" },
+    ] },
+  // Đoạn 6: về nhà chạm giường ngủ
+  { id: "c1Sleep", kind: "main", lv: 1, reward: { coins: 30, fans: 10 }, think2: { when: { flag: "lost_coco", notFlag: "beat_coco" }, key: "thinkLost" },
+    steps: [
+      { on: "go", match: { place: "home" }, aim: { place: "home", x: 200 } },
+      { on: "sleep", aim: { place: "home", slot: "bed" } },
+    ] },
+  // Đoạn 7: sáng ngày 2 Mira nhắn hỏi thu nhập (TRIGGERS c1Income), xong thì mở làm thêm; tìm tin tuyển, nhắn Mira nhận ca
+  { id: "c1Income", kind: "main", lv: 1, reward: { coins: 50, fans: 20 }, when: { flag: "jobsOpen" },
+    steps: [
+      { on: "hire" },
+      { on: "msg", match: { id: "book" } },
+    ] },
+  // thua Coco: hôm sau đấu lại, thua nữa thì hôm sau nữa, tới khi thắng (việc phụ, không chặn ngày 3)
+  { id: "c1Rematch", kind: "main", lv: 1, side: true, reward: { coins: 50, fans: 30 },
+    when: { flag: "lost_coco", notFlag: "beat_coco", dayAfter: "lost_coco", done: "c1Sleep" },
+    steps: [
+      { on: "duel", match: { rival: "coco", win: true }, aim: { place: "runway", x: 230 }, afterWin: "c1CocoWin", afterLose: "c1CocoLose" },
+    ] },
+  // Đoạn 8: ngày 3, ca đầu ở quán Mira → mua một món ở Lumi Boutique → thay đồ → đăng bài
+  { id: "c1Shift", kind: "main", lv: 1, reward: { coins: 0, fans: 20 }, when: { dayAfter: "c1Booked" },
+    steps: [
+      { on: "shift", match: { job: "cafe" }, aim: { place: "street", x: 856 }, after: "c1Paid" },
+    ] },
+  { id: "c1Shop", kind: "main", lv: 1, reward: { coins: 100, fans: 50 },
+    steps: [
+      { on: "buy", match: { place: "boutique" }, aim: { place: "boutique", x: 122 }, after: "c1RoseBuy" },
+      { on: "dress" },
+      { on: "post" },
+    ] },
 ];
+// main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {
   if (!q || !q.cur) return null;
@@ -56,7 +100,8 @@ export const BIG_GIFT = { coins: 500, fans: 300, fabric: { silk: 2 } };   // s�
 const ALL = () => [...MAIN, ...DAILY];
 export const questById = (id) => ALL().find((q) => q.id === id) || null;
 
-export const defaultQuests = () => ({ v: 1, done: [], cur: null, daily: null, streak: { n: 0, last: 0, big: 0 } });
+// side: việc phụ đang làm song song với việc chính ([{ id, step, n }], Chapter 1: đấu lại Coco)
+export const defaultQuests = () => ({ v: 1, done: [], cur: null, side: [], daily: null, streak: { n: 0, last: 0, big: 0 } });
 const int = (v, d = 0) => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : d);
 function cleanProg(p) {
   if (!p || typeof p.id !== "string" || !questById(p.id)) return null;
@@ -69,6 +114,7 @@ export function cleanQuests(x) {
   if (Array.isArray(x.done)) out.done = [...new Set(x.done.filter((id) => typeof id === "string"))];
   out.cur = cleanProg(x.cur);
   if (out.cur && out.done.includes(out.cur.id)) out.cur = null;
+  if (Array.isArray(x.side)) out.side = x.side.map(cleanProg).filter((p) => p && questById(p.id).side && !out.done.includes(p.id));
   if (x.daily && Number.isFinite(+x.daily.day) && Array.isArray(x.daily.list)) {
     out.daily = { day: int(x.daily.day), seen: !!x.daily.seen,
       list: x.daily.list.map((p) => { const c = cleanProg(p); return c && { ...c, done: !!p.done }; }).filter(Boolean) };
@@ -92,22 +138,38 @@ export function migrate(lv) {
   return { q, bonus: past.length ? bonus : null };
 }
 
-// main quest kế tiếp Lina có thể nghĩ ra (đã tới cấp, chưa xong, chưa nhận)
-export function nextMain(q, lv) {
+// main quest kế tiếp Lina có thể nghĩ ra (đã tới cấp, chưa xong, chưa nhận, điều kiện when đúng).
+// ok(when) = hàm kiểm điều kiện của game (song/chuyen.js check); bỏ trống = không kiểm (việc nào có when coi như chưa tới).
+const can = (m, q, lv, ok) => m.lv <= lv && !q.done.includes(m.id) && (!m.when || (ok ? ok(m.when) : false));
+// Việc chính đi đúng thứ tự: việc đầu tiên chưa xong mà điều kiện chưa đúng thì chờ, không nhảy sang việc sau.
+export function nextMain(q, lv, ok) {
   if (q.cur) return null;
-  return MAIN.find((m) => m.lv <= lv && !q.done.includes(m.id)) || null;
+  const m = MAIN.find((x) => !x.side && x.lv <= lv && !q.done.includes(x.id));
+  return m && can(m, q, lv, ok) ? m : null;
 }
-// có việc mới chờ Lina nghĩ ra không: { main, daily }
-export function pending(q, lv, day) {
-  return { main: nextMain(q, lv), daily: !!(q.daily && q.daily.day === day && !q.daily.seen && q.daily.list.length) };
+// việc phụ chờ Lina nghĩ ra
+export const nextSide = (q, lv, ok) => MAIN.filter((m) => m.side && can(m, q, lv, ok) && !(q.side || []).some((p) => p.id === m.id));
+// có việc mới chờ Lina nghĩ ra không: { main, side, daily }
+export function pending(q, lv, day, ok) {
+  const main = nextMain(q, lv, ok), side = nextSide(q, lv, ok);
+  return { main: main || side[0] || null, side, daily: !!(q.daily && q.daily.day === day && !q.daily.seen && q.daily.list.length) };
 }
 // Lina nghĩ xong thì nhận việc. Trả { q, got: [id các nhiệm vụ vừa nhận] }
-export function accept(q, lv, day) {
-  const p = pending(q, lv, day), got = [];
+export function accept(q, lv, day, ok) {
+  const p = pending(q, lv, day, ok), got = [], m = nextMain(q, lv, ok);
   let out = q;
-  if (p.main) { out = { ...out, cur: { id: p.main.id, step: 0, n: 0 } }; got.push(p.main.id); }
+  if (m) { out = { ...out, cur: { id: m.id, step: 0, n: 0 } }; got.push(m.id); }
+  if (p.side.length) { out = { ...out, side: [...(out.side || []), ...p.side.map((x) => ({ id: x.id, step: 0, n: 0 }))] }; got.push(...p.side.map((x) => x.id)); }
   if (p.daily) { out = { ...out, daily: { ...out.daily, seen: true } }; got.push(...out.daily.list.map((d) => d.id)); }
   return { q: out, got };
+}
+// chapter của cấp n đã xong chưa (mọi main quest cấp n trừ việc phụ đã xong). Điều kiện thêm (thắng Coco…) game tự kiểm.
+export const mainsDone = (q, n) => MAIN.filter((m) => m.lv === n && !m.side).every((m) => q.done.includes(m.id));
+// ván cũ đã qua cấp n theo follower (trước khi có chapter): coi như xong mọi main quest cấp < lv, không thưởng gì thêm
+export function catchUp(q, lv) {
+  const add = MAIN.filter((m) => m.lv < lv && !q.done.includes(m.id)).map((m) => m.id);
+  if (!add.length) return q;
+  return { ...q, done: [...q.done, ...add], cur: q.cur && add.includes(q.cur.id) ? null : q.cur, side: (q.side || []).filter((p) => !add.includes(p.id)) };
 }
 
 // Sáng mới: đặt nhiệm vụ ngày (ids do game chọn ở 4.3). Bỏ qua ngày cũ không bị phạt.
@@ -121,6 +183,7 @@ export function startDay(q, day, ids) {
 export function active(q, day) {
   const out = [];
   if (q.cur) { const d = questById(q.cur.id); out.push({ quest: d, kind: "main", step: q.cur.step, n: q.cur.n, stepDef: d.steps[q.cur.step] || null, done: false }); }
+  for (const p of q.side || []) { const d = questById(p.id); out.push({ quest: d, kind: "side", step: p.step, n: p.n, stepDef: d.steps[p.step] || null, done: false }); }
   if (q.daily && q.daily.day === day && q.daily.seen) for (const p of q.daily.list) {
     const d = questById(p.id); out.push({ quest: d, kind: "daily", step: p.step, n: p.n, stepDef: d.steps[p.step] || null, done: p.done });
   }
@@ -130,26 +193,46 @@ export function active(q, day) {
 const matches = (step, ev) => step && step.on === ev.type &&
   Object.entries(step.match || {}).every(([k, v]) => (Array.isArray(v) ? v.includes(ev[k]) : ev[k] === v));
 
-// bước tiến một nhịp; trả { p (tiến độ mới), moved, finished }
+// bước tiến một nhịp; trả { p (tiến độ mới), moved, finished, passed: bước vừa xong | null }
 function advance(def, p, ev) {
   const step = def.steps[p.step];
-  if (!matches(step, ev)) return { p, moved: false, finished: false };
+  if (!matches(step, ev)) return { p, moved: false, finished: false, passed: null };
   const n = p.n + 1;
-  if (n < (step.n || 1)) return { p: { ...p, n }, moved: true, finished: false };
+  if (n < (step.n || 1)) return { p: { ...p, n }, moved: true, finished: false, passed: null };
   const next = { ...p, step: p.step + 1, n: 0 };
-  return { p: next, moved: true, finished: next.step >= def.steps.length };
+  return { p: next, moved: true, finished: next.step >= def.steps.length, passed: step };
 }
+// cảnh thoại sau bước vừa xong (theo thắng/thua nếu là trận đấu): mã cảnh | null
+export const sceneAfter = (step, ev) => (!step ? null : ev.type === "duel" && (step.afterWin || step.afterLose) ? (ev.win ? step.afterWin : step.afterLose) || null : step.after || null);
 
-// Game báo một việc vừa xảy ra. Trả { q, moved: bool, finished: [{ quest, kind, reward }], big: quà lớn | null }.
+// Game báo một việc vừa xảy ra. Trả { q, moved: bool, finished: [{ quest, kind, reward }], big: quà lớn | null, scenes: [mã cảnh] }.
 // Thưởng chỉ báo ra; game tự cộng (xu, follower, vải) và tự ghi ván.
+// Bước đấu có cả afterLose mà người chơi thua (ev.win false) thì cảnh thua vẫn diễn dù bước không qua (việc phụ đấu lại Coco).
 export function report(q, ev, day) {
   let out = q, moved = false, big = null;
-  const finished = [];
+  const finished = [], scenes = [];
   if (out.cur) {
     const def = questById(out.cur.id), r = advance(def, out.cur, ev);
     if (r.moved) moved = true;
+    const sc = sceneAfter(r.passed, ev); if (sc) scenes.push(sc);
     if (r.finished) { out = { ...out, cur: null, done: [...out.done, def.id] }; finished.push({ quest: def, kind: "main", reward: def.reward }); }
     else if (r.moved) out = { ...out, cur: r.p };
+  }
+  if ((out.side || []).length) {
+    const keep = [];
+    for (const p of out.side) {
+      const def = questById(p.id), r = advance(def, p, ev);
+      const sc = sceneAfter(r.passed, ev); if (sc) scenes.push(sc);
+      if (!r.moved) {   // trận thua ở bước "phải thắng": không qua bước, vẫn diễn cảnh thua
+        const st = def.steps[p.step];
+        if (ev.type === "duel" && st && st.on === "duel" && st.afterLose && !ev.win && st.match?.rival === ev.rival) scenes.push(st.afterLose);
+        keep.push(p); continue;
+      }
+      moved = true;
+      if (r.finished) { out = { ...out, done: [...out.done, def.id] }; finished.push({ quest: def, kind: "main", reward: def.reward }); }
+      else keep.push(r.p);
+    }
+    out = { ...out, side: keep };
   }
   if (out.daily && out.daily.day === day && out.daily.seen) {
     let changed = false;
@@ -170,7 +253,7 @@ export function report(q, ev, day) {
       }
     }
   }
-  return { q: out, moved, finished, big };
+  return { q: out, moved, finished, big, scenes };
 }
 
 // ô thẻ chuỗi: đã đóng mấy ô trong vòng 7 hiện tại (vừa đủ 7 thì hiện đủ 7)
