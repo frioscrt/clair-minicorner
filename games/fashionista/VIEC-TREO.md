@@ -6,6 +6,8 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+**Lộ trình dài hạn dạng checklist (07/12): `LO-TRINH.md`** (đã xong, còn dở Đợt 3, các đợt mới 4–10: nhiệm vụ thay hướng dẫn, quán cà phê + buff, thành tựu, sự kiện + set giới hạn, gacha, cày dài, bản đồ mới). Đầu phiên xem cả file đó.
+
 Thứ tự làm, **mỗi dòng một phiên**:
 
 **Kế hoạch 10 phiên vẽ đồ đã xong (05/12, Phiên 10 = PR #26): kho đủ 514/514 món.** Việc tiếp theo, mỗi dòng một phiên:

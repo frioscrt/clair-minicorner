@@ -1,0 +1,113 @@
+# Lộ trình Fashionista (checklist)
+
+Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, cái gì làm sau. Viết 07/12/2026 từ `VIEC-TREO.md` + ý mới Clair đưa cùng ngày.
+
+- `VIEC-TREO.md` vẫn là chỗ ghi chi tiết (phương án đã chốt, bàn giao, đã bác). File này chỉ là danh sách việc theo thứ tự.
+- Mỗi dòng `- [ ]` ở đợt mới là **một phiên** (to quá thì chia đôi). Làm xong đổi `- [x]`, ghi số PR.
+- Dòng **Cần chốt** là chỗ Clair phải chọn trước khi làm. Đầu đợt, Claude đưa 2–3 phương án, Clair chọn, rồi ghi phương án vào "Phương án đã chốt" trong `VIEC-TREO.md`.
+- Thứ tự các đợt mới (4 → 10) là Claude đề xuất, Clair đổi được.
+- Luật cũ vẫn giữ cho mọi đợt mới: không thanh năng lượng, không phạt khi bỏ việc (trừ ca part-time), đồng hồ chạy khi chơi; hình mới thì nhờ ChatGPT vẽ tham khảo trước rồi Claude vẽ lại bằng code; không emoji hệ thống trong game.
+
+---
+
+## Phần 1. Đã xong (nền của game)
+
+- [x] Chốt game: tên Fashionista, thành phố Port Lumi, Lina, nét pixel anime vẽ bằng code (23/11–05/12)
+- [x] Phòng thử đồ, đổi màu, lưu look (05/12)
+- [x] Dáng nửa chibi + bộ 48 biểu cảm vẽ sẵn (05/12)
+- [x] Kho đồ đủ 514/514 món, 10 phiên vẽ (05/12, xong ở PR #26)
+- [x] Cuộc sống Mốc 1–6: màn ngang, đồng hồ, ngủ, sao lưu · lịch 4 mùa, lễ, quà mỗi sáng · ra phố, tiệm · NPC Mira, Rose, Kai có giờ giấc + tim · trang trí căn hộ, Maple Lane, Lumi Home · mua Maple House (05–06/12)
+- [x] Đợt 1: 10 buổi chụp với Kai (06/12)
+- [x] Đợt 2: đấu 5 đối thủ ở Lumi Runway (PR #55)
+- [x] Phòng trưng bày ảnh (PR #52) · Phòng may + bản vẽ (PR #57)
+- [x] Bản đồ Port Lumi (PR #71)
+- [x] Lina đi bộ + 6 pose, chọn dáng và biểu cảm sau khi chụp (PR #64)
+- [x] Vẽ lại căn hộ + nội thất (PR #66), phố chính (PR #73)
+- [x] Icon thanh trên (PR #90) · sửa lag đi bộ + ảnh Innex mờ (PR #105)
+- [x] Đợt 3, 3.1 follower + cấp + Đăng bài + bảng trend
+- [x] Đợt 3, 3.2 chỉ số đồ Sweet/Chic/Cool + Dreamy, Runway có Sức hút
+- [x] Đợt 3, 3.3 vào trong tiệm, lục giá · 3.3a sảnh Lumi Runway · 3.3b Lumi Sparkle + Lumi Curl (PR #90)
+- [x] Đợt 3, 3.3c điện thoại mới (PR #94) + làm thêm Lumis Café (PR #97) + Boutique, Sparkle, Curl (PR #99)
+- [x] Đợt 3, 3.4 Vintage Market: phố, Velvet Attic, Tick Tock Shoes, Hazel · Margaret · nhà đấu giá (PR #117)
+- [x] Đợt 3, 3.5a Boho Beach: phố, Sunny Driftwood, Sandy Toes, Willow (PR #122)
+- [x] Đợt 3, 3.5b đối thủ khu Sienna + dò rương trên bãi (PR #125)
+- [x] Đợt 3, 3.6 Glass Office: phố, The Tailored, Audrey · Celeste + hộp quà nhãn hàng (PR #126, #127)
+- [x] Đợt 3, 3.7 Neon Y2K: phố, Pixel Pop, Roxy · Nova + đêm diễn theo chủ đề (PR #128)
+
+## Phần 2. Còn dở của Đợt 3 và việc treo cũ
+
+- [ ] **3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết** (đấu 5 người mạnh nhất, Lina lên bìa tạp chí, pháo hoa, rồi chơi tiếp mãi). Việc kế tiếp.
+- [ ] Clair duyệt các tên và số tạm Claude đặt: Sienna, Celeste, Nova, Roxy, Momo, Pixel Pop, 5 nhãn hàng; tỉ lệ rương, hộp quà, quà đêm diễn.
+- [ ] Vẽ lại cảnh còn lại, mỗi tờ một phiên: 3 Maple Lane → 6 Maple House → 7 phòng may → 8 trưng bày → 9 ba phông nhỏ → 10 phông ảnh chụp → 1 bản đồ (vẽ cuối). Giữ bản cũ, Clair chọn ở Hình cảnh.
+  - **Cần chốt:** dùng bộ 15 ảnh mới (`tham-khao/canh-2/`) thay bộ cũ cho các tờ chưa vẽ không.
+- [ ] Rương, hộp quà, sân khấu đêm diễn đang vẽ tạm: chỉnh lại khi có ảnh tờ 15–17.
+- [ ] Bản đồ có ban đêm.
+- [ ] NPC trông khác Lina: Clair nhờ ChatGPT vẽ từng NPC, Claude vẽ lại bằng code.
+- [ ] Thay nốt emoji còn trong vài câu chữ.
+- [ ] Biểu cảm còn thiếu tư thế tay (chống cằm, che miệng…) và góc nghiêng.
+- [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào).
+
+---
+
+## Đợt 4. Nhiệm vụ thay hướng dẫn
+
+Ý Clair (07/12): bỏ kiểu hướng dẫn khô khan. NPC nói chuyện rồi giao nhiệm vụ. Mỗi ngày 1–2 nhiệm vụ ngày (daily quest). Lên cấp thì có vài nhiệm vụ chính (main quest) của cấp đó, thay cho đoạn giới thiệu: khu mới mở thì main quest dẫn Lina tới khu đó, vào tiệm này tiệm kia, gặp NPC này NPC kia, thay vì ghi chữ "chỗ này để làm gì, có gì". Fashionista chưa có hướng dẫn chơi lần đầu, nên main quest cấp 1 chính là phần hướng dẫn của game.
+
+- [ ] 4.1 Khung nhiệm vụ: sổ nhiệm vụ (trong điện thoại hoặc Menu), thoại NPC giao việc, dấu chỉ đường trên phố và bản đồ, báo xong + nhận thưởng; ván cũ không bị mất gì.
+- [ ] 4.2 Main quest cấp 1, làm phần hướng dẫn: Mira đón Lina, dẫn qua tủ đồ, phố chính, Lumi Boutique, gặp Rose và Kai, buổi chụp đầu, đăng bài đầu.
+- [ ] 4.3 Nhiệm vụ ngày: 1–2 việc mỗi sáng lấy từ các việc đã có (đăng bài bắt trend, chụp với Kai, thắng một trận Runway, lục một giá, nói chuyện NPC, mặc bộ hợp gu ai đó, may một món…). Bỏ qua không bị phạt.
+- [ ] 4.4 Main quest cấp 2–5: mỗi khu (Vintage Market, Boho Beach, Glass Office, Neon Y2K) một chuỗi: tới khu, vào hai tiệm, gặp NPC bạn mới, thử trò riêng của khu (đấu giá, đào rương, hộp quà, đêm diễn), xem áp phích đối thủ khu.
+- [ ] 4.5 Main quest cấp 6 dẫn vào Fashion Week (làm sau 3.8).
+- **Cần chốt:** sổ nhiệm vụ đặt ở đâu · thưởng nhiệm vụ ngày (xu, follower, vải, điểm gì riêng) · ván đang chơi giữa chừng thì main quest các cấp đã qua tính sao (tự xong hay vẫn hiện để làm lại lấy thưởng) · nhiệm vụ ngày có chuỗi điểm danh không.
+
+## Đợt 5. Lina làm khách ở quán cà phê: món ăn uống + buff
+
+Ý Clair (07/12): quán bán cà phê, trà sữa, bánh. Món mua về dùng để làm nhiệm vụ, tặng NPC cho thân hơn, hoàn thành thành tựu, hoặc có buff trong ngày, ví dụ Lina đi nhanh hơn (hiện Lina đi bộ khá chậm; đồng hồ vẫn chạy như cũ, chỉ hôm nào uống món đó thì Lina đi nhanh hơn chút tới hết ngày).
+
+- [ ] 5.1 Quầy gọi món ở Lumis Café khi Lina là khách (khác lúc đi làm ca): thực đơn cà phê, trà sữa, bánh; giá xu; món mua xong vào túi đồ.
+- [ ] 5.2 Buff trong ngày: mỗi món một tác dụng tới lúc đi ngủ, ví dụ đi nhanh hơn, lục giá tốn ít giờ hơn, thêm follower khi đăng bài, tim NPC lên nhanh hơn. Thanh trên hiện icon buff đang có.
+- [ ] 5.3 Tặng món cho NPC: mỗi NPC thích vài món, tặng đúng món thì thêm tim; có câu thoại riêng.
+- [ ] 5.4 Gắn món vào nhiệm vụ (Đợt 4: "mang trà sữa cho Kai") và thành tựu (Đợt 6: "thử hết thực đơn").
+- **Cần chốt:** thực đơn bao nhiêu món, tên món · buff có cộng dồn không, mỗi ngày dùng mấy món · món để dành qua ngày hay phải dùng trong ngày · Lumis Café đổi thực đơn theo mùa không · có thêm quầy bánh/trà sữa riêng ở khu khác không.
+
+## Đợt 6. Thành tựu
+
+- [ ] 6.1 Trang thành tựu (Menu hoặc Trang cá nhân): nhóm Sưu tập (đủ một bộ, đủ một style, đủ một ô), Thời trang (thắng hết đối thủ, 30 sao chụp ảnh), Cuộc sống (mua Maple House, đủ tim với một NPC, thử hết thực đơn), Làm thêm (lên cấp việc ở từng tiệm)…
+- [ ] 6.2 Thưởng: xu, follower, danh hiệu, và bản vẽ món rất hiếm cho phòng may (việc treo cũ của Clair 06/12).
+- **Cần chốt:** thưởng loại gì · có danh hiệu hiện trên Trang cá nhân không · số thành tựu đợt đầu.
+
+## Đợt 7. Hệ thống sự kiện + set đồ giới hạn theo chủ đề
+
+Ý Clair (07/12): game có sự kiện đều đặn, kèm vài set đồ giới hạn theo chủ đề để dành cho sự kiện. Đã có sẵn: 4 lễ trên lịch (Tết, Beach Day, Halloween, Giáng sinh) mới chỉ có lời chào; 85 món giới hạn (fantasy, theo mùa, Halloween); tag Dreamy để sự kiện đòi "ít nhất x món Dreamy".
+
+- [ ] 7.1 Khung sự kiện: sự kiện có ngày bắt đầu, ngày kết thúc theo lịch trong game, banner trên Innex, nhiệm vụ sự kiện riêng, phần thưởng theo mốc điểm sự kiện.
+- [ ] 7.2 Sự kiện lễ đầu tiên gắn vào lễ đã có trên lịch (ví dụ Halloween: đấu Runway đề hoá trang, đòi món Dreamy, thưởng đồ Halloween).
+- [ ] 7.3 Set giới hạn mới theo chủ đề: Clair chọn chủ đề → prompt ChatGPT một tờ cho mỗi set → Claude vẽ lại bằng code, mỗi set một phiên.
+- [ ] 7.4 Lịch xoay vòng sự kiện để năm sau (28 ngày một năm) vẫn có việc, set cũ quay lại hoặc không.
+- **Cần chốt:** chủ đề các set đầu (ví dụ cổ tích, đại dương, lễ hội hoa…) và mỗi set mấy món · sự kiện theo ngày trong game hay theo ngày thật · lỡ sự kiện thì set có quay lại không · điểm sự kiện kiếm bằng gì.
+
+## Đợt 8. Gacha đồ
+
+- [ ] 8.1 Máy quay đồ (vị trí, hình máy, hiệu ứng mở): quay ra món theo bảng tỉ lệ thường / hiếm / rất hiếm, trùng món thì đổi thành thứ khác.
+- [ ] 8.2 Banner gacha theo sự kiện: set giới hạn của Đợt 7 có banner riêng trong thời gian sự kiện.
+- **Cần chốt:** quay bằng gì (xu, vé quay kiếm từ nhiệm vụ/thành tựu, hay cả hai) · có bảo hiểm (quay đủ n lần chắc ra món hiếm) không · trùng món đổi thành gì · mỗi ngày có lượt miễn phí không. Không có tiền thật.
+
+## Đợt 9. Cày dài hạn sau cấp 6
+
+Ý Clair (07/12): muốn game chơi dài, cày cuốc được.
+
+- [ ] 9.1 Sau cảnh kết: cấp tiếp theo hoặc hạng mùa, đối thủ tiếp tục lên cấp, Fashion Week mỗi năm trong game.
+- [ ] 9.2 Mục tiêu sưu tập dài: phần trăm kho đồ, bộ sưu tập theo style, thành tựu bậc cao.
+- [ ] 9.3 Việc làm thêm ở chỗ khác (việc treo cũ của Clair 06/12): nông trại (Sunny Farm), tư vấn phối đồ ở tiệm quần áo, làm tóc ở salon; hai việc sau có thể tách thành game nhỏ riêng trên Mini Corner.
+- **Cần chốt:** sau cấp 6 cày bằng gì (cấp mới, hạng, mùa giải) · có cân lại số follower/xu cho chơi lâu không.
+
+## Đợt 10. Bản đồ mới (khi nào thích thì làm)
+
+- [ ] Khu hoặc thành phố mới mở thêm trên bản đồ, mỗi khu theo khuôn Đợt 3: phố, tiệm, NPC, đối thủ, trò riêng, main quest dẫn vào.
+- **Cần chốt:** khu gì, mở bằng gì.
+
+---
+
+## Ghi lại để sau (chưa xếp đợt)
+
+- Đồ giới hạn bộ nào may được (Clair quyết từng bộ, thêm vào `SEW_LIMITED`).
