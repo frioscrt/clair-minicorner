@@ -53,7 +53,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 
 Mỗi chapter có ba việc chung: **viết nháp** truyện và thoại (Claude viết, Clair duyệt) → **cảnh mở đầu** pixel động cả màn hình + bảng "Chapter N: …" → **dựng chuỗi main quest** trong game. Kèm theo là hệ thống mà truyện chapter đó giới thiệu. Tên chapter 2–6 đang để tạm theo tên khu, đặt lại lúc viết nháp.
 
-- **Chưa xong chapter vẫn lên cấp** (Claude để tạm 07/12, chờ Clair): follower đủ thì lên cấp và mở chapter mới như cũ, chapter cũ làm tiếp song song, không ai bị kẹt.
+- **Lên cấp cần đủ hai điều kiện: xong chapter của cấp đang ở + đủ follower** (Clair chốt 07/12). Đủ follower mà chưa xong chapter thì chặn lại, follower vẫn cộng dồn bình thường; xong chapter thì lên cấp ngay (nếu đã đủ follower). Cần sửa code cấp (`levelOf` ở `song/mang.js`) khi làm C1.3, và dòng nhắc nên cho người chơi biết đang chờ xong chapter.
 
 ### Chapter 1 · Hello, Port Lumi (cấp 1, phố chính + Maple Lane)
 
