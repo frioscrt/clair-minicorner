@@ -43,7 +43,8 @@ for (let i = 0; i < 3; i++) { const r = S.convoStep(c); c = r.story; sent.push(r
 eq("Coco nhắn 3 tin rồi tới lượt Lina", [sent, S.convoNext(c)], [["coco1", "coco2", "coco3"], { who: "me", id: "cocoMe" }]);
 const fin = S.convoStep(c);
 eq("Lina đáp xong thì hết cuộc nhắn", [fin.done, fin.story.convo], ["coco1", null]);
-eq("mọi mã tin trong CONVOS có số", Object.values(S.CONVOS).every((C) => C.lines.every(([, id]) => S.msgNo(id) >= 0)), true);
+eq("mọi mã tin trong CONVOS có số", Object.values(S.CONVOS).every((C) => C.lines.every(([, id]) => [id].flat().every((x) => S.msgNo(x) >= 0)) && (!C.also || S.msgNo(C.also[1]) >= 0)), true);
+eq("mọi nhánh lựa chọn có cuộc nhắn", Object.values(S.CONVOS).every((C) => !C.choice || C.choice.every((id) => S.CONVOS[id])), true);
 
 // ---------- cả Chapter 1 trên lớp tính ----------
 // mô phỏng: game báo việc → report + noteEvent; chuyện tự xảy ra (TRIGGERS) chạy ngay; Lina nhận mọi việc mới tới.
@@ -95,6 +96,59 @@ eq("thua: trước trận thắng thì chưa xong chapter", (() => { const q = {
 const old = Q.catchUp({ ...Q.defaultQuests(), done: ["lv1Mira", "lv1Rose", "lv1Kai", "lv1Post"] }, 2);
 eq("ván cũ cấp 2: mọi việc cấp 1 coi như xong", Q.mainsDone(old, 1), true);
 eq("ván cũ cấp 1 giữ nguyên", Q.catchUp({ ...Q.defaultQuests(), done: ["lv1Mira"] }, 1).done, ["lv1Mira"]);
+
+// ---------- Chapter 2 (Đoạn 2–8) trên lớp tính: tiếp từ ván vừa xong Chapter 1, lên cấp 2 ----------
+function play2(loseFirst, pick, monday) {
+  let q = W.q, s = W.s, day = 4, min = 8 * 60, place = "street", weekday = monday ? 0 : 2;
+  const ctx = () => ({ story: s, lv: 2, day, min, weekday, season: "spring", place, done: (id) => q.done.includes(id), chapterDone: (n) => n === 1, hearts: () => 0 });
+  const ok = (w) => S.check(w, ctx());
+  const scenes = [], thinks = [];
+  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const tick = () => {
+    for (let k = 0; k < 6; k++) {
+      for (const t of S.dueTriggers(s, ctx())) {
+        if (t.convo && s.convo) continue;
+        s = S.setFlag(s, "t_" + t.id, day);
+        if (t.think) thinks.push(t.think);
+        if (t.convo) {
+          s = S.startConvo(s, t.convo);
+          while (s.convo) {
+            const nx = S.convoNext(s);
+            if (nx && Array.isArray(nx.id)) { s = S.convoChoose(s, pick); continue; }
+            const r = S.convoStep(s); s = r.story;
+            if (r.done) { s = S.setFlag(s, "convo_" + r.done, day); if (S.CONVOS[r.done].end) s = S.setFlag(s, S.CONVOS[r.done].end, day); }
+          }
+        }
+      }
+      if (Q.pending(q, 2, day, ok).main) { q = Q.accept(q, 2, day, ok).q; ev({ type: "go", place }); }   // như game: nhận việc xong thì bước "tới chỗ" đang đứng tự xong
+    }
+  };
+  const go = (e) => { if (e.type === "go") place = e.place; ev(e); tick(); };
+  go({ type: "go", place: "vmarket" });
+  const mondayWait = monday ? !q.cur : null;
+  if (monday) { weekday = 1; day++; tick(); }
+  go({ type: "talk", npc: "hazel" });
+  go({ type: "go", place: "vclothes" }); go({ type: "buy", place: "vclothes" });   // mua ở Velvet Attic trước khi ghé Tick Tock: chưa tính
+  go({ type: "go", place: "vmarket" }); go({ type: "go", place: "vshoes" }); go({ type: "buy", place: "vshoes" });
+  go({ type: "go", place: "vmarket" });
+  go({ type: "go", place: "runway" }); go({ type: "duel", rival: "margaret", win: !loseFirst });
+  if (loseFirst) { day++; tick(); go({ type: "duel", rival: "margaret", win: true }); }
+  go({ type: "go", place: "auction" }); go({ type: "auction", won: true, win: true });
+  go({ type: "talk", npc: "rose" }); go({ type: "book", job: "boutique" });
+  day++; min = 9 * 60; tick();
+  go({ type: "shift", job: "boutique" });
+  return { q, s, scenes, thinks, mondayWait, done: Q.mainsDone(q, 2) && S.check(S.chapterOf(2).need, ctx()) };
+}
+const C2 = play2(false, 1, false);
+eq("Chapter 2 thắng ngay: xong chapter", C2.done, true);
+eq("Chapter 2: cảnh thoại đúng thứ tự", C2.scenes, ["c2Market", "c2Yena", "c2Daizy", "c2Margaret", "c2MargWin", "c2AuHall", "c2AuWin", "c2Paid"]);
+eq("Chapter 2: Margaret đăng bài + Mira nhắn xong", [!!S.flag(C2.s, "t_c2Marg"), !!S.flag(C2.s, "convo_marg")], [true, true]);
+eq("Chapter 2: sáng hôm ca đầu Hazel nhắn, chọn B → cờ c2B + pick", [!!S.flag(C2.s, "c2B"), S.flag(C2.s, "pick_sos"), !!S.flag(C2.s, "c2A")], [true, 2, false]);
+const C2c = play2(true, 2, true);
+eq("Chapter 2 thua Margaret: có đấu lại, vẫn xong", [C2c.q.done.includes("c2Rematch"), C2c.done], [true, true]);
+eq("Chapter 2 thứ Hai: chưa nhận việc gặp Hazel, Lina nghĩ chợ nghỉ", [C2c.mondayWait, C2c.thinks.includes("c2Monday")], [true, true]);
+eq("Chapter 2 chọn C: nhờ Mira", !!S.flag(C2c.s, "c2C"), true);
+eq("chọn câu khi không phải lúc chọn thì không đổi gì", S.convoChoose(S.defaultStory(), 0), null);
 
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);
