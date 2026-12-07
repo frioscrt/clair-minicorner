@@ -6,6 +6,8 @@
 import { RH, B } from "./phong.js";
 import { pixText, pixWidth } from "./pho.js";
 import { R, P, E, ramp, box, inset, ball, glass, heart, put } from "./ve.js";
+import { artOf } from "./ban-ve.js";
+import { NEW_BOARD, NEW_BOARD_SPOT, CAT_BULBS, drawHallFwNew } from "./san-dien-moi.js";
 
 export const FWHW = 1040;
 export const FWH_WALK = [24, 830];
@@ -20,6 +22,7 @@ export const FWH_SPOTS = {
 };
 // 3 ô ảnh đối thủ trên bảng (toạ độ thế giới)
 export const BOARD = [0, 1, 2].map((i) => ({ x: 728 + i * 46, y: 46, w: 40, h: 56 }));
+const OLD_BOARD = BOARD.map((b) => ({ ...b })), OLD_BOARD_SPOT = { ...FWH_SPOTS.fwboard };
 export const PLATE = { x: 1008, y: 156 };      // bảng tên dưới cúp
 
 const PLUM = "#6a3a5a", VELVET = "#7a3a62", GOLD = "#ffd86b", GOLDD = "#d9a441", PINK = "#ffc2d1", HOT = "#ff8fab", CREAM = "#fff6ea",
@@ -120,7 +123,12 @@ function judgesFront(g) {
 }
 
 // hai lớp tĩnh: back (sau giám khảo) và front (mặt bàn trước giám khảo)
-export function drawHallFw() {
+// ver: "new" = bản vẽ lại theo tờ 18 (song/san-dien-moi.js, bảng THIS SUNDAY dời sang trái), "old" = bản cũ bên dưới
+export function drawHallFw(ver = artOf("fw")) {
+  const nw = ver === "new";
+  (nw ? NEW_BOARD : OLD_BOARD).forEach((b, i) => Object.assign(BOARD[i], b));
+  Object.assign(FWH_SPOTS.fwboard, nw ? NEW_BOARD_SPOT : OLD_BOARD_SPOT);
+  if (nw) return drawHallFwNew();
   const mk = () => { const c = document.createElement("canvas"); c.width = FWHW; c.height = RH; return c; };
   const back = mk(), g = back.getContext("2d");
   curtains(g); runway(g); doors(g);
@@ -149,6 +157,7 @@ export function drawHallBoard(g, cam, rivals, champ, now) {
 export function drawHallLight(g, cam, now) {
   g.save(); g.translate(-cam, 0);
   const on = Math.floor(now / 500);
+  if (artOf("fw") === "new") { CAT_BULBS.forEach(([x, y], i) => R(g, x - 1, y - 1, 4, 3, ((i >> 1) + on) % 3 ? "#ff8fab" : "#fff1a8")); g.restore(); return; }
   LAMP_ROW.forEach((x, i) => { const c = (i + on) % 3 ? "#ff8fab" : "#fff1a8"; R(g, x, 166, 4, 2, c); R(g, x, 192, 4, 2, c); });
   g.restore();
 }
