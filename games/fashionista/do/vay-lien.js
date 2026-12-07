@@ -1,6 +1,6 @@
 // Đồ liền một mảnh (ô "dress"): váy liền, quần yếm, jumpsuit. Mặc vào thì cởi áo và quần/váy.
 // overTop: true = mặc chồng ngoài áo (quần yếm), áo vẫn giữ và được vẽ trước.
-import { mask, ellipse, poly, paint, sym, L2, union, legPart, sleeves, torsoMask, stroke, flipX, ink } from "../dang.js";
+import { mask, ellipse, poly, paint, sym, L2, union, legPart, sleeves, torsoMask, stroke, flipX, ink, onForearm } from "../dang.js";
 import { minus, ramp, dot, W, H } from "../hd.js";
 import { legs, rect, belt } from "./quan.js";
 import { hl, vl, area, and, tint, NECK, coatM, arms, shirtCollar, roundCollar, hood, standCollar, strings, btnLines, btns, ribbon, lapels } from "./ao.js";
@@ -291,7 +291,7 @@ export const dress = {
       paint(cv, s.m, c, { R: 5, group: "dress", lines: folds(s, spread(6, 0.8), { a: 6, hi: 4 }) });
       lace(cv, s, c2, 3.2, 1.1, 2.4);
       arms(cv, c, { r0: 4.8, r1: 4.6, t: 1, puff: 1.05 });
-      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) ellipse(cuff, x, 87.5, 1.5, 1.8);
+      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) { const [cx, cy] = onForearm([[x, 87.5]])[0]; ellipse(cuff, cx, cy, 1.5, 1.8); }
       paint(cv, cuff, c2, { R: 1, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 1, group: "cuffR" });
       const col = mask(); for (let x = 31.5; x <= 40.5; x += 1.8) ellipse(col, x, 49.8 + Math.abs(x - 36) * 0.18, 1.4, 2.1);
       paint(cv, col, c, { R: 1, group: "collar" });
@@ -529,7 +529,7 @@ export const dress = {
       const lac = []; for (let y = 58; y <= 70; y += 2) lac.push([34, y, 5], [35, y + 1, 5], [37, y + 1, 5], [38, y, 5]);
       frock(cv, c, { neck: NECK.crew(), sk: { hem: 86, hw: 12.4, bulge: 0.4, dip: 0.6 }, lines: [...lac, ...vl(33, 56, 71, 2), ...vl(39, 56, 71, 2)] });
       arms(cv, c, { r0: 5, r1: 4.4, t: 1, puff: 0.9 });
-      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) ellipse(cuff, x, 87.5, 1.5, 1.8);
+      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) { const [cx, cy] = onForearm([[x, 87.5]])[0]; ellipse(cuff, cx, cy, 1.5, 1.8); }
       paint(cv, cuff, c2, { R: 1, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 1, group: "cuffR" });
       const col = mask(); for (let x = 31.5; x <= 40.5; x += 1.8) ellipse(col, x, 49.6 + Math.abs(x - 36) * 0.15, 1.3, 1.9);
       paint(cv, col, c2, { R: 1, group: "collar" });
@@ -547,7 +547,7 @@ export const dress = {
       ink(cv, and(s.m, area((x, y) => { const d = s.hemAt(x) - y; return d > 1.6 && d < 3.2 && (Math.floor(x) + Math.floor(y)) % 3 === 0; })), c2, 1);
       paint(cv, poly(mask(), [[33, 55], [39, 55], [38.4, 71], [33.6, 71]]), c2, { R: 2, group: "panel", lines: btnLines(36, [58, 62, 66], 1) });
       arms(cv, c, { r0: 5, r1: 4.4, t: 1, puff: 1.05 });
-      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) ellipse(cuff, x, 87.5, 1.5, 1.8);
+      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) { const [cx, cy] = onForearm([[x, 87.5]])[0]; ellipse(cuff, cx, cy, 1.5, 1.8); }
       paint(cv, cuff, c2, { R: 1, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 1, group: "cuffR" });
       bowAt(cv, c2, 36, 71.6, 1.1);
       btns(cv, c3, [[36, 58], [36, 62], [36, 66]], 0.6);
@@ -654,7 +654,7 @@ export const dress = {
       paint(cv, rect(31.5, 54.5, 40.5, 55.8), c3, { R: 1, group: "ntrim" });
       paint(cv, poly(mask(), [[29.6, 69.6], [42.4, 69.6], [42.4, 71.6], [36, 73.6], [29.6, 71.6]]), c3, { R: 1, group: "waistT" });
       arms(cv, c, { r0: 4.8, r1: 4.2, t: 1, puff: 1.2 });
-      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) ellipse(cuff, x, 87.5, 1.5, 1.8);
+      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) { const [cx, cy] = onForearm([[x, 87.5]])[0]; ellipse(cuff, cx, cy, 1.5, 1.8); }
       paint(cv, cuff, c2, { R: 1, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 1, group: "cuffR" });
     },
   },

@@ -1,5 +1,5 @@
 // Áo (ô "top").
-import { mask, ellipse, poly, flipX, paint, sym, L2, torsoMask, sleeves, stroke, union, ink, ARM } from "../dang.js";
+import { mask, ellipse, poly, flipX, paint, sym, L2, torsoMask, sleeves, stroke, union, ink, ARM, onForearm, offForearm } from "../dang.js";
 import { ramp, minus, XF, W, H } from "../hd.js";
 import { tag } from "../the.js";
 
@@ -43,7 +43,7 @@ export function arms(cv, c, { r0 = 5.2, r1 = 4.2, t = 1, puff = 0, lines = [], b
   paint(cv, fm, c, { R: 4, group: "slR", lines: R });
   if (band) { const b = area(band); tint(cv, and(m, b), c2, "slL"); tint(cv, and(fm, b), c2, "slR"); }
   if (cuff) {
-    const y1 = 71 + 15 * t, cm = and(m, area((x, y) => y > y1 - cuff && y < y1 + 3));
+    const y1 = 71 + 15 * t, cm = and(m, area((x, y) => { y = offForearm([x, y])[1]; return y > y1 - cuff && y < y1 + 3; }));
     paint(cv, cm, cuffC || c, { R: 2, group: "cuffL" }); paint(cv, flipX(cm), cuffC || c, { R: 2, group: "cuffR" });
   }
   return m;
@@ -87,7 +87,7 @@ export const top = {
       for (let x = 30; x <= 42; x++) tl.push([x, 74, 2]);
       paint(cv, torsoMask(), c, { R: 6, group: "top", lines: tl });
       sleeves(cv, c, 5.2, 4, 1, 1, [[24, 66, 2], [25, 67, 2], [23, 74, 2], [24, 75, 2]]);
-      const cuff = poly(mask(), [[16.8, 83], [25.3, 83], [25.5, 87], [16.5, 87]]);
+      const cuff = poly(mask(), onForearm([[16.8, 83], [25.3, 83], [25.5, 87], [16.5, 87]]));
       paint(cv, cuff, c2, { R: 2, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 2, group: "cuffR" });
       const collar = sym(poly(mask(), [[26.5, 51], [33, 49.5], [36, 60], [31, 58], [27, 55]]));
       const cl = []; for (let i = 0; i < 6; i++) cl.push([28 + i, 53 + Math.round(i * 0.6), 4]);
@@ -239,7 +239,7 @@ export const top = {
       const fl = []; for (let y = 52; y <= 72; y++) fl.push([y % 3 === 0 ? 34 : 35, y, 2], [y % 3 === 0 ? 38 : 37, y, 2], [36, y, y % 3 === 1 ? 4 : 3]);
       torso(cv, c, { hem: 76, neck: NECK.crew(), lines: [...fl, ...hl(75)] });
       arms(cv, c, { r0: 5.2, r1: 4.2, t: 1, puff: 0.7 });
-      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) ellipse(cuff, x, 87.5, 1.5, 1.8);
+      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) { const [cx, cy] = onForearm([[x, 87.5]])[0]; ellipse(cuff, cx, cy, 1.5, 1.8); }
       paint(cv, cuff, c, { R: 1, group: "cuffL" }); paint(cv, flipX(cuff), c, { R: 1, group: "cuffR" });
       const col = mask(); for (let x = 31.5; x <= 40.5; x += 1.8) ellipse(col, x, 49.6 + Math.abs(x - 36) * 0.15, 1.3, 1.9);
       paint(cv, col, c, { R: 1, group: "collar" });

@@ -3,6 +3,15 @@ import { W, H, mask, ellipse, poly, stroke, mirror, flipX, clip, union, paint, r
 
 export const ARM = [[28, 54], [22.5, 71], [21, 86]];      // vai -> khuỷu -> cổ tay (tay trái; tay phải soi gương)
 export const HAND = [21, 90.5];
+// bo tay vẽ ở toạ độ cổ tay mặc định (21,86): khi tay đổi dáng (pose, chạy) thì xoay theo cẳng tay quanh cổ tay (07/12).
+// Tay ở dáng mặc định thì góc xoay = 0, hình y như cũ.
+const E0 = [22.5, 71], W0 = [21, 86];
+function turnAt(a0, b0, a1, b1) {
+  const u0 = Math.atan2(b0[1] - a0[1], b0[0] - a0[0]), u1 = Math.atan2(b1[1] - a1[1], b1[0] - a1[0]), c = Math.cos(u1 - u0), s = Math.sin(u1 - u0);
+  return ([x, y]) => { const dx = x - b0[0], dy = y - b0[1]; return [b1[0] + c * dx - s * dy, b1[1] + s * dx + c * dy]; };
+}
+export const onForearm = (pts) => pts.map(turnAt(E0, W0, ARM[1], ARM[2]));      // toạ độ mặc định -> theo tay hiện tại
+export const offForearm = (p) => turnAt(ARM[1], ARM[2], E0, W0)(p);             // ngược lại
 export const LEG = [[31, 80], [30.6, 104], [30.2, 130]];   // hông -> gối -> mắt cá
 export const both = (m) => union(m, flipX(m));
 export const legPart = (r0, r1, y0 = 0, y1 = H) => clip(both(stroke(mask(), LEG[0], LEG[1], LEG[2], r0, r1)), (x, y) => y >= y0 && y <= y1);

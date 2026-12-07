@@ -24,7 +24,20 @@ const CYCLE = [
 ];
 export const WALK_BOB = CYCLE.map((c) => c.bob);
 export const WALK_STEPS = [0, 4];                    // khung chạm đất (tiếng bước chân)
-const FAR = 0.82, LEAN = 1, FACE = 2.2;
+// chạy (07/12, Clair: chạm hai lần thì chạy): 6 khung × 70 ms, bước dài, có khung hai chân rời đất (nhún cao), ngả tới nhiều hơn
+export const RUN_FRAMES = 6, RUN_MS = 70;
+const RCYCLE = [
+  { base: "mid", far: 8, near: -8, bob: 0 },        // chân xa chạm đất phía trước
+  { base: "lift", far: 2, near: -4, bob: 2 },       // đạp đi, chân gần co lên
+  { base: "lift", far: -4, near: 4, bob: 4 },       // bay: hai chân rời đất
+  { base: "mid", far: -6, near: 6, bob: 0 },        // chân gần chạm đất phía trước
+  { base: "liftFar", far: -4, near: 2, bob: 2 },
+  { base: "liftFar", far: 4, near: -4, bob: 4 },
+];
+export const RUN_BOB = RCYCLE.map((c) => c.bob);
+export const RUN_STEPS = [0, 3];
+const FAR = 0.82;
+let LEAN = 1;
 
 // dời cẳng chân: mỗi nửa ảnh (trái / phải đường giữa x=36) dời ngang, dốc dần từ trên gối xuống mắt cá
 function shiftLegs(src, oL, oR, nearLeft, y0, y1) {
@@ -67,15 +80,18 @@ function turn(src, dir) {
   return out;
 }
 // 8 khung đi bộ cho một hướng (dir = 1 sang phải, -1 sang trái). Trả mảng 8 ảnh RGBA W×H.
-export function drawWalk(look = DEFAULT_LOOK, dir = 1) {
+// run = true: 6 khung chạy (tay co đánh mạnh, chân nhấc cao).
+export function drawWalk(look = DEFAULT_LOOK, dir = 1, run = false) {
   const lk = { ...DEFAULT_LOOK, ...look }, long = longSkirt(lk), nearLeft = dir === 1;
+  LEAN = run ? 3 : 1;
   // drawLina: walk 0 nhấc chân bên phải màn hình, 2 nhấc chân bên trái, 1 hai chân chụm
-  const pic = (f) => drawLina({ ...look, walk: f, dir, faceDx: FACE });
+  const pic = (f) => drawLina({ ...look, walk: f, dir, faceDx: run ? 2.4 : 2.2, run });
   const B = { mid: pic(1), lift: pic(nearLeft ? 2 : 0), liftFar: pic(nearLeft ? 0 : 2) };
   const knee = Math.round(XF.fwd(36, LEG[1][1])[1]), ankle = Math.round(XF.fwd(36, LEG[2][1])[1]);
-  return CYCLE.map((c) => {
+  const sw = run ? 3 : 2;
+  return (run ? RCYCLE : CYCLE).map((c) => {
     let a = B[c.base];
-    if (long) a = swayHem(a, Math.max(-2, Math.min(2, Math.round(-c.far / 3))) * dir, knee - 6, H - 2);
+    if (long) a = swayHem(a, Math.max(-sw, Math.min(sw, Math.round(-c.far / 3))) * dir, knee - 6, H - 2);
     else {
       const oFar = c.far * dir, oNear = c.near * dir;
       a = shiftLegs(a, nearLeft ? oNear : oFar, nearLeft ? oFar : oNear, nearLeft, knee - 5, ankle + 4);
