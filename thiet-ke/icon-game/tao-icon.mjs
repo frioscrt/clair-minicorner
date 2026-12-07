@@ -8,14 +8,15 @@ import fs from "fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
+// Clair chốt 07/12: Fashionista mặt Lina, Your Idol tim đôi, Café ly latte, Boutique túi mua sắm, Sparkle máy ảnh, Curl máy sấy.
 // src: lấy hình gì. bg: màu nền, sh: màu bóng đổ (cùng sắc nền, đậm hơn).
 const GAMES0 = {
   "fashionista":   { src: { lina: true },                                              bg: "#ffd3de", sh: "#f0a8bc" },
-  "your-idol":     { src: { mod: "/games/fashionista/song/icon-hud.js", key: "ICONS", id: "phone", pal: "own" }, bg: "#fff0b8", sh: "#f0cf78" },
+  "your-idol":     { src: { mod: "/games/lumi-sparkle/icon-trend.js", key: "TAG_ICONS", id: "date" }, bg: "#fff0b8", sh: "#f0cf78" },
   "lumis-cafe":    { src: { drink: "latte" },                                          bg: "#cdeff0", sh: "#8fd0d4" },
-  "lumi-boutique": { src: { mod: "/games/lumi-sparkle/icon-trend.js", key: "TAG_ICONS", id: "casual" }, bg: "#ffe3ec", sh: "#f2b6c8" },
-  "lumi-sparkle":  { src: { mod: "/games/lumi-sparkle/icon-trend.js", key: "TAG_ICONS", id: "sporty" }, bg: "#e6dcff", sh: "#c2b0f0" },
-  "lumi-curl":     { src: { mod: "/games/lumi-curl/icon.js", key: "ICONS", id: "cut" },  bg: "#d6f5e8", sh: "#9edcc4" },
+  "lumi-boutique": { src: { mod: "/games/lumi-boutique/icon.js", key: "ICONS", id: "prettyBags" }, bg: "#ffe3ec", sh: "#f2b6c8" },
+  "lumi-sparkle":  { src: { mod: "/games/lumi-sparkle/icon-trend.js", key: "TAG_ICONS", id: "vintage" }, bg: "#e6dcff", sh: "#c2b0f0" },
+  "lumi-curl":     { src: { mod: "/games/lumi-curl/icon.js", key: "ICONS", id: "dry" },  bg: "#d6f5e8", sh: "#9edcc4" },
 };
 
 // Thử phương án khác mà không ghi đè icon: XEM=/duong/dan.png GAMES='{"lumi-curl":{...}}' node tao-icon.mjs
