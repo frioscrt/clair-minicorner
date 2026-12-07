@@ -8,6 +8,8 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 **Lộ trình dài hạn dạng checklist (07/12): `LO-TRINH.md`** (đã xong, còn dở Đợt 3, các đợt mới 4–10: nhiệm vụ thay hướng dẫn, quán cà phê + buff, thành tựu, sự kiện + set giới hạn, gacha, cày dài, bản đồ mới). Đầu phiên xem cả file đó.
 
+**Đời sống ở Port Lumi (Clair chốt 07/12, Phương án B):** giá Maple House 1.500 → 4.500 xu, Madame Rose nhắc mua nhà ở Chapter 2, vườn hoa (hạt bán ở Lumi Home), sạp vải ở Vintage Market, chuyện đời thường có lựa chọn không có cách an toàn, bỏ nông trại. Việc L.1–L.10 xếp theo chapter trong `LO-TRINH.md` (Phần 3), luật ở Phần 4 "Đời sống" và "Mở khoá". Bản tư vấn: thư mục dự án `fashionista/tu-van-life-sim/bao-cao-phase-1-vi.md`.
+
 **Chapter 1 "Hello, Port Lumi" (4.2b): cốt truyện + thoại ĐÃ CHỐT 07/12.** Bản chốt đầy đủ EN/VI ở thư mục dự án `fashionista/chapter-1/nhap-chapter-1.md` (không nằm trong repo). Việc còn lại, mỗi dòng một phiên:
 - [x] Cảnh mở đầu pixel động cả màn hình (07/12, PR chờ Clair gộp): `song/mo-dau.js` (vẽ), `song/chu-mo-dau.js` (chữ), bài nhạc `duong` trong `song/am-nhac.js`. Ván mới chiếu ~24 giây rồi tấm bảng "Chapter 1: Hello, Port Lumi" (không dịch), chạm là vào game, Lina nghĩ việc đầu tiên. Ván cũ không chiếu; xem lại ở Menu > "Xem lại mở đầu". Trang chưa chạm lần nào thì dừng ở khung đầu, chờ "Chạm để bắt đầu" (để nhạc phát được). Tắt game giữa cảnh thì chưa lưu, lần sau chiếu lại. Ảnh ở thư mục dự án `fashionista/chapter-1/canh-mo-dau/`.
 - Đưa thoại vào chuỗi nhiệm vụ (sửa `song/nhiem-vu.js`, `song/chu-nhiem-vu.js`). Chapter giờ kéo dài 3 ngày, 8 đoạn: Mira (bạn quen qua Innex, lần đầu gặp ngoài đời) → thay đồ → **ăn sáng với Mira ở Lumis Café** (thay bước "Ra phố chính") → Rose (lục kệ) → Kai (chụp) → đăng bài → Coco bình luận rồi nhắn tin thách đấu → đấu ở Lumi Runway (**thua thì hôm sau đấu lại, phải thắng mới xong**) → về nhà chạm giường ngủ → ngày 2 Mira nhắn hỏi thu nhập (câu Lina soạn sẵn, chạm để gửi như xin nghỉ ca), **làm thêm khoá tới bước này**, tìm tin tuyển Lumis Café trên Innex, nhắn Mira nhận ca → ngày 3 đi ca, lấy lương mua một món ở Lumi Boutique, thay đồ, đăng bài → bảng "Hết Chapter 1". Cần thêm: Lina có câu đáp trong hội thoại, tin nhắn có câu đáp soạn sẵn, bước có rẽ nhánh thắng/thua.
@@ -51,7 +53,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
     - [x] 3.7b (07/12, cùng PR với 3.7a; xem Bàn giao gần nhất) đối thủ khu Nova (khung 4 bảng STREET STARS, mở cấp 5) + đêm diễn ở sân khấu TONIGHT. Cách chơi: **Clair chọn 07/12 "diễn đêm theo chủ đề"**: thứ Tư, thứ Sáu, thứ Bảy sân khấu mở 20–23h với một chủ đề; mặc đủ 2 món hợp chủ đề rồi chạm sân khấu để diễn, nhận 1 món đồ giới hạn; mỗi đêm một lần. (Đã gạt: sạp đồ giới hạn bán bằng xu ban đêm, săn tem đêm.)
   - [x] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết (07/12, PR chờ Clair gộp; xem Bàn giao gần nhất). **Clair chốt 07/12:** Fashion Week diễn ra mỗi Chủ nhật trong game, 3 vòng; thắng cả 3 thì tuần sau lên tin tức, tạp chí, nhận tiền giải; thua thì tin tức, áp phích, băng rôn, tạp chí hiện tên đối thủ thắng. (Đã gạt: đấu 5 vòng mỗi ngày một vòng, 5 vòng liền một tối, tuần lễ theo mùa.) Sau đó mới vẽ lại tờ 1 bản đồ.
   - Khu nào quá to cho một phiên (vẽ phố + vào trong tiệm + trò riêng) thì chia đôi.
-- [ ] 06/12 (Clair): sau làm thêm ở quán, tin tuyển dụng mở thêm việc ở nơi khác: làm ở nông trại (lấy code Sunny Farm), làm ở tiệm quần áo (tư vấn phối đồ cho khách), làm ở salon (làm tóc cho khách). Tư vấn phối đồ và làm tóc còn có thể tách thành game nhỏ riêng trên Mini Corner. Bàn khi làm xong Đợt 3.
+- [ ] 06/12 (Clair): sau làm thêm ở quán, tin tuyển dụng mở thêm việc ở nơi khác: ~~làm ở nông trại (lấy code Sunny Farm)~~ (07/12 Clair bỏ nông trại), làm ở tiệm quần áo (tư vấn phối đồ cho khách), làm ở salon (làm tóc cho khách). Tư vấn phối đồ và làm tóc còn có thể tách thành game nhỏ riêng trên Mini Corner. Bàn khi làm xong Đợt 3.
 - [x] 06/12 (Clair): vẽ lại icon xu, follower, điện thoại ở thanh trên (đang là emoji / chấm tròn). Clair chọn làm tờ ChatGPT trước: prompt ở thư mục dự án `fashionista/icon-thanh-tren/` (hàng 2 có thêm giỏ, quà, máy ảnh, nói chuyện, ổ khoá). Có ảnh thì vẽ lại 16 × 16 bằng code như `games/lumi-curl/icon.js`. Xong ở PR #90: `song/icon-hud.js`. Ô app điện thoại đã vẽ lại ở 3.3c PR 1 (`song/icon-app.js`); còn emoji trong vài câu chữ (chu.js).
 - [ ] Kiểm lưu tiến độ trên máy thật của Clair (chưa kiểm lần nào)
 
@@ -101,7 +103,7 @@ Clair đưa brief bàn với ChatGPT, bản phân tích đầy đủ (6 mục, 6
    - Chốt 06/12: đồ đạc **không dời chỗ**. Phòng có 10 chỗ cố định (giường, đèn đầu giường, chậu cây, bàn trang điểm, tủ quần áo, tranh, kệ treo tường, đồng hồ treo tường, thảm, rèm), mỗi chỗ nhiều kiểu vẽ bằng code, mua kiểu nào thì chọn để thay món ở chỗ đó. Kiểu đi theo 4 bộ: Cozy (phòng cũ, có sẵn), Pastel Princess, Mint Modern, Vintage; phối lẻ được.
    - Mua ở tiệm nội thất **Lumi Home** trên phố mới **Maple Lane** (biển chỉ đường ở đầu trái phố chính). Các toà vẽ rõ chức năng bằng code (tủ kính bày đồ) để nhìn là biết chỗ nào chạm được; toà chưa dùng thì đóng ván, bảng "Coming soon".
 6. Nhà riêng (Claude đề xuất cách mở trước khi làm).
-   - Chốt 06/12: **mua bằng xu, 1.500 xu** (Clair chọn trong 3 cách: mua bằng xu / được tặng khi đủ tiến độ / đủ tiến độ mới được mua). Toà "Coming soon" ở Maple Lane thành nhà rao bán (bảng FOR SALE ghi giá), mua xong thành **Maple House** của Lina, vào ở luôn.
+   - Chốt 06/12: **mua bằng xu, 1.500 xu** (07/12 Clair đổi thành **4.500 xu** cho ra mục tiêu dài hạn, việc L.4 trong `LO-TRINH.md`; code chưa đổi) (Clair chọn trong 3 cách: mua bằng xu / được tặng khi đủ tiến độ / đủ tiến độ mới được mua). Toà "Coming soon" ở Maple Lane thành nhà rao bán (bảng FOR SALE ghi giá), mua xong thành **Maple House** của Lina, vào ở luôn.
    - Claude chọn tạm (Clair chưa phản đối): bên trong 3 phòng cuộn ngang: phòng thay đồ (tủ mở = phòng thử đồ, gương, 3 ma-nơ-canh mặc 3 bộ đầu của My closet, chạm để mặc), phòng ngủ (bố cục 10 chỗ như căn hộ), vườn (hoa theo mùa, bồn tắm chim, xích đu). Phòng may, phòng trưng bày để sau (cửa treo "Soon"). Căn hộ cũ vẫn giữ, ngủ ở đâu dậy ở đó. Kiểu nội thất mua một lần dùng cả hai nơi, mỗi nơi chọn riêng bằng Decorate.
 
 ### Đợt 3: lên cấp, follower, mở 4 khu (chốt 06/12, Clair chọn 1A 2A 3 ok 4A 5a Dreamy 5bA 5cA 6B 7A 8A 9A 10A 11A)
@@ -431,6 +433,14 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Phiên bàn hướng đi (chưa sửa code). Clair gửi 9 tấm hình tham khảo (~500 món), chốt vẽ hết vào kho đồ, chốt các cách nhận đồ, chuyển kế hoạch từ `game-phoi-do` sang đây. Game hiện là phòng thử đồ: 17 món (3 tóc, 3 áo, 3 quần/váy, 1 váy liền, 2 tất, 3 giày, 3 phụ kiện), đổi màu, Surprise me, Undo, lưu 24 look. 17 món này dùng làm đồ khởi đầu. Phiên sau: làm "Phiên 1" ở Đang treo.
 
 ## Đã bác
+
+- 07/12 · Nông trại trong Fashionista (lấy từ Sunny Farm, khu ngoại ô, việc làm thêm ở nông trại): Clair chọn vườn hoa ở nhà thay, bỏ nông trại.
+- 07/12 · Giữ giá Maple House 1.500 xu: Clair đổi 4.500 để mua nhà là mục tiêu dài hạn.
+- 07/12 · Vườn chờ Willow tặng hạt ở Chapter 3: Clair chọn hạt bán ở Lumi Home, có nhà là trồng được.
+- 07/12 · Bỏ hẳn tiệm nguyên liệu: Clair chọn làm sạp vải ở Vintage Market.
+- 07/12 · Chuyện đời thường cách nào cũng được chút gì (có cách an toàn): Clair muốn được mất thật, không có cách an toàn.
+- 07/12 · Phương án A (tối thiểu, không drama, vườn chỉ để ngắm) và C (thêm thời tiết, toà tiệm nguyên liệu, quan hệ NPC tự đổi, chuỗi drama nhánh lâu dài): Clair chọn B. Thời tiết và chuỗi drama dài để ở danh sách ý Phần 6 của `LO-TRINH.md`.
+- 07/12 · Claude tự bỏ, Clair không phản đối khi chọn B: tự thiết kế đồ mới từ mảnh (mỗi món vẽ tay bằng code, quá lớn); "rập may" thành món riêng (trùng bản vẽ); NPC tự quyết, mô phỏng cả thị trấn.
 
 - 06/12 · Trang trí kiểu kéo thả, dời/cất đồ tự do (A2 B1 C1 lúc đầu): Clair không muốn dời đồ, chỉ đổi kiểu từng món ở chỗ cố định.
 - 06/12 · Catalog mua nội thất ngay trong căn hộ: Clair chọn tiệm nội thất ở khu phố khác.

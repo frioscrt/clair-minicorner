@@ -7,6 +7,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 - Dòng **Cần chốt** là chỗ Clair phải chọn trước khi làm. Đầu đợt, Claude đưa 2–3 phương án, Clair chọn, rồi ghi phương án vào "Phương án đã chốt" trong `VIEC-TREO.md`.
 - **Từ 07/12 lộ trình xếp theo chapter** (Clair chọn cách A, xen kẽ): mỗi cấp là một chapter; làm chapter nào thì làm luôn hệ thống mà truyện chapter đó giới thiệu. Phương án đã chốt của từng hệ thống (Đợt 4–8) giữ nguyên ở Phần 4, số việc cũ (5.1, 8.1…) giữ nguyên để tra.
 - Giữ cho mọi đợt mới: không thanh năng lượng, đồng hồ chạy khi chơi; hình mới thì nhờ ChatGPT vẽ tham khảo trước rồi Claude vẽ lại bằng code; không emoji hệ thống trong game. "Không phạt" **không phải luật cứng** (Clair 07/12): đợt nào hợp thì có phạt, có mất được.
+- **Đời sống ở Port Lumi (Clair chốt 07/12, Phương án B):** nhà, vườn hoa, sạp vải, NPC có đời sống riêng, chuyện đời thường có lựa chọn. Việc mang số **L.1–L.10**, xếp vào chapter ở Phần 3; luật ở Phần 4 "Đời sống"; bảng mở khoá ở Phần 4 "Mở khoá". Bản tư vấn: thư mục dự án `fashionista/tu-van-life-sim/bao-cao-phase-1-vi.md`.
 
 ---
 
@@ -62,17 +63,22 @@ Truyện 3 ngày: Mira (bạn Innex, lần đầu gặp ngoài đời), ăn sán
 - [ ] C1.1 Viết nháp Chapter 1 (đang làm ở thread riêng, Clair đang duyệt từng đoạn)
 - [ ] C1.2 Cảnh mở đầu: xe tải chạy trên đường ven biển chở Lina tới Port Lumi
 - [ ] C1.3 Dựng Chapter 1 trên khung 4.2 (PR #143): viết lại thoại, thêm bước ăn sáng ở Lumis Café, Runway với Coco, về nhà ngủ, khoá làm thêm tới ngày 2, ca đầu, bảng hết chapter; dời giờ mở cửa sớm hơn (tạm: tiệm 8:00, Runway 9:00, Kai ra biển 8:00)
+- [ ] L.1 **Cờ nhớ chuyện + lời thoại theo điều kiện** (làm trước hoặc cùng C1.3, vì Chapter 1 cần Lina có câu đáp và nhánh thắng/thua): trường lưu `flags` (của cả game và từng NPC), câu thoại NPC có điều kiện (cấp, chapter, cờ, mức thân, thứ, mùa). Kèm NPC nhắc chuyện Lina vừa làm (thắng Runway, đăng bài hot, mua nhà).
+- [ ] L.2 **Bộ máy chuyện đời thường** (sau Chapter 1) + 5 thẻ đầu: thẻ dữ liệu có điều kiện, hiện qua tin nhắn / Innex / lời NPC / khoảnh khắc trên phố, 2–3 lựa chọn **không có cách an toàn**. Dùng chung bộ điều kiện với 7.1, không làm hai lần.
 - [ ] 4.3 Nhiệm vụ ngày, mở từ sau Chapter 1: 1–2 việc mỗi sáng lấy từ các việc đã có (đăng bài bắt trend, chụp với Kai, thắng một trận Runway, lục một kệ, nói chuyện NPC, mặc bộ hợp gu ai đó, may một món…). Bỏ qua không bị phạt.
 
 ### Chapter 2 · Vintage Market (cấp 2)
 
-Gặp Hazel, Yena (Velvet Attic), Daizy (Tick Tock Shoes), áp phích Margaret, thử nhà đấu giá; Madame Rose nhận Lina làm ca ở Lumi Boutique. Bản đồ rộng ra nên Mira giới thiệu thực đơn mới có buff (đi nhanh hơn…).
+Gặp Hazel, Yena (Velvet Attic), Daizy (Tick Tock Shoes), áp phích Margaret, thử nhà đấu giá; Madame Rose nhận Lina làm ca ở Lumi Boutique. Bản đồ rộng ra nên Mira giới thiệu thực đơn mới có buff (đi nhanh hơn…). **Madame Rose nhắc căn nhà đang rao bán ở Maple Lane**, Lina tự nghĩ thành mục tiêu để dành (Clair 07/12); nhà vẫn mua lúc nào cũng được, không khoá theo chapter.
 
 - [ ] C2.1 Viết nháp Chapter 2
 - [ ] C2.2 Cảnh mở đầu Chapter 2
 - [ ] C2.3 Dựng chuỗi main quest Chapter 2
 - [ ] 5.1 Quầy gọi món ở Lumis Café khi Lina là khách (khác lúc đi làm ca). Mua xong món vào túi đồ.
 - [ ] 5.2 Buff trong ngày, icon buff hiện ở thanh trên.
+- [ ] L.3 **Túi đồ chung**, làm cùng 5.1: một túi cho món cà phê, hoa, hạt, quà tặng (sau này món nào dùng được cũng vào đây). Thiết kế để vườn và tặng quà dùng lại, không làm túi thứ hai.
+- [ ] L.4 **Mục tiêu mua nhà**: đoạn Madame Rose trong chuỗi Chapter 2 + dòng "Để dành mua nhà: x / 4.500" trong app Nhiệm vụ (mua xong thì mất). **Giá nhà đổi 1.500 → 4.500 xu** (Clair 07/12; `HOUSE_PRICE` ở `song/nha.js`, bảng FOR SALE tự theo). Ván đã mua nhà giữ nguyên.
+- [ ] L.5 **Sạp vải ở Vintage Market** (Clair 07/12): sạp nhỏ trên phố Vintage Market bán vải màu hiếm + 1 bản vẽ mỗi ngày, dùng lại kiểu phòng tiệm có sẵn. Cần tờ ChatGPT trước. Ai đứng sạp, bán gì cụ thể, giá: chốt lúc làm. Không làm "rập may" thành món riêng.
 
 ### Chapter 3 · Boho Beach (cấp 3)
 
@@ -84,6 +90,8 @@ Gặp Willow, vào Sunny Driftwood + Sandy Toes, dò rương trên bãi, áp ph�
 - [ ] 5.3 **Độ thân thiết NPC kiểu mới** (Clair 07/12, thay cơ chế tim cũ): thân lên nhờ tương tác với NPC: tặng quà, làm việc giúp (nhiệm vụ NPC nhờ), tới tiệm của họ mua đồ, tới tiệm của họ làm thêm…
 - [ ] 5.4 Tặng món cho NPC + **NPC nhờ mua giùm** một món (Clair 07/12), làm thành loại nhiệm vụ của Đợt 4.
 - [ ] 5.5 Quầy nhỏ ở các khu (quầy nước ép Boho, quầy cà phê Glass Office, xe đồ ăn Neon) mỗi chỗ 1–2 món đặc trưng.
+- [ ] L.6 **NPC có đời sống riêng**, làm cùng 5.3: quan hệ giữa các NPC ghi sẵn (ai thân ai, ai kình ai), ngày đặc biệt của NPC (thêm dòng giờ giấc có điều kiện, ví dụ thứ Bảy Mira với Willow ngồi quầy nước ép), NPC thích loại hoa riêng. Không mô phỏng NPC tự quyết.
+- [ ] L.7 **Vườn hoa ở Maple House** (cần L.3 + 5.3): 4–6 luống trong khu vườn có sẵn, **hạt bán ở Lumi Home** (Clair 07/12), trồng được ngay khi có nhà, không khoá theo chapter. Gieo → tưới mỗi ngày game một lần → 2–3 ngày nở → hái vào túi. Khoảng 6 loại hoa, vài loại theo mùa. Dùng để tặng NPC, làm lời nhờ, bán lấy ít xu. Không phân bón, sâu, nâng cấp luống, không lớn theo giờ thật. Willow ở Chapter 3 là người dạy Lina tặng hoa.
 
 ### Chapter 4 · Glass Office (cấp 4)
 
@@ -92,6 +100,7 @@ Gặp Audrey, vào The Tailored, hộp quà nhãn hàng đầu tiên, áp phích
 - [ ] C4.1 Viết nháp Chapter 4
 - [ ] C4.2 Cảnh mở đầu Chapter 4
 - [ ] C4.3 Dựng chuỗi main quest Chapter 4
+- [ ] L.8 Thẻ chuyện đời thường nhóm **công việc** (nhãn hàng chê thiết kế, khách phàn nàn lúc làm ca, cơ hội việc bất ngờ). Claude nháp, Clair duyệt.
 
 ### Chapter 5 · Neon Y2K (cấp 5)
 
@@ -100,11 +109,12 @@ Gặp Roxy, vào Pixel Pop + Lumi Curl, xem đêm diễn theo chủ đề, áp p
 - [ ] C5.1 Viết nháp Chapter 5
 - [ ] C5.2 Cảnh mở đầu Chapter 5
 - [ ] C5.3 Dựng chuỗi main quest Chapter 5
+- [ ] L.9 Thẻ chuyện đời thường nhóm **Innex**: tin đồn quanh Nova / Roxy, lựa chọn "đứng về phía ai" lớn đầu tiên (lên tiếng, im lặng, đính chính). Claude nháp, Clair duyệt.
 - [ ] 8.1 Máy gacha trên phố Neon Y2K: máy quay thường quanh năm, ra đồ trong kho 514 món theo tỉ lệ thường / hiếm / rất hiếm; hiệu ứng viên nang mở ra.
 
 ### Chapter 6 · Fashion Week (cấp 6)
 
-Dẫn vào Port Lumi Fashion Week (đã có, PR #133): trận cuối với 5 người mạnh nhất, cảnh kết, rồi chơi tiếp mãi (Phần 5, cày dài).
+Dẫn vào Port Lumi Fashion Week (đã có, PR #133): trận cuối với 5 người mạnh nhất, cảnh kết, rồi chơi tiếp mãi (Phần 5, cày dài). **Chapter 6 không phải hết game:** khép một chặng (cả Port Lumi biết tên Lina) và kết mở, có một "móc" (lời mời từ ngoài Port Lumi hoặc hé lộ khu mới) để Chapter 7 nối tiếp.
 
 - [ ] C6.1 Viết nháp Chapter 6
 - [ ] C6.2 Cảnh mở đầu + cảnh kết Chapter 6
@@ -123,6 +133,9 @@ Làm xen vào lúc nào cũng được sau Chapter 1. Banner gacha set đi cùng
 - [ ] 8.2 Banner set sự kiện (Đợt 7) trên cùng máy, chỉ mở khi có sự kiện.
 - [ ] 8.3 Mảnh từ món trùng + bảng đổi mảnh.
 - [ ] 5.6 Gắn món vào thành tựu (Đợt 6, ví dụ "thử hết thực đơn").
+- [ ] L.10 **Kệ kỷ niệm trong phòng trưng bày** (sau 6.1): cúp mỗi đối thủ đã thắng, cúp vô địch Fashion Week, bìa LUMI khi Lina thắng, bảng thành tựu; 3 ma-nơ-canh chọn được look bất kỳ trong tủ look (thay vì 3 look đầu). Cần một tờ ChatGPT. Không kéo thả đồ.
+- [ ] Thêm thẻ chuyện đời thường các nhóm quan hệ, tiền bạc, thị trấn (tiệm nghỉ một ngày, lễ hội nhỏ…), rải theo chapter, mỗi lần vài thẻ. Claude nháp, Clair duyệt.
+- [ ] 7.3 kèm: 1–2 trong 8 set giới hạn là **set chỉ may mới có** (cần bản vẽ từ sự kiện hoặc thành tựu, thêm mã vào `SEW_LIMITED`).
 
 ---
 
@@ -197,6 +210,30 @@ Chỉ để tra khi làm; việc cần làm nằm ở Phần 3.
   - Còn để lúc làm: tỉ lệ cụ thể, số mảnh đổi một món.
   - Máy **chỉ có ở Neon Y2K** (Clair 07/12): trước cấp 5 chưa quay được, kể cả lượt miễn phí; vé kiếm trước đó cứ để dành.
 
+### Đời sống: nhà, vườn, sạp vải, NPC, chuyện đời thường (Clair chốt 07/12, Phương án B)
+
+Ý Clair (07/12): Fashionista là game "đời sống + sự nghiệp" (Fashion Life Drama), Port Lumi phải như một thị trấn sống, có lúc căng thẳng và bất ngờ, không chỉ sưu tập đồ và đấu. Claude soát repo trước khi chốt: Maple House, phòng may, phòng trưng bày ảnh, 3 ma-nơ-canh, khu vườn để ngắm **đã có** từ 05–06/12 (Mốc 6, PR #46, #52, #57), nên chỉ nối thêm, không làm lại.
+
+- **Đã chốt (Clair 07/12):**
+  - **Phạm vi:** Phương án B (Cân bằng). Hai nền làm một lần, dùng chung: **túi đồ** (L.3) và **cờ + điều kiện** (L.1).
+  - **Nhà:** giá **4.500 xu** (trước là 1.500). Mua lúc nào cũng được, không khoá theo chapter. **Madame Rose** là người nhắc chuyện mua nhà trong truyện (Chapter 2). Có dòng để dành trong app Nhiệm vụ.
+  - **Vườn hoa:** hạt bán ở **Lumi Home**; có nhà là trồng được. **Bỏ nông trại** (vườn hoa thay chỗ đó).
+  - **Sạp vải** ở Vintage Market, bán vải màu hiếm + bản vẽ.
+  - **Chuyện đời thường được phép làm mất gì đó** (follower, thân thiết, xu…), **không có cách an toàn**, không có đáp án luôn đúng.
+  - Kèm phương án B (Clair chọn cả gói): lựa chọn chỉ đổi số và bật cờ, mỗi cờ chỉ được nhắc lại ở 1–2 câu hoặc chuyện sau; **truyện chính không tách nhánh**. Tối đa một chuyện mỗi 2–3 ngày game, không chen lúc đang làm ca hay đang đấu. Đầu tiên khoảng 15–20 thẻ, 5 nhóm: quan hệ, tiền bạc, công việc, thị trấn, Innex.
+  - NPC: dữ liệu ghi sẵn (cờ, câu theo điều kiện, ngày đặc biệt, quan hệ giữa NPC ghi sẵn). Không làm NPC tự quyết, không có điểm quan hệ giữa NPC tự đổi.
+  - Phòng may không làm lại; nét riêng của nó là set chỉ may mới có (7.3).
+  - Chưa làm, ghi vào ý cho các bản cập nhật (Phần 6): thời tiết, chuỗi drama nhiều bước có nhánh lâu dài.
+  - Còn để lúc làm: ai đứng sạp vải, giá hạt và hoa, loại hoa, danh sách thẻ, tên cờ.
+
+### Mở khoá: truyện giới thiệu, hành động hoặc cấp thì mở (Clair chốt 07/12)
+
+- Đã mở thì không khoá lại. Không việc đời sống nào bắt buộc để xong chapter: main quest được gợi ý mua nhà, trồng hoa, nhưng không được đòi.
+- **Mở theo cấp (= chapter):** khu phố, tiệm trong khu, việc làm thêm, đối thủ khu, máy gacha (cấp 5), Fashion Week (cấp 6). Lên cấp cần xong chapter + đủ follower.
+- **Mở theo hành động:** Maple House (đủ 4.500 xu) → phòng may, phòng trưng bày, vườn hoa (cần hạt ở Lumi Home). Túi đồ mở khi mua món đầu tiên.
+- **Mở sau Chapter 1, rồi luôn có:** nhiệm vụ ngày, chuyện đời thường (thẻ từng nhóm có thể đòi cấp), thành tựu, sự kiện theo lịch.
+- **Sau Chapter 6:** mọi thứ vẫn chơi tiếp; Phần 5 (cày dài) và Phần 6 (chapter 7, 8… theo khu mới) nối vào.
+
 ---
 
 ## Phần 5. Cày dài hạn sau Chapter 6 (Đợt 9)
@@ -207,13 +244,15 @@ Chỉ để tra khi làm; việc cần làm nằm ở Phần 3.
 - [ ] 9.2 Đối thủ lên cấp tiếp sau cảnh kết; năm nào trong game cũng có Fashion Week, đối thủ mạnh hơn, quà mới.
 - [ ] 9.3 Sổ sưu tập theo style và theo set, đủ nhóm có quà; phần trăm kho hiện ở Trang cá nhân.
 - [ ] 9.4 Cho máy chạy thử 60–90 ngày game, chỉnh lại xu, follower, giá để lúc nào cũng còn mục tiêu.
-- **Đã chốt (Clair 07/12):** mùa giải Runway · đối thủ lên cấp + Fashion Week hằng năm · sổ sưu tập · cân số bằng chạy thử máy. Nông trại dời sang Đợt 10. Cách tính mùa giải, quà mùa: chốt lúc làm.
+- **Đã chốt (Clair 07/12):** mùa giải Runway · đối thủ lên cấp + Fashion Week hằng năm · sổ sưu tập · cân số bằng chạy thử máy. ~~Nông trại dời sang Đợt 10~~ (07/12 Clair bỏ nông trại, thay bằng vườn hoa L.7). Cách tính mùa giải, quà mùa: chốt lúc làm.
 
 ## Phần 6. Các bản cập nhật (Đợt 10 trở đi), mỗi khu mới là Chapter 7, 8…
 
 Clair 07/12: game cập nhật dần như game phát hành thật, mỗi bản thêm đồ, thêm tính năng, thêm sự kiện limited. Danh sách ý để chọn cho từng bản (Clair nghĩ thêm thì ghi vào đây):
 
-- [ ] Nông trại (lấy từ Sunny Farm), làm cùng một khu ngoại ô mới trên bản đồ
+- ~~Nông trại (lấy từ Sunny Farm), làm cùng một khu ngoại ô mới trên bản đồ~~ (Clair bỏ 07/12, có vườn hoa L.7 thay)
+- [ ] Thời tiết (ngày mưa đổi giờ giấc NPC và trend) (ý từ buổi bàn đời sống 07/12, chưa chốt)
+- [ ] Chuỗi drama nhiều bước, có nhánh nhớ lâu (ý từ buổi bàn đời sống 07/12, chưa chốt)
 - [ ] Bán bánh kem
 - [ ] Nấu ăn
 - [ ] Nhảy
