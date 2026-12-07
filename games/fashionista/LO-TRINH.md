@@ -54,6 +54,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 
 - [x] 4.1 Khung nhiệm vụ: sổ nhiệm vụ (trong điện thoại hoặc Menu), thoại NPC giao việc, dấu chỉ đường trên phố và bản đồ, báo xong + nhận thưởng; ván cũ không bị mất gì. (07/12, PR chờ Clair gộp: app Nhiệm vụ, dòng nhắc góc trên trái, Lina tự nghĩ trong mây suy nghĩ, kim cương chỉ chỗ + mũi tên mép màn + ghim bản đồ, tờ giấy đóng dấu khi xong. Có một chuỗi mẫu "Chào Port Lumi" để thử, 4.2 thay bằng chuỗi thật.)
 - [x] 4.2 Main quest cấp 1, làm phần hướng dẫn: Mira đón Lina, dẫn qua tủ đồ, phố chính, Lumi Boutique, gặp Rose và Kai, buổi chụp đầu, đăng bài đầu. (07/12, PR chờ Clair gộp: thay chuỗi mẫu "Chào Port Lumi" bằng 4 việc nối nhau: Ngày đầu ở Port Lumi (Mira gõ cửa đứng trong căn hộ, chào, dặn chọn đồ trong tủ, ra phố) → Lumi Boutique (chào Madame Rose, lục một kệ) → Cười lên nào! (chào Kai, buổi chụp đầu) → Bài đăng đầu tiên. Ván mới thì Lina tự nghĩ luôn việc đầu, xong việc nào Lina nghĩ tiếp việc sau. Rose, Kai nói lời riêng ở bước gặp. Thưởng số tạm: 50 xu + 20 fl · 100 + 30 · 100 + 40 · 200 + 60, cả chuỗi chưa đủ lên cấp 2.)
+- [ ] 4.2b **Chapter 1** (Clair chốt 07/12, làm ở phiên mới, trên khung 4.2): main quest mỗi cấp thành một chapter có cốt truyện. Xem "Chapter theo cấp" trong mục Đã chốt bên dưới.
 - [ ] 4.3 Nhiệm vụ ngày: 1–2 việc mỗi sáng lấy từ các việc đã có (đăng bài bắt trend, chụp với Kai, thắng một trận Runway, lục một giá, nói chuyện NPC, mặc bộ hợp gu ai đó, may một món…). Bỏ qua không bị phạt.
 - [ ] 4.4 Main quest cấp 2–5: mỗi khu (Vintage Market, Boho Beach, Glass Office, Neon Y2K) một chuỗi: tới khu, vào hai tiệm, gặp NPC bạn mới, thử trò riêng của khu (đấu giá, đào rương, hộp quà, đêm diễn), xem áp phích đối thủ khu.
 - [ ] 4.5 Main quest cấp 6 dẫn vào Fashion Week (làm sau 3.8).
@@ -62,6 +63,12 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
   - **Sổ nhiệm vụ:** app Nhiệm vụ trong điện thoại + một dòng nhỏ ở góc màn hình nhắc bước main quest đang làm, có mũi tên chỉ đường.
   - **Thưởng nhiệm vụ ngày:** xu + follower, thỉnh thoảng thêm vải hoặc một món của quán cà phê (Đợt 5). Điểm đổi vé gacha để Đợt 8 tính.
   - **Chuỗi:** đếm tổng, cứ đủ 7 ngày làm xong nhiệm vụ ngày (không cần liền nhau) thì nhận một quà lớn.
+  - **Chapter theo cấp (Clair 07/12):** mỗi cấp là một chapter, main quest của cấp đó là các đoạn truyện của chapter. Làm cấp mới thì viết chapter mới.
+    - Cốt truyện chung: Lina vừa tốt nghiệp ngành thời trang, tới Port Lumi (giữ tên Port Lumi) để dùng những gì đã học, gây dựng tên tuổi và tận hưởng cuộc sống đẹp ở đây.
+    - Mở đầu mỗi chapter là **cảnh pixel động chiếm cả màn hình** (Clair chọn cách A, đã gạt cách B tranh tĩnh). Chapter 1: xe tải chạy trên đường ven biển chở Lina tới Port Lumi, cảnh trôi qua, vài dòng chữ kể chuyện, rồi tấm bảng "Chapter 1: …". Mỗi cảnh mở đầu một phiên vẽ.
+    - **Claude viết nháp** cốt truyện và thoại từng chapter, Clair duyệt hoặc sửa ít hay sửa hết, chốt rồi mới đưa vào game.
+    - Bản tiếng Anh nói bình thường. Bản tiếng Việt cho nhân vật nói lóng cho sinh động, lấy từ `kho-tieng-long.md` (repo `tools`) và theo luật ở đó: mỗi cảnh một hai câu, chỉ nhân vật hợp mới nói (Mira, Kai được; Madame Rose gần như không), không đưa lóng vào lời kể.
+    - Chapter 1 dựng trên 4 việc của 4.2 (PR #143): giữ phần chạy, thêm cảnh mở đầu, viết lại thoại theo cốt truyện.
   - **Ván cũ:** ván của Clair chỉ để thử, sau này chơi lại từ đầu nên không cần tính. Cho người khác đã chơi trước khi có tính năng: main quest các cấp đã qua tự xong + quà bù gộp một lần (**Clair chọn 07/12**; đã làm ở 4.1).
 
 ## Đợt 5. Lina làm khách ở quán cà phê: món ăn uống + buff
