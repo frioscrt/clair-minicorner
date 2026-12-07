@@ -152,8 +152,10 @@ export function makePhone(api) {
     const hire = api.hiring().map(hirePost).join("");
     const au = api.auctionPost && api.auctionPost();   // phiên 3.4b: món đấu giá hôm nay
     const auc = au ? `<article class="hire auc"><div class="ph"><img class="rava" src="${esc(au.img)}" alt=""><span class="who">${esc(au.meta)}</span><span class="tagj">${esc(au.tag)}</span></div><p>${esc(au.text)}</p></article>` : "";
+    const fwp = api.fwPost && api.fwPost();   // phiên 3.8: tin quán quân Fashion Week tuần gần nhất
+    const fwn = fwp ? `<article class="hire auc"><div class="ph"><img class="rava" src="${esc(fwp.img)}" alt=""><span class="who">${esc(fwp.meta)}</span><span class="tagj">${esc(fwp.tag)}</span></div><p>${esc(fwp.text)}</p></article>` : "";
     return `<div class="trbox"><div class="h">${esc(tr("trendsT"))}</div><div class="trs">${trs}</div></div>
-      ${hire}${auc}${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
+      ${fwn}${hire}${auc}${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
   }
   // tin tuyển part-time (phiên 3.3c PR 2): ghim đầu bảng tin, chạm nút là vào cuộc trò chuyện với chủ tiệm
   function hirePost(j) {

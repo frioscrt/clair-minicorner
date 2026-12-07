@@ -21,6 +21,8 @@ export const ZONES = [
   // Chạm trên bản đồ là vào thẳng trong tiệm (chưa có phố riêng). Tên tiệm Clair có thể đổi sau.
   { id: "sparkle", lv: 4, name: "Lumi Sparkle", open: false, place: "shoeshop", shop: true, box: [34, 148, 64, 174], plate: [28, 180], pin: [44, 152] },
   { id: "curl", lv: 5, name: "Lumi Curl", open: false, place: "salon", shop: true, box: [212, 2, 240, 30], plate: [255, 32], pin: [222, 8] },
+  // phiên 3.8: Port Lumi Fashion Week, toà mái vòm trên bến nổi cạnh cầu tàu (cấp 6)
+  { id: "week", lv: 6, name: "Fashion Week", open: false, place: "fweek", box: [172, 166, 216, 198], plate: [194, 194], pin: [200, 172] },
 ];
 // khu 4 style mở theo cấp Lina (song/mang.js, ZONE_LEVEL); lv = cấp hiện tại
 export const zoneOpen = (z, lv = 1) => z.open || (z.lv != null && lv >= z.lv);
@@ -153,6 +155,16 @@ function curlShop(g, x, y) {          // Lumi Curl (cạnh Neon Y2K): hồng s�
     R(t, 3, 14, 9, 8, "#fff1f5"); R(t, 5, 15, 4, 5, "#e9b949"); R(t, 6, 16, 2, 3, "#dff3fb");
     for (let j = 14; j < 24; j++) P(t, 13, j, j % 3 ? "#fff6ea" : "#ff8fab");
     const d = ramp("#ff9fb8"); R(t, 15, 14, 6, 12, d.b); R(t, 16, 15, 4, 4, "#d7ecfa"); P(t, 19, 20, "#ffd86b");
+  });
+}
+function fwDome(g, x, y) {          // Fashion Week: bến gỗ nổi, toà kem viền vàng, mái vòm kính, cờ hồng
+  at(g, x, y, 40, 24, (t) => {
+    const dk = ramp("#c98d5e"); R(t, 0, 19, 40, 5, dk.b); for (let i = 2; i < 40; i += 4) R(t, i, 19, 1, 5, dk.d); R(t, 0, 19, 40, 1, dk.l);
+    E(t, 20, 9, 11, 7, "#d9a441"); E(t, 20, 9, 10, 6, "#bfe8ff"); E(t, 17, 7, 4, 2, "#e8f8ff"); R(t, 19, 1, 2, 3, "#d9a441");
+    const w = ramp("#fff6ea"); box(t, 6, 9, 28, 10, w); R(t, 6, 9, 28, 2, "#ffd86b");
+    R(t, 17, 12, 6, 7, "#ffd86b"); R(t, 18, 13, 4, 6, "#fff1d8");
+    for (const px of [8, 12, 26, 30]) R(t, px, 13, 2, 3, "#fde6f0");
+    for (const px of [2, 37]) { R(t, px, 6, 1, 13, "#d9a441"); R(t, px + 1, 6, 3, 3, "#ff8fab"); }
   });
 }
 function park(g, x, y, se) {          // góc công viên: cây hoa, hàng rào trắng, ghế
@@ -348,8 +360,8 @@ export function drawMap(g, season = "spring", bought = false, now = 0, lv = 1) {
   // khu khoá: vẽ hình lên lớp riêng rồi đặt mờ đi, phủ mây + ổ khoá
   const lk = canvas(MW, MH), lg = lk.getContext("2d");
   // khu đã mở theo cấp thì vẽ rõ, khu còn khoá vẽ mờ (phố bên trong làm ở phiên 3.4–3.7)
-  const art = { vintage: () => stalls, neon: () => neonShops, glass: () => glassTowers, boho: () => huts, sparkle: () => sparkleShop, curl: () => curlShop };
-  const at = { vintage: [6, 26], neon: [214, 34], glass: [6, 98], boho: [210, 106], sparkle: [38, 148], curl: [214, 4] };
+  const art = { vintage: () => stalls, neon: () => neonShops, glass: () => glassTowers, boho: () => huts, sparkle: () => sparkleShop, curl: () => curlShop, week: () => fwDome };
+  const at = { vintage: [6, 26], neon: [214, 34], glass: [6, 98], boho: [210, 106], sparkle: [38, 148], curl: [214, 4], week: [174, 168] };
   for (const id in art) { const z = ZONES.find((q) => q.id === id), fn = art[id](); fn(zoneOpen(z, lv) ? g : lg, ...at[id]); }
   lg.globalCompositeOperation = "source-atop"; lg.fillStyle = "rgba(255,250,253,.5)"; lg.fillRect(0, 0, MW, MH);
   g.drawImage(lk, 0, 0);
