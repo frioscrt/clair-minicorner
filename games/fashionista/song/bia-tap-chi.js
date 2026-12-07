@@ -56,6 +56,7 @@ function cover(g, img, week) {
 
 // vẽ một khung hình của cảnh; img: hình Lina 72×144; t: mili giây từ lúc mở cảnh
 export function drawCoverScene(g, img, week, t) {
+  t = Math.max(0, t);
   g.imageSmoothingEnabled = false;
   R(g, 0, 0, CW, CH, "#2a2050");
   night(g, 190);

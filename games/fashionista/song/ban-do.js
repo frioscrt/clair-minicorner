@@ -22,7 +22,7 @@ export const ZONES = [
   { id: "sparkle", lv: 4, name: "Lumi Sparkle", open: false, place: "shoeshop", shop: true, box: [34, 148, 64, 174], plate: [28, 180], pin: [44, 152] },
   { id: "curl", lv: 5, name: "Lumi Curl", open: false, place: "salon", shop: true, box: [212, 2, 240, 30], plate: [255, 32], pin: [222, 8] },
   // phiên 3.8: Port Lumi Fashion Week, toà mái vòm trên bến nổi cạnh cầu tàu (cấp 6)
-  { id: "week", lv: 6, name: "Fashion Week", open: false, place: "fweek", box: [172, 164, 216, 198], plate: [194, 194], pin: [190, 166] },
+  { id: "week", lv: 6, name: "Fashion Week", open: false, place: "fweek", box: [172, 166, 216, 198], plate: [194, 194], pin: [200, 172] },
 ];
 // khu 4 style mở theo cấp Lina (song/mang.js, ZONE_LEVEL); lv = cấp hiện tại
 export const zoneOpen = (z, lv = 1) => z.open || (z.lv != null && lv >= z.lv);

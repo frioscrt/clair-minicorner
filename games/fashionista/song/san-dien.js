@@ -8,19 +8,19 @@ import { pixText, pixWidth } from "./pho.js";
 import { R, P, E, ramp, box, inset, ball, glass, heart, put } from "./ve.js";
 
 export const FWHW = 1040;
-export const FWH_WALK = [24, 900];
+export const FWH_WALK = [24, 830];
 export const FWH_IN = 52;                     // vào từ cửa EXIT
-export const JUDGE_X = [928, 966, 1004];      // Mira, Rose, Kai đứng sau bàn
+export const JUDGE_X = [880, 930, 980];      // Mira, Rose, Kai đứng sau bàn
 export const FWH_SPOTS = {
   fwexit:  { x0: 8,   x1: 76,   y0: 60, go: 46 },     // cửa EXIT: ra quảng trường
   fwback: { x0: 88,  x1: 166,  y0: 50, go: 128 },    // cửa hậu trường: vào thay đồ đấu vòng tới
   fwboard: { x0: 716, x1: 868,  y0: 20, y1: 128, go: 792 },   // bảng 3 đối thủ tuần này
-  fwtrophy: { x0: 1000, x1: 1036, y0: 120, y1: 168, go: 900 }, // cúp: xem lại bìa tạp chí khi Lina là quán quân
-  fwjudges: { x0: 900, x1: 1040, y0: 40, go: 890 },    // bàn giám khảo
+  fwtrophy: { x0: 1004, x1: 1040, y0: 100, y1: 168, go: 830 }, // cúp: xem lại bìa tạp chí khi Lina là quán quân
+  fwjudges: { x0: 862, x1: 1040, y0: 40, go: 890 },    // bàn giám khảo
 };
 // 3 ô ảnh đối thủ trên bảng (toạ độ thế giới)
 export const BOARD = [0, 1, 2].map((i) => ({ x: 728 + i * 46, y: 46, w: 40, h: 56 }));
-export const PLATE = { x: 1004, y: 162 };      // bảng tên dưới cúp
+export const PLATE = { x: 1008, y: 156 };      // bảng tên dưới cúp
 
 const PLUM = "#6a3a5a", VELVET = "#7a3a62", GOLD = "#ffd86b", GOLDD = "#d9a441", PINK = "#ffc2d1", HOT = "#ff8fab", CREAM = "#fff6ea",
   WHITE = "#fdfdff", LAV = "#c9b6ff", INK = "#5a3a4a";
@@ -104,15 +104,15 @@ function judgesBack(g) {
 }
 function judgesFront(g) {
   const cr = ramp(CREAM), gd = ramp(GOLD);
-  at(g, 904, 128, () => put(g, 128, 38, (t) => {
-    box(t, 0, 0, 128, 6, ramp(GOLDD)); box(t, 2, 6, 124, 32, cr);
-    for (let x = 10; x < 120; x += 20) R(t, x, 10, 1, 26, cr.d);
-    R(t, 2, 30, 124, 2, ramp(HOT).b);
+  at(g, 844, 128, () => put(g, 194, 38, (t) => {
+    box(t, 0, 0, 194, 6, ramp(GOLDD)); box(t, 2, 6, 190, 32, cr);
+    for (let x = 10; x < 188; x += 20) R(t, x, 10, 1, 26, cr.d);
+    R(t, 2, 30, 190, 2, ramp(HOT).b);
   }, { M: 4 }));
   // bảng điểm giơ trên bàn
   for (const [i, x] of JUDGE_X.entries()) { box(g, x - 7, 116, 14, 12, ramp(WHITE)); pixText(g, String(8 + i), x - 1, 119, PLUM, 1); }
   // cúp vàng nhỏ
-  at(g, 1006, 120, () => put(g, 24, 40, (t) => {
+  at(g, 1010, 112, () => put(g, 24, 40, (t) => {
     E(t, 12, 10, 10, 10, gd.d); E(t, 12, 9, 9, 9, gd.b); R(t, 2, 0, 20, 8, gd.b); E(t, 9, 6, 3, 3, gd.h);
     R(t, 0, 4, 3, 8, gd.d); R(t, 21, 4, 3, 8, gd.d);
     R(t, 10, 19, 4, 8, gd.d); box(t, 5, 26, 14, 5, ramp(GOLDD)); box(t, 2, 31, 20, 8, ramp(PLUM));

@@ -37,7 +37,7 @@ function harbour(g, season) {
   for (let x = 0; x < FWW; x += 18) R(g, x, 151, 1, 9, st.d);
   for (let x = 40; x < FWW; x += 160) { box(g, x, 142, 6, 10, ramp(PLUM)); R(g, x - 1, 141, 8, 2, ramp(PLUM).l); }
   // hải đăng xa trên mỏm đá (nhỏ, như ở xa)
-  const lx = 1132, rk = ramp("#a89aa8");
+  const lx = 404, rk = ramp("#a89aa8");
   E(g, lx, 122, 18, 6, rk.b); E(g, lx - 3, 120, 10, 3, rk.l);
   const wt = ramp("#fdfdff"), rd = ramp(HOT);
   for (let j = 0; j < 30; j++) { const w = 8 - Math.floor(j / 10); R(g, lx - w / 2 | 0, 88 + j, w, 1, Math.floor(j / 6) % 2 ? rd.b : wt.b); }
@@ -239,7 +239,7 @@ export function drawFwChamp(g, cam, champ) {
     // bìa tạp chí: nền hồng, chữ LUMI, mặt quán quân
     const m = MAG;
     at(g, m.x, m.y, () => put(g, m.w, m.h, (t) => {
-      R(t, 0, 0, m.w, m.h, "#ffd6e2"); t.drawImage(champ.img, 20, 6, 32, 40, 0, 6, m.w, m.h - 6 + 2);
+      R(t, 0, 0, m.w, m.h, "#ffd6e2"); t.drawImage(champ.img, 14, 22, 44, 58, 0, 6, m.w, m.h - 6);
       R(t, 0, 0, m.w, 7, HOT); pixText(t, "LUMI", (m.w >> 1) - (pixWidth("LUMI", 1) >> 1), 1, CREAM, 1);
     }, { M: 1, drop: true }));
   }
@@ -269,6 +269,6 @@ export function drawFweekLight(g, cam, vw, min, season, open) {
   for (let x = 476; x < 926; x += 10) R(g, x, 78, 3, 2, bulbs[n++ % 4]);
   for (let x = 1052; x < 1168; x += 8) { R(g, x, 42, 2, 2, bulbs[n++ % 4]); R(g, x, 140, 2, 2, bulbs[n++ % 4]); }
   // ngọn hải đăng
-  R(g, 1128, 82, 8, 6, "#fff1a8");
+  R(g, 400, 82, 8, 6, "#fff1a8");
   g.restore();
 }

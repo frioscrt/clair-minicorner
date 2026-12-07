@@ -65,7 +65,7 @@ button:disabled{opacity:.45;cursor:default}
 .pad.l{left:max(16px,env(safe-area-inset-left))}.pad.r{right:max(16px,env(safe-area-inset-right))}
 .pad.on{--f:var(--butter);transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
 #hint{max-width:calc(100vw - 200px)}
-#cover{position:absolute;inset:0;z-index:40;background:#2a2050;display:grid;grid-template-rows:1fr auto;cursor:pointer}#cover[hidden]{display:none}#cover canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;min-height:0}#cover p{margin:0;padding:6px 12px 10px;text-align:center;color:#fff6ea;font:400 clamp(16px,3.4dvh,26px)/1.2 var(--pxf)}#cover p small{display:block;opacity:.75;font-size:.8em}
+#cover{position:absolute;inset:0;z-index:40;background:#2a2050;display:grid;grid-template-rows:1fr auto;cursor:pointer}#cover[hidden]{display:none}#cover canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;min-height:0}#cover p{margin:0;padding:6px 12px 10px;background:none;border:0;box-shadow:none;text-align:center;color:#fff6ea;font:400 clamp(16px,3.4dvh,26px)/1.2 var(--pxf)}#cover p small{display:block;opacity:.75;font-size:.8em}
 #fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:400 36px var(--pxf)}
 #fade.on{opacity:1;pointer-events:auto}
 /* phiên 3.4b: đấu giá đầy màn hình (bong bóng lời + bảng số), không hộp thoại */
