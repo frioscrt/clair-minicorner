@@ -120,6 +120,25 @@ export const NPCS = [
       { days: [6], from: 11 * 60, to: 16 * 60, at: "bench", x: 650, street: "goffice" },
     ],
   },
+  // phiên 3.7a: bạn mới ở Neon Y2K (mở cấp 5), tên Claude đặt tạm. DJ nghiệp dư, sống về đêm (3.7b: sân khấu sự kiện đêm).
+  {
+    id: "roxy", name: "Roxy", likes: ["y2k", "street"], zone: "neon",
+    base: { skin: "#d9a07a", eye: "#7a4ab8", hair: { id: "wolf", color: "#c9b6ff" }, earrings: { id: "hoop" }, necklace: { id: "chokerPlain", colors: ["#5a3a4a"] }, clip: { id: "star" } },
+    looks: {
+      spring: { top: { id: "crop", colors: ["#ff6fae"] }, bottom: { id: "baggy", colors: ["#d8dcea"] }, shoes: { id: "platformSneakers" } },
+      summer: { top: { id: "halter", colors: ["#7fe8ff"] }, skirt: { id: "mini", colors: ["#c9b6ff"] }, shoes: { id: "platformHeels" }, glasses: { id: "sunClassic" } },
+      autumn: { top: { id: "croppedhoodie", colors: ["#c8f07a", "#fdfdff"] }, skirt: { id: "cargoSkirt", colors: ["#5a4a8a"] }, socks: { id: "knee", colors: ["#fdfdff"] }, shoes: { id: "platformBoots" } },
+      winter: { top: { id: "puffer", colors: ["#ff6fae"] }, bottom: { id: "trackPants", colors: ["#3a2f5a", "#fdfdff"] }, shoes: { id: "chunky" } },
+    },
+    // chiều ra buồng chụp ảnh, chạng vạng mua đồ ăn ở xe, tối tập DJ trên sân khấu. Cuối tuần ở sân khấu tới khuya.
+    schedule: [
+      { days: [0, 1, 2, 3, 4], from: 15 * 60, to: 18 * 60, at: "booth", x: 984, street: "neon" },
+      { days: [0, 1, 2, 3, 4, 5, 6], from: 18 * 60, to: 20 * 60, at: "truck", x: 1268, street: "neon" },
+      { days: [0, 1, 2, 3, 4], from: 20 * 60, to: 23 * 60, at: "stage", x: 1156, street: "neon" },
+      { days: [5, 6], from: 13 * 60, to: 18 * 60, at: "booth", x: 984, street: "neon" },
+      { days: [5, 6], from: 20 * 60, to: 24 * 60, at: "stage", x: 1156, street: "neon" },
+    ],
+  },
 ];
 export const npcById = (id) => NPCS.find((n) => n.id === id) || null;
 
@@ -310,6 +329,26 @@ LINES.audrey = {
   again: { en: ["Back again? Want to hear about my terrible meeting?", "I have five minutes. Let's chat!"], vi: ["Quay lại hả? Muốn nghe kể cuộc họp tệ hại của tớ không?", "Tớ có năm phút. Nói chuyện chút đi!"] },
   m5: { en: ["I showed your posts to my team. They said 'who is she?' In a good way!"], vi: ["Tớ cho team xem bài của cậu. Họ hỏi 'cô ấy là ai vậy?'. Theo nghĩa tốt nha!"] },
   m10: { en: ["Between us: a few brands are asking about you. Keep an eye on the lockers in my lobby!"], vi: ["Nói nhỏ nè: vài nhãn hàng đang hỏi về cậu đó. Để ý tủ gửi đồ ở sảnh toà tớ nha!"] },
+};
+LINES.roxy = {
+  intro: { en: ["Whoa, Lina?! The Lina from Innex? I'm Roxy!", "I DJ at the little stage down the street. Neon Y2K never sleeps, so neither do I!"], vi: ["Ủa, Lina?! Lina trên Innex đó hả? Tớ là Roxy nè!", "Tớ làm DJ ở cái sân khấu nhỏ cuối phố. Neon Y2K không ngủ, nên tớ cũng không!"] },
+  morning: { en: ["Morning? I just woke up. Is that allowed?", "Ugh, sunlight. My neon is so much prettier at night."], vi: ["Buổi sáng hả? Tớ mới dậy á. Vậy có được không?", "Ui, nắng. Đèn neon của tớ ban đêm xinh hơn nhiều."] },
+  afternoon: { en: ["Photo booth time! Four poses, zero regrets.", "I'm hunting for a new playlist. Something sparkly."], vi: ["Tới giờ chụp photobooth! Bốn dáng, không hối hận.", "Tớ đang tìm playlist mới. Kiểu gì lấp lánh lấp lánh ấy."] },
+  evening: { en: ["The neon's on! Now the street finally wakes up.", "Practising my set. Tell me if the bass is too loud!"], vi: ["Neon lên đèn rồi! Giờ phố mới thật sự thức dậy.", "Tớ đang tập set nhạc. Bass to quá thì nói tớ nha!"] },
+  spring: { en: ["Spring means pastel everything. Pastel nails, pastel hair, pastel beats."], vi: ["Mùa xuân là pastel hết. Móng pastel, tóc pastel, nhạc cũng pastel."] },
+  summer: { en: ["Summer nights are the best nights. The stage is packed!"], vi: ["Đêm hè là đêm đỉnh nhất. Sân khấu đông nghẹt!"] },
+  autumn: { en: ["Hoodie weather! Cropped, obviously."], vi: ["Trời mặc hoodie rồi! Hoodie lửng, khỏi nói."] },
+  winter: { en: ["Cold out here, but my puffer is pink so it's fine."], vi: ["Ngoài này lạnh ghê, mà áo phao tớ màu hồng nên không sao."] },
+  newYear: { en: ["Happy New Year! I'm playing the countdown set!"], vi: ["Chúc mừng năm mới! Tớ chơi set đếm ngược đó!"] },
+  beachDay: { en: ["Beach Day? I'll bring the speakers!"], vi: ["Beach Day hả? Tớ mang loa ra!"] },
+  halloween: { en: ["Halloween! I'm going as a disco ball. Obviously."], vi: ["Halloween! Tớ hoá trang thành quả cầu disco. Hiển nhiên."] },
+  christmas: { en: ["Merry Christmas! I wrapped the speakers in tinsel."], vi: ["Giáng sinh vui vẻ! Tớ quấn dây kim tuyến quanh loa rồi."] },
+  love: { en: ["Okay, that fit is giving main character. Total Y2K icon!", "Stop it, that look belongs on the billboard!"], vi: ["Trời, bộ này ra dáng nhân vật chính luôn. Biểu tượng Y2K!", "Thôi đi, bộ này phải lên biển quảng cáo kìa!"] },
+  like: { en: ["Cute! Add something shiny and it's a party look.", "Nice! A butterfly clip would finish it."], vi: ["Xinh nè! Thêm món gì lấp lánh là thành đồ đi tiệc.", "Đẹp đó! Thêm cái kẹp bướm là chuẩn."] },
+  meh: { en: ["Very... calm. Where's the sparkle, Lina?", "Hmm, try low-rise and platforms. Trust the year 2000."], vi: ["Bộ này... hiền ghê. Lấp lánh đâu rồi Lina?", "Hừm, thử quần cạp trễ với giày đế bánh mì xem. Tin năm 2000 đi."] },
+  again: { en: ["Back already? Wanna hear my new remix?", "You again! Best surprise of the night."], vi: ["Quay lại rồi hả? Nghe bản remix mới của tớ không?", "Lại là cậu! Bất ngờ vui nhất tối nay."] },
+  m5: { en: ["I made a song with your name in it. It's called 'Lina, Lina, Neon'. Don't laugh."], vi: ["Tớ làm một bài có tên cậu trong đó. Tên là 'Lina, Lina, Neon'. Đừng cười."] },
+  m10: { en: ["Psst. Some nights the stage throws a special show. Keep an eye on the TONIGHT sign!"], vi: ["Nói nhỏ nè. Có đêm sân khấu có show đặc biệt đó. Để ý tấm bảng TONIGHT nha!"] },
 };
 export function dialog(id, res, t, lang = "en", r = (n) => Math.floor(Math.random() * n)) {
   const S = LINES[id], g = (k) => (S[k] && (S[k][lang] || S[k].en)) || [], one = (k) => { const a = g(k); return a.length ? a[r(a.length)] : null; };

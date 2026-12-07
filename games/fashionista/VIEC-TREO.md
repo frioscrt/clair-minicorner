@@ -39,7 +39,9 @@ Thứ tự làm, **mỗi dòng một phiên**:
   - [ ] 3.6 Glass Office (cấp 4), chia 2 PR như 3.4/3.5:
     - [x] 3.6a phố + THE TAILORED (quần áo công sở) + Lumi Sparkle dời lên phố + NPC Audrey (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
     - [x] 3.6b (06/12, PR chờ Clair gộp; xem Bàn giao gần nhất) đối thủ khu (khung 3 bảng STREET STARS, mở cấp 4) + hộp quà nhãn hàng ở tủ gửi đồ sảnh Lumi Tower. Cách chơi hộp quà: **Clair chọn 06/12 "nhãn hàng nhờ đăng bài"**: nhãn hàng nhắn tin (app Tin nhắn) nhờ đăng bài mặc ≥2 món style của nhãn; đăng đạt thì sáng hôm sau có hộp quà ở tủ gửi đồ sảnh Lumi Tower (`LOCKER` ở `song/pho-5.js`), chạm để mở ra món. (Đã gạt: hộp bất ngờ theo follower, thẻ nhãn hàng sưu tầm.) Số nhãn, tần suất lời nhờ, quà ra gì: Claude đặt mặc định khi làm.
-  - [ ] 3.7 Neon Y2K (cấp 5): phố, tiệm, NPC, đối thủ, sự kiện đêm.
+  - [ ] 3.7 Neon Y2K (cấp 5), chia 2 PR như 3.4–3.6:
+    - [x] 3.7a phố + PIXEL POP (quần áo Y2K) + salon Lumi Curl dời lên phố + NPC Roxy (07/12, PR chờ Clair gộp; xem Bàn giao gần nhất).
+    - [ ] 3.7b đối thủ khu (khung 4 bảng STREET STARS, mở cấp 5) + sự kiện đêm ở sân khấu TONIGHT. Cách chơi sự kiện đêm: chờ Clair chọn (thẻ hỏi 07/12; Claude đề xuất "diễn đêm theo chủ đề": vài đêm mỗi tuần sân khấu mở 20–23h với một chủ đề, mặc đủ 2 món hợp chủ đề rồi chạm sân khấu để diễn, nhận 1 món đồ giới hạn; hai cách khác: sạp đồ giới hạn bán bằng xu ban đêm, săn tem đêm).
   - [ ] 3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết. Sau đó mới vẽ lại tờ 1 bản đồ.
   - Khu nào quá to cho một phiên (vẽ phố + vào trong tiệm + trò riêng) thì chia đôi.
 - [ ] 06/12 (Clair): sau làm thêm ở quán, tin tuyển dụng mở thêm việc ở nơi khác: làm ở nông trại (lấy code Sunny Farm), làm ở tiệm quần áo (tư vấn phối đồ cho khách), làm ở salon (làm tóc cho khách). Tư vấn phối đồ và làm tóc còn có thể tách thành game nhỏ riêng trên Mini Corner. Bàn khi làm xong Đợt 3.
@@ -217,6 +219,14 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 07/12 · **Phiên 3.7a: phố Neon Y2K, PR chờ Clair gộp.**
+  - Phố `song/pho-6.js` (place "neon", rộng 1560, theo bố cục prompt tờ 17): biển MAP crôm · cổng NEON Y2K + hàng bóng sao · toà **LUMI CURL** (salon cũ, nay đứng trên phố này; ra cửa salon thì về phố Neon, 21h đóng cửa cũng ra phố này; chấm Lumi Curl trên bản đồ vẫn giữ làm lối tắt) · đèn sao · **PIXEL POP** (quần áo, kệ luôn style y2k; bên trong dùng phòng Lumi Boutique đổi màu hồng–tím `POP_THEME`, có ảnh tờ 17 thì vẽ riêng) · buồng chụp ảnh PHOTO · máy bán nước · sân khấu dựng tạm TONIGHT (chỗ cho sự kiện đêm 3.7b) · xe đồ ăn có quả cầu disco · biển quảng cáo trên mái.
+  - **Ban đêm**: ống neon (chữ NEON Y2K, PIXEL POP, PHOTO, TONIGHT, SNACKS, tim, bướm, sao, dây đèn) ban ngày màu nhạt, tối thì bật màu sáng đặc (không toả mờ theo luật vẽ). Đèn được vẽ trước người, rồi Lina và NPC chỉ tối đi một nửa, nên đèn không đè lên người. Cửa sổ nhà phía sau sáng lấm tấm (bỏ những ô bị mặt tiền che).
+  - NPC **Roxy** (DJ nghiệp dư, gu y2k + street): T2–T6 buồng chụp ảnh 15–18h, xe đồ ăn 18–20h, sân khấu 20–23h; T7, CN buồng chụp ảnh 13–18h, xe đồ ăn 18–20h, sân khấu 20–24h. Gặp lần đầu nhắn số; đăng Innex từ cấp 5. Chủ Pixel Pop: Momo. **Tên Roxy, Momo, Pixel Pop là tạm của Claude.**
+  - Sửa kèm: chữ điểm ảnh thêm chữ X (trước "PIXEL" ra "PI EL").
+  - `kiem-gio.mjs` 493 ca + ca cố ý sai (giới hạn bài Innex/ngày 6 → 7 vì thêm Roxy); thử đổi style Pixel Pop sang street thì máy kiểm bắt được. Thử Playwright iPad ngang (Việt) + điện thoại ngang (Anh): bản đồ, phố ngày/đêm, vào salon rồi ra lại phố Neon, vào Pixel Pop, nói chuyện Roxy; không lỗi. Ảnh ở thư mục dự án `fashionista/dot-3-7/`. Chưa thử máy thật.
+  - Phiên sau: 3.7b (đối thủ khu + sự kiện đêm), cần Clair chọn cách chơi sự kiện đêm trước.
 
 - 06/12 · **Phiên 3.6b: đối thủ khu Celeste + hộp quà nhãn hàng, PR chờ Clair gộp.**
   - **Celeste** (`ZONE_RIVALS` ở `song/thi.js`, nối sau Sienna): sáng lập start-up hay bay công tác, style street, đề Du lịch (hai thứ chưa đối thủ nào có; khác Vivi office/phỏng vấn/Chic), đòi Cool, 150 xu, thắng lần đầu tặng đồ giới hạn loại Halloween, 250 follower. Mở khi Lina tới cấp 4; khung thứ ba bảng STREET STARS tự hiện. Bộ cấp 1 được 27 điểm. **Tên Celeste, lời thoại, số xu là tạm của Claude.**

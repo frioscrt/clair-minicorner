@@ -70,6 +70,8 @@ SHOPS.bclothes = { ...SHOPS.boutique, id: "bclothes", seed: 601, style: "boho" }
 SHOPS.bshoes = { ...SHOPS.shoes, id: "bshoes", seed: 709, style: "boho" };
 // Phiên 3.6a: Glass Office: THE TAILORED (quần áo, luôn style office). Tiệm giày của khu là Lumi Sparkle cũ (vẫn xoay style theo ngày).
 SHOPS.gclothes = { ...SHOPS.boutique, id: "gclothes", seed: 811, style: "office" };
+// Phiên 3.7a: Neon Y2K: PIXEL POP (quần áo, luôn style y2k). Salon Lumi Curl dời lên phố này (kệ không đổi).
+SHOPS.nclothes = { ...SHOPS.boutique, id: "nclothes", seed: 907, style: "y2k" };
 const cfgOf = (k) => typeof k === "string" ? SHOPS[k] || SHOPS.boutique : k || SHOPS.boutique;
 export const sellsIn = (k, c) => !!c && cfgOf(k).slots.includes(c.slot) && !isLimited(c);
 export const sellsHere = (c) => sellsIn("boutique", c);

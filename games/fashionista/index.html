@@ -487,6 +487,7 @@ import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { BBW, BB_WALK, BB_IN, BB_SPOTS, DRIFT_DOOR, SANDY_DOOR, drawBeach, drawBeachLight, DRIFT_KEEPER, SANDY_KEEPER } from "./song/pho-4.js";
 import { drawDrift, drawSandy } from "./song/tiem-4.js";
 import { GOW, GO_WALK, GO_IN, GO_SPOTS, SPARKLE_DOOR, TAILOR_DOOR, drawGlass, drawGlassLight, TAILOR_KEEPER, TAILOR_THEME } from "./song/pho-5.js";
+import { NYW, NY_WALK, NY_IN, NY_SPOTS, CURL_DOOR, POP_DOOR, drawNeon, drawNeonLight, POP_KEEPER, POP_THEME } from "./song/pho-6.js";
 import { SPW, SP_WALK, SP_IN, SP_SPOTS, JUNO, JUNO_X, drawShoeShop, SLW, SL_WALK, SL_IN, SL_SPOTS, SURI, SURI_X, drawSalon } from "./song/tiem-2.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
 {
@@ -527,8 +528,9 @@ let basket = [], digging = null, rackNow = null, forcing = false;
 // phiên 3.4: hai tiệm ở Vintage Market ("vclothes" VELVET ATTIC, "vshoes" TICK TOCK SHOES), kệ luôn style vintage
 // phiên 3.5a: hai tiệm ở Boho Beach ("bclothes" DRIFTWOOD, "bshoes" SANDY TOES), kệ luôn style boho
 // phiên 3.6a: tiệm quần áo ở Glass Office ("gclothes" THE TAILORED, kệ luôn style office); tiệm giày của khu là Lumi Sparkle ("shoeshop") dời lên phố này
-const SHOP_KIND = { boutique: "boutique", shoeshop: "shoes", salon: "salon", vclothes: "vclothes", vshoes: "vshoes", bclothes: "bclothes", bshoes: "bshoes", gclothes: "gclothes" };
-const SMALL_SHOPS = ["shoeshop", "salon", "vclothes", "vshoes", "bclothes", "bshoes", "gclothes"];
+const SHOP_KIND = { boutique: "boutique", shoeshop: "shoes", salon: "salon", vclothes: "vclothes", vshoes: "vshoes", bclothes: "bclothes", bshoes: "bshoes", gclothes: "gclothes", nclothes: "nclothes" };
+// phiên 3.7a: tiệm quần áo ở Neon Y2K ("nclothes" PIXEL POP, kệ luôn style y2k); salon Lumi Curl ("salon") dời lên phố này
+const SMALL_SHOPS = ["shoeshop", "salon", "vclothes", "vshoes", "bclothes", "bshoes", "gclothes", "nclothes"];
 // tiệm ở các khu: tiệm nằm trên phố nào, cửa ở đâu, dùng phòng kiểu quần áo (Lumi Boutique) hay kiểu giày (Lumi Sparkle)
 const ZONE_SHOP = {
   vclothes: { street: "vmarket", door: CLOTHES_DOOR, room: "clothes", hi: "toAttic", back: "toVintage", closing: "closingV" },
@@ -537,11 +539,13 @@ const ZONE_SHOP = {
   bshoes: { street: "bbeach", door: SANDY_DOOR, room: "shoes", hi: "toSandy", back: "toBeach", closing: "closingB" },
   gclothes: { street: "goffice", door: TAILOR_DOOR, room: "clothes", hi: "toTailored", back: "toGlass", closing: "closingG" },
   shoeshop: { street: "goffice", door: SPARKLE_DOOR, room: "shoes", hi: "toShoeShop", back: "toGlass", closing: "closingSp" },
+  nclothes: { street: "neon", door: POP_DOOR, room: "clothes", hi: "toPixel", back: "toNeon", closing: "closingN" },
+  salon: { street: "neon", door: CURL_DOOR, room: "salon", hi: "toSalon", back: "toNeon", closing: "closingSl" },
 };
 const clothesRoom = (p) => p === "boutique" || ZONE_SHOP[p]?.room === "clothes";
 const shoesRoom = (p) => p === "shoeshop" || ZONE_SHOP[p]?.room === "shoes";
 const INSIDE = ["boutique", "homeshop", ...SMALL_SHOPS];
-let shops = { shoes: null, salon: null, vclothes: null, vshoes: null, bclothes: null, bshoes: null, gclothes: null };
+let shops = { shoes: null, salon: null, vclothes: null, vshoes: null, bclothes: null, bshoes: null, gclothes: null, nclothes: null };
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 let coinsShown = null;
 function showCoins() {
@@ -696,19 +700,19 @@ function npcSprite(npc) {
   let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
   const o = { c, foot }; npcCache.set(key, o); return o;
 }
-const npcStreet = () => place === "vmarket" || place === "bbeach" || place === "goffice" ? place : "street";
+const npcStreet = () => place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" ? place : "street";
 const talkedToday = (id) => friends[id]?.talkDay === clock.t.day;
-function drawNpcs(now) {
+function drawNpcs(now, g = rg) {   // g: vẽ vào canvas khác (phố Neon vẽ người riêng để chỉnh sáng tối)
   for (const { npc, x } of onStreet(clock.t, npcStreet())) {
     const sx = x - cam; if (sx < -50 || sx > RW + 50) continue;
     const { c, foot } = npcSprite(npc), bob = Math.floor((now + x * 7) / 900) % 2;   // thở nhẹ
-    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(sx, B + 2, 15, 3, 0, 0, 7); rg.fill();
-    rg.drawImage(c, Math.round(sx - W / 2), B + 2 - foot - bob * (now % 1800 < 900 ? 1 : 0));
+    g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(sx, B + 2, 15, 3, 0, 0, 7); g.fill();
+    g.drawImage(c, Math.round(sx - W / 2), B + 2 - foot - bob * (now % 1800 < 900 ? 1 : 0));
     if (!talkedToday(npc.id)) {   // bong bóng "…" trên đầu: hôm nay chưa nói chuyện
       const by = B + 2 - foot - 16 + (Math.floor(now / 500) % 2), bx = Math.round(sx + 14);
-      rg.fillStyle = "#5a3a4a"; rg.fillRect(bx - 1, by - 1, 20, 12); rg.fillStyle = "#fff6ea"; rg.fillRect(bx, by, 18, 10);
-      rg.fillStyle = "#5a3a4a"; rg.fillRect(bx + 2, by + 10, 3, 3);
-      rg.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) rg.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
+      g.fillStyle = "#5a3a4a"; g.fillRect(bx - 1, by - 1, 20, 12); g.fillStyle = "#fff6ea"; g.fillRect(bx, by, 18, 10);
+      g.fillStyle = "#5a3a4a"; g.fillRect(bx + 2, by + 10, 3, 3);
+      g.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) g.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
     }
   }
 }
@@ -731,7 +735,7 @@ function startTalk(id) {
   const fanUp = res.milestone ? gainFans(GAIN.heart[res.milestone]) : 0;
   persist();
   talkLines = dialog(id, res, clock.t, lang()); talkIdx = 0; talkId = id;
-  if (res.first && (id === "hazel" || id === "willow" || id === "audrey")) sendMsg(id, "hi");   // phiên 3.4, 3.5a: gặp lần đầu thì bạn ở khu mới nhắn số điện thoại
+  if (res.first && (id === "hazel" || id === "willow" || id === "audrey" || id === "roxy")) sendMsg(id, "hi");   // phiên 3.4, 3.5a: gặp lần đầu thì bạn ở khu mới nhắn số điện thoại
   if (id === "kai") { const k = kaiJobLine(); if (k) talkLines.push(k); }
   faceOf(npc, $("talkFace")); $("talkName").textContent = npc.name; $("talkHearts").textContent = heartRow(res.hearts);
   $("talkUp").textContent = (res.gained ? tr("heartUp", { n: res.gained, name: npc.name }) : "") + (fanUp ? " · " + tr("fansUp", { n: fanUp }) : "");
@@ -766,6 +770,7 @@ function drawRoom() {
   if (place === "vmarket") { drawVintageView(); return; }
   if (place === "bbeach") { drawBeachView(); return; }
   if (place === "goffice") { drawGlassView(); return; }
+  if (place === "neon") { drawNeonView(); return; }
   if (place === "auction") { drawAuctionView(); return; }
   const min = clock.t.min, se = season();
   if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
@@ -857,6 +862,27 @@ function drawGlassView() {
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawGlassLight(rg, cam, RW, min, se, isOpen(min));
+}
+// ---- phiên 3.7a: phố Neon Y2K (song/pho-6.js) ----
+let nyLayer = null, nySeason = "", nyChars = null;
+function drawNeonView() {
+  const min = clock.t.min, se = season(), now = performance.now(), dark = seasonSky(min, se).dark;
+  if (se !== nySeason || !nyLayer) { nySeason = se; nyLayer = drawNeon(se); }
+  cam = Math.round(Math.max(0, Math.min(NYW - RW, lina.x - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  drawStreetSky(rg, cam, RW, min, se, now);
+  rg.drawImage(nyLayer, -cam, 0);
+  // phủ tối + cửa sổ sáng + neon bật vẽ lên phố TRƯỚC người, để đèn không đè lên Lina; người vẽ riêng rồi tối đi một nửa (đứng dưới ánh neon)
+  drawNeonLight(rg, cam, RW, min, se, isOpen(min));
+  if (!nyChars || nyChars.width !== RW || nyChars.height !== RH) { nyChars = document.createElement("canvas"); nyChars.width = RW; nyChars.height = RH; }
+  const cg = nyChars.getContext("2d"); cg.clearRect(0, 0, RW, RH);
+  drawNpcs(now, cg);
+  const [sp, bob] = linaPose();
+  cg.fillStyle = "rgba(60,30,20,.25)"; cg.beginPath(); cg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); cg.fill();
+  cg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  if (dark > 0) { cg.globalCompositeOperation = "source-atop"; cg.fillStyle = `rgba(40,24,80,${dark * 0.45})`; cg.fillRect(0, 0, RW, RH); cg.globalCompositeOperation = "source-over"; }
+  rg.drawImage(nyChars, 0, 0);
+  drawStreetFall(rg, RW, se, now, dark);
 }
 // ---- phiên 3.5b: rương ẩn trên bãi Boho Beach ----
 // Lina đào CHEST_DIG ms (cát bắn), rương nhô lên CHEST_RISE ms, bật nắp, quà bay lên trên rương tới CHEST_END rồi rương nằm mở cả ngày.
@@ -1100,10 +1126,10 @@ function smallShopLayers() {
   const by = {}; for (const r of SHOPS[kind].racks) by[r.id] = rackItems(sh, r.id, CATALOG);
   const st = STYLES[sh.style] || sh.style;   // chữ điểm ảnh không có dấu
   const L = kind === "shoes" ? drawShoeShop(by, sh.lv, st) : kind === "vshoes" ? drawTick(by, sh.lv, st)
-    : kind === "vclothes" ? drawAttic(by, sh.lv, st) : kind === "bclothes" ? drawDrift(by, sh.lv, st) : kind === "bshoes" ? drawSandy(by, sh.lv, st) : kind === "gclothes" ? drawBoutique(by, sh.lv, st, TAILOR_THEME) : drawSalon(by, st);
+    : kind === "vclothes" ? drawAttic(by, sh.lv, st) : kind === "bclothes" ? drawDrift(by, sh.lv, st) : kind === "bshoes" ? drawSandy(by, sh.lv, st) : kind === "gclothes" ? drawBoutique(by, sh.lv, st, TAILOR_THEME) : kind === "nclothes" ? drawBoutique(by, sh.lv, st, POP_THEME) : drawSalon(by, st);
   shopCache[kind] = { k, L }; return L;
 }
-const SHOP_W = { shoes: SPW, salon: SLW, vclothes: BTW, vshoes: SPW, bclothes: BTW, bshoes: SPW, gclothes: BTW };
+const SHOP_W = { shoes: SPW, salon: SLW, vclothes: BTW, vshoes: SPW, bclothes: BTW, bshoes: SPW, gclothes: BTW, nclothes: BTW };
 function homeShopLayers() {
   const k = showSet(clock.t.day) + "|" + season() + "|" + artKey();
   if (k !== hsKey) { hsKey = k; hsLayer = drawHomeShop(showSet(clock.t.day), season()); }
@@ -1116,7 +1142,7 @@ let keeperPic = null;
 const ownerPics = {};
 function ownerSprite(kind) {
   if (ownerPics[kind]) return ownerPics[kind];
-  const buf = drawLina({ shoes: JUNO, salon: SURI, vclothes: ATTIC_KEEPER, vshoes: TICK_KEEPER, bclothes: DRIFT_KEEPER, bshoes: SANDY_KEEPER, gclothes: TAILOR_KEEPER }[kind]), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const buf = drawLina({ shoes: JUNO, salon: SURI, vclothes: ATTIC_KEEPER, vshoes: TICK_KEEPER, bclothes: DRIFT_KEEPER, bshoes: SANDY_KEEPER, gclothes: TAILOR_KEEPER, nclothes: POP_KEEPER }[kind]), c = document.createElement("canvas"); c.width = W; c.height = H;
   const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
   let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
   return ownerPics[kind] = { c, foot };
@@ -1313,12 +1339,12 @@ function tintWrap() {
 function applyLang() {
   document.documentElement.lang = lang();
   document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
-  room.setAttribute("aria-label", tr(place === "goffice" ? "goLabel" : place === "gclothes" ? "gtLabel" : place === "bbeach" ? "bbLabel" : place === "bclothes" ? "bdLabel" : place === "bshoes" ? "bsLabel" : place === "vmarket" ? "vmLabel" : place === "vclothes" ? "vaLabel" : place === "vshoes" ? "vtLabel" : place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : place === "shoeshop" ? "spLabel" : place === "salon" ? "slLabel" : "roomLabel"));
-  $("hint").textContent = tr(place === "goffice" ? "hintGo" : place === "gclothes" ? "hintBoutique" : place === "bbeach" ? "hintBb" : place === "bclothes" ? "hintBoutique" : place === "bshoes" ? "hintBshoes" : place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
+  room.setAttribute("aria-label", tr(place === "neon" ? "nyLabel" : place === "nclothes" ? "npLabel" : place === "goffice" ? "goLabel" : place === "gclothes" ? "gtLabel" : place === "bbeach" ? "bbLabel" : place === "bclothes" ? "bdLabel" : place === "bshoes" ? "bsLabel" : place === "vmarket" ? "vmLabel" : place === "vclothes" ? "vaLabel" : place === "vshoes" ? "vtLabel" : place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : place === "shoeshop" ? "spLabel" : place === "salon" ? "slLabel" : "roomLabel"));
+  $("hint").textContent = tr(place === "neon" ? "hintNy" : place === "nclothes" ? "hintBoutique" : place === "goffice" ? "hintGo" : place === "gclothes" ? "hintBoutique" : place === "bbeach" ? "hintBb" : place === "bclothes" ? "hintBoutique" : place === "bshoes" ? "hintBshoes" : place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
   if (place === "auction") { room.setAttribute("aria-label", tr("auLabel")); $("hint").textContent = tr("hintAuction", { s: timeText(AU_START), e: timeText(AU_END) }); }
   $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : INSIDE.includes(place) || place === "auction" ? "leave" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
-  $("openMap").hidden = place !== "street" && place !== "lane" && place !== "vmarket" && place !== "bbeach" && place !== "goffice";
+  $("openMap").hidden = place !== "street" && place !== "lane" && place !== "vmarket" && place !== "bbeach" && place !== "goffice" && place !== "neon";
   if (deco) renderDeco();
   showClock(); renderTabs(); renderItems();
 }
@@ -1350,7 +1376,7 @@ room.addEventListener("pointerdown", (e) => {
   }
   if (INSIDE.includes(place)) {
     if (digging) return;
-    const wx = rx + cam, SP = { boutique: BT_SPOTS, homeshop: HS_SPOTS, shoeshop: SP_SPOTS, salon: SL_SPOTS, vclothes: BT_SPOTS, vshoes: SP_SPOTS, bclothes: BT_SPOTS, bshoes: SP_SPOTS, gclothes: BT_SPOTS }[place], lim = { boutique: BT_WALK, homeshop: HS_WALK, shoeshop: SP_WALK, salon: SL_WALK, vclothes: BT_WALK, vshoes: SP_WALK, bclothes: BT_WALK, bshoes: SP_WALK, gclothes: BT_WALK }[place];
+    const wx = rx + cam, SP = { boutique: BT_SPOTS, homeshop: HS_SPOTS, shoeshop: SP_SPOTS, salon: SL_SPOTS, vclothes: BT_SPOTS, vshoes: SP_SPOTS, bclothes: BT_SPOTS, bshoes: SP_SPOTS, gclothes: BT_SPOTS, nclothes: BT_SPOTS }[place], lim = { boutique: BT_WALK, homeshop: HS_WALK, shoeshop: SP_WALK, salon: SL_WALK, vclothes: BT_WALK, vshoes: SP_WALK, bclothes: BT_WALK, bshoes: SP_WALK, gclothes: BT_WALK, nclothes: BT_WALK }[place];
     for (const [k, s] of Object.entries(SP)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(Math.min(lim[1], s.go), k); return; }
     }
@@ -1404,6 +1430,15 @@ room.addEventListener("pointerdown", (e) => {
     walkTo(Math.max(AU_WALK[0], Math.min(AU_WALK[1], wx)), null);
     return;
   }
+  if (place === "neon") {   // phiên 3.7a: phố Neon Y2K
+    const wx = rx + cam, who = npcAt(wx, ry);
+    if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(NY_WALK[0], Math.min(NY_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
+    for (const [k, s] of Object.entries(NY_SPOTS)) {
+      if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
+    }
+    walkTo(Math.max(NY_WALK[0], Math.min(NY_WALK[1], wx)), null);
+    return;
+  }
   if (place === "goffice") {   // phiên 3.6a: phố Glass Office
     const wx = rx + cam, who = npcAt(wx, ry);
     if (boxFx) return;
@@ -1455,7 +1490,7 @@ room.addEventListener("pointerdown", (e) => {
 });
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
-const walkLim = () => place === "auction" ? AU_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
+const walkLim = () => place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
 const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!bidding || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
@@ -1507,10 +1542,12 @@ function use(k) {
   else if (k === "bexit") leaveBoutique();
   else if (k === "hexit") { closeSheet(); moveTo("lane", LANE_SPOTS.furni.go, tr("leftHomeShop")); }
   else if (k === "sexit" && shoesRoom(place) || k === "lexit") leaveSmallShop();
-  else if (k === "vmap" || k === "bmap" || k === "gmap") openMap();
+  else if (k === "vmap" || k === "bmap" || k === "gmap" || k === "nmap") openMap();
   else if (k === "stall") stallTap();
   else if (k === "hut") hutTap();
-  else if (k === "vclothes" || k === "vshoes" || k === "bclothes" || k === "bshoes" || k === "gclothes" || (k === "shoeshop" && place === "goffice")) enterZoneShop(k);
+  else if (k === "vclothes" || k === "vshoes" || k === "bclothes" || k === "bshoes" || k === "gclothes" || (k === "shoeshop" && place === "goffice") || k === "nclothes" || (k === "salon" && place === "neon")) enterZoneShop(k);
+  else if (k === "booth" || k === "truck" || k === "stage") roxyTap(k);
+  else if (k === "vending") { toast(pick(tr("vendingT"))); react("happy"); }
   else if (k === "kiosk" || k === "gbench" || k === "gfountain") audreyTap(k);
   else if (k === "locker") lockerTap();
   else if (k === "lobby") { toast(pick(tr("lobbyT"))); react("curious"); }
@@ -1595,7 +1632,7 @@ const goHome = () => moveTo("home", SPOTS.door.go, tr("backHome"));
 
 // ---- bản đồ Port Lumi (Clair chốt 06/12): đi kèm biển chỉ đường, chỉ là đường tắt giữa các khu ----
 // Nút Map chỉ hiện ngoài phố. Chạm khu mở thì sang khu đó (màn mờ như đi qua biển), khu khoá thì Lina nói chưa mở.
-const ZONE_X = { street: () => HOME_X, lane: () => LANE_IN, shoeshop: () => SP_IN, salon: () => SL_IN, vmarket: () => VM_IN, bbeach: () => BB_IN, goffice: () => GO_IN };   // Main Street: trước cửa căn hộ; Maple Lane: chỗ đứng khi đi qua biển sang
+const ZONE_X = { street: () => HOME_X, lane: () => LANE_IN, shoeshop: () => SP_IN, salon: () => SL_IN, vmarket: () => VM_IN, bbeach: () => BB_IN, goffice: () => GO_IN, neon: () => NY_IN };   // Main Street: trước cửa căn hộ; Maple Lane: chỗ đứng khi đi qua biển sang
 function openMap() {
   const here = zoneOf(place), pc = (v, all) => (v / all * 100).toFixed(2) + "%";
   sheet(`<div class="ttl px">Port Lumi</div>
@@ -1624,7 +1661,7 @@ function goZone(z) {
   if (z.place === place) { toast(tr("mapHere")); return; }
   $("hint").hidden = true; lina.then = null;
   if (z.shop) { basket = []; digging = null; }
-  moveTo(z.place, ZONE_X[z.place](), z.place === "goffice" ? tr("toGlass") : z.place === "bbeach" ? tr("toBeach") : z.place === "vmarket" ? tr("toVintage") : z.place === "lane" ? tr("toLane") : z.place === "shoeshop" ? tr("toShoeShop") : z.place === "salon" ? tr("toSalon") : tr("toStreet"));
+  moveTo(z.place, ZONE_X[z.place](), z.place === "neon" ? tr("toNeon") : z.place === "goffice" ? tr("toGlass") : z.place === "bbeach" ? tr("toBeach") : z.place === "vmarket" ? tr("toVintage") : z.place === "lane" ? tr("toLane") : z.place === "shoeshop" ? tr("toShoeShop") : z.place === "salon" ? tr("toSalon") : tr("toStreet"));
 }
 $("openMap").addEventListener("click", openMap);
 
@@ -1787,7 +1824,14 @@ function enterZoneShop(k) {
   if (!isOpen(clock.t.min)) { toast(tr("closedT", { t: timeText(OPEN) })); react("disappointed"); return; }
   const zs = ZONE_SHOP[k], from = place;
   basket = []; digging = null; place = k; shopShelf(); place = from; persist();
-  moveTo(k, zs.room === "clothes" ? BT_IN : SP_IN, tr(zs.hi));
+  moveTo(k, zs.room === "clothes" ? BT_IN : zs.room === "salon" ? SL_IN : SP_IN, tr(zs.hi));
+}
+// Neon Y2K: buồng chụp ảnh, xe đồ ăn, sân khấu; Roxy đang ở chỗ đó thì nói chuyện, vắng thì Lina tự chơi
+function roxyTap(k) {
+  const r = onStreet(clock.t, "neon").find((o) => o.npc.id === "roxy" && o.at === k);
+  if (r) { startTalk("roxy"); return; }
+  const night = clock.t.min >= 19 * 60 || clock.t.min < 5 * 60;
+  toast(pick(tr(k === "stage" && night ? "stageNightT" : k + "T"))); react(k === "stage" && !night ? "curious" : "happy");
 }
 // Glass Office: quầy cà phê, ghế dài, đài phun nước; Audrey đang ở chỗ đó thì nói chuyện, vắng thì Lina tự chơi
 function audreyTap(k) {
@@ -1907,7 +1951,7 @@ $("buy").addEventListener("click", () => {
 function openCounter() {
   const shelf = curShelf(), kind = SHOP_KIND[place], rose = kind === "boutique" ? inShop(clock.t)[0] : null, list = basket.map(itemOf).filter(Boolean), total = basketTotal(), ok = list.length && coins >= total;
   sheet(`<div class="ttl px">${tr("counter")}</div>
-    <p>${kind === "shoes" ? pick(tr("junoHere")) : kind === "salon" ? pick(tr("suriHere")) : kind === "vclothes" ? pick(tr("atticHere")) : kind === "vshoes" ? pick(tr("tickHere")) : kind === "bclothes" ? pick(tr("driftHere")) : kind === "bshoes" ? pick(tr("sandyHere")) : kind === "gclothes" ? pick(tr("tailorHere")) : rose ? tr("roseHere") : tr("roseAway")}</p>
+    <p>${kind === "shoes" ? pick(tr("junoHere")) : kind === "salon" ? pick(tr("suriHere")) : kind === "vclothes" ? pick(tr("atticHere")) : kind === "vshoes" ? pick(tr("tickHere")) : kind === "bclothes" ? pick(tr("driftHere")) : kind === "bshoes" ? pick(tr("sandyHere")) : kind === "gclothes" ? pick(tr("tailorHere")) : kind === "nclothes" ? pick(tr("popHere")) : rose ? tr("roseHere") : tr("roseAway")}</p>
     ${list.length ? `<div class="grid shelf bk">${list.map((it) => `<div class="item" data-c="${it.code}"><canvas></canvas>${it.name}<span class="price"><span class="coin-i"></span>${priceIn(shelf, it.code, CATALOG)}</span><button class="act" data-out>✕</button></div>`).join("")}</div>`
       : `<p>${tr("basketEmpty")}</p>`}
     ${list.length ? `<p class="hprice px"><span class="coin-i"></span>${tr("total")}: <b>${total}</b> · ${tr("coinsN", { n: coins })}</p>` : ""}
@@ -1970,7 +2014,6 @@ function closingTime() {
   closeAllPanels();
   const n = basket.length; basket = [];
   if (place === "boutique") moveTo("street", STREET_SPOTS.shop.go, tr("closingBt") + (n ? " " + tr("basketBack", { n }) : ""));
-  else if (place === "salon") moveTo("street", HOME_X, tr("closingSl"));
   else if (ZONE_SHOP[place]) { const zs = ZONE_SHOP[place]; moveTo(zs.street, zs.door, tr(zs.closing) + (n ? " " + tr("basketBack", { n }) : "")); }
   else moveTo("lane", LANE_SPOTS.furni.go, tr("closingHs"));
 }
@@ -2304,7 +2347,7 @@ $("openDress").addEventListener("click", () => {
   else if (place === "homeshop") walkTo(HS_SPOTS.hexit.go, "hexit");
   else if (shoesRoom(place)) walkTo(SP_SPOTS.sexit.go, "sexit");
   else if (clothesRoom(place)) walkTo(BT_SPOTS.bexit.go, "bexit");
-  else if (place === "vmarket" || place === "bbeach" || place === "goffice") goHome();
+  else if (place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon") goHome();
   else if (place === "auction") { if (!bidding) walkTo(AU_SPOTS.aexit.go, "aexit"); }
   else if (place === "salon") walkTo(SL_SPOTS.lexit.go, "lexit");
   else walkTo(goOf(slotById("wardrobe")), "wardrobe");
@@ -2488,10 +2531,10 @@ function roundFace(id, cv) {
 }
 // ảnh bài của Mira/Rose/Kai trên Innex: chụp từ đúng chỗ họ đứng trên phố chính, đúng giờ đăng; Mira, Rose đứng trong ảnh
 function feedPhoto(cv, p) {
-  const vm = p.street === "vmarket", bb = p.street === "bbeach", go = p.street === "goffice", w = cv.width, h = cv.height, se = seasonOf(p.day), cw = 170, cx = Math.max(0, Math.min((vm ? VMW : bb ? BBW : go ? GOW : SW) - cw, Math.round(p.x - cw / 2)));
+  const vm = p.street === "vmarket", bb = p.street === "bbeach", go = p.street === "goffice", ny = p.street === "neon", w = cv.width, h = cv.height, se = seasonOf(p.day), cw = 170, cx = Math.max(0, Math.min((vm ? VMW : bb ? BBW : go ? GOW : ny ? NYW : SW) - cw, Math.round(p.x - cw / 2)));
   const t = document.createElement("canvas"); t.width = cw; t.height = RH;
   const g = t.getContext("2d"); g.imageSmoothingEnabled = false;
-  drawStreetSky(g, cx, cw, p.min, se, 0); g.drawImage(vm ? drawVintage(se) : bb ? drawBeach(se) : go ? drawGlass(se) : drawStreet(se), -cx, 0);
+  drawStreetSky(g, cx, cw, p.min, se, 0); g.drawImage(vm ? drawVintage(se) : bb ? drawBeach(se) : go ? drawGlass(se) : ny ? drawNeon(se) : drawStreet(se), -cx, 0);
   if (p.selfie) { const npc = npcById(p.who); if (npc) { const { c, foot } = npcSprite(npc); g.drawImage(c, Math.round(p.x - cx - W / 2), B + 2 - foot); } }
   const sh = Math.round(cw * h / w), x = cv.getContext("2d"); x.imageSmoothingEnabled = false;
   x.drawImage(t, 0, Math.max(0, RH - sh - 2), cw, Math.min(sh, RH), 0, 0, w, h);
@@ -3153,7 +3196,7 @@ function apply(d) {
   owned = d.owned && d.owned.length ? new Set(d.owned) : startOwned(CATALOG, [look, ...closet]);
   // Mốc 3: mở lại game thì Lina đứng đúng chỗ cũ (trong nhà hay ngoài phố)
   shelf = d.shop || null;
-  shops = { shoes: d.shops?.shoes || null, salon: d.shops?.salon || null, vclothes: d.shops?.vclothes || null, vshoes: d.shops?.vshoes || null, bclothes: d.shops?.bclothes || null, bshoes: d.shops?.bshoes || null, gclothes: d.shops?.gclothes || null }; for (const k in shopCache) delete shopCache[k];
+  shops = { shoes: d.shops?.shoes || null, salon: d.shops?.salon || null, vclothes: d.shops?.vclothes || null, vshoes: d.shops?.vshoes || null, bclothes: d.shops?.bclothes || null, bshoes: d.shops?.bshoes || null, gclothes: d.shops?.gclothes || null, nclothes: d.shops?.nclothes || null }; for (const k in shopCache) delete shopCache[k];
   friends = d.friends || {};
   home = d.home || defaultHome(); furniKey = "";
   house = d.house || defaultHouse(); houseFurniKey = ""; laneKey = "";
@@ -3165,10 +3208,10 @@ function apply(d) {
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial(); ensureInbox();
   work = d.work || defaultWork();
-  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes"].includes(d.place?.where) ? d.place.where : "home";
+  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes", "neon", "nclothes"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
-  const x0 = d.place?.x ?? (place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
-  const lim = place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
+  const x0 = d.place?.x ?? (place === "neon" ? NY_IN : place === "nclothes" ? BT_IN : place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
+  const lim = place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
   lina.x = lina.to = Math.max(lim[0], Math.min(lim[1], x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;

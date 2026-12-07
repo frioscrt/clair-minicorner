@@ -48,9 +48,10 @@ const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.b
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
 // phiên 3.4 (vẫn v12): thêm "vmarket" (phố Vintage Market), "vclothes" (VELVET ATTIC), "vshoes" (TICK TOCK SHOES); shops thêm vclothes, vshoes.
 // phiên 3.5a (vẫn v12): thêm "bbeach" (phố Boho Beach), "bclothes" (DRIFTWOOD), "bshoes" (SANDY TOES); shops thêm bclothes, bshoes.
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes"];
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes", "neon", "nclothes"];
+// phiên 3.7a (vẫn v12): thêm "neon" (phố Neon Y2K), "nclothes" (PIXEL POP); shops thêm nclothes. Salon Lumi Curl ("salon") nay đứng trên phố này.
 // phiên 3.6a (vẫn v12): thêm "goffice" (phố Glass Office), "gclothes" (THE TAILORED); shops thêm gclothes. Tiệm giày ở Glass Office là Lumi Sparkle cũ ("shoeshop").
-export const SHOP_KEYS = ["shoes", "salon", "vclothes", "vshoes", "bclothes", "bshoes", "gclothes"];
+export const SHOP_KEYS = ["shoes", "salon", "vclothes", "vshoes", "bclothes", "bshoes", "gclothes", "nclothes"];
 const cleanShops = (s) => Object.fromEntries(SHOP_KEYS.map((k) => [k, cleanShop(s && s[k])]));
 // chỉ ghi shops khi đã vào một trong các tiệm đó (ván cũ giữ y như trước)
 const withShops = (out, s) => { const v = cleanShops(s); if (SHOP_KEYS.some((k) => v[k])) out.shops = v; return out; };
