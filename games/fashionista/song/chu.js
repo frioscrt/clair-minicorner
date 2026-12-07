@@ -327,6 +327,9 @@ const en = {
   hintLane: "Tap to walk · Lumi Home sells furniture · Lumi Runway hosts style battles · the little house is for sale · tap the sign to go back",
   hintLaneOwn: "Tap to walk · Lumi Home sells furniture · Lumi Runway hosts style battles · tap Maple House to go home · tap the sign to go back",
   // phiên 3.3c PR 2: việc làm thêm
+  appGift: "Gift code", appGiftS: "Gifts", giftHint: "Type a gift code and tap Redeem. Each code works once per save.", giftPh: "GIFT CODE", giftBtn: "Redeem", giftWait: "Checking…",
+  giftErr: { empty: "Type a code first.", bad: "That code doesn't exist. Check the spelling?", used: "You already used this code on this save.", early: "This code isn't open yet.", expired: "This code has expired." },
+  giftGot: "Lina got", giftSwap: "{n} item(s) Lina already had turned into coins.", giftAgain: "Another code",
   appJobs: "Jobs", appMsgS: "Chats", appProfileS: "Me", hiringTag: "HIRING", hireBtn: "Message {who}", jobNextT: "Next shift", jobNone: "No shift booked. Find a job post on Innex or message a shop owner.",
   jobLocked: "Opens at level {n}", jobSoon: "Hiring soon", jobMsgBtn: "Message",
   shopName: { cafe: "Lumis Cafe", boutique: "Lumi Boutique", sparkle: "Lumi Sparkle", curl: "Lumi Curl" },
@@ -686,6 +689,9 @@ const vi = {
   hintLane: "Chạm để đi · Lumi Home bán nội thất · Lumi Runway có thi phối đồ · ngôi nhà nhỏ đang rao bán · chạm biển chỉ đường để quay lại",
   hintLaneOwn: "Chạm để đi · Lumi Home bán nội thất · Lumi Runway có thi phối đồ · chạm Maple House để về nhà · chạm biển chỉ đường để quay lại",
   // phiên 3.3c PR 2: việc làm thêm
+  appGift: "Mã quà", appGiftS: "Quà", giftHint: "Gõ mã quà rồi bấm Nhận quà. Mỗi mã dùng được một lần trong mỗi ván.", giftPh: "MÃ QUÀ", giftBtn: "Nhận quà", giftWait: "Đang kiểm…",
+  giftErr: { empty: "Gõ mã trước đã nhé.", bad: "Không có mã này. Xem lại chữ nhé?", used: "Mã này đã dùng trong ván này rồi.", early: "Mã này chưa tới ngày dùng.", expired: "Mã này hết hạn rồi." },
+  giftGot: "Lina nhận được", giftSwap: "{n} món Lina đã có được đổi thành xu.", giftAgain: "Nhập mã khác",
   appJobs: "Làm thêm", appMsgS: "Tin nhắn", appProfileS: "Cá nhân", hiringTag: "TUYỂN", hireBtn: "Nhắn {who}", jobNextT: "Ca sắp tới", jobNone: "Chưa nhận ca nào. Xem tin tuyển trên Innex hoặc nhắn chủ tiệm nhé.",
   jobLocked: "Mở ở cấp {n}", jobSoon: "Sắp tuyển", jobMsgBtn: "Nhắn tin",
   shopName: { cafe: "Lumis Cafe", boutique: "Lumi Boutique", sparkle: "Lumi Sparkle", curl: "Lumi Curl" },
