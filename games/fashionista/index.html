@@ -454,6 +454,7 @@ import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, box
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons();
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
+import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
 import { makeClock, sleep, morningDue, isSleepyTime, skyAt, START, WAKE, mustSleep } from "./song/dong-ho.js";
@@ -577,8 +578,8 @@ document.addEventListener("click", (e) => {
 }, true);
 let stepF = -1;
 function footsteps() {
-  const f = lina.walk > 0 ? Math.floor(lina.walk / 150) % 4 : -1;
-  if (f !== stepF && (f === 0 || f === 2)) SND.step(floorOf(place, season()));
+  const run = lina.run, f = lina.walk > 0 ? (run ? 100 : 0) + Math.floor(lina.walk / (run ? RUN_MS : WALK_MS)) % (run ? RUN_FRAMES : WALK_FRAMES) : -1;
+  if (f !== stepF && (run ? RUN_STEPS.map((k) => k + 100) : WALK_STEPS).includes(f)) SND.step(floorOf(place, season()));
   stepF = f;
 }
 const clock = makeClock(START);
@@ -614,7 +615,7 @@ function furniture() {
 }
 let streetLayer = null, streetSeason = "", cam = 0, linaSX = 200;   // linaSX: Lina đang ở đâu trên màn (để app Đăng bài chụp)
 // Lina trong phòng: hình vẽ lại chỉ khi đổi đồ hoặc đổi biểu cảm; đi lại chỉ là dời chỗ
-const lina = { x: 230, to: 230, then: null, walk: 0, sprite: null, key: "", foot: H - 1 };
+const lina = { x: 230, to: 230, then: null, walk: 0, run: false, sprite: null, key: "", foot: H - 1 };
 let tempExpr = null, tempUntil = 0;
 function linaExpr() {
   if (tempExpr && performance.now() < tempUntil) return tempExpr;
@@ -634,7 +635,8 @@ try {
   painter.onerror = (e) => { e.preventDefault?.(); painter = null; paintQ.busy = null; paintQ.list.length = 0; linaPics.clear(); };
   painter.onmessage = (e) => {
     const job = paintQ.busy; paintQ.busy = null;
-    if (job && e.data.buf) job.done(picOf(e.data.buf));
+    if (job && e.data.bufs) job.done(e.data.bufs.map(picOf));
+    else if (job && e.data.buf) job.done(picOf(e.data.buf));
     else if (job) job.done(null);
     pumpPaint();
   };
@@ -644,16 +646,16 @@ const paintQ = { list: [], busy: null };
 function pumpPaint() {
   if (paintQ.busy || !paintQ.list.length) return;
   const job = paintQ.busy = paintQ.list.shift();
-  if (painter) { painter.postMessage({ id: 1, look: job.look }); return; }
-  setTimeout(() => { paintQ.busy = null; job.done(picOf(drawLina(job.look))); pumpPaint(); }, 40);
+  if (painter) { painter.postMessage({ id: 1, look: job.look, walkDir: job.dir, run: job.run }); return; }
+  setTimeout(() => { paintQ.busy = null; job.done(job.dir ? drawWalk(job.look, job.dir, job.run).map(picOf) : picOf(drawLina(job.look))); pumpPaint(); }, 40);
 }
-function paintLina(look, done, urgent) { paintQ.list[urgent ? "unshift" : "push"]({ look, done }); pumpPaint(); }
+function paintLina(look, done, urgent, dir, run) { paintQ.list[urgent ? "unshift" : "push"]({ look, done, dir, run }); pumpPaint(); }
 const PIC_KEEP = 6;   // nhớ hình của 6 bộ đồ/biểu cảm gần nhất
-const linaPics = new Map();   // key -> { still: {c, foot} | null, walk: { "f:d": c }, asked: Set }
+const linaPics = new Map();   // key -> { still: {c, foot} | null, walk: { [dir]: [8 canvas] }, run: { [dir]: [6 canvas] }, asked: Set }
 function picsFor(key) {
   let e = linaPics.get(key);
   if (e) { linaPics.delete(key); linaPics.set(key, e); return e; }
-  e = { still: null, walk: {}, asked: new Set() }; linaPics.set(key, e);
+  e = { still: null, walk: {}, run: {}, asked: new Set() }; linaPics.set(key, e);
   while (linaPics.size > PIC_KEEP) linaPics.delete(linaPics.keys().next().value);
   return e;
 }
@@ -667,24 +669,27 @@ function linaSprite() {
   if (e.still) { lina.sprite = e.still.c; lina.foot = e.still.foot; lina.key = key; }
   return lina.sprite;   // hình mới chưa vẽ xong thì tạm giữ hình cũ
 }
-// Đi bộ: 4 khung × 2 hướng; khung 1 và 3 (hai chân chụm) giống nhau nên chỉ vẽ một lần
+// Đi bộ (07/12, kiểu B "bước thật", di-bo.js): 8 khung × 2 hướng, mỗi hướng một việc vẽ (3 hình gốc, còn lại uốn từ đó)
 function bakeWalk(key) {
   const e = linaPics.get(key), expr = linaExpr();
   if (!e || key !== JSON.stringify(look) + "|" + expr) return;   // hình đứng của bộ mới chưa xong thì chưa vẽ khung đi
   const base = expr ? { ...look, expr } : look;
-  for (const d of [1, -1]) for (const f of [0, 1, 2]) {
-    const k = f + ":" + d; if (e.walk[k] || e.asked.has(k)) continue;
+  // đi trước, chạy sau (6 khung chạy, 07/12); đang chạy mà chưa có khung chạy thì tạm dùng khung đi
+  for (const run of [false, true]) for (const d of [1, -1]) {
+    const k = (run ? "r" : "w") + d, set = run ? e.run : e.walk; if (set[d] || e.asked.has(k)) continue;
     e.asked.add(k);
-    paintLina({ ...base, walk: f, dir: d }, (p) => { if (!p) { e.asked.delete(k); return; } e.walk[k] = p.c; if (f === 1) e.walk["3:" + d] = p.c; });
+    paintLina(base, (ps) => { if (!ps) { e.asked.delete(k); return; } set[d] = ps.map((p) => p.c); }, false, d, run);
   }
 }
 function linaPose() {
   const sp = linaSprite();
   bakeWalk(lina.key);
   if (!(lina.walk > 0)) return [sp, 0];
-  const f = Math.floor(lina.walk / 150) % 4, d = lina.to >= lina.x ? 1 : -1;
-  const pic = linaPics.get(lina.key)?.walk[f + ":" + d];
-  return [pic || sp, f % 2];   // khung chụm chân thì người nhún lên 1 điểm ảnh; khung chưa vẽ xong thì tạm dùng hình đứng
+  const d = lina.to >= lina.x ? 1 : -1, e = linaPics.get(lina.key), rp = lina.run && e?.run[d];
+  if (rp) { const r = Math.floor(lina.walk / RUN_MS) % RUN_FRAMES; return [rp[r], RUN_BOB[r]]; }
+  const f = Math.floor(lina.walk / WALK_MS) % WALK_FRAMES;
+  const pic = e?.walk[d]?.[f];
+  return pic ? [pic, WALK_BOB[f]] : [sp, (f >> 1) % 2];   // khung chưa vẽ xong thì tạm dùng hình đứng, nhún nhẹ
 }
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
@@ -1676,7 +1681,14 @@ room.addEventListener("pointerdown", (e) => {
   if (sl) { walkTo(goOf(sl), "slot:" + sl.id); return; }
   walkTo(Math.max(24 - ox, Math.min(BASE_W - 24 + ox, bx)), null);
 });
-function walkTo(x, then) { lina.to = x; lina.then = then; }
+// chạm hai lần (cùng một chỗ, trong 0,4 giây) thì Lina chạy (07/12, Clair chọn); chạm một lần thì đi
+let lastTap = { t: -1e9, x: 0 };
+function walkTo(x, then) {
+  const now = performance.now();
+  lina.run = now - lastTap.t < 400 && Math.abs(x - lastTap.x) < 40;
+  lastTap = { t: now, x };
+  lina.to = x; lina.then = then;
+}
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
 const walkLim = () => place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
 const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!(showFx && place === "neon") || !!bidding || clock.reasons.some((k) => k !== "hidden");
@@ -1690,7 +1702,7 @@ function stopWalk() {
   if (!hold) return;
   const [a, b] = walkLim();
   lina.to = performance.now() - holdAt < 220 ? Math.max(a, Math.min(b, lina.x + hold * 24)) : lina.x;
-  hold = 0; $("padL").classList.remove("on"); $("padR").classList.remove("on");
+  hold = 0; lina.run = false; $("padL").classList.remove("on"); $("padR").classList.remove("on");
 }
 for (const [id, dir] of [["padL", -1], ["padR", 1]]) {
   const el = $(id);
@@ -1708,17 +1720,17 @@ function syncPad() {
   const show = !walkBlocked() && $("dress").hidden && $("shop").hidden;
   if (!show && hold) stopWalk();
   if (show !== padShown) { padShown = show; $("padL").hidden = $("padR").hidden = !show; }
-  if (hold) { const [a, b] = walkLim(); lina.to = hold < 0 ? a : b; }
+  if (hold) { const [a, b] = walkLim(); lina.to = hold < 0 ? a : b; lina.run = performance.now() - holdAt > 900; }   // giữ nút gần 1 giây thì chạy
 }
 const SPEED = 70;   // điểm ảnh mỗi giây
 function stepWalk(dt) {
   const d = lina.to - lina.x;
   if (Math.abs(d) < 1) {
-    lina.x = lina.to; lina.walk = 0;
+    lina.x = lina.to; lina.walk = 0; lina.run = false;
     if (lina.then) { const k = lina.then; lina.then = null; use(k); }
     return;
   }
-  lina.x += Math.sign(d) * Math.min(Math.abs(d), SPEED * dt / 1000); lina.walk += dt;
+  lina.x += Math.sign(d) * Math.min(Math.abs(d), SPEED * (lina.run ? 2 : 1) * dt / 1000); lina.walk += dt;   // chạy nhanh gấp đôi
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function use(k) {

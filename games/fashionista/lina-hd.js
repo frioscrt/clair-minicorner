@@ -244,6 +244,12 @@ const SWING = {
   out: { arm: [ARM0[0], add(ARM0[1], [-1, -0.6]), add(ARM0[2], [-2.6, -2.2])], hand: add(HAND0, [-2.6, -2.2]) },
   in: { arm: [ARM0[0], add(ARM0[1], [0.6, 0]), add(ARM0[2], [1.4, -0.8])], hand: add(HAND0, [1.4, -0.8]) },
 };
+// chạy (07/12): tay co khuỷu, một bên đánh lên trước ngực, một bên đánh ra sau (di-bo.js gọi look.run = true)
+const RUN = {
+  up: { arm: [ARM0[0], [21.2, 65], [26.5, 61]], hand: [27.6, 58.6], front: true },
+  down: { arm: [ARM0[0], [20.6, 67], [22.4, 76.5]], hand: [22.8, 79.6] },
+  mid: { arm: [ARM0[0], [21, 66], [24.6, 69]], hand: [25.6, 70.6], front: true },
+};
 // ---------- 6 pose chụp ảnh (thêm 06/12, theo tờ tham-khao/dang/b-pose.png) ----------
 // L, R = bên trái, bên phải màn hình. expr = biểu cảm đi kèm (look.expr ghi đè được).
 export const POSES = {
@@ -283,7 +289,7 @@ function withLegs(lift, out, fn) {
   };
   try { return fn(); } finally { XF.inv = base.inv; XF.fwd = base.fwd; }
 }
-const longSkirt = (lk) => { const knee = XF.fwd(36, LEG[1][1] + 8)[1]; return ["skirt", "dress"].some((k) => { const it = lk[k] && item(k, lk[k].id); return it && extent(k, it)[1] > knee; }); };
+export const longSkirt = (lk) => { const knee = XF.fwd(36, LEG[1][1] + 8)[1]; return ["skirt", "dress"].some((k) => { const it = lk[k] && item(k, lk[k].id); return it && extent(k, it)[1] > knee; }); };
 // Lina vẫn nhìn thẳng (514 món vẽ từ phía trước).
 // look.walk = 0..3 là khung đi bộ (thêm 06/12, theo tham-khao/dang/a-di-bo.png): 0 bước chân phải màn hình, 1 chụm, 2 bước chân trái, 3 chụm;
 //   look.dir = 1 (sang phải) / -1: mắt mũi miệng ngó về hướng đi.
@@ -301,8 +307,13 @@ export function drawLina(look = DEFAULT_LOOK) {
     if (longSkirt(lk)) for (const k of ["L", "R"]) { const s0 = k === "L" ? Ls : Rs; if (s0.lift) { const s1 = { ...s0, lift: Math.min(s0.lift, 3), out: 0 }; if (k === "L") Ls = s1; else Rs = s1; } }
   } else {
     const fr = ((f | 0) % 4 + 4) % 4, step = fr === 0 ? 1 : fr === 2 ? -1 : 0;
-    FACE_DX = look.dir === -1 ? -0.9 : look.dir === 1 ? 0.9 : 0;
-    if (step) {
+    FACE_DX = (look.dir === -1 ? -1 : look.dir === 1 ? 1 : 0) * (look.faceDx ?? 0.9);   // faceDx: di-bo.js cho mặt ngó mạnh hơn
+    if (look.run) {
+      // chạy: chân nhấc cao, tay co đánh mạnh; khung chụm chân thì hai tay co giữa chừng
+      const leg = longSkirt(lk) ? { lift: 3, out: 0 } : { lift: 7, out: 1.5 };
+      if (step) { const st = { ...RUN.down, ...leg }, other = RUN.up; Ls = step === -1 ? st : other; Rs = step === 1 ? st : other; }
+      else Ls = Rs = RUN.mid;
+    } else if (step) {
       // bên bước chân: chân nhấc, tay đánh ra ngoài; bên kia: chân đứng, tay khép vào (như tờ tham khảo).
       // váy dài quá gối: không tách khe giữa hai chân (váy sẽ thành ống quần), chỉ nhấc nhẹ gấu váy
       const leg = longSkirt(lk) ? { lift: 2.2, out: 0 } : { lift: 3.5, out: 2.2 };
