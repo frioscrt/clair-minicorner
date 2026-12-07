@@ -330,6 +330,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 .rv-pick{--f:var(--paper);padding:10px 14px;margin:3px 3px 8px}.rv-pick h3{font-size:25px;margin:0}.rv-pick p{margin:4px 0!important}
 .judges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;font:400 16px/1.1 var(--pxf);margin:6px 3px;color:var(--ink2)}
 .judges b{font-weight:400;color:var(--ink);font-size:18px}
+.judge-say{display:flex;gap:8px;align-items:center}
 .jg{display:flex;align-items:center;gap:6px}.jg canvas{width:34px;height:34px;flex:none;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:6px}
 .card p.rule{font-size:16px;margin:2px 3px 8px}
 /* bảng chọn đối thủ kiểu bảng áp phích trong sảnh (Clair dặn 06/12): nền kem, khung vàng, thẻ tên vàng */
@@ -483,7 +484,7 @@ import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, n
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
 import { fitBgNew, shopBgNew, runwayBgNew } from "./song/phong-nho-moi.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
-import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV } from "./song/thi.js";
+import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV, THEME_PT, THEME_CAP } from "./song/thi.js";
 import { STATS } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
@@ -3466,7 +3467,7 @@ function drawRunwayView() {
 function openRunway(here, pick) {
   const n = unlockedRivals(duels), today = duelToday(duels, clock.t);
   const my = myLv(), sel = rivalById(pick) && isRivalOpen(duels, pick, my) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
-  const lv = rivalLv(), them = rivalScore(sel, CATALOG, lv).total, mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
+  const lv = rivalLv(), mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
   const statName = (k) => `${statIcon(k, "m")} ${tr("statName")[k]}`, beatLv = duels.lv[sel.id] || 0;
   const judges = JUDGES.map((id) => { const j = npcById(id); return `<span class="jg"><canvas width="40" height="40" data-face="${id}"></canvas><span><b>${j.name}</b><br>♥ ${j.likes.map(styleT).join(", ")}</span></span>`; }).join("");
   const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday") : !nextRival(duels) ? tr("duelDone") : "";
@@ -3480,9 +3481,9 @@ function openRunway(here, pick) {
       <h3>${sel.name} <span class="tag">${tr("rivalLv", { n: lv })}</span> <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
       <p>${LL(sel.tag)}</p>
       <p>${tr("needStat", { s: statName(sel.stat) })}</p>
-      <p><b>${tr("rivalScoreT", { n: them })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}${wins && lv > beatLv ? ` · <span class="gain">${tr("rivalNewLv", { n: lv })}</span>` : ""}</p></div></div>
+      <p><b>${tr("rivalScoreT", { n: "???" })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}${wins && lv > beatLv ? ` · <span class="gain">${tr("rivalNewLv", { n: lv })}</span>` : ""}</p></div></div>
     <div class="judges">${judges}</div>
-    <p class="rule">${tr("judgeRule")}</p>
+    <p class="rule">${tr("judgeRule", { p: THEME_PT, c: THEME_CAP })}</p>
     ${note ? `<p><b>${note}</b></p>` : ""}
     <div class="row">${here && !today ? `<button class="pink" data-yes>${tr("duelGo")}</button>` : ""}<button data-no>${tr(here && !today ? "duelLater" : "back")}</button></div>`, "runway");
   const c = $("sheetCard");
@@ -3506,11 +3507,12 @@ function startDuel(id) {
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
 function showDuelBar() {
-  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG, r.stat), them = fwMode ? fwScore(r, CATALOG) : rivalScore(r, CATALOG, rivalLv());
+  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG, r.stat);
   $("jobName").innerHTML = (fwMode ? `<b>${LL(ROUND_NAMES[fwStatus(fw, clock.t, myLv(), CATALOG).round ?? 0])}</b> · ` : "") + tr("duelBar", { name: r.name, th: themeOf(r.theme), s: statIcon(r.stat, "m") });
-  $("jobFit").innerHTML = tr("duelPts", { n: me.total, c: me.charm, s: statIcon(r.stat, "m") });
-  $("jobStars").textContent = tr("duelVs", { name: r.name, n: them.total });
-  $("jobFit").className = "fn " + (me.total > them.total ? "ahead" : "behind"); $("jobStars").className = "st";
+  $("jobFit").innerHTML = tr("duelPts", { n: me.total, t: me.theme, c: me.charm, s: statIcon(r.stat, "m") });
+  // Clair 07/12: giấu điểm đối thủ trước trận, chỉ lộ ở bảng kết quả
+  $("jobStars").textContent = tr("duelVs", { name: r.name, n: "???" });
+  $("jobFit").className = "fn"; $("jobStars").className = "st";
   $("jobCancel").textContent = tr("duelCancel"); $("jobBar").querySelector(".tip [data-t]").textContent = tr("duelTip");
 }
 function walkNow() {
@@ -3565,14 +3567,17 @@ function paintRunway(cv, lk, r, result, lv = rivalLv()) {
 }
 function showDuel(r, res, lk) {
   const prize = res.prize && CATALOG.find((c) => c.code === res.prize);
-  const rows = res.me.judges.map((j, i) => { const t = res.them.judges[i], n = npcById(j.id);
-    return `<tr><td><canvas width="40" height="40" data-face="${j.id}"></canvas></td><td><b>${n.name}</b> <small>“${LL(judgeLine(j.id, j.score))}”</small></td><td class="${j.score > t.score ? "hi" : ""}">${j.score}<small>${j.theme}+${j.taste}</small></td><td class="${t.score > j.score ? "hi" : ""}">${t.score}</td></tr>`; }).join("");
+  // cách chấm mới (Clair chốt 07/12): hợp đề + chỉ số; đối thủ có mức điểm cố định nên chỉ hiện tổng. Một giám khảo nhận xét theo gu.
+  const rows = `<tr><td class="ch">${ic("camera")}</td><td><b>${tr("themePts")}</b> <small>${tr("themeHits", { h: res.me.hits })}</small></td><td>${res.me.theme}</td><td></td></tr>`
+    + `<tr><td class="ch">${statIcon(r.stat, "x2")}</td><td><b>${tr("statName")[r.stat]}</b> <small>${tr("statPts")}</small></td><td>${res.me.charm}</td><td></td></tr>`;
+  const jn = npcById(res.me.judge);
   const head = res.result === "win" ? tr("duelWin") : res.result === "draw" ? tr("duelDraw") : tr("duelLose", { name: r.name });
   sheet(`<div class="ttl px">${res.fwRound != null ? "Fashion Week · " + LL(ROUND_NAMES[res.fwRound]) : tr("duelT")}</div>
     <h3 class="verdict ${res.result}">${res.fwHead || head}</h3>
     <div class="duel"><div class="duel-stage"><canvas id="duelCv"></canvas></div><div>
-      <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}<tr><td class="ch">${statIcon("charm", "x2")}</td><td><b>${tr("charm")}</b> <small>${statIcon(r.stat)} ${tr("statName")[r.stat]}</small></td><td class="${res.me.charm > res.them.charm ? "hi" : ""}">${res.me.charm}</td><td class="${res.them.charm > res.me.charm ? "hi" : ""}">${res.them.charm}</td></tr></tbody>
+      <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b> <small>${tr("rivalLv", { n: res.lv })}</small></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
+      <p class="say px judge-say"><canvas width="40" height="40" data-face="${jn.id}"></canvas><span><b>${jn.name}:</b> “${LL(judgeLine(jn.id, res.me.likes))}”</span></p>
       <p class="say px"><b>${r.name}:</b> ${LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
       <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · ${ic("gift")} ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · ${ic("gift")} ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
       ${res.fwNote ? `<p><b>${res.fwNote}</b></p>` : res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}

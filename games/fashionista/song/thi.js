@@ -30,26 +30,26 @@ const L = (o) => ({ ...BASE, ...o });
 
 // 5 đối thủ, mạnh dần. prize: loại đồ giới hạn tặng khi thắng lần đầu.
 export const RIVALS = [
-  { id: "coco", stat: "sweet", name: "Coco", style: "cute", theme: "picnic", coins: 80, prize: "seasonal",
+  { id: "coco", pts: 20, stat: "sweet", name: "Coco", style: "cute", theme: "picnic", coins: 80, prize: "seasonal",
     look: L({ skin: "#ffe9dc", eye: "#e0485e", hair: { id: "twintail", color: "#ff9fc0" },
       dress: { id: "babydoll", colors: ["#ffd6e2"] }, socks: { id: "frilled" }, shoes: { id: "slides", colors: ["#ff9fb8"] }, bow: { id: "big", colors: ["#ff7aa0"] } }),
     tag: { en: "Sweet as candy. Has 40k followers.", vi: "Ngọt như kẹo. Có 40 nghìn người theo dõi." } },
-  { id: "nina", stat: "sweet", name: "Nina", style: "boho", theme: "beach", coins: 100, prize: "seasonal",
+  { id: "nina", pts: 26, stat: "sweet", name: "Nina", style: "boho", theme: "beach", coins: 100, prize: "seasonal",
     look: L({ skin: "#c98d5e", eye: "#3fae86", hair: { id: "long", color: "#e9c27a" },
       top: { id: "offshoulder", colors: ["#fff6ea"] }, skirt: { id: "tieredMidi", colors: ["#f2c6a0"] }, shoes: { id: "espadrilles" },
       hat: { id: "sunhat" }, earrings: { id: "dangle" }, bracelet: { id: "beaded" }, bag: { id: "rattan" } }),
     tag: { en: "Travels the coast with a rattan bag and a ukulele.", vi: "Đi khắp bờ biển với cái túi mây và cây ukulele." } },
-  { id: "vivi", stat: "chic", name: "Vivi", style: "office", theme: "interview", coins: 120, prize: "fantasy",
+  { id: "vivi", pts: 30, stat: "chic", name: "Vivi", style: "office", theme: "interview", coins: 120, prize: "fantasy",
     look: L({ skin: "#ffe1cf", eye: "#33416e", hair: { id: "bob", color: "#2c2638" },
       top: { id: "blazer", colors: ["#3d4f86"] }, skirt: { id: "pencil", colors: ["#2b2230"] }, socks: { id: "sheerTights" }, shoes: { id: "ballet", colors: ["#2b2230"] },
       earrings: { id: "pearlStud" }, necklace: { id: "pearl" }, glasses: { id: "halfRim" }, bag: { id: "satchel" } }),
     tag: { en: "Fashion editor. Has a spreadsheet for her outfits.", vi: "Biên tập viên thời trang. Có cả bảng tính cho đồ mặc." } },
-  { id: "jade", stat: "cool", name: "Jade", style: "y2k", theme: "party", coins: 140, prize: "fantasy",
+  { id: "jade", pts: 34, stat: "cool", name: "Jade", style: "y2k", theme: "party", coins: 140, prize: "fantasy",
     look: L({ skin: "#f2c6a0", eye: "#c77dff", hair: { id: "highPony", color: "#2c2638" },
       top: { id: "tube", colors: ["#c77dff"] }, skirt: { id: "asym", colors: ["#2b2230"] }, shoes: { id: "platformBoots", colors: ["#2b2230"] },
       earrings: { id: "gemStud" }, necklace: { id: "chokerCharm" }, clip: { id: "star" }, bracelet: { id: "chainB" } }),
     tag: { en: "Glitter, chains and platform boots. Never sleeps.", vi: "Kim tuyến, dây xích, bốt đế cao. Không bao giờ ngủ." } },
-  { id: "bella", stat: "chic", name: "Bella", style: "elegant", theme: "wedding", coins: 160, prize: "halloween",
+  { id: "bella", pts: 38, stat: "chic", name: "Bella", style: "elegant", theme: "wedding", coins: 160, prize: "halloween",
     look: L({ skin: "#fff1e8", eye: "#8a4a7a", hair: { id: "bunLow", color: "#e9c27a" },
       dress: { id: "laceDress", colors: ["#fff6ea"] }, socks: { id: "laceCovers" }, shoes: { id: "ribbonHeels", colors: ["#fff6ea"] },
       hat: { id: "fascinator", colors: ["#ffd6e2"] }, earrings: { id: "drop" }, necklace: { id: "pearl" }, bracelet: { id: "pearlB" }, other: { id: "glovesShort", colors: ["#fff6ea"] } }),
@@ -59,27 +59,27 @@ export const RIVALS = [
 // không nằm trong chuỗi 5 người trên. Áp phích ở hàng thứ hai trong sảnh. Fashion Week (3.8) chỉ đấu 5 người mạnh nhất.
 // Nối thêm vào cuối (ALL_RIVALS) để hạt giống quà/bản vẽ của 5 người cũ không đổi.
 export const ZONE_RIVALS = [
-  { id: "margaret", zone: "vmarket", lv: 2, stat: "chic", name: "Margaret", style: "vintage", theme: "date", coins: 110, prize: "seasonal", fans: 150,
+  { id: "margaret", pts: 28, zone: "vmarket", lv: 2, stat: "chic", name: "Margaret", style: "vintage", theme: "date", coins: 110, prize: "seasonal", fans: 150,
     look: L({ skin: "#f6d2bd", eye: "#7a4a2e", hair: { id: "flip", color: "#a0482e" },
       top: { id: "ruffle", colors: ["#fff3e0"] }, skirt: { id: "highwaist", colors: ["#7a2e3a"] }, shoes: { id: "mjHeels", colors: ["#5a2a2a"] },
       hat: { id: "beret", colors: ["#7a2e3a"] }, earrings: { id: "pearlStud" } }),
     tag: { en: "Vintage Market's queen of tea dates. Owns 40 berets.", vi: "Nữ hoàng hẹn hò uống trà của Vintage Market. Có 40 cái mũ nồi." } },
   // phiên 3.5b: đối thủ khu Boho Beach (tên Claude đặt tạm, chờ Clair). Khác Nina (boho đi biển, Sweet): boho lễ hội, đề Concert, đòi Cool.
-  { id: "sienna", zone: "bbeach", lv: 3, stat: "cool", name: "Sienna", style: "boho", theme: "concert", coins: 130, prize: "fantasy", fans: 200,
+  { id: "sienna", pts: 32, zone: "bbeach", lv: 3, stat: "cool", name: "Sienna", style: "boho", theme: "concert", coins: 130, prize: "fantasy", fans: 200,
     look: L({ skin: "#d9a074", eye: "#5a8a3a", hair: { id: "shaggyMed", color: "#6a3a22" },
       top: { id: "crop", colors: ["#f4e2c6"] }, bottom: { id: "patchwork" }, shoes: { id: "western", colors: ["#8a5a32"] },
       hat: { id: "headchain" }, earrings: { id: "hoop" }, necklace: { id: "layered" }, bracelet: { id: "stacked" }, glasses: { id: "sunRound" } }),
     tag: { en: "Boho Beach's festival girl. Follows the music up and down the coast.", vi: "Cô nàng lễ hội của Boho Beach. Nhạc ở đâu trên bờ biển là có mặt ở đó." } },
   // phiên 3.6b: đối thủ khu Glass Office (tên Claude đặt tạm, chờ Clair). Khác Vivi (office, phỏng vấn, Chic): street sang trọng
   // của dân start-up hay bay công tác, đề Du lịch (chưa đối thủ nào ra đề này), đòi Cool.
-  { id: "celeste", zone: "goffice", lv: 4, stat: "cool", name: "Celeste", style: "street", theme: "travel", coins: 150, prize: "halloween", fans: 250,
+  { id: "celeste", pts: 36, zone: "goffice", lv: 4, stat: "cool", name: "Celeste", style: "street", theme: "travel", coins: 150, prize: "halloween", fans: 250,
     look: L({ skin: "#f3d2b8", eye: "#3a3a5a", hair: { id: "sideBob", color: "#2c2638" },
       top: { id: "bomber", colors: ["#2b2230"] }, skirt: { id: "utilitySkirt", colors: ["#c8c8d8"] }, shoes: { id: "biker", colors: ["#2b2230"] },
       earrings: { id: "climber" }, bracelet: { id: "leather" }, glasses: { id: "sunClassic" }, bag: { id: "sling" } }),
     tag: { en: "Glass Office start-up founder. Three cities a week, one carry-on.", vi: "Sáng lập start-up ở Glass Office. Một tuần ba thành phố, một vali xách tay." } },
   // phiên 3.7b: đối thủ khu Neon Y2K (tên Claude đặt tạm, chờ Clair). Khác Jade (y2k tiệc, Cool): nữ hoàng trượt patin disco,
   // đồ thể thao Y2K, đề Ngày hội thể thao (chưa đối thủ nào ra đề này), đòi Sweet.
-  { id: "nova", zone: "neon", lv: 5, stat: "sweet", name: "Nova", style: "sporty", theme: "sports", coins: 170, prize: "seasonal", fans: 300,
+  { id: "nova", pts: 30, zone: "neon", lv: 5, stat: "sweet", name: "Nova", style: "sporty", theme: "sports", coins: 170, prize: "seasonal", fans: 300,
     look: L({ skin: "#e8b896", eye: "#d85a9a", hair: { id: "twintail", color: "#ff9fc6" },
       top: { id: "trackjacket", colors: ["#ff6fae", "#fdfdff"] }, bottom: { id: "trackShorts", colors: ["#c9b6ff", "#fdfdff"] }, socks: { id: "knee", colors: ["#fdfdff"] }, shoes: { id: "platformSneakers" },
       earrings: { id: "starE" }, headband: { id: "knotted", colors: ["#7fe8ff"] }, bag: { id: "miniBackpack" } }),
@@ -129,22 +129,38 @@ function piecesOf(look, catalog, withHair = false) {
   }
   return out;
 }
-// chấm một bộ đồ theo đề: { n, hits (số món hợp đề), judges: [{ id, theme, taste, score }], judgesTotal, charm, stat, total }
-// Phiên 3.2: cộng thêm Sức hút = điểm chỉ số `stat` (🌸/💎/⚡) của cả bộ (tính cả tóc) chia CHARM_DIV, làm tròn.
-export const CHARM_DIV = 3;
-export const charmOf = (ps, stat) => stat ? Math.round(ps.reduce((a, p) => a + ((p.stats && p.stats[stat]) || 0), 0) / CHARM_DIV) : 0;
-export function judgeLook(look, theme, catalog, stat = null) {
-  const all = piecesOf(look, catalog, true), ps = all.filter((p) => p.slot !== "hair"), n = ps.length, base = Math.max(n, 4);
-  const h = ps.filter((p) => p.themes.includes(theme)).length, themePts = Math.round((4 * h) / base);
-  const judges = JUDGES.map((id) => {
+// Cách chấm mới (Clair chốt 07/12): chỉ tính HỢP ĐỀ + CHỈ SỐ trận đòi. Ba giám khảo Mira, Rose, Kai chỉ để trang trí và nhận xét
+// vài câu theo gu, không cho điểm. Mọi món đang mặc đều tính, cả tóc; mặc thêm món không bao giờ bị trừ điểm.
+//   Hợp đề: mỗi món hợp đề THEME_PT điểm, tính tối đa THEME_CAP món.
+//   Chỉ số: cộng điểm chỉ số trận đòi (Sweet/Chic/Cool) của mọi món.
+// Trả về { n, hits (số món hợp đề), theme (điểm hợp đề), charm (điểm chỉ số), stat, total, judge (giám khảo nhận xét), likes }.
+// (tên `charm` giữ cho khớp ván lưu/giao diện cũ; trên màn hình gọi là điểm chỉ số)
+export const THEME_PT = 4, THEME_CAP = 6;
+export const CHARM_DIV = 1;
+export const charmOf = (ps, stat) => stat ? ps.reduce((a, p) => a + ((p.stats && p.stats[stat]) || 0), 0) : 0;
+// giám khảo nhận xét: người có nhiều món hợp gu nhất (bằng nhau thì theo thứ tự Mira, Rose, Kai); likes = số món hợp gu người đó
+export function judgeOf(ps) {
+  let best = null;
+  for (const id of JUDGES) {
     const likes = npcById(id).likes, k = ps.filter((p) => p.styles.some((s) => likes.includes(s))).length;
-    const taste = Math.round((6 * k) / base);
-    return { id, theme: themePts, taste, score: Math.max(1, themePts + taste) };
-  });
-  const charm = charmOf(all, stat), jt = judges.reduce((a, j) => a + j.score, 0);
-  return { n, hits: h, judges, judgesTotal: jt, charm, stat, total: jt + charm };
+    if (!best || k > best.likes) best = { id, likes: k };
+  }
+  return best;
 }
-export const rivalScore = (rival, catalog, lv = 1) => judgeLook(rivalLook(rival, lv, catalog), rival.theme, catalog, rival.stat);
+export function judgeLook(look, theme, catalog, stat = null) {
+  const ps = piecesOf(look, catalog, true), n = ps.filter((p) => p.slot !== "hair").length;
+  const h = ps.filter((p) => p.themes.includes(theme)).length, themePts = THEME_PT * Math.min(THEME_CAP, h);
+  const charm = charmOf(ps, stat), j = judgeOf(ps);
+  return { n, hits: h, theme: themePts, charm, stat, total: themePts + charm, judge: j.id, likes: j.likes };
+}
+// Điểm đối thủ (Clair chốt 07/12): mỗi người một mức điểm cố định `pts` (ghi trên áp phích), mỗi cấp cộng LV_PTS.
+// Bộ đồ đối thủ chỉ để nhìn (lên cấp thì đổi đồ đẹp hơn), không dùng để tính điểm. Số là tạm, chờ Clair.
+export const LV_PTS = 3;
+export const rivalPts = (rival, lv = 1) => rival.pts + LV_PTS * (Math.max(1, Math.min(RIVAL_MAX, lv | 0)) - 1);
+export const rivalScore = (rival, catalog, lv = 1) => ({ total: rivalPts(rival, lv), lv: Math.max(1, Math.min(RIVAL_MAX, lv | 0)) });
+// điểm bộ đồ đối thủ theo cách chấm (chỉ để chọn đồ khi lên cấp)
+const lookScore = (rival, lv, catalog) => judgeLook(rivalLook(rival, lv, catalog), rival.theme, catalog, rival.stat);
+export { lookScore };
 
 // ---------- đối thủ lên cấp (phiên 3.2) ----------
 // Cứ 7 ngày trong game đối thủ lên 1 cấp (ngày 1–7 cấp 1, 8–14 cấp 2…), không vượt cấp Lina + 1, tối đa 6.
@@ -307,10 +323,10 @@ export const DUEL_LINES = {
     lose: { en: "Good taste is like good tea, dear. It needs time to steep.", vi: "Gu đẹp cũng như trà ngon, cưng ạ. Phải có thời gian để ngấm." },
   },
 };
-// giám khảo nhận xét theo điểm: hi (≥8), mid (5–7), lo (≤4)
+// giám khảo nhận xét theo số món hợp gu: hi (≥3), mid (1–2), lo (0)
 export const JUDGE_LINES = {
   mira: { hi: { en: "So cute I could cry!", vi: "Dễ thương muốn khóc luôn!" }, mid: { en: "Cute! A bit more sweetness?", vi: "Xinh! Ngọt thêm chút nữa?" }, lo: { en: "Hmm, not really my cup of tea.", vi: "Hừm, không hẳn gu tớ." } },
   rose: { hi: { en: "Magnifique. Truly.", vi: "Magnifique. Thật đấy." }, mid: { en: "Promising, darling.", vi: "Có triển vọng đó, cưng." }, lo: { en: "Where is the elegance?", vi: "Thanh lịch đâu rồi?" } },
   kai: { hi: { en: "That's a cover shot.", vi: "Tấm này lên bìa được." }, mid: { en: "Nice. Could be bolder.", vi: "Được. Chơi mạnh tay hơn nữa." }, lo: { en: "Not feeling it.", vi: "Chưa thấy cháy." } },
 };
-export const judgeLine = (id, score) => JUDGE_LINES[id][score >= 8 ? "hi" : score >= 5 ? "mid" : "lo"];
+export const judgeLine = (id, likes) => JUDGE_LINES[id][likes >= 3 ? "hi" : likes >= 1 ? "mid" : "lo"];

@@ -18,7 +18,7 @@ import { GO_SPOTS } from "./pho-5.js";
 import { NY_SPOTS, CURL_DOOR, POP_DOOR } from "./pho-6.js";
 import * as DD from "./dem-dien.js";
 import * as FW from "./tuan-le.js";
-import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
+import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN, THEME_PT, THEME_CAP, LV_PTS, JUDGE_LINES, rivalPts } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
 import { ZONES, zoneAt, zoneOf, zoneOpen, MW, MH } from "./ban-do.js";
@@ -321,24 +321,31 @@ eq("5 đối thủ, mỗi người 1 đề có thật, không đề Halloween", 
 eq("bộ đồ đối thủ toàn món có trong kho", RIVALS.every((r) => Object.entries(r.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id))), true);
 const rs = RIVALS.map((r) => rivalScore(r, CATALOG).total);
 eq("điểm đối thủ mạnh dần", rs.every((v, i) => !i || v >= rs[i - 1]), true);
-eq("điểm đối thủ cấp 1 (cố định, đã cộng Sức hút)", rs, [22, 24, 26, 26, 31]);
+eq("điểm đối thủ cấp 1 (mức cố định, Clair chốt 07/12)", rs, [20, 26, 30, 34, 38]);
 eq("lời thoại đủ cho mọi đối thủ, hai thứ tiếng", RIVALS.every((r) => ["hi", "win", "lose"].every((k) => DUEL_LINES[r.id][k].en && DUEL_LINES[r.id][k].vi) && r.tag.en && r.tag.vi), true);
-// chấm: 4 món hợp đề picnic, đều cute/casual → Mira 4+6, Rose 4+0, Kai: 2 món sporty → 4+3
+// cách chấm mới (07/12): mỗi món hợp đề THEME_PT điểm (tối đa THEME_CAP món) + chỉ số trận đòi của mọi món (cả tóc). Giám khảo không cho điểm.
 const pic = LKD({ top: { id: "tee" }, bottom: { id: "shorts" }, shoes: { id: "sneakers" }, headband: { id: "plain" } });
 const jp = judgeLook(pic, "picnic", CATALOG);
-eq("chấm bộ dã ngoại đồ khởi đầu", [jp.n, jp.hits, jp.judges.map((j) => [j.id, j.theme, j.taste, j.score]), jp.total], [4, 4, [["mira", 4, 6, 10], ["rose", 4, 0, 4], ["kai", 4, 3, 7]], 21]);
-eq("mặc ít hơn 4 món thì chia cho 4", judgeLook(LKD({ top: { id: "tee" } }), "picnic", CATALOG).judges[0], { id: "mira", theme: 1, taste: 2, score: 3 });
-eq("không mặc gì hợp: mỗi giám khảo vẫn 1 điểm", judgeLook(LKD({}), "wedding", CATALOG).total, 3);
-eq("tóc không tính là món", judgeLook(LKD({ hair: { id: "long" } }), "picnic", CATALOG).n, 0);
+eq("chấm bộ dã ngoại đồ khởi đầu: 4 món hợp đề", [jp.n, jp.hits, jp.theme, jp.charm, jp.total], [4, 4, 4 * THEME_PT, 0, 4 * THEME_PT]);
+eq("mặc thêm món không hợp đề không bị trừ điểm", judgeLook({ ...pic, bow: { id: "big" } }, "picnic", CATALOG).total >= jp.total, true);
+eq("hợp đề tính tối đa " + THEME_CAP + " món", judgeLook(LKD({ hair: { id: "twintail" }, top: { id: "sailor" }, skirt: { id: "pleated" }, socks: { id: "knee" }, shoes: { id: "maryjane" }, headband: { id: "plain" }, bow: { id: "big" }, tie: { id: "plain" } }), "school", CATALOG).theme, THEME_CAP * THEME_PT);
+eq("không mặc gì hợp: 0 điểm", judgeLook(LKD({}), "wedding", CATALOG).total, 0);
+eq("tóc không đếm vào số món mặc", judgeLook(LKD({ hair: { id: "long" } }), "picnic", CATALOG).n, 0);
+eq("giám khảo nhận xét: người hợp gu nhất (bộ cute/casual → Mira)", [jp.judge, jp.likes], ["mira", 5]);
+eq("câu nhận xét theo số món hợp gu", [judgeLine("kai", 0), judgeLine("kai", 2), judgeLine("kai", 3)].map((x) => x.en), [JUDGE_LINES.kai.lo.en, JUDGE_LINES.kai.mid.en, JUDGE_LINES.kai.hi.en]);
+// người chơi mới (Chapter 1 bắt thắng Coco): đồ khởi đầu mặc đúng đề dã ngoại là thắng; mặc dễ thương mà lạc đề thì thua
+const LKL = (o) => LKD({ hair: { id: "long", color: "#b9805a" }, ...o });
+eq("đồ khởi đầu hợp đề dã ngoại thắng Coco cấp 1", judgeLook(LKL({ top: { id: "tee" }, bottom: { id: "shorts" }, shoes: { id: "sneakers" }, headband: { id: "plain" } }), "picnic", CATALOG, "sweet").total > rivalPts(RIVALS[0], 1), true);
+eq("đồ khởi đầu dễ thương mà lạc đề thua Coco cấp 1", judgeLook(LKL({ dress: { id: "sundress" }, shoes: { id: "maryjane" }, bow: { id: "big" }, socks: { id: "knee" } }), "picnic", CATALOG, "sweet").total < rivalPts(RIVALS[0], 1), true);
 // mở dần, mỗi ngày 1 trận, giờ mở cửa
 eq("ban đầu chỉ mở Coco", [unlockedRivals(D0), isRivalOpen(D0, "nina"), nextRival(D0).id], [1, false, "coco"]);
 eq("Lumi Runway mở 10:00–20:00", [isOpenRW(599), isOpenRW(600), isOpenRW(1199), isOpenRW(1200)], [false, true, true, false]);
 const ownD = new Set(["top/tee", "bottom/shorts", "shoes/sneakers", "headband/plain"]);
 const d1 = finishDuel(D0, "coco", TD, pic, CATALOG, 5, ownD);
 const pz = d1.prize && CATALOG.find((c) => c.code === d1.prize);
-eq("thắng Coco lần đầu: xu + 1 đồ giới hạn chưa có, mở Nina", [d1.ok, d1.result, d1.me.total, d1.them.total, d1.coins, !!pz, pz && limitedC(pz), pz && !ownD.has(pz.code), d1.owned.has(d1.prize), unlockedRivals(d1.duels), d1.first], [true, "win", 23, 22, 5 + RIVALS[0].coins, true, true, true, true, 2, true]);
+eq("thắng Coco lần đầu: xu + 1 đồ giới hạn chưa có, mở Nina", [d1.ok, d1.result, d1.me.total, d1.them.total, d1.coins, !!pz, pz && limitedC(pz), pz && !ownD.has(pz.code), d1.owned.has(d1.prize), unlockedRivals(d1.duels), d1.first], [true, "win", 21, 20, 5 + RIVALS[0].coins, true, true, true, true, 2, true]);
 eq("quà đối thủ đúng loại (Coco: đồ theo mùa)", pz && pz.styles.includes("seasonal"), true);
-eq("ghi ngày đấu, số trận thắng, điểm cao nhất, cấp đã thắng", [d1.duels.day, d1.duels.wins.coco, d1.duels.best.coco, d1.duels.lv.coco], [6, 1, 23, 1]);
+eq("ghi ngày đấu, số trận thắng, điểm cao nhất, cấp đã thắng", [d1.duels.day, d1.duels.wins.coco, d1.duels.best.coco, d1.duels.lv.coco], [6, 1, 21, 1]);
 eq("thắng lần đầu: chắc chắn có bản vẽ", d1.plan, true);
 eq("cùng ngày đấu lần hai: không cho", finishDuel(d1.duels, "nina", TD, pic, CATALOG, 0, ownD).why, "today");
 eq("đối thủ chưa mở: không cho", finishDuel(D0, "bella", TD, pic, CATALOG, 0, ownD).why, "locked");
@@ -347,14 +354,14 @@ const d2 = finishDuel(d1.duels, "nina", { day: 7, min: 700 }, pic, CATALOG, 0, d
 eq("thua Nina (đồ dã ngoại đi biển): tiền xe, không quà, không mở thêm", [d2.ok, d2.result, d2.coins, d2.prize, unlockedRivals(d2.duels), d2.duels.best.nina], [true, "lose", LOSE_COINS, null, 2, d2.me.total]);
 const d3 = finishDuel(d1.duels, "coco", { day: 7, min: 700 }, pic, CATALOG, 0, d1.owned);
 eq("thắng lại Coco: chỉ xu, không quà nữa", [d3.result, d3.coins, d3.prize, d3.first, d3.duels.wins.coco], ["win", RIVALS[0].coins, null, false, 2]);
-eq("hoà khi bằng điểm", finishDuel(D0, "coco", TD, RIVALS[0].look, CATALOG, 0, ownD).result, "draw");
+eq("hoà khi bằng điểm (Coco cấp 2 = " + rivalPts(RIVALS[0], 2) + ")", finishDuel(D0, "coco", { day: 8, min: 14 * 60 }, { ...pic, socks: { id: "thigh" } }, CATALOG, 0, ownD).result, "draw");
 const allLim = new Set(CATALOG.filter((c) => limitedC(c)).map((c) => c.code));
 eq("đủ hết đồ giới hạn: quà thành xu", (() => { const r = finishDuel(D0, "coco", TD, pic, CATALOG, 0, allLim); return [r.prize, r.bonus, r.coins]; })(), [null, PRIZE_FALLBACK, RIVALS[0].coins + PRIZE_FALLBACK]);
 eq("quà cố định theo ngày", prizeFor(RIVALS[0], 6, ownD, CATALOG), d1.prize);
 const allWon = { day: 1, wins: Object.fromEntries(RIVALS.map((r) => [r.id, 1])), best: {} };
 eq("thắng hết: không còn đối thủ mới", [nextRival(allWon), beaten(allWon), unlockedRivals(allWon)], [null, 5, 5]);
 eq("dọn duels lạ", cleanDuels({ day: "4", wins: { coco: "2", ghost: 3, nina: -1 }, best: { coco: 120, vivi: "12" }, lv: { vivi: 9, ghost: 2 } }), { day: 4, wins: { coco: 2 }, best: { coco: 99, vivi: 12 }, lv: { coco: 1, vivi: 6 } });
-eq("nhận xét giám khảo theo điểm", [judgeLine("rose", 9).en, judgeLine("rose", 6).en, judgeLine("rose", 2).en], ["Magnifique. Truly.", "Promising, darling.", "Where is the elegance?"]);
+eq("nhận xét giám khảo theo số món hợp gu", [judgeLine("rose", 4).en, judgeLine("rose", 1).en, judgeLine("rose", 0).en], ["Magnifique. Truly.", "Promising, darling.", "Where is the elegance?"]);
 const s10 = makeSave(look, closet, { day: 9, min: 600 }, { duels: d1.duels });
 const r10 = readSave(JSON.parse(JSON.stringify(s10)));
 eq("ván v10 giữ trận đấu", [r10.duels], [d1.duels]);
@@ -499,8 +506,8 @@ eq("dữ liệu món cũ giữ nguyên trường (game khác đọc được)", 
 eq("cộng chỉ số cả bộ, Dreamy đếm món", lookStats([{ slot: "top", stats: { sweet: 2, chic: 1, cool: 0 }, dreamy: true }, { slot: "shoes", stats: { sweet: 0, chic: 0, cool: 3 } }]), { sweet: 2, chic: 1, cool: 3, dreamy: 1 });
 eq("mỗi đối thủ đòi 1 chỉ số", RIVALS.map((r) => r.stat), ["sweet", "sweet", "chic", "cool", "chic"]);
 const picS = judgeLook(pic, "picnic", CATALOG, "sweet"), rawSweet = ["hair/bob", "top/tee", "bottom/shorts", "shoes/sneakers", "headband/plain"].reduce((a, k) => a + CATALOG.find((c) => c.code === k).stats.sweet, 0);
-eq("Sức hút = chỉ số trận đòi của cả bộ (cả tóc) chia " + CHARM_DIV, [picS.charm, picS.total], [Math.round(rawSweet / CHARM_DIV), 21 + Math.round(rawSweet / CHARM_DIV)]);
-eq("không đòi chỉ số: không có Sức hút", judgeLook(pic, "picnic", CATALOG).charm, 0);
+eq("điểm chỉ số = chỉ số trận đòi cộng từ mọi món (cả tóc)", [picS.charm, picS.total], [rawSweet, 4 * THEME_PT + rawSweet]);
+eq("không đòi chỉ số: không có điểm chỉ số", judgeLook(pic, "picnic", CATALOG).charm, 0);
 eq("đối thủ lên cấp mỗi 7 ngày", [1, 7, 8, 14, 15, 36, 99].map((d) => rivalLevel(d, 6)), [1, 1, 2, 2, 3, 6, 6]);
 eq("đối thủ không vượt cấp Lina + 1", [rivalLevel(30, 1), rivalLevel(30, 2), rivalLevel(30, 3)], [2, 3, 4]);
 const lvRows = RIVALS.map((r) => [1, 2, 3, 4, 5, 6].map((lv) => rivalScore(r, CATALOG, lv).total));
@@ -688,7 +695,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.4b: Margaret là đối thủ khu Vintage, mở cấp 2, vintage, đòi Chic, đề hẹn hò", [mg.zone, mg.lv, mg.style, mg.stat, mg.theme], ["vmarket", 2, "vintage", "chic", "date"]);
   eq("3.4b: 5 đối thủ chính giữ nguyên thứ tự, Margaret nối sau", ALL_RIVALS.map((r) => r.id).slice(0, 6), ["coco", "nina", "vivi", "jade", "bella", "margaret"]);
   eq("3.4b: bộ đồ Margaret toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(mg.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.margaret[k].en && DUEL_LINES.margaret[k].vi) && !!mg.tag.vi], [true, true]);
-  eq("3.4b: Margaret cấp 1 mạnh cỡ giữa Nina và Vivi", rivalScore(mg, CATALOG).total, 25);
+  eq("3.4b: Margaret cấp 1 mạnh cỡ giữa Nina và Vivi", rivalScore(mg, CATALOG).total, 28);
   eq("3.4b: Lina cấp 1 chưa đấu được Margaret, cấp 2 thì được dù chưa thắng ai", [isRivalOpen(D0, "margaret", 1), isRivalOpen(D0, "margaret", 2), openRivals(D0, 2).map((r) => r.id)], [false, true, ["coco", "margaret"]]);
   eq("3.4b: Margaret không chen vào chuỗi 5 người (thắng Margaret không mở Nina)", unlockedRivals({ day: 1, wins: { margaret: 1 }, best: {}, lv: {} }), 1);
   const lk = LKD({}); for (const [k, id] of [["hair", "flip"], ["top", "ruffle"], ["skirt", "highwaist"], ["shoes", "mjHeels"], ["hat", "beret"], ["earrings", "pearlStud"], ["glasses", "catEye"], ["bag", "shoulder"], ["socks", "wine"]]) lk[k] = { id };
