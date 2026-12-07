@@ -69,11 +69,19 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 
 Ý Clair (07/12): quán bán cà phê, trà sữa, bánh. Món mua về dùng để làm nhiệm vụ, tặng NPC cho thân hơn, hoàn thành thành tựu, hoặc có buff trong ngày, ví dụ Lina đi nhanh hơn (hiện Lina đi bộ khá chậm; đồng hồ vẫn chạy như cũ, chỉ hôm nào uống món đó thì Lina đi nhanh hơn chút tới hết ngày).
 
-- [ ] 5.1 Quầy gọi món ở Lumis Café khi Lina là khách (khác lúc đi làm ca): thực đơn cà phê, trà sữa, bánh; giá xu; món mua xong vào túi đồ.
-- [ ] 5.2 Buff trong ngày: mỗi món một tác dụng tới lúc đi ngủ, ví dụ đi nhanh hơn, lục giá tốn ít giờ hơn, thêm follower khi đăng bài, tim NPC lên nhanh hơn. Thanh trên hiện icon buff đang có.
-- [ ] 5.3 Tặng món cho NPC: mỗi NPC thích vài món, tặng đúng món thì thêm tim; có câu thoại riêng.
-- [ ] 5.4 Gắn món vào nhiệm vụ (Đợt 4: "mang trà sữa cho Kai") và thành tựu (Đợt 6: "thử hết thực đơn").
-- **Cần chốt:** thực đơn bao nhiêu món, tên món · buff có cộng dồn không, mỗi ngày dùng mấy món · món để dành qua ngày hay phải dùng trong ngày · Lumis Café đổi thực đơn theo mùa không · có thêm quầy bánh/trà sữa riêng ở khu khác không.
+- [ ] 5.1 Quầy gọi món ở Lumis Café khi Lina là khách (khác lúc đi làm ca). Mua xong món vào túi đồ.
+- [ ] 5.2 Buff trong ngày, icon buff hiện ở thanh trên.
+- [ ] 5.3 **Độ thân thiết NPC kiểu mới** (Clair 07/12, thay cơ chế tim cũ): thân lên nhờ tương tác với NPC: tặng quà, làm việc giúp (nhiệm vụ NPC nhờ), tới tiệm của họ mua đồ, tới tiệm của họ làm thêm…
+- [ ] 5.4 Tặng món cho NPC + **NPC nhờ mua giùm** một món (Clair 07/12), làm thành loại nhiệm vụ của Đợt 4.
+- [ ] 5.5 Quầy nhỏ ở các khu (quầy nước ép Boho, quầy cà phê Glass Office, xe đồ ăn Neon) mỗi chỗ 1–2 món đặc trưng.
+- [ ] 5.6 Gắn món vào thành tựu (Đợt 6, ví dụ "thử hết thực đơn").
+- **Đã chốt (Clair 07/12):**
+  - **Thực đơn:** 7 món có sẵn của Lumis Café (espresso, latte, cà phê đá, sô-cô-la nóng, trà sữa, croissant, bánh kem) + 3 món mới = 10 món. Mỗi mùa thêm 1 món riêng.
+  - **Buff:** đi nhanh hơn · lục giá ít tốn giờ hơn · đăng bài thêm follower · nhận được 2 ca làm thêm trong ngày thay vì 1 (tối đa 2 ca). Tối đa 2 buff khác loại cùng lúc, hết lúc đi ngủ. Bỏ buff tim NPC (thân thiết đổi cơ chế, xem 5.3) và buff may.
+  - **Để dành:** mang về túi, dùng lúc nào cũng được, nhưng để quá vài ngày thì hỏng (Claude đề xuất 3 ngày trong game, chờ Clair gật).
+  - **Quầy ở khu khác:** có (5.5), mỗi quầy buff riêng.
+  - **Tặng NPC:** mỗi NPC thích 2–3 món; tặng đúng món được nhiều thân thiết, món khác được ít; mỗi ngày tặng mỗi người 1 lần.
+  - Còn để lúc làm: tên 3 món mới, món theo mùa, món nào buff gì, giá; cụ thể độ thân thiết mới tính ra sao, mốc thân thiết mở gì.
 
 ## Đợt 6. Thành tựu
 
