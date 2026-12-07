@@ -14,12 +14,14 @@ const APPS = [
   { id: "chat", tile: "msg", color: "#3fbf7f", name: "appMsg", short: "appMsgS" },
   { id: "jobs", tile: "job", color: "#e8a23a", name: "appJobs" },   // phiên 3.3c PR 2: việc làm thêm
   { id: "profile", tile: "profile", color: "#ff8f7a", name: "appProfile", short: "appProfileS" },
+  { id: "gift", tile: "gift", color: "#f27aa6", name: "appGift", short: "appGiftS" },   // 07/12: nhập mã quà (song/ma-qua.js)
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 export function makePhone(api) {
   const { tr } = api;
   let el = null, phone, screen, app, route = { app: null, tab: "feed", with: null }, result = null, SW = 0, SH = 0;
+  let gift = { code: "", busy: false, err: "", got: null };   // app Mã quà: chữ đang gõ, đang kiểm, lỗi, quà vừa nhận
 
   function build() {
     el = document.createElement("div"); el.id = "ph"; el.hidden = true;
@@ -29,6 +31,7 @@ export function makePhone(api) {
     phone = el.querySelector(".phone"); screen = el.querySelector(".screen"); app = el.querySelector("#phApp");
     el.addEventListener("click", (e) => { if (e.target === el) close(); });
     app.addEventListener("click", onClick);
+    app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("gcode")) { e.preventDefault(); redeem(); } });
     addEventListener("keydown", (e) => { if (!el.hidden && e.key === "Escape") close(); });
     addEventListener("resize", () => { if (!el.hidden) { fit(); render(); } });
   }
@@ -65,6 +68,7 @@ export function makePhone(api) {
     route = { app: id, tab: id === "post" ? "post" : id === "profile" ? "profile" : "feed", with: opts.with || null };
     if (id === "post" || id === "profile") route.app = "innex";
     if (id === "chat" && route.with) readThread(route.with);
+    if (id === "gift") gift = { code: "", busy: false, err: "", got: null };
     render(!!id && !wasHidden);
   }
   function close() { if (!el || el.hidden) return; el.hidden = true; result = null; api.release(); }
@@ -127,6 +131,8 @@ export function makePhone(api) {
       tabs = `<nav class="ptabs">${Object.keys(T).map((k) => `<button data-act="tab" data-v="${k}" class="${k === route.tab ? "on" : ""} ${k === "post" ? "mid" : ""}" aria-label="${esc(tr(k === "feed" ? "appFeed" : k === "post" ? "appPost" : "appProfile"))}">${svg(T[k])}</button>`).join("")}</nav>`;
     } else if (route.app === "jobs") {
       title = `<span class="title h">${esc(tr("appJobs"))}</span>`; body = jobsView();
+    } else if (route.app === "gift") {
+      title = `<span class="title h">${esc(tr("appGift"))}</span>`; body = giftView();
     } else if (route.app === "chat" && route.with) {
       title = `<span class="title dm-head"><canvas class="rava" width="18" height="18" data-face="${route.with}"></canvas><span class="h">${esc(api.npcName(route.with))}</span></span>`;
       back = "chats"; body = threadView();
@@ -225,6 +231,31 @@ export function makePhone(api) {
       ${posts}`;
   }
 
+  // ---------- Mã quà (07/12) ----------
+  function giftView() {
+    if (gift.got) {
+      const g = gift.got, rows = [
+        ...g.items.map((it) => `<div class="grow"><img src="${esc(it.img)}" alt=""><span>${esc(it.name)}</span></div>`),
+        g.coins ? `<div class="grow"><i class="ic ic-coin"></i><span>+${g.coins.toLocaleString()}</span></div>` : "",
+        g.fans ? `<div class="grow"><i class="ic ic-fans"></i><span>+${g.fans.toLocaleString()} ${esc(tr("fansS"))}</span></div>` : ""].join("");
+      return `<div class="ppad gift-got"><p class="pline h c">${esc(tr("giftGot"))}</p>${rows}
+        ${g.swapped ? `<p class="pline muted">${esc(tr("giftSwap", { n: g.swapped }))}</p>` : ""}
+        <button class="btn" data-act="close">${esc(tr("yay"))}</button><button class="btn alt" data-act="giftAgain">${esc(tr("giftAgain"))}</button></div>`;
+    }
+    return `<div class="ppad"><p class="pline">${esc(tr("giftHint"))}</p>
+      <input class="gcode" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(tr("giftPh"))}" value="${esc(gift.code)}" aria-label="${esc(tr("giftPh"))}">
+      ${gift.err ? `<p class="pline gerr">${esc(tr("giftErr")[gift.err] || "")}</p>` : ""}
+      <button class="btn" data-act="redeem" ${gift.busy ? "disabled" : ""}>${esc(tr(gift.busy ? "giftWait" : "giftBtn"))}</button></div>`;
+  }
+  async function redeem() {
+    const inp = app.querySelector(".gcode"); if (!inp || gift.busy) return;
+    gift.code = inp.value; gift.busy = true; gift.err = ""; render();
+    let out; try { out = await api.redeem(gift.code); } catch (e) { out = { ok: false, why: "bad" }; }
+    gift.busy = false;
+    if (out.ok) { gift.got = out.got; gift.code = ""; } else gift.err = out.why;
+    if (route.app === "gift") { render(); if (!out.ok) { const i = app.querySelector(".gcode"); if (i) i.focus(); } }
+  }
+
   // ---------- Tin nhắn ----------
   function msgText(m) { if (m.k !== "lv" && m.k !== "hi") return api.jobMsg(m); return m.k === "lv" ? (tr("lvMsg")[m.from] || {})[m.n] || "" : (tr("msgHi")[m.from] || ""); }
   function chatView() {
@@ -252,6 +283,8 @@ export function makePhone(api) {
     const v = b.dataset.v;
     switch (b.dataset.act) {
       case "close": close(); break;
+      case "redeem": redeem(); break;
+      case "giftAgain": gift = { code: "", busy: false, err: "", got: null }; render(); break;
       case "home": result = null; route = { app: null, tab: "feed", with: null }; render(); break;
       case "open": open(v); break;
       case "tab": if (v !== "post") result = null; route.tab = v; render(); break;

@@ -8,6 +8,7 @@ const TILE = {
   innex:   { L: "#efe2ff", M: "#c4a8f5", D: "#a588e2", O: "#6c4ea6" },
   post:    { L: "#d9f2ff", M: "#8fcdf2", D: "#66aedc", O: "#3a6e9c" },
   msg:     { L: "#dcf8ee", M: "#8fdcc0", D: "#62c0a2", O: "#357c6c" },
+  gift:    { L: "#ffe0ec", M: "#ffadc8", D: "#f088ab", O: "#a8486e" },   // 07/12: app Mã quà
 };
 // màu chung bên trong: c kem, C kem tối, w trắng, s bóng xám, y vàng sao, Y vàng tối, p hồng tim, P hồng tối
 const COMMON = { c: "#fff6ea", C: "#efdcc4", w: "#ffffff", s: "#e6e0ea", y: "#ffd86b", Y: "#f0a838", p: "#ff8fab", P: "#e0607e" };
@@ -88,6 +89,18 @@ function post() {
   pix(g, [[9, 10]], "w");
   const o = outline(g); sparkle(o, 16, 3); return o;
 }
+// hộp quà kem, ruy băng xanh, nơ trên nắp, lấp lánh góc
+function gift() {
+  const g = grid();
+  rect(g, 2, 8, 15, 3, "c"); rect(g, 2, 10, 15, 1, "C");    // nắp
+  rect(g, 3, 11, 13, 7, "c"); rect(g, 3, 17, 13, 1, "C");   // thân
+  rect(g, 8, 8, 3, 10, "b"); rect(g, 8, 10, 3, 1, "B"); rect(g, 10, 11, 1, 7, "B");   // ruy băng dọc
+  // nơ hai vòng trên nắp
+  pix(g, [[5, 5], [6, 4], [7, 5], [8, 6], [6, 6], [5, 6], [7, 6], [6, 5]], "b");
+  pix(g, [[13, 5], [12, 4], [11, 5], [10, 6], [12, 6], [13, 6], [11, 6], [12, 5]], "b");
+  rect(g, 8, 6, 3, 2, "B"); pix(g, [[6, 5], [12, 5]], "w");
+  const o = outline(g); sparkle(o, 16, 3); return o;
+}
 function msg() {
   const g = grid();
   bubble(g, 1, 3, 18, 12);
@@ -101,6 +114,7 @@ const G = {
   innex: { pal: {}, rows: innex() },
   post: { pal: { b: "#9fd8ff", n: "#7a7a92", N: "#4e4e66" }, rows: post() },
   msg: { pal: { d: "#4f9c8c" }, rows: msg() },
+  gift: { pal: { b: "#8fd3ee", B: "#5fb2d6" }, rows: gift() },
 };
 export const APP_ICON_IDS = Object.keys(G);
 

@@ -428,6 +428,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Nhờ AI vẽ hình rồi đưa thẳng vào game: không làm. AI chỉ vẽ hình tham khảo.
 
 ## Đã xong
+- [x] 07/12 · Mã quà: app "Quà" trên điện thoại + nút Mã quà trong Menu. Mỗi mã một lần mỗi ván, hạn theo ngày thật. Danh mục mã ở `song/ma-qua.js` (chỉ lưu băm), tạo dòng mới bằng `games/chung/tao-ma-qua.html`. 2 mã mẫu CHAOLINA, NOEL2026 (quà tạm, chờ Clair). Món đã có thì bù 100 xu (tạm).
 - [x] 06/12 · Sửa lag khi đi bộ (vẽ hình Lina ở luồng phụ `song/ve-nen.js`, nhớ hình 6 bộ gần nhất) + ảnh đăng Innex hết mờ (lưu PNG 150×150 thay JPEG 96). Bài đăng cũ vẫn mờ vì ảnh đã lưu sẵn.
 - [x] 06/12 · Bản đồ Port Lumi (PR #71).
 - [x] 06/12 · Lina đi bộ + 6 pose chụp ảnh (PR #64).

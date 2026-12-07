@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo mã quà</title>
+<meta name="robots" content="noindex">
+<style>
+  body{font:16px/1.45 system-ui,sans-serif;background:#fff6fa;color:#4a3550;margin:0;padding:18px;max-width:560px}
+  h1{font-size:22px;margin:0 0 4px}
+  p.s{margin:0 0 16px;color:#8a7090}
+  label{display:block;margin:10px 0 3px;font-weight:600}
+  input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:2px solid #f3c6d6;border-radius:10px;background:#fff}
+  small{color:#8a7090}
+  button{margin-top:16px;font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:#f27aa6;color:#fff}
+  textarea{width:100%;box-sizing:border-box;height:120px;margin-top:12px;font:13px ui-monospace,monospace;padding:8px;border:2px solid #c9b5f0;border-radius:10px}
+  .ok{color:#2a8a6a}
+</style>
+</head>
+<body>
+<h1>Tạo mã quà</h1>
+<p class="s">Gõ mã và quà, bấm Tạo dòng, rồi chép dòng in ra vào danh mục mã của game (Fashionista: <code>games/fashionista/song/ma-qua.js</code>, trong <code>CODES</code>). Trang này không lưu gì, mã thật không nằm trong file nào.</p>
+
+<label for="game">Game</label>
+<input id="game" value="fashionista">
+<label for="code">Mã (chữ hoa/thường, dấu cách, gạch nối đều như nhau)</label>
+<input id="code" placeholder="VD: NOEL2026" autocapitalize="characters" autocomplete="off">
+<label for="note">Ghi chú (để nhớ mã này cho dịp nào, đừng ghi chính cái mã)</label>
+<input id="note" placeholder="VD: quà Noel cho lớp">
+<label for="coins">Xu</label>
+<input id="coins" type="number" min="0" placeholder="0">
+<label for="fans">Người theo dõi</label>
+<input id="fans" type="number" min="0" placeholder="0">
+<label for="items">Món đồ (mã món, cách nhau bằng dấu phẩy)</label>
+<input id="items" placeholder="VD: dress/idolDress, shoes/ribbonHeels">
+<small>Mã món xem ở trang Tất cả món đồ của game (kho.html), dạng ô/tên.</small>
+<label for="from">Dùng từ ngày (bỏ trống = ngay)</label>
+<input id="from" type="date">
+<label for="until">Dùng tới hết ngày (bỏ trống = không hết hạn)</label>
+<input id="until" type="date">
+<button id="go">Tạo dòng</button>
+<textarea id="out" readonly placeholder="Dòng để chép hiện ở đây"></textarea>
+<p id="msg" class="ok"></p>
+
+<script type="module">
+import { hashCode, normCode } from "./ma-qua.js";
+const $ = (id) => document.getElementById(id);
+$("go").onclick = async () => {
+  const code = normCode($("code").value), game = $("game").value.trim() || "fashionista";
+  if (!code) { $("msg").textContent = "Chưa gõ mã."; return; }
+  const gift = {}, n = (id) => Math.max(0, Math.floor(+$(id).value || 0));
+  if (n("coins")) gift.coins = n("coins");
+  if (n("fans")) gift.fans = n("fans");
+  const items = $("items").value.split(",").map((s) => s.trim()).filter(Boolean);
+  if (items.length) gift.items = items;
+  const e = { note: $("note").value.trim() || undefined, h: await hashCode(game, code), gift };
+  if ($("from").value) e.from = $("from").value;
+  if ($("until").value) e.until = $("until").value;
+  const line = "  { " + Object.entries(e).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${JSON.stringify(v).replace(/"(\w+)":/g, "$1: ").replace(/,(?=\w)/g, ", ")}`).join(", ") + " },";
+  $("out").value = line;
+  $("msg").textContent = `Mã người chơi gõ: ${code}. Chép dòng trên dán vào danh sách CODES.`;
+};
+</script>
+</body>
+</html>

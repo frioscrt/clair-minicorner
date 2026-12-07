@@ -175,3 +175,13 @@
 #ph .jt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 #ph .jl{color:var(--muted);text-align:right;max-width:52px}
 #ph .apps4 .icon span{font-size:9px;letter-spacing:-.3px}
+
+/* app Mã quà (07/12) */
+#ph .gcode{display:block;box-sizing:border-box;width:100%;margin:4px 0 5px;padding:3px 4px 2px;border:0;outline:0;font:inherit;font-size:13px;letter-spacing:1px;text-align:center;text-transform:uppercase;color:var(--ink);background:#fff0f5;box-shadow:inset 0 0 0 1px var(--app-l),inset 0 -2px #f6c6d6;clip-path:var(--c1)}
+#ph .gcode:focus{box-shadow:inset 0 0 0 1px var(--app-d),inset 0 -2px #f6c6d6}
+#ph .gcode::placeholder{color:#d9b3c2;letter-spacing:1px}
+#ph .gerr{color:#d4486e}
+#ph .gift-got .grow{display:flex;align-items:center;gap:6px;margin:0 0 4px;padding:3px 5px;background:#fff0f5;clip-path:var(--c2)}
+#ph .gift-got .grow img{width:32px;height:32px;image-rendering:pixelated;flex:none}
+#ph .gift-got .grow .ic{width:14px;height:14px;flex:none;margin:0 9px}
+#ph .gift-got .btn{margin-top:6px}

@@ -451,6 +451,7 @@ import { hudIcons, ic, iconURL } from "./song/icon-hud.js";
 import { chestX, chestOpen, dugToday, hitsChest, digChest, defaultChest, NEAR, CHEST_REACH } from "./song/ruong.js";
 import { drawSparkle, drawChest, drawSandBurst, drawGlow, drawDugSpot, SAND_Y } from "./song/ruong-ve.js";
 import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, boxReady, openBox } from "./song/nhan-hang.js";
+import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons();
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
@@ -530,6 +531,7 @@ let shoots = defaultJobs(), job = null;
 let duels = defaultDuels(), duel = null;
 // phiên 3.8: Fashion Week mỗi Chủ nhật (song/tuan-le.js); fwMode = đang thay đồ cho một vòng Fashion Week (duel = id đối thủ vòng đó)
 let fw = defaultFw(), fwMode = false, coverFx = null;
+let gifts = [];   // 07/12: code tặng quà đã dùng trong ván (song/ma-qua.js)
 let auction = defaultAuction(), bidding = null;
 let brand = defaultBrand(), boxFx = null;   // phiên 3.6b: lời nhờ đăng bài + hộp quà nhãn hàng; cảnh đang mở hộp { t0, loot, b, img }
 let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên bãi (ngày đã đào) + cảnh đang đào { t0, loot, x, img }   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
@@ -2612,6 +2614,7 @@ function openMenu() {
         <li><button class="lav" data-friends>${tr("friends")}</button></li>
         <li><button class="butter" data-jobs>${tr("jobs")}</button></li>
         <li><button class="pink" data-duels>${tr("duelsMenu")}</button></li>
+        <li><button class="lav" data-giftcode>${tr("appGift")}</button></li>
         <li><button data-backup>${tr("saveBk")}</button></li>
         <li><button data-restore>${tr("openBk")}</button></li>
         <li><button data-go="kho.html">${tr("allItems")}</button></li>
@@ -2629,6 +2632,7 @@ function openMenu() {
   const c = $("sheetCard");
   c.querySelector("[data-close]").onclick = closeSheet;
   c.querySelector("[data-backup]").onclick = saveBackup;
+  c.querySelector("[data-giftcode]").onclick = () => openPhone("gift");
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-friends]").onclick = () => { closeSheet(); openFriends(); };
   c.querySelector("[data-jobs]").onclick = () => { closeSheet(); openJobs(); };
@@ -2811,7 +2815,19 @@ const phone = makePhone({
   badge: () => showPhoneBadge(),
   // phiên 3.3c PR 2: việc làm thêm
   jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost, fwPost,
+  redeem: redeemGift,
 });
+// ---- mã quà (07/12, song/ma-qua.js): nhập trong app Mã quà của điện thoại; mỗi mã một lần mỗi ván, hạn dùng theo ngày thật ----
+async function redeemGift(code) {
+  const c = await checkGift(code, gifts);
+  if (!c.ok) { if (c.why !== "empty") sfx("err"); return c; }
+  const r = giftResult(c.entry.gift, owned, CATALOG);
+  gifts = [...gifts, c.key]; coins += r.coins; owned = r.owned; showCoins(); persist();
+  if (r.fans) gainFans(r.fans);
+  sfx("sparkle"); react("excited", 4000);
+  const items = r.items.map((code) => { const it = CATALOG.find((x) => x.code === code); return { name: it.name, img: `icon/hinh/${it.slot}/${it.id}.png` }; });
+  return { ok: true, got: { items, coins: r.coins, fans: r.fans, swapped: r.swapped } };
+}
 function showPhoneBadge() { const n = unreadCount(social.inbox || []), b = $("phoneBadge"); if (!b) return; b.hidden = !n; b.textContent = n; }
 // tin nhắn: ván mới / ván cũ chưa có điện thoại mới thì ba người bạn nhắn chào, bù tin chúc mừng các cấp đã lên
 function ensureInbox() { social = { ...social, inbox: seedInbox(social.inbox || [], clock.t, social.seenLv, LEVELS) }; showPhoneBadge(); }
@@ -3426,7 +3442,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -3450,6 +3466,7 @@ function apply(d) {
   shoots = d.jobs || defaultJobs(); job = null;
   duels = d.duels || defaultDuels(); duel = null; fwMode = false; coverFx = null;
   fw = cleanFw(d.fw) || defaultFw(); fwHallKey = "";
+  gifts = d.gifts || [];
   auction = d.auction || defaultAuction(); bidding = null;
   chest = d.chest || defaultChest(); chestFx = null;
   brand = d.brand || defaultBrand(); boxFx = null;

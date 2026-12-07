@@ -30,6 +30,7 @@ import { cleanChest } from "./ruong.js";
 import { cleanNight } from "./dem-dien.js";
 import { cleanFw, fwUsed } from "./tuan-le.js";
 import { cleanBrand, brandUsed } from "./nhan-hang.js";
+import { cleanUsed } from "../../chung/ma-qua.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -49,6 +50,8 @@ const withChest = (out, c) => { const v = cleanChest(c); if (v.day) out.chest = 
 const withNight = (out, n) => { const v = cleanNight(n); if (v.day) out.night = v; return out; };
 // phiên 3.8 (vẫn v12): fw = { day, won, done, encore } (Fashion Week, song/tuan-le.js); chỉ ghi khi đã đấu ít nhất một vòng.
 const withFw = (out, f) => { const v = cleanFw(f); if (fwUsed(v)) out.fw = v; return out; };
+// 07/12 (vẫn v12): gifts = các code tặng quà đã dùng trong ván (16 ký tự đầu của băm, song/ma-qua.js); chỉ ghi khi đã nhập ít nhất một code.
+const withGifts = (out, g) => { const v = cleanUsed(g); if (v.length) out.gifts = v; return out; };
 const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.brand = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
@@ -81,6 +84,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withBrand(out, extra.brand);
   withNight(out, extra.night);
   withFw(out, extra.fw);
+  withGifts(out, extra.gifts);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -118,6 +122,7 @@ export function readSave(d) {
   withBrand(out, d.v >= 12 ? d.brand : null);
   withNight(out, d.v >= 12 ? d.night : null);
   withFw(out, d.v >= 12 ? d.fw : null);
+  withGifts(out, d.v >= 12 ? d.gifts : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
