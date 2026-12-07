@@ -224,6 +224,14 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 07/12 · **Phiên 4.1: khung nhiệm vụ, PR chờ Clair gộp.**
+  - Lõi `song/nhiem-vu.js` (không đụng màn hình): MAIN (main quest theo cấp), DAILY (4.3 đổ vào, kèm `startDay`), chuỗi 7 ngày cộng dồn + quà lớn `BIG_GIFT`. Bước = `{ on, match, n, aim }`; game báo việc qua `qEvent({ type, ... })` ở index.html: go, use, talk, post, shoot, duel, dig, buy, sew, chest, box, show, auction, shift. Bước "tới chỗ" mà Lina đứng sẵn thì tự xong.
+  - Chữ `song/chu-nhiem-vu.js` (qText theo id: name, think, steps, done). Phần nhìn `song/nhiem-vu-ui.js`: dòng nhắc góc trên trái (có việc mới thì "Lina đang nghĩ gì đó…", chạm để nghe), mây suy nghĩ pixel cạnh đầu Lina, tờ giấy việc mới / tờ giấy đóng dấu xong + thưởng, kim cương nhún trên chỗ cần tới, ra ngoài màn thì mũi tên ở mép, cần đổi khu thì nút Bản đồ nhún + ghim trên khu. App Nhiệm vụ trong điện thoại (ô icon mới ở `icon-app.js`). Icon 16×16 theo tờ 26 ở `song/icon-nhiem-vu.js`.
+  - Chỉ đường: bảng `UP` trong index.html (chỗ trong → chỗ cha, x cửa ra, x cửa vào). Thêm chỗ mới thì thêm một dòng vào `UP` (và `MAP_PLACES` nếu có nút Bản đồ).
+  - Ván lưu: trường `quests` (vẫn v12). Ván cũ chưa có: main quest các cấp đã qua tự xong + một lần quà bù gộp (Clair chọn 07/12).
+  - Số tạm chờ Clair: thưởng chuỗi mẫu 100 xu + 50 follower; quà 7 ngày 500 xu + 300 follower + 2 lụa. Chuỗi mẫu "Chào Port Lumi" (ra phố, ghé Lumi Boutique, chào một người) chỉ để thử; 4.2 thay bằng chuỗi hướng dẫn thật.
+  - Ảnh ở thư mục dự án `fashionista/dot-4-1/`.
+
 - 07/12 · **Vẽ lại bản đồ (tờ 1 bộ mới) + rương trên bãi Boho (tờ 15), PR chờ Clair gộp.** Bản đồ mới `song/ban-do-moi.js` vẽ khung gấp đôi 600×400 (canvas cỡ `MW·mapRes()`), ZONES / vùng chạm / bảng tên / ghim giữ nguyên toạ độ 300×200. Có: vách đá ven biển chia tảng, sóng, bãi cát thoải, đường lát đá cong, rừng cây rải quanh, hải đăng trên đảo đá, cầu tàu + phao, thuyền, la bàn sao, mây khoá có ổ khoá vàng; 4 mùa. Bản cũ giữ, Menu > Hình cảnh thêm dòng "map". Rương: `ruong-ve.js` bản mới nắp vòm ván dọc, đai/góc/ổ khoá vàng, mở có khăn hồng, tia sáng điểm ảnh thay quầng mờ; đi theo dòng "beach". Ảnh trước/sau ở thư mục dự án `fashionista/ve-lai-ban-do/`. `kiem-gio.mjs` 523 ca đúng.
   - Ảnh ChatGPT tờ 16, 17, 18 Clair gửi 07/12, lưu ở `tham-khao/canh-2/16-glass-office.png`, `17-neon-y2k.png`, `18-fashion-week.png` (soát: chữ đúng, tờ 18 có bảng THIS SUNDAY 3 khung, áp phích WINNER). Prompt 16–18 đã thêm vào `thiet-ke/prompt-fashionista-canh.md`. Phiên sau: vẽ lại mỗi tờ một phiên (16 phố + The Tailored + hộp quà; 17 phố đêm + Pixel Pop + đồ sự kiện; 18 quảng trường + sảnh + cảnh kết).
 

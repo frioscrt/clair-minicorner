@@ -9,6 +9,7 @@ const TILE = {
   post:    { L: "#d9f2ff", M: "#8fcdf2", D: "#66aedc", O: "#3a6e9c" },
   msg:     { L: "#dcf8ee", M: "#8fdcc0", D: "#62c0a2", O: "#357c6c" },
   gift:    { L: "#ffe0ec", M: "#ffadc8", D: "#f088ab", O: "#a8486e" },   // 07/12: app Mã quà
+  quest:   { L: "#fff0c8", M: "#ffc8a0", D: "#f0a07a", O: "#a8586a" },   // Đợt 4 (4.1): app Nhiệm vụ, sổ hồng có sao (tờ 26)
 };
 // màu chung bên trong: c kem, C kem tối, w trắng, s bóng xám, y vàng sao, Y vàng tối, p hồng tim, P hồng tối
 const COMMON = { c: "#fff6ea", C: "#efdcc4", w: "#ffffff", s: "#e6e0ea", y: "#ffd86b", Y: "#f0a838", p: "#ff8fab", P: "#e0607e" };
@@ -101,6 +102,18 @@ function gift() {
   rect(g, 8, 6, 3, 2, "B"); pix(g, [[6, 5], [12, 5]], "w");
   const o = outline(g); sparkle(o, 16, 3); return o;
 }
+// sổ nhiệm vụ: bìa hồng, gáy lò xo trái, ô sao vàng giữa bìa, dải ruy băng đánh dấu dưới (tờ 26 "Quest App Icon")
+function quest() {
+  const g = grid();
+  rect(g, 4, 2, 13, 16, "p"); rect(g, 16, 3, 1, 15, "P"); rect(g, 4, 17, 13, 1, "P");   // bìa
+  rect(g, 5, 3, 1, 14, "q");                                                       // mép sáng
+  rect(g, 7, 5, 8, 8, "c"); rect(g, 7, 12, 8, 1, "C");                             // ô dán trên bìa
+  for (const y of [4, 7, 10, 13, 16]) { rect(g, 2, y, 4, 1, "s"); pix(g, [[2, y], [5, y]], "S"); }   // vòng lò xo
+  pix(g, [[11, 6], [10, 7], [11, 7], [12, 7], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8], [9, 9], [10, 9], [11, 9], [12, 9], [13, 9], [10, 10], [11, 10], [12, 10], [9, 11], [10, 11], [12, 11], [13, 11]], "y");
+  pix(g, [[11, 7], [10, 8]], "w"); pix(g, [[13, 9], [12, 10], [13, 11]], "Y");
+  rect(g, 12, 16, 3, 3, "y"); pix(g, [[13, 18]], ".");                             // ruy băng đánh dấu
+  return outline(g);
+}
 function msg() {
   const g = grid();
   bubble(g, 1, 3, 18, 12);
@@ -115,6 +128,7 @@ const G = {
   post: { pal: { b: "#9fd8ff", n: "#7a7a92", N: "#4e4e66" }, rows: post() },
   msg: { pal: { d: "#4f9c8c" }, rows: msg() },
   gift: { pal: { b: "#8fd3ee", B: "#5fb2d6" }, rows: gift() },
+  quest: { pal: { p: "#ff8fb8", P: "#e0608e", q: "#ffc2d6", s: "#e6e0ea", S: "#a8a0b8" }, rows: quest() },
 };
 export const APP_ICON_IDS = Object.keys(G);
 

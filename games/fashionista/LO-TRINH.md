@@ -52,7 +52,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 
 Ý Clair (07/12): bỏ kiểu hướng dẫn khô khan. NPC nói chuyện rồi giao nhiệm vụ. Mỗi ngày 1–2 nhiệm vụ ngày (daily quest). Lên cấp thì có vài nhiệm vụ chính (main quest) của cấp đó, thay cho đoạn giới thiệu: khu mới mở thì main quest dẫn Lina tới khu đó, vào tiệm này tiệm kia, gặp NPC này NPC kia, thay vì ghi chữ "chỗ này để làm gì, có gì". Fashionista chưa có hướng dẫn chơi lần đầu, nên main quest cấp 1 chính là phần hướng dẫn của game.
 
-- [ ] 4.1 Khung nhiệm vụ: sổ nhiệm vụ (trong điện thoại hoặc Menu), thoại NPC giao việc, dấu chỉ đường trên phố và bản đồ, báo xong + nhận thưởng; ván cũ không bị mất gì.
+- [x] 4.1 Khung nhiệm vụ: sổ nhiệm vụ (trong điện thoại hoặc Menu), thoại NPC giao việc, dấu chỉ đường trên phố và bản đồ, báo xong + nhận thưởng; ván cũ không bị mất gì. (07/12, PR chờ Clair gộp: app Nhiệm vụ, dòng nhắc góc trên trái, Lina tự nghĩ trong mây suy nghĩ, kim cương chỉ chỗ + mũi tên mép màn + ghim bản đồ, tờ giấy đóng dấu khi xong. Có một chuỗi mẫu "Chào Port Lumi" để thử, 4.2 thay bằng chuỗi thật.)
 - [ ] 4.2 Main quest cấp 1, làm phần hướng dẫn: Mira đón Lina, dẫn qua tủ đồ, phố chính, Lumi Boutique, gặp Rose và Kai, buổi chụp đầu, đăng bài đầu.
 - [ ] 4.3 Nhiệm vụ ngày: 1–2 việc mỗi sáng lấy từ các việc đã có (đăng bài bắt trend, chụp với Kai, thắng một trận Runway, lục một giá, nói chuyện NPC, mặc bộ hợp gu ai đó, may một món…). Bỏ qua không bị phạt.
 - [ ] 4.4 Main quest cấp 2–5: mỗi khu (Vintage Market, Boho Beach, Glass Office, Neon Y2K) một chuỗi: tới khu, vào hai tiệm, gặp NPC bạn mới, thử trò riêng của khu (đấu giá, đào rương, hộp quà, đêm diễn), xem áp phích đối thủ khu.
@@ -62,7 +62,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
   - **Sổ nhiệm vụ:** app Nhiệm vụ trong điện thoại + một dòng nhỏ ở góc màn hình nhắc bước main quest đang làm, có mũi tên chỉ đường.
   - **Thưởng nhiệm vụ ngày:** xu + follower, thỉnh thoảng thêm vải hoặc một món của quán cà phê (Đợt 5). Điểm đổi vé gacha để Đợt 8 tính.
   - **Chuỗi:** đếm tổng, cứ đủ 7 ngày làm xong nhiệm vụ ngày (không cần liền nhau) thì nhận một quà lớn.
-  - **Ván cũ:** ván của Clair chỉ để thử, sau này chơi lại từ đầu nên không cần tính. Cho người khác đã chơi trước khi có tính năng: main quest các cấp đã qua tự xong + quà bù gộp một lần (Claude đề xuất, chờ Clair gật).
+  - **Ván cũ:** ván của Clair chỉ để thử, sau này chơi lại từ đầu nên không cần tính. Cho người khác đã chơi trước khi có tính năng: main quest các cấp đã qua tự xong + quà bù gộp một lần (**Clair chọn 07/12**; đã làm ở 4.1).
 
 ## Đợt 5. Lina làm khách ở quán cà phê: món ăn uống + buff
 

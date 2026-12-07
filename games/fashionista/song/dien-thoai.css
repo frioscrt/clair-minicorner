@@ -185,3 +185,19 @@
 #ph .gift-got .grow img{width:32px;height:32px;image-rendering:pixelated;flex:none}
 #ph .gift-got .grow .ic{width:14px;height:14px;flex:none;margin:0 9px}
 #ph .gift-got .btn{margin-top:6px}
+
+/* app Nhiệm vụ (Đợt 4, 4.1): thẻ giấy kem kẻ dòng, icon pixel ở song/icon-nhiem-vu.js */
+#ph .qapp .ic{width:10px;height:10px;vertical-align:-1px}
+#ph .qsec{margin:6px 0 3px;color:var(--muted);letter-spacing:.5px}
+#ph .qcard{position:relative;margin:0 0 5px;padding:4px 6px 5px;background:#fff6e2;clip-path:var(--c3);box-shadow:inset 0 0 0 1px #f0b8c8}
+#ph .qcard.done{opacity:.75}
+#ph .qct{display:flex;align-items:center;gap:4px;margin-bottom:2px}#ph .qct .ic{width:12px;height:12px}#ph .qct .q-stamp{margin-left:auto;width:16px;height:16px}
+#ph .qcard ol{list-style:none;margin:0;padding:0}
+#ph .qcard li{position:relative;padding-left:9px}
+#ph .qcard li::before{content:"";position:absolute;left:0;top:3px;width:4px;height:4px;box-shadow:0 0 0 1px #c0708e;background:#fff}
+#ph .qcard li.ok{color:#b0a0a8;text-decoration:line-through}#ph .qcard li.ok::before{background:#5cc98a}
+#ph .qcard li.now{color:#c8507a}
+#ph .qcr{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:3px}
+#ph .qstreak{display:flex;align-items:center;gap:2px;padding:4px 5px;background:#fff6e2;clip-path:var(--c3);box-shadow:inset 0 0 0 1px #f0b8c8}
+#ph .qstreak .ic{width:16px;height:16px}#ph .qstreak .q-gift7{width:20px;height:20px;margin-left:auto}
+#ph .qoffer{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0 6px}
