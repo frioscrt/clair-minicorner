@@ -24,11 +24,12 @@ const KERB = 146;       // chân nhà / chân lan can
 const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, k) => "#" + hx(a).map((v, i) => Math.round(v + (hx(b)[i] - v) * k).toString(16).padStart(2, "0")).join("");
 const key3 = (a, b, c, k) => k < 0.5 ? mix(a, b, k * 2) : mix(b, c, (k - 0.5) * 2);
+// 07/12 vẽ lại theo tranh mẫu (tham-khao/canh-2/ch1-mo-dau.png): trời tím oải hương → hồng → đào ngay từ đầu, biển giữ màu xanh tới hoàng hôn
 const SKY = [
-  ["#8fc8ff", "#a890e0", "#4a4290"], ["#a6d4ff", "#c79ad8", "#5e4a9e"], ["#bfe0ff", "#eaa2cc", "#7e58aa"],
-  ["#d8ecff", "#ffb2bc", "#a866ac"], ["#ffe6cc", "#ffc2a2", "#d87aa2"], ["#ffdcb8", "#ffd49a", "#f2968e"],
+  ["#aaa9f4", "#a39ce8", "#4a4290"], ["#c4b2f0", "#c0a6e8", "#5e4a9e"], ["#dfbaee", "#dcaee6", "#7e58aa"],
+  ["#f7c0de", "#f6b4d4", "#a866ac"], ["#fec8c2", "#febeb4", "#d87aa2"], ["#fdd4b0", "#fcc6a0", "#f2968e"],
 ];
-const SEA = [["#7fd0e8", "#d08ab8", "#6a5aa8"], ["#5ec0dc", "#b07ab8", "#58509c"], ["#4fb7c3", "#9070b0", "#4a4890"]];
+const SEA = [["#92b6e6", "#8aa8dc", "#6a5aa8"], ["#7eaee2", "#7a9fd6", "#58509c"], ["#72a6d8", "#6c94c8", "#4a4890"]];
 const stageOf = (t) => Math.min(10, Math.max(0, Math.floor(t / T_STOP * 10 + 0.0001))) / 10;
 
 // ---------- hình dựng sẵn (có viền), lưu lại theo khoá ----------
@@ -56,16 +57,18 @@ function sky(g, W, k) {
   if (k >= 0.8) { const r = rnd(9); for (let i = 0; i < 18; i++) P(g, Math.floor(r() * W), Math.floor(r() * 34), i % 3 ? "#fff1f8" : "#ffe7a6"); }
 }
 function sun(g, W, t) {
-  const p = Math.min(1, t / T_STOP), cx = Math.round(W * 0.8), cy = Math.round(30 + 70 * p), r = 11;
-  const col = mix("#fff3b8", "#ffa06e", p), rr = ramp(col);
+  // mặt trời vàng cao bên phải như tranh mẫu, nửa sau cảnh mới lặn dần xuống chân trời
+  const p = Math.min(1, t / T_STOP), cx = Math.round(W * 0.8), cy = Math.round(24 + 64 * p ** 4), r = 11;
+  const col = mix("#fff0a0", "#ffa06e", p * p), rr = ramp(col);
   g.save(); g.beginPath(); g.rect(0, 0, W, HZ); g.clip();
-  E(g, cx, cy, r + 2, r + 2, mix(col, key3(SKY[4][0], SKY[4][1], SKY[4][2], p), 0.55));   // vành nhạt quanh mặt trời (một vòng điểm, không toả mờ)
+  E(g, cx, cy, r + 3, r + 3, mix("#ffd27a", "#ff9a6a", p * p));   // vành vàng đậm quanh mặt trời (một vòng điểm, không toả mờ)
+  E(g, cx, cy, r + 1, r + 1, mix(col, "#ffe08a", 0.5));
   E(g, cx, cy, r, r, rr.b); E(g, cx - 2, cy - 2, r - 4, r - 4, rr.l); R(g, cx - 6, cy - 6, 3, 2, rr.h);
   g.restore();
   return { cx, cy, col };
 }
 function cloudSpr(n, k) {
-  const base = key3("#ffffff", "#ffd6e2", "#c9a2d8", k);
+  const base = key3("#ffe2ee", "#ffd2e2", "#c9a2d8", k);
   return sprite("cloud" + n + base, 48, 18, (t) => {
     const r = ramp(base), r2 = rnd(n * 7 + 3);
     const puffs = [[12, 11, 9, 6], [24, 8, 11, 8], [36, 11, 9, 6], [18 + r2() * 8, 6, 7, 5]];
@@ -86,12 +89,16 @@ function clouds(g, W, t, k) {
 // ---------- biển: đảo xa, mặt nước lấp lánh, vệt nắng, thuyền buồm ----------
 function sea(g, W, t, k, s) {
   const cam = camAt(t);
-  // đảo xa (cuộn rất chậm)
-  const far = key3("#9fc7d6", "#c39ac8", "#6e5ea6", k), farL = mix(far, "#ffffff", 0.18);
-  for (let i = -1; i < 4; i++) {
-    const x = Math.round(i * 230 + 60 - (cam * 0.12) % 230);
-    E(g, x, HZ + 1, 34, 7, far); E(g, x + 26, HZ + 1, 20, 5, far); E(g, x - 6, HZ - 1, 16, 3, farL);
-  }
+  // dãy núi xa tím nhạt nối dài theo chân trời (cuộn rất chậm), hai lớp như tranh mẫu
+  const far = key3("#b8aed8", "#b4a2d0", "#6e5ea6", k), farL = key3("#c6c0e2", "#c2b2da", "#7c6cb0", k);
+  const ridge = (sp, amp, base, c, sd) => {
+    const off = cam * sp;
+    for (let x = 0; x < W; x++) {
+      const wx = x + off, h = Math.round(base + amp * (0.55 * Math.sin(wx / 37 + sd) + 0.3 * Math.sin(wx / 15 + sd * 2) + 0.15 * Math.sin(wx / 7)));
+      if (h > 0) R(g, x, HZ - h, 1, h, c);
+    }
+  };
+  ridge(0.04, 5, 3, farL, 1.3); ridge(0.07, 4, 1, far, 4.1);
   const bands = SEA.map((c) => key3(c[0], c[1], c[2], k));
   R(g, 0, HZ, W, 14, bands[0]); R(g, 0, HZ + 14, W, 18, bands[1]); R(g, 0, HZ + 32, W, KERB - HZ - 32, bands[2]);
   R(g, 0, HZ, W, 1, mix(bands[0], "#ffffff", 0.35));
@@ -113,16 +120,15 @@ function sea(g, W, t, k, s) {
     R(g, x, y, w, 1, gold); if (j < 5) R(g, x + 2, y + 1, Math.max(1, w - 4), 1, mix(gold, bands[0], 0.5));
   }
   // thuyền buồm nhỏ (như bản đồ), trôi chậm
-  const bx = Math.round(W * 0.2 - cam * 0.22 + t * 2), by = HZ + 18;
-  if (bx > -30 && bx < W + 20) blit(g, sprite("boat", 18, 18, boat), bx, by - 14 + (Math.floor(t * 1.5) % 2));
+  const bx = Math.round(W * 0.44 + (432 - cam) * 0.16 + (t - 12) * 2), by = HZ + 12;
+  if (bx > -30 && bx < W + 20) blit(g, sprite("boat", 24, 22, boat), bx, by - 18 + (Math.floor(t * 1.5) % 2));
 }
-function boat(t) {
+function boat(t) {   // thuyền buồm trắng hai cánh, sọc hồng, thân gỗ nâu (như tranh mẫu)
   const wood = ramp("#c98d5e"), sail = ramp("#fff6ea"), pink = ramp("#ff9fb8");
-  R(t, 8, 0, 1, 14, "#8f5f3c");
-  for (let i = 0; i < 11; i++) R(t, 9, i + 1, Math.round(i * 0.7) + 1, 1, sail.b);
-  for (let i = 0; i < 9; i++) R(t, 7 - Math.round(i * 0.5), i + 4, Math.round(i * 0.5) + 1, 1, sail.d);
-  R(t, 9, 8, 6, 2, pink.b);
-  R(t, 1, 14, 16, 2, wood.b); R(t, 3, 16, 12, 2, wood.d); R(t, 1, 14, 16, 1, wood.l);
+  R(t, 11, 0, 1, 17, "#8f5f3c");
+  for (let i = 0; i < 15; i++) R(t, 12, i + 1, Math.round(i * 0.62) + 1, 1, i > 9 && i < 12 ? pink.b : sail.b);
+  for (let i = 0; i < 13; i++) R(t, 10 - Math.round(i * 0.6), i + 3, Math.round(i * 0.6) + 1, 1, i > 8 && i < 11 ? pink.d : sail.d);
+  R(t, 1, 17, 22, 2, wood.l); R(t, 2, 18, 20, 2, wood.b); R(t, 4, 20, 16, 2, wood.d); R(t, 3, 18, 18, 1, "#fff6ea");
 }
 
 // ---------- hải đăng trên mỏm đá (cuộn vừa) ----------
@@ -143,7 +149,7 @@ function lighthouse(t) {
   box(t, 30, 34, 12, 9, ramp("#fff6ea")); R(t, 29, 31, 14, 3, red.b); R(t, 30, 30, 12, 1, red.l); R(t, 34, 37, 4, 4, "#8fc8e8");
 }
 function drawLighthouse(g, W, t, k) {
-  const x = Math.round(W * 0.74 - camAt(t) * 0.45);
+  const x = Math.round(LH_AT(W) - camAt(t) * 0.7);
   if (x < -60 || x > W + 10) return;
   const y = HZ + 2;
   blit(g, sprite("lh", 44, 58, lighthouse), x, y - 30);
@@ -173,15 +179,37 @@ function rail(g, W, cam, upto) {
     R(g, x + 3, KERB - 2, end - 3, 1, wood.d);
   }
 }
-function signPost(t) {
-  const wood = ramp("#c98d5e"), board = ramp("#fff6ea"), pink = ramp("#ff8fab");
-  R(t, 22, 18, 4, 26, wood.b); R(t, 22, 18, 1, 26, wood.l); R(t, 25, 18, 1, 26, wood.d);
-  box(t, 0, 0, 48, 20, board); R(t, 1, 18, 46, 1, board.d);
-  R(t, 2, 2, 44, 1, pink.l);
-  pixText(t, "PORT LUMI", 24 - (pixWidth("PORT LUMI") >> 1), 4, "#8a3a5a");
-  pixText(t, "2 KM", 14, 11, "#5a3a4a");
-  // mũi tên chỉ phải
-  R(t, 31, 13, 8, 1, "#e0708f"); R(t, 36, 11, 1, 5, "#e0708f"); R(t, 37, 12, 1, 3, "#e0708f"); P(t, 38, 13, "#e0708f");
+function signPost(t) {   // bảng trắng viền gỗ, chữ nâu đậm, mũi tên hồng hai ngạnh (như tranh mẫu)
+  const wood = ramp("#c98d5e"), board = ramp("#fff6ea"), frame = ramp("#b07a50");
+  R(t, 26, 22, 5, 30, wood.b); R(t, 26, 22, 1, 30, wood.l); R(t, 30, 22, 1, 30, wood.d);
+  box(t, 0, 0, 56, 24, frame); R(t, 2, 2, 52, 20, board.b); R(t, 2, 2, 52, 1, board.l); R(t, 2, 21, 52, 1, board.d);
+  R(t, 3, 3, 1, 1, "#ffc2d1"); R(t, 52, 20, 1, 1, "#ffc2d1");
+  pixText(t, "PORT LUMI", 28 - (pixWidth("PORT LUMI") >> 1), 5, "#5a3040");
+  const kx = 14; pixText(t, "2 KM", kx, 13, "#5a3040");
+  // mũi tên hồng: thân + hai ngạnh »
+  const ax = kx + pixWidth("2 KM") + 3, c = "#ff6f9a";
+  R(t, ax, 15, 10, 1, c);
+  for (const o of [6, 10]) for (let i = 0; i < 3; i++) { P(t, ax + o + i - 2, 13 + i, c); P(t, ax + o + i - 2, 17 - i, c); }
+}
+// đồ ven đường dạo bờ biển (tranh mẫu): ghế băng gỗ, thùng rác, bụi hoa hồng
+function bench(t) {
+  const wood = ramp("#c98d5e"), iron = ramp("#5a4a68");
+  R(t, 2, 0, 26, 3, wood.b); R(t, 2, 0, 26, 1, wood.l); R(t, 2, 4, 26, 3, wood.b); R(t, 2, 4, 26, 1, wood.l);
+  R(t, 0, 9, 30, 3, wood.b); R(t, 0, 9, 30, 1, wood.l); R(t, 0, 11, 30, 1, wood.d);
+  for (const x of [3, 25]) { R(t, x, 0, 2, 18, iron.b); R(t, x, 0, 1, 18, iron.l); }
+  R(t, 2, 16, 5, 2, iron.d); R(t, 24, 16, 5, 2, iron.d);
+}
+function bin(t) {
+  const m = ramp("#b8b4c4");
+  box(t, 0, 2, 10, 14, m); R(t, -1, 0, 12, 3, m.d); R(t, -1, 0, 12, 1, m.l);
+  for (let x = 2; x < 9; x += 3) R(t, x, 4, 1, 10, m.d);
+}
+function bush2(t) {
+  const gr = ramp("#7cc46a");
+  for (const [x, y, rx, ry] of [[9, 10, 9, 7], [20, 8, 10, 8], [31, 10, 9, 7]]) E(t, x, y + 1, rx, ry, gr.d);
+  for (const [x, y, rx, ry] of [[9, 10, 9, 7], [20, 8, 10, 8], [31, 10, 9, 7]]) E(t, x, y, rx, ry, gr.b);
+  for (const [x, y, rx, ry] of [[7, 7, 4, 3], [17, 4, 5, 3], [29, 7, 4, 3]]) E(t, x, y, rx, ry, gr.l);
+  for (const [x, y] of [[6, 10], [14, 6], [21, 11], [27, 5], [33, 11], [11, 14], [25, 14]]) { R(t, x - 1, y, 3, 1, "#ff9fb8"); R(t, x, y - 1, 1, 3, "#ff9fb8"); P(t, x, y, "#fff1a8"); }
 }
 
 // ---------- phố Port Lumi cuối cảnh (theo tờ 2: nhà số 12 gạch hồng cửa xanh, Lumi Boutique xanh bạc hà, Lumis Café vàng) ----------
@@ -268,6 +296,35 @@ function lampLit(g, x, y, on) {
   for (const [dx, dy] of [[-3, 8], [13, 8], [5, -4], [-2, 2], [12, 2], [-2, 14], [12, 14]]) P(g, x + dx, y + dy, "#ffe7a6");
 }
 
+// toạ độ đồ ven đường (thế giới): mỗi cụm = cây anh đào, ghế, thùng rác, đèn, bụi hoa; cụm giây 12 khớp bố cục tranh mẫu
+// bảng chỉ đường: đứng trọn ở mép phải màn khoảng giây 11–12 (như tranh mẫu), luôn trước đầu phố
+const SIGN_AT = (W) => Math.min(432 + W - 62, town(W).start - 62);
+// hải đăng cuộn chậm, đúng lúc bảng đứng mép phải thì hải đăng đứng ngay bên trái bảng
+const LH_AT = (W) => (SIGN_AT(W) - (W - 60)) * 0.7 + W - 112;
+function promenade(W) {
+  const out = [], end = town(W).start - 6, sign = SIGN_AT(W);
+  for (const G of [32, 232, 432 - 14]) {
+    const full = G !== 232;   // cụm giữa chỉ có cây, đèn, bụi hoa cho đỡ lặp
+    out.push({ s: "cherry", x: G - 14, y: KERB - 60, petals: 1 }, { s: "lamp", x: G + 74, y: KERB - 56, lit: 1 }, { s: "bush2", x: G + 90, y: KERB - 16 }, { s: "bush2", x: G + 150, y: KERB - 16 });
+    if (full) out.push({ s: "bench", x: G + 26, y: KERB - 17 }, { s: "bin", x: G + 60, y: KERB - 15 });
+    else out.push({ s: "bush2", x: G + 22, y: KERB - 16 });
+  }
+  out.push({ s: "bush2", x: sign - 44, y: KERB - 16 }, { s: "bush2", x: sign + 58, y: KERB - 16 });
+  return out.filter((it) => it.x + 50 < end && !(it.s === "bush2" && it.x > sign - 40 && it.x < sign + 56));
+}
+const PROM_SPR = { bench: [bench, 30, 18], bin: [bin, 10, 16], bush2: [bush2, 40, 18] };
+function drawPromenade(g, W, t, cam) {
+  for (const it of promenade(W)) {
+    const [fn, w, h] = PROM_SPR[it.s] || TOWN_SPR[it.s], x = Math.round(it.x - cam);
+    if (x > W + 4 || x + w < -4) continue;
+    blit(g, sprite("p-" + it.s, w, h, fn), x, it.y);
+    if (it.lit) { R(g, x + 1, it.y + 5, 9, 6, "#ffe07a"); R(g, x + 3, it.y + 6, 4, 2, "#fff6d0"); }
+    if (it.petals) for (let i = 0; i < 6; i++) {   // cánh hoa rơi chéo theo gió
+      const a = (t * 0.35 + hash(i + it.x) ) % 1, px = x + 10 + Math.round(a * 40 + hash(i * 3) * 30), py = it.y + 14 + Math.round(a * 42);
+      P(g, px, py, i % 2 ? "#ffc2d1" : "#ff9fb8"); if (i % 3 === 0) P(g, px + 1, py, "#ffc2d1");
+    }
+  }
+}
 // toạ độ phố tính theo chỗ xe dừng: giữa thân xe dừng đúng trước cửa nhà số 12
 function town(W) {
   const TX = truckX(W), h12 = CAM_END + TX + 84;   // xe dừng trước nhà số 12, cửa vòm xanh lộ ra ngay cạnh đầu xe
@@ -305,17 +362,17 @@ function drawTown(g, W, t, cam, tw, pass) {
 
 // ---------- mặt đường, bờ cỏ ----------
 function road(g, W, cam, k) {
-  const tile = ramp(key3("#f4e4cc", "#f0d6c8", "#b8a2c0", k));
+  const tile = ramp(key3("#f8ece2", "#f4e0d6", "#b8a2c0", k));
   R(g, 0, KERB, W, ROAD - KERB, tile.b); R(g, 0, KERB, W, 1, tile.l);
   for (let wx = Math.floor(cam / 12) * 12; wx < cam + W; wx += 12) R(g, Math.round(wx - cam), KERB + 1, 1, ROAD - KERB - 1, tile.d);
-  const asph = ramp(key3("#c9bccb", "#c8b2c4", "#7e6e9a", k));
+  const asph = ramp(key3("#c4aec0", "#c0a8ba", "#7e6e9a", k));
   R(g, 0, ROAD, W, 26, asph.b); R(g, 0, ROAD, W, 2, asph.dd); R(g, 0, ROAD + 24, W, 2, asph.d);
   const line = key3("#fff6ea", "#fff0e0", "#e6d8ee", k);
   for (let wx = Math.floor(cam / 22) * 22; wx < cam + W; wx += 22) R(g, Math.round(wx - cam), ROAD + 13, 11, 2, line);
   for (let i = 0; i < 40; i++) { const wx = Math.floor(cam / 400) * 400 + Math.floor(hash(i) * 800); P(g, Math.round(wx - cam) % (W + 400), ROAD + 4 + Math.floor(hash(i + 7) * 18), asph.l); }
 }
 function bank(g, W, cam, k) {
-  const gr = ramp(key3("#9ad46a", "#a6c87a", "#5e8a78", k)), off = cam * 1.25;
+  const gr = ramp(key3("#a8d272", "#a6cc74", "#5e8a78", k)), off = cam * 1.25;
   R(g, 0, ROAD + 26, W, CH - ROAD - 26, gr.b); R(g, 0, ROAD + 26, W, 1, gr.dd);
   for (let i = Math.floor(off / 9) - 1; i < (off + W) / 9 + 1; i++) {
     const x = Math.round(i * 9 - off), h = hash(i), y = ROAD + 30 + Math.floor(h * 14);
@@ -452,8 +509,9 @@ export function drawOpening(g, W, t, look) {
   for (let i = Math.floor(roff / 120) - 1; i < (roff + W) / 120 + 1; i++) blit(land, rk, Math.round(i * 120 - roff), KERB - 8);
   drawTown(land, W, t, cam, tw, 0);
   rail(land, W, cam, tw.start);
-  const sx = 430 + truckX(W);   // biển chỉ đường: lướt qua xe khoảng giây 12, trước khi vào phố
-  if (sx - cam > -60 && sx - cam < W + 4) blit(land, sprite("sign", 48, 44, signPost), sx - cam, KERB - 42);
+  drawPromenade(land, W, t, cam);
+  const sx = SIGN_AT(W);   // biển chỉ đường: giây 12 đứng bên phải mũi xe, trước khi vào phố
+  if (sx - cam > -60 && sx - cam < W + 4) blit(land, sprite("sign2", 56, 52, signPost), sx - cam, KERB - 50);
   road(land, W, cam, k);
   tint(land, W, dusk); g.drawImage(land.canvas, 0, 0);
   drawTown(g, W, t, cam, tw, 1);
