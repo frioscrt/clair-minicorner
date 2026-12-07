@@ -17,6 +17,7 @@ import * as NH from "./nhan-hang.js";
 import { GO_SPOTS } from "./pho-5.js";
 import { NY_SPOTS, CURL_DOOR, POP_DOOR } from "./pho-6.js";
 import * as DD from "./dem-dien.js";
+import * as FW from "./tuan-le.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
@@ -420,7 +421,7 @@ eq("ván v10 cũ: chưa có vải", readSave({ ...JSON.parse(JSON.stringify(s10)
 eq("chưa mua nhà mà đứng trong phòng may: ra Maple Lane", readSave({ ...JSON.parse(JSON.stringify(s11)), house: { bought: 0 } }).place.where, "lane");
 
 // ---- bản đồ Port Lumi ----
-eq("bản đồ: 6 khu + 2 tiệm, mở đúng Main Street + Maple Lane", [ZONES.length, ZONES.filter((z) => z.open).map((z) => z.place)], [8, ["street", "lane"]]);
+eq("bản đồ: 6 khu + 2 tiệm + Fashion Week, mở đúng Main Street + Maple Lane", [ZONES.length, ZONES.filter((z) => z.open).map((z) => z.place)], [9, ["street", "lane"]]);
 eq("bản đồ: khu, bảng tên, ghim nằm trong bản đồ", ZONES.every((z) => z.box[0] >= 0 && z.box[2] <= MW && z.box[1] >= 0 && z.box[3] <= MH && z.plate[0] > 0 && z.plate[0] < MW && z.plate[1] > 0 && z.plate[1] < MH && (!z.pin || zoneAt(...z.pin) === z)), true);
 eq("bản đồ: các khu không chồng nhau", ZONES.every((a) => ZONES.every((b) => a === b || a.box[2] < b.box[0] || b.box[2] < a.box[0] || a.box[3] < b.box[1] || b.box[3] < a.box[1])), true);
 eq("bản đồ: chạm giữa mỗi khu ra đúng khu", ZONES.map((z) => zoneAt((z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2)?.id), ZONES.map((z) => z.id));
@@ -430,8 +431,8 @@ eq("bản đồ: ghim theo chỗ đứng", [zoneOf("street")?.id, zoneOf("lane")
 // ---- Đợt 3 phiên 3.1: follower, cấp, trend, Đăng bài ----
 eq("cấp: mốc follower", [0, 499, 500, 1999, 2000, 6000, 14999, 15000, 40000, 1e9].map(levelOf), [1, 1, 2, 2, 3, 4, 4, 5, 6, 6]);
 eq("cấp 2–5 mở lần lượt Vintage, Boho, Glass, Neon", ZONE_LEVEL, { vintage: 2, boho: 3, glass: 4, neon: 5, week: 6 });
-eq("bản đồ: khu mở theo cấp", [1, 2, 3, 4, 5].map((lv) => ZONES.filter((z) => zoneOpen(z, lv)).map((z) => z.id).join(",")),
-  ["main,maple", "main,maple,vintage", "main,maple,vintage,boho", "main,maple,vintage,glass,boho,sparkle", "main,maple,vintage,neon,glass,boho,sparkle,curl"]);
+eq("bản đồ: khu mở theo cấp", [1, 2, 3, 4, 5, 6].map((lv) => ZONES.filter((z) => zoneOpen(z, lv)).map((z) => z.id).join(",")),
+  ["main,maple", "main,maple,vintage", "main,maple,vintage,boho", "main,maple,vintage,glass,boho,sparkle", "main,maple,vintage,neon,glass,boho,sparkle,curl", "main,maple,vintage,neon,glass,boho,sparkle,curl,week"]);
 eq("bản đồ: số cấp ở ZONES khớp mang.js", ZONES.filter((z) => z.lv && !z.shop).every((z) => ZONE_LEVEL[z.id] === z.lv), true);
 // 3.3b (Clair 06/12): tiệm giày mở cùng Glass Office (cấp 4), salon cùng Neon Y2K (cấp 5)
 eq("3.3b: tiệm giày mở cấp 4, salon cấp 5, đúng khu bên cạnh", ["sparkle", "curl"].map((id) => ZONES.find((z) => z.id === id)).map((z) => [z.place, z.lv]), [["shoeshop", ZONE_LEVEL.glass], ["salon", ZONE_LEVEL.neon]]);
@@ -914,6 +915,38 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: d, min: 1300 }, { night: ok.night })))), s0 = makeSave({}, [], { day: 2, min: 700 }, {});
   eq("3.7b: ván lưu giữ đêm diễn; ván chưa diễn không có night", [sv.night, "night" in s0, readSave({ ...s0, night: { day: "x" } }).night], [{ day: d }, false, undefined]);
   eq("3.7b: tin Roxy báo đêm diễn lưu được", cleanInbox([{ from: "roxy", day: d, min: 480, k: "nShow", n: 1 }]).map((m) => m.k), ["nShow"]);
+}
+
+// ---- phiên 3.8: Fashion Week mỗi Chủ nhật, 3 vòng (Clair chốt 07/12) ----
+{
+  const pool = FW.fwPool(CATALOG), sc = (r) => FW.fwScore(r, CATALOG).total;
+  eq("3.8: 5 người mạnh nhất, xếp từ yếu tới mạnh, không ai ngoài nhóm mạnh hơn người yếu nhất nhóm", [pool.length, pool.every((r, i) => i === 0 || sc(r) >= sc(pool[i - 1])), ALL_RIVALS.filter((r) => !pool.includes(r)).every((r) => sc(r) <= sc(pool[0]))], [5, true, true]);
+  const wk = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((w) => FW.weekRivals(w, CATALOG));
+  eq("3.8: mỗi tuần 3 người khác nhau trong nhóm 5, yếu trước mạnh sau; tuần liền nhau khác nhau; 10 tuần thì lặp lại", [wk.every((l) => l.length === 3 && new Set(l).size === 3 && l.every((r) => pool.includes(r)) && pool.indexOf(l[0]) < pool.indexOf(l[1]) && pool.indexOf(l[1]) < pool.indexOf(l[2])), wk.every((l, i) => i === 0 || l.map((r) => r.id).join() !== wk[i - 1].map((r) => r.id).join()), wk[10].map((r) => r.id).join() === wk[0].map((r) => r.id).join(), new Set(wk.slice(0, 10).map((l) => l.map((r) => r.id).join())).size], [true, true, true, 10]);
+  eq("3.8: Fashion Week vào Chủ nhật (ngày 7, 14…), tuần 1 = ngày 1–7", [[1, 6, 7, 8, 13, 14].filter(FW.isFwDay), FW.weekOf(1), FW.weekOf(7), FW.weekOf(8), FW.nextFwDay(8), FW.nextFwDay(14)], [[7, 14], 1, 1, 2, 14, 14]);
+  const F0 = FW.defaultFw(), sun = 14, T = (min, day = sun) => ({ day, min }), why = (f, t, lv = 6) => FW.fwStatus(f, t, lv, CATALOG).why;
+  eq("3.8: lý do chưa đấu được", [why(F0, T(13 * 60), 5), why(F0, T(13 * 60, 13)), why(F0, T(11 * 60 + 59)), why(F0, T(22 * 60)), why(F0, T(12 * 60))], ["lv", "notSunday", "early", "late", null]);
+  // bộ đồ thắng được một đối thủ: bộ của họ + đổi một món cho điểm cao hơn
+  const beat = (r) => { const base = FW.fwScore(r, CATALOG).total, lk = rivalLook(r, FW.FW_RIVAL_LV, CATALOG);
+    for (const c of CATALOG) { if (c.slot === "hair") continue; const l = { ...lk, [c.slot]: { id: c.id } }; if (judgeLook(l, r.theme, CATALOG, r.stat).total > base) return l; } return null; };
+  const rv = FW.weekRivals(2, CATALOG), looks = rv.map(beat);
+  eq("3.8: tìm được bộ đồ thắng từng đối thủ (Fashion Week thắng được)", looks.every(Boolean), true);
+  let f = F0, coins = 0, res = [];
+  for (let i = 0; i < 3; i++) { const r = FW.finishRound(f, T(13 * 60 + i * 30), looks[i], CATALOG, coins, 6); res.push(r); f = r.fw; coins = r.coins; }
+  eq("3.8: thắng liền 3 vòng trong một Chủ nhật: đúng đối thủ từng vòng, vòng 3 là chung kết, Lina vô địch", [res.map((r) => [r.ok, r.result, r.round, r.rival.id, r.final]), f.won, f.titles, f.champs[2], coins], [rv.map((x, i) => [true, "win", i, x.id, i === 2]), 3, 1, FW.LINA, FW.ROUND_COINS.reduce((a, b) => a + b, 0)]);
+  eq("3.8: thắng hết thì hôm đó không đấu thêm; quán quân tuần 2 là Lina", [why(f, T(15 * 60)), FW.finishRound(f, T(15 * 60), looks[0], CATALOG, 0, 6).why, FW.champOf(f, 2, T(15 * 60), CATALOG)], ["won", "won", FW.LINA]);
+  const p0 = FW.collectPrize(f, T(20 * 60), 0), p1 = FW.collectPrize(f, T(8 * 60, 15), 0), p2 = FW.collectPrize(p1.fw, T(9 * 60, 16), 0), p3 = FW.collectPrize(f, T(8 * 60, 18), 0);
+  eq("3.8: tiền giải nhận một lần, từ sáng hôm sau Chủ nhật (lỡ thứ Hai thì hôm sau vẫn nhận)", [p0.pay, p1.pay, p1.coins, p1.fw.paid, p2.pay, p3.pay], [false, true, FW.PRIZE_COINS, 2, false, true]);
+  eq("3.8: suốt tuần sau áp phích, tạp chí đưa tin Lina tuần 2", [FW.shownChamp(f, T(8 * 60, 15), CATALOG), FW.shownChamp(f, T(13 * 60, 21), CATALOG)], [{ week: 2, id: FW.LINA }, { week: 2, id: FW.LINA }]);
+  // thua ở vòng 2
+  const r1 = FW.finishRound(F0, T(13 * 60), looks[0], CATALOG, 0, 6), r2 = FW.finishRound(r1.fw, T(14 * 60), {}, CATALOG, r1.coins, 6);
+  eq("3.8: thua vòng 2 thì người thắng vòng đó là quán quân, Lina dừng tuần này", [r2.result, r2.fw.lost, FW.champOf(r2.fw, 2, T(14 * 60), CATALOG), why(r2.fw, T(15 * 60)), FW.collectPrize(r2.fw, T(8 * 60, 15), 0).pay], ["lose", rv[1].id, rv[1].id, "out", false]);
+  eq("3.8: bỏ dở (thắng 1 vòng rồi thôi) thì tới 22h người mạnh nhất còn lại thắng", [FW.champOf(r1.fw, 2, T(21 * 60), CATALOG), FW.champOf(r1.fw, 2, T(22 * 60), CATALOG)], [null, rv[2].id]);
+  eq("3.8: không đi thi thì người mạnh nhất trong 3 người thắng; Chủ nhật trước 22h vẫn đưa tin tuần trước", [FW.champOf(F0, 1, T(8 * 60, 8), CATALOG), FW.shownChamp(F0, T(13 * 60, 14), CATALOG), FW.shownChamp(F0, T(13 * 60, 7), CATALOG)], [FW.weekRivals(1, CATALOG)[2].id, { week: 1, id: FW.weekRivals(1, CATALOG)[2].id }, null]);
+  eq("3.8: sang tuần mới thì đấu lại từ vòng 1", [FW.fwStatus(f, T(13 * 60, 21), 6, CATALOG).round, FW.fwStatus(r2.fw, T(13 * 60, 21), 6, CATALOG).round], [0, 0]);
+  const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 15, min: 600 }, { fw: p1.fw })))), s0 = makeSave({}, [], { day: 2, min: 700 }, {});
+  eq("3.8: ván lưu giữ Fashion Week; ván chưa đấu không có fw; dữ liệu hỏng thì bỏ", [sv.fw, "fw" in s0, readSave({ ...s0, fw: { week: "x", lost: "nobody", champs: { 3: "ghost" } } }).fw], [p1.fw, false, undefined]);
+  eq("3.8: bản đồ có Fashion Week ở cấp 6, đi tới quảng trường fweek", [ZONES.find((z) => z.id === "week").lv, ZONES.find((z) => z.id === "week").place, ZONE_LEVEL.week], [6, "fweek", 6]);
 }
 
 const real = { pass, fail };

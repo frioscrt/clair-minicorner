@@ -65,6 +65,7 @@ button:disabled{opacity:.45;cursor:default}
 .pad.l{left:max(16px,env(safe-area-inset-left))}.pad.r{right:max(16px,env(safe-area-inset-right))}
 .pad.on{--f:var(--butter);transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
 #hint{max-width:calc(100vw - 200px)}
+#cover{position:absolute;inset:0;z-index:40;background:#2a2050;display:grid;grid-template-rows:1fr auto;cursor:pointer}#cover[hidden]{display:none}#cover canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;min-height:0}#cover p{margin:0;padding:6px 12px 10px;text-align:center;color:#fff6ea;font:400 clamp(16px,3.4dvh,26px)/1.2 var(--pxf)}#cover p small{display:block;opacity:.75;font-size:.8em}
 #fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:400 36px var(--pxf)}
 #fade.on{opacity:1;pointer-events:auto}
 /* phiên 3.4b: đấu giá đầy màn hình (bong bóng lời + bảng số), không hộp thoại */
@@ -387,6 +388,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
   <div id="fade" aria-hidden="true"></div>
+  <div id="cover" hidden><canvas id="coverCv" width="400" height="200" aria-label="LUMI magazine cover"></canvas><p class="px" id="coverTxt"></p></div>
   <div id="auc" hidden><div class="au-lot px"></div><div class="au-say px" hidden></div><div class="au-pads" hidden></div></div>
   <div id="deco" class="px" hidden><div class="dh"><b class="px" id="decoTitle">Decorate</b><span id="decoHint"></span><button class="sea" id="decoDone" data-t="decoDone">Done ✓</button></div><div class="styles" id="decoStyles"></div><p class="deco-note" id="decoNote" hidden></p></div>
 </div>
@@ -488,6 +490,10 @@ import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { BBW, BB_WALK, BB_IN, BB_SPOTS, DRIFT_DOOR, SANDY_DOOR, drawBeach, drawBeachLight, DRIFT_KEEPER, SANDY_KEEPER } from "./song/pho-4.js";
 import { drawDrift, drawSandy } from "./song/tiem-4.js";
 import { GOW, GO_WALK, GO_IN, GO_SPOTS, SPARKLE_DOOR, TAILOR_DOOR, drawGlass, drawGlassLight, TAILOR_KEEPER, TAILOR_THEME } from "./song/pho-5.js";
+import { FWW, FW_WALK, FW_IN, FW_DOOR, FW_SPOTS, drawFweek, drawFweekLight, drawFwChamp } from "./song/pho-7.js";
+import { FWHW, FWH_WALK, FWH_IN, FWH_SPOTS, JUDGE_X, drawHallFw, drawHallBoard, drawHallLight } from "./song/san-dien.js";
+import { FW_LV, FW_RIVAL_LV, ROUNDS, FW_OPEN, FW_CLOSE, isOpenFW, isFwDay, weekOf, nextFwDay, fwPool, weekRivals, fwScore, defaultFw, cleanFw, champOf, shownChamp, fwStatus, finishRound, collectPrize, PRIZE_COINS, PRIZE_FANS, LINA, ROUND_NAMES } from "./song/tuan-le.js";
+import { CW as COVER_W, CH as COVER_H, drawCoverScene } from "./song/bia-tap-chi.js";
 import { NYW, NY_WALK, NY_IN, NY_SPOTS, CURL_DOOR, POP_DOOR, STAGE_TOP, drawNeon, drawNeonLight, POP_KEEPER, POP_THEME } from "./song/pho-6.js";
 import { SPW, SP_WALK, SP_IN, SP_SPOTS, JUNO, JUNO_X, drawShoeShop, SLW, SL_WALK, SL_IN, SL_SPOTS, SURI, SURI_X, drawSalon } from "./song/tiem-2.js";
 import { FABRICS, FAB_COL, SEW_SLOTS, FAB_PRICE, RACK_MAX, SEWW, SEW_WALK, SEW_IN, SEW_SPOTS, defaultSew, recipeOf, hoursOf, missing, canSew, patterns, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, drawSewing, drawSewingLight, bolt, PLAN_PRICE, needsPlan, hasPlan, planFor, buyPlan, winPlan, givePlan } from "./song/may.js";
@@ -513,6 +519,8 @@ let house = defaultHouse();
 let shoots = defaultJobs(), job = null;
 // Đợt 2 nhiệm vụ: đấu với đối thủ ở Lumi Runway (song/thi.js); duel = đối thủ đang thay đồ để đấu (null = không đấu)
 let duels = defaultDuels(), duel = null;
+// phiên 3.8: Fashion Week mỗi Chủ nhật (song/tuan-le.js); fwMode = đang thay đồ cho một vòng Fashion Week (duel = id đối thủ vòng đó)
+let fw = defaultFw(), fwMode = false, coverFx = null;
 let auction = defaultAuction(), bidding = null;
 let brand = defaultBrand(), boxFx = null;   // phiên 3.6b: lời nhờ đăng bài + hộp quà nhãn hàng; cảnh đang mở hộp { t0, loot, b, img }
 let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên bãi (ngày đã đào) + cảnh đang đào { t0, loot, x, img }   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
@@ -772,6 +780,8 @@ function drawRoom() {
   if (place === "bbeach") { drawBeachView(); return; }
   if (place === "goffice") { drawGlassView(); return; }
   if (place === "neon") { drawNeonView(); return; }
+  if (place === "fweek") { drawFweekView(); return; }
+  if (place === "fwhall") { drawFwHallView(); return; }
   if (place === "auction") { drawAuctionView(); return; }
   const min = clock.t.min, se = season();
   if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
@@ -928,6 +938,124 @@ function drawNeonView() {
   rg.drawImage(nyChars, 0, 0);
   drawShowFx(rg, now);
   drawStreetFall(rg, RW, se, now, dark);
+}
+// ---- phiên 3.8: Port Lumi Fashion Week (luật song/tuan-le.js, quảng trường song/pho-7.js, sảnh song/san-dien.js, bìa song/bia-tap-chi.js) ----
+// Clair chốt 07/12: mỗi Chủ nhật 3 vòng; Lina thắng cả 3 thì tuần sau lên tin, tạp chí, nhận giải; thua thì đối thủ thắng được đưa tin.
+let fwLayer = null, fwSeason = "", fwHall = null, fwHallKey = "", fwBoard = null;
+// quán quân đang được đưa tin (áp phích, băng rôn, tạp chí, tin Innex, bảng tên cúp): { id, name, img, week } hoặc null
+function champInfo() {
+  const c = shownChamp(fw, clock.t, CATALOG); if (!c) return null;
+  if (c.id === LINA) return { id: LINA, name: "Lina", img: linaSprite(), week: c.week };
+  const r = rivalById(c.id); return r ? { id: c.id, name: r.name, img: rivalSprite(r, "happy", FW_RIVAL_LV), week: c.week } : null;
+}
+function drawFweekView() {
+  const min = clock.t.min, se = season(), now = performance.now();
+  if (se !== fwSeason || !fwLayer) { fwSeason = se; fwLayer = drawFweek(se); }
+  cam = Math.round(Math.max(0, Math.min(FWW - RW, lina.x - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  drawStreetSky(rg, cam, RW, min, se, now);
+  rg.drawImage(fwLayer, -cam, 0);
+  drawFwChamp(rg, cam, champInfo());
+  drawLinaHere();
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
+  drawFweekLight(rg, cam, RW, min, se, isOpenFW(min));
+}
+function drawFwHallView() {
+  const now = performance.now();
+  if (!fwHall) fwHall = drawHallFw();
+  cam = Math.round(Math.max(0, Math.min(FWHW - RW, lina.x - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  rg.drawImage(fwHall.back, -cam, 0);
+  // ba giám khảo đứng sau bàn (chỉ thấy nửa trên)
+  rg.save(); rg.beginPath(); rg.rect(0, 0, RW, 160); rg.clip();
+  JUDGES.forEach((id, i) => { const n = npcSprite(npcById(id)); drawPerson(n.c, n.foot, JUDGE_X[i], now, i * 500); });
+  rg.restore();
+  rg.drawImage(fwHall.front, -cam, 0);
+  const st = fwStatus(fw, clock.t, myLv(), CATALOG), mine = fw.week === st.week;
+  const key = st.week + "|" + (mine ? fw.won + fw.lost : "") + "|" + st.round;
+  if (key !== fwHallKey || !fwBoard) {
+    fwHallKey = key;
+    fwBoard = st.rivals.map((r, i) => ({ img: rivalSprite(r, null, FW_RIVAL_LV), state: mine && i < fw.won ? "won" : mine && fw.lost === r.id ? "lost" : st.round === i ? "next" : "" }));
+  }
+  const c = champInfo();
+  drawHallBoard(rg, cam, fwBoard, c ? c.name : "", now);
+  drawHallLight(rg, cam, now);
+  drawLinaHere();
+}
+const fwWhy = (why) => tr("fwWhy")[why].replace("{d}", dateText(nextFwDay(clock.t.day))).replace("{o}", timeText(FW_OPEN)).replace("{c}", timeText(FW_CLOSE));
+function fwUse(k) {
+  const c = champInfo();
+  if (k === "fwmap") openMap();
+  else if (k === "fwflags") { toast(c ? tr("fwFlagsT", { name: c.name }) : tr("fwFlagsNone")); react("happy"); }
+  else if (k === "fwphoto") { toast(pick(tr("fwPhotoT"))); react("excited"); }
+  else if (k === "fwarch") { toast(pick(tr("fwArchT"))); react("pleased"); }
+  else if (k === "fwvenue") {
+    if (!isOpenFW(clock.t.min)) { toast(tr("fwClosed", { o: timeText(FW_OPEN), c: timeText(FW_CLOSE) })); react("disappointed"); return; }
+    moveTo("fwhall", FWH_IN, tr(isFwDay(clock.t.day) ? "toFwHallShow" : "toFwHall"));
+  }
+  else if (k === "fwtickets") { toast(c ? tr(c.id === LINA ? "fwMagLina" : "fwMagT", { name: c.name, w: c.week }) + " " + tr("fwNextShow", { d: dateText(nextFwDay(clock.t.day)), o: timeText(FW_OPEN) }) : tr("fwNextShow", { d: dateText(nextFwDay(clock.t.day)), o: timeText(FW_OPEN) })); react("curious"); }
+  else if (k === "fwposter") { toast(c ? tr(c.id === LINA ? "fwPosterLina" : "fwPosterT", { name: c.name, w: c.week }) : tr("fwPosterNone")); react(c && c.id === LINA ? "excited" : "curious"); }
+  else if (k === "fwexit") moveTo("fweek", FW_DOOR, tr("leaveFwHall"));
+  else if (k === "fwback") fwBackstage();
+  else if (k === "fwboard") { const st = fwStatus(fw, clock.t, myLv(), CATALOG); toast(tr("fwBoardT", { a: st.rivals[0].name, b: st.rivals[1].name, c: st.rivals[2].name })); react("curious"); }
+  else if (k === "fwtrophy") { if (c && c.id === LINA) playCover(c.week); else { toast(c ? tr("fwTrophyT", { name: c.name }) : tr("fwTrophyNone")); react("curious"); } }
+  else if (k === "fwjudges") { toast(tr("fwJudgesT")); react("happy"); }
+}
+function fwBackstage() {
+  const st = fwStatus(fw, clock.t, myLv(), CATALOG);
+  if (st.why) { toast(fwWhy(st.why)); react(st.why === "won" ? "excited" : "curious"); return; }
+  startFwRound();
+}
+function startFwRound() {
+  const st = fwStatus(fw, clock.t, myLv(), CATALOG); if (st.why) return;
+  duel = st.rival.id; fwMode = true; job = null; openDress(); toast(LL(ROUND_NAMES[st.round]) + " · " + LL(DUEL_LINES[duel].hi));
+}
+function walkFw() {
+  const r = rivalById(duel), res = finishRound(fw, clock.t, look, CATALOG, coins, myLv());
+  if (!res.ok) { duel = null; fwMode = false; showJobBar(); renderItems(); toast(fwWhy(res.why)); return; }
+  fw = res.fw; fwHallKey = ""; coins = res.coins; showCoins();
+  res.fans = gainFans(res.fans);
+  res.fwRound = res.round; res.prize = null; res.bonus = 0; res.plan = null;
+  if (res.result === "win") {
+    res.fwHead = res.final ? tr("fwChampHead") : tr("fwRoundWin", { r: LL(ROUND_NAMES[res.round]) });
+    res.fwNote = res.final ? tr("fwChampNote", { n: PRIZE_COINS }) : tr("fwNextNote", { name: weekRivals(weekOf(clock.t.day), CATALOG)[res.round + 1].name, r: LL(ROUND_NAMES[res.round + 1]) });
+  } else { res.fwHead = tr("fwLoseHead", { name: r.name }); res.fwNote = tr("fwLoseNote", { name: r.name }); }
+  if (res.result === "win" && !res.final) res.after = () => { if (!fwStatus(fw, clock.t, myLv(), CATALOG).why) toast(tr("fwGoBack")); };
+  const worn = clone(look);
+  duel = null; fwMode = false; closeDress(); persist();
+  showDuel(r, res, worn); sfx(res.result === "win" ? "win" : res.result === "draw" ? "draw" : "lose", { at: 0.2 });
+}
+// sáng hôm sau tuần Lina vô địch: nhận giải + bìa tạp chí đầy màn hình; sáng Chủ nhật nhắc có Fashion Week
+function fwMorning() {
+  if (myLv() < FW_LV) return;
+  const got = collectPrize(fw, clock.t, coins);
+  if (got.pay) {
+    fw = got.fw; coins = got.coins; showCoins(); const f = gainFans(PRIZE_FANS); persist();
+    setTimeout(() => playCover(got.week, tr("fwPrizeT", { n: PRIZE_COINS, f })), 1600);
+  } else if (isFwDay(clock.t.day)) {
+    const rv = weekRivals(weekOf(clock.t.day), CATALOG);
+    setTimeout(() => toast(tr("fwTodayT", { o: timeText(FW_OPEN), a: rv[0].name, b: rv[1].name, c: rv[2].name })), 2600);
+  }
+}
+// cảnh bìa tạp chí LUMI + pháo hoa (đầy màn hình, chạm để đóng)
+function playCover(week, line) {
+  const el = $("cover"), cv = $("coverCv"), g = cv.getContext("2d");
+  const img = document.createElement("canvas"); toCanvas(drawLina({ ...look, expr: "excited" }), img);
+  el.hidden = false; clock.hold("cover"); $("hint").hidden = true;
+  $("coverTxt").innerHTML = (line || tr("fwCoverT")) + `<small>${tr("fwTapClose")}</small>`;
+  const t0 = performance.now(); coverFx = { t0 };
+  const step = (now) => { if (!coverFx || coverFx.t0 !== t0) return; drawCoverScene(g, img, week, now - t0); requestAnimationFrame(step); };
+  requestAnimationFrame(step); sfx("win", { at: 0.1 });
+  el.onclick = () => { if (performance.now() - t0 < 700) return; coverFx = null; el.hidden = true; clock.release("cover"); $("hint").hidden = false; react("excited", 3000); };
+}
+// tin ghim Innex: quán quân Fashion Week tuần gần nhất (khi Lina đã tới cấp 6)
+const fwPostImg = new Map();
+function fwPost() {
+  if (myLv() < FW_LV) return null;
+  const c = champInfo(); if (!c) return null;
+  const key = c.id + "|" + c.week + "|" + (c.id === LINA ? lina.key : "");
+  if (!fwPostImg.has(key)) { const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d"); g.fillStyle = "#ffd6e2"; g.fillRect(0, 0, 40, 40); g.drawImage(c.img, 16, 4, 40, 40, 0, 0, 40, 40); fwPostImg.set(key, cv.toDataURL()); }
+  return { img: fwPostImg.get(key), tag: tr("fwNewsTag"), meta: tr("fwNewsMeta", { w: c.week }), text: tr(c.id === LINA ? "fwNewsLina" : "fwNewsNpc", { name: c.name, n: PRIZE_COINS }) };
 }
 // ---- phiên 3.5b: rương ẩn trên bãi Boho Beach ----
 // Lina đào CHEST_DIG ms (cát bắn), rương nhô lên CHEST_RISE ms, bật nắp, quà bay lên trên rương tới CHEST_END rồi rương nằm mở cả ngày.
@@ -1384,12 +1512,12 @@ function tintWrap() {
 function applyLang() {
   document.documentElement.lang = lang();
   document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
-  room.setAttribute("aria-label", tr(place === "neon" ? "nyLabel" : place === "nclothes" ? "npLabel" : place === "goffice" ? "goLabel" : place === "gclothes" ? "gtLabel" : place === "bbeach" ? "bbLabel" : place === "bclothes" ? "bdLabel" : place === "bshoes" ? "bsLabel" : place === "vmarket" ? "vmLabel" : place === "vclothes" ? "vaLabel" : place === "vshoes" ? "vtLabel" : place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : place === "shoeshop" ? "spLabel" : place === "salon" ? "slLabel" : "roomLabel"));
-  $("hint").textContent = tr(place === "neon" ? "hintNy" : place === "nclothes" ? "hintBoutique" : place === "goffice" ? "hintGo" : place === "gclothes" ? "hintBoutique" : place === "bbeach" ? "hintBb" : place === "bclothes" ? "hintBoutique" : place === "bshoes" ? "hintBshoes" : place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
+  room.setAttribute("aria-label", tr(place === "fweek" ? "fwLabel" : place === "fwhall" ? "fwhLabel" : place === "neon" ? "nyLabel" : place === "nclothes" ? "npLabel" : place === "goffice" ? "goLabel" : place === "gclothes" ? "gtLabel" : place === "bbeach" ? "bbLabel" : place === "bclothes" ? "bdLabel" : place === "bshoes" ? "bsLabel" : place === "vmarket" ? "vmLabel" : place === "vclothes" ? "vaLabel" : place === "vshoes" ? "vtLabel" : place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : place === "shoeshop" ? "spLabel" : place === "salon" ? "slLabel" : "roomLabel"));
+  $("hint").textContent = tr(place === "fweek" ? "hintFw" : place === "fwhall" ? "hintFwh" : place === "neon" ? "hintNy" : place === "nclothes" ? "hintBoutique" : place === "goffice" ? "hintGo" : place === "gclothes" ? "hintBoutique" : place === "bbeach" ? "hintBb" : place === "bclothes" ? "hintBoutique" : place === "bshoes" ? "hintBshoes" : place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
   if (place === "auction") { room.setAttribute("aria-label", tr("auLabel")); $("hint").textContent = tr("hintAuction", { s: timeText(AU_START), e: timeText(AU_END) }); }
-  $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : INSIDE.includes(place) || place === "auction" ? "leave" : "goHome");
+  $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : INSIDE.includes(place) || place === "auction" || place === "fwhall" ? "leave" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
-  $("openMap").hidden = place !== "street" && place !== "lane" && place !== "vmarket" && place !== "bbeach" && place !== "goffice" && place !== "neon";
+  $("openMap").hidden = place !== "street" && place !== "lane" && place !== "vmarket" && place !== "bbeach" && place !== "goffice" && place !== "neon" && place !== "fweek";
   if (deco) renderDeco();
   showClock(); renderTabs(); renderItems();
 }
@@ -1475,6 +1603,14 @@ room.addEventListener("pointerdown", (e) => {
     walkTo(Math.max(AU_WALK[0], Math.min(AU_WALK[1], wx)), null);
     return;
   }
+  if (place === "fweek" || place === "fwhall") {   // phiên 3.8: quảng trường + sảnh Fashion Week
+    const wx = rx + cam, SP = place === "fweek" ? FW_SPOTS : FWH_SPOTS, lim = place === "fweek" ? FW_WALK : FWH_WALK;
+    for (const [k, s] of Object.entries(SP)) {
+      if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(Math.max(lim[0], Math.min(lim[1], s.go)), k); return; }
+    }
+    walkTo(Math.max(lim[0], Math.min(lim[1], wx)), null);
+    return;
+  }
   if (place === "neon") {   // phiên 3.7a: phố Neon Y2K
     if (showFx) return;
     const wx = rx + cam, who = npcAt(wx, ry);
@@ -1536,7 +1672,7 @@ room.addEventListener("pointerdown", (e) => {
 });
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
-const walkLim = () => place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
+const walkLim = () => place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
 const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!(showFx && place === "neon") || !!bidding || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
@@ -1580,7 +1716,8 @@ function stepWalk(dt) {
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function use(k) {
-  if (k.startsWith("npc:")) startTalk(k.slice(4));
+  if (k.startsWith("fw")) fwUse(k);
+  else if (k.startsWith("npc:")) startTalk(k.slice(4));
   else if (k.startsWith("slot:")) useSlot(k.slice(5));
   else if (k === "lane") moveTo("lane", LANE_IN, tr("toLane"));
   else if (k === "back") moveTo("street", 40, tr("toStreet"));
@@ -1679,7 +1816,7 @@ const goHome = () => moveTo("home", SPOTS.door.go, tr("backHome"));
 
 // ---- bản đồ Port Lumi (Clair chốt 06/12): đi kèm biển chỉ đường, chỉ là đường tắt giữa các khu ----
 // Nút Map chỉ hiện ngoài phố. Chạm khu mở thì sang khu đó (màn mờ như đi qua biển), khu khoá thì Lina nói chưa mở.
-const ZONE_X = { street: () => HOME_X, lane: () => LANE_IN, shoeshop: () => SP_IN, salon: () => SL_IN, vmarket: () => VM_IN, bbeach: () => BB_IN, goffice: () => GO_IN, neon: () => NY_IN };   // Main Street: trước cửa căn hộ; Maple Lane: chỗ đứng khi đi qua biển sang
+const ZONE_X = { street: () => HOME_X, lane: () => LANE_IN, shoeshop: () => SP_IN, salon: () => SL_IN, vmarket: () => VM_IN, bbeach: () => BB_IN, goffice: () => GO_IN, neon: () => NY_IN, fweek: () => FW_IN };   // Main Street: trước cửa căn hộ; Maple Lane: chỗ đứng khi đi qua biển sang
 function openMap() {
   const here = zoneOf(place), pc = (v, all) => (v / all * 100).toFixed(2) + "%";
   sheet(`<div class="ttl px">Port Lumi</div>
@@ -1708,7 +1845,7 @@ function goZone(z) {
   if (z.place === place) { toast(tr("mapHere")); return; }
   $("hint").hidden = true; lina.then = null;
   if (z.shop) { basket = []; digging = null; }
-  moveTo(z.place, ZONE_X[z.place](), z.place === "neon" ? tr("toNeon") : z.place === "goffice" ? tr("toGlass") : z.place === "bbeach" ? tr("toBeach") : z.place === "vmarket" ? tr("toVintage") : z.place === "lane" ? tr("toLane") : z.place === "shoeshop" ? tr("toShoeShop") : z.place === "salon" ? tr("toSalon") : tr("toStreet"));
+  moveTo(z.place, ZONE_X[z.place](), z.place === "fweek" ? tr("toFw") : z.place === "neon" ? tr("toNeon") : z.place === "goffice" ? tr("toGlass") : z.place === "bbeach" ? tr("toBeach") : z.place === "vmarket" ? tr("toVintage") : z.place === "lane" ? tr("toLane") : z.place === "shoeshop" ? tr("toShoeShop") : z.place === "salon" ? tr("toSalon") : tr("toStreet"));
 }
 $("openMap").addEventListener("click", openMap);
 
@@ -2129,6 +2266,7 @@ function goSleep() {
       morningNews(fresh);
       remindShift();
       brandMorning();
+      fwMorning();
       showMorning();
       if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
     }, 900);
@@ -2410,7 +2548,7 @@ function openDress() {
   drawScene(); renderTabs(); renderItems();
 }
 function closeDress() {
-  if (job || duel) { job = null; duel = null; showJobBar(); }
+  if (job || duel) { job = null; duel = null; fwMode = false; showJobBar(); }
   $("dress").hidden = true; dropJobs("items"); dropJobs("closet");
   clock.release("wardrobe"); react("happy", 2000); persist();
 }
@@ -2427,7 +2565,8 @@ $("openDress").addEventListener("click", () => {
   else if (place === "homeshop") walkTo(HS_SPOTS.hexit.go, "hexit");
   else if (shoesRoom(place)) walkTo(SP_SPOTS.sexit.go, "sexit");
   else if (clothesRoom(place)) walkTo(BT_SPOTS.bexit.go, "bexit");
-  else if (place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon") goHome();
+  else if (place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" || place === "fweek") goHome();
+  else if (place === "fwhall") walkTo(FWH_SPOTS.fwexit.go, "fwexit");
   else if (place === "auction") { if (!bidding) walkTo(AU_SPOTS.aexit.go, "aexit"); }
   else if (place === "salon") walkTo(SL_SPOTS.lexit.go, "lexit");
   else walkTo(goOf(slotById("wardrobe")), "wardrobe");
@@ -2645,7 +2784,7 @@ const phone = makePhone({
   celebrate: (r) => react(r.best ? "excited" : "happy", 4000),
   badge: () => showPhoneBadge(),
   // phiên 3.3c PR 2: việc làm thêm
-  jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost,
+  jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost, fwPost,
 });
 function showPhoneBadge() { const n = unreadCount(social.inbox || []), b = $("phoneBadge"); if (!b) return; b.hidden = !n; b.textContent = n; }
 // tin nhắn: ván mới / ván cũ chưa có điện thoại mới thì ba người bạn nhắn chào, bù tin chúc mừng các cấp đã lên
@@ -2877,7 +3016,7 @@ function showJobBar() {
   $("jobFit").textContent = tr("jobFit", { h: sc.hits.length, n: sc.n });
   $("jobStars").textContent = starTxt(sc.stars);
 }
-$("jobCancel").addEventListener("click", () => { const was = duel; job = null; duel = null; showJobBar(); renderItems(); toast(tr(was ? "duelCancelled" : "jobCancelled")); });
+$("jobCancel").addEventListener("click", () => { const was = duel; job = null; duel = null; fwMode = false; showJobBar(); renderItems(); toast(tr(was ? "duelCancelled" : "jobCancelled")); });
 function shootNow() {
   const sh = shootById(job);
   const res = finishShoot(shoots, job, clock.t, look, CATALOG, coins, owned);
@@ -3156,14 +3295,15 @@ function startDuel(id) {
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
 function showDuelBar() {
-  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG, r.stat), them = rivalScore(r, CATALOG, rivalLv());
-  $("jobName").innerHTML = tr("duelBar", { name: r.name, th: themeOf(r.theme), s: statIcon(r.stat, "m") });
+  const r = rivalById(duel), me = judgeLook(look, r.theme, CATALOG, r.stat), them = fwMode ? fwScore(r, CATALOG) : rivalScore(r, CATALOG, rivalLv());
+  $("jobName").innerHTML = (fwMode ? `<b>${LL(ROUND_NAMES[fwStatus(fw, clock.t, myLv(), CATALOG).round ?? 0])}</b> · ` : "") + tr("duelBar", { name: r.name, th: themeOf(r.theme), s: statIcon(r.stat, "m") });
   $("jobFit").innerHTML = tr("duelPts", { n: me.total, c: me.charm, s: statIcon(r.stat, "m") });
   $("jobStars").textContent = tr("duelVs", { name: r.name, n: them.total });
   $("jobFit").className = "fn " + (me.total > them.total ? "ahead" : "behind"); $("jobStars").className = "st";
   $("jobCancel").textContent = tr("duelCancel"); $("jobBar").querySelector(".tip [data-t]").textContent = tr("duelTip");
 }
 function walkNow() {
+  if (fwMode) { walkFw(); return; }
   const r = rivalById(duel);
   const res = finishDuel(duels, duel, clock.t, look, CATALOG, coins, owned, myLv());
   if (!res.ok) {
@@ -3217,19 +3357,19 @@ function showDuel(r, res, lk) {
   const rows = res.me.judges.map((j, i) => { const t = res.them.judges[i], n = npcById(j.id);
     return `<tr><td><canvas width="40" height="40" data-face="${j.id}"></canvas></td><td><b>${n.name}</b> <small>“${LL(judgeLine(j.id, j.score))}”</small></td><td class="${j.score > t.score ? "hi" : ""}">${j.score}<small>${j.theme}+${j.taste}</small></td><td class="${t.score > j.score ? "hi" : ""}">${t.score}</td></tr>`; }).join("");
   const head = res.result === "win" ? tr("duelWin") : res.result === "draw" ? tr("duelDraw") : tr("duelLose", { name: r.name });
-  sheet(`<div class="ttl px">${tr("duelT")}</div>
-    <h3 class="verdict ${res.result}">${head}</h3>
+  sheet(`<div class="ttl px">${res.fwRound != null ? "Fashion Week · " + LL(ROUND_NAMES[res.fwRound]) : tr("duelT")}</div>
+    <h3 class="verdict ${res.result}">${res.fwHead || head}</h3>
     <div class="duel"><div class="duel-stage"><canvas id="duelCv"></canvas></div><div>
       <table class="scores"><thead><tr><th></th><th></th><th>Lina</th><th>${r.name}</th></tr></thead><tbody>${rows}<tr><td class="ch">${statIcon("charm", "x2")}</td><td><b>${tr("charm")}</b> <small>${statIcon(r.stat)} ${tr("statName")[r.stat]}</small></td><td class="${res.me.charm > res.them.charm ? "hi" : ""}">${res.me.charm}</td><td class="${res.them.charm > res.me.charm ? "hi" : ""}">${res.them.charm}</td></tr></tbody>
         <tfoot><tr><td></td><td><b>${themeOf(r.theme)}</b> <small>${tr("rivalLv", { n: res.lv })}</small></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
       <p class="say px"><b>${r.name}:</b> ${LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
       <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · ${ic("gift")} ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · ${ic("gift")} ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
-      ${res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
+      ${res.fwNote ? `<p><b>${res.fwNote}</b></p>` : res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "duel");
   paintRunway($("duelCv"), lk, r, res.result, res.lv);
   const c = $("sheetCard");
   c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
-  c.querySelector("[data-yes]").onclick = closeSheet;
+  c.querySelector("[data-yes]").onclick = () => { closeSheet(); if (res.after) res.after(); };
   react(res.result === "win" ? "excited" : res.result === "draw" ? "happy" : "embarrassed", 4000);
 }
 async function saveBackup() {
@@ -3260,7 +3400,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -3282,7 +3422,8 @@ function apply(d) {
   home = d.home || defaultHome(); furniKey = "";
   house = d.house || defaultHouse(); houseFurniKey = ""; laneKey = "";
   shoots = d.jobs || defaultJobs(); job = null;
-  duels = d.duels || defaultDuels(); duel = null;
+  duels = d.duels || defaultDuels(); duel = null; fwMode = false; coverFx = null;
+  fw = cleanFw(d.fw) || defaultFw(); fwHallKey = "";
   auction = d.auction || defaultAuction(); bidding = null;
   chest = d.chest || defaultChest(); chestFx = null;
   brand = d.brand || defaultBrand(); boxFx = null;
@@ -3290,10 +3431,10 @@ function apply(d) {
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial(); ensureInbox();
   work = d.work || defaultWork();
-  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes", "neon", "nclothes"].includes(d.place?.where) ? d.place.where : "home";
+  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes", "neon", "nclothes", "fweek", "fwhall"].includes(d.place?.where) ? d.place.where : "home";
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
-  const x0 = d.place?.x ?? (place === "neon" ? NY_IN : place === "nclothes" ? BT_IN : place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
-  const lim = place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
+  const x0 = d.place?.x ?? (place === "fweek" ? FW_IN : place === "fwhall" ? FWH_IN : place === "neon" ? NY_IN : place === "nclothes" ? BT_IN : place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
+  const lim = place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
   lina.x = lina.to = Math.max(lim[0], Math.min(lim[1], x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;
@@ -3343,6 +3484,7 @@ function frame(now) {
   if (digging && now - digging.t0 >= DIG_MS) finishDig();
   // phiên 3.3: tiệm đóng cửa thì mời Lina ra phố
   if (INSIDE.includes(place) && !isOpen(clock.t.min) && !clock.reasons.includes("move") && !forcing) closingTime();
+  if (place === "fwhall" && !isOpenFW(clock.t.min) && !fwMode && !clock.reasons.includes("move") && !forcing) moveTo("fweek", FW_DOOR, tr("closingFw"));
   if (place === "auction" && !bidding && !isOpenAU(clock.t.min) && !clock.reasons.includes("move") && !forcing) moveTo("vmarket", AUCTION_X, tr("closingAu"));
   // Clair 06/12: ngày hết lúc 12 giờ đêm; Lina chưa đi ngủ thì game bắt về nhà ngủ
   if (!clock.paused && !forcing && mustSleep(clock.t)) forceSleep();
@@ -3351,7 +3493,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
+window.__fashionista = { get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>

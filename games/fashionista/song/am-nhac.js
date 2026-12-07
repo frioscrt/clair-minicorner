@@ -53,15 +53,15 @@ registerSongs({
 const SONG_OF = { home: "nha", house: "nha", sewing: "nha", gallery: "nha", street: "pho", lane: "pho", boutique: "tiem", homeshop: "tiem", shoeshop: "tiem", salon: "tiem", runway: "tiem",
   vmarket: "pho", vclothes: "tiem", vshoes: "tiem", auction: "tiem",   // phiên 3.4: Vintage Market dùng tạm nhạc phố, hai tiệm dùng nhạc tiệm
   bbeach: "pho", bclothes: "tiem", bshoes: "tiem",                    // phiên 3.5a: Boho Beach cũng vậy (nhạc riêng để sau)
-  goffice: "pho", gclothes: "tiem", neon: "pho", nclothes: "tiem" };                   // phiên 3.5a: Boho Beach cũng vậy (nhạc riêng để sau)
+  goffice: "pho", gclothes: "tiem", neon: "pho", nclothes: "tiem", fweek: "pho", fwhall: "tiem" };                   // phiên 3.5a: Boho Beach cũng vậy (nhạc riêng để sau)
 /** Gọi mỗi khung hình: chọn bài theo nơi Lina đứng và giờ trong game (phút từ 0:00). */
 export function musicFor(place, min) {
   const m = ((min % 1440) + 1440) % 1440;
   music(SONG_OF[place] || "nha", m >= 19 * 60 || m < 6 * 60 ? "night" : "day");
 }
 // mặt đường dưới chân Lina
-const FLOOR = { street: "concrete", lane: "concrete", vmarket: "concrete", goffice: "concrete", gclothes: "carpet", neon: "concrete", nclothes: "carpet", boutique: "carpet", vclothes: "carpet", runway: "carpet" };   // Boho Beach: lối đi gỗ, hai tiệm sàn gỗ
-export const floorOf = (place, season) => (place === "street" || place === "lane" || place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon") && season === "winter" ? "snow" : FLOOR[place] || "wood";
-const INDOOR = new Set(["home", "house", "sewing", "gallery", "boutique", "homeshop", "shoeshop", "salon", "runway", "vclothes", "vshoes", "auction", "bclothes", "bshoes", "gclothes", "nclothes"]);
+const FLOOR = { street: "concrete", lane: "concrete", vmarket: "concrete", goffice: "concrete", gclothes: "carpet", neon: "concrete", nclothes: "carpet", fweek: "concrete", fwhall: "wood", boutique: "carpet", vclothes: "carpet", runway: "carpet" };   // Boho Beach: lối đi gỗ, hai tiệm sàn gỗ
+export const floorOf = (place, season) => (place === "street" || place === "lane" || place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" || place === "fweek") && season === "winter" ? "snow" : FLOOR[place] || "wood";
+const INDOOR = new Set(["home", "house", "sewing", "gallery", "boutique", "homeshop", "shoeshop", "salon", "runway", "vclothes", "vshoes", "auction", "bclothes", "bshoes", "gclothes", "nclothes", "fwhall"]);
 /** Đi qua cửa (trong nhà ↔ ngoài phố) thì có tiếng mở/đóng cửa. */
 export const throughDoor = (from, to) => INDOOR.has(from) !== INDOOR.has(to);
