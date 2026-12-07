@@ -5,7 +5,7 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 - `VIEC-TREO.md` vẫn là chỗ ghi chi tiết (phương án đã chốt, bàn giao, đã bác). File này chỉ là danh sách việc theo thứ tự.
 - Mỗi dòng `- [ ]` ở đợt mới là **một phiên** (to quá thì chia đôi). Làm xong đổi `- [x]`, ghi số PR.
 - Dòng **Cần chốt** là chỗ Clair phải chọn trước khi làm. Đầu đợt, Claude đưa 2–3 phương án, Clair chọn, rồi ghi phương án vào "Phương án đã chốt" trong `VIEC-TREO.md`.
-- Thứ tự các đợt mới (4 → 10) là Claude đề xuất, Clair đổi được.
+- Thứ tự các đợt mới (4 → 10) là Claude đề xuất, Clair đổi được. Đợt 4–9 đã bàn và chốt hướng ngày 07/12; lúc bắt đầu mỗi đợt chỉ chốt thêm vài chi tiết rồi làm.
 - Giữ cho mọi đợt mới: không thanh năng lượng, đồng hồ chạy khi chơi; hình mới thì nhờ ChatGPT vẽ tham khảo trước rồi Claude vẽ lại bằng code; không emoji hệ thống trong game. "Không phạt" **không phải luật cứng** (Clair 07/12): đợt nào hợp thì có phạt, có mất được.
 
 ---
@@ -77,47 +77,79 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 - [ ] 5.6 Gắn món vào thành tựu (Đợt 6, ví dụ "thử hết thực đơn").
 - **Đã chốt (Clair 07/12):**
   - **Thực đơn:** 7 món có sẵn của Lumis Café (espresso, latte, cà phê đá, sô-cô-la nóng, trà sữa, croissant, bánh kem) + 3 món mới = 10 món. Mỗi mùa thêm 1 món riêng.
-  - **Buff:** đi nhanh hơn · lục giá ít tốn giờ hơn · đăng bài thêm follower · nhận được 2 ca làm thêm trong ngày thay vì 1 (tối đa 2 ca). Tối đa 2 buff khác loại cùng lúc, hết lúc đi ngủ. Bỏ buff tim NPC (thân thiết đổi cơ chế, xem 5.3) và buff may.
-  - **Để dành:** mang về túi, dùng lúc nào cũng được, nhưng để quá vài ngày thì hỏng (Claude đề xuất 3 ngày trong game, chờ Clair gật).
+  - **Buff:** đi nhanh hơn · lục giá ít tốn giờ hơn · đăng bài thêm follower · nhận được 2 ca làm thêm trong ngày thay vì 1 (tối đa 2 ca; Clair xác nhận 07/12). Tối đa 2 buff khác loại cùng lúc, hết lúc đi ngủ. Bỏ buff tim NPC (thân thiết đổi cơ chế, xem 5.3) và buff may.
+  - **Để dành:** mang về túi, dùng lúc nào cũng được, nhưng để quá 3 ngày trong game thì hỏng (Clair xác nhận 07/12).
   - **Quầy ở khu khác:** có (5.5), mỗi quầy buff riêng.
   - **Tặng NPC:** mỗi NPC thích 2–3 món; tặng đúng món được nhiều thân thiết, món khác được ít; mỗi ngày tặng mỗi người 1 lần.
   - Còn để lúc làm: tên 3 món mới, món theo mùa, món nào buff gì, giá; cụ thể độ thân thiết mới tính ra sao, mốc thân thiết mở gì.
 
 ## Đợt 6. Thành tựu
 
-- [ ] 6.1 Trang thành tựu (Menu hoặc Trang cá nhân): nhóm Sưu tập (đủ một bộ, đủ một style, đủ một ô), Thời trang (thắng hết đối thủ, 30 sao chụp ảnh), Cuộc sống (mua Maple House, đủ tim với một NPC, thử hết thực đơn), Làm thêm (lên cấp việc ở từng tiệm)…
-- [ ] 6.2 Thưởng: xu, follower, danh hiệu, và bản vẽ món rất hiếm cho phòng may (việc treo cũ của Clair 06/12).
-- **Cần chốt:** thưởng loại gì · có danh hiệu hiện trên Trang cá nhân không · số thành tựu đợt đầu.
+- [ ] 6.1 Tab Thành tựu trong Trang cá nhân, khoảng 40 thành tựu chia 5 nhóm: Sưu tập (đủ bộ, đủ style, đủ ô), Thời trang (thắng đối thủ, sao chụp ảnh, đêm diễn), Cuộc sống (Maple House, thử hết thực đơn, trang trí), Bạn bè (thân thiết NPC), Làm thêm (cấp việc từng tiệm).
+- [ ] 6.2 Thưởng + danh hiệu: chọn một danh hiệu hiện dưới tên Lina ở Trang cá nhân và trên bài Innex.
+- **Đã chốt (Clair 07/12):**
+  - Chỗ xem: tab trong Trang cá nhân.
+  - Thưởng: thành tựu thường cho xu + follower; thành tựu lớn cho bản vẽ món rất hiếm, đồ hiếm, hoặc món nội thất chỉ thành tựu mới có.
+  - Danh hiệu: thành tựu lớn mở danh hiệu (ví dụ "Coffee Addict", "Runway Queen"), chỉ để khoe, không cộng chỉ số.
+  - Bậc đồng / bạc / vàng (ví dụ mua 10 / 50 / 200 món).
+  - Đợt đầu khoảng 40 thành tựu, 5 nhóm như 6.1.
+  - Có vài thành tựu ẩn (hiện "???" tới khi đạt), ví dụ ngủ quên lỡ ca, mặc toàn đồ một màu, uống 3 ly cà phê trong một ngày.
+  - Còn để lúc làm: danh sách 40 thành tựu và tên danh hiệu (Claude soạn, Clair duyệt).
 
 ## Đợt 7. Hệ thống sự kiện + set đồ giới hạn theo chủ đề
 
 Ý Clair (07/12): game có sự kiện đều đặn, kèm vài set đồ giới hạn theo chủ đề để dành cho sự kiện. Đã có sẵn: 4 lễ trên lịch (Tết, Beach Day, Halloween, Giáng sinh) mới chỉ có lời chào; 85 món giới hạn (fantasy, theo mùa, Halloween); tag Dreamy để sự kiện đòi "ít nhất x món Dreamy".
 
-- [ ] 7.1 Khung sự kiện: sự kiện có ngày bắt đầu, ngày kết thúc theo lịch trong game, banner trên Innex, nhiệm vụ sự kiện riêng, phần thưởng theo mốc điểm sự kiện.
-- [ ] 7.2 Sự kiện lễ đầu tiên gắn vào lễ đã có trên lịch (ví dụ Halloween: đấu Runway đề hoá trang, đòi món Dreamy, thưởng đồ Halloween).
-- [ ] 7.3 Set giới hạn mới theo chủ đề: Clair chọn chủ đề → prompt ChatGPT một tờ cho mỗi set → Claude vẽ lại bằng code, mỗi set một phiên.
-- [ ] 7.4 Lịch xoay vòng sự kiện để năm sau (28 ngày một năm) vẫn có việc, set cũ quay lại hoặc không.
-- **Cần chốt:** chủ đề các set đầu (ví dụ cổ tích, đại dương, lễ hội hoa…) và mỗi set mấy món · sự kiện theo ngày trong game hay theo ngày thật · lỡ sự kiện thì set có quay lại không · điểm sự kiện kiếm bằng gì.
+- [ ] 7.1 Khung sự kiện theo lịch trong game: sự kiện kéo dài 3–4 ngày, banner trên Innex, nhiệm vụ sự kiện riêng.
+- [ ] 7.2 Sự kiện đầu tiên gắn vào một lễ đã có trên lịch (ví dụ Halloween: Runway đề hoá trang, đòi món Dreamy).
+- [ ] 7.3 Set giới hạn mới: mỗi set một tờ ChatGPT → Claude vẽ lại bằng code, mỗi set một phiên.
+- [ ] 7.4 Sự kiện quay lại năm sau, kèm vài món mới.
+- **Đã chốt (Clair 07/12):**
+  - Chạy theo **ngày trong game**, mỗi sự kiện 3–4 ngày quanh lễ trên lịch.
+  - **8 sự kiện mỗi năm game** (28 ngày): 4 lễ (Tết, Beach Day, Halloween, Giáng sinh) + mỗi mùa thêm 1 sự kiện nhỏ.
+  - **Không có điểm sự kiện, thay bằng vé quay**: làm nhiệm vụ sự kiện, làm việc thường (đăng bài, Runway, chụp ảnh) mà mặc đồ hợp chủ đề hoặc đồ Dreamy thì được vé quay. Vé dùng để quay **banner gacha của set sự kiện**, ra món theo tỉ lệ hiếm (nối thẳng sang Đợt 8).
+  - Lỡ sự kiện: năm sau trong game quay lại, set cũ vẫn kiếm được, có thêm vài món mới.
+  - Set đầu: 4 set theo lễ + 4 set theo mùa (gợi ý Fairy Garden xuân, Mermaid hè, Autumn Forest thu, Snow Princess đông; tên và chủ đề cụ thể chốt lúc vẽ).
+  - Mỗi set 8–10 món đủ một bộ từ đầu tới chân; món đã có trong 85 món giới hạn thì gom vào set.
 
 ## Đợt 8. Gacha đồ
 
-- [ ] 8.1 Máy quay đồ (vị trí, hình máy, hiệu ứng mở): quay ra món theo bảng tỉ lệ thường / hiếm / rất hiếm, trùng món thì đổi thành thứ khác.
-- [ ] 8.2 Banner gacha theo sự kiện: set giới hạn của Đợt 7 có banner riêng trong thời gian sự kiện.
-- **Cần chốt:** quay bằng gì (xu, vé quay kiếm từ nhiệm vụ/thành tựu, hay cả hai) · có bảo hiểm (quay đủ n lần chắc ra món hiếm) không · trùng món đổi thành gì · mỗi ngày có lượt miễn phí không. Không có tiền thật.
+- [ ] 8.1 Máy gacha trên phố Neon Y2K: máy quay thường quanh năm, ra đồ trong kho 514 món theo tỉ lệ thường / hiếm / rất hiếm; hiệu ứng viên nang mở ra.
+- [ ] 8.2 Banner set sự kiện (Đợt 7) trên cùng máy, chỉ mở khi có sự kiện.
+- [ ] 8.3 Mảnh từ món trùng + bảng đổi mảnh.
+- **Đã chốt (Clair 07/12):**
+  - Có **máy quay thường quanh năm** + banner set khi có sự kiện.
+  - **Giá vé đắt hơn giá đồ thường ở tiệm** (đồ thường 40 xu): quay ra hiếm / rất hiếm thì lời, ra đồ thường thì thấy lỗ, cho vui. Claude đề xuất 80 xu/vé.
+  - Vé có từ nhiệm vụ ngày, quà chuỗi 7 ngày, thành tựu, việc trong sự kiện, và **mua bằng xu, tối đa 2 vé mỗi ngày**.
+  - Bảo hiểm: quay 10 lần chắc ra ít nhất 1 món hiếm; trên một banner, 40 lần chắc ra món đỉnh của set.
+  - Món trùng đổi thành **mảnh**, gom đủ đổi món còn thiếu trong set.
+  - **Mỗi sáng 1 lượt miễn phí** ở máy thường.
+  - **Máy đặt trên phố Neon Y2K** (vẽ thêm vào phố, chạm để quay).
+  - Còn để lúc làm: tỉ lệ cụ thể, số mảnh đổi một món.
+  - **Chờ Clair:** Neon Y2K mở ở cấp 5, nên trước cấp 5 chưa quay được (kể cả lượt miễn phí). Giữ vậy, hay thêm một máy nhỏ ở phố chính?
 
 ## Đợt 9. Cày dài hạn sau cấp 6
 
 Ý Clair (07/12): muốn game chơi dài, cày cuốc được.
 
-- [ ] 9.1 Sau cảnh kết: cấp tiếp theo hoặc hạng mùa, đối thủ tiếp tục lên cấp, Fashion Week mỗi năm trong game.
-- [ ] 9.2 Mục tiêu sưu tập dài: phần trăm kho đồ, bộ sưu tập theo style, thành tựu bậc cao.
-- [ ] 9.3 Việc làm thêm ở chỗ khác (việc treo cũ của Clair 06/12): nông trại (Sunny Farm), tư vấn phối đồ ở tiệm quần áo, làm tóc ở salon; hai việc sau có thể tách thành game nhỏ riêng trên Mini Corner.
-- **Cần chốt:** sau cấp 6 cày bằng gì (cấp mới, hạng, mùa giải) · có cân lại số follower/xu cho chơi lâu không.
+- [ ] 9.1 Mùa giải: mỗi năm game làm lại bảng xếp hạng Runway.
+- [ ] 9.2 Đối thủ lên cấp tiếp sau cảnh kết; năm nào trong game cũng có Fashion Week, đối thủ mạnh hơn, quà mới.
+- [ ] 9.3 Sổ sưu tập theo style và theo set, đủ nhóm có quà; phần trăm kho hiện ở Trang cá nhân.
+- [ ] 9.4 Cho máy chạy thử 60–90 ngày game, chỉnh lại xu, follower, giá để lúc nào cũng còn mục tiêu.
+- **Đã chốt (Clair 07/12):** mùa giải Runway · đối thủ lên cấp + Fashion Week hằng năm · sổ sưu tập · cân số bằng chạy thử máy. Nông trại dời sang Đợt 10. Cách tính mùa giải, quà mùa: chốt lúc làm.
 
-## Đợt 10. Bản đồ mới (khi nào thích thì làm)
+## Đợt 10 trở đi. Các bản cập nhật
 
-- [ ] Khu hoặc thành phố mới mở thêm trên bản đồ, mỗi khu theo khuôn Đợt 3: phố, tiệm, NPC, đối thủ, trò riêng, main quest dẫn vào.
-- **Cần chốt:** khu gì, mở bằng gì.
+Clair 07/12: game cập nhật dần như game phát hành thật, mỗi bản thêm đồ, thêm tính năng, thêm sự kiện limited. Danh sách ý để chọn cho từng bản (Clair nghĩ thêm thì ghi vào đây):
+
+- [ ] Nông trại (lấy từ Sunny Farm), làm cùng một khu ngoại ô mới trên bản đồ
+- [ ] Bán bánh kem
+- [ ] Nấu ăn
+- [ ] Nhảy
+- [ ] Mở đảo mới
+- [ ] Thành phố mới
+- [ ] Thêm đồ vào kho, set limited mới theo sự kiện Clair nghĩ ra
+- Mỗi bản: bàn và chốt lúc làm, theo khuôn khu mới của Đợt 3 (phố, tiệm, NPC, đối thủ, trò riêng, main quest dẫn vào).
 
 ---
 
