@@ -9,6 +9,8 @@ import { sunMin } from "./lich.js";
 import { RH, B } from "./phong.js";
 import { snowCap, pixText, pixWidth } from "./pho.js";
 import { R, P, E, ramp, box, inset, ball, glass, heart, put } from "./ve.js";
+import { artOf } from "./ban-ve.js";
+import { drawFweekNew } from "./pho-7-moi.js";
 
 export const FWW = 1260;
 export const FW_WALK = [24, FWW - 24];
@@ -207,7 +209,9 @@ function arch(g, season) {
   if (winter) for (let x = 1196; x < 1244; x += 6) R(g, x, 50 + Math.abs(x - 1220) / 2 | 0, 4, 1, "#ffffff");
 }
 
-export function drawFweek(season = "spring") {
+// ver: "new" = bản vẽ lại theo tờ 18 (song/pho-7-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
+export function drawFweek(season = "spring", ver = artOf("fw")) {
+  if (ver === "new") return drawFweekNew(season);
   const c = document.createElement("canvas"); c.width = FWW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   harbour(g, season);

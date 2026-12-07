@@ -4,6 +4,8 @@
 // pastel nổ từng chùm điểm ảnh to, giấy kim tuyến rơi. Không toả mờ, không chuyển màu mượt (luật vẽ chung).
 import { pixText, pixWidth } from "./pho.js";
 import { R, P, E, ramp, box, put, heart } from "./ve.js";
+import { artOf } from "./ban-ve.js";
+import { drawCoverSceneNew } from "./bia-tap-chi-moi.js";
 
 export const CW = 400, CH = 200;
 const PINK = "#ffc2d1", HOT = "#ff8fab", CREAM = "#fff6ea", GOLD = "#ffd86b", GOLDD = "#d9a441", PLUM = "#6a3a5a", LAV = "#c9b6ff", MINT = "#7fdcc8";
@@ -55,7 +57,9 @@ function cover(g, img, week) {
 }
 
 // vẽ một khung hình của cảnh; img: hình Lina 72×144; t: mili giây từ lúc mở cảnh
-export function drawCoverScene(g, img, week, t) {
+// ver: "new" = bản vẽ lại theo tờ 18 (song/bia-tap-chi-moi.js), "old" = bản cũ bên dưới (chọn ở Menu > Hình cảnh)
+export function drawCoverScene(g, img, week, t, ver = artOf("fw")) {
+  if (ver === "new") return drawCoverSceneNew(g, img, week, t);
   t = Math.max(0, t);
   g.imageSmoothingEnabled = false;
   R(g, 0, 0, CW, CH, "#2a2050");
