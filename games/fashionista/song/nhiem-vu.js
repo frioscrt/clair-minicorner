@@ -14,16 +14,40 @@
 //   streak: { n: tổng ngày đã xong nhiệm vụ ngày, last: ngày gần nhất được tính, big: số quà lớn đã nhận }, v: 1 }.
 
 // ---------- main quest ----------
-// 4.1 chỉ có một chuỗi mẫu để thử khung; phiên 4.2 thay bằng chuỗi hướng dẫn thật của cấp 1 (Mira đón Lina…).
-// Thưởng là số tạm, chờ Clair duyệt.
+// Cấp 1 = phần hướng dẫn của game (phiên 4.2): Mira đón Lina ở căn hộ → tủ đồ → phố chính → Madame Rose + Lumi Boutique
+// → Kai + buổi chụp đầu → bài đăng đầu. Bốn việc nối nhau: xong việc này Lina mới nghĩ ra việc sau (nextMain lấy việc đầu chưa xong).
+// guest: NPC đứng ở chỗ đó trong lúc làm bước này (ngoài giờ giấc thường), chạm vào để nói chuyện.
+// aim.slot: đồ đạc trong căn hộ (song/noi-that.js), game tự đổi ra chỗ đứng.
+// Thưởng là số tạm, chờ Clair duyệt (cả chuỗi 450 xu + 150 follower, chưa đủ lên cấp 2).
+export const MIRA_HOME_X = 96;   // chỗ Mira đứng trong căn hộ, cạnh cửa
 export const MAIN = [
-  { id: "hello", kind: "main", lv: 1, reward: { coins: 100, fans: 50 },
+  { id: "lv1Mira", kind: "main", lv: 1, reward: { coins: 50, fans: 20 },
     steps: [
+      { on: "talk", match: { npc: "mira" }, guest: { npc: "mira", place: "home", x: MIRA_HOME_X }, aim: { place: "home", x: MIRA_HOME_X } },
+      { on: "dress", aim: { place: "home", slot: "wardrobe" } },
       { on: "go", match: { place: "street" }, aim: { place: "street", x: 330 } },
-      { on: "go", match: { place: "boutique" }, aim: { place: "boutique", x: 200 } },
-      { on: "talk", aim: { npc: "any" } },
+    ] },
+  { id: "lv1Rose", kind: "main", lv: 1, reward: { coins: 100, fans: 30 },
+    steps: [
+      { on: "talk", match: { npc: "rose" }, aim: { npc: "rose" } },
+      { on: "dig", match: { place: "boutique" }, aim: { place: "boutique", x: 122 } },
+    ] },
+  { id: "lv1Kai", kind: "main", lv: 1, reward: { coins: 100, fans: 40 },
+    steps: [
+      { on: "talk", match: { npc: "kai" }, aim: { npc: "kai" } },
+      { on: "shoot", aim: { npc: "kai" } },
+    ] },
+  { id: "lv1Post", kind: "main", lv: 1, reward: { coins: 200, fans: 60 },
+    steps: [
+      { on: "post" },
     ] },
 ];
+// main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
+export function guestAt(q, place) {
+  if (!q || !q.cur) return null;
+  const st = questById(q.cur.id)?.steps[q.cur.step], g = st && st.guest;
+  return g && g.place === place ? { npc: g.npc, x: g.x } : null;
+}
 // ---------- nhiệm vụ ngày (phiên 4.3 đổ nội dung vào đây) ----------
 export const DAILY = [];
 export const STREAK = 7;                                // đủ 7 ngày (cộng dồn, không cần liền nhau) thì quà lớn

@@ -1,6 +1,6 @@
 // Chữ của nhiệm vụ (Đợt 4). Gộp vào bảng chữ chung (song/chu.js) lúc nạp, nên gọi bằng t("qApp") như mọi chữ khác.
 // Mỗi nhiệm vụ một mục trong qText theo id: name (tên), think (Lina tự nghĩ, từng câu một), steps (từng bước, cùng thứ tự với
-// steps trong song/nhiem-vu.js), done (Lina nói khi xong).
+// steps trong song/nhiem-vu.js), talk (lời NPC nói ở bước "nói chuyện", theo số bước), done (Lina nói khi xong).
 import { STRINGS } from "./chu.js";
 
 const en = {
@@ -14,11 +14,36 @@ const en = {
   qBonusThink: ["Port Lumi feels like home already.", "I've been to so many places here… I deserve a little treat!"],
   qMapHere: "Quest", qGoMap: "Open the map", qOut: "Head outside", qNobody: "nobody around right now",
   qText: {
-    hello: {
-      name: "Hello, Port Lumi",
-      think: ["Hmm, I just moved to Port Lumi…", "It's so pretty here. I should go for a little walk!"],
-      steps: ["Go out to Main Street", "Peek inside Lumi Boutique", "Say hi to someone in town"],
-      done: "That was fun! I already love this town.",
+    lv1Mira: {
+      name: "First day in Port Lumi",
+      think: ["My first morning in Port Lumi!", "Mira said she'd come and pick me up… is that a knock at the door?"],
+      steps: ["Say hi to Mira", "Pick an outfit from the wardrobe", "Head out to Main Street"],
+      talk: { 0: ["Lina! You're finally here in Port Lumi!", "I came to pick you up. Your apartment is so cute!",
+        "Pick something pretty from your wardrobe, then let's go out to Main Street.",
+        "I have to open the café now. Madame Rose's boutique is just down the street, go say hi!"] },
+      done: "All dressed up! Port Lumi, here I come.",
+    },
+    lv1Rose: {
+      name: "Lumi Boutique",
+      think: ["Mira said Madame Rose runs the prettiest shop in town…", "Let's go say hi and see what's on her racks!"],
+      steps: ["Say hi to Madame Rose", "Dig through a rack at Lumi Boutique"],
+      talk: { 0: ["Ah, you must be the new girl Mira told me about. Welcome, darling.", "I'm Madame Rose. My racks get new pieces every day.",
+        "Have a dig. If something speaks to you, bring it to the counter."] },
+      done: "So many cute things… I want them all!",
+    },
+    lv1Kai: {
+      name: "Say cheese!",
+      think: ["Mira mentioned a street photographer called Kai…", "I'd love to be in one of his photos!"],
+      steps: ["Find Kai and say hi", "Do your first photo shoot with Kai"],
+      talk: { 0: ["Oh, hey. You're Lina, right? Mira texted me about you.", "I'm Kai. I shoot street style around Port Lumi.",
+        "I need a model for today's shoot. Want to try?"] },
+      done: "My very first photo shoot! Kai has a good eye.",
+    },
+    lv1Post: {
+      name: "My first post",
+      think: ["That photo came out so nice!", "I should post an outfit on Innex so people can see it."],
+      steps: ["Open the phone and post your outfit"],
+      done: "People are liking my post! I think I'm going to love it here.",
     },
   },
 };
@@ -33,11 +58,36 @@ const vi = {
   qBonusThink: ["Port Lumi giờ quen như nhà mình rồi.", "Mình đi được bao nhiêu chỗ ở đây rồi… tự thưởng chút nào!"],
   qMapHere: "Nhiệm vụ", qGoMap: "Mở bản đồ", qOut: "Ra ngoài", qNobody: "giờ chưa có ai",
   qText: {
-    hello: {
-      name: "Chào Port Lumi",
-      think: ["Hmm, chuyển đến Port Lumi rồi…", "Ở đây đẹp thật, mình nên đi dạo chút nhỉ!"],
-      steps: ["Ra phố chính", "Ghé xem Lumi Boutique", "Chào một người trong phố"],
-      done: "Vui ghê! Mình thích thị trấn này rồi đó.",
+    lv1Mira: {
+      name: "Ngày đầu ở Port Lumi",
+      think: ["Sáng đầu tiên ở Port Lumi rồi!", "Mira hẹn qua đón mình… hình như có ai gõ cửa kìa?"],
+      steps: ["Chào Mira", "Chọn một bộ đồ trong tủ", "Ra phố chính"],
+      talk: { 0: ["Lina! Cuối cùng cậu cũng tới Port Lumi rồi!", "Tớ qua đón cậu nè. Căn hộ xinh ghê ha!",
+        "Chọn bộ nào thật xinh trong tủ đồ đi, rồi mình ra phố chính.",
+        "Tớ phải đi mở quán cà phê đây. Tiệm Lumi Boutique của Madame Rose ở ngay dưới phố, ghé chào bà nha!"] },
+      done: "Diện xong rồi! Port Lumi ơi, mình tới đây.",
+    },
+    lv1Rose: {
+      name: "Lumi Boutique",
+      think: ["Mira bảo Madame Rose có tiệm đồ xinh nhất phố…", "Ghé chào bà rồi xem kệ có gì nào!"],
+      steps: ["Chào Madame Rose", "Lục thử một kệ ở Lumi Boutique"],
+      talk: { 0: ["À, cô bé mới tới mà Mira kể đây. Chào mừng cưng.", "Ta là Madame Rose. Kệ của ta ngày nào cũng có món mới.",
+        "Cứ lục thử đi. Ưng món nào thì mang ra quầy."] },
+      done: "Nhiều món xinh quá… muốn mua hết luôn!",
+    },
+    lv1Kai: {
+      name: "Cười lên nào!",
+      think: ["Mira có kể về Kai, cậu ấy chụp ảnh đường phố…", "Mình cũng muốn được lên ảnh của cậu ấy!"],
+      steps: ["Tìm Kai và chào cậu ấy", "Chụp buổi đầu tiên với Kai"],
+      talk: { 0: ["Ơ, chào. Cậu là Lina hả? Mira nhắn tớ rồi.", "Tớ là Kai. Tớ chụp street style quanh Port Lumi.",
+        "Buổi chụp hôm nay tớ đang thiếu người mẫu. Thử không?"] },
+      done: "Buổi chụp đầu tiên! Kai chụp có gu ghê.",
+    },
+    lv1Post: {
+      name: "Bài đăng đầu tiên",
+      think: ["Ảnh vừa rồi đẹp ghê!", "Đăng một bộ đồ lên Innex cho mọi người xem thôi."],
+      steps: ["Mở điện thoại, đăng bộ đồ"],
+      done: "Có người thả tim rồi kìa! Chắc mình sẽ thích nơi này lắm.",
     },
   },
 };
