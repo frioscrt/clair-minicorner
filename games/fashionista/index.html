@@ -962,7 +962,8 @@ function champInfo() {
 }
 function drawFweekView() {
   const min = clock.t.min, se = season(), now = performance.now();
-  if (se !== fwSeason || !fwLayer) { fwSeason = se; fwLayer = drawFweek(se); }
+  const fk = se + artOf("fw");   // đổi bản vẽ ở Menu > Hình cảnh thì vẽ lại
+  if (fk !== fwSeason || !fwLayer) { fwSeason = fk; fwLayer = drawFweek(se); }
   cam = Math.round(Math.max(0, Math.min(FWW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   drawStreetSky(rg, cam, RW, min, se, now);
@@ -974,7 +975,7 @@ function drawFweekView() {
 }
 function drawFwHallView() {
   const now = performance.now();
-  if (!fwHall) fwHall = drawHallFw();
+  if (!fwHall || fwHall.ver !== artOf("fw")) { fwHall = drawHallFw(); fwHall.ver = artOf("fw"); fwHallKey = ""; }
   cam = Math.round(Math.max(0, Math.min(FWHW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(fwHall.back, -cam, 0);
@@ -2655,6 +2656,7 @@ function artPreview(cv, scene, ver) {
 }
 const ART_PREVIEW = {
   goffice: (g, ver, se) => { const cx = 690; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawGlass(se, ver), -cx, 0); },
+  fw: (g, ver, se) => { const cx = 520; drawStreetSky(g, cx, BASE_W, 720, se, 0); g.drawImage(drawFweek(se, ver), -cx, 0); },
   map: (g, ver, se) => { const k = mapRes(ver), c = document.createElement("canvas"); c.width = MW * k; c.height = MH * k; drawMap(c.getContext("2d"), se, !!house.bought, 0, myLv(), ver); g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); const h = RH - 8, w = h * 1.5; g.imageSmoothingEnabled = false; g.drawImage(c, Math.round((BASE_W - w) / 2), 4, w, h); },
   bshops: (g, ver) => { const L = drawDrift({}, 5, "", ver); g.drawImage(L.back, 0, 0); g.drawImage(L.front, 0, 0); },
   beach: (g, ver, se) => { const cx = 760; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawBeach(se, ver), -cx, 0); },
