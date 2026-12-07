@@ -77,17 +77,24 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 - [ ] 5.6 Gắn món vào thành tựu (Đợt 6, ví dụ "thử hết thực đơn").
 - **Đã chốt (Clair 07/12):**
   - **Thực đơn:** 7 món có sẵn của Lumis Café (espresso, latte, cà phê đá, sô-cô-la nóng, trà sữa, croissant, bánh kem) + 3 món mới = 10 món. Mỗi mùa thêm 1 món riêng.
-  - **Buff:** đi nhanh hơn · lục giá ít tốn giờ hơn · đăng bài thêm follower · nhận được 2 ca làm thêm trong ngày thay vì 1 (tối đa 2 ca). Tối đa 2 buff khác loại cùng lúc, hết lúc đi ngủ. Bỏ buff tim NPC (thân thiết đổi cơ chế, xem 5.3) và buff may.
-  - **Để dành:** mang về túi, dùng lúc nào cũng được, nhưng để quá vài ngày thì hỏng (Claude đề xuất 3 ngày trong game, chờ Clair gật).
+  - **Buff:** đi nhanh hơn · lục giá ít tốn giờ hơn · đăng bài thêm follower · nhận được 2 ca làm thêm trong ngày thay vì 1 (tối đa 2 ca; Clair xác nhận 07/12). Tối đa 2 buff khác loại cùng lúc, hết lúc đi ngủ. Bỏ buff tim NPC (thân thiết đổi cơ chế, xem 5.3) và buff may.
+  - **Để dành:** mang về túi, dùng lúc nào cũng được, nhưng để quá 3 ngày trong game thì hỏng (Clair xác nhận 07/12).
   - **Quầy ở khu khác:** có (5.5), mỗi quầy buff riêng.
   - **Tặng NPC:** mỗi NPC thích 2–3 món; tặng đúng món được nhiều thân thiết, món khác được ít; mỗi ngày tặng mỗi người 1 lần.
   - Còn để lúc làm: tên 3 món mới, món theo mùa, món nào buff gì, giá; cụ thể độ thân thiết mới tính ra sao, mốc thân thiết mở gì.
 
 ## Đợt 6. Thành tựu
 
-- [ ] 6.1 Trang thành tựu (Menu hoặc Trang cá nhân): nhóm Sưu tập (đủ một bộ, đủ một style, đủ một ô), Thời trang (thắng hết đối thủ, 30 sao chụp ảnh), Cuộc sống (mua Maple House, đủ tim với một NPC, thử hết thực đơn), Làm thêm (lên cấp việc ở từng tiệm)…
-- [ ] 6.2 Thưởng: xu, follower, danh hiệu, và bản vẽ món rất hiếm cho phòng may (việc treo cũ của Clair 06/12).
-- **Cần chốt:** thưởng loại gì · có danh hiệu hiện trên Trang cá nhân không · số thành tựu đợt đầu.
+- [ ] 6.1 Tab Thành tựu trong Trang cá nhân, khoảng 40 thành tựu chia 5 nhóm: Sưu tập (đủ bộ, đủ style, đủ ô), Thời trang (thắng đối thủ, sao chụp ảnh, đêm diễn), Cuộc sống (Maple House, thử hết thực đơn, trang trí), Bạn bè (thân thiết NPC), Làm thêm (cấp việc từng tiệm).
+- [ ] 6.2 Thưởng + danh hiệu: chọn một danh hiệu hiện dưới tên Lina ở Trang cá nhân và trên bài Innex.
+- **Đã chốt (Clair 07/12):**
+  - Chỗ xem: tab trong Trang cá nhân.
+  - Thưởng: thành tựu thường cho xu + follower; thành tựu lớn cho bản vẽ món rất hiếm, đồ hiếm, hoặc món nội thất chỉ thành tựu mới có.
+  - Danh hiệu: thành tựu lớn mở danh hiệu (ví dụ "Coffee Addict", "Runway Queen"), chỉ để khoe, không cộng chỉ số.
+  - Bậc đồng / bạc / vàng (ví dụ mua 10 / 50 / 200 món).
+  - Đợt đầu khoảng 40 thành tựu, 5 nhóm như 6.1.
+  - Có vài thành tựu ẩn (hiện "???" tới khi đạt), ví dụ ngủ quên lỡ ca, mặc toàn đồ một màu, uống 3 ly cà phê trong một ngày.
+  - Còn để lúc làm: danh sách 40 thành tựu và tên danh hiệu (Claude soạn, Clair duyệt).
 
 ## Đợt 7. Hệ thống sự kiện + set đồ giới hạn theo chủ đề
 
