@@ -92,8 +92,50 @@ export function guestAt(q, place) {
   const st = questById(q.cur.id)?.steps[q.cur.step], g = st && st.guest;
   return g && g.place === place ? { npc: g.npc, x: g.x } : null;
 }
-// ---------- nhiệm vụ ngày (phiên 4.3 đổ nội dung vào đây) ----------
-export const DAILY = [];
+// ---------- nhiệm vụ ngày (phiên 4.3) ----------
+// Mở sau Chapter 1. Mỗi sáng game bốc DAILY_N việc từ kho dưới đây (pickDaily), chỉ bốc việc làm được ngay hôm đó.
+// need: điều kiện để việc vào kho bốc, game tự kiểm (index.html dailyOk):
+//   npc (đã quen + khu của NPC đã mở), house (đã mua Maple House), chest (bãi Boho đã mở, hôm nay chưa đào),
+//   duel (còn đối thủ để đấu, hôm nay chưa đấu), post (hôm nay chưa đăng).
+// group: mỗi ngày tối đa một việc mỗi nhóm (không bao giờ hai việc "nói chuyện" cùng ngày).
+// Thưởng là số tạm, chờ Clair duyệt. Món của quán cà phê (Đợt 5) chưa có vì túi đồ chung (L.3) chưa làm: làm L.3 xong thì thêm vào reward.
+export const DAILY_N = 2;
+const talkD = (npc, lv = 1) => ({ id: "dTalk_" + npc, kind: "daily", group: "talk", lv, need: { npc }, reward: { coins: 30, fans: 15 },
+  steps: [{ on: "talk", match: { npc }, aim: { npc } }] });
+export const DAILY = [
+  { id: "dPost", kind: "daily", group: "post", lv: 1, need: { post: true }, reward: { coins: 60, fans: 40 },
+    steps: [{ on: "post", match: { hit: true } }] },
+  { id: "dShoot", kind: "daily", group: "kai", lv: 1, reward: { coins: 50, fans: 30 },
+    steps: [{ on: "shoot", aim: { npc: "kai" } }] },
+  { id: "dDuel", kind: "daily", group: "duel", lv: 1, need: { duel: true }, reward: { coins: 80, fans: 40, fabric: { silk: 1 } },
+    steps: [{ on: "duel", match: { win: true }, aim: { place: "runway", x: 230 } }] },
+  { id: "dDig", kind: "daily", group: "shop", lv: 1, reward: { coins: 40, fans: 20 },
+    steps: [{ on: "dig", aim: { place: "boutique", x: 122 } }] },
+  { id: "dBuy", kind: "daily", group: "shop", lv: 1, reward: { coins: 30, fans: 30, fabric: { cotton: 1 } },
+    steps: [{ on: "buy" }] },
+  { id: "dSew", kind: "daily", group: "sew", lv: 1, need: { house: true }, reward: { coins: 60, fans: 30, fabric: { lace: 1 } },
+    steps: [{ on: "sew", aim: { place: "sewing" } }] },
+  { id: "dChest", kind: "daily", group: "chest", lv: 3, need: { chest: true }, reward: { coins: 30, fans: 20, fabric: { tulle: 1 } },
+    steps: [{ on: "chest", aim: { place: "bbeach" } }] },
+  talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("audrey", 4), talkD("roxy", 5),
+];
+// số ngẫu nhiên cố định theo ngày (cùng ngày thì cùng kết quả, tải lại trang không đổi việc)
+function dayRng(day) { let a = (day * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// Bốc việc của ngày: đúng cấp, ok(def) đúng, mỗi nhóm một việc, tránh lặp việc hôm qua (prev) nếu còn đủ việc khác.
+export function pickDaily(day, lv, ok = () => true, prev = [], n = DAILY_N) {
+  const pool = DAILY.filter((d) => d.lv <= lv && ok(d));
+  const fresh = pool.filter((d) => !prev.includes(d.id));
+  const R = dayRng(day), out = [], groups = new Set();
+  for (const src of [fresh, pool]) {
+    const bag = src.filter((d) => !out.includes(d.id) && !groups.has(d.group));
+    while (out.length < n && bag.length) {
+      const d = bag.splice(Math.floor(R() * bag.length), 1)[0];
+      if (groups.has(d.group)) continue;
+      out.push(d.id); groups.add(d.group);
+    }
+  }
+  return out;
+}
 export const STREAK = 7;                                // đủ 7 ngày (cộng dồn, không cần liền nhau) thì quà lớn
 export const BIG_GIFT = { coins: 500, fans: 300, fabric: { silk: 2 } };   // số tạm, chờ Clair duyệt
 

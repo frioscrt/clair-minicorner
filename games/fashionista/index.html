@@ -513,7 +513,7 @@ import * as SND from "../chung/am-thanh.js";
 import "./song/chu-nhiem-vu.js";
 import "./song/chu-mo-dau.js";   // 07/12: chữ cảnh mở đầu Chapter 1
 import { CH as INTRO_H, drawOpening, lineAt, T_TITLE, T_STOP } from "./song/mo-dau.js";   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
-import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, nextMain, mainsDone, catchUp } from "./song/nhiem-vu.js";
+import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, nextMain, mainsDone, catchUp, startDay, pickDaily } from "./song/nhiem-vu.js";
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import { defaultStory, cleanStory, flag, setFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor } from "./song/chuyen.js";
 import { mountQuestUI, questAppView } from "./song/nhiem-vu-ui.js";
@@ -2981,7 +2981,11 @@ function startThink() {
   const lines = [], cards = [];
   for (const m of [nextMain(quests, lv, okWhen), ...p.side].filter(Boolean)) { lines.push(...thinkOf(m)); cards.push(qCard(m, "main", 0)); }
   const a = accept(quests, lv, day, okWhen); quests = a.q;
-  if (p.daily) for (const x of active(quests, day).filter((y) => y.kind === "daily")) { lines.push(...(qT(x.quest.id).think || []).slice(0, 1)); cards.push(qCard(x.quest, "daily", x.step)); }
+  if (p.daily) {   // 4.3: một câu chào ngày mới rồi mỗi việc một câu Lina nghĩ
+    const ds = active(quests, day).filter((y) => y.kind === "daily");
+    if (ds.length) lines.push(pick(tr("qDailyHi")));
+    for (const x of ds) { lines.push(...(qT(x.quest.id).think || []).slice(0, 1)); cards.push(qCard(x.quest, "daily", x.step)); }
+  }
   persist();
   closeSheet(); $("hint").hidden = true;
   questUI.think(lines, cards, () => { if (guestAt(quests, place)) sfx("door-open"); qEvent({ type: "go", place }); });   // 4.2: Mira mở cửa bước vào
@@ -3119,7 +3123,28 @@ function shownQuest() {
   return list.find((x) => x.kind === "main" && x.stepDef) || list.find((x) => x.kind === "side" && x.stepDef) || list.find((x) => x.kind === "daily" && !x.done && x.stepDef) || null;
 }
 let qRoute = null;
+// ---- nhiệm vụ ngày (4.3): mở sau Chapter 1; mỗi ngày game bốc việc một lần (sáng dậy, tải lại ván, hoặc ngay khi vừa xong Chapter 1) ----
+const zoneLv = (placeId) => ZONES.find((z) => z.place === placeId)?.lv || 1;
+function dailyOk(d) {
+  const nd = d.need || {}, day = clock.t.day;
+  if (nd.npc) { const n = npcById(nd.npc); if (!n || !friends[nd.npc]?.met || (n.zone && myLv() < zoneLv(n.zone))) return false; }
+  if (nd.house && !house.bought) return false;
+  if (nd.chest && (!chestOpen(myLv()) || dugToday(chest, day))) return false;
+  if (nd.duel && duelToday(duels, clock.t)) return false;
+  if (nd.post && postedToday(social, day)) return false;
+  return true;
+}
+let dailyTried = -1;
+function dailyTick() {
+  const day = clock.t.day;
+  if (dailyTried === day || (quests.daily && quests.daily.day === day) || intro || !chapterDone(1)) return;
+  dailyTried = day;
+  const ids = pickDaily(day, myLv(), dailyOk, quests.daily ? quests.daily.list.map((p) => p.id) : []);
+  if (!ids.length) return;
+  quests = startDay(quests, day, ids); persist(); phone.refresh();
+}
 function questTick() {
+  dailyTick();
   const p = pending(quests, myLv(), clock.t.day, okWhen), sq = shownQuest();
   qRoute = sq ? routeTo(aimOf(sq.stepDef)) : null;
   $("openMap").classList.toggle("qpulse", !!qRoute?.map && !$("openMap").hidden);

@@ -13,6 +13,7 @@ const en = {
   qStreakT: "Daily streak", qStreakP: "Finish all of a day's quests to stamp a heart. Every 7 hearts = a big gift (days don't need to be in a row).",
   qBigT: "7-day gift!", qBonusT: "Welcome back gift",
   qBonusThink: ["Port Lumi feels like home already.", "I've been to so many places here… I deserve a little treat!"],
+  qDailyHi: ["A brand new day in Port Lumi! What should I do today…", "Good morning, Port Lumi! Let's see…"],
   qMapHere: "Quest", qGoMap: "Open the map", qOut: "Head outside", qNobody: "nobody around right now",
   qText: {
     // Chapter 1 "Hello, Port Lumi" (Clair duyệt 07/12). talk: chuỗi = NPC nói; ["lina", "…"] = Lina nói (mặt Lina hiện trong hộp thoại).
@@ -90,6 +91,28 @@ const en = {
       steps: ["Buy something at Lumi Boutique", "Put on your new outfit", "Post it on Innex"],
       done: ["Work, shop, dress up, post… so that's how a day in Port Lumi goes!", "And when I'm ready… back to the Runway."],
     },
+    // ---- nhiệm vụ ngày (4.3, mở sau Chapter 1). Mỗi việc: name, think (câu đầu Lina nghĩ lúc nhận), steps, done ----
+    dPost: { name: "Catch the trend", think: ["Today's trends look so fun. I should post an outfit that rides one!"],
+      steps: ["Post an outfit that hits today's trend"], done: "The trend crowd found my post!" },
+    dShoot: { name: "Shoot with Kai", think: ["Kai's probably out with his camera somewhere. A quick shoot would be nice."],
+      steps: ["Do a photo shoot with Kai"], done: "Kai says my poses are getting better!" },
+    dDuel: { name: "Runway practice", think: ["My legs are itching for the Runway. One win today!"],
+      steps: ["Win a duel at Lumi Runway"], done: "Still got it!" },
+    dDig: { name: "Treasure hunt", think: ["Madame Rose might have put out something new…"],
+      steps: ["Dig through a shop shelf"], done: "Found some cute pieces!" },
+    dBuy: { name: "Little treat", think: ["I've worked hard. Time for a little treat!"],
+      steps: ["Buy something at any shop"], done: "New stuff makes everything better." },
+    dSew: { name: "Sewing time", think: ["The sewing machine at Maple House is calling my name."],
+      steps: ["Sew something in the sewing room"], done: "Made with my own two hands!" },
+    dChest: { name: "Beach treasure", think: ["Something might be buried on Boho Beach today…"],
+      steps: ["Find and dig up today's beach chest"], done: "The sand gave me a gift!" },
+    dTalk_mira: { name: "Chat with Mira", think: ["I miss Mira already. Let's go say hi."], steps: ["Chat with Mira"], done: "Mira always makes my day." },
+    dTalk_rose: { name: "Visit Madame Rose", think: ["Madame Rose always has a tip for me. I should drop by."], steps: ["Chat with Madame Rose"], done: "Another lesson from Madame Rose." },
+    dTalk_kai: { name: "Say hi to Kai", think: ["Wonder what Kai's been shooting lately."], steps: ["Chat with Kai"], done: "Kai showed me his new photos!" },
+    dTalk_hazel: { name: "Visit Hazel", think: ["Hazel said she found some old magazines. Let's go see!"], steps: ["Chat with Hazel"], done: "Hazel knows every story in that market." },
+    dTalk_willow: { name: "Visit Willow", think: ["A chat with Willow by the sea sounds lovely."], steps: ["Chat with Willow"], done: "So calm by the sea with Willow." },
+    dTalk_audrey: { name: "Visit Audrey", think: ["Audrey might have news from the brands."], steps: ["Chat with Audrey"], done: "Audrey is so busy… but she made time for me!" },
+    dTalk_roxy: { name: "Visit Roxy", think: ["Roxy's neon street is calling!"], steps: ["Chat with Roxy"], done: "Roxy's energy is contagious." },
   },
 };
 const vi = {
@@ -101,6 +124,7 @@ const vi = {
   qStreakT: "Chuỗi ngày", qStreakP: "Làm xong hết việc của một ngày thì đóng một trái tim. Đủ 7 tim nhận quà lớn (không cần liền ngày).",
   qBigT: "Quà 7 ngày!", qBonusT: "Quà chào mừng trở lại",
   qBonusThink: ["Port Lumi giờ quen như nhà mình rồi.", "Mình đi được bao nhiêu chỗ ở đây rồi… tự thưởng chút nào!"],
+  qDailyHi: ["Ngày mới ở Port Lumi rồi! Hôm nay làm gì ta…", "Chào buổi sáng Port Lumi! Để xem nào…"],
   qMapHere: "Nhiệm vụ", qGoMap: "Mở bản đồ", qOut: "Ra ngoài", qNobody: "giờ chưa có ai",
   qText: {
     lv1Mira: {
@@ -177,6 +201,28 @@ const vi = {
       steps: ["Mua một món ở Lumi Boutique", "Thay đồ mới", "Đăng bài lên Innex"],
       done: ["Đi làm, mua đồ, phối đồ, đăng bài… ra một ngày ở Port Lumi là vậy!", "Rồi khi đủ sức… quay lại Runway."],
     },
+    // ---- nhiệm vụ ngày (4.3) ----
+    dPost: { name: "Bắt trend", think: ["Trend hôm nay vui ghê. Phải đăng một bộ bắt trend mới được!"],
+      steps: ["Đăng một bộ trúng trend hôm nay"], done: "Hội mê trend thấy bài mình rồi!" },
+    dShoot: { name: "Chụp với Kai", think: ["Chắc Kai đang cầm máy đi đâu đó. Chụp một buổi cho vui."],
+      steps: ["Chụp một buổi với Kai"], done: "Kai khen mình tạo dáng lên tay rồi!" },
+    dDuel: { name: "Luyện Runway", think: ["Lâu rồi chưa lên Runway, ngứa chân quá. Hôm nay thắng một trận!"],
+      steps: ["Thắng một trận ở Lumi Runway"], done: "Phong độ vẫn còn nha!" },
+    dDig: { name: "Săn đồ", think: ["Biết đâu Madame Rose mới bày đồ mới…"],
+      steps: ["Lục một kệ đồ ở tiệm"], done: "Lục được mấy món xinh ghê!" },
+    dBuy: { name: "Tự thưởng", think: ["Mình chăm chỉ quá rồi. Tự thưởng một món thôi!"],
+      steps: ["Mua một món ở tiệm bất kỳ"], done: "Có đồ mới là vui liền." },
+    dSew: { name: "Giờ may vá", think: ["Cái máy may ở Maple House đang gọi tên mình."],
+      steps: ["May một món ở phòng may"], done: "Tự tay mình may đó nha!" },
+    dChest: { name: "Rương trên bãi", think: ["Hôm nay biết đâu có gì chôn dưới cát Boho Beach…"],
+      steps: ["Tìm và đào rương trên bãi hôm nay"], done: "Bãi cát tặng quà cho mình nè!" },
+    dTalk_mira: { name: "Tám với Mira", think: ["Mới xa Mira chút mà nhớ rồi. Đi chào Mira thôi."], steps: ["Nói chuyện với Mira"], done: "Gặp Mira là vui cả ngày." },
+    dTalk_rose: { name: "Ghé Madame Rose", think: ["Madame Rose lúc nào cũng có lời khuyên hay. Ghé tiệm chút."], steps: ["Nói chuyện với Madame Rose"], done: "Thêm một bài học từ Madame Rose." },
+    dTalk_kai: { name: "Chào Kai", think: ["Không biết dạo này Kai chụp gì."], steps: ["Nói chuyện với Kai"], done: "Kai cho mình xem ảnh mới!" },
+    dTalk_hazel: { name: "Ghé Hazel", think: ["Hazel bảo mới tìm được mấy cuốn tạp chí cũ. Qua xem thử!"], steps: ["Nói chuyện với Hazel"], done: "Chuyện gì ở chợ đó Hazel cũng biết." },
+    dTalk_willow: { name: "Ghé Willow", think: ["Ra biển ngồi nói chuyện với Willow chắc dễ chịu lắm."], steps: ["Nói chuyện với Willow"], done: "Ngồi với Willow bên biển yên bình ghê." },
+    dTalk_audrey: { name: "Ghé Audrey", think: ["Chắc Audrey có tin gì mới từ mấy nhãn hàng."], steps: ["Nói chuyện với Audrey"], done: "Audrey bận vậy mà vẫn dành thời gian cho mình!" },
+    dTalk_roxy: { name: "Ghé Roxy", think: ["Phố neon của Roxy đang gọi!"], steps: ["Nói chuyện với Roxy"], done: "Năng lượng của Roxy lây sang mình luôn." },
   },
 };
 Object.assign(STRINGS.en, en);

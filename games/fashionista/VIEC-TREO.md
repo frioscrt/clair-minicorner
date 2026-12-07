@@ -8,6 +8,8 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 **Lộ trình dài hạn dạng checklist (07/12): `LO-TRINH.md`** (đã xong, còn dở Đợt 3, các đợt mới 4–10: nhiệm vụ thay hướng dẫn, quán cà phê + buff, thành tựu, sự kiện + set giới hạn, gacha, cày dài, bản đồ mới). Đầu phiên xem cả file đó.
 
+**4.3 Nhiệm vụ ngày (07/12, PR chờ Clair gộp).** Lõi `pickDaily` + kho `DAILY` ở `song/nhiem-vu.js`, chữ ở `song/chu-nhiem-vu.js`, máy kiểm `song/kiem-nhiem-vu-ngay.mjs`, nối ở `index.html` (`dailyTick`, `dailyOk`). Ảnh ở thư mục dự án `fashionista/dot-4-3/`. Còn chờ Clair: số thưởng, có muốn 1 hay 2 việc mỗi ngày. Khi làm L.3 túi đồ thì thêm món cà phê vào thưởng; khi có việc "mặc hợp gu NPC" thì thêm vào kho.
+
 **Đời sống ở Port Lumi (Clair chốt 07/12, Phương án B):** giá Maple House 1.500 → 4.500 xu, Madame Rose nhắc mua nhà ở Chapter 2, vườn hoa (hạt bán ở Lumi Home), sạp vải ở Vintage Market, chuyện đời thường có lựa chọn không có cách an toàn, bỏ nông trại. Việc L.1–L.10 xếp theo chapter trong `LO-TRINH.md` (Phần 3), luật ở Phần 4 "Đời sống" và "Mở khoá". Bản tư vấn: thư mục dự án `fashionista/tu-van-life-sim/bao-cao-phase-1-vi.md`.
 
 **Chapter 1 "Hello, Port Lumi" (4.2b): cốt truyện + thoại ĐÃ CHỐT 07/12.** Bản chốt đầy đủ EN/VI ở thư mục dự án `fashionista/chapter-1/nhap-chapter-1.md` (không nằm trong repo). Việc còn lại, mỗi dòng một phiên:
