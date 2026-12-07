@@ -20,6 +20,7 @@ export const GO_SPOTS = {
   gbench:    { x0: 562,  x1: 690,  y0: 100, go: 626 },     // ghế dài giữa hai bồn cây (Audrey ăn trưa)
   gclothes:  { x0: 700,  x1: 1012, y0: 0,   go: TAILOR_DOOR },    // THE TAILORED
   kiosk:     { x0: 1024, x1: 1126, y0: 40,  go: 1074 },    // quầy cà phê (Audrey buổi sáng)
+  locker:    { x0: 1248, x1: 1302, y0: 88,  go: 1214 },    // tủ gửi đồ (3.6b: hộp quà nhãn hàng); đứng trước "lobby" để chạm trúng tủ trước
   lobby:     { x0: 1136, x1: 1306, y0: 0,   go: 1220 },    // sảnh Lumi Tower + tủ gửi đồ
   gfountain: { x0: 1316, x1: 1404, y0: 90,  go: 1360 },    // đài phun nước (Audrey buổi tối)
   busstop:   { x0: 1412, x1: 1496, y0: 40,  go: 1452 },

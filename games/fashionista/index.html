@@ -442,6 +442,8 @@ import { W, H } from "./hd.js";
 import { hudIcons, ic, iconURL } from "./song/icon-hud.js";
 import { chestX, chestOpen, dugToday, hitsChest, digChest, defaultChest, NEAR, CHEST_REACH } from "./song/ruong.js";
 import { drawSparkle, drawChest, drawSandBurst, drawGlow, drawDugSpot, SAND_Y } from "./song/ruong-ve.js";
+import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, boxReady, openBox } from "./song/nhan-hang.js";
+import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons();
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
 import { EXPRESSION } from "./bieu-cam.js";
@@ -460,7 +462,7 @@ import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFa
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin } from "./song/ban-do.js";
-import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN } from "./song/mang.js";
+import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
@@ -510,6 +512,7 @@ let shoots = defaultJobs(), job = null;
 // Đợt 2 nhiệm vụ: đấu với đối thủ ở Lumi Runway (song/thi.js); duel = đối thủ đang thay đồ để đấu (null = không đấu)
 let duels = defaultDuels(), duel = null;
 let auction = defaultAuction(), bidding = null;
+let brand = defaultBrand(), boxFx = null;   // phiên 3.6b: lời nhờ đăng bài + hộp quà nhãn hàng; cảnh đang mở hộp { t0, loot, b, img }
 let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên bãi (ngày đã đào) + cảnh đang đào { t0, loot, x, img }   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
 // phòng may (song/may.js): vải đang có, kệ vải của ngày, số món đã may
 let sew = defaultSew();
@@ -847,6 +850,7 @@ function drawGlassView() {
   rg.clearRect(0, 0, RW, RH);
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(goLayer, -cam, 0);
+  drawBoxSpot(now);
   drawNpcs(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
@@ -908,6 +912,52 @@ function digChestNow() {
     showCoins(); sfx("win"); react("excited", 2600);
     toast(loot.kind === "item" ? tr("chestItem", { name: itemOf(loot.code).name, r: tr("chestRare")[loot.rarity] }) : tr("chestCoins", { n: loot.n }));
   }, CHEST_DIG + CHEST_RISE);
+}
+// ---- phiên 3.6b: hộp quà nhãn hàng ở tủ gửi đồ sảnh Lumi Tower (song/nhan-hang.js, hình ở song/hop-qua-ve.js) ----
+const brandName = (b) => (BRANDS[b] || BRANDS[0]).name;
+// tiếng Việt viết thường giữa câu ("2 món thể thao"), trừ Y2K
+const brandStyle = (b) => { const st = (BRANDS[b] || BRANDS[0]).style, n = tr("styleName")[st] || st; return lang() === "vi" && st !== "y2k" ? n.toLowerCase() : n; };
+function brandText(m) {
+  return String(tr("brandMsg")[m.k] || "").replaceAll("{b}", brandName(m.n)).replaceAll("{s}", brandStyle(m.n)).replaceAll("{n}", ASK_NEED);
+}
+function drawBoxSpot(now) {
+  if (boxFx) {
+    const t = now - boxFx.t0;
+    if (t > BOX_END) { boxFx = null; return; }
+    drawBoxOpen(rg, cam, t, boxFx.img, boxFx.loot.kind === "coins" ? boxFx.loot.n : 0);
+    return;
+  }
+  if (boxReady(brand, clock.t.day)) drawBoxWaiting(rg, cam, now);
+}
+// chạm tủ: hộp đã tới thì mở, chưa thì Lina nói tủ đang chờ gì
+function lockerTap() {
+  if (boxFx) return;
+  const day = clock.t.day;
+  if (!boxReady(brand, day)) {
+    const b = brand.box ? brand.box.b : brand.ask ? brand.ask.b : 0;
+    toast(tr(brand.box ? "lockerSoon" : askOpen(brand, day) ? "lockerAsk" : "lockerEmpty", { b: brandName(b), s: brandStyle(b), n: ASK_NEED }));
+    react("curious"); return;
+  }
+  const r = openBox(brand, day, coins, owned, CATALOG); if (!r.ok) return;
+  brand = r.s; coins = r.coins; owned = r.owned; persist();   // ghi ngay, lời báo hiện lúc nắp bật
+  const loot = r.loot, img = new Image(); img.src = loot.kind === "item" ? "icon/hinh/" + loot.code + ".png" : iconURL("coin");
+  boxFx = { t0: performance.now(), loot, b: r.b, img };
+  react("curious", BOX_OUT); sfx("open"); setTimeout(() => SND.play("pop"), BOX_OUT);
+  setTimeout(() => {
+    showCoins(); sfx("win"); react("excited", 2600);
+    toast(loot.kind === "item" ? tr("boxItem", { b: brandName(r.b), name: itemOf(loot.code).name, r: tr("chestRare")[loot.rarity] }) : tr("boxCoins", { b: brandName(r.b), n: loot.n }));
+  }, BOX_OUT + BOX_LID);
+}
+// sáng: hộp tới thì Audrey báo; không thì có thể có lời nhờ mới (cấp 4, đã có số Audrey, hộp trước đã mở)
+function brandMorning() {
+  const day = clock.t.day, met = !!(friends.audrey && friends.audrey.met);
+  let k = "";
+  if (boxReady(brand, day) && brand.box.day === day && !(social.inbox || []).some((m) => m.from === "audrey" && m.k === "bBox" && m.day === day)) k = "bBox";
+  else if (askDue(brand, day, myLv(), met)) { brand = newAsk(brand, day); k = "bAsk"; }
+  if (!k) return;
+  sendMsg("audrey", k, { n: k === "bBox" ? brand.box.b : brand.ask.b }); persist();
+  const m = social.inbox[social.inbox.length - 1];
+  setTimeout(() => notify("audrey", brandText(m)), 2600);
 }
 // ---- nhà riêng Maple House (Mốc 6): cảnh cuộn ngang 3 phòng, camera theo Lina ----
 let houseLayer = null, houseSeason = "", houseFurni = null, houseFurniKey = "";
@@ -1356,6 +1406,7 @@ room.addEventListener("pointerdown", (e) => {
   }
   if (place === "goffice") {   // phiên 3.6a: phố Glass Office
     const wx = rx + cam, who = npcAt(wx, ry);
+    if (boxFx) return;
     if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(GO_WALK[0], Math.min(GO_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
     for (const [k, s] of Object.entries(GO_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
@@ -1405,7 +1456,7 @@ room.addEventListener("pointerdown", (e) => {
 function walkTo(x, then) { lina.to = x; lina.then = then; }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
 const walkLim = () => place === "auction" ? AU_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
-const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!bidding || clock.reasons.some((k) => k !== "hidden");
+const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!bidding || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
   if (walkBlocked()) return;
@@ -1461,6 +1512,7 @@ function use(k) {
   else if (k === "hut") hutTap();
   else if (k === "vclothes" || k === "vshoes" || k === "bclothes" || k === "bshoes" || k === "gclothes" || (k === "shoeshop" && place === "goffice")) enterZoneShop(k);
   else if (k === "kiosk" || k === "gbench" || k === "gfountain") audreyTap(k);
+  else if (k === "locker") lockerTap();
   else if (k === "lobby") { toast(pick(tr("lobbyT"))); react("curious"); }
   else if (k === "busstop") { toast(pick(tr("busT"))); react("pleased"); }
   else if (k === "hammock") { toast(pick(tr("hammockT"))); react("pleased"); }
@@ -1954,6 +2006,7 @@ function goSleep() {
       f.classList.remove("on"); clock.release("sleep"); react("happy", 3500);
       morningNews(fresh);
       remindShift();
+      brandMorning();
       if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
     }, 900);
   }, 1100);
@@ -2459,7 +2512,11 @@ const phone = makePhone({
     const img = cv ? thumbOf(cv) : "";
     const out = makePost(social, clock.t.day, look, CATALOG, place, img);
     if (!out.ok) { toast(tr(out.why === "today" ? "postDone" : "postEmpty")); return { ok: false }; }
-    social = out.social; showFans(); persist();
+    social = out.social; showFans();
+    // phiên 3.6b: bài đạt lời nhờ của nhãn hàng thì Audrey báo hộp quà sáng mai
+    const bp = afterPost(brand, clock.t.day, wornItems(look, CATALOG));
+    if (bp.ok) { brand = bp.s; sendMsg("audrey", "bDone", { n: brand.box.b }); const m = social.inbox[social.inbox.length - 1]; setTimeout(() => notify("audrey", brandText(m)), 2500); }
+    persist();
     return { ok: true, res: out.res, img, cm: commentsFor(clock.t.day, out.res, lang()) };
   },
   celebrate: (r) => react(r.best ? "excited" : "happy", 4000),
@@ -2483,6 +2540,7 @@ const spanT = (job) => timeText(job.start) + "–" + timeText(endOf(job));
 const dayWord = (d) => d === clock.t.day ? tr("today") : d === clock.t.day + 1 ? tr("tmrw") : dateText(d);
 function shiftLine() { const sh = work.shift, job = jobById(sh.job); return tr("calJob", { shop: shopN(job.id), d: dayWord(sh.day), t: spanT(job) }); }
 function jobMsg(m) {
+  if (m.k === "bAsk" || m.k === "bDone" || m.k === "bBox") return brandText(m);
   const job = jobOfOwner(m.from) || JOBS[0];
   let x = tr("jobMsg")[m.k]; if (x && typeof x === "object") x = x[m.from] || x._;
   return String(x || "").replaceAll("{t}", spanT(job)).replaceAll("{n}", m.n).replaceAll("{shop}", shopN(job.id));
@@ -3078,7 +3136,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand });
 let saveTimer;
 function persist() {
   const data = currentSave();
@@ -3103,6 +3161,7 @@ function apply(d) {
   duels = d.duels || defaultDuels(); duel = null;
   auction = d.auction || defaultAuction(); bidding = null;
   chest = d.chest || defaultChest(); chestFx = null;
+  brand = d.brand || defaultBrand(); boxFx = null;
   sew = d.sew || defaultSew();
   social = d.social || defaultSocial(); ensureInbox();
   work = d.work || defaultWork();
@@ -3120,7 +3179,7 @@ try { fromDisk = readSave(JSON.parse(localStorage.getItem(KEY) || "null")); } ca
 if (fromDisk) apply(fromDisk);
 checkWork();
 if (!owned) owned = startOwned(CATALOG, [look]);
-ensureInbox(); showFans();
+ensureInbox(); showFans(); brandMorning();   // phiên 3.6b: ván đã tới cấp 4 thì có lời nhờ ngay, khỏi chờ sáng mai
 (async () => {
   try {
     if (!window.claude) return;

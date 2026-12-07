@@ -70,6 +70,13 @@ export const ZONE_RIVALS = [
       top: { id: "crop", colors: ["#f4e2c6"] }, bottom: { id: "patchwork" }, shoes: { id: "western", colors: ["#8a5a32"] },
       hat: { id: "headchain" }, earrings: { id: "hoop" }, necklace: { id: "layered" }, bracelet: { id: "stacked" }, glasses: { id: "sunRound" } }),
     tag: { en: "Boho Beach's festival girl. Follows the music up and down the coast.", vi: "Cô nàng lễ hội của Boho Beach. Nhạc ở đâu trên bờ biển là có mặt ở đó." } },
+  // phiên 3.6b: đối thủ khu Glass Office (tên Claude đặt tạm, chờ Clair). Khác Vivi (office, phỏng vấn, Chic): street sang trọng
+  // của dân start-up hay bay công tác, đề Du lịch (chưa đối thủ nào ra đề này), đòi Cool.
+  { id: "celeste", zone: "goffice", lv: 4, stat: "cool", name: "Celeste", style: "street", theme: "travel", coins: 150, prize: "halloween", fans: 250,
+    look: L({ skin: "#f3d2b8", eye: "#3a3a5a", hair: { id: "sideBob", color: "#2c2638" },
+      top: { id: "bomber", colors: ["#2b2230"] }, skirt: { id: "utilitySkirt", colors: ["#c8c8d8"] }, shoes: { id: "biker", colors: ["#2b2230"] },
+      earrings: { id: "climber" }, bracelet: { id: "leather" }, glasses: { id: "sunClassic" }, bag: { id: "sling" } }),
+    tag: { en: "Glass Office start-up founder. Three cities a week, one carry-on.", vi: "Sáng lập start-up ở Glass Office. Một tuần ba thành phố, một vali xách tay." } },
 ];
 export const ZONE_SLOTS = 4;   // hàng áp phích thứ hai: Vintage, Boho, Glass Office, Neon (khu chưa làm thì để trống)
 export const ALL_RIVALS = [...RIVALS, ...ZONE_RIVALS];
@@ -271,6 +278,11 @@ export const DUEL_LINES = {
     hi: { en: "So you're the girl everyone's talking about. Let's see.", vi: "Vậy ra cậu là cô gái cả phố đang bàn tán. Để xem nào." },
     win: { en: "…You beat me. Port Lumi has a new It Girl. Congratulations.", vi: "…Cậu thắng tớ rồi. Port Lumi có It Girl mới. Chúc mừng cậu." },
     lose: { en: "Elegance takes years, darling. Come back when you're ready.", vi: "Thanh lịch cần nhiều năm đấy, cưng. Khi nào sẵn sàng thì quay lại." },
+  },
+  celeste: {
+    hi: { en: "A travel look? I've packed for three cities this month. Let's go, Lina.", vi: "Đồ đi du lịch hả? Tháng này tớ xếp vali đi ba thành phố rồi. Bắt đầu thôi, Lina." },
+    win: { en: "Okay… that's a first-class look. I'll take notes on the plane.", vi: "Được đấy… bộ này đúng hạng thương gia. Lên máy bay tớ ghi chép lại." },
+    lose: { en: "Nice try. Boarding closes in five. See you next trip!", vi: "Cũng được đấy. Năm phút nữa đóng cửa lên máy bay rồi. Hẹn chuyến sau nha!" },
   },
   sienna: {
     hi: { en: "Festival look? Easy. I live in one. Let's dance, Lina!", vi: "Đồ đi lễ hội hả? Dễ ợt. Tớ mặc vậy quanh năm mà. Quẩy thôi, Lina!" },

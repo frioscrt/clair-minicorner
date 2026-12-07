@@ -12,8 +12,10 @@ export const INBOX_MAX = 60;
 // phiên 3.3c PR 2: việc làm thêm. me = Lina gửi (bong bóng bên phải). n = mã tiệm (số thứ tự trong JOBS) hoặc số xu.
 //   ask (Lina xin ca) · ok (chủ tiệm nhận, n = số thứ tự tiệm) · off (Lina xin nghỉ) · offOk · remind (sáng hôm có ca)
 //   paid (cảm ơn sau ca, n = xu) · noshow (bỏ ca, n = xu phạt)
-export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow"];
-const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow"];   // các tin này mỗi ngày gửi lại được
+// phiên 3.6b: hộp quà nhãn hàng (Audrey nhắn, n = số thứ tự nhãn trong BRANDS của nhan-hang.js):
+//   bAsk (nhãn nhờ đăng bài) · bDone (đăng đạt, hộp có sáng mai) · bBox (sáng nay hộp đã ở tủ)
+export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox"];
+const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox"];   // các tin này mỗi ngày gửi lại được
 export function cleanInbox(a) {
   if (!Array.isArray(a)) return [];
   return a.filter((m) => m && PEOPLE.includes(m.from) && KINDS.includes(m.k) && Number.isFinite(+m.day))

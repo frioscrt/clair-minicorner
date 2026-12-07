@@ -13,6 +13,8 @@ import { CATALOG } from "../kho.js";
 import { isLimited as limitedC } from "./cua-hang.js";
 import * as AU from "./dau-gia.js";
 import * as CH from "./ruong.js";
+import * as NH from "./nhan-hang.js";
+import { GO_SPOTS } from "./pho-5.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
@@ -788,7 +790,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
 {
   const sn = rivalById("sienna"), D0 = defaultDuels();
   eq("3.5b: Sienna là đối thủ khu Boho Beach, mở cấp 3, boho, đòi Cool, đề Concert", [sn.zone, sn.lv, sn.style, sn.stat, sn.theme], ["bbeach", 3, "boho", "cool", "concert"]);
-  eq("3.5b: Sienna nối sau Margaret, khung thứ hai của Street Stars", [ALL_RIVALS.map((r) => r.id).slice(5), ZONE_RIVALS.indexOf(sn)], [["margaret", "sienna"], 1]);
+  eq("3.5b: Sienna nối sau Margaret, khung thứ hai của Street Stars", [ALL_RIVALS.map((r) => r.id).slice(5, 7), ZONE_RIVALS.indexOf(sn)], [["margaret", "sienna"], 1]);
   eq("3.5b: bộ đồ Sienna toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(sn.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.sienna[k].en && DUEL_LINES.sienna[k].vi) && !!sn.tag.vi], [true, true]);
   eq("3.5b: Lina cấp 2 chưa đấu được Sienna, cấp 3 thì được", [isRivalOpen(D0, "sienna", 2), isRivalOpen(D0, "sienna", 3), openRivals(D0, 3).map((r) => r.id)], [false, true, ["coco", "margaret", "sienna"]]);
   eq("3.5b: Sienna lên cấp theo ngày, bộ cấp sau mạnh hơn", [2, 3, 4].every((lv) => rivalScore(sn, CATALOG, lv).total > rivalScore(sn, CATALOG, lv - 1).total), true);
@@ -820,6 +822,46 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   const sc = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 20, min: 700 }, { place: { where: "bbeach", x: 500 }, chest: g2.chest }))));
   const sn0 = makeSave({}, [], { day: 2, min: 700 }, {});
   eq("3.5b: ván lưu giữ ngày đã đào; ván chưa đào không có chest", [sc.chest, "chest" in sn0], [{ day: 20 }, false]);
+}
+
+// ---- phiên 3.6b: đối thủ khu Celeste + hộp quà nhãn hàng ----
+{
+  const ce = rivalById("celeste"), D0 = defaultDuels();
+  eq("3.6b: Celeste là đối thủ khu Glass Office, mở cấp 4, street, đòi Cool, đề Du lịch", [ce.zone, ce.lv, ce.style, ce.stat, ce.theme], ["goffice", 4, "street", "cool", "travel"]);
+  eq("3.6b: Celeste nối sau Sienna, khung thứ ba của Street Stars", [ALL_RIVALS.map((r) => r.id).slice(5), ZONE_RIVALS.indexOf(ce)], [["margaret", "sienna", "celeste"], 2]);
+  eq("3.6b: không đối thủ nào khác cùng style hoặc cùng đề với Celeste", ALL_RIVALS.filter((r) => r !== ce && (r.style === ce.style || r.theme === ce.theme)).map((r) => r.id), []);
+  eq("3.6b: bộ đồ Celeste toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(ce.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.celeste[k].en && DUEL_LINES.celeste[k].vi) && !!ce.tag.vi], [true, true]);
+  eq("3.6b: Lina cấp 3 chưa đấu được Celeste, cấp 4 thì được", [isRivalOpen(D0, "celeste", 3), isRivalOpen(D0, "celeste", 4), openRivals(D0, 4).map((r) => r.id)], [false, true, ["coco", "margaret", "sienna", "celeste"]]);
+  eq("3.6b: Celeste lên cấp theo ngày, bộ cấp sau mạnh hơn", [2, 3, 4].every((lv) => rivalScore(ce, CATALOG, lv).total > rivalScore(ce, CATALOG, lv - 1).total), true);
+  eq("3.6b: hạt giống quà của Margaret, Sienna không đổi", [prizeFor(ALL_RIVALS[5], 6, new Set(), CATALOG), prizeFor(ALL_RIVALS[6], 6, new Set(), CATALOG)], [prizeFor(ZONE_RIVALS[0], 6, new Set(), CATALOG), prizeFor(ZONE_RIVALS[1], 6, new Set(), CATALOG)]);
+
+  // nhãn hàng
+  const own = new Set(CATALOG.filter((c) => c.starter).map((c) => c.code)), B0 = NH.defaultBrand();
+  eq("3.6b: nhãn nào cũng có đồ thường và hiếm của style mình (không giới hạn)", NH.BRANDS.every((b) => ["common", "rare"].every((r) => CATALOG.some((c) => c.rarity === r && c.slot !== "hair" && c.styles.includes(b.style) && !limitedC(c)))), true);
+  eq("3.6b: lời nhờ chỉ tới khi cấp 4 và đã có số Audrey", [NH.askDue(B0, 10, 3, true), NH.askDue(B0, 10, 4, false), NH.askDue(B0, 10, 4, true)], [false, false, true]);
+  const a1 = NH.newAsk(B0, 10);
+  eq("3.6b: lời nhờ mới cách 3 ngày, còn hạn hôm nhận và hôm sau", [NH.askDue(a1, 12, 4, true), NH.askDue(a1, 13, 4, true), NH.askOpen(a1, 10), NH.askOpen(a1, 11), NH.askOpen(a1, 12)], [false, true, true, true, false]);
+  let noRepeat = true; for (let d = 1; d < 300; d++) { const x = NH.newAsk(NH.newAsk(B0, d), d + 3); if (x.ask.b === NH.newAsk(B0, d).ask.b) noRepeat = false; }
+  eq("3.6b: hai lời nhờ liền nhau không cùng nhãn; 60 lời nhờ có đủ 5 nhãn", [noRepeat, new Set(Array.from({ length: 60 }, (_, i) => NH.brandFor(i + 1))).size], [true, 5]);
+  const st = NH.BRANDS[a1.ask.b].style, two = CATALOG.filter((c) => c.slot !== "hair" && c.styles.includes(st)).reduce((o, c) => (o.some((x) => x.slot === c.slot) || o.length >= 2 ? o : [...o, c]), []);
+  const one = two.slice(0, 1), other = CATALOG.filter((c) => c.slot !== "hair" && !c.styles.includes(st)).slice(0, 4);
+  eq("3.6b: đăng bài mặc 1 món style nhãn thì chưa đạt", NH.afterPost(a1, 10, [...one, ...other]).ok, false);
+  const p1 = NH.afterPost(a1, 11, [...two, ...other]);
+  eq("3.6b: mặc 2 món style nhãn thì đạt, hộp có sáng hôm sau", [p1.ok, p1.s.ask.done, p1.s.box, NH.boxReady(p1.s, 11), NH.boxReady(p1.s, 12)], [true, 11, { b: a1.ask.b, day: 12 }, false, true]);
+  eq("3.6b: đăng quá hạn (ngày thứ ba) thì không đạt; đạt rồi đăng lại không ra hộp thứ hai", [NH.afterPost(a1, 12, two).ok, NH.afterPost(p1.s, 11, two).ok], [false, false]);
+  eq("3.6b: còn hộp chưa mở thì không có lời nhờ mới", NH.askDue(p1.s, 20, 4, true), false);
+  const o0 = NH.openBox(p1.s, 11, 100, own, CATALOG), o1 = NH.openBox(p1.s, 12, 100, own, CATALOG), l1 = NH.boxLoot(p1.s.box, own, CATALOG);
+  eq("3.6b: hộp chưa tới thì chưa mở được; tới thì mở, cộng đúng quà, đếm số hộp", [o0.ok, o0.why, o1.ok, o1.s.box, o1.s.n, o1.coins, o1.owned.size], [false, "early", true, null, 1, 100 + (l1.kind === "coins" ? l1.n : 0), own.size + (l1.kind === "item" ? 1 : 0)]);
+  eq("3.6b: mở hộp không sửa ván cũ; mở xong lời nhờ mới tới được", [own.has(l1.code || "x"), NH.askDue(o1.s, 13, 4, true)], [false, true]);
+  let okLoot = true; const kinds = {};
+  for (let d = 1; d <= 300; d++) for (let b = 0; b < NH.BRANDS.length; b++) { const l = NH.boxLoot({ b, day: d }, own, CATALOG); if (l.kind === "item") { kinds[l.rarity] = (kinds[l.rarity] || 0) + 1; const c = CATALOG.find((x) => x.code === l.code); if (!c || !c.styles.includes(NH.BRANDS[b].style) || limitedC(c) || c.slot === "hair" || own.has(l.code) || c.rarity !== l.rarity) okLoot = false; } else okLoot = false; }
+  eq("3.6b: quà là đồ style của nhãn, chưa có, không giới hạn, không tóc; hiếm hơn thì ít hơn", [okLoot, kinds.common > kinds.super, kinds.rare > kinds.super, kinds.super > 0], [true, true, true, true]);
+  const allSt = new Set(CATALOG.filter((c) => c.styles.includes(st)).map((c) => c.code));
+  eq("3.6b: có đủ mọi đồ style đó rồi thì hộp bù xu", NH.boxLoot(p1.s.box, allSt, CATALOG), { kind: "coins", n: NH.BOX_FALLBACK });
+  const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 12, min: 700 }, { brand: p1.s })))), s0 = makeSave({}, [], { day: 2, min: 700 }, {});
+  eq("3.6b: ván lưu giữ lời nhờ và hộp; ván chưa có lời nhờ không có brand", [sv.brand, "brand" in s0, readSave({ ...s0, brand: { ask: { b: 99, day: 3 }, box: { b: -1, day: 4 }, n: "x" } }).brand], [p1.s, false, undefined]);
+  eq("3.6b: tin nhắn nhãn hàng của Audrey lưu được, mỗi lần nhờ một tin riêng", cleanInbox([{ from: "audrey", day: 10, min: 480, k: "bAsk", n: 2 }, { from: "audrey", day: 13, min: 480, k: "bAsk", n: 2 }]).length, 2);
+  eq("3.6b: chạm tủ gửi đồ trúng tủ (trước sảnh), chạm cửa kính vẫn là sảnh", [Object.entries(GO_SPOTS).find(([, s]) => 1275 >= s.x0 && 1275 <= s.x1 && 130 >= s.y0)[0], Object.entries(GO_SPOTS).find(([, s]) => 1196 >= s.x0 && 1196 <= s.x1 && 130 >= s.y0)[0]], ["locker", "lobby"]);
 }
 
 const real = { pass, fail };
