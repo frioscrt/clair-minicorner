@@ -448,6 +448,7 @@ import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, box
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons();
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
+import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
 import { makeClock, sleep, morningDue, isSleepyTime, skyAt, START, WAKE, mustSleep } from "./song/dong-ho.js";
@@ -571,8 +572,8 @@ document.addEventListener("click", (e) => {
 }, true);
 let stepF = -1;
 function footsteps() {
-  const f = lina.walk > 0 ? Math.floor(lina.walk / 150) % 4 : -1;
-  if (f !== stepF && (f === 0 || f === 2)) SND.step(floorOf(place, season()));
+  const f = lina.walk > 0 ? Math.floor(lina.walk / WALK_MS) % WALK_FRAMES : -1;
+  if (f !== stepF && WALK_STEPS.includes(f)) SND.step(floorOf(place, season()));
   stepF = f;
 }
 const clock = makeClock(START);
@@ -628,7 +629,8 @@ try {
   painter.onerror = (e) => { e.preventDefault?.(); painter = null; paintQ.busy = null; paintQ.list.length = 0; linaPics.clear(); };
   painter.onmessage = (e) => {
     const job = paintQ.busy; paintQ.busy = null;
-    if (job && e.data.buf) job.done(picOf(e.data.buf));
+    if (job && e.data.bufs) job.done(e.data.bufs.map(picOf));
+    else if (job && e.data.buf) job.done(picOf(e.data.buf));
     else if (job) job.done(null);
     pumpPaint();
   };
@@ -638,12 +640,12 @@ const paintQ = { list: [], busy: null };
 function pumpPaint() {
   if (paintQ.busy || !paintQ.list.length) return;
   const job = paintQ.busy = paintQ.list.shift();
-  if (painter) { painter.postMessage({ id: 1, look: job.look }); return; }
-  setTimeout(() => { paintQ.busy = null; job.done(picOf(drawLina(job.look))); pumpPaint(); }, 40);
+  if (painter) { painter.postMessage({ id: 1, look: job.look, walkDir: job.dir }); return; }
+  setTimeout(() => { paintQ.busy = null; job.done(job.dir ? drawWalk(job.look, job.dir).map(picOf) : picOf(drawLina(job.look))); pumpPaint(); }, 40);
 }
-function paintLina(look, done, urgent) { paintQ.list[urgent ? "unshift" : "push"]({ look, done }); pumpPaint(); }
+function paintLina(look, done, urgent, dir) { paintQ.list[urgent ? "unshift" : "push"]({ look, done, dir }); pumpPaint(); }
 const PIC_KEEP = 6;   // nhớ hình của 6 bộ đồ/biểu cảm gần nhất
-const linaPics = new Map();   // key -> { still: {c, foot} | null, walk: { "f:d": c }, asked: Set }
+const linaPics = new Map();   // key -> { still: {c, foot} | null, walk: { [dir]: [8 canvas] }, asked: Set }
 function picsFor(key) {
   let e = linaPics.get(key);
   if (e) { linaPics.delete(key); linaPics.set(key, e); return e; }
@@ -661,24 +663,24 @@ function linaSprite() {
   if (e.still) { lina.sprite = e.still.c; lina.foot = e.still.foot; lina.key = key; }
   return lina.sprite;   // hình mới chưa vẽ xong thì tạm giữ hình cũ
 }
-// Đi bộ: 4 khung × 2 hướng; khung 1 và 3 (hai chân chụm) giống nhau nên chỉ vẽ một lần
+// Đi bộ (07/12, kiểu B "bước thật", di-bo.js): 8 khung × 2 hướng, mỗi hướng một việc vẽ (3 hình gốc, còn lại uốn từ đó)
 function bakeWalk(key) {
   const e = linaPics.get(key), expr = linaExpr();
   if (!e || key !== JSON.stringify(look) + "|" + expr) return;   // hình đứng của bộ mới chưa xong thì chưa vẽ khung đi
   const base = expr ? { ...look, expr } : look;
-  for (const d of [1, -1]) for (const f of [0, 1, 2]) {
-    const k = f + ":" + d; if (e.walk[k] || e.asked.has(k)) continue;
+  for (const d of [1, -1]) {
+    const k = "w" + d; if (e.walk[d] || e.asked.has(k)) continue;
     e.asked.add(k);
-    paintLina({ ...base, walk: f, dir: d }, (p) => { if (!p) { e.asked.delete(k); return; } e.walk[k] = p.c; if (f === 1) e.walk["3:" + d] = p.c; });
+    paintLina(base, (ps) => { if (!ps) { e.asked.delete(k); return; } e.walk[d] = ps.map((p) => p.c); }, false, d);
   }
 }
 function linaPose() {
   const sp = linaSprite();
   bakeWalk(lina.key);
   if (!(lina.walk > 0)) return [sp, 0];
-  const f = Math.floor(lina.walk / 150) % 4, d = lina.to >= lina.x ? 1 : -1;
-  const pic = linaPics.get(lina.key)?.walk[f + ":" + d];
-  return [pic || sp, f % 2];   // khung chụm chân thì người nhún lên 1 điểm ảnh; khung chưa vẽ xong thì tạm dùng hình đứng
+  const f = Math.floor(lina.walk / WALK_MS) % WALK_FRAMES, d = lina.to >= lina.x ? 1 : -1;
+  const pic = linaPics.get(lina.key)?.walk[d]?.[f];
+  return pic ? [pic, WALK_BOB[f]] : [sp, (f >> 1) % 2];   // khung chưa vẽ xong thì tạm dùng hình đứng, nhún nhẹ
 }
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
