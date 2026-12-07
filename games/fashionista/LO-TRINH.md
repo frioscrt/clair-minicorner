@@ -67,18 +67,18 @@ Truyện 3 ngày: Mira (bạn Innex, lần đầu gặp ngoài đời), ăn sán
 - [ ] L.2 **Bộ máy chuyện đời thường** (sau Chapter 1) + 5 thẻ đầu: thẻ dữ liệu có điều kiện, hiện qua tin nhắn / Innex / lời NPC / khoảnh khắc trên phố, 2–3 lựa chọn **không có cách an toàn**. Dùng chung bộ điều kiện với 7.1, không làm hai lần.
 - [x] 4.3 Nhiệm vụ ngày, mở từ sau Chapter 1: 1–2 việc mỗi sáng lấy từ các việc đã có (đăng bài bắt trend, chụp với Kai, thắng một trận Runway, lục một kệ, nói chuyện NPC, mặc bộ hợp gu ai đó, may một món…). Bỏ qua không bị phạt. (07/12, PR chờ Clair gộp: mỗi ngày 2 việc khác loại bốc từ kho 14 việc: bắt trend, chụp với Kai, thắng Runway, lục kệ, mua đồ, may một món khi có Maple House, đào rương Boho khi tới cấp 3, nói chuyện với một người đã quen. Chỉ bốc việc làm được hôm đó, tránh lặp việc hôm qua. Thưởng số tạm 30–80 xu + 15–40 fl, vài việc thêm 1 vải; quà 7 ngày 500 xu + 300 fl + 2 lụa. Chưa có món cà phê vì túi đồ L.3 chưa làm. Chưa có "mặc bộ hợp gu ai đó" vì game chưa có việc này để đếm.)
 
-### Chapter 2 · Vintage Market (cấp 2)
+### Chapter 2 · Old Things, New Eyes (cấp 2, Vintage Market)
 
-Gặp Hazel, Yena (Velvet Attic), Daizy (Tick Tock Shoes), áp phích Margaret, thử nhà đấu giá; Madame Rose nhận Lina làm ca ở Lumi Boutique. Bản đồ rộng ra nên Mira giới thiệu thực đơn mới có buff (đi nhanh hơn…). **Madame Rose nhắc căn nhà đang rao bán ở Maple Lane**, Lina tự nghĩ thành mục tiêu để dành (Clair 07/12); nhà vẫn mua lúc nào cũng được, không khoá theo chapter.
+Gặp Hazel, Yena (Velvet Attic), Daizy (Tick Tock Shoes), áp phích Margaret, thử nhà đấu giá; Madame Rose nhận Lina làm ca ở Lumi Boutique. Bản đồ rộng ra nên Mira giới thiệu thực đơn mới có buff (đi nhanh hơn…). **Madame Rose nhắc căn nhà đang rao bán ở Maple Lane**, Lina tự nghĩ thành mục tiêu để dành (Clair 07/12); nhà vẫn mua lúc nào cũng được, không khoá theo chapter. Bản nháp đã chốt: project files `fashionista/chapter-2/nhap-chapter-2.md` (cuối file có danh sách chỗ cần sửa code cho C2.3).
 
-- [ ] C2.1 Viết nháp Chapter 2
+- [x] C2.1 Viết nháp Chapter 2 (Clair duyệt hết 08/12): tên "Old Things, New Eyes"; thua Margaret thì hôm sau đấu lại tới khi thắng; ngày ca đầu ở Lumi Boutique có lựa chọn sạp Hazel / ca Rose / nhờ Mira (cách nào cũng mất); cảnh mở đầu chiếu sáng hôm sau khi lên cấp 2
 - [ ] C2.2 Cảnh mở đầu Chapter 2
 - [ ] C2.3 Dựng chuỗi main quest Chapter 2
 - [ ] 5.1 Quầy gọi món ở Lumis Café khi Lina là khách (khác lúc đi làm ca). Mua xong món vào túi đồ.
 - [ ] 5.2 Buff trong ngày, icon buff hiện ở thanh trên.
 - [ ] L.3 **Túi đồ chung**, làm cùng 5.1: một túi cho món cà phê, hoa, hạt, quà tặng (sau này món nào dùng được cũng vào đây). Thiết kế để vườn và tặng quà dùng lại, không làm túi thứ hai.
 - [ ] L.4 **Mục tiêu mua nhà**: đoạn Madame Rose trong chuỗi Chapter 2 + dòng "Để dành mua nhà: x / 4.500" trong app Nhiệm vụ (mua xong thì mất). **Giá nhà đổi 1.500 → 4.500 xu** (Clair 07/12; `HOUSE_PRICE` ở `song/nha.js`, bảng FOR SALE tự theo). Ván đã mua nhà giữ nguyên.
-- [ ] L.5 **Sạp vải ở Vintage Market** (Clair 07/12): sạp nhỏ trên phố Vintage Market bán vải màu hiếm + 1 bản vẽ mỗi ngày, dùng lại kiểu phòng tiệm có sẵn. Cần tờ ChatGPT trước. Ai đứng sạp, bán gì cụ thể, giá: chốt lúc làm. Không làm "rập may" thành món riêng.
+- [ ] L.5 **Sạp vải ở Vintage Market** (Clair 07/12): sạp nhỏ trên phố Vintage Market bán vải màu hiếm + 1 bản vẽ mỗi ngày, dùng lại kiểu phòng tiệm có sẵn. Cần tờ ChatGPT trước. Người đứng sạp: **Wren**, NPC mới tự nhuộm vải (Clair chốt 08/12). Bán gì cụ thể, giá: chốt lúc làm. Không làm "rập may" thành món riêng.
 
 ### Chapter 3 · Boho Beach (cấp 3)
 
