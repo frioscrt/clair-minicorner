@@ -44,7 +44,7 @@ export const NPCS = [
     },
     // chủ Lumi Boutique: sáng tưới hoa trước tiệm, trưa tới tối đứng quầy trong tiệm
     schedule: [
-      { from: 9 * 60, to: 12 * 60, at: "shopFront", x: 636 },
+      { from: 8 * 60, to: 12 * 60, at: "shopFront", x: 636 },   // 07/12: tiệm mở 8:00 nên Rose ra tưới hoa từ 8:00
       { from: 12 * 60, to: 21 * 60, at: "shop" },
     ],
   },
@@ -59,7 +59,7 @@ export const NPCS = [
     },
     // nhiếp ảnh gia đường phố: sáng chụp biển, trưa ngồi quán, chiều chụp hoàng hôn ở công viên; Chủ nhật ngồi quán cả chiều
     schedule: [
-      { days: [0, 1, 2, 3, 4, 5], from: 10 * 60, to: 13 * 60, at: "sea", x: 1206 },
+      { days: [0, 1, 2, 3, 4, 5], from: 8 * 60, to: 13 * 60, at: "sea", x: 1206 },   // 07/12 Chapter 1: ra biển từ 8:00 (trước 10:00), số tạm
       { days: [0, 1, 2, 3, 4, 5], from: 13 * 60, to: 15 * 60, at: "cafe", x: 706 },
       { days: [0, 1, 2, 3, 4, 5], from: 16 * 60, to: 20 * 60, at: "park", x: 1062 },
       { days: [6], from: 13 * 60, to: 18 * 60, at: "cafe", x: 706 },
@@ -206,7 +206,8 @@ export function talk(friends, id, t, look, catalog) {
 // Mỗi câu có en/vi. {name} = Lina. Chọn câu theo: lần đầu gặp / đã nói hôm nay / lễ / mùa / giờ, rồi nhận xét bộ đồ, rồi mốc tim.
 export const LINES = {
   mira: {
-    intro: { en: ["Hi! You're new around here, right? I'm Mira!", "I make the drinks at this café. Come by any morning!"], vi: ["Chào cậu! Cậu mới tới đây đúng không? Tớ là Mira!", "Tớ pha nước ở quán cà phê này. Sáng nào cũng ghé nha!"] },
+    // 07/12 Chapter 1: Mira là bạn quen qua Innex, gặp ngoài đời lần đầu (Clair chốt), không chào như người lạ nữa
+    intro: { en: ["LINA! It's me, Mira from Innex! You look exactly like your posts!", "I make the drinks at this café. Come by any morning, okay?"], vi: ["LINAAA! Tớ là Mira trên Innex nè! Ngoài đời y chang trên Innex luôn!", "Tớ pha nước ở quán cà phê này. Sáng nào cũng ghé nha!"] },
     morning: { en: ["Morning, Lina! Want a strawberry latte?", "The croissants just came out of the oven!"], vi: ["Chào buổi sáng, Lina! Uống latte dâu không?", "Bánh sừng bò vừa ra lò nè!"] },
     afternoon: { en: ["My shift's over! Time to sit and watch the sea.", "This bench is my favourite spot in Port Lumi."], vi: ["Hết ca rồi! Ra ngồi ngắm biển thôi.", "Cái ghế này là chỗ tớ thích nhất Port Lumi đó."] },
     evening: { en: ["Look at the sunset! It's like a peach smoothie.", "I come here every evening to watch the boats."], vi: ["Nhìn hoàng hôn kìa! Như sinh tố đào vậy.", "Chiều nào tớ cũng ra đây ngắm thuyền."] },

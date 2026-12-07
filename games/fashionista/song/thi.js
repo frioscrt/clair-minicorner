@@ -15,7 +15,7 @@ import { isLimited } from "./cua-hang.js";
 import { npcById } from "./npc.js";
 
 export const JUDGES = ["mira", "rose", "kai"];
-export const OPEN_RW = 10 * 60, CLOSE_RW = 20 * 60;
+export const OPEN_RW = 9 * 60, CLOSE_RW = 20 * 60;   // 07/12 Chapter 1: mở 9:00 (trước 10:00), số tạm
 export const isOpenRW = (min) => { const m = ((min % 1440) + 1440) % 1440; return m >= OPEN_RW && m < CLOSE_RW; };
 export const LOSE_COINS = 15;
 export const PRIZE_FALLBACK = 200;

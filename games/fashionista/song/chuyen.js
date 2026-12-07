@@ -1,0 +1,168 @@
+// Cờ nhớ chuyện + điều kiện (lộ trình L.1, làm cùng Chapter 1 ngày 07/12/2026). Chỉ là dữ liệu và phép tính, không đụng màn hình,
+// để kiểm bằng máy (song/kiem-chuyen.mjs) và để các phần sau (chuyện đời thường L.2, sự kiện 7.1) dùng chung một bộ điều kiện.
+//
+// Ván lưu: story = { v: 1, g: { cờ: số }, npc: { [id NPC]: { cờ: số } }, convo: { id, at } | null }
+//   - Giá trị cờ là một số: thường là NGÀY game lúc bật cờ (để hỏi "từ hôm qua", "hôm nay"), có cờ chỉ là 1.
+//   - g: cờ của cả game (Lina đã thắng Coco, đã mở làm thêm…); npc: cờ riêng từng NPC (đã nghe chuyện Lina thắng Runway…).
+//   - convo: cuộc nhắn tin theo truyện đang dở (Lina chưa chạm câu đáp soạn sẵn), xem CONVOS.
+//
+// Điều kiện (when) là một object, mọi khoá phải đúng cùng lúc (khoá any: [điều kiện…] = chỉ cần một cái đúng):
+//   lv / maxLv: cấp Lina ít nhất / nhiều nhất · chapter / notChapter: đã xong / chưa xong chapter số đó
+//   flag / notFlag: cờ (một tên hoặc mảng tên) đã bật / chưa bật · dayAfter: cờ đã bật từ hôm trước trở về trước
+//   sameDay: cờ bật đúng hôm nay · after: giờ hiện tại (phút trong ngày) từ mốc này trở đi
+//   done / notDone: main quest đã xong / chưa xong (id hoặc mảng id) · hearts: { npc: số tim ít nhất }
+//   npcFlag / notNpcFlag: { npc: tên cờ } · weekday: [0 Chủ nhật … 6 thứ Bảy] · season: ["spring", …]
+
+export const defaultStory = () => ({ v: 1, g: {}, npc: {}, convo: null });
+const num = (v) => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0);
+const flagsOf = (o) => {
+  const out = {};
+  if (o && typeof o === "object") for (const k in o) if (typeof k === "string" && num(o[k])) out[k] = num(o[k]);
+  return out;
+};
+export function cleanStory(x) {
+  const s = defaultStory();
+  if (!x || typeof x !== "object") return s;
+  s.g = flagsOf(x.g);
+  if (x.npc && typeof x.npc === "object") for (const id in x.npc) { const f = flagsOf(x.npc[id]); if (Object.keys(f).length) s.npc[id] = f; }
+  if (x.convo && CONVOS[x.convo.id]) s.convo = { id: x.convo.id, at: Math.min(num(x.convo.at), CONVOS[x.convo.id].lines.length) };
+  return s;
+}
+// ván có cần ghi trường story không (ván chưa bật cờ nào giữ y như trước)
+export const storyUsed = (s) => !!s && (Object.keys(s.g).length > 0 || Object.keys(s.npc).length > 0 || !!s.convo);
+
+export const flag = (s, k) => s.g[k] || 0;
+export const setFlag = (s, k, v = 1) => ({ ...s, g: { ...s.g, [k]: Math.max(1, num(v)) } });
+export const npcFlag = (s, id, k) => (s.npc[id] && s.npc[id][k]) || 0;
+export const setNpcFlag = (s, id, k, v = 1) => ({ ...s, npc: { ...s.npc, [id]: { ...(s.npc[id] || {}), [k]: Math.max(1, num(v)) } } });
+
+// ---------- điều kiện ----------
+// ctx = { story, lv, day, min, weekday, season, done(id), chapterDone(n), hearts(id) }
+const all = (v) => (Array.isArray(v) ? v : [v]);
+export function check(when, ctx) {
+  if (!when) return true;
+  const s = ctx.story, f = (k) => flag(s, k);
+  for (const [k, v] of Object.entries(when)) {
+    let ok = true;
+    switch (k) {
+      case "any": ok = v.some((c) => check(c, ctx)); break;
+      case "lv": ok = ctx.lv >= v; break;
+      case "maxLv": ok = ctx.lv <= v; break;
+      case "chapter": ok = ctx.chapterDone(v); break;
+      case "notChapter": ok = !ctx.chapterDone(v); break;
+      case "flag": ok = all(v).every((x) => f(x)); break;
+      case "notFlag": ok = all(v).every((x) => !f(x)); break;
+      case "dayAfter": ok = all(v).every((x) => f(x) && f(x) < ctx.day); break;
+      case "sameDay": ok = all(v).every((x) => f(x) === ctx.day); break;
+      case "after": ok = ctx.min >= v; break;
+      case "done": ok = all(v).every((x) => ctx.done(x)); break;
+      case "notDone": ok = all(v).every((x) => !ctx.done(x)); break;
+      case "hearts": ok = Object.entries(v).every(([id, n]) => ctx.hearts(id) >= n); break;
+      case "npcFlag": ok = Object.entries(v).every(([id, x]) => npcFlag(s, id, x)); break;
+      case "notNpcFlag": ok = Object.entries(v).every(([id, x]) => !npcFlag(s, id, x)); break;
+      case "weekday": ok = v.includes(ctx.weekday); break;
+      case "season": ok = v.includes(ctx.season); break;
+      default: ok = false;   // gõ sai tên khoá thì coi như không đúng, để máy kiểm bắt được
+    }
+    if (!ok) return false;
+  }
+  return true;
+}
+
+// ---------- việc vừa xảy ra → cờ ----------
+// Game báo việc qua noteEvent (cùng loại việc với nhiệm vụ: duel, post, shift, sleep, house…). Trả story mới.
+export function noteEvent(s, ev, day) {
+  let o = s;
+  if (ev.type === "duel" && ev.rival) {
+    if (ev.win) { o = setFlag(o, "beat_" + ev.rival, day); o = setFlag(o, "runwayWin", day); }
+    else o = setFlag(o, "lost_" + ev.rival, day);
+  }
+  if (ev.type === "post") { o = setFlag(o, "posted", day); if (ev.hit) o = setFlag(o, "hotPost", day); }
+  if (ev.type === "shift" && ev.job) o = setFlag(o, "shift_" + ev.job, day);
+  if (ev.type === "sleep") o = setFlag(o, "slept", day);
+  if (ev.type === "house") o = setFlag(o, "house", day);
+  return o;
+}
+
+// ---------- NPC nhắc chuyện Lina vừa làm ----------
+// Lần đầu nói chuyện với NPC trong hôm đó hoặc hôm sau kể từ lúc cờ bật, NPC nói thêm một câu về chuyện đó (mỗi chuyện một lần).
+// Chữ ở song/chu-chuyen.js: remark[id][npc]. Thứ tự = ưu tiên (mua nhà > thắng Runway > bài hot).
+export const REMARKS = [
+  { id: "house", flag: "house", npcs: ["mira", "rose", "kai"] },
+  { id: "runwayWin", flag: "runwayWin", npcs: ["mira", "rose", "kai"] },
+  { id: "hotPost", flag: "hotPost", npcs: ["mira", "kai"] },
+];
+export function remarkFor(s, npc, day) {
+  for (const r of REMARKS) {
+    const at = flag(s, r.flag);
+    if (!at || !r.npcs.includes(npc) || day - at > 1 || npcFlag(s, npc, "heard_" + r.id) >= at) continue;
+    return { id: r.id, story: setNpcFlag(s, npc, "heard_" + r.id, at) };
+  }
+  return null;
+}
+
+// ---------- câu thoại có điều kiện ----------
+// NPC nói thêm câu này khi điều kiện when đúng (cấp, chapter, cờ, mức thân, thứ, mùa…), mỗi câu một lần (cờ NPC "said_<id>").
+// Chữ ở song/chu-chuyen.js: sayIf[id]. Hai câu đầu là mẫu Claude viết tạm, chờ Clair duyệt; chapter sau thêm vào đây.
+export const SAY_IF = [
+  { id: "roseCh1", npc: "rose", when: { chapter: 1 } },
+  { id: "kaiHearts3", npc: "kai", when: { hearts: { kai: 3 }, flag: "beat_coco" } },
+];
+export function sayIfFor(s, npc, ctx) {
+  const x = SAY_IF.find((c) => c.npc === npc && !npcFlag(s, npc, "said_" + c.id) && check(c.when, ctx));
+  return x ? { id: x.id, story: setNpcFlag(s, npc, "said_" + x.id, ctx.day || 1) } : null;
+}
+
+// ---------- tin nhắn theo truyện ----------
+// Mỗi tin một mã trong STORY_MSGS; ván chỉ lưu số thứ tự (k "story", n) như các tin khác, chữ ở chu-chuyen.js (storyMsg[mã]).
+// CHỈ THÊM VÀO CUỐI danh sách để ván cũ đọc đúng.
+export const STORY_MSGS = [
+  "coco1", "coco2", "coco3", "cocoMe",
+  "inc1", "incMe1", "inc2", "inc3", "incMe2", "inc4", "inc5", "inc6", "incMe3",
+  "bookMe", "book1", "book2",
+];
+export const msgNo = (id) => STORY_MSGS.indexOf(id);
+export const msgId = (n) => STORY_MSGS[n] || null;
+// Cuộc nhắn: with = người nhắn với Lina; lines = [người nói ("me" = Lina, chạm câu soạn sẵn để gửi), mã tin].
+// start: "npc" = người kia nhắn trước (báo thông báo); "me" = Lina mở lời (câu đáp hiện sẵn trong khung chat).
+// end: cờ bật khi xong. book: câu của Lina kiêm nhận ca ở tiệm đó (Chapter 1: ca đầu ở quán Mira).
+export const CONVOS = {
+  coco1: { with: "coco", lines: [["coco", "coco1"], ["coco", "coco2"], ["coco", "coco3"], ["me", "cocoMe"]] },
+  income: { with: "mira", lines: [["mira", "inc1"], ["me", "incMe1"], ["mira", "inc2"], ["mira", "inc3"], ["me", "incMe2"], ["mira", "inc4"], ["mira", "inc5"], ["mira", "inc6"], ["me", "incMe3"]], end: "jobsOpen" },
+  book: { with: "mira", start: "me", lines: [["me", "bookMe"], ["mira", "book1"], ["mira", "book2"]], book: "cafe", end: "c1Booked" },
+};
+export const startConvo = (s, id) => ({ ...s, convo: { id, at: 0 } });
+// tin tiếp theo của cuộc nhắn đang dở: { who, id } | null
+export function convoNext(s) {
+  const c = s.convo; if (!c) return null;
+  const L = CONVOS[c.id].lines[c.at];
+  return L ? { who: L[0], id: L[1] } : null;
+}
+// đi tiếp một tin. Trả { story, msg: { who, id } | null, done: id cuộc nhắn vừa xong | null }
+export function convoStep(s) {
+  const c = s.convo; if (!c) return { story: s, msg: null, done: null };
+  const C = CONVOS[c.id], L = C.lines[c.at];
+  if (!L) return { story: { ...s, convo: null }, msg: null, done: c.id };
+  const at = c.at + 1, fin = at >= C.lines.length;
+  return { story: fin ? { ...s, convo: null } : { ...s, convo: { id: c.id, at } }, msg: { who: L[0], id: L[1] }, done: fin ? c.id : null };
+}
+
+// ---------- chuyện tự xảy ra (không gắn bước nhiệm vụ) ----------
+// Game kiểm khi rảnh (không mở bảng nào); điều kiện đúng thì làm một lần rồi bật cờ "t_<id>".
+//   convo: bắt đầu cuộc nhắn · think: Lina tự nghĩ (chữ ở chu-chuyen.js: thinkLine[id])
+// Chuyện của chapter nào thì ghi notChapter: n, để ván cũ đã qua chapter đó (được ghi xong lúc nạp) không bị diễn lại.
+export const TRIGGERS = [
+  { id: "c1Coco", when: { done: "lv1Post", notChapter: 1 }, convo: "coco1" },
+  { id: "c1Income", when: { done: "c1Sleep", dayAfter: "slept", notChapter: 1 }, convo: "income" },
+  { id: "c1Book", when: { flag: "jobsOpen", notFlag: "c1Booked", notDone: "c1Income", done: "c1Sleep", notChapter: 1 }, convo: "book" },   // câu nhận ca ở quán Mira chờ sẵn trong khung chat
+  { id: "c1Bed", when: { flag: "c1Booked", sameDay: "c1Booked", after: 20 * 60, notDone: "c1Shift", notChapter: 1 }, think: "c1Bed" },
+];
+export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
+
+// ---------- chapter ----------
+// Chapter n xong khi mọi main quest cấp n (trừ việc phụ side) đã xong VÀ điều kiện need đúng. Xong thì bật cờ "ch<n>" (giữ mãi).
+// Lên cấp cần xong chapter của cấp đang ở + đủ follower (Clair chốt 07/12).
+export const CHAPTERS = [
+  { n: 1, need: { flag: "beat_coco" } },   // thua Coco thì chưa xong, hôm sau đấu lại tới khi thắng (Clair chốt 07/12)
+];
+export const chapterOf = (n) => CHAPTERS.find((c) => c.n === n) || { n };

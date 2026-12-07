@@ -231,7 +231,7 @@ export function makePhone(api) {
       <div class="pf-n"><div><b>${s.posts.length}</b>${esc(tr("profPostsS"))}</div><div><b>${api.short(s.followers)}</b>${esc(tr("fansS"))}</div><div><b>${p.lv}</b>${esc(tr("lvS"))}</div></div></div>
       <p class="h" style="margin-top:5px">Lina</p><span class="rank">${esc(tr("lvName")[p.cur.id])}</span>
       <div class="prog"><i style="width:${Math.round(p.pct * 100)}%"></i></div>
-      <p class="muted">${nx ? esc(tr("profNext", { n: (nx.min - s.followers).toLocaleString(), name: tr("lvName")[nx.id] })) + (z ? " · " + esc(tr("profUnlock", { z })) : "") : esc(tr("profMax"))}</p></div>
+      <p class="muted">${p.gate ? esc(p.gate) : nx ? esc(tr("profNext", { n: (nx.min - s.followers).toLocaleString(), name: tr("lvName")[nx.id] })) + (z ? " · " + esc(tr("profUnlock", { z })) : "") : esc(tr("profMax"))}</p></div>
       ${posts}`;
   }
 

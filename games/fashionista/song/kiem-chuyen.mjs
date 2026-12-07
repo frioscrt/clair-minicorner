@@ -1,0 +1,101 @@
+// Kiểm bằng máy cờ nhớ chuyện (song/chuyen.js) + chuỗi Chapter 1 (song/nhiem-vu.js): node games/fashionista/song/kiem-chuyen.mjs
+// Chạy cả chapter trên lớp tính (không màn hình): thắng ngày 1, và thua ngày 1 rồi đấu lại.
+// Có một ca cố ý sai ở cuối: máy kiểm phải bắt được nó, nếu không thì chính máy kiểm hỏng.
+import * as S from "./chuyen.js";
+import * as Q from "./nhiem-vu.js";
+
+let ok = 0, bad = 0, caught = false;
+function eq(name, got, want, mustFail = false) {
+  const g = JSON.stringify(got), w = JSON.stringify(want), pass = g === w;
+  if (mustFail) { if (!pass) caught = true; else console.log("  MÁY KIỂM HỎNG: ca cố ý sai lại đúng:", name); return; }
+  if (pass) ok++; else { bad++; console.log("  SAI:", name, "\n    ra  ", g, "\n    cần ", w); }
+}
+
+// ---------- điều kiện ----------
+const base = (o = {}) => ({ story: S.defaultStory(), lv: 1, day: 3, min: 600, weekday: 2, season: "spring", done: () => false, chapterDone: () => false, hearts: () => 0, ...o });
+let st = S.setFlag(S.defaultStory(), "a", 2);
+eq("flag + dayAfter + sameDay", [S.check({ flag: "a" }, base({ story: st })), S.check({ dayAfter: "a" }, base({ story: st })), S.check({ sameDay: "a" }, base({ story: st, day: 2 })), S.check({ dayAfter: "a" }, base({ story: st, day: 2 }))], [true, true, true, false]);
+eq("notFlag, mảng cờ", [S.check({ notFlag: "b" }, base({ story: st })), S.check({ flag: ["a", "b"] }, base({ story: st }))], [true, false]);
+eq("lv, after, weekday, season, hearts", [S.check({ lv: 2 }, base()), S.check({ after: 600 }, base()), S.check({ weekday: [2] }, base()), S.check({ season: ["winter"] }, base()), S.check({ hearts: { mira: 3 } }, base({ hearts: () => 3 }))], [false, true, true, false, true]);
+eq("any", S.check({ any: [{ lv: 5 }, { flag: "a" }] }, base({ story: st })), true);
+eq("khoá gõ sai thì không đúng", S.check({ flg: "a" }, base({ story: st })), false);
+eq("cờ NPC", S.check({ npcFlag: { mira: "x" } }, base({ story: S.setNpcFlag(S.defaultStory(), "mira", "x", 4) })), true);
+eq("ván sạch: cleanStory bỏ rác", S.cleanStory({ g: { a: 3, b: "x", c: -2 }, npc: { kai: { z: 1 } }, convo: { id: "nope", at: 1 } }), { v: 1, g: { a: 3 }, npc: { kai: { z: 1 } }, convo: null });
+eq("ván chưa có cờ thì không ghi", S.storyUsed(S.defaultStory()), false);
+
+// ---------- NPC nhắc chuyện ----------
+let s2 = S.noteEvent(S.defaultStory(), { type: "duel", rival: "coco", win: true }, 5);
+eq("thắng Coco → cờ", [S.flag(s2, "beat_coco"), S.flag(s2, "runwayWin")], [5, 5]);
+const r1 = S.remarkFor(s2, "mira", 6);
+eq("Mira nhắc chuyện thắng hôm sau", r1 && r1.id, "runwayWin");
+eq("nhắc một lần thôi", S.remarkFor(r1.story, "mira", 6), null);
+eq("quá 1 ngày thì thôi nhắc", S.remarkFor(s2, "kai", 7), null);
+
+// ---------- câu thoại có điều kiện ----------
+const sc = S.sayIfFor(S.defaultStory(), "rose", base({ chapterDone: (n) => n === 1, day: 4 }));
+eq("Rose nói câu sau Chapter 1", sc && sc.id, "roseCh1");
+eq("nói một lần thôi", S.sayIfFor(sc.story, "rose", base({ chapterDone: (n) => n === 1 })), null);
+eq("chưa xong chapter thì chưa nói", S.sayIfFor(S.defaultStory(), "rose", base()), null);
+
+// ---------- tin nhắn theo truyện ----------
+let c = S.startConvo(S.defaultStory(), "coco1"), sent = [];
+for (let i = 0; i < 3; i++) { const r = S.convoStep(c); c = r.story; sent.push(r.msg.id); }
+eq("Coco nhắn 3 tin rồi tới lượt Lina", [sent, S.convoNext(c)], [["coco1", "coco2", "coco3"], { who: "me", id: "cocoMe" }]);
+const fin = S.convoStep(c);
+eq("Lina đáp xong thì hết cuộc nhắn", [fin.done, fin.story.convo], ["coco1", null]);
+eq("mọi mã tin trong CONVOS có số", Object.values(S.CONVOS).every((C) => C.lines.every(([, id]) => S.msgNo(id) >= 0)), true);
+
+// ---------- cả Chapter 1 trên lớp tính ----------
+// mô phỏng: game báo việc → report + noteEvent; chuyện tự xảy ra (TRIGGERS) chạy ngay; Lina nhận mọi việc mới tới.
+function play(loseFirst) {
+  let q = Q.defaultQuests(), s = S.defaultStory(), day = 1, min = 8 * 60;
+  const ctx = () => ({ story: s, lv: 1, day, min, weekday: 1, season: "spring", done: (id) => q.done.includes(id), chapterDone: () => false, hearts: () => 0 });
+  const ok = (w) => S.check(w, ctx());
+  const scenes = [];
+  const tick = () => {
+    for (let k = 0; k < 6; k++) {
+      for (const t of S.dueTriggers(s, ctx())) {
+        if (t.convo && s.convo) continue;
+        s = S.setFlag(s, "t_" + t.id, day);
+        if (t.convo) { s = S.startConvo(s, t.convo); while (s.convo) { const r = S.convoStep(s); s = r.story; if (r.done) { s = S.setFlag(s, "convo_" + r.done, day); if (S.CONVOS[r.done].end) s = S.setFlag(s, S.CONVOS[r.done].end, day); if (r.done === "book") ev({ type: "hire" }); ev({ type: "msg", id: r.done }); } } }
+      }
+      if (Q.pending(q, 1, day, ok).main) q = Q.accept(q, 1, day, ok).q;
+    }
+  };
+  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const go = (e) => { ev(e); tick(); };
+  tick();
+  go({ type: "talk", npc: "mira" }); go({ type: "dress" }); go({ type: "talk", npc: "mira" });
+  go({ type: "talk", npc: "rose" }); go({ type: "dig", place: "boutique" });
+  go({ type: "talk", npc: "kai" }); go({ type: "shoot" }); go({ type: "post" });
+  go({ type: "go", place: "runway" }); go({ type: "duel", rival: "coco", win: !loseFirst });
+  go({ type: "go", place: "home" }); go({ type: "sleep" });
+  day = 2; tick();
+  if (loseFirst) go({ type: "duel", rival: "coco", win: false });   // thua tiếp ngày 2
+  min = 21 * 60; tick();
+  go({ type: "sleep" }); day = 3; min = 8 * 60; tick();
+  go({ type: "shift", job: "cafe" }); go({ type: "buy", place: "boutique" }); go({ type: "dress" }); go({ type: "post" });
+  if (loseFirst) go({ type: "duel", rival: "coco", win: true });    // ngày 3 mới thắng
+  return { q, s, scenes, done: Q.mainsDone(q, 1) && S.check(S.chapterOf(1).need, ctx()) };
+}
+const W = play(false);
+eq("thắng ngày 1: xong chapter", W.done, true);
+eq("thắng ngày 1: không có việc đấu lại", W.q.done.includes("c1Rematch"), false);
+eq("thắng ngày 1: cảnh thoại đúng thứ tự", W.scenes, ["c1Dressed", "c1KaiShot", "c1Judges", "c1CocoWin", "c1Paid", "c1RoseBuy"]);
+eq("thắng ngày 1: đã nhận ca + mở làm thêm", [!!S.flag(W.s, "jobsOpen"), S.flag(W.s, "c1Booked")], [true, 2]);
+eq("tối ngày 2 Lina nhắc mình đi ngủ", !!S.flag(W.s, "t_c1Bed"), true);
+const L = play(true);
+eq("thua: xong hết việc chính mà chapter vẫn chưa xong tới khi thắng", L.done, true);
+eq("thua: có đấu lại và xong việc đấu lại", L.q.done.includes("c1Rematch"), true);
+eq("thua: cảnh thua diễn 2 lần (ngày 1, ngày 2) rồi cảnh thắng", L.scenes.filter((x) => x.startsWith("c1Coco")), ["c1CocoLose", "c1CocoLose", "c1CocoWin"]);
+const L2 = (() => { const r = play(true); return r; })();
+eq("thua: trước trận thắng thì chưa xong chapter", (() => { const q = { ...L2.q, done: L2.q.done.filter((id) => id !== "c1Rematch") }; return S.check(S.chapterOf(1).need, { story: S.cleanStory({ g: { lost_coco: 2 } }), done: () => true }); })(), false);
+
+// ván cũ đã qua cấp 2 trước khi có Chapter 1: xong hết việc cấp 1
+const old = Q.catchUp({ ...Q.defaultQuests(), done: ["lv1Mira", "lv1Rose", "lv1Kai", "lv1Post"] }, 2);
+eq("ván cũ cấp 2: mọi việc cấp 1 coi như xong", Q.mainsDone(old, 1), true);
+eq("ván cũ cấp 1 giữ nguyên", Q.catchUp({ ...Q.defaultQuests(), done: ["lv1Mira"] }, 1).done, ["lv1Mira"]);
+
+eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
+console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);
+if (bad || !caught) process.exitCode = 1;
