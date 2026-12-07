@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
 // src: lấy hình gì. bg: màu nền, sh: màu bóng đổ (cùng sắc nền, đậm hơn).
-export const GAMES = {
+const GAMES0 = {
   "fashionista":   { src: { lina: true },                                              bg: "#ffd3de", sh: "#f0a8bc" },
   "your-idol":     { src: { mod: "/games/fashionista/song/icon-hud.js", key: "ICONS", id: "phone", pal: "own" }, bg: "#fff0b8", sh: "#f0cf78" },
   "lumis-cafe":    { src: { drink: "latte" },                                          bg: "#cdeff0", sh: "#8fd0d4" },
@@ -18,6 +18,8 @@ export const GAMES = {
   "lumi-curl":     { src: { mod: "/games/lumi-curl/icon.js", key: "ICONS", id: "cut" },  bg: "#d6f5e8", sh: "#9edcc4" },
 };
 
+// Thử phương án khác mà không ghi đè icon: XEM=/duong/dan.png GAMES='{"lumi-curl":{...}}' node tao-icon.mjs
+export const GAMES = process.env.GAMES ? { ...GAMES0, ...JSON.parse(process.env.GAMES) } : GAMES0;
 const b = await chromium.launch();
 const p = await b.newPage();
 p.on("pageerror", (e) => console.log("Lỗi trang:", e.message));
@@ -104,6 +106,7 @@ const out = await p.evaluate(async (GAMES) => {
   return res;
 }, GAMES);
 const png = (u) => Buffer.from(u.split(",")[1], "base64");
+if (process.env.XEM) { fs.writeFileSync(process.env.XEM, png(out.preview)); await b.close(); process.exit(0); }
 for (const [id, r] of Object.entries(out)) {
   if (id === "preview") continue;
   for (const s of [512, 192, 180, 32]) fs.writeFileSync(`${ROOT}games/${id}/icon-${s}.png`, png(r[s]));
