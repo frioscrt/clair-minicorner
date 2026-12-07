@@ -5,6 +5,8 @@
 import { R, ramp } from "./ve.js";
 import { pixText } from "./pho.js";
 import { LOCKER } from "./pho-5.js";
+import { artOf } from "./ban-ve.js";
+import { boxWaitNew, boxOpenNew } from "./hop-qua-moi.js";
 
 const PINK = ramp("#ff9fb8"), GOLD = ramp("#ffd86b"), GREY = ramp("#c8c8d8");
 // ô tủ có hộp: góc trên trái, rộng 14, cao 13 (khớp lưới 3 × 4 ở pho-5.js)
@@ -34,7 +36,9 @@ function openCell(g, sx, sy) {
   R(g, sx + 14, sy - 1, 3, 15, GREY.b); R(g, sx + 16, sy - 1, 1, 15, GREY.dd); R(g, sx + 15, sy + 6, 1, 1, GREY.dd);
 }
 // hộp đang chờ ở tủ (cam: camera của phố)
-export function drawBoxWaiting(g, cam, now) {
+// b: số thứ tự nhãn trong BRANDS (bản vẽ lại theo tờ 16 tô hộp theo nhãn; bản cũ bỏ qua)
+export function drawBoxWaiting(g, cam, now, b = 0) {
+  if (artOf("goffice") === "new") return boxWaitNew(g, cam, now, b);
   const sx = CELL[0] - cam, sy = CELL[1];
   if (sx < -30 || sx > g.canvas.width + 30) return;
   openCell(g, sx, sy);
@@ -49,7 +53,8 @@ export function drawBoxWaiting(g, cam, now) {
   });
 }
 // cảnh mở hộp: t = ms từ lúc mở; img = ảnh quà (món hoặc xu); coins = số xu (nếu quà là xu)
-export function drawBoxOpen(g, cam, t, img, coins = 0) {
+export function drawBoxOpen(g, cam, t, img, coins = 0, b = 0) {
+  if (artOf("goffice") === "new") return boxOpenNew(g, cam, t, img, coins, b, BOX_OUT, BOX_LID, BOX_END);
   const sx = CELL[0] - cam, sy = CELL[1], cx = sx + 7, top = LOCKER[1] - 10;
   openCell(g, sx, sy);
   const k = Math.min(1, t / BOX_OUT), e = 1 - (1 - k) * (1 - k);
