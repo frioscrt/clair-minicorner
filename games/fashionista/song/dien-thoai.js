@@ -1,9 +1,9 @@
 // Điện thoại của Lina (Đợt 3 phiên 3.3c): hộp tin nhắn + bảng tin Innex. Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
 // Phần nhìn lấy từ Your Idol (song/dien-thoai-ui.js). Ván riêng của Fashionista, không đọc ván Your Idol.
 
-export const PEOPLE = ["mira", "rose", "kai", "juno", "suri", "hazel", "willow", "audrey"];   // juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm); hazel: phiên 3.4
-const POSTERS = ["mira", "rose", "kai", "hazel", "willow", "audrey"];                            // người đăng bài trên Innex (thêm ở cuối để bài của người cũ không đổi)
-export const POSTER_LV = { hazel: 2, willow: 3, audrey: 4 };                                       // bài của bạn ở khu mới chỉ hiện khi Lina tới cấp mở khu đó
+export const PEOPLE = ["mira", "rose", "kai", "juno", "suri", "hazel", "willow", "audrey", "roxy"];   // juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm); hazel: phiên 3.4
+const POSTERS = ["mira", "rose", "kai", "hazel", "willow", "audrey", "roxy"];                            // người đăng bài trên Innex (thêm ở cuối để bài của người cũ không đổi)
+export const POSTER_LV = { hazel: 2, willow: 3, audrey: 4, roxy: 5 };                                       // bài của bạn ở khu mới chỉ hiện khi Lina tới cấp mở khu đó
 export const INBOX_MAX = 60;
 
 // ---------- tin nhắn ----------
@@ -14,8 +14,9 @@ export const INBOX_MAX = 60;
 //   paid (cảm ơn sau ca, n = xu) · noshow (bỏ ca, n = xu phạt)
 // phiên 3.6b: hộp quà nhãn hàng (Audrey nhắn, n = số thứ tự nhãn trong BRANDS của nhan-hang.js):
 //   bAsk (nhãn nhờ đăng bài) · bDone (đăng đạt, hộp có sáng mai) · bBox (sáng nay hộp đã ở tủ)
-export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox"];
-const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox"];   // các tin này mỗi ngày gửi lại được
+// phiên 3.7b: nShow (Roxy báo sáng hôm có đêm diễn, n = số thứ tự chủ đề trong SHOW_THEMES của dem-dien.js)
+export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow"];
+const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow"];   // các tin này mỗi ngày gửi lại được
 export function cleanInbox(a) {
   if (!Array.isArray(a)) return [];
   return a.filter((m) => m && PEOPLE.includes(m.from) && KINDS.includes(m.k) && Number.isFinite(+m.day))
@@ -64,9 +65,11 @@ export const SPOTS = {
   willow: [{ at: "hut", x: 200, h: [10, 16], street: "bbeach" }, { at: "hammock", x: 690, h: [17, 18], street: "bbeach" }, { at: "bonfire", x: 1186, h: [19, 21], street: "bbeach" }],
   // phiên 3.6a: ảnh chụp trên phố Glass Office (song/pho-5.js)
   audrey: [{ at: "kiosk", x: 1100, h: [8, 9], street: "goffice" }, { at: "bench", x: 650, h: [12, 13], street: "goffice" }, { at: "fountain", x: 1392, h: [18, 19], street: "goffice" }],
+  // phiên 3.7a: ảnh chụp trên phố Neon Y2K (song/pho-6.js)
+  roxy: [{ at: "booth", x: 984, h: [15, 17], street: "neon" }, { at: "truck", x: 1268, h: [18, 19], street: "neon" }, { at: "stage", x: 1212, h: [20, 22], street: "neon" }],
 };
-export const SELFIE = { mira: true, rose: true, kai: false, hazel: true, willow: true, audrey: true };
-export const CHANCE = { mira: 0.75, rose: 0.55, kai: 0.7, hazel: 0.6, willow: 0.65, audrey: 0.6 };
+export const SELFIE = { mira: true, rose: true, kai: false, hazel: true, willow: true, audrey: true, roxy: true };
+export const CHANCE = { mira: 0.75, rose: 0.55, kai: 0.7, hazel: 0.6, willow: 0.65, audrey: 0.6, roxy: 0.65 };
 export const CAPTIONS = 3;   // mỗi chỗ có 3 câu (chữ ở chu.js: feedCap[người][chỗ][i])
 
 // số ngẫu nhiên cố định theo hạt (cùng ngày ra cùng bài)

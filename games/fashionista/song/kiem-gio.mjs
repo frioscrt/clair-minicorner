@@ -15,6 +15,8 @@ import * as AU from "./dau-gia.js";
 import * as CH from "./ruong.js";
 import * as NH from "./nhan-hang.js";
 import { GO_SPOTS } from "./pho-5.js";
+import { NY_SPOTS, CURL_DOOR, POP_DOOR } from "./pho-6.js";
+import * as DD from "./dem-dien.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan } from "./may.js";
@@ -593,8 +595,8 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.3c: bài Innex cố định theo ngày", JSON.stringify(postsOn(12)) === JSON.stringify(postsOn(12)), true);
   const all = []; for (let d = 1; d <= 200; d++) all.push(...postsOn(d));
   eq("3.3c: bài đăng đúng chỗ, đúng khung giờ của chỗ đó", all.every((p) => { const sp = SPOTS[p.who].find((s) => s.x === p.x); return sp && p.min >= sp.h[0] * 60 && p.min < sp.h[1] * 60; }), true);
-  eq("3.3c: ai cũng có đăng, mỗi người tối đa 1 bài một ngày (3.4 thêm Hazel, 3.5a Willow, 3.6a Audrey: tối đa 6)", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 6], [true, true]);
-  eq("3.4: bài của Mira, Rose, Kai không đổi khi thêm Hazel", postsOn(12).filter((p) => !["hazel", "willow", "audrey"].includes(p.who)).map((p) => p.who + p.min).join(), "mira705");
+  eq("3.3c: ai cũng có đăng, mỗi người tối đa 1 bài một ngày (3.4 thêm Hazel, 3.5a Willow, 3.6a Audrey, 3.7a Roxy: tối đa 7)", [Object.keys(SPOTS).every((w) => all.some((p) => p.who === w)), Math.max(...Array.from({ length: 200 }, (_, i) => postsOn(i + 1).length)) <= 7], [true, true]);
+  eq("3.4: bài của Mira, Rose, Kai không đổi khi thêm Hazel", postsOn(12).filter((p) => !["hazel", "willow", "audrey", "roxy"].includes(p.who)).map((p) => p.who + p.min).join(), "mira705");
   eq("3.4: bài Hazel chụp ở Vintage Market, chỉ hiện từ cấp 2", [all.filter((p) => p.who === "hazel").every((p) => p.street === "vmarket"), feedAt({ day: 30, min: 1439 }, 30, 1).some((p) => p.who === "hazel"), feedAt({ day: 30, min: 1439 }, 30, 2).some((p) => p.who === "hazel")], [true, false, true]);
   eq("3.3c: bài hôm nay chưa tới giờ thì chưa hiện", feedAt({ day: 30, min: 7 * 60 }).some((p) => p.day === 30), false);
   eq("3.3c: bảng tin chỉ lấy 3 ngày gần nhất, mới nhất lên đầu", (() => { const f = feedAt({ day: 30, min: 23 * 60 }); return [f.every((p) => p.day >= 28), f.every((p, i) => i === 0 || f[i - 1].day * 1440 + f[i - 1].min >= p.day * 1440 + p.min)]; })(), [true, true]);
@@ -828,7 +830,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
 {
   const ce = rivalById("celeste"), D0 = defaultDuels();
   eq("3.6b: Celeste là đối thủ khu Glass Office, mở cấp 4, street, đòi Cool, đề Du lịch", [ce.zone, ce.lv, ce.style, ce.stat, ce.theme], ["goffice", 4, "street", "cool", "travel"]);
-  eq("3.6b: Celeste nối sau Sienna, khung thứ ba của Street Stars", [ALL_RIVALS.map((r) => r.id).slice(5), ZONE_RIVALS.indexOf(ce)], [["margaret", "sienna", "celeste"], 2]);
+  eq("3.6b: Celeste nối sau Sienna, khung thứ ba của Street Stars", [ALL_RIVALS.map((r) => r.id).slice(5, 8), ZONE_RIVALS.indexOf(ce)], [["margaret", "sienna", "celeste"], 2]);
   eq("3.6b: không đối thủ nào khác cùng style hoặc cùng đề với Celeste", ALL_RIVALS.filter((r) => r !== ce && (r.style === ce.style || r.theme === ce.theme)).map((r) => r.id), []);
   eq("3.6b: bộ đồ Celeste toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(ce.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.celeste[k].en && DUEL_LINES.celeste[k].vi) && !!ce.tag.vi], [true, true]);
   eq("3.6b: Lina cấp 3 chưa đấu được Celeste, cấp 4 thì được", [isRivalOpen(D0, "celeste", 3), isRivalOpen(D0, "celeste", 4), openRivals(D0, 4).map((r) => r.id)], [false, true, ["coco", "margaret", "sienna", "celeste"]]);
@@ -862,6 +864,56 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.6b: ván lưu giữ lời nhờ và hộp; ván chưa có lời nhờ không có brand", [sv.brand, "brand" in s0, readSave({ ...s0, brand: { ask: { b: 99, day: 3 }, box: { b: -1, day: 4 }, n: "x" } }).brand], [p1.s, false, undefined]);
   eq("3.6b: tin nhắn nhãn hàng của Audrey lưu được, mỗi lần nhờ một tin riêng", cleanInbox([{ from: "audrey", day: 10, min: 480, k: "bAsk", n: 2 }, { from: "audrey", day: 13, min: 480, k: "bAsk", n: 2 }]).length, 2);
   eq("3.6b: chạm tủ gửi đồ trúng tủ (trước sảnh), chạm cửa kính vẫn là sảnh", [Object.entries(GO_SPOTS).find(([, s]) => 1275 >= s.x0 && 1275 <= s.x1 && 130 >= s.y0)[0], Object.entries(GO_SPOTS).find(([, s]) => 1196 >= s.x0 && 1196 <= s.x1 && 130 >= s.y0)[0]], ["locker", "lobby"]);
+}
+
+// ---- phiên 3.7a: Neon Y2K ----
+{
+  const nz = ZONES.find((z) => z.id === "neon"), cz = ZONES.find((z) => z.id === "curl");
+  eq("3.7a: Neon Y2K mở ở cấp 5, đi tới phố neon, ghim nằm trong khu; chấm Lumi Curl vẫn là lối tắt", [nz.place, zoneOpen(nz, 4), zoneOpen(nz, 5), zoneAt(nz.pin[0], nz.pin[1])?.id, cz.place], ["neon", false, true, "neon", "salon"]);
+  const nc = shopStock("nclothes", 9, CATALOG, 4);
+  eq("3.7a: Pixel Pop luôn style y2k, bán quần áo, đủ món theo cấp", [[1, 2, 5, 13].every((d) => shopStock("nclothes", d, CATALOG).style === "y2k"), nc.codes.map((c) => CATALOG.find((x) => x.code === c)).every((c) => sellsIn("nclothes", c)), nc.codes.length], [true, true, 14]);
+  const rx = npcById("roxy");
+  eq("3.7a: Roxy chiều thứ Hai ở buồng chụp ảnh Neon Y2K, không hiện ở phố khác", [whereIs(rx, { day: 1, min: 960 }), onStreet({ day: 1, min: 960 }, "neon").map((o) => o.npc.id), onStreet({ day: 1, min: 960 }).some((o) => o.npc.id === "roxy")],
+    [{ at: "booth", x: 984, street: "neon" }, ["roxy"], false]);
+  eq("3.7a: Roxy chạng vạng ở xe đồ ăn, tối ở sân khấu; buổi sáng không ra phố; cuối tuần ở sân khấu tới nửa đêm", [whereIs(rx, { day: 2, min: 1140 })?.at, whereIs(rx, { day: 3, min: 1300 })?.at, whereIs(rx, { day: 3, min: 600 }), whereIs(rx, { day: 6, min: 1420 })?.at], ["truck", "stage", null, "stage"]);
+  eq("3.7a: Roxy thích y2k, đủ lời thoại hai thứ tiếng, có trong danh bạ", [rx.likes.includes("y2k"), ["intro", "morning", "afternoon", "evening", "love", "like", "meh", "again", "m5", "m10", "beachDay"].every((k) => LINES.roxy[k]?.en?.length && LINES.roxy[k]?.vi?.length), PEOPLE.includes("roxy")], [true, true, true]);
+  const rw = []; for (let d = 1; d <= 200; d++) rw.push(...postsOn(d).filter((p) => p.who === "roxy"));
+  eq("3.7a: bài Roxy chụp ở Neon Y2K, chỉ hiện từ cấp 5", [rw.length > 30, rw.every((p) => p.street === "neon"), feedAt({ day: 30, min: 1439 }, 30, 4).some((p) => p.who === "roxy"), feedAt({ day: 30, min: 1439 }, 30, 5).some((p) => p.who === "roxy")], [true, true, false, true]);
+  const sn = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 700 }, { place: { where: "nclothes", x: 300 }, shops: { nclothes: shopToday("nclothes", 9, null, CATALOG, 4) } }))));
+  eq("3.7a: lưu ván trong Pixel Pop, mở lại giữ chỗ và kệ", [sn.place.where, sn.place.x, sn.shops.nclothes.codes.length], ["nclothes", 300, 14]);
+  const sy = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 9, min: 1300 }, { place: { where: "neon", x: 1200 } }))));
+  eq("3.7a: lưu ván trên phố Neon Y2K, mở lại giữ chỗ", [sy.place.where, sy.place.x], ["neon", 1200]);
+  const hit = (x, y) => Object.entries(NY_SPOTS).find(([, s]) => x >= s.x0 && x <= s.x1 && y >= s.y0)?.[0];
+  eq("3.7a: chạm toà Lumi Curl vào salon, cửa Pixel Pop vào tiệm, sân khấu, xe đồ ăn", [hit(CURL_DOOR, 120), hit(POP_DOOR, 120), hit(1156, 130), hit(1360, 100), hit(20, 140)], ["salon", "nclothes", "stage", "truck", "nmap"]);
+}
+
+// ---- phiên 3.7b: đối thủ khu Nova + đêm diễn ở sân khấu Neon Y2K ----
+{
+  const nv = rivalById("nova"), D0 = defaultDuels();
+  eq("3.7b: Nova là đối thủ khu Neon Y2K, mở cấp 5, sporty, đòi Sweet, đề Thể thao, khung thứ tư", [nv.zone, nv.lv, nv.style, nv.stat, nv.theme, ZONE_RIVALS.indexOf(nv), ZONE_RIVALS.length <= ZONE_SLOTS], ["neon", 5, "sporty", "sweet", "sports", 3, true]);
+  eq("3.7b: không đối thủ nào khác cùng style hoặc cùng đề với Nova", ALL_RIVALS.filter((r) => r !== nv && (r.style === nv.style || r.theme === nv.theme)).map((r) => r.id), []);
+  eq("3.7b: bộ đồ Nova toàn món có trong kho, đủ lời hai thứ tiếng", [Object.entries(nv.look).every(([k, v]) => !v || typeof v !== "object" || !v.id || k === "hair" || CATALOG.some((c) => c.slot === k && c.id === v.id)), ["hi", "win", "lose"].every((k) => DUEL_LINES.nova[k].en && DUEL_LINES.nova[k].vi)], [true, true]);
+  eq("3.7b: Lina cấp 4 chưa đấu được Nova, cấp 5 thì được", [isRivalOpen(D0, "nova", 4), isRivalOpen(D0, "nova", 5)], [false, true]);
+  eq("3.7b: hạt giống quà của Margaret, Sienna, Celeste không đổi", [5, 6, 7].map((i) => prizeFor(ALL_RIVALS[i], 6, new Set(), CATALOG)), [0, 1, 2].map((i) => prizeFor(ZONE_RIVALS[i], 6, new Set(), CATALOG)));
+  // đêm diễn
+  const days = Array.from({ length: 70 }, (_, i) => i + 1), shows = days.filter(DD.isShowDay);
+  eq("3.7b: đêm diễn thứ Tư, thứ Sáu, thứ Bảy (3 đêm mỗi tuần)", [shows.length, shows.every((d) => [2, 4, 5].includes(dateOf(d).weekday))], [30, true]);
+  eq("3.7b: chủ đề cố định theo ngày, thuộc danh sách, hai đêm liền nhau không trùng, ngày thường không có", [shows.every((d) => DD.SHOW_THEMES.includes(DD.showTheme(d)) && DD.showTheme(d) === DD.showTheme(d)), shows.every((d, i) => i === 0 || DD.showTheme(d) !== DD.showTheme(shows[i - 1])), days.filter((d) => !DD.isShowDay(d)).every((d) => DD.showTheme(d) === null), new Set(shows.map(DD.showTheme)).size], [true, true, true, 4]);
+  eq("3.7b: đêm diễn tới tính từ ngày thường", [DD.isShowDay(DD.nextShow(1)), DD.nextShow(shows[0]) === shows[0]], [true, true]);
+  const d = shows[0], th = DD.showTheme(d), pool = CATALOG.filter((c) => c.slot !== "hair" && (c.themes || []).includes(th) && !(c.styles || []).some((x) => x === "fantasy" || x === "seasonal"));
+  const bySlot = {}; for (const c of pool) if (!bySlot[c.slot]) bySlot[c.slot] = c;
+  const two = Object.values(bySlot).slice(0, 2), look2 = Object.fromEntries(two.map((c) => [c.slot, { id: c.id }])), look1 = Object.fromEntries(two.slice(0, 1).map((c) => [c.slot, { id: c.id }]));
+  eq("3.7b: đếm món hợp chủ đề, không tính tóc", [DD.matchCount(look2, th, CATALOG), DD.matchCount({ ...look2, hair: { id: "long" } }, th, CATALOG), DD.matchCount(look1, th, CATALOG)], [2, 2, 1]);
+  const N0 = DD.defaultNight(), own = new Set(), R = (n, day, min, lv, lk) => DD.perform(n, day, min, lv, lk, 100, own, CATALOG);
+  const ok = R(N0, d, 21 * 60, 5, look2);
+  eq("3.7b: đủ món, đúng giờ, cấp 5 thì diễn được, nhận 1 món giới hạn chưa có, ghi đêm diễn", [ok.ok, ok.night.day, ok.prize.kind, ok.owned.has(ok.prize.code), CATALOG.some((c) => c.code === ok.prize.code && c.slot !== "hair" && ((c.styles || []).some((x) => x === "fantasy" || x === "seasonal") || (c.themes || []).includes("halloween")))], [true, d, "item", true, true]);
+  eq("3.7b: lý do không diễn được", [R(N0, d, 21 * 60, 4, look2).why, R(N0, d + ([2, 4, 5].includes(dateOf(d + 1).weekday) ? 2 : 1), 21 * 60, 5, look2).why, R(N0, d, 19 * 60 + 59, 5, look2).why, R(N0, d, 23 * 60, 5, look2).why, R(ok.night, d, 21 * 60, 5, look2).why, R(N0, d, 21 * 60, 5, look1).why], ["lv", "noShow", "early", "late", "done", "few"]);
+  eq("3.7b: diễn không sửa đồ đã có cũ; quà cố định theo ngày", [own.size, DD.showPrize(d, th, own, CATALOG).code === ok.prize.code], [0, true]);
+  const allLim = new Set(CATALOG.filter((c) => c.slot !== "hair").map((c) => c.code)), rc = DD.perform(N0, d, 21 * 60, 5, look2, 100, allLim, CATALOG);
+  eq("3.7b: có hết đồ giới hạn thì bù xu", [rc.prize, rc.coins], [{ kind: "coins", n: DD.SHOW_FALLBACK }, 100 + DD.SHOW_FALLBACK]);
+  const sv = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: d, min: 1300 }, { night: ok.night })))), s0 = makeSave({}, [], { day: 2, min: 700 }, {});
+  eq("3.7b: ván lưu giữ đêm diễn; ván chưa diễn không có night", [sv.night, "night" in s0, readSave({ ...s0, night: { day: "x" } }).night], [{ day: d }, false, undefined]);
+  eq("3.7b: tin Roxy báo đêm diễn lưu được", cleanInbox([{ from: "roxy", day: d, min: 480, k: "nShow", n: 1 }]).map((m) => m.k), ["nShow"]);
 }
 
 const real = { pass, fail };
