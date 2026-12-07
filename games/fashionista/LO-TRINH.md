@@ -73,11 +73,11 @@ Gặp Hazel, Yena (Velvet Attic), Daizy (Tick Tock Shoes), áp phích Margaret, 
 
 - [x] C2.1 Viết nháp Chapter 2 (Clair duyệt hết 08/12): tên "Old Things, New Eyes"; thua Margaret thì hôm sau đấu lại tới khi thắng; ngày ca đầu ở Lumi Boutique có lựa chọn sạp Hazel / ca Rose / nhờ Mira (cách nào cũng mất); cảnh mở đầu chiếu sáng hôm sau khi lên cấp 2
 - [ ] C2.2 Cảnh mở đầu Chapter 2
-- [ ] C2.3 Dựng chuỗi main quest Chapter 2
+- [ ] C2.3 Dựng chuỗi main quest Chapter 2. **Phần 1 xong (07/12, Clair chọn làm trước C2.2):** Đoạn 2–8 (Hazel, Yena/Daizy, Margaret + đấu lại, phiên đấu giá đầu, Rose nhận làm ca, lựa chọn sạp Hazel / ca Rose / nhờ Mira, ca đầu + căn nhà 4.500) và L.4 (giá nhà 4.500 + dòng để dành trong app Nhiệm vụ). Tạm hết chapter sau Đoạn 8. Còn: Đoạn 1 (cần 5.1, 5.2, L.3), Đoạn 9 (cần L.5), cảnh mở đầu C2.2 chiếu trước chuỗi.
 - [ ] 5.1 Quầy gọi món ở Lumis Café khi Lina là khách (khác lúc đi làm ca). Mua xong món vào túi đồ.
 - [ ] 5.2 Buff trong ngày, icon buff hiện ở thanh trên.
 - [ ] L.3 **Túi đồ chung**, làm cùng 5.1: một túi cho món cà phê, hoa, hạt, quà tặng (sau này món nào dùng được cũng vào đây). Thiết kế để vườn và tặng quà dùng lại, không làm túi thứ hai.
-- [ ] L.4 **Mục tiêu mua nhà**: đoạn Madame Rose trong chuỗi Chapter 2 + dòng "Để dành mua nhà: x / 4.500" trong app Nhiệm vụ (mua xong thì mất). **Giá nhà đổi 1.500 → 4.500 xu** (Clair 07/12; `HOUSE_PRICE` ở `song/nha.js`, bảng FOR SALE tự theo). Ván đã mua nhà giữ nguyên.
+- [x] L.4 (07/12, cùng C2.3 phần 1) **Mục tiêu mua nhà**: đoạn Madame Rose trong chuỗi Chapter 2 + dòng "Để dành mua nhà: x / 4.500" trong app Nhiệm vụ (mua xong thì mất). **Giá nhà đổi 1.500 → 4.500 xu** (Clair 07/12; `HOUSE_PRICE` ở `song/nha.js`, bảng FOR SALE tự theo). Ván đã mua nhà giữ nguyên.
 - [ ] L.5 **Sạp vải ở Vintage Market** (Clair 07/12): sạp nhỏ trên phố Vintage Market bán vải màu hiếm + 1 bản vẽ mỗi ngày, dùng lại kiểu phòng tiệm có sẵn. Cần tờ ChatGPT trước. Người đứng sạp: **Wren**, NPC mới tự nhuộm vải (Clair chốt 08/12). Bán gì cụ thể, giá: chốt lúc làm. Không làm "rập may" thành món riêng.
 
 ### Chapter 3 · Boho Beach (cấp 3)

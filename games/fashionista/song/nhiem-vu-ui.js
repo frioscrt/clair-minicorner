@@ -198,5 +198,6 @@ export function questAppView(d, tr, fabricName) {
   const daily = d.daily.length ? `<div class="qsec">${esc(tr("qDaily"))}</div>${d.daily.map(card).join("")}` : "";
   const streak = d.streak.show ? `<div class="qsec">${esc(tr("qStreakT"))}</div><div class="qstreak">${Array.from({ length: d.streak.all }, (_, i) => qic(i < d.streak.cells ? "heart" : "heartO")).join("")}${qic("gift7")}</div><p class="muted">${esc(tr("qStreakP"))}</p>` : "";
   const none = !offer && !main && !daily ? `<div class="hint c">${esc(tr("qNone"))}</div>` : "";
-  return `<div class="ppad qapp">${offer}${main}${daily}${none}${streak}</div>`;
+  const save = d.save ? `<div class="qsec">${qic("bag")} ${esc(d.save)}</div>` : "";   // L.4: để dành mua nhà (Chapter 2)
+  return `<div class="ppad qapp">${offer}${main}${save}${daily}${none}${streak}</div>`;
 }

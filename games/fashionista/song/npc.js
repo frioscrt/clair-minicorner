@@ -286,7 +286,8 @@ LINES.hazel = {
   meh: { en: ["Very new and shiny! The opposite of my stall, haha.", "Hmm, have you tried a beret? Everyone looks good in a beret."], vi: ["Mới tinh, bóng loáng! Ngược hẳn với sạp tớ, haha.", "Hừm, cậu thử đội mũ nồi chưa? Ai đội mũ nồi cũng xinh."] },
   again: { en: ["Back already? I haven't found anything new yet!", "Want to hear the gramophone again?"], vi: ["Quay lại rồi hả? Tớ chưa kịp tìm thêm món mới!", "Nghe lại cái máy hát không?"] },
   m5: { en: ["I saved this old brooch for you. Just kidding… or am I?"], vi: ["Tớ để dành cái ghim cài áo cổ này cho cậu. Đùa thôi… mà chắc không đùa đâu."] },
-  m10: { en: ["When the auction house opens, let's go together. I'll teach you how to bid!"], vi: ["Khi nào nhà đấu giá mở, mình đi chung nha. Tớ chỉ cậu cách trả giá!"] },
+  // Chapter 2: Hazel đã dẫn Lina đi phiên đầu nên câu cũ ("khi nào nhà đấu giá mở…") đổi. Câu TẠM, chờ Clair duyệt.
+  m10: { en: ["Remember your first auction? I still laugh thinking about Miss Finch's face."], vi: ["Còn nhớ phiên đấu giá đầu tiên không? Nghĩ tới mặt Miss Finch là tớ vẫn còn cười."] },
 };
 
 LINES.willow = {

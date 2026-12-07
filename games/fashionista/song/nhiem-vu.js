@@ -84,6 +84,53 @@ export const MAIN = [
       { on: "dress" },
       { on: "post" },
     ] },
+  // ---------- Cấp 2 = Chapter 2 "Old Things, New Eyes" (Clair duyệt thoại 08/12, bản chốt ở thư mục dự án fashionista/chapter-2/nhap-chapter-2.md) ----------
+  // C2.3 phần 1 (Clair chọn 07/12): dựng Đoạn 2–8. Đoạn 1 (thực đơn mới của Mira, cần 5.1/5.2/L.3) và Đoạn 9 (sạp vải Wren, L.5) chèn sau.
+  // Đoạn 2: Vintage Market, gặp Hazel ở sạp (thứ Hai chợ nghỉ: chờ ngày chợ mở) → Velvet Attic → Tick Tock Shoes → mua một món vintage
+  { id: "c2Hazel", kind: "main", lv: 2, reward: { coins: 60, fans: 30 }, when: { weekday: [1, 2, 3, 4, 5, 6] },
+    steps: [
+      { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 200 }, after: "c2Market" },
+      { on: "talk", match: { npc: "hazel" }, aim: { npc: "hazel" } },
+    ] },
+  { id: "c2Shops", kind: "main", lv: 2, reward: { coins: 80, fans: 40 },
+    steps: [
+      { on: "go", match: { place: "vclothes" }, aim: { place: "vclothes" }, after: "c2Yena" },
+      { on: "go", match: { place: "vshoes" }, aim: { place: "vshoes" }, after: "c2Daizy" },
+      { on: "buy", match: { place: ["vclothes", "vshoes"] } },   // câu Lina nghĩ sau món đầu tiên = think của c2Margaret
+    ] },
+  // Đoạn 4: ra phố gặp Margaret (xong thì Margaret đăng Innex, Mira nhắn: TRIGGERS c2Marg) → Lumi Runway
+  { id: "c2Margaret", kind: "main", lv: 2, reward: { coins: 30, fans: 20 },
+    steps: [
+      { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 648 }, after: "c2Margaret" },
+    ] },
+  { id: "c2Duel", kind: "main", lv: 2, reward: { coins: 60, fans: 40 }, when: { flag: "convo_marg" },
+    steps: [
+      { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 } },
+      { on: "duel", match: { rival: "margaret" }, aim: { place: "runway", x: 230 }, afterWin: "c2MargWin", afterLose: "c2MargLose" },
+    ] },
+  // thua Margaret: hôm sau đấu lại tới khi thắng (như Coco)
+  { id: "c2Rematch", kind: "main", lv: 2, side: true, reward: { coins: 50, fans: 30 },
+    when: { flag: "lost_margaret", notFlag: "beat_margaret", dayAfter: "lost_margaret" },
+    steps: [
+      { on: "duel", match: { rival: "margaret", win: true }, aim: { place: "runway", x: 230 }, afterWin: "c2MargWin", afterLose: "c2MargLose" },
+    ] },
+  // Đoạn 5: phiên đấu giá đầu tiên với Hazel (trả giá hay bỏ đều tính là xong)
+  { id: "c2Auction", kind: "main", lv: 2, reward: { coins: 60, fans: 30 },
+    steps: [
+      { on: "go", match: { place: "auction" }, aim: { place: "auction" }, after: "c2AuHall" },
+      { on: "auction", aim: { place: "auction" }, afterWin: "c2AuWin", afterLose: "c2AuLose" },
+    ] },
+  // Đoạn 6: Madame Rose nhận Lina làm ca chiều ở Lumi Boutique (nhận ca trong app Làm thêm / nhắn Rose)
+  { id: "c2Rose", kind: "main", lv: 2, reward: { coins: 40, fans: 20 },
+    steps: [
+      { on: "talk", match: { npc: "rose" }, aim: { npc: "rose" } },
+      { on: "book", match: { job: "boutique" } },
+    ] },
+  // Đoạn 7–8: sáng hôm ca đầu Hazel nhắn nhờ trông sạp (lựa chọn: TRIGGERS c2Sos) → ca đầu → Rose trả lương, nhắc căn nhà ở Maple Lane
+  { id: "c2Shift", kind: "main", lv: 2, reward: { coins: 0, fans: 30 }, when: { dayAfter: "book_boutique" },
+    steps: [
+      { on: "shift", match: { job: "boutique" }, aim: { place: "boutique", x: 122 }, after: "c2Paid" },
+    ] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
@@ -245,7 +292,8 @@ function advance(def, p, ev) {
   return { p: next, moved: true, finished: next.step >= def.steps.length, passed: step };
 }
 // cảnh thoại sau bước vừa xong (theo thắng/thua nếu là trận đấu): mã cảnh | null
-export const sceneAfter = (step, ev) => (!step ? null : ev.type === "duel" && (step.afterWin || step.afterLose) ? (ev.win ? step.afterWin : step.afterLose) || null : step.after || null);
+// afterWin / afterLose: trận đấu (win) hoặc phiên đấu giá (won)
+export const sceneAfter = (step, ev) => (!step ? null : (step.afterWin || step.afterLose) ? ((ev.win ?? ev.won) ? step.afterWin : step.afterLose) || null : step.after || null);
 
 // Game báo một việc vừa xảy ra. Trả { q, moved: bool, finished: [{ quest, kind, reward }], big: quà lớn | null, scenes: [mã cảnh] }.
 // Thưởng chỉ báo ra; game tự cộng (xu, follower, vải) và tự ghi ván.

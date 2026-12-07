@@ -11,7 +11,8 @@
 //   flag / notFlag: cờ (một tên hoặc mảng tên) đã bật / chưa bật · dayAfter: cờ đã bật từ hôm trước trở về trước
 //   sameDay: cờ bật đúng hôm nay · after: giờ hiện tại (phút trong ngày) từ mốc này trở đi
 //   done / notDone: main quest đã xong / chưa xong (id hoặc mảng id) · hearts: { npc: số tim ít nhất }
-//   npcFlag / notNpcFlag: { npc: tên cờ } · weekday: [0 Chủ nhật … 6 thứ Bảy] · season: ["spring", …]
+//   npcFlag / notNpcFlag: { npc: tên cờ } · weekday: [0 thứ Hai … 6 Chủ nhật] · season: ["spring", …]
+//   before: giờ hiện tại (phút trong ngày) trước mốc này · at: Lina đang đứng ở chỗ này (id chỗ, một tên hoặc mảng)
 
 export const defaultStory = () => ({ v: 1, g: {}, npc: {}, convo: null });
 const num = (v) => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0);
@@ -37,7 +38,7 @@ export const npcFlag = (s, id, k) => (s.npc[id] && s.npc[id][k]) || 0;
 export const setNpcFlag = (s, id, k, v = 1) => ({ ...s, npc: { ...s.npc, [id]: { ...(s.npc[id] || {}), [k]: Math.max(1, num(v)) } } });
 
 // ---------- điều kiện ----------
-// ctx = { story, lv, day, min, weekday, season, done(id), chapterDone(n), hearts(id) }
+// ctx = { story, lv, day, min, weekday, season, done(id), chapterDone(n), hearts(id), place }
 const all = (v) => (Array.isArray(v) ? v : [v]);
 export function check(when, ctx) {
   if (!when) return true;
@@ -55,6 +56,8 @@ export function check(when, ctx) {
       case "dayAfter": ok = all(v).every((x) => f(x) && f(x) < ctx.day); break;
       case "sameDay": ok = all(v).every((x) => f(x) === ctx.day); break;
       case "after": ok = ctx.min >= v; break;
+      case "before": ok = ctx.min < v; break;
+      case "at": ok = all(v).includes(ctx.place); break;
       case "done": ok = all(v).every((x) => ctx.done(x)); break;
       case "notDone": ok = all(v).every((x) => !ctx.done(x)); break;
       case "hearts": ok = Object.entries(v).every(([id, n]) => ctx.hearts(id) >= n); break;
@@ -79,6 +82,7 @@ export function noteEvent(s, ev, day) {
   }
   if (ev.type === "post") { o = setFlag(o, "posted", day); if (ev.hit) o = setFlag(o, "hotPost", day); }
   if (ev.type === "shift" && ev.job) o = setFlag(o, "shift_" + ev.job, day);
+  if (ev.type === "book" && ev.job) o = setFlag(o, "book_" + ev.job, day);   // Chapter 2: nhận ca ở Lumi Boutique
   if (ev.type === "sleep") o = setFlag(o, "slept", day);
   if (ev.type === "house") o = setFlag(o, "house", day);
   return o;
@@ -105,6 +109,8 @@ export function remarkFor(s, npc, day) {
 // NPC nói thêm câu này khi điều kiện when đúng (cấp, chapter, cờ, mức thân, thứ, mùa…), mỗi câu một lần (cờ NPC "said_<id>").
 // Chữ ở song/chu-chuyen.js: sayIf[id]. Hai câu đầu là mẫu Claude viết tạm, chờ Clair duyệt; chapter sau thêm vào đây.
 export const SAY_IF = [
+  // Chapter 2 Đoạn 7: hôm sau lựa chọn, Hazel nhắc lại (A: lỡ rương váy)
+  { id: "hazelTrunkA", npc: "hazel", when: { flag: "c2A", dayAfter: "c2A" } },
   { id: "roseCh1", npc: "rose", when: { chapter: 1 } },
   { id: "kaiHearts3", npc: "kai", when: { hearts: { kai: 3 }, flag: "beat_coco" } },
 ];
@@ -120,17 +126,39 @@ export const STORY_MSGS = [
   "coco1", "coco2", "coco3", "cocoMe",
   "inc1", "incMe1", "inc2", "inc3", "incMe2", "inc4", "inc5", "inc6", "incMe3",
   "bookMe", "book1", "book2",
+  // Chapter 2
+  "mg1", "mg2", "mgMe", "mg3",
+  "sos1", "sos2", "sos3", "sosA1", "sosA2", "sosB1", "sosB2", "sosBRose", "sosC1", "sosC2", "sosC3",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
 // Cuộc nhắn: with = người nhắn với Lina; lines = [người nói ("me" = Lina, chạm câu soạn sẵn để gửi), mã tin].
 // start: "npc" = người kia nhắn trước (báo thông báo); "me" = Lina mở lời (câu đáp hiện sẵn trong khung chat).
 // end: cờ bật khi xong. book: câu của Lina kiêm nhận ca ở tiệm đó (Chapter 1: ca đầu ở quán Mira).
+// Lựa chọn (Chapter 2 Đoạn 7): dòng ["me", [mã câu 1, mã câu 2, …]] = Lina chọn một câu; choice[i] = cuộc nhắn đi tiếp theo câu đã chọn
+//   (có thể với người khác, vd. nhờ Mira). also: [người, mã] = tin Lina gửi thêm cho người đó khi cuộc nhắn xong (nhánh B nhắn Rose).
 export const CONVOS = {
   coco1: { with: "coco", lines: [["coco", "coco1"], ["coco", "coco2"], ["coco", "coco3"], ["me", "cocoMe"]] },
   income: { with: "mira", lines: [["mira", "inc1"], ["me", "incMe1"], ["mira", "inc2"], ["mira", "inc3"], ["me", "incMe2"], ["mira", "inc4"], ["mira", "inc5"], ["mira", "inc6"], ["me", "incMe3"]], end: "jobsOpen" },
   book: { with: "mira", start: "me", lines: [["me", "bookMe"], ["mira", "book1"], ["mira", "book2"]], book: "cafe", end: "c1Booked" },
+  // Chapter 2
+  marg: { with: "mira", lines: [["mira", "mg1"], ["mira", "mg2"], ["me", "mgMe"], ["mira", "mg3"]] },
+  sos: { with: "hazel", lines: [["hazel", "sos1"], ["hazel", "sos2"], ["hazel", "sos3"], ["me", ["sosA1", "sosB1", "sosC1"]]], choice: ["sosA", "sosB", "sosC"] },
+  sosA: { with: "hazel", start: "me", lines: [["me", "sosA1"], ["hazel", "sosA2"]], end: "c2A" },
+  sosB: { with: "hazel", start: "me", lines: [["me", "sosB1"], ["hazel", "sosB2"]], also: ["rose", "sosBRose"], end: "c2B" },
+  sosC: { with: "mira", start: "me", lines: [["me", "sosC1"], ["mira", "sosC2"], ["mira", "sosC3"]], end: "c2C" },
 };
+// Chapter 2 Đoạn 7, số tạm chờ Clair duyệt: nhánh B nhảy đồng hồ tới 13:00 (trông sạp tới lúc Hazel về); nhánh C trả tiền một cái bánh kem cho Mira
+// (quầy gọi món 5.1 chưa có nên trừ xu ngay lúc Mira nhận lời). Tim: A Hazel −1; B Hazel +1, Rose −1.
+export const C2_STALL_UNTIL = 13 * 60, C2_CAKE = 60;
+export const C2_HEARTS = { c2A: { hazel: -1 }, c2B: { hazel: 1, rose: -1 }, c2C: {} };
+// Lina chọn câu thứ i ở dòng lựa chọn: bật cờ "pick_<cuộc nhắn>" = i + 1, chuyển sang cuộc nhắn của câu đó. Trả story mới | null nếu không phải lúc chọn.
+export function convoChoose(s, i) {
+  const c = s.convo; if (!c) return null;
+  const C = CONVOS[c.id], L = C.lines[c.at];
+  if (!L || L[0] !== "me" || !Array.isArray(L[1]) || !C.choice || !C.choice[i]) return null;
+  return startConvo(setFlag(s, "pick_" + c.id, i + 1), C.choice[i]);
+}
 export const startConvo = (s, id) => ({ ...s, convo: { id, at: 0 } });
 // tin tiếp theo của cuộc nhắn đang dở: { who, id } | null
 export function convoNext(s) {
@@ -156,6 +184,10 @@ export const TRIGGERS = [
   { id: "c1Income", when: { done: "c1Sleep", dayAfter: "slept", notChapter: 1 }, convo: "income" },
   { id: "c1Book", when: { flag: "jobsOpen", notFlag: "c1Booked", notDone: "c1Income", done: "c1Sleep", notChapter: 1 }, convo: "book" },   // câu nhận ca ở quán Mira chờ sẵn trong khung chat
   { id: "c1Bed", when: { flag: "c1Booked", sameDay: "c1Booked", after: 20 * 60, notDone: "c1Shift", notChapter: 1 }, think: "c1Bed" },
+  // Chapter 2: thứ Hai chợ nghỉ (bước gặp Hazel chờ ngày chợ mở) · Margaret đăng bài, Mira nhắn · sáng hôm ca đầu Hazel nhờ trông sạp
+  { id: "c2Monday", when: { lv: 2, at: "vmarket", weekday: [0], notDone: "c2Hazel", notChapter: 2 }, think: "c2Monday" },
+  { id: "c2Marg", when: { done: "c2Margaret", notChapter: 2 }, convo: "marg" },   // cờ t_c2Marg = ngày Margaret đăng bài (bài ghim trên Innex)
+  { id: "c2Sos", when: { done: "c2Rose", dayAfter: "book_boutique", before: 12 * 60, notDone: "c2Shift", notChapter: 2 }, convo: "sos" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 
@@ -164,5 +196,6 @@ export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.
 // Lên cấp cần xong chapter của cấp đang ở + đủ follower (Clair chốt 07/12).
 export const CHAPTERS = [
   { n: 1, need: { flag: "beat_coco" } },   // thua Coco thì chưa xong, hôm sau đấu lại tới khi thắng (Clair chốt 07/12)
+  { n: 2, need: { flag: "beat_margaret" } },   // thua Margaret cũng vậy (Clair chốt 08/12). Tạm hết chapter sau Đoạn 8; Đoạn 9 (sạp vải) chèn sau
 ];
 export const chapterOf = (n) => CHAPTERS.find((c) => c.n === n) || { n };
