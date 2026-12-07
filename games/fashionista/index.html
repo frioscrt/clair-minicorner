@@ -471,7 +471,7 @@ import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFa
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
 import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, defaultNight, isShowDay, showTheme, nextShow, showLive, doneTonight, perform } from "./song/dem-dien.js";
-import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin } from "./song/ban-do.js";
+import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
@@ -1838,7 +1838,7 @@ const ZONE_X = { street: () => HOME_X, lane: () => LANE_IN, shoeshop: () => SP_I
 function openMap() {
   const here = zoneOf(place), pc = (v, all) => (v / all * 100).toFixed(2) + "%";
   sheet(`<div class="ttl px">Port Lumi</div>
-    <div class="map"><canvas class="mapc" width="${MW}" height="${MH}" aria-label="${tr("mapLabel")}"></canvas>
+    <div class="map"><canvas class="mapc" width="${MW * mapRes()}" height="${MH * mapRes()}" aria-label="${tr("mapLabel")}"></canvas>
       ${ZONES.map((z) => { const op = zoneOpen(z, myLv()); return `<button class="plate${op ? "" : " lock"}${z === here ? " here" : ""}" data-zone="${z.id}" style="left:${pc(z.plate[0], MW)};top:${pc(z.plate[1], MH)}">${op ? "" : ic("lock") + " "}${z.name}</button>`; }).join("")}
       ${here ? `<canvas class="pin" width="15" height="18" style="left:${pc(here.pin[0], MW)};top:${pc(here.pin[1], MH)}"></canvas>` : ""}
     </div>
@@ -2653,6 +2653,7 @@ function artPreview(cv, scene, ver) {
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
 const ART_PREVIEW = {
+  map: (g, ver, se) => { const k = mapRes(ver), c = document.createElement("canvas"); c.width = MW * k; c.height = MH * k; drawMap(c.getContext("2d"), se, !!house.bought, 0, myLv(), ver); g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); const h = RH - 8, w = h * 1.5; g.imageSmoothingEnabled = false; g.drawImage(c, Math.round((BASE_W - w) / 2), 4, w, h); },
   bshops: (g, ver) => { const L = drawDrift({}, 5, "", ver); g.drawImage(L.back, 0, 0); g.drawImage(L.front, 0, 0); },
   beach: (g, ver, se) => { const cx = 760; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawBeach(se, ver), -cx, 0); },
   small: (g, ver) => { g.fillStyle = "#fff6ea"; g.fillRect(0, 0, BASE_W, RH); const o = ver === "new"; g.drawImage(o ? fitBgNew() : bgOld, 20, 24, 96 * 0.9, 152 * 0.9); g.drawImage(o ? shopBgNew() : shopBgOld, 112, 24, 96 * 0.9, 152 * 0.9); const c = document.createElement("canvas"); c.width = DW; c.height = DH; const cg = c.getContext("2d"); if (o) runwayBgNew(cg, DW, DH); else runwayBgOld(cg); g.drawImage(c, 204, 40, 180, 135); },

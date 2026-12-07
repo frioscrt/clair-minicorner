@@ -38,9 +38,8 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 
 - [ ] **3.8 Port Lumi Fashion Week (cấp 6) + cảnh kết** (đấu 5 người mạnh nhất, Lina lên bìa tạp chí, pháo hoa, rồi chơi tiếp mãi). Việc kế tiếp.
 - [ ] Clair duyệt các tên và số tạm Claude đặt: Sienna, Celeste, Nova, Roxy, Momo, Pixel Pop, 5 nhãn hàng; tỉ lệ rương, hộp quà, quà đêm diễn.
-- [ ] Vẽ lại cảnh còn lại, mỗi tờ một phiên: 3 Maple Lane → 6 Maple House → 7 phòng may → 8 trưng bày → 9 ba phông nhỏ → 10 phông ảnh chụp → 1 bản đồ (vẽ cuối). Giữ bản cũ, Clair chọn ở Hình cảnh.
-  - **Cần chốt:** dùng bộ 15 ảnh mới (`tham-khao/canh-2/`) thay bộ cũ cho các tờ chưa vẽ không.
-- [ ] Rương, hộp quà, sân khấu đêm diễn đang vẽ tạm: chỉnh lại khi có ảnh tờ 15–17.
+- [ ] Vẽ lại cảnh theo bộ ảnh mới `tham-khao/canh-2/`, mỗi tờ một phiên. Đã vẽ: 2–10, 14, 15 + 15b, 1 bản đồ (07/12). Còn: 16 Glass Office, 17 Neon Y2K, 18 Fashion Week (ảnh có 07/12), 13 chỉnh nhẹ. Giữ bản cũ, Clair chọn ở Hình cảnh.
+- [ ] Hộp quà, sân khấu đêm diễn đang vẽ tạm: chỉnh lại theo ảnh tờ 16–17 (rương đã vẽ lại theo tờ 15, 07/12).
 - [ ] Bản đồ có ban đêm.
 - [ ] NPC trông khác Lina: Clair nhờ ChatGPT vẽ từng NPC, Claude vẽ lại bằng code.
 - [ ] Thay nốt emoji còn trong vài câu chữ.
