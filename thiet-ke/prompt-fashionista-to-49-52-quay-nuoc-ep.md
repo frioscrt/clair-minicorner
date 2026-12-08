@@ -16,7 +16,7 @@ Coral (tờ 45), quầy nước ép ngoài phố + cảnh nhìn gần (tờ 46),
 |---|---|---|
 | 49 · Đồ trên quầy | Máy xay + thanh xay, thớt, dừa lúc chặt, khay đồ trang trí ly, khăn lau | Gửi trước |
 | 50 · Món mới + từng bước pha | 3 món mới, các bước pha, ly có đồ trang trí, hình nhỏ trong bong bóng khách | Ngay sau 49 |
-| 51 · Khách đi biển | Đồ đi biển cho khách (khách đang mặc đồ đi phố của quán Mira) | Lúc nào cũng được |
+| 51 · Khách đi biển | Đồ đi biển cho khách nữ + nam (khách đang mặc đồ đi phố của quán Mira) | Sau khi có tờ thân hình nam |
 | 52 · Bãi lúc vắng + nhịp biển | Vỏ sò, cua, hũ vỏ sò, đợt sóng đẹp có Coral, trời 9:00 / 10:30 / 12:00 | Lúc nào cũng được |
 
 ## Cách gửi
@@ -26,9 +26,9 @@ Coral (tờ 45), quầy nước ép ngoài phố + cảnh nhìn gần (tờ 46),
 - **Đính kèm** (tớ chép sẵn vào thư mục dự án `fashionista/quay-nuoc-ep-goi-b/dinh-kem/`):
   - Tờ 49: `46-quay-nuoc-ep.jpg` + `1-quay-hien-tai.png` (ảnh chụp ca hiện giờ, để ChatGPT giữ đúng bố cục quầy).
   - Tờ 50: `27-thuc-don-buff.jpg` + `46-quay-nuoc-ep.jpg` + tờ 49 khi đã có.
-  - Tờ 51: `lina-hien-tai.png` + `15-boho-beach.jpg`.
+  - Tờ 51: `lina-hien-tai.png` + `15-boho-beach.jpg` + tờ thân hình nam (đang làm ở thread "Thêm dáng nam và chiều cao NPC").
   - Tờ 52: `15-boho-beach.jpg` + `45-coral.jpg` + `46-quay-nuoc-ep.jpg`.
-- Khách ở tờ 51 đều là nữ vì dùng chung thân hình Lina. Khách nam chờ có thân hình nam (làm chung với Kai và ông Fisher ở phiên riêng).
+- Tờ 51 có 6 khách nữ (thân hình Lina) và 3 khách nam (thân hình nam). Thân hình nam đang làm ở thread riêng, nên gửi tờ 51 sau khi có tờ thân nam và đính kèm nó. Chưa có thì xoá hàng "Male customers" rồi gửi phần nữ trước.
 - Món mới, tên món là tạm tớ đặt: Passion Fruit Cooler (chanh dây), Sunset Smoothie (xoài + dưa hấu hai lớp), Pineapple Boat (dứa nguyên trái). Cậu muốn món khác thì sửa dòng món trước khi gửi.
 
 **Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ có sai không, đồ có lỡ to quá so với ly không, tờ 49, 50, 52 có lỡ vẽ người không (trừ Coral ở tờ 52). Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong thread. Ảnh AI không đưa thẳng vào game: tớ vẽ lại bằng code.
@@ -96,7 +96,7 @@ STYLE RULES (follow strictly):
 ## Tờ 51 · Khách đi biển
 
 ```
-Draw a reference sheet titled "Boho Beach — Beach Customers (Pixel)". Character outfit sheet for customers of a beach juice bar in a cute fashion life-sim game, same style as the earlier "Port Lumi Friends" sheets. Use the attached image of Lina as the exact base: every customer has the SAME body, height and half-chibi proportions as Lina (big round head, about 2.9 heads tall, short limbs), the same front-facing stance and the same face layout, so outfits can be swapped. Vary skin tones, hair styles and hair colors. Do not draw Lina herself. No background scenery.
+Draw a reference sheet titled "Boho Beach — Beach Customers (Pixel)". Character outfit sheet for customers of a beach juice bar in a cute fashion life-sim game, same style as the earlier "Port Lumi Friends" sheets. Use the attached image of Lina as the exact base for the female customers, and the attached male body sheet as the exact base for the male customers: every female customer has the SAME body, height and half-chibi proportions as Lina (big round head, about 2.9 heads tall, short limbs), the same front-facing stance and the same face layout, so outfits can be swapped. Vary skin tones, hair styles and hair colors. Do not draw Lina herself. No background scenery.
 
 Row "Customers" (6 cards, full body, front view, standing, same scale): 
 1 "Surfer girl": damp hair in a low ponytail, mint rash-guard top, coral board shorts, barefoot, a towel over one shoulder.
@@ -105,6 +105,11 @@ Row "Customers" (6 cards, full body, front view, standing, same scale):
 4 "Beach walker": linen white shirt worn open over a coral tank top, rolled-up denim shorts, bucket hat, carrying her sandals in one hand.
 5 "Volleyball girl": sporty visor, lavender sports top, navy shorts with a white stripe, sneakers, a volleyball under her arm.
 6 "Boho tourist": flower crown, crochet cream top, flowy terracotta wrap skirt, shell anklet, a small camera on a strap.
+
+Row "Male customers" (3 cards, full body, front view, same scale and same half-chibi head size as the male body sheet):
+7 "Surfer guy": wet messy hair, sleeveless teal rash-guard, coral board shorts, barefoot, a short surfboard under one arm.
+8 "Dad on holiday": straw fedora, pastel Hawaiian shirt with hibiscus print, khaki shorts, sandals, a cooler bag on his shoulder.
+9 "Beach jogger": sweatband, white tank top, mint running shorts, sneakers, a water bottle.
 
 Row "Beach pieces" (small cards, flat front view, so they can be mixed): Straw Sun Hat · Bucket Hat · Sport Visor · Snorkel Mask · Round Sunglasses · Rash-guard Top · Crochet Top · One-piece Swimsuit · Sarong · Board Shorts · Wrap Skirt · Beach Towel (over shoulder) · Woven Beach Tote · Flip-flops · Shell Anklet · Flower Crown.
 
