@@ -45,7 +45,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
 ## Luật đã chốt
 
 - 06/12 · **Không sắp xếp lại thư mục repo.** Dời file làm gãy import giữa các game, link đã lưu, bộ nhớ đệm Sunny Farm.
-- 06/12 · ~~Tờ tham khảo ChatGPT mới lưu ở thư mục dự án, repo chỉ ghi đường dẫn (1A).~~ **08/12 Clair đổi:** Clair chuyển sang tài khoản Claude khác, thư mục dự án không đi theo, nên tờ tham khảo, prompt và bản nháp truyện **lưu thẳng vào repo**. Tờ mới lưu JPEG chất lượng 90 (khoảng 300–500 KB/tờ thay vì 2 MB). Bảng tra đường dẫn cũ → mới: `thiet-ke/tham-khao-da-chuyen.md`.
+- 06/12 · ~~Tờ tham khảo ChatGPT mới lưu ở thư mục dự án, repo chỉ ghi đường dẫn (1A).~~ **08/12 Clair đổi:** Clair chuyển sang tài khoản Claude khác, thư mục dự án không đi theo, nên tờ tham khảo, prompt và bản nháp truyện **lưu thẳng vào repo**. Tờ mới lưu JPEG chất lượng 90 (khoảng 0,4–0,7 MB/tờ thay vì 2 MB). Bảng tra đường dẫn cũ → mới: `thiet-ke/tham-khao-da-chuyen.md`.
 - 06/12 · **Spin-off và Fashionista:** mỗi game nhỏ chơi độc lập, ván, tiền, cấp riêng; coi là bản thử, Fashionista chỉ lấy hệ thống hợp. Ca làm thêm chơi ngay bên trong Fashionista (đã chốt ở 3.3c): trò chơi của tiệm hiện trong game mẹ ở chế độ ca, cấp và kết quả theo ván Fashionista, không đụng ván của bản game nhỏ chơi riêng. Khi đưa một hệ thống vào thế giới Fashionista: import phần luật chơi thuần (tính sao, lương, câu hỏi), giao diện và ván lưu Fashionista tự làm; sửa file lõi thì chạy kiểm của cả game nhỏ lẫn Fashionista.
 - 06/12 · Không viết tài liệu riêng cho phong cách âm thanh, hướng dẫn repo, hướng dẫn icon: ghi gọn vào file sẵn có (đầu file âm thanh chung, README).
 
