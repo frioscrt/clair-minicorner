@@ -195,6 +195,33 @@ export const MAIN = [
     steps: [
       { on: "shift", match: { job: "juice" }, aim: { place: "bbeach", x: 1440 }, after: "c3Paid" },
     ] },
+  // ---------- C3.3 phần 3 (08/12): Đoạn 7–9 ----------
+  // Đoạn 7: chiều (từ 15:00) ít nhất một hôm sau ca đầu ở quầy, đã thắng Sienna: Willow + Sienna cùng nhắn (TRIGGERS c3Glow ở chuyen.js),
+  // Lina chọn một câu (A sân khấu Sienna / B sóng với Willow / C chạy cả hai) → 20:00 màn mờ + dòng kể, đồng hồ nhảy (index.html glowNight).
+  { id: "c3Glow", kind: "main", lv: 3, reward: { coins: 40, fans: 20 }, when: { flag: "t_c3Glow" },
+    steps: [
+      { on: "msg", match: { id: ["glowA", "glowB", "glowC"] } },
+      { on: "night" },
+    ] },
+  // Đoạn 8: hôm sau, Willow đưa vòng hoa dại (lời khác theo nhánh: talkBy) → tặng cho một người (chạm người đó, xác nhận tặng)
+  //   → Willow nhắn nhờ mua croissant (TRIGGERS c3Favor) → mua ở quán Mira → đưa cho Coral ở quầy nước ép
+  { id: "c3Wreath", kind: "main", lv: 3, reward: { coins: 50, fans: 30 }, when: { dayAfter: "c3Night" }, talkBy: ["c3A", "c3B", "c3C"],
+    steps: [
+      { on: "talk", match: { npc: "willow" }, aim: { npc: "willow" }, after: "c3WreathGift" },
+      { on: "give", match: { item: "wreath" }, aim: { npc: "any" } },
+    ] },
+  { id: "c3Bread", kind: "main", lv: 3, reward: { coins: 40, fans: 20 }, when: { flag: "convo_favor" },
+    steps: [
+      { on: "order", match: { bar: "cafe", item: "croissant" }, aim: { place: "street", x: 900 } },
+      { on: "give", match: { npc: "coral", item: "croissant" }, aim: { npc: "coral" }, after: "c3Bread" },
+    ] },
+  // Đoạn 9: sáng hôm sau Lina nghĩ "hôm nay không đi ca" → từ 16:00 Mira, Willow ngồi ở quầy nước ép với Coral (lịch "sunset" ở npc.js)
+  //   → chạm quầy: bốn người nói chuyện → chạm quầy lần nữa: ngồi tới hoàng hôn (màn mờ, đồng hồ 18:30) → Lina nghĩ → bảng "Hết Chapter 3"
+  { id: "c3Sunset", kind: "main", lv: 3, reward: { coins: 60, fans: 40 }, when: { done: "c3Shift", dayAfter: "gave_croissant" },
+    steps: [
+      { on: "meet", aim: { place: "bbeach", x: 1440 }, after: "c3Four" },
+      { on: "dusk", aim: { place: "bbeach", x: 1440 }, after: "c3Dusk" },
+    ] },
   // thua Sienna: hôm sau đấu lại tới khi thắng (như Coco, Margaret)
   { id: "c3Rematch", kind: "main", lv: 3, side: true, reward: { coins: 50, fans: 30 },
     when: { flag: "lost_sienna", notFlag: "beat_sienna", dayAfter: "lost_sienna" },
@@ -202,7 +229,6 @@ export const MAIN = [
       { on: "duel", match: { rival: "sienna", win: true }, aim: { place: "runway", x: 230 }, afterWin: "c3SienWin", afterLose: "c3SienLose" },
     ] },
 ];
-// main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {
   if (!q || !q.cur) return null;

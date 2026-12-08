@@ -9,8 +9,10 @@ import { MENU } from "./mon-quan.js";
 
 export const SPOIL_DAYS = 3;
 // loại món: spoils = có hạn dùng
-export const KINDS = { cafe: { spoils: true } };
-export const kindOf = (id) => (MENU[id] ? "cafe" : null);
+// gift: quà tặng không hỏng, không ăn uống được, chỉ để tặng (C3.3 phần 3: vòng hoa dại Willow kết, bản nhỏ của 5.4)
+export const KINDS = { cafe: { spoils: true }, gift: { spoils: false } };
+export const GIFTS = ["wreath"];
+export const kindOf = (id) => (MENU[id] ? "cafe" : GIFTS.includes(id) ? "gift" : null);
 export const known = (id) => !!kindOf(id);
 
 export const defaultBag = () => ({ v: 1, open: false, items: [] });

@@ -213,6 +213,59 @@ eq("Chapter 3 chưa xong khi chưa có Đoạn 9 (phần 3), dù đã thắng Si
 const C3l = play3(true);
 eq("Chapter 3 thua Sienna: ca ở quầy vẫn tính, hôm sau đấu lại, thắng thì xong việc phụ", [C3l.q.done.includes("c3Rematch"), C3l.q.done.includes("c3Shift"), C3l.scenes.slice(-3)], [true, true, ["c3SienLose", "c3Paid", "c3SienWin"]]);
 
+// ---------- Chapter 3 phần 3: Đoạn 7–9 (08/12) ----------
+// Bắt đầu từ lúc đã xong phần 1 + 2 (thắng Sienna, ca đầu ở quầy hôm qua). pick: 0 A sân khấu Sienna · 1 B sóng Willow · 2 C cả hai.
+function play3end(pick, { shiftFlag = true } = {}) {
+  const keep = ["c3Glow", "c3Wreath", "c3Bread", "c3Sunset", "c3Rematch"];
+  let q = { ...Q.defaultQuests(), done: Q.MAIN.filter((m) => m.lv <= 3 && !keep.includes(m.id)).map((m) => m.id) }, s = S.defaultStory(), day = 20, min = 14 * 60, place = "bbeach";
+  for (const k of ["op3", "beat_sienna", "book_juice"]) s = S.setFlag(s, k, 15);
+  if (shiftFlag) s = S.setFlag(s, "c3ShiftDone", day);   // ca đầu hôm nay: Đoạn 7 phải chờ hôm sau
+  const ctx = () => ({ story: s, lv: 3, day, min, weekday: 2, season: "spring", place, done: (id) => q.done.includes(id), doing: (id) => q.cur?.id === id, chapterDone: (n) => n < 3, hearts: () => 0 });
+  const ok = (w) => S.check(w, ctx());
+  const scenes = [], log = [];
+  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const push = () => { while (s.convo) { const nx = S.convoNext(s); if (nx && nx.who === "me" && Array.isArray(nx.id)) return; const r = S.convoStep(s); s = r.story; if (r.msg) log.push(r.msg.who + ":" + r.msg.id); if (r.done) { s = S.setFlag(s, "convo_" + r.done, day); const C = S.CONVOS[r.done]; if (C.end) s = S.setFlag(s, C.end, day); ev({ type: "msg", id: r.done }); } } };
+  const tick = () => { for (let k = 0; k < 6; k++) {
+    for (const t of S.dueTriggers(s, ctx())) { if (t.convo && s.convo) continue; s = S.setFlag(s, "t_" + t.id, day); if (t.convo) { s = S.startConvo(s, t.convo); const pre = S.CONVOS[t.convo].pre; if (pre) log.push(...pre[1].map((x) => pre[0] + ":" + x)); push(); } }
+    if (Q.pending(q, 3, day, ok).main) q = Q.accept(q, 3, day, ok).q;
+  } };
+  tick(); const sameDay = !!S.flag(s, "t_c3Glow");
+  day++; min = 14 * 60; tick(); const before15 = !!S.flag(s, "t_c3Glow");
+  min = 15 * 60; tick();
+  const choiceCur = q.cur?.id;
+  s = S.convoChoose(s, pick); push();
+  const picked = ["c3A", "c3B", "c3C"].filter((k) => S.flag(s, k));
+  const stepAfterPick = q.cur?.step;
+  ev({ type: "night" }); s = S.setFlag(s, "c3Night", day); tick();   // index.html glowNight bật cờ c3Night rồi báo "night"
+  const sameNight = q.cur?.id || null;
+  day++; min = 10 * 60; tick();
+  const d8 = q.cur?.id;
+  ev({ type: "talk", npc: "willow" });
+  ev({ type: "give", npc: "coral", item: "croissant" });   // chưa phải lúc: không tính
+  ev({ type: "give", npc: "mira", item: "wreath" }); tick();
+  const bread = q.cur?.id;
+  ev({ type: "give", npc: "coral", item: "croissant" });   // chưa mua: bước mua phải qua trước
+  ev({ type: "order", item: "croissant", bar: "juice" });   // gọi ở quầy nước ép: không tính
+  ev({ type: "order", item: "croissant", bar: "cafe" }); ev({ type: "give", npc: "coral", item: "croissant" }); tick();
+  const sunsetSameDay = q.cur?.id || null;
+  day++; min = 9 * 60; tick();
+  const d9 = q.cur?.id;
+  ev({ type: "meet" }); ev({ type: "dusk" });
+  return { q, s, scenes, log, sameDay, before15, choiceCur, picked, stepAfterPick, sameNight, d8, bread, sunsetSameDay, d9, need: S.check(S.chapterOf(3).need, ctx()) };
+}
+for (const [i, k] of [[0, "c3A"], [1, "c3B"], [2, "c3C"]]) {
+  const E = play3end(i);
+  eq(`Chapter 3 Đoạn 7 (${k}): hôm ca đầu chưa nhắn; hôm sau trước 15:00 chưa nhắn; 15:00 nhắn và Lina nghĩ việc`, [E.sameDay, E.before15, E.choiceCur], [false, false, "c3Glow"]);
+  eq(`Chapter 3 Đoạn 7 (${k}): chọn đúng nhánh, qua bước trả lời, tối diễn xong việc; Đoạn 8 chờ hôm sau`, [E.picked, E.stepAfterPick, E.sameNight], [[k], 1, null]);
+  eq(`Chapter 3 Đoạn 8–9 (${k}): vòng hoa → croissant → hoàng hôn hôm sau, chapter xong`, [E.d8, E.bread, E.sunsetSameDay, E.d9, E.need], ["c3Wreath", "c3Bread", null, "c3Sunset", true]);
+  eq(`Chapter 3 phần 3 (${k}): cảnh thoại đúng thứ tự`, E.scenes, ["c3WreathGift", "c3Bread", "c3Four", "c3Dusk"]);
+}
+const E1 = play3end(1);
+eq("Chapter 3 Đoạn 7: Sienna nhắn cùng lúc với Willow; nhánh B nhắn Sienna, Đoạn 8 Willow nhắn nhờ mua croissant",
+  E1.log, ["sienna:gs1", "sienna:gs2", "sienna:gs3", "willow:gw1", "willow:gw2", "willow:gw3", "me:glowB1", "sienna:glowB2", "sienna:glowB3", "willow:fav1", "willow:fav2"]);
+const E0 = play3end(0, { shiftFlag: false });
+eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không kẹt", E0.choiceCur, "c3Glow");
+
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);
 if (bad || !caught) process.exitCode = 1;
