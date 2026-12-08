@@ -6,8 +6,6 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
-- [ ] **Sửa ô đen đè lên chữ trong hộp thoại NPC (Clair dặn 08/12, phiên riêng).** Khi nói chuyện với NPC, một ô chữ nhật tím đậm (~30×20 điểm ảnh) đè giữa dòng chữ, khoảng chính giữa màn hình ngang (ảnh: thư mục dự án `fashionista/tinh-ban-npc/1-…png`, `6-…png`). Có từ trước 5.3 (thử trên main cũng thấy). Nghi: ô `#toast` rỗng hoặc bong bóng biểu cảm của Lina nằm trên `#talk`. Cách thử: Playwright 860×420, `closeTitle`, Enter qua mấy dòng nghĩ, `clock.set({day:3,min:600})`, `moveTo("street",760)`, `startTalk("mira")`, chụp; soi `document.elementsFromPoint` ở chỗ ô đen.
-
 - [ ] **Máy gacha đặc biệt ở Glass Office + set Lantern Tide Gala (Clair chốt 08/12).** Set gacha đặc biệt, khác 8 set thường niên. 9 món đã vẽ ở `do/set/lantern-tide-gala.js` (`kind: "special"` trong `do/set/index.js`), tờ ref `tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg`; kiểu tóc trên tờ chưa vẽ, banner + icon set để lúc làm máy. Cách mở đã chốt:
   - Một **máy gacha thứ hai đặt ở phố Glass Office**, riêng cho sự kiện gacha đặc biệt (máy thường quanh năm vẫn ở Neon Y2K, 8.1).
   - Thêm khái niệm **tháng** vào lịch (`song/lich.js`): 1 tháng = 14 ngày game (2 mùa), năm 28 ngày = 2 tháng. Máy **chỉ mở vào Chủ nhật đầu tiên của mỗi tháng**, tức mỗi 14 ngày một lần; ngày khác máy đóng (hiện ngày mở lần tới).
@@ -510,6 +508,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Chỉ vẽ 40–50 món cơ bản (cách A) hoặc chỉ vẽ món Clair khoanh (cách B): Clair chọn vẽ hết để lưu sẵn.
 
 ## Đã xong
+- [x] 08/12 · Sửa ô đen đè chữ trong hộp thoại NPC: do chuyển cảnh (`moveTo`) gọi `toast()` không có chữ, hiện ô tối trống ~2 giây; chạm NPC lúc đó thì ô nằm trên `#talk`. Sửa: `toast()` bỏ qua chuỗi rỗng, và CSS giấu toast khi hộp thoại mở. Ảnh trước/sau ở thư mục dự án `fashionista/sua-o-den/`.
 - [x] 07/12 · Mã quà: app "Quà" trên điện thoại + nút Mã quà trong Menu. Mỗi mã một lần mỗi ván, hạn theo ngày thật. Danh mục mã ở `song/ma-qua.js` (chỉ lưu băm), tạo dòng mới bằng `games/chung/tao-ma-qua.html`. 2 mã mẫu CHAOLINA, NOEL2026 (quà tạm, chờ Clair). Món đã có thì bù 100 xu (tạm).
 - [x] 06/12 · Sửa lag khi đi bộ (vẽ hình Lina ở luồng phụ `song/ve-nen.js`, nhớ hình 6 bộ gần nhất) + ảnh đăng Innex hết mờ (lưu PNG 150×150 thay JPEG 96). Bài đăng cũ vẫn mờ vì ảnh đã lưu sẵn.
 - [x] 06/12 · Bản đồ Port Lumi (PR #71).
