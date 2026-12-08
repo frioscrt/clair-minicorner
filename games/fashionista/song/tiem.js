@@ -141,10 +141,14 @@ export function discountOn(shelf, rack, catalog) {
   return list.length ? list[Math.floor(r() * list.length)].code : null;
 }
 // giá một món ở tiệm hôm nay (đã tính giảm giá)
+// 5.3: giảm thêm ở tiệm của bạn thân (từ 5 tim), theo loại tiệm: { boutique: 0.1 }. index.html đặt mỗi lần độ thân đổi.
+let friendOff = {};
+export const setFriendOff = (o) => { friendOff = o || {}; };
 export function priceIn(shelf, code, catalog) {
   const it = catalog.find((c) => c.code === code); if (!it) return 0;
-  const p = PRICE[it.rarity] ?? PRICE.common, rack = rackOf(it, kindOf(shelf));
-  return discountOn(shelf, rack, catalog) === code ? Math.round(p * (1 - DISC_OFF)) : p;
+  const p0 = PRICE[it.rarity] ?? PRICE.common, rack = rackOf(it, kindOf(shelf)), off = friendOff[kindOf(shelf)] || 0;
+  const p = discountOn(shelf, rack, catalog) === code ? Math.round(p0 * (1 - DISC_OFF)) : p0;
+  return off ? Math.round(p * (1 - off)) : p;
 }
 // lục giá: { shelf, first } (first = lần đầu hôm nay → được follower)
 export function dig(shelf, rack) {
