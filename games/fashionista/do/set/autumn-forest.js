@@ -36,7 +36,7 @@ const LEAF = [
 ];
 
 export const hat = {
-  autumnFox: item("Fox ear knit hood", "super", ["cute"], ["picnic", "winter", "travel"], {}, { recolor: ["rust"], parts: [
+  autumnFox: item("Fox ear knit hood", "super", ["cute"], ["picnic", "winter", "travel"], { crop: [4, 0, 64, 64] }, { recolor: ["rust"], parts: [
     { mode: "body", group: "hat", cap: capHair, grid: [{ at: [9, 1], mirror: true, rows: [
       "    XX",
       "    XlX",
@@ -413,7 +413,7 @@ export const other = {
 };
 
 export const bag = {
-  autumnAcorn: item("Acorn crossbody", "super", ["cute"], ["picnic", "travel", "date"], {}, { recolor: ["brown"], parts: [
+  autumnAcorn: item("Acorn crossbody", "super", ["cute"], ["picnic", "travel", "date"], { crop: [20, 54, 40, 42] }, { recolor: ["brown"], parts: [
     { mode: "body", group: "bag", grid: [{ at: [27, 58], rows: [
       "Bd",
       " Bd",

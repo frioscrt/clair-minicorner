@@ -250,7 +250,7 @@ export const earrings = {
 };
 
 export const bag = {
-  mermaidClam: item("Seashell pearl purse", "super", ["cute", "elegant"], ["beach", "party", "date"], {}, { recolor: ["shell"], parts: [
+  mermaidClam: item("Seashell pearl purse", "super", ["cute", "elegant"], ["beach", "party", "date"], { crop: [0, 68, 32, 32] }, { recolor: ["shell"], parts: [
     { mode: "body", group: "bag", grid: { at: [8, 80], rows: [
       "    KcK KcK    ",
       "   Kc     cK   ",
@@ -271,7 +271,7 @@ export const bag = {
 };
 
 export const other = {
-  mermaidTrident: item("Pearl trident wand", "super", ["elegant"], ["beach", "party"], { hold: { arm: [[28, 54], [17.5, 69], [20, 59.5]], hand: [20.5, 56] } }, { parts: [
+  mermaidTrident: item("Pearl trident wand", "super", ["elegant"], ["beach", "party"], { hold: { arm: [[28, 54], [17.5, 69], [20, 59.5]], hand: [20.5, 56] }, crop: [24, 26, 40, 44] }, { parts: [
     { mode: "hand", when: "afterHair", side: "R", group: "wand", grid: { at: [43, 70], rows: [
       " z   z   z ",
       "zJz zJz zJz",

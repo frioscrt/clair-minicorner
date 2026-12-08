@@ -403,7 +403,7 @@ const FAN = [
   "               EEEEEE  ",
 ];
 export const other = {
-  lunarFan: { name: "Blossom paper fan", ...SET, hold: { arm: [[28, 54], [17.5, 69], [20, 59.5]], hand: [20.5, 56] }, tags: T("super", ["elegant", "vintage"], ["holiday", "party", "wedding"]),
+  lunarFan: { name: "Blossom paper fan", ...SET, hold: { arm: [[28, 54], [17.5, 69], [20, 59.5]], hand: [20.5, 56] }, crop: [24, 26, 40, 44], tags: T("super", ["elegant", "vintage"], ["holiday", "party", "wedding"]),
     ...pixelItem({ pal: { ...PAL, wood: ["#5c3a28", "#8f5f3c", "#b07a50", "#c98d5e", "#e0ab7a", "#f5d0a8"] },
       key: { ...KEY, V: "wood0", U: "wood1", u: "wood2", W: "wood3", x: "wood4", f: "pink1" }, recolor: ["pink"], parts: [
       { mode: "hand", side: "R", group: "fan", grid: { at: [40, 83], rows: FAN } },

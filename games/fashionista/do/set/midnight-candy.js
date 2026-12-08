@@ -318,7 +318,7 @@ export const back = {
 };
 
 export const other = {
-  candyWand: item("Swirl candy wand", "super", ["cute"], ["halloween", "party"], { hold: { arm: [[28, 54], [17.5, 69], [20, 59.5]], hand: [20.5, 56] } }, { recolor: ["pink"], parts: [
+  candyWand: item("Swirl candy wand", "super", ["cute"], ["halloween", "party"], { hold: { arm: [[28, 54], [17.5, 69], [20, 59.5]], hand: [20.5, 56] }, crop: [24, 26, 40, 44] }, { recolor: ["pink"], parts: [
     { mode: "hand", when: "afterHair", side: "R", group: "wand", grid: { at: [45, 76], rows: [
       "    AAAAA    ",
       "  AAwwLLLAA  ",

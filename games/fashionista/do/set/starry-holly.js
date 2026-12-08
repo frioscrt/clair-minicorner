@@ -282,7 +282,7 @@ const MITT = [
   "  KKKKK  ",
 ];
 export const other = {
-  hollyMittens: item("Snowflake mittens", "rare", ["cute"], ["holiday", "winter"], {}, { recolor: ["red"], parts: [
+  hollyMittens: item("Snowflake mittens", "rare", ["cute"], ["holiday", "winter"], { crop: [8, 72, 56, 32] }, { recolor: ["red"], parts: [
     { mode: "hand", when: "onHand", side: "L", group: "mitL", grid: { at: [17, 89], rows: MITT } },
     { mode: "hand", when: "onHand", side: "R", group: "mitR", grid: { at: [46, 89], rows: MITT.map((r) => [...r.padEnd(9)].reverse().join("")) } },
   ] }),

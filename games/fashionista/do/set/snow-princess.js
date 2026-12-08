@@ -257,7 +257,7 @@ const HAND = [
   "  AAAAA  ",
 ];
 export const other = {
-  snowGloves: item("Satin opera gloves", "rare", ["elegant"], ["winter", "party", "wedding"], {}, { recolor: ["ice"], parts: [
+  snowGloves: item("Satin opera gloves", "rare", ["elegant"], ["winter", "party", "wedding"], { crop: [8, 72, 56, 32] }, { recolor: ["ice"], parts: [
     { mode: "hand", when: "onHand", side: "L", group: "gloL", grid: { at: [17, 85], rows: HAND } },
     { mode: "hand", when: "onHand", side: "R", group: "gloR", grid: { at: [46, 85], rows: HAND.map((r) => [...r.padEnd(9)].reverse().join("")) } },
   ] }),
@@ -324,7 +324,7 @@ export const shoes = {
 };
 
 export const bag = {
-  snowMuff: item("Fur muff bow bag", "super", ["cute", "elegant"], ["winter", "party", "date"], {}, { recolor: ["ice"], parts: [
+  snowMuff: item("Fur muff bow bag", "super", ["cute", "elegant"], ["winter", "party", "date"], { crop: [0, 68, 32, 32] }, { recolor: ["ice"], parts: [
     { mode: "body", group: "bag", grid: { at: [6, 80], rows: [
       "     zggggz     ",
       "   zg      gz   ",

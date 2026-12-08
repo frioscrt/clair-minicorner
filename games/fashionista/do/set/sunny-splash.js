@@ -279,7 +279,7 @@ const RING = [
   "      EEEEEEEE         ",
 ];
 export const other = {
-  splashFloat: item("Sprinkle donut float", "super", ["cute"], ["beach", "party"], {}, { recolor: ["pink"], parts: [
+  splashFloat: item("Sprinkle donut float", "super", ["cute"], ["beach", "party"], { crop: [28, 56, 44, 44] }, { recolor: ["pink"], parts: [
     { mode: "hand", side: "R", group: "float", grid: { at: [47, 73], rows: RING } },
   ] }),
 };
