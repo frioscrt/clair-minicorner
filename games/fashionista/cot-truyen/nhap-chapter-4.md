@@ -346,12 +346,12 @@ Sáng hôm sau: **thẻ chuyện đời thường đầu tiên** hiện ra (L.2 
 2. Tính cách: Fubuki giữ tính cách Audrey cũ; cô Ivy lớn tuổi, thợ cắt vest 40 năm; Shika giữ hồ sơ Celeste; chị Juno xưng chị.
 3. Lựa chọn Đoạn 7 giữ số tạm như trên.
 4. **Banner, icon set cắt từ tờ ref có sẵn** (tờ 39 Lantern Tide Gala, tờ 40 Virtual Realm). Banner không đổi theo lựa chọn; lựa chọn chỉ đổi lời.
-5. **Vé riêng của máy đặc biệt** (tớ đặt tạm tên "Vé Ngọc Trai" / Pearl Ticket). **Bảo hiểm: 30 lượt chắc 1 món trong set.** Món set ra trùng thành mảnh, **mảnh đổi món tự chọn**. Tỉ lệ: xem mục "Số gacha đề xuất" dưới, chờ Clair duyệt.
+5. **Vé riêng của máy đặc biệt** (tớ đặt tạm tên "Vé Ngọc Trai" / Pearl Ticket). **Bảo hiểm: 30 lượt chắc 1 món trong set.** Món set ra trùng thành mảnh, **mảnh đổi món tự chọn**. Tỉ lệ: xem mục "Số gacha" dưới.
 6. **Chuyện đời thường mở sau khi hết Chương 4**, thẻ đầu tiên hiện sáng hôm sau, nhóm công việc (L.8).
 7. Lóng "Tới công chuyện rồi" (Fubuki), "Skill issue" (Shika) giữ.
 8. Ne.On chỉ xuất hiện qua bài Innex; Chương 5 mới gặp người của Ne.On.
 
-## Số gacha đề xuất (chờ Clair duyệt)
+## Số gacha (Clair đồng ý 08/12, vẫn là số tạm, chỉnh sau khi chơi thử)
 
 - Mỗi lượt ra một thứ: **món trong set 4%** (chia đều các món) · **món hiếm trong kho 16%** · **món thường trong kho 40%** · **quà nhỏ 40%** (30–60 xu, hoặc 1 tấm vải hiếm).
 - Bảo hiểm: lượt thứ 30 mà chưa ra món set thì chắc ra; ra món set lúc nào thì đếm lại từ 0. Đếm riêng từng banner.
