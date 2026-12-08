@@ -78,6 +78,20 @@ registerSongs({
       "G5 . E5 . B4 . E5 G5", "A5 . C#6 . E6 - . .", "D6 . A5 . F#5 . A5 .", "B5 - F#5 - D5 . . .",
       "D6 . B5 . G5 . B5 D6", "C#6 . E6 . A5 - . .", "F#5 . E5 . D5 . F#5 .", "E5 - - - . . . ."],
   },
+  // 08/12: cảnh mở đầu Chapter 4 (bình minh ở phố kính Glass Office): city-pop buổi sáng, piano điện nảy rồi chuông,
+  // búng tay + lắc nhẹ như tiếng giày gõ vỉa hè, hợp âm maj7 sáng bóng kiểu kính; nhanh hơn bài biển, vẫn vui, không 8-bit
+  kinh: {
+    bpm: 112, swing: 0.1, lead: "epiano", leadB: "bell", double: "kalimba", comp: { inst: "pluck", pat: "x.x..x.x" }, bass: "1.1.3.2.",
+    drums: { kick: "x...x...", snap: "..x...x.", shaker: "xxxxxxxx" }, vol: { lead: 0.11, comp: 0.04, drums: 0.09 },
+    chords: [["G3", "B3", "D4", "F#4"], ["E3", "G3", "B3", "D4"], ["C4", "E4", "G4", "B4"], ["D4", "F#4", "A4", "C5"],
+      ["G3", "B3", "D4", "F#4"], ["B3", "D4", "F#4", "A4"], ["C4", "E4", "G4", "B4"], ["D4", "F#4", "A4", "C5"],
+      ["C4", "E4", "G4", "B4"], ["B3", "D4", "F#4", "A4"], ["A3", "C4", "E4", "G4"], ["D4", "F#4", "A4", "C5"],
+      ["E3", "G3", "B3", "D4"], ["A3", "C4", "E4", "G4"], ["C4", "E4", "G4", "B4"], ["D4", "F#4", "A4", "C5"]],
+    melody: ["B4 . D5 . F#5 - E5 D5", "E5 . G5 . B5 - . .", "C6 . B5 . G5 . E5 G5", "A5 - - - F#5 . . .",
+      "B4 . D5 . F#5 - A5 G5", "F#5 . D5 . B4 - . .", "E5 . G5 . B5 - C6 B5", "A5 - - - . . . .",
+      "G5 . B5 . E6 - D6 B5", "F#5 . A5 . D6 - . .", "E5 . G5 . C6 - B5 A5", "F#5 - A5 - D6 . . .",
+      "B5 . G5 . E5 . G5 B5", "C6 . A5 . E5 - . .", "G5 . B5 . E6 . D6 .", "F#5 - - - A5 . . ."],
+  },
   // 07/12: cảnh mở đầu Chapter 1 (xe tải chạy đường biển): ukulele gảy rộn, kalimba rồi huýt sáo, vỗ tay nhẹ, kiểu đi chơi xa vui vẻ
   duong: {
     bpm: 128, swing: 0.14, lead: "kalimba", leadB: "whistle", double: "bell", comp: { inst: "pluck", pat: "x.xxx.x." }, bass: "1.3.8.3.",
