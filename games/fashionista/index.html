@@ -2831,6 +2831,7 @@ function artPreview(cv, scene, ver) {
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
 const ART_PREVIEW = {
+  auction: (g, ver) => { const L = drawHall(ver); g.drawImage(L.back, -40, 0); drawPendulum(g, 40, 0, ver); g.drawImage(L.front, -40, 0); },
   neon: (g, ver, se) => { const cx = 560, m = 22 * 60; drawStreetSky(g, cx, BASE_W, m, se, 0); g.drawImage(drawNeon(se, ver), -cx, 0); drawNeonLight(g, cx, BASE_W, m, se, true, ver); },
   goffice: (g, ver, se) => { const cx = 690; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawGlass(se, ver), -cx, 0); },
   fw: (g, ver, se) => { const cx = 520; drawStreetSky(g, cx, BASE_W, 720, se, 0); g.drawImage(drawFweek(se, ver), -cx, 0); },
@@ -3942,7 +3943,7 @@ function drawCafeView() {
 }
 function drawAuctionView() {
   const now = performance.now(), m = clock.t.min;
-  if (!hallLayers) hallLayers = drawHall();
+  if (!hallLayers || hallLayers.ver !== artOf("auction")) { hallLayers = drawHall(); hallLayers.ver = artOf("auction"); }   // đổi bản ở Hình cảnh thì vẽ lại
   const focus = bidding && !bidding.over ? (BID_X + HOST_X) / 2 - 20 : lina.x;
   cam = Math.round(Math.max(0, Math.min(AUW - RW, focus - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
