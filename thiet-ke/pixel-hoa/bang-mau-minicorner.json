@@ -1,0 +1,123 @@
+{
+ "_ghi": "Bảng màu Mini Corner cho dây chuyền pixel-hoa, tạo từ thiet-ke/luat-ve-chung.md mục 3 bằng ramp() của Fashionista (6 sắc: viền, bóng đậm, bóng, gốc, sáng, lóa). Màu da theo SKINS. Đổi luật màu thì tạo lại. Riêng họ muc: sắc 0 và 1 đặt tay về #5a3a4a (ramp ra gần đen, luật cấm viền đen).",
+ "hong": [
+  "#6b1c45",
+  "#d81f7e",
+  "#f5498b",
+  "#ff8fab",
+  "#fdb8c2",
+  "#fae4e6"
+ ],
+ "hongnhat": [
+  "#79204e",
+  "#e2348e",
+  "#f770a3",
+  "#ffc2d1",
+  "#fed8de",
+  "#fcf0f1"
+ ],
+ "kem": [
+  "#653833",
+  "#b66860",
+  "#d5a691",
+  "#efe0d0",
+  "#f4ebe1",
+  "#f9f7f3"
+ ],
+ "go": [
+  "#372120",
+  "#663a39",
+  "#895444",
+  "#b07a50",
+  "#caab8f",
+  "#e5dbd2"
+ ],
+ "vang": [
+  "#612d1a",
+  "#c44a1c",
+  "#f4922e",
+  "#ffd86b",
+  "#fde5a1",
+  "#f9f2dc"
+ ],
+ "bacha": [
+  "#1f333e",
+  "#365d74",
+  "#3d879e",
+  "#4fb7c3",
+  "#8ed6cd",
+  "#d3e9e4"
+ ],
+ "la": [
+  "#22432b",
+  "#3a7d4c",
+  "#43aa43",
+  "#7cc860",
+  "#b0da99",
+  "#dfebd7"
+ ],
+ "troi": [
+  "#204678",
+  "#337ee2",
+  "#6db7f7",
+  "#bfe8ff",
+  "#d6fafe",
+  "#f0fcfc"
+ ],
+ "oai": [
+  "#381f75",
+  "#622ee1",
+  "#8e67f7",
+  "#c9b6ff",
+  "#e8d1fe",
+  "#f7eefc"
+ ],
+ "muc": [
+  "#5a3a4a",
+  "#5a3a4a",
+  "#47303e",
+  "#5a3a4a",
+  "#a27183",
+  "#d4c5c9"
+ ],
+ "daa": [
+  "#bc6d50",
+  "#f8987a",
+  "#fdbda3",
+  "#ffe1cf",
+  "#fdeee1",
+  "#fcf7f3"
+ ],
+ "dab": [
+  "#a7694f",
+  "#e68d6d",
+  "#efad8f",
+  "#f6cdb2",
+  "#f7e2cf",
+  "#f8f2ec"
+ ],
+ "dac": [
+  "#875e4c",
+  "#ce7554",
+  "#d9906d",
+  "#e3ad88",
+  "#eaceb5",
+  "#f1e9e1"
+ ],
+ "dad": [
+  "#5e4941",
+  "#965a46",
+  "#ab684c",
+  "#b97e5a",
+  "#ceb097",
+  "#e4dbd3"
+ ],
+ "dae": [
+  "#44352f",
+  "#6b4133",
+  "#7a4c38",
+  "#8a5a3c",
+  "#be9676",
+  "#dbcfc5"
+ ]
+}
