@@ -51,11 +51,11 @@ export const NPCS = [
   },
   {
     id: "kai", name: "Kai", likes: ["street", "sporty"],
-    base: { tall: "top", build: "m", skin: "#b97e5a", eye: "#3a2a1a", hair: { id: "mSpiky", color: "#1e1a24" }, bag: { id: "crossbody" } },
+    base: { tall: "hi", build: "m", skin: "#f0c09a", eye: "#9a6236", hair: { id: "pxKai", color: "#4a3442" }, marks: ["bandage"], necklace: { id: "camera" }, bag: { id: "crossbody", colors: ["#9a6a40", "#ffd36b"] } },   // 08/12 theo tờ 19 + 53: da sáng, tóc nâu tím, băng cá nhân, máy ảnh, túi nâu
     looks: {
-      spring: { top: { id: "oversizedhoodie", colors: ["#3aa3b0"] }, bottom: { id: "cargoPants", colors: ["#6a6a5a"] }, shoes: { id: "chunky" }, hat: { id: "baseball", colors: ["#ffd86b"] } },
+      spring: { top: { id: "oversizedhoodie", colors: ["#3aa3b0"] }, bottom: { id: "cargoPants", colors: ["#c9b07a"] }, shoes: { id: "chunky", colors: ["#3a4a6a"] }, hat: { id: "capBack" } },
       summer: { top: { id: "tee", colors: ["#fff6ea"] }, bottom: { id: "cargoShorts", colors: ["#6a6a5a"] }, socks: { id: "crew" }, shoes: { id: "highTop" }, hat: { id: "bucket", colors: ["#3aa3b0"] } },
-      autumn: { top: { id: "bomber", colors: ["#4a5a3a"] }, bottom: { id: "jeans" }, shoes: { id: "combat" }, hat: { id: "baseball", colors: ["#ffd86b"] } },
+      autumn: { top: { id: "bomber", colors: ["#4a5a3a"] }, bottom: { id: "jeans" }, shoes: { id: "combat" }, hat: { id: "capBack" } },
       winter: { top: { id: "puffer", colors: ["#3aa3b0"] }, bottom: { id: "jogger", colors: ["#3a3440"] }, shoes: { id: "chunky" }, other: { id: "muffler", colors: ["#ffd86b"] } },
     },
     // nhiếp ảnh gia đường phố: sáng chụp biển, trưa ngồi quán, chiều chụp hoàng hôn ở công viên; Chủ nhật ngồi quán cả chiều

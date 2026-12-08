@@ -9,6 +9,10 @@ import { ARM, HAND, LEG, legPart, sym, torsoMask } from "./dang.js";
 import { SLOT, item } from "./kho.js";
 import { drawFace, maleExpr } from "./bieu-cam.js";
 import { hairNpc } from "./do/toc.js";
+import { hatNpc } from "./do/dau.js";
+import { necklaceNpc } from "./do/phu-kien.js";
+// đồ chỉ NPC mới có (tóc nam, mũ quay ngược, máy ảnh…): không có trong kho nên người chơi không thấy, không mua được
+const NPC_ITEMS = { hair: hairNpc, hat: hatNpc, necklace: necklaceNpc };
 export { SLOTS, SLOT, GROUPS, CATALOG } from "./kho.js";
 
 // ---------- thân, mặt ----------
@@ -167,12 +171,12 @@ const cols = (it, sel) => (it.colors || []).map((d, i) => (sel && sel.colors && 
 
 function drawRaw(look) {
   const lk = { ...DEFAULT_LOOK, ...look };
-  EXPR = lk.build === "m" ? maleExpr(lk.expr) : lk.expr || null;
+  EXPR = lk.build === "m" ? maleExpr(lk.expr, lk.marks) : lk.expr || null;   // marks: dấu trên mặt NPC nam (băng cá nhân của Kai)
   TUCK = lk.tuck !== false;
   const cv = canvas();
   const hair = item("hair", lk.hair.id) || hairNpc[lk.hair.id] || item("hair", "long"), hc = lk.hair.color;   // hairNpc: tóc nam chỉ cho NPC, không có trong kho
   const ctx = { hair, hairColor: hc, hairMask: null, skin: lk.skin };
-  const worn = (k) => { const s = lk[k]; const it = s && item(k, s.id); return it ? [it, cols(it, s)] : null; };
+  const worn = (k) => { const s = lk[k]; const it = s && (item(k, s.id) || NPC_ITEMS[k]?.[s.id]); return it ? [it, cols(it, s)] : null; };
   const wear = (k) => { const w = worn(k); if (w) w[0].draw(cv, w[1], ctx); };
   // 1. lớp sau lưng: phần sau của áo choàng, cánh, túi đeo lưng, khăn voan...
   for (const k of ["back", "bag", "hat", "other"]) { const w = worn(k); if (w && w[0].back) w[0].back(cv, w[1], ctx); }
@@ -305,7 +309,7 @@ export function drawLina(look = DEFAULT_LOOK) {
   const fig = figureOf(look);
   if (!fig) return drawLinaFig(look);
   const base = { fwd: XF.fwd, inv: XF.inv };
-  Object.assign(XF, fig);
+  Object.assign(XF, { fwd: fig.fwd, inv: fig.inv });
   try { return drawLinaFig(look); } finally { Object.assign(XF, base); }
 }
 function drawLinaFig(look) {
@@ -346,15 +350,19 @@ function drawLinaFig(look) {
 // biến đổi tỉ lệ: kH = độ to của đầu, kBy = độ dài thân, kBx = độ bè thân. Chân luôn chạm y=140.
 // Mẫu 05/12: chibi hẳn (1.38, 0.78, 1.06), nửa chibi (1.17, 0.9, 0.98), dáng gốc (1, 1, 1). Clair chọn nửa chibi.
 // kx(y) = độ bè theo hàng (toạ độ gốc), mặc định: đầu kH, từ cổ xuống chuyển dần sang kBx.
-function styleOf(kH, kBy, kx) {
-  const chin = 140 - 93.5 * kBy;
+// kT = độ dài thân (cằm tới hông y=80 toạ độ gốc), kL = độ dài chân (hông tới chân); chân luôn chạm y=140.
+function styleOf(kH, kT, kx, kL = kT) {
+  const HIP = 80, chin = 140 - (HIP - 46.5) * kT - (140 - HIP) * kL, hipY = chin + (HIP - 46.5) * kT;
+  const fy = (y) => (y < 46.5 ? chin - (46.5 - y) * kH : y < HIP ? chin + (y - 46.5) * kT : hipY + (y - HIP) * kL);
+  const iy = (Y) => (Y < chin ? 46.5 - (chin - Y) / kH : Y < hipY ? 46.5 + (Y - chin) / kT : HIP + (Y - hipY) / kL);
   return {
-    fwd: (x, y) => { const Y = y < 46.5 ? chin - (46.5 - y) * kH : chin + (y - 46.5) * kBy; return [36 + (x - 36) * kx(y), Y]; },
-    inv: (X, Y) => { const y = Y < chin ? 46.5 - (chin - Y) / kH : 46.5 + (Y - chin) / kBy; return [36 + (X - 36) / kx(y), y]; },
+    chin,
+    fwd: (x, y) => [36 + (x - 36) * kx(y), fy(y)],
+    inv: (X, Y) => { const y = iy(Y); return [36 + (X - 36) / kx(y), y]; },
   };
 }
 const femX = (kH, kBx) => (y) => (y < 44 ? kH : y > 54 ? kBx : kH + (kBx - kH) * ((y - 44) / 10));
-export function setStyle(kH, kBy, kBx) { Object.assign(XF, styleOf(kH, kBy, femX(kH, kBx))); }
+export function setStyle(kH, kBy, kBx) { const { fwd, inv } = styleOf(kH, kBy, femX(kH, kBx)); Object.assign(XF, { fwd, inv }); }
 setStyle(1.17, 0.9, 0.98);
 
 // ---------- dáng NPC (08/12, Clair duyệt): chiều cao + dáng nam ----------
@@ -364,13 +372,14 @@ setStyle(1.17, 0.9, 0.98);
 export const TALL = { lo: 0.81, hi: 0.97, top: 1.0 };
 const KBY = 0.9;
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
-const maleX = (kH, S) => (y) => (y < 44 ? kH : y < 52 ? lerp(kH, S, (y - 44) / 8) : y < 64 ? S : y < 76 ? lerp(S, 1, (y - 64) / 12) : 1);
+const maleX = (kH, S, L) => (y) => (y < 44 ? kH : y < 52 ? lerp(kH, S, (y - 44) / 8) : y < 66 ? S : y < 80 ? lerp(S, L, (y - 66) / 14) : L);   // tờ 53: vai rộng, eo thẳng, tay chân dày
+// dáng nam (tờ 53): thân dài hơn một chút, chân ngắn và dày, nên tổng chiều cao thấp hơn mức tall một ít
 const figureOf = (look) => {
   const kBy = TALL[look && look.tall] || KBY, m = look && look.build === "m";
-  return kBy === KBY && !m ? null : styleOf(1.17, kBy, m ? maleX(1.17, 1.16) : femX(1.17, 0.98));
+  return kBy === KBY && !m ? null : m ? styleOf(1.17, kBy * 1.06, maleX(1.17, 1.16, 1.4), kBy * 0.84) : styleOf(1.17, kBy, femX(1.17, 0.98));
 };
 // chỗ đỉnh đầu dời đi bao nhiêu hàng so với Lina (âm = cao hơn): để cắt khung mặt, vẽ đồ chồng (tạp dề, râu) đúng chỗ
-export const headDy = (look) => Math.round(93.5 * (KBY - (TALL[look && look.tall] || KBY)));
+export const headDy = (look) => { const f = figureOf(look); return f ? Math.round(f.chin - (140 - 93.5 * KBY)) : 0; };
 // đổi hàng y trên hình Lina sang hàng tương ứng trên hình NPC cao/thấp (từ cổ trở xuống): để đồ vẽ chồng (tạp dề…) theo đúng thân
 export function rowFor(look) {
   const k = TALL[look && look.tall] || KBY, c0 = 140 - 93.5 * KBY, c1 = 140 - 93.5 * k;
