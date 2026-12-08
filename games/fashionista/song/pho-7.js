@@ -228,7 +228,7 @@ export function drawFweek(season = "spring", ver = artOf("fw")) {
 }
 
 // ---------- tin quán quân trên quảng trường: băng rôn giữa hàng cờ, ảnh trên áp phích, bìa tạp chí LUMI ----------
-// champ = { name, img (hình người 72×144) } hoặc null (chưa có Fashion Week nào); vẽ đè lên lớp phố, toạ độ thế giới − cam
+// champ = { name, img (hình người 72×144), dy (đỉnh đầu lệch so với Lina, headDy) } hoặc null (chưa có Fashion Week nào); vẽ đè lên lớp phố, toạ độ thế giới − cam
 export function drawFwChamp(g, cam, champ) {
   g.save(); g.translate(-cam, 0);
   // băng rôn giữa hai cột cờ đầu
@@ -237,13 +237,13 @@ export function drawFwChamp(g, cam, champ) {
   at(g, bx, 96, () => put(g, tw + 16, 13, (t) => { box(t, 0, 0, tw + 16, 13, ramp(CREAM)); R(t, 0, 11, tw + 16, 2, HOT); pixText(t, txt, 8, 3, PLUM, 1); }, { M: 1, drop: true }));
   if (champ) {
     // áp phích: cắt nửa trên người
-    g.drawImage(champ.img, 8, 4, POSTER.w, POSTER.h, POSTER.x, POSTER.y, POSTER.w, POSTER.h);
+    g.drawImage(champ.img, 8, Math.max(0, 4 + (champ.dy || 0)), POSTER.w, POSTER.h, POSTER.x, POSTER.y, POSTER.w, POSTER.h);
     const nm = champ.name.toUpperCase(), nw = pixWidth(nm, 1);
     pixText(g, nm, POSTER.x + (POSTER.w >> 1) - (nw >> 1), POSTER.y + POSTER.h + 3, PLUM, 1);
     // bìa tạp chí: nền hồng, chữ LUMI, mặt quán quân
     const m = MAG;
     at(g, m.x, m.y, () => put(g, m.w, m.h, (t) => {
-      R(t, 0, 0, m.w, m.h, "#ffd6e2"); t.drawImage(champ.img, 14, 22, 44, 58, 0, 6, m.w, m.h - 6);
+      R(t, 0, 0, m.w, m.h, "#ffd6e2"); t.drawImage(champ.img, 14, 22 + (champ.dy || 0), 44, 58, 0, 6, m.w, m.h - 6);
       R(t, 0, 0, m.w, 7, HOT); pixText(t, "LUMI", (m.w >> 1) - (pixWidth("LUMI", 1) >> 1), 1, CREAM, 1);
     }, { M: 1, drop: true }));
   }

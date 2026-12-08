@@ -510,7 +510,7 @@ import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, box
 import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
-import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
+import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
@@ -808,10 +808,10 @@ function npcSprite(npc) {
   if (npcCache.has(key)) return npcCache.get(key);
   const buf = drawLina(look), c = document.createElement("canvas");
   c.width = W; c.height = H; const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
-  if (npc.id === "wren") wrenExtra(c.getContext("2d"));   // L.5: đuôi tóc nhuộm chàm + tạp dề
+  if (npc.id === "wren") wrenExtra(c.getContext("2d"), headDy(look), rowFor(look));   // L.5: đuôi tóc nhuộm chàm + tạp dề
   if (npc.id === "coral") coralApron(c.getContext("2d"), buf);   // C3.3: tạp dề bạc hà in lát chanh (tờ 45)
   let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
-  const o = { c, foot }; npcCache.set(key, o); return o;
+  const o = { c, foot, dy: headDy(look) }; npcCache.set(key, o); return o;
 }
 const npcStreet = () => place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" || place === "wren" ? place : "street";
 const talkedToday = (id) => friends[id]?.talkDay === clock.t.day;
@@ -847,19 +847,24 @@ function npcAt(wx, ry) {
 }
 // ---- hộp thoại NPC ----
 let talkLines = [], talkIdx = 0, talkId = null, talkScene = null;   // talkScene: đang diễn cảnh thoại theo truyện ({ done })
+// khung mặt 56 × 56 cắt từ hình người; dy = đỉnh đầu dời đi bao nhiêu hàng (NPC cao/thấp hơn Lina, xem headDy). Đầu cao hơn mép trên thì chừa trống phần trên
+function faceBlit(g, c, dy, cv) {
+  const sy = Math.max(0, dy), top = sy - dy, k = cv.height / 56;
+  g.drawImage(c, 8, sy, 56, 56 - top, 0, Math.round(top * k), cv.width, cv.height - Math.round(top * k));
+}
 function faceOf(npc, cv) {
-  const { c } = npcSprite(npc), g = cv.getContext("2d");
-  g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 8, 0, 56, 56, 0, 0, cv.width, cv.height);
+  const { c, dy } = npcSprite(npc), g = cv.getContext("2d");
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv);
 }
 const heartRow = (n) => `♥ ${n}/${MAX_HEARTS}`;
 // mặt người nói trong hộp thoại: Lina, NPC, hoặc đối thủ Runway (Coco)
 const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes" };   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
 function faceOfWho(who, cv) {
   if (who === "lina") { linaFace(cv); return; }
-  if (OWNER_OF[who]) { const { c } = ownerSprite(OWNER_OF[who]), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 8, 0, 56, 56, 0, 0, cv.width, cv.height); return; }
+  if (OWNER_OF[who]) { const { c, dy } = ownerSprite(OWNER_OF[who]), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }
   const npc = npcById(who); if (npc) { faceOf(npc, cv); return; }
   const rv = rivalById(who); if (!rv) return;
-  const c = rivalSprite(rv), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 8, 0, 56, 56, 0, 0, cv.width, cv.height);
+  const c = rivalSprite(rv), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, headDy(rv.look), cv);
 }
 const whoName = (who) => (who === "lina" ? "Lina" : OWNER_OF[who] ? who[0].toUpperCase() + who.slice(1) : npcById(who)?.name || rivalById(who)?.name || who);
 // một câu trong hộp thoại: chuỗi = người đang nói chuyện (talkId); [người, câu] = người khác nói (Chapter 1: Lina đáp)
@@ -1121,8 +1126,8 @@ let fwLayer = null, fwSeason = "", fwHall = null, fwHallKey = "", fwBoard = null
 // quán quân đang được đưa tin (áp phích, băng rôn, tạp chí, tin Innex, bảng tên cúp): { id, name, img, week } hoặc null
 function champInfo() {
   const c = shownChamp(fw, clock.t, CATALOG); if (!c) return null;
-  if (c.id === LINA) return { id: LINA, name: "Lina", img: linaSprite(), week: c.week };
-  const r = rivalById(c.id); return r ? { id: c.id, name: r.name, img: rivalSprite(r, "happy", FW_RIVAL_LV), week: c.week } : null;
+  if (c.id === LINA) return { id: LINA, name: "Lina", img: linaSprite(), dy: 0, week: c.week };
+  const r = rivalById(c.id); return r ? { id: c.id, name: r.name, img: rivalSprite(r, "happy", FW_RIVAL_LV), dy: headDy(r.look), week: c.week } : null;   // dy: đối thủ cao/thấp hơn Lina, để cắt mặt đúng chỗ
 }
 function drawFweekView() {
   const min = clock.t.min, se = season(), now = performance.now();
@@ -1231,7 +1236,7 @@ function fwPost() {
   if (myLv() < FW_LV) return null;
   const c = champInfo(); if (!c) return null;
   const key = c.id + "|" + c.week + "|" + (c.id === LINA ? lina.key : "");
-  if (!fwPostImg.has(key)) { const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d"); g.fillStyle = "#ffd6e2"; g.fillRect(0, 0, 40, 40); g.drawImage(c.img, 16, 4, 40, 40, 0, 0, 40, 40); fwPostImg.set(key, cv.toDataURL()); }
+  if (!fwPostImg.has(key)) { const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d"); g.fillStyle = "#ffd6e2"; g.fillRect(0, 0, 40, 40); g.drawImage(c.img, 16, Math.max(0, 4 + c.dy), 40, 40, 0, 0, 40, 40); fwPostImg.set(key, cv.toDataURL()); }
   return { img: fwPostImg.get(key), tag: tr("fwNewsTag"), meta: tr("fwNewsMeta", { w: c.week }), text: tr(c.id === LINA ? "fwNewsLina" : "fwNewsNpc", { name: c.name, n: PRIZE_COINS }) };
 }
 // Chapter 2: bài Margaret nhắc tên Lina, ghim đầu Innex hôm đăng và hôm sau
@@ -1499,10 +1504,11 @@ let keeperPic = null;
 const ownerPics = {};
 function ownerSprite(kind) {
   if (ownerPics[kind]) return ownerPics[kind];
-  const buf = drawLina({ shoes: JUNO, salon: SURI, vclothes: ATTIC_KEEPER, vshoes: TICK_KEEPER, bclothes: DRIFT_KEEPER, bshoes: SANDY_KEEPER, gclothes: TAILOR_KEEPER, nclothes: POP_KEEPER }[kind]), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const look = { shoes: JUNO, salon: SURI, vclothes: ATTIC_KEEPER, vshoes: TICK_KEEPER, bclothes: DRIFT_KEEPER, bshoes: SANDY_KEEPER, gclothes: TAILOR_KEEPER, nclothes: POP_KEEPER }[kind];
+  const buf = drawLina(look), c = document.createElement("canvas"); c.width = W; c.height = H;
   const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
   let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
-  return ownerPics[kind] = { c, foot };
+  return ownerPics[kind] = { c, foot, dy: headDy(look) };
 }
 function keeperSprite() {
   if (keeperPic) return keeperPic;
@@ -3036,7 +3042,7 @@ function linaFace(cv) {
 const OWNERS = { juno: { name: "Juno", kind: "shoes" }, suri: { name: "Suri", kind: "salon" } };
 const personName = (id) => npcById(id)?.name || OWNERS[id]?.name || rivalById(id)?.name || id;
 function roundFace(id, cv) {
-  if (id === "lina") linaFace(cv); else { const g = cv.getContext("2d"); g.fillStyle = "#ffe3ec"; g.fillRect(0, 0, cv.width, cv.height); const npc = npcById(id); const rv = !npc && !OWNERS[id] && rivalById(id), sp = npc ? npcSprite(npc) : OWNERS[id] ? ownerSprite(OWNERS[id].kind) : rv ? { c: rivalSprite(rv) } : null; if (sp) { g.imageSmoothingEnabled = false; g.drawImage(sp.c, 8, 0, 56, 56, 0, 0, cv.width, cv.height); } }
+  if (id === "lina") linaFace(cv); else { const g = cv.getContext("2d"); g.fillStyle = "#ffe3ec"; g.fillRect(0, 0, cv.width, cv.height); const npc = npcById(id); const rv = !npc && !OWNERS[id] && rivalById(id), sp = npc ? npcSprite(npc) : OWNERS[id] ? ownerSprite(OWNERS[id].kind) : rv ? { c: rivalSprite(rv), dy: headDy(rv.look) } : null; if (sp) { g.imageSmoothingEnabled = false; faceBlit(g, sp.c, sp.dy || 0, cv); } }
   const g = cv.getContext("2d"), n = cv.width, img = g.getImageData(0, 0, n, n), r = n / 2;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if ((i + 0.5 - r) ** 2 + (j + 0.5 - r) ** 2 > r * r) img.data[(j * n + i) * 4 + 3] = 0;
   g.putImageData(img, 0, 0);
@@ -4111,7 +4117,7 @@ function openRunway(here, pick) {
       g.fillStyle = "#a896d8"; g.beginPath(); g.ellipse(17, 17, 8, 9, 0, 0, 7); g.ellipse(17, 46, 14, 13, 0, 0, 7); g.fill();
       g.fillStyle = "#bcaee6"; g.beginPath(); g.ellipse(14, 14, 3, 3, 0, 0, 7); g.fill(); return;
     }
-    g.drawImage(rivalSprite(rivalById(cv.dataset.rv)), 19, 6, 34, 44, 0, 0, 34, 44);
+    const rv = rivalById(cv.dataset.rv); g.drawImage(rivalSprite(rv), 19, Math.max(0, 6 + headDy(rv.look)), 34, 44, 0, 0, 34, 44);
   });
   c.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => openRunway(here, b.dataset.r));
   const yes = c.querySelector("[data-yes]"); if (yes) yes.onclick = () => { closeSheet(); startDuel(sel.id); };

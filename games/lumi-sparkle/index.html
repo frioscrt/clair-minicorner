@@ -310,7 +310,7 @@ let tut = { quiz: false, chup: false }, tutNow = null, jface = null;
 function junoFace() {   // mặt chị Juno cắt từ hình đứng
   if (jface) return jface;
   jface = document.createElement("canvas"); jface.width = jface.height = 40;
-  jface.getContext("2d").drawImage(junoPic("happy"), 16, 12, 40, 40, 0, 0, 40, 40);
+  jface.getContext("2d").drawImage(junoPic("happy"), 16, 5, 40, 40, 0, 0, 40, 40);   // Juno cao hơn Lina 7 hàng (tall "hi")
   return jface;
 }
 const say = (o) => guide.say({ who: tr("g.who"), face: junoFace(), skip: tr("g.skip"), onSkip: skipTut, ...o });

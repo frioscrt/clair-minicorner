@@ -478,7 +478,7 @@ export function drawVintageLight(g, cam, vw, min, season, open) {
 // chủ hai tiệm (Clair đặt tên 06/12): Yena ở Velvet Attic, Daizy ở Tick Tock Shoes; vẽ bằng drawLina như chủ Lumi Home
 const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null,
   earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null };
-export const ATTIC_KEEPER = { ...BLANK, skin: "#ffe1cf", eye: "#6b4433", hair: { id: "bunLow", color: "#2c2638" },
+export const ATTIC_KEEPER = { ...BLANK, tall: "hi", skin: "#ffe1cf", eye: "#6b4433", hair: { id: "bunLow", color: "#2c2638" },
   dress: { id: "laceDress", colors: ["#8a3a4a"] }, socks: { id: "opaque", colors: ["#3a2a3a"] }, shoes: { id: "mjHeels", colors: ["#3a2a2a"] }, necklace: { id: "pearl" }, earrings: { id: "pearlStud" } };
 export const TICK_KEEPER = { ...BLANK, skin: "#c98d5e", eye: "#3a2a1a", hair: { id: "flip", color: "#4a3328" },
   top: { id: "sweatervest", colors: ["#7f9a6a"] }, bottom: { id: "wideLeg", colors: ["#7a4e30"] }, shoes: { id: "oxford" }, hat: { id: "newsboy", colors: ["#7a4e30"] }, glasses: { id: "oval" } };
