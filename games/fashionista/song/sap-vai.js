@@ -69,10 +69,10 @@ export function buyWrenPlan(sew, day, coins, owned, catalog) {
 // Wren là một NPC trong song/npc.js (NPCS); ở đây chỉ vẽ thêm phần drawLina không có.
 export const isOpenWren = (t, weekday) => weekday !== 0 && t.min >= 9 * 60 && t.min < 18 * 60;
 // vẽ thêm lên hình Wren 72 × 144 (sau drawLina): đuôi tóc nhuộm chàm hai bên má + tạp dề vải bố dính màu nhuộm
-export function wrenExtra(g) {
+export function wrenExtra(g, dy = 0, m = (y) => y) {   // dy: Wren cao hơn Lina nên đầu dời lên (headDy); m: đổi hàng thân Lina sang thân Wren (rowFor), ở lina-hd.js
   // đuôi tóc chàm: tô lại các điểm tóc đen ở dải dưới mái tóc
   const im = g.getImageData(0, 0, 72, 144), d = im.data, ind = [0x4a, 0x5a, 0xa8], ind2 = [0x3a, 0x48, 0x8a];
-  for (let y = 40; y < 64; y++) for (let x = 10; x < 62; x++) {
+  for (let y = 40 + dy; y < 64 + dy; y++) for (let x = 10; x < 62; x++) {
     if (x > 21 && x < 51) continue;   // chừa mặt, mắt
     const i = (y * 72 + x) * 4; if (d[i + 3] < 200) continue;
     if (d[i] < 70 && d[i + 1] < 64 && d[i + 2] < 80 && Math.abs(d[i] - 0x26) < 30) { const c = (x + y) % 3 ? ind : ind2; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
@@ -81,13 +81,14 @@ export function wrenExtra(g) {
   // tạp dề: yếm + thân, dây đeo nâu, túi, vết nhuộm
   const cv = ramp("#f2e6cc"), st = ramp("#9a6a40");
   put(g, 72, 144, (t) => {
-    R(t, 30, 63, 12, 12, cv.b); R(t, 31, 63, 10, 1, cv.l);
-    for (let y = 75; y < 114; y++) { const hw = 10 + Math.round((y - 75) * 0.1); R(t, 36 - hw, y, hw * 2, 1, cv.b); P(t, 36 - hw, y, cv.l); P(t, 35 + hw, y, cv.d); }
-    R(t, 25, 75, 22, 2, cv.d);   // dây buộc eo
-    for (let y = 58; y < 64; y++) { P(t, 30 - Math.round((63 - y) * 0.4), y, st.b); P(t, 41 + Math.round((63 - y) * 0.4), y, st.b); }   // dây đeo
-    P(t, 31, 64, "#d9a441"); P(t, 40, 64, "#d9a441");
-    R(t, 29, 86, 8, 7, cv.d); R(t, 30, 86, 6, 1, cv.l);   // túi
-    for (const [x, y, c] of [[38, 96, DYES.indigo], [39, 97, DYES.indigo], [37, 97, DYES.indigo], [38, 98, DYES.indigo], [42, 104, DYES.rose], [43, 103, DYES.rose], [41, 103, DYES.rose], [30, 102, DYES.saffron], [31, 101, DYES.saffron], [34, 68, DYES.indigo], [44, 90, DYES.rose], [33, 108, DYES.indigo]]) P(t, x, y, c);
+    const Rm = (x, y, w, h, c) => R(t, x, m(y), w, Math.max(1, m(y + h) - m(y)), c), Pm = (x, y, c) => P(t, x, m(y), c);
+    Rm(30, 63, 12, 12, cv.b); Rm(31, 63, 10, 1, cv.l);
+    for (let y = m(75); y < m(114); y++) { const hw = 10 + Math.round((y - m(75)) * 0.1); R(t, 36 - hw, y, hw * 2, 1, cv.b); P(t, 36 - hw, y, cv.l); P(t, 35 + hw, y, cv.d); }
+    Rm(25, 75, 22, 2, cv.d);   // dây buộc eo
+    for (let y = 58; y < 64; y++) { Pm(30 - Math.round((63 - y) * 0.4), y, st.b); Pm(41 + Math.round((63 - y) * 0.4), y, st.b); }   // dây đeo
+    Pm(31, 64, "#d9a441"); Pm(40, 64, "#d9a441");
+    Rm(29, 86, 8, 7, cv.d); Rm(30, 86, 6, 1, cv.l);   // túi
+    for (const [x, y, c] of [[38, 96, DYES.indigo], [39, 97, DYES.indigo], [37, 97, DYES.indigo], [38, 98, DYES.indigo], [42, 104, DYES.rose], [43, 103, DYES.rose], [41, 103, DYES.rose], [30, 102, DYES.saffron], [31, 101, DYES.saffron], [34, 68, DYES.indigo], [44, 90, DYES.rose], [33, 108, DYES.indigo]]) Pm(x, y, c);
   }, { M: 1 });
 }
 

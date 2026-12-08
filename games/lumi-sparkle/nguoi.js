@@ -28,7 +28,7 @@ export const linaPic = (expr = "smile") => pic("lina:" + expr, () => toCanvas(dr
 export function setLinaFace(face) { LINA = linaFace(LINA, face, false); for (const k of [...cache.keys()]) if (k.startsWith("lina:")) cache.delete(k); }
 
 // Chị Juno, chủ tiệm Lumi Sparkle (Clair chốt 1A): gu street/y2k, tóc bob tím, khuyên vòng, kính tròn đỏ
-const JUNO = { ...BLANK, skin: "#e3ad88", eye: "#5a3a4a", hair: { id: "bob", color: "#7a6a9a" },
+const JUNO = { ...BLANK, tall: "hi", skin: "#e3ad88", eye: "#5a3a4a", hair: { id: "bob", color: "#7a6a9a" },
   top: { id: "croppedhoodie", colors: ["#c9b6ff"] }, bottom: { id: "cargoPants", colors: ["#5a5a6e"] },
   shoes: { id: "platformSneakers" }, earrings: { id: "hoop" }, necklace: { id: "chainN" }, clip: { id: "xPins" } };
 export const junoPic = (expr = "smile") => pic("juno:" + expr, () => toCanvas(drawLina({ ...JUNO, expr })));

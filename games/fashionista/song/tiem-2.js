@@ -11,7 +11,7 @@ import { C, at, shell, door, hangingPlant, hangingLamp, signBoard, styleSign, va
 // chủ tiệm (bộ đồ chép từ games/lumi-sparkle/nguoi.js và games/lumi-curl/nguoi.js, 06/12)
 const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null,
   earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null };
-export const JUNO = { ...BLANK, skin: "#e3ad88", eye: "#5a3a4a", hair: { id: "bob", color: "#7a6a9a" },
+export const JUNO = { ...BLANK, tall: "hi", skin: "#e3ad88", eye: "#5a3a4a", hair: { id: "bob", color: "#7a6a9a" },
   top: { id: "croppedhoodie", colors: ["#c9b6ff"] }, bottom: { id: "cargoPants", colors: ["#5a5a6e"] },
   shoes: { id: "platformSneakers" }, earrings: { id: "hoop" }, necklace: { id: "chainN" }, clip: { id: "xPins" } };
 export const SURI = { ...BLANK, skin: "#f6cdb2", eye: "#7a4a2a", hair: { id: "sideBob", color: "#ff8fb8" },
