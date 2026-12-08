@@ -9,6 +9,8 @@
 //
 // friends = { [id]: { pts, met, days: { talk, taste, gift, buy, shift, shoot }: ngày game lần cuối được điểm, got8: đã nhận quà 8 tim } }
 import { NPCS } from "./npc.js";
+import { FLOWER } from "./doi-song-npc.js";
+import { isFlower, isSeed, flowerOf } from "./vuon.js";
 
 export const PER_HEART = 100, MAX_HEARTS = 10, MAX_PTS = PER_HEART * MAX_HEARTS;
 export const PTS = { talk: 10, taste: 10, giftLove: 50, giftOk: 20, giftHate: -20, buy: 15, shift: 30, shoot: 20 };
@@ -79,11 +81,12 @@ export const doneToday = (friends, id, key, day) => friends[id]?.days?.[key] ===
 
 // tặng món: điểm theo gu. Willow không nhận vòng hoa của chính mình.
 export function tasteOf(id, item) {
+  if (isFlower(item)) return FLOWER[id] === flowerOf(item) ? "love" : "ok";   // L.7: hoa vườn, mỗi người thích một loại, không ai ghét hoa
   const t = TASTE[id]; if (!t) return "ok";
   return t.love.includes(item) ? "love" : t.hate.includes(item) ? "hate" : "ok";
 }
 export const giftPts = (id, item) => ({ love: PTS.giftLove, ok: PTS.giftOk, hate: PTS.giftHate })[tasteOf(id, item)];
-export const accepts = (id, item) => !(id === "willow" && item === "wreath");
+export const accepts = (id, item) => !(id === "willow" && item === "wreath") && !isSeed(item);   // gói hạt không tặng
 
 // quà 8 tim: { code } hoặc { coins }
 export function gift8(id, owned) {

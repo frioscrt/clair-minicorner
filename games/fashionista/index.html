@@ -535,7 +535,7 @@ import { STYLES } from "./the.js";
 import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, defaultNight, isShowDay, showTheme, nextShow, showLive, doneTonight, perform } from "./song/dem-dien.js";
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
-import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
+import { PLOT_X, PLOT_DX, plotAt, HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
 import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT } from "./song/npc.js";
 import { PER_HEART, PTS, LIKES_AT, OFF_AT, GIFT_AT, MILE_FANS, TASTE, SHOP_OWNER, addPts, heartsOf, toNext, doneToday, tasteOf as giftTaste, giftPts, accepts, gift8, offAt, cut } from "./song/than.js";   // 5.3 độ thân kiểu mới
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
@@ -571,10 +571,13 @@ import "./song/chu-trong-quan.js";   // 5.1b: chữ bên trong Lumis Café
 import "./song/chu-chapter-3.js";   // C3.3: chữ Chapter 3 + quầy nước ép (nạp sau chu-mon-quan để trộn tên món)
 import "./song/chu-nho-mua.js";   // 5.4: chữ lời nhờ mua giùm
 import "./song/chu-doi-song.js";   // L.6: sinh nhật, quan hệ NPC, tên chỗ đứng (nạp sau chu-chapter-3)
-import { BIRTHDAY, isBirthday, birthdaysOn, BIRTHDAY_X, relMention } from "./song/doi-song-npc.js";   // L.6 NPC có đời sống riêng
+import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song)
+import { FLOWER, BIRTHDAY, isBirthday, birthdaysOn, BIRTHDAY_X, relMention } from "./song/doi-song-npc.js";   // L.6 NPC có đời sống riêng
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
 import { defaultBag, cleanBag, addItem, stacks, useItem, tossSpoiled, lastDay, count, kindOf } from "./song/tui.js";   // L.3 túi đồ chung
 import { foodCanvas, bagIconURL } from "./song/ve-mon.js";   // hình món theo tờ 27
+import { FLOWERS, defaultGarden, cleanGarden, seedsToday, seedItem, flowerItem, isSeed, isFlower, flowerOf, seedPrice, sellPrice, stageOf, wateredToday, plant as gPlant, water as gWater, harvest as gHarvest, clear as gClear, thirsty, dryingToday, dryOn, bloomed as gBloomed } from "./song/vuon.js";   // L.7 vườn hoa
+import { plotCanvas, PH as PLOT_H, seedRack, RACK_W, RACK_H } from "./song/ve-vuon.js";
 import { defaultStory, cleanStory, flag, setFlag, npcFlag, setNpcFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, convoChoose, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor, C2_STALL_UNTIL, C2_CAKE, C2_HEARTS, C3_NIGHT, C3_NIGHT_AT, GIFT_HEARTS } from "./song/chuyen.js";
 import { mountQuestUI, questAppView } from "./song/nhiem-vu-ui.js";
 import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
@@ -633,6 +636,7 @@ let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên
 let sew = defaultSew();
 let bag = defaultBag();   // L.3 (08/12): túi đồ chung (song/tui.js)
 let favor = defaultFavor();   // 5.4 (08/12): NPC nhờ mua giùm (song/nho-mua.js)
+let garden = defaultGarden();   // L.7 (08/12): vườn hoa Maple House (song/vuon.js)
 let buffs = defaultBuffs();   // 5.2 (08/12): buff trong ngày (song/buff.js)
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
 let social = defaultSocial();
@@ -1503,6 +1507,7 @@ function drawHouseView() {
   drawSky(rg, FO - cam, min, se, now);
   rg.drawImage(houseLayer, -cam, 0);
   rg.drawImage(houseFurniture(), -cam, 0);
+  drawPlots(se);
   const hh = houseHome(home, house);
   drawLive(rg, hh, FO - cam, min);
   drawMannequins();
@@ -1685,6 +1690,7 @@ function drawHomeShopView() {
   cam = Math.round(Math.max(0, Math.min(HSW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(L.back, -cam, 0);
+  rg.drawImage(seedRack(seedsToday(clock.t.day, season())), HS_SPOTS.seeds.x0 - cam - 8, B - RACK_H - 8);   // L.7 giá hạt giống
   const k = keeperSprite(); drawPerson(k.c, k.foot, KEEPER_X, now);
   rg.drawImage(L.front, -cam, 0);
   drawLinaHere();
@@ -1837,6 +1843,8 @@ room.addEventListener("pointerdown", (e) => {
     for (const [k, s] of Object.entries(HOUSE_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
     }
+    const pi = plotAt(wx);   // L.7: luống hoa
+    if (pi >= 0 && ry >= B - 64) { walkTo(PLOT_X + pi * PLOT_DX + 18, "plot:" + pi); return; }
     const mi = MANNEQUINS.findIndex((x) => Math.abs(wx - x) <= 18 && ry >= 50);
     if (mi >= 0) { walkTo(MANNEQUINS[mi] - 24, "mq:" + mi); return; }
     const sl = slotAt(wx - FO, ry);
@@ -2117,6 +2125,8 @@ function use(k) {
   else if (k === "mirror") { toast(pick(tr("mirrorT"))); react("excited"); }
   else if (k === "closet") openDress();
   else if (k === "flowers") { toast(tr("flowersT")[season()]); react("pleased"); }
+  else if (k.startsWith("plot:")) plotTap(+k.slice(5));
+  else if (k === "seeds") openSeeds();
   else if (k === "birdbath") { toast(pick(tr("birdT"))); react("smile"); }
   else if (k === "swing") { toast(pick(tr("swingT"))); react("excited"); }
   else if (k.startsWith("mq:")) askMannequin(+k.slice(3));
@@ -2648,7 +2658,8 @@ function wakeUp(fresh) {
   favorMorning();
   fwMorning();
   showMorning();
-  if (lastDay(bag, clock.t.day)) setTimeout(() => toast(tr("bagWarn")), 3200);   // L.3: món trong túi hết hạn hôm nay
+  if (lastDay(bag, clock.t.day)) setTimeout(() => toast(tr("bagWarn")), 3200);
+  if (house.bought && dryingToday(garden, clock.t.day)) setTimeout(() => toast(tr("gDryMorning")), 4200);   // L.7: luống sắp héo   // L.3: món trong túi hết hạn hôm nay
   { const bd = birthdaysOn(clock.t.day).find((id) => heartsOf(friends[id]) >= LIKES_AT); if (bd) setTimeout(() => toast(tr("bdMorning", { name: npcById(bd).name })), 5200); }   // L.6: sinh nhật bạn đã thân từ 3 tim
   if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
 }
@@ -3070,7 +3081,7 @@ function openFriends() {
       return `<div class="friend frame"><canvas width="56" height="56" data-face="${n.id}" class="${met ? "" : "hide"}"></canvas><div>
         <h4>${met ? n.name : "???"} <span class="hs">${met ? heartRow(f) : ""}</span>${met && toNext(f) ? ` <span class="nx2">${tr("fToNext", { n: toNext(f) })}</span>` : ""}</h4>
         <p>${met ? tr("likesT", { s: n.likes.map((s) => SN[s] || s).join(", ") }) : tr("notMet")}</p>
-        ${met ? `<p>${tr("fGifts")}: ${heartsOf(f) >= LIKES_AT && TASTE[n.id] ? TASTE[n.id].love.map(foodN).join(", ") + " · " + tr("fHates") + ": " + TASTE[n.id].hate.map(foodN).join(", ") : tr("fGiftsLocked", { n: LIKES_AT })}</p>` : ""}
+        ${met ? `<p>${tr("fGifts")}: ${heartsOf(f) >= LIKES_AT && TASTE[n.id] ? TASTE[n.id].love.map(foodN).join(", ") + " · " + tr("fHates") + ": " + TASTE[n.id].hate.map(foodN).join(", ") + (FLOWER[n.id] ? " · " + tr("fFlower") + ": " + tr("flowerN")[FLOWER[n.id]] : "") : tr("fGiftsLocked", { n: LIKES_AT })}</p>` : ""}
         ${met && heartsOf(f) >= OFF_AT && Object.values(SHOP_OWNER).includes(n.id) ? `<p class="off">${tr("fOffOn")}</p>` : ""}
         ${met && BIRTHDAY[n.id] ? `<p>${tr("fBirthday", { s: tr("seasons")[BIRTHDAY[n.id].season], d: BIRTHDAY[n.id].date })}${isBirthday(n.id, clock.t.day) ? " · " + tr("fBdToday") : ""}</p>` : ""}
         <p>${tr("usually")}: ${scheduleText(n)}</p></div></div>`; }).join("")}</div>
@@ -3619,6 +3630,7 @@ function dailyOk(d) {
   const nd = d.need || {}, day = clock.t.day;
   if (nd.npc) { const n = npcById(nd.npc); if (!n || !friends[nd.npc]?.met || (n.zone && myLv() < zoneLv(n.zone))) return false; }
   if (nd.house && !house.bought) return false;
+  if (nd.garden && !(house.bought && thirsty(garden, day))) return false;   // L.7: có luống đang lớn, chưa tưới
   if (nd.chest && (!chestOpen(myLv()) || dugToday(chest, day))) return false;
   if (nd.duel && duelToday(duels, clock.t)) return false;
   if (nd.post && postedToday(social, day)) return false;
@@ -3705,6 +3717,7 @@ function jobMsg(m) {
   if (m.k === "story") return tr("storyMsg")[msgId(m.n)] || "";   // Chapter 1: tin nhắn theo truyện
   if (m.k === "bAsk" || m.k === "bDone" || m.k === "bBox") return brandText(m);
   if (FAV_K.includes(m.k)) return favorText(m);   // 5.4: fAsk, fOk, fThx, fDone, fMiss
+  if (m.k === "gFlower") return tr("gWillowMsg");   // L.7
   if (m.k === "nShow") { const th = tr("theme")[SHOW_THEMES[m.n] || "party"]; return tr("showMsg").replaceAll("{th}", th).replaceAll("{n}", SHOW_NEED); }
   const job = jobOfOwner(m.from) || JOBS[0];
   let x = tr("jobMsg")[m.k]; if (x && typeof x === "object") x = x[m.from] || x._;
@@ -4197,7 +4210,7 @@ function openBag() {
   const day = clock.t.day, st = stacks(bag, day);
   const card = (s) => `<div class="fd${s.spoiled ? " bad" : ""}" data-id="${s.id}" data-bad="${s.spoiled ? 1 : ""}"><canvas width="64" height="72"></canvas>${s.spoiled ? tr("bagBad") : foodN(s.id)} ×${s.n}${s.spoiled ? "" : buffTag(s.id)}
       <small class="${s.left === 1 ? "last" : ""}">${s.spoiled ? foodN(s.id) : s.left === 1 ? tr("bagLast") : s.left === Infinity ? "" : tr("bagLeft", { n: s.left })}</small>
-      <button class="act ${s.spoiled ? "" : "pink"}" data-usef>${s.spoiled ? tr("bagToss") : kindOf(s.id) === "gift" ? tr("bagGive") : tr(isFood(s.id) ? "bagEat" : "bagDrink")}</button></div>`;
+      <button class="act ${s.spoiled ? "" : "pink"}" data-usef>${s.spoiled ? tr("bagToss") : kindOf(s.id) === "gift" || kindOf(s.id) === "flower" ? tr("bagGive") : kindOf(s.id) === "seed" ? tr("bagSow") : tr(isFood(s.id) ? "bagEat" : "bagDrink")}</button></div>`;
   sheet(`<div class="ttl px">${tr("bagT")}</div>
     ${st.length ? `<div class="food">${st.map(card).join("")}</div>` : `<p>${tr("bagEmpty")}</p>`}
     <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "bag");
@@ -4206,7 +4219,9 @@ function openBag() {
   c.querySelectorAll("[data-usef]").forEach((b) => b.onclick = () => {
     const d = b.closest("[data-id]"), id = d.dataset.id;
     if (d.dataset.bad) { bag = tossSpoiled(bag, clock.t.day, id).bag; persist(); sfx("close"); toast(tr("tossT")); react("disappointed"); openBag(); return; }
-    if (kindOf(id) === "gift") { closeSheet(); toast(tr("giveHow")); react("happy"); return; }   // C3.3 Đoạn 8: quà tặng thì chạm người muốn tặng
+    if (kindOf(id) === "gift") { closeSheet(); toast(tr("giveHow")); react("happy"); return; }
+    if (kindOf(id) === "flower") { closeSheet(); toast(tr("gBagFlower")); react("happy"); return; }   // L.7: hoa thì tặng qua nút Tặng quà khi nói chuyện
+    if (kindOf(id) === "seed") { closeSheet(); toast(tr("gBagSeed")); react("pleased"); return; }   // C3.3 Đoạn 8: quà tặng thì chạm người muốn tặng
     // 5.2: món có buff mà hôm nay đã có buff đó / đủ 2 buff thì để dành, không bớt món
     const e = eatBuff(buffs, clock.t.day, id);
     if (!e.ok) { toast(e.why === "same" ? tr("buffSame", { name: tr("buffN")[e.buff] }) : tr("buffFull")); react("pleased"); return; }
@@ -4217,6 +4232,90 @@ function openBag() {
     else { sfx("coin"); toast(said); }
     react("excited");
     qEvent({ type: "eat", item: id, buff: e.buff });
+  });
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+// ---- L.7: vườn hoa Maple House (song/vuon.js luật, song/ve-vuon.js hình) ----
+function drawPlots(se) {
+  const day = clock.t.day;
+  garden.plots.forEach((p, i) => {
+    const sx = PLOT_X + i * PLOT_DX - cam; if (sx < -50 || sx > RW + 10) return;
+    rg.drawImage(plotCanvas(stageOf(p, day), p?.f, wateredToday(p, day), se), sx - 8, B - PLOT_H - 8);
+  });
+}
+const flowerN = (f) => (tr("flowerN")[f] || f).toLowerCase();   // giữa câu: "bông hoa ly", "the lily"
+const seedStacks = () => stacks(bag, clock.t.day).filter((s) => isSeed(s.id));
+function plotTap(i) {
+  const day = clock.t.day, p = garden.plots[i], st = stageOf(p, day);
+  if (st === "empty") {
+    if (!seedStacks().length) { toast(tr("gNoSeed")); react("curious"); return; }
+    openPlant(i); return;
+  }
+  if (st === "dead") { garden = gClear(garden, i, day).garden; persist(); sfx("close"); toast(tr("gDead", { name: flowerN(p.f) })); react("disappointed"); return; }
+  if (st === "bloom") {
+    const r = gHarvest(garden, i, day); if (!r.ok) return;
+    garden = r.garden; bag = addItem(bag, flowerItem(r.f), day, r.n); showBag(); persist(); sfx("sparkle");
+    toast(tr("gPicked", { n: r.n, name: flowerN(r.f) })); react("excited", 3000);
+    qEvent({ type: "pick", flower: r.f });
+    if (!garden.willow && friends.willow?.met) {   // lần đầu có hoa (và đã quen Willow): Willow nhắn nhắc chuyện vòng hoa
+      garden = { ...garden, willow: true }; sendMsg("willow", "gFlower"); persist();
+      setTimeout(() => notify("willow", tr("gWillowMsg")), 2600);
+    }
+    return;
+  }
+  const r = gWater(garden, i, day);
+  if (!r.ok) { toast(r.why === "done" ? tr("gDone") : tr("gNoSeed")); react("smile"); return; }
+  garden = r.garden; persist(); sfx("coin");
+  toast(r.bloomNext ? tr("gWateredLast") : tr("gWatered", { n: r.left })); react("happy");
+  qEvent({ type: "water" });
+}
+function openPlant(i) {
+  const st = seedStacks();
+  sheet(`<div class="ttl px">${tr("plantT")}</div><p>${tr("plantP")}</p>
+    <div class="food">${st.map((s) => `<div class="fd" data-id="${s.id}"><canvas width="64" height="72"></canvas>${foodN(s.id)} ×${s.n}
+      <small>${tr("seedGrow", { n: FLOWERS[flowerOf(s.id)].grow })}</small>
+      <button class="act pink" data-sow>${tr("plantBtn")}</button></div>`).join("")}</div>
+    <div class="row"><button data-close>${tr("back")}</button></div>`, "plant");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-id]").forEach((d) => { const g = d.querySelector("canvas").getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(foodCanvas(d.dataset.id, 2), 0, 0); });
+  c.querySelectorAll("[data-sow]").forEach((b) => b.onclick = () => {
+    const id = b.closest("[data-id]").dataset.id, f = flowerOf(id), day = clock.t.day;
+    const u = useItem(bag, id, day); if (!u.ok) return;
+    const r = gPlant(garden, i, f, day); if (!r.ok) return;
+    bag = u.bag; garden = r.garden; showBag(); persist(); closeSheet(); sfx("sparkle");
+    toast(tr("gPlanted", { name: flowerN(f) })); react("pleased");
+    qEvent({ type: "plant", flower: f });
+  });
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+// giá hạt giống ở Lumi Home: mua hạt của ngày + bán hoa tươi trong túi
+function openSeeds() {
+  const day = clock.t.day, seeds = seedsToday(day, season());
+  const fl = stacks(bag, day).filter((s) => isFlower(s.id) && !s.spoiled);
+  sheet(`<div class="ttl px">${tr("seedsT")}</div>
+    <div class="fhead"><p>${tr("seedsP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
+    <div class="food">${seeds.map((f) => { const p = seedPrice(f), id = seedItem(f); return `<div class="fd" data-id="${id}"><canvas width="64" height="72"></canvas>${foodN(id)}
+      <small>${tr("seedGrow", { n: FLOWERS[f].grow })} · ${tr("youHave", { n: count(bag, id, day) })}</small>
+      <button class="act ${coins >= p ? "pink" : ""}" data-buys ${coins >= p ? "" : "disabled"}>${coins >= p ? tr("buy", { p }) : tr("needMore", { n: p - coins })}</button></div>`; }).join("")}</div>
+    ${house.bought ? "" : `<p class="rule">${tr("seedNoHouse")}</p>`}
+    <p style="margin-top:10px"><b>${tr("sellT")}</b></p>
+    ${fl.length ? `<p>${tr("sellP")}</p><div class="food">${fl.map((s) => `<div class="fd" data-id="${s.id}"><canvas width="64" height="72"></canvas>${foodN(s.id)} ×${s.n}
+      <small>${s.left === 1 ? tr("bagLast") : tr("bagLeft", { n: s.left })}</small>
+      <button class="act pink" data-sell>${tr("sellBtn", { p: sellPrice(flowerOf(s.id)) })}</button></div>`).join("")}</div>` : `<p>${tr("sellNone")}</p>`}
+    <div class="row"><button class="pink" data-close>${tr("leave")}</button></div>`, "seeds");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-id]").forEach((d) => { const g = d.querySelector("canvas").getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(foodCanvas(d.dataset.id, 2), 0, 0); });
+  c.querySelectorAll("[data-buys]").forEach((b) => b.onclick = () => {
+    const id = b.closest("[data-id]").dataset.id, p = seedPrice(flowerOf(id));
+    if (coins < p) { react("disappointed"); return; }
+    coins -= p; bag = addItem(bag, id, clock.t.day); showCoins(); showBag(); persist(); sfx("coin");
+    toast(`+1 ${foodN(id)}`); react("happy"); qEvent({ type: "seed", flower: flowerOf(id) }); openSeeds();
+  });
+  c.querySelectorAll("[data-sell]").forEach((b) => b.onclick = () => {
+    const id = b.closest("[data-id]").dataset.id, f = flowerOf(id), p = sellPrice(f);
+    const u = useItem(bag, id, clock.t.day); if (!u.ok) return;
+    bag = u.bag; coins += p; showCoins(); showBag(); persist(); sfx("coin");
+    toast(tr("sold", { name: flowerN(f), p })); react("happy"); qEvent({ type: "sellFlower", flower: f }); openSeeds();
   });
   c.querySelector("[data-close]").onclick = closeSheet;
 }
@@ -4528,7 +4627,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -4562,6 +4661,7 @@ function apply(d) {
   night = d.night || defaultNight(); showFx = null;
   sew = d.sew || defaultSew();
   bag = cleanBag(d.bag); showBag();
+  garden = cleanGarden(d.garden);
   buffs = cleanBuffs(d.buffs); showBuffs();
   favor = cleanFavor(d.favor);
   social = d.social || defaultSocial(); ensureInbox();
@@ -4746,7 +4846,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

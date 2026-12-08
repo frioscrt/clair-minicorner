@@ -2,7 +2,7 @@
 // (tham-khao/canh-2/6-maple-house.jpg) và luật vẽ chung. Vẽ lại 06/12/2026; bản cũ là drawHouse trong song/nha.js, giữ nguyên.
 // Giữ đúng toạ độ bản cũ: cửa ra phố 4–44, cửa SEWING 54–92, GALLERY 98–136, gương 144–180, tủ 188–284,
 // 3 bục ma-nơ-canh 312/362/412, đèn thả 120/262, vòm 440–456, phòng ngủ BX–BX+360 (ô kính cửa sổ để trống),
-// cửa kính ra vườn BX+360–BX+376, vườn GX–HW (trời để trống), luống hoa 846–966, bồn tắm chim 972–998, xích đu 1006–1058.
+// cửa kính ra vườn BX+360–BX+376, vườn GX–HW (trời để trống), 6 luống trồng 846–1082 (L.7), bồn tắm chim 972–998, xích đu 1006–1058, cây 1088 (ba thứ sau dời thêm GS).
 import { R, P, E, box, inset, ball, ramp, put, glass, heart } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
 import { RH, B, DX, WINDOW } from "./phong.js";
@@ -54,7 +54,7 @@ export function pendant(g, x) {
   });
 }
 
-export function drawHouseNew(season = "spring", { HW, BX, GX, MANNEQUINS }) {
+export function drawHouseNew(season = "spring", { HW, BX, GX, GS = 0, MANNEQUINS }) {
   const c = document.createElement("canvas"); c.width = HW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   herring(g, 0, GX);
@@ -169,29 +169,15 @@ export function drawHouseNew(season = "spring", { HW, BX, GX, MANNEQUINS }) {
     box(t, 4, 14, 3, 26, wd, { hi: false }); box(t, nw + 5, 14, 3, 26, wd, { hi: false });
     box(t, 0, 0, nw + 12, 16, s); pixText(t, nm, 6, 5, s.dd, 1); pixText(t, nm, 6, 4, "#fff6ea", 1);
   });
-  // luống hoa trong hộp gỗ, đổi theo mùa
-  const fl = { spring: [["#ff8fb8", "#ffd36b", "#ffffff"], "tulip"], summer: [["#ffd36b", "#ff9a3a", "#ffe9a0"], "sun"], autumn: [["#e0603a", "#f0a030", "#c77dff"], "mum"], winter: [["#e0485e", "#ffffff", "#e0485e"], "berry"] }[season];
-  at(g, 846, B - 60, 120, 60, (t) => {
-    const st = ramp("#3f9e55"), lf = ramp("#4fbf6a");
-    for (let i = 0; i < 10; i++) {
-      const x = 6 + i * 11, col = ramp(fl[0][i % 3]), base = 46;
-      if (fl[1] === "berry") { const p = ramp("#2f7f62"); box(t, x, base - 8, 9, 8, p); R(t, x, base - 10, 9, 3, "#ffffff"); R(t, x + 2, base - 4, 2, 2, col.b); R(t, x + 6, base - 6, 2, 2, col.b); continue; }
-      const h = fl[1] === "sun" ? 30 + (i % 2) * 8 : 14 + (i % 3) * 4;
-      R(t, x + 4, base - h, 2, h, st.b); R(t, x + 1, base - h / 2, 4, 2, lf.b); R(t, x + 6, base - 4 - h / 3, 4, 2, lf.b);
-      if (fl[1] === "tulip") { box(t, x + 2, base - h - 7, 6, 7, col); R(t, x + 2, base - h - 9, 2, 3, col.b); R(t, x + 6, base - h - 9, 2, 3, col.b); }
-      else if (fl[1] === "sun") { ball(t, x + 5, base - h - 3, 6, 6, col); ball(t, x + 5, base - h - 3, 2.5, 2.5, ramp("#7a4e30"), false); }
-      else { ball(t, x + 5, base - h - 3, 4, 4, col); }
-    }
-    const wd = ramp("#b07a50"); box(t, 0, 46, 120, 14, wd); R(t, 2, 52, 116, 1, wd.d); for (let x = 30; x < 120; x += 30) R(t, x, 47, 1, 12, wd.d);
-  });
-  if (season === "autumn") for (const [x, c2] of [[870, "#f0a030"], [930, "#e0603a"], [1000, "#ffd04a"], [1070, "#e0603a"]]) R(g, x, B - 2, 4, 2, c2);
+  // L.7: luống hoa trang trí cũ (846–966) bỏ, chỗ đó là 6 luống trồng (vẽ từng khung ở song/ve-vuon.js); đồ phía sau dời GS
+  if (season === "autumn") for (const [x, c2] of [[870, "#f0a030"], [930, "#e0603a"], [1000 + GS, "#ffd04a"], [1070 + GS, "#e0603a"]]) R(g, x, B - 2, 4, 2, c2);
   // bồn tắm chim đá
-  at(g, 970, B - 40, 30, 40, (t) => {
+  at(g, 970 + GS, B - 40, 30, 40, (t) => {
     const s = ramp("#e4e0dc"); box(t, 12, 8, 6, 28, s, { hi: false }); R(t, 13, 8, 2, 28, s.l);
     E(t, 15, 6, 15, 5, s.b); E(t, 14, 4, 12, 2, winter ? "#e6f2fa" : "#9fd0f0"); E(t, 15, 37, 8, 3, s.d); R(t, 7, 36, 16, 4, s.b);
   }, { floor: [6, 24] });
   // xích đu gỗ có dây leo, đệm hồng, dây đèn
-  at(g, 1002, B - 124, 60, 124, (t) => {
+  at(g, 1002 + GS, B - 124, 60, 124, (t) => {
     const wd = ramp("#a8704a"), pk = ramp("#ff9fb8"), lf = ramp(winter ? "#7a9a8a" : "#5cbf7a");
     for (let i = 0; i < 118; i++) { R(t, 6 - Math.round(i * 0.03), 6 + i, 4, 1, i % 2 ? wd.b : wd.l); R(t, 50 + Math.round(i * 0.03), 6 + i, 4, 1, wd.d); }
     box(t, 0, 2, 60, 6, wd);
@@ -201,6 +187,6 @@ export function drawHouseNew(season = "spring", { HW, BX, GX, MANNEQUINS }) {
     for (const x of [16, 24, 32, 40]) box(t, x, 4, 4, 3, ramp("#ffe7a6"));   // dây đèn: đúng chỗ đèn đêm (drawHouseLight)
     if (winter) R(t, 0, 0, 60, 2, "#ffffff");
   }, { floor: [4, 56] });
-  treeNew(g, 1088, 10, season, 0.95);
+  treeNew(g, 1088 + GS, 10, season, 0.95);
   return c;
 }

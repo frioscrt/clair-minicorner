@@ -3,7 +3,8 @@
 // Bên trong là một cảnh cuộn ngang (như phố) gồm 3 phòng, từ trái sang:
 //   phòng thay đồ (0–440): cửa ra phố, cửa phòng may (song/may.js), cửa phòng trưng bày (song/trung-bay.js), gương soi, tủ lớn, 3 ma-nơ-canh;
 //   phòng ngủ (BX–BX+360): bố cục y như căn hộ (10 chỗ đồ đạc của song/noi-that.js), đổi kiểu riêng bằng Decorate;
-//   vườn (832–HW): luống hoa đổi theo mùa, bồn tắm chim, xích đu, cây.
+//   vườn (832–HW): 6 luống trồng hoa (L.7, song/vuon.js), bồn tắm chim, xích đu, cây.
+//   L.7 (08/12): vườn nới thêm GS = 120 điểm ảnh cho 6 luống; luống hoa trang trí theo mùa cũ bỏ, bồn tắm chim, xích đu, cây dời sang phải GS.
 // Đồ nội thất mua ở Lumi Home dùng chung cho cả hai nơi (home.own), mỗi nơi chọn kiểu riêng (house.use).
 // Ván: house = { bought: ngày mua (0 = chưa mua), use: { [chỗ]: bộ } }.
 import { skyAt } from "./dong-ho.js";
@@ -15,7 +16,8 @@ import { artOf } from "./ban-ve.js";
 import { drawHouseNew } from "./nha-moi.js";
 
 export const HOUSE_PRICE = 4500;   // L.4: Clair đổi 1.500 → 4.500 xu (07/12); ván đã mua nhà giữ nguyên
-export const HW = 1100;
+export const GS = 120;              // L.7: vườn nới thêm cho 6 luống
+export const HW = 1100 + GS;
 export const HOUSE_WALK = [24, HW - 24];
 export const BX = 456;              // mép trái phòng ngủ
 export const FO = BX - DX;          // dời hệ toạ độ căn hộ (dải BASE_W) sang phòng ngủ trong nhà
@@ -23,6 +25,9 @@ export const GX = 832;              // mép trái vườn
 export const HOUSE_IN = 26;         // vào nhà thì đứng cạnh cửa
 export const LANE_HOUSE = { x0: 60, x1: 288, y0: 0, y1: 160, go: 174 };   // toà nhà trên Maple Lane
 export const MANNEQUINS = [312, 362, 412];
+// L.7: 6 luống, luống i ở PLOT_X + i × PLOT_DX (rộng 36), Lina đứng giữa luống
+export const PLOT_X = 846, PLOT_DX = 40;
+export const plotAt = (wx) => { const i = Math.floor((wx - PLOT_X + 2) / PLOT_DX); return i >= 0 && i < 6 ? i : -1; };
 // vùng chạm trong nhà (toạ độ nhà); go = chỗ Lina đứng
 export const HOUSE_SPOTS = {
   exit:     { x0: 2,   x1: 46,  y0: B - 104, go: HOUSE_IN },
@@ -30,9 +35,8 @@ export const HOUSE_SPOTS = {
   gallery:  { x0: 98,  x1: 136, y0: B - 100, go: 117 },
   mirror:   { x0: 144, x1: 180, y0: B - 116, go: 162 },
   closet:   { x0: 188, x1: 284, y0: B - 160, go: 236 },
-  flowers:  { x0: 846, x1: 966, y0: B - 40,  go: 906 },
-  birdbath: { x0: 972, x1: 998, y0: B - 46,  go: 985 },
-  swing:    { x0: 1006, x1: 1058, y0: B - 120, go: 1032 },
+  birdbath: { x0: 972 + GS, x1: 998 + GS, y0: B - 46,  go: 985 + GS },
+  swing:    { x0: 1006 + GS, x1: 1058 + GS, y0: B - 120, go: 1032 + GS },
 };
 
 // ---------- ván ----------
@@ -61,7 +65,7 @@ function O(g, x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y,
 // lớp tĩnh trong nhà: tường, sàn, cửa, gương, tủ, vườn. Ô kính cửa sổ phòng ngủ và trời trên vườn để trống.
 // ver: "new" = bản vẽ lại 06/12 (song/nha-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
 export function drawHouse(season = "spring", ver = artOf("house")) {
-  if (ver === "new") return drawHouseNew(season, { HW, BX, GX, MANNEQUINS });
+  if (ver === "new") return drawHouseNew(season, { HW, BX, GX, GS, MANNEQUINS });
   const c = document.createElement("canvas"); c.width = HW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
   // sàn gỗ sáng xương cá cho cả trong nhà
@@ -166,29 +170,18 @@ export function drawHouse(season = "spring", ver = artOf("house")) {
   for (let x = GX + 3; x < HW; x += 7) R(g, x, 164 + (x % 5) * 6, 1, 3, winter ? "#d6e0ee" : "#6fbf62");
   // lối đá
   for (const [x, y] of [[GX + 8, 184], [GX + 40, 188], [GX + 78, 184], [GX + 118, 190], [GX + 160, 185], [GX + 200, 189]]) { O(g, x + 9, y, 10, 4, "#d8d2cc"); O(g, x + 8, y - 1, 8, 2, "#ece6e0"); }
-  // luống hoa theo mùa
-  R(g, 846, B - 14, 120, 14, "#a8704a"); R(g, 846, B - 14, 120, 2, "#c4895d"); R(g, 848, B - 12, 116, 8, "#7a4e30");
-  const fl = { spring: [["#ff8fb8", "#ffd36b", "#ffffff"], "tulip"], summer: [["#ffd36b", "#ff9a3a", "#ffe9a0"], "sun"], autumn: [["#e0603a", "#f0a030", "#c77dff"], "mum"], winter: [["#e0485e", "#ffffff", "#e0485e"], "berry"] }[season];
-  for (let i = 0; i < 10; i++) {
-    const x = 852 + i * 11, col = fl[0][i % 3];
-    if (fl[1] === "berry") { R(g, x, B - 22, 9, 8, "#2f7f62"); R(g, x, B - 24, 9, 3, "#ffffff"); R(g, x + 2, B - 18, 2, 2, col); R(g, x + 6, B - 20, 2, 2, col); continue; }
-    const h = fl[1] === "sun" ? 34 + (i % 2) * 8 : 18 + (i % 3) * 4;
-    R(g, x + 4, B - 14 - h, 2, h, "#3f9e55"); R(g, x + 1, B - 14 - h / 2, 4, 2, "#4fbf6a"); R(g, x + 6, B - 18 - h / 3, 4, 2, "#4fbf6a");
-    if (fl[1] === "tulip") { R(g, x + 2, B - 20 - h, 6, 7, col); R(g, x + 2, B - 22 - h, 2, 3, col); R(g, x + 6, B - 22 - h, 2, 3, col); R(g, x + 3, B - 19 - h, 1, 4, "rgba(255,255,255,.6)"); }
-    else if (fl[1] === "sun") { O(g, x + 5, B - 17 - h, 6, 6, col); O(g, x + 5, B - 17 - h, 3, 3, "#7a4e30"); }
-    else { O(g, x + 5, B - 17 - h, 4, 4, col); R(g, x + 4, B - 18 - h, 2, 2, "#fff0c0"); }
-  }
-  if (season === "autumn") for (const [x, c2] of [[870, "#f0a030"], [930, "#e0603a"], [1000, "#ffd04a"], [1070, "#e0603a"]]) R(g, x, B - 2, 4, 2, c2);
+  if (season === "autumn") for (const [x, c2] of [[870, "#f0a030"], [930, "#e0603a"], [1000 + GS, "#ffd04a"], [1070 + GS, "#e0603a"]]) R(g, x, B - 2, 4, 2, c2);
   // bồn tắm chim
-  R(g, 982, B - 30, 6, 30, "#d8d2cc"); R(g, 978, B - 4, 14, 4, "#c8c0b8");
-  O(g, 985, B - 34, 13, 4, "#c8c0b8"); O(g, 985, B - 35, 10, 2, winter ? "#e6f2fa" : "#9fd0f0");
+  R(g, 982 + GS, B - 30, 6, 30, "#d8d2cc"); R(g, 978 + GS, B - 4, 14, 4, "#c8c0b8");
+  O(g, 985 + GS, B - 34, 13, 4, "#c8c0b8"); O(g, 985 + GS, B - 35, 10, 2, winter ? "#e6f2fa" : "#9fd0f0");
   // xích đu khung gỗ
-  R(g, 1008, B - 118, 4, 118, "#a8704a"); R(g, 1052, B - 118, 4, 118, "#a8704a"); R(g, 1004, B - 122, 56, 5, "#8f5f3c"); R(g, 1004, B - 122, 56, 1, "#c4895d");
-  R(g, 1020, B - 117, 1, 74, "#8f5f3c"); R(g, 1044, B - 117, 1, 74, "#8f5f3c");
-  R(g, 1016, B - 44, 34, 5, "#ff9fb8"); R(g, 1016, B - 44, 34, 1, "#ffc2d1"); R(g, 1016, B - 40, 34, 1, "#e07a96");
-  for (const x of [1018, 1026, 1034, 1042]) R(g, x, B - 120, 4, 3, winter ? "#ffffff" : "#ff8fb8");
-  if (winter) snowCap(g, 1004, B - 121, 56);
-  tree(g, 1088, 8, season, 1);
+  const S = GS;
+  R(g, 1008 + S, B - 118, 4, 118, "#a8704a"); R(g, 1052 + S, B - 118, 4, 118, "#a8704a"); R(g, 1004 + S, B - 122, 56, 5, "#8f5f3c"); R(g, 1004 + S, B - 122, 56, 1, "#c4895d");
+  R(g, 1020 + S, B - 117, 1, 74, "#8f5f3c"); R(g, 1044 + S, B - 117, 1, 74, "#8f5f3c");
+  R(g, 1016 + S, B - 44, 34, 5, "#ff9fb8"); R(g, 1016 + S, B - 44, 34, 1, "#ffc2d1"); R(g, 1016 + S, B - 40, 34, 1, "#e07a96");
+  for (const x of [1018, 1026, 1034, 1042]) R(g, x + S, B - 120, 4, 3, winter ? "#ffffff" : "#ff8fb8");
+  if (winter) snowCap(g, 1004 + S, B - 121, 56);
+  tree(g, 1088 + S, 8, season, 1);
   // bảng tên nhà nhỏ cạnh cửa kính
   const nm = "MAPLE HOUSE", nw = pixWidth(nm, 1);
   R(g, GX + 6, 98, nw + 8, 13, "#5a3a4a"); R(g, GX + 7, 99, nw + 6, 11, "#fff6ea"); pixText(g, nm, GX + 10, 102, "#3fae86", 1);
@@ -234,7 +227,7 @@ export function drawHouseLight(g, cam, vw, min, season = "spring") {
   }
   // dây đèn trên xích đu
   for (const lx of [1020, 1028, 1036, 1044]) {
-    const sx = lx - cam; if (sx < -20 || sx > vw + 20) continue;
+    const sx = lx + GS - cam; if (sx < -20 || sx > vw + 20) continue;
     const gr = g.createRadialGradient(sx, B - 119, 1, sx, B - 119, 18);
     gr.addColorStop(0, `rgba(255,200,140,${0.5 * k})`); gr.addColorStop(1, "rgba(255,200,140,0)");
     g.fillStyle = gr; g.fillRect(sx - 18, B - 137, 36, 36);
@@ -243,7 +236,7 @@ export function drawHouseLight(g, cam, vw, min, season = "spring") {
   g.fillStyle = `rgba(255,240,190,${k})`;
   for (const lx of [120, 262]) g.fillRect(lx - 3 - cam, 24, 7, 2);
   for (const lx of MANNEQUINS) g.fillRect(lx - 3 - cam, 18, 6, 2);
-  for (const lx of [1018, 1026, 1034, 1042]) g.fillRect(lx - cam, B - 120, 4, 3);
+  for (const lx of [1018, 1026, 1034, 1042]) g.fillRect(lx + GS - cam, B - 120, 4, 3);
   return d;
 }
 

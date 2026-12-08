@@ -99,6 +99,16 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Phương án đã chốt
 
+### L.7 Vườn hoa ở Maple House (Clair chốt 08/12: "A (a), B (b)")
+
+- Lumi Home có giá xoay gói hạt: mỗi ngày 3 loại hợp mùa, 20–40 xu/gói, một gói một luống. Chưa có nhà vẫn mua để dành (hạt vào túi, không hỏng).
+- Vườn Maple House có 6 luống (vườn nới rộng thêm, bồn tắm chim, xích đu, cây dời sang phải). Chạm luống trống: chọn hạt trong túi để gieo. Mỗi ngày tưới một lần.
+- Hoa nở sau 2–3 ngày tưới (mầm → nụ → nở, sáng hôm sau ngày tưới đủ thì nở). Hái được 2 bông vào túi; hoa tươi 3 ngày như món quán. Hoa đã nở thì không cần tưới nữa.
+- **A (a): 9 loại hoa**, mỗi NPC một loại đúng bảng L.6 (tulip Mira, hồng Rose, hướng dương Kai, oải hương Hazel, thanh cúc Wren, cúc dại Willow, dâm bụt Coral, ly Audrey, lan Roxy). Tặng đúng hoa thích +50, hoa khác +20.
+- **B (b): quên tưới 2 ngày liền thì luống héo, mất hạt**; chạm luống héo để dọn.
+- Bán hoa ở giá hạt Lumi Home, mỗi bông ~0,75 giá hạt (một luống 2 bông ~1,5 lần tiền hạt). Lần đầu có hoa trong túi Willow nhắn nhắc chuyện vòng hoa. Nhiệm vụ ngày "Tưới vườn" khi có luống đang lớn.
+- Lời nhờ mua hoa để luồng 5.4. Mọi số, mùa của hoa, câu chữ đều TẠM. Hình vẽ lại theo tờ 54 (08/12).
+
 ### 5.3 Độ thân kiểu mới + L.6 NPC có đời sống riêng (Clair chốt 08/12, "ok" cả 6 mục + thẻ chọn A)
 
 - Vẫn hiện 10 tim, mỗi tim 100 điểm thân. Mỗi cách 1 lần/ngày/người: nói chuyện +10 · mặc đúng gu +10 · tặng món thích +50 / thường +20 / ghét −20 · mua ở tiệm họ +15 · làm ca ở tiệm họ +30 · chụp với Kai +20 · việc họ nhờ +60–80 (để 5.4). Số TẠM.

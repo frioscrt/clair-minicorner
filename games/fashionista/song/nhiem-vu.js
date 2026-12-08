@@ -239,7 +239,7 @@ export function guestAt(q, place) {
 // Mở sau Chapter 1. Mỗi sáng game bốc DAILY_N việc từ kho dưới đây (pickDaily), chỉ bốc việc làm được ngay hôm đó.
 // need: điều kiện để việc vào kho bốc, game tự kiểm (index.html dailyOk):
 //   npc (đã quen + khu của NPC đã mở), house (đã mua Maple House), chest (bãi Boho đã mở, hôm nay chưa đào),
-//   duel (còn đối thủ để đấu, hôm nay chưa đấu), post (hôm nay chưa đăng).
+//   duel (còn đối thủ để đấu, hôm nay chưa đấu), post (hôm nay chưa đăng), garden (có Maple House + luống đang lớn chưa tưới, L.7).
 // group: mỗi ngày tối đa một việc mỗi nhóm (không bao giờ hai việc "nói chuyện" cùng ngày).
 // Thưởng là số tạm, chờ Clair duyệt. items: món quán cà phê vào túi đồ (L.3, 08/12; Clair chốt "thỉnh thoảng thêm một món của quán").
 export const DAILY_N = 2;
@@ -263,6 +263,9 @@ export const DAILY = [
   // 08/12 (5.1): gọi một món ở quầy Lumis Café, mở từ cấp 2 (Chapter 2 giới thiệu quầy)
   { id: "dCafe", kind: "daily", group: "cafe", lv: 2, reward: { coins: 20, fans: 20 },
     steps: [{ on: "order", match: { bar: "cafe" }, aim: { place: "street", x: 900 } }] },
+  // 08/12 (L.7): tưới một luống ở vườn Maple House; chỉ bốc khi sáng đó có luống đang lớn chưa tưới (need.garden)
+  { id: "dWater", kind: "daily", group: "garden", lv: 1, need: { garden: true }, reward: { coins: 30, fans: 15 },
+    steps: [{ on: "water", aim: { place: "house", x: 906 } }] },
   talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("coral", 3), talkD("audrey", 4), talkD("roxy", 5),
 ];
 // số ngẫu nhiên cố định theo ngày (cùng ngày thì cùng kết quả, tải lại trang không đổi việc)
