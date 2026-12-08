@@ -1969,8 +1969,8 @@ function use(k) {
   else if (k === "auction") enterAuction();
   else if (k === "wren") wrenTap();
   else if (k === "wexit") moveTo("vmarket", WREN_DOOR, tr("leaveWren"));
-  else if (k === "shelf" || k === "counter") openWren();
-  else if (k === "pattern") openWrenPlan();
+  else if (place === "wren" && (k === "shelf" || k === "counter")) openWren();   // 08/12: chỉ quầy trong sạp Wren; quầy tiệm Madame Rose đi xuống nhánh openCounter
+  else if (place === "wren" && k === "pattern") openWrenPlan();
   else if (k === "dry" || k === "tubs" || k === "cut" || k === "gone") { toast(pick(tr("wrenLook")[k])); react(k === "gone" ? "curious" : "pleased"); }
   else if (k === "aexit") moveTo("vmarket", AUCTION_X, tr("leaveAuction"));
   else if (k === "easel" || k === "podium") joinAuction();
@@ -3168,7 +3168,21 @@ function startThink() {
   }
   persist();
   closeSheet(); $("hint").hidden = true;
-  questUI.think(lines, cards, () => { if (guestAt(quests, place)) sfx("door-open"); qEvent({ type: "go", place }); });   // 4.2: Mira mở cửa bước vào
+  questUI.think(lines, cards, () => { if (guestAt(quests, place)) sfx("door-open"); qEvent({ type: "go", place }); qSync(); });   // 4.2: Mira mở cửa bước vào
+}
+// 08/12: việc Lina đã làm trước khi kịp nghĩ ra nhiệm vụ thì bước đó tự qua. Chapter 1: câu nhận ca ở quán Mira hiện ngay trong khung chat
+//   lúc Mira vừa nhắn xong, người chơi chạm gửi luôn trước khi Lina nghĩ ra "Kiếm thu nhập" → báo "đã nhắn" bị lỡ, nhiệm vụ kẹt mãi
+//   (không nhắn lại được nữa), kéo theo ca đầu cũng không được tính. Gọi sau khi nhận việc và lúc nạp ván.
+function qSync() {
+  for (let i = 0; i < 4; i++) {
+    const c = quests.cur; if (!c) return;
+    const booked = flag(story, "c1Booked");
+    const ev = c.id === "c1Income" && booked ? (c.step === 0 ? { type: "hire" } : { type: "msg", id: "book", who: "mira" })
+      : c.id === "c1Shift" && booked && flag(story, "shift_cafe") > booked ? { type: "shift", job: "cafe" } : null;
+    if (!ev) return;
+    qEvent(ev);
+    if (quests.cur === c) return;
+  }
 }
 // ================= truyện: cờ nhớ chuyện, cảnh thoại, tin nhắn theo truyện, bảng hết chapter (L.1 + Chapter 1, 07/12) =================
 // cảnh thoại sau bước nhiệm vụ: dùng hộp thoại NPC, mỗi câu đổi mặt + tên người nói (Lina, NPC, Coco)
@@ -4298,6 +4312,7 @@ function apply(d) {
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;
   drawScene(); renderTabs(); renderItems(); showClock(); showCoins(); showFans();
+  qSync();   // 08/12: ván kẹt "Nhắn người đăng để nhận ca" tự đi tiếp
 }
 // ---- 07/12: cảnh mở đầu Chapter 1 "Hello, Port Lumi" (song/mo-dau.js) ----
 // Ván mới: chiếu trước khi Lina nghĩ việc đầu tiên. Ván cũ không bị ép xem; xem lại ở Menu > "Xem lại mở đầu".
