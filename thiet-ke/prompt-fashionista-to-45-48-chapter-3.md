@@ -4,7 +4,8 @@ Viết 08/12/2026 cho việc C3.2 (cảnh mở đầu "Barefoot Days"), theo tru
 
 ## Tờ nào đã nhận
 
-- 08/12: tờ 45 (Coral) + 46 (quầy nước ép) ở `games/fashionista/tham-khao/chapter-3/`. Claude soát: đạt luật vẽ chung, chữ đúng, quầy chừa chỗ trống sau quầy, tờ 46 không vẽ người. Tờ 45 có thêm cột thông tin bên trái (không sao). Tờ 47, 48 chưa.
+- 08/12: tờ 45 (Coral) + 46 (quầy nước ép) ở `games/fashionista/tham-khao/chapter-3/`. Claude soát: đạt luật vẽ chung, chữ đúng, quầy chừa chỗ trống sau quầy, tờ 46 không vẽ người. Tờ 45 có thêm cột thông tin bên trái (không sao).
+- 08/12: tờ 47 + 48 cùng thư mục. Lưu ý: ở tờ 48, Coral (khung 2, 3) vẽ lệch tờ 45 (tóc đỏ nâu, băng đô xanh, da sáng); khi vẽ code theo tờ 45. Driftwood, Sandy Toes ở tờ 48 thành sạp mái lá, khi vẽ code dùng mặt tiền trong game. Cả 4 tờ đã vẽ lại bằng code (C3.2, `games/fashionista/song/mo-dau-3.js`).
 
 ## Đã có, không cần vẽ thêm
 
