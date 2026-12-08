@@ -169,6 +169,22 @@ export function layerOf(k, it) {
 
 const cols = (it, sel) => (it.colors || []).map((d, i) => (sel && sel.colors && sel.colors[i]) || d);
 
+// vẽ riêng một món (không người), cùng khung W×H với Lina: icon món trong máy gacha. Tóc lấy màu tóc của look.
+export function drawItem(slot, id, look = DEFAULT_LOOK) {
+  const lk = { ...DEFAULT_LOOK, ...look }, it = item(slot, id); if (!it) return null;
+  const hair = item("hair", lk.hair.id) || item("hair", "long"), hc = lk.hair.color;
+  const ctx = { hair, hairColor: hc, hairMask: null, skin: lk.skin }, cv = canvas();
+  const c = cols(it, lk[slot] && lk[slot].id === id ? lk[slot] : null);
+  EXPR = null; TUCK = true;
+  if (slot === "hair") { it.back(cv, hc); it.front(cv, hc, [], { skin: lk.skin, ex: null }); if (it.deco) it.deco(cv); }
+  else {
+    if (it.back) it.back(cv, c, ctx);
+    if (it.overHairBack) it.overHairBack(cv, c, ctx);
+    if (it.draw) it.draw(cv, c, ctx);
+    for (const f of ["onHand", "afterHair"]) if (it[f]) it[f](cv, c, ctx);
+  }
+  return render(cv);
+}
 function drawRaw(look) {
   const lk = { ...DEFAULT_LOOK, ...look };
   EXPR = lk.build === "m" ? maleExpr(lk.expr, lk.marks) : lk.expr || null;   // marks: dấu trên mặt NPC nam (băng cá nhân của Kai)
