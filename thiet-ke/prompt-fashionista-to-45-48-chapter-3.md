@@ -2,6 +2,10 @@
 
 Viết 08/12/2026 cho việc C3.2 (cảnh mở đầu "Barefoot Days"), theo truyện đã chốt `games/fashionista/cot-truyen/nhap-chapter-3.md`. Đánh số tiếp sau tờ 44.
 
+## Tờ nào đã nhận
+
+- 08/12: tờ 45 (Coral) + 46 (quầy nước ép) ở `games/fashionista/tham-khao/chapter-3/`. Claude soát: đạt luật vẽ chung, chữ đúng, quầy chừa chỗ trống sau quầy, tờ 46 không vẽ người. Tờ 45 có thêm cột thông tin bên trái (không sao). Tờ 47, 48 chưa.
+
 ## Đã có, không cần vẽ thêm
 
 Phố Boho Beach, cổng, võng, ghế cứu hộ, lửa trại, rương (tờ 15), Sandy Toes (tờ 15b), Willow (tờ 20), Marisol + Kiki (tờ 22), Sienna (tờ 24), khung mở đầu Chapter 2 (tờ 39, 40) để giữ cùng kiểu khung.
@@ -23,7 +27,7 @@ Phố Boho Beach, cổng, võng, ghế cứu hộ, lửa trại, rương (tờ 1
   - Tờ 45: `games/fashionista/tham-khao/dang/lina-hien-tai.png` (Coral dùng chung thân hình Lina).
   - Tờ 46: `tham-khao/canh-2/15-boho-beach.jpg` + `15b-sandy-toes.png` + `tham-khao/lo-trinh/27-thuc-don-buff.jpg` (kiểu vẽ ly nước).
   - Tờ 47: `15-boho-beach.jpg` + `tham-khao/chapter-2/39-mo-dau-khung-chinh.jpg` + `lina-hien-tai.png`.
-  - Tờ 48: `15-boho-beach.jpg` + `15b-sandy-toes.png` + `40-mo-dau-6-khoanh-khac.jpg` + `npc/20-hazel-willow-audrey-roxy.jpg` + `npc/22-chu-tiem-2-odette.jpg` + `npc/24-doi-thu-khu.jpg` + tờ 45, 46 vừa nhận.
+  - Tờ 48: `15-boho-beach.jpg` + `15b-sandy-toes.png` + `40-mo-dau-6-khoanh-khac.jpg` + `npc/20-hazel-willow-audrey-roxy.jpg` + `npc/22-chu-tiem-2-odette.jpg` + `npc/24-doi-thu-khu.jpg` + tờ 45, 46 (`tham-khao/chapter-3/45-coral.jpg`, `46-quay-nuoc-ep.jpg`).
 - **Coral tớ tự nghĩ dáng** (21 tuổi, mê lướt sóng, vui tính, thong thả; da rám nắng, tóc nâu đen búi cao đuôi cháy nắng, dây buộc tóc màu san hô, tạp dề xanh bạc hà in lát chanh, ván lướt màu san hô). Cậu muốn khác thì sửa dòng "Row Coral" trước khi gửi. Tên quầy "CORAL'S JUICE BAR" là tên tạm.
 - Tờ 15 vẽ tiệm quần áo tên "SUNNY DRIFT", trong game là **DRIFTWOOD**: prompt đã ghi đúng tên game.
 
