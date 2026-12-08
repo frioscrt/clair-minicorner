@@ -60,6 +60,11 @@ button:disabled{opacity:.45;cursor:default}
 .hud-r{display:flex;gap:6px}
 /* L.3 túi đồ: nút túi giấy trên thanh trên + ô món; 5.1 bảng phấn thực đơn Lumis Café */
 .ic.ic-tui{background-image:var(--i-tui)}
+/* 5.2 buff trong ngày: icon buff trên thanh trên + nhãn buff trên ô món */
+.ic.ic-bwalk{background-image:var(--i-bwalk)}.ic.ic-bbrowse{background-image:var(--i-bbrowse)}.ic.ic-bfans{background-image:var(--i-bfans)}.ic.ic-bshift{background-image:var(--i-bshift)}
+.hud-c{display:flex;flex-direction:column;align-items:flex-start}#buffs{cursor:pointer;gap:4px;padding:3px 7px;align-items:center;margin-top:0}#buffs .ic{width:24px;height:24px;vertical-align:0}#buffs.bump{animation:bump .5s}
+.food .bf{display:flex;align-items:center;gap:3px;font-size:14px;color:#8a5a6e}.food .bf .ic{width:18px;height:18px}
+#sheet[data-reason=cafe] .food .bf{color:#ffc9da}
 #openBag{position:relative}#openBag .ic{width:30px;height:30px;vertical-align:-8px}
 .food{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 8px}
 .food .fd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 7px;border-radius:12px;background:var(--paper);border:2px solid rgba(90,58,74,.25);font:400 16px/1.1 var(--pxf);text-align:center}
@@ -425,7 +430,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 <div id="roomWrap">
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
-    <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div><div class="pill px" id="fans" role="button" tabindex="0"><i class="ic ic-fans fi" aria-hidden="true"></i><b>0</b><small>Lv 1</small></div></div>
+    <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div><div class="hud-c"><div class="pill px" id="fans" role="button" tabindex="0"><i class="ic ic-fans fi" aria-hidden="true"></i><b>0</b><small>Lv 1</small></div><div class="pill px" id="buffs" role="button" tabindex="0" hidden></div></div></div>
     <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openBag" aria-label="Bag" hidden><i class="ic ic-tui" aria-hidden="true"></i></button><button class="butter" id="openPhone" aria-label="Phone" style="position:relative"><i class="ic ic-phone" style="width:26px;height:26px;vertical-align:-6px"></i><span id="phoneBadge" class="ph-badge" hidden></span></button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
@@ -536,6 +541,8 @@ import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh tho�
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
 import "./song/chu-sap-vai.js";   // L.5: chữ sạp vải Wren + Đoạn 9 (nạp sau chu-chapter-2)
 import "./song/chu-mon-quan.js";   // 5.1 + L.3: chữ quầy gọi món Lumis Café + túi đồ
+import "./song/chu-buff.js";   // 5.2: chữ buff trong ngày (nạp sau chu-mon-quan)
+import { defaultBuffs, cleanBuffs, buffOf, activeBuffs, eat as eatBuff, sleepBuffs, walkMult, digMult, fansMult, canExtra, useExtra } from "./song/buff.js";   // 5.2 buff trong ngày
 import { menuToday, priceOf as menuPrice, isFood } from "./song/mon-quan.js";   // 5.1 quầy gọi món khi Lina là khách
 import "./song/chu-trong-quan.js";   // 5.1b: chữ bên trong Lumis Café
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
@@ -597,6 +604,7 @@ let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên
 // phòng may (song/may.js): vải đang có, kệ vải của ngày, số món đã may
 let sew = defaultSew();
 let bag = defaultBag();   // L.3 (08/12): túi đồ chung (song/tui.js)
+let buffs = defaultBuffs();   // 5.2 (08/12): buff trong ngày (song/buff.js)
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
 let social = defaultSocial();
 // phiên 3.3c PR 2: việc làm thêm (song/lam-them.js): cấp việc từng tiệm, ca đã nhận
@@ -1474,7 +1482,7 @@ function shopLight(min) {
 // bong bóng lục giá: chấm đầy dần + đồ bay lên
 function drawDig(now) {
   if (!digging) return;
-  const k = Math.min(1, (now - digging.t0) / DIG_MS), x = Math.round(lina.x - cam), y = B - 168;
+  const k = Math.min(1, (now - digging.t0) / (digging.ms || DIG_MS)), x = Math.round(lina.x - cam), y = B - 168;
   rg.fillStyle = "#5a3a4a"; rg.fillRect(x - 21, y - 1, 42, 14); rg.fillStyle = "#fff6ea"; rg.fillRect(x - 20, y, 40, 12);
   rg.fillStyle = "#5a3a4a"; rg.fillRect(x - 2, y + 12, 4, 3);
   for (let i = 0; i < 5; i++) { rg.fillStyle = i < Math.floor(k * 5 + 0.2) ? "#ff8fab" : "#efd6de"; rg.fillRect(x - 16 + i * 7, y + 4, 5, 4); }
@@ -1870,7 +1878,7 @@ function stepWalk(dt) {
     if (lina.then) { const k = lina.then; lina.then = null; use(k); }
     return;
   }
-  lina.x += Math.sign(d) * Math.min(Math.abs(d), SPEED * (lina.run ? 2 : 1) * dt / 1000); lina.walk += dt;   // chạy nhanh gấp đôi
+  lina.x += Math.sign(d) * Math.min(Math.abs(d), SPEED * walkMult(buffs, clock.t.day) * (lina.run ? 2 : 1) * dt / 1000); lina.walk += dt;   // chạy nhanh gấp đôi
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function use(k) {
@@ -1918,7 +1926,7 @@ function use(k) {
   else if (k === "basin") { toast(pick(tr("basinT"))); react("curious"); }
   else if (curRacks().some((r) => r.id === k)) startDig(k);
   else if (k === "mirror" && clothesRoom(place)) { toast(pick(tr("btMirrorT"))); react("excited"); }
-  else if (k === "counter") { const sj = jobAtPlace(place); if (!sj || !tryShift(sj.id, openCounter)) openCounter(); }
+  else if (k === "counter") { const sj = jobAtPlace(place); if (!sj || !(tryShift(sj.id, openCounter) || tryExtra(sj.id, openCounter))) openCounter(); }
   else if (k === "swatch" || k === "hcounter") renderFurni();
   else if (k.startsWith("fs:")) renderFurniSlot(k.slice(3));
   else if (k === "runway") enterRunway();
@@ -2239,7 +2247,8 @@ const rackName = (k) => tr("rackName")[k] || k;
 function startDig(k) {
   if (!rackOpen(k, myLv(), SHOP_KIND[place])) { toast(tr("rareLocked", { n: 3 })); react("curious"); return; }
   if (!rackItems(shopShelf(), k, CATALOG).length) { toast(tr("rackEmpty")); react("curious"); return; }
-  digging = { rack: k, t0: performance.now() }; react("curious", DIG_MS); sfx("cloth"); setTimeout(() => SND.play("cloth"), DIG_MS * 0.5);
+  const ms = DIG_MS * digMult(buffs, clock.t.day);   // 5.2 buff Lục nhanh
+  digging = { rack: k, t0: performance.now(), ms }; react("curious", ms); sfx("cloth"); setTimeout(() => SND.play("cloth"), ms * 0.5);
 }
 function finishDig() {
   const k = digging.rack; digging = null;
@@ -2426,6 +2435,7 @@ function goSleep() {
   const f = $("fade"); f.textContent = "Z z z…"; f.classList.add("on");
   setTimeout(() => {
     clock.set(sleep(clock.t));
+    buffs = sleepBuffs(buffs); showBuffs();   // 5.2: đi ngủ thì hết buff
     checkWork();
     const fresh = morningDue(clock.t, lastMorning);
     if (fresh) lastMorning = clock.t.day;
@@ -2980,7 +2990,7 @@ const phone = makePhone({
   nextZone: (nx) => nx && (nx.zone === "week" ? tr("week") : ZONES.find((z) => z.id === nx.zone)?.name),
   doPost: (cv) => {
     const img = cv ? thumbOf(cv) : "";
-    const out = makePost(social, clock.t.day, look, CATALOG, place, img);
+    const out = makePost(social, clock.t.day, look, CATALOG, place, img, fansMult(buffs, clock.t.day));   // 5.2 buff Thêm follower
     if (!out.ok) { toast(tr(out.why === "today" ? "postDone" : "postEmpty")); return { ok: false }; }
     social = out.social; showFans(); qEvent({ type: "post", hit: !!out.res?.best });
     // phiên 3.6b: bài đạt lời nhờ của nhãn hàng thì Audrey báo hộp quà sáng mai
@@ -3435,12 +3445,29 @@ function tryShift(id, later = null) {
   $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); if (later) { shiftSkip = true; try { later(); } finally { shiftSkip = false; } } };
   return true;
 }
+// 5.2 buff Ca đôi (song/buff.js canExtra): ở quầy tiệm có việc làm thêm thì hỏi làm thêm một ca ngay, không cần hẹn.
+// Trả false nếu không hỏi (để quầy mở như thường). Quá muộn / còn ca hẹn ở tiệm khác thì Lina nói một câu rồi quầy mở như thường.
+function tryExtra(id, later = null) {
+  if (shiftSkip || onShift || jobsLocked()) return false;
+  const c = canExtra(buffs, work, clock.t, id, myLv());
+  if (!c.ok) {
+    if (c.why === "late") setTimeout(() => toast(tr("extraLate")), 600);
+    if (c.why === "booked" && work.shift.job !== id) setTimeout(() => toast(tr("extraBooked", { shop: shopN(work.shift.job) })), 600);
+    return false;
+  }
+  sheet(`<div class="ttl px">${ic("bshift")} ${tr("extraTtl")}</div><h3>${tr("extraQ", { shop: shopN(id) })}</h3>
+    <p>${tr("extraP", { h: c.job.hours, t: timeText(c.end) })}</p>
+    <div class="row"><button class="pink" data-yes>${tr("shiftGo")}</button><button data-no>${tr("shiftLater")}</button></div>`, "shift");
+  $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); buffs = useExtra(buffs, clock.t.day); startShift({ job: c.job, late: 0 }, c.end); };
+  $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); if (later) { shiftSkip = true; try { later(); } finally { shiftSkip = false; } } };
+  return true;
+}
 // Clair chọn cách A: mở chính game nhỏ ở chế độ ca, phủ cả màn. Cấp việc lấy từ ván Fashionista, game nhỏ không đọc ván nào.
 // Quán cà phê nhận ?served= (cấp theo khách), ba tiệm sau nhận ?xp= (sao / màn quảng cáo); mỗi tiệm gửi về tin "<game>:shift".
-function startShift(s) {
+function startShift(s, extraEnd = 0) {   // extraEnd = giờ xong ca thêm (buff Ca đôi), 0 = ca hẹn
   const st = statOf(work, s.job.id), q = new URLSearchParams({ shift: "1", [s.job.id === "cafe" ? "served" : "xp"]: jobPoints(work, s.job.id), n: st.n, lang: lang(), lina: JSON.stringify({ skin: look.skin, eye: look.eye, hair: look.hair }) });
   const sp = new URLSearchParams(location.search).get("speed"); if (sp) { q.set("speed", sp); q.set("fast", "1"); }
-  onShift = { job: s.job.id, late: s.late };
+  onShift = { job: s.job.id, late: s.late, extraEnd };
   clock.hold("shift"); persist();
   const f = document.createElement("iframe"); f.id = "shiftFrame"; f.title = shopN(s.job.id); f.src = "../" + s.job.game + "/index.html?" + q;
   document.body.append(f);
@@ -3451,11 +3478,11 @@ addEventListener("message", (e) => {
   endShift(d);
 });
 function endShift(res) {
-  const { job: id, late } = onShift, job = jobById(id);
-  const lv0 = jobLevel(work, id).level, pay = payFor(work, id, res, late), fin = finishShift(work, id, res, late);
+  const { job: id, late, extraEnd } = onShift, job = jobById(id);
+  const lv0 = jobLevel(work, id).level, pay = payFor(work, id, res, late), fin = finishShift(work, id, res, late, !!extraEnd);
   work = fin.work; onShift = null; qEvent({ type: "shift", job: id });
   coins += pay.total; showCoins();
-  clock.set(afterShift(clock.t, job));
+  clock.set(extraEnd ? { day: clock.t.day, min: Math.max(clock.t.min, extraEnd) } : afterShift(clock.t, job));
   $("shiftFrame")?.remove(); clock.release("shift");
   // tan ca thì Lina đứng cạnh quầy trong tiệm đó (trước đây vào ca từ bản đồ thì vẫn đứng chỗ cũ ngoài phố)
   const inAt = { boutique: BT_SPOTS, shoeshop: SP_SPOTS, salon: SL_SPOTS }[job.place];
@@ -3464,7 +3491,7 @@ function endShift(res) {
   const fans = gainFans(pay.fans); persist();
   const nl = fin.up ? jobLevel(work, id) : null;
   const K = (k) => (tr(k + "K") || {})[id] || tr(k);   // dòng riêng của tiệm (Sparkle: quảng cáo, thưởng) hoặc dòng chung
-  sheet(`<div class="ttl px">${tr("payT")}</div><h3>${tr("payH", { shop: shopN(id) })}</h3>
+  sheet(`<div class="ttl px">${tr("payT")}</div><h3>${tr("payH", { shop: shopN(id) })}</h3>${extraEnd ? `<p>${ic("bshift")} ${tr("payExtra")}</p>` : ""}
     <div class="pay"><span>${K("payServed")}</span><b>${res.served | 0}</b>${res.stars != null ? `<span>${tr("payStars")}</span><b>${res.stars | 0} ★</b>` : ""}<span>${tr("payWage", { l: lv0 })}</span><b>${pay.wage}</b><span>${K("payTips")}</span><b>${pay.tips}</b>
     ${pay.pct ? `<span class="cut">${tr("payLate", { p: pay.pct })}</span><b class="cut">−${pay.cut}</b>` : ""}
     <span class="tot">${tr("payTotal")}</span><b class="tot"><span class="coin-i"></span> ${pay.total}</b></div>
@@ -3745,11 +3772,25 @@ const cafeOpen = () => whereIs(npcById("mira"), clock.t)?.at === "cafe";
 const foodN = (id) => tr("foodN")[id] || id;
 const foodImg = (id) => `<img src="${foodCanvas(id, 2).toDataURL()}" alt="" style="height:1.8em;image-rendering:pixelated;vertical-align:middle;margin:-.4em 0">`;
 function itemHTML(k, n) { return `<span>${foodImg(k)}${foodN(k)} ×${n}</span>`; }
+// 5.2 buff: nhãn buff dưới tên món; icon buff đang có trên thanh trên (chạm để xem)
+const buffTag = (id) => { const k = buffOf(id); return k ? `<span class="bf">${ic("b" + k)}${tr("buffN")[k]}</span>` : ""; };
+function showBuffs(bump = false) {
+  const el = $("buffs"); if (!el) return;
+  const list = activeBuffs(buffs, clock.t.day);
+  el.hidden = !list.length; el.innerHTML = list.map((k) => ic("b" + k)).join("");
+  el.setAttribute("aria-label", tr("buffHud") + ": " + list.map((k) => tr("buffN")[k]).join(", "));
+  if (bump && list.length) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+}
+function buffInfo() {
+  const list = activeBuffs(buffs, clock.t.day);
+  toast(list.length ? list.map((k) => tr("buffN")[k] + ": " + tr("buffD")[k]).join(" · ") : tr("buffNone")); react("happy");
+}
+$("buffs").addEventListener("click", buffInfo);
 function showBag() { const b = $("openBag"); if (b) { b.hidden = !bag.open; b.setAttribute("aria-label", tr("bagT")); } }
 function openCafe() {
   if (!cafeOpen()) { const s = MIRA_CAFE(); toast(tr("cafeClosed", { s: timeText(s.from), e: timeText(s.to) })); react("curious"); return; }
   const list = menuToday(season()), poor = (id) => coins < menuPrice(id);
-  const cards = (g) => list.filter((m) => m.group === g).map((m) => `<div class="fd" data-id="${m.id}"><canvas width="64" height="72"></canvas>${foodN(m.id)}
+  const cards = (g) => list.filter((m) => m.group === g).map((m) => `<div class="fd" data-id="${m.id}"><canvas width="64" height="72"></canvas>${foodN(m.id)}${buffTag(m.id)}
       <button class="act ${poor(m.id) ? "" : "pink"}" data-buyf ${poor(m.id) ? "disabled" : ""}>${poor(m.id) ? tr("needMore", { n: m.price - coins }) : tr("buy", { p: m.price })}</button></div>`).join("");
   sheet(`<div class="ttl px">${tr("cafeMenuT")}</div>
     <div class="fhead"><p>${tr("cafeMenuP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
@@ -3769,7 +3810,7 @@ function openCafe() {
 }
 function openBag() {
   const day = clock.t.day, st = stacks(bag, day);
-  const card = (s) => `<div class="fd${s.spoiled ? " bad" : ""}" data-id="${s.id}" data-bad="${s.spoiled ? 1 : ""}"><canvas width="64" height="72"></canvas>${s.spoiled ? tr("bagBad") : foodN(s.id)} ×${s.n}
+  const card = (s) => `<div class="fd${s.spoiled ? " bad" : ""}" data-id="${s.id}" data-bad="${s.spoiled ? 1 : ""}"><canvas width="64" height="72"></canvas>${s.spoiled ? tr("bagBad") : foodN(s.id)} ×${s.n}${s.spoiled ? "" : buffTag(s.id)}
       <small class="${s.left === 1 ? "last" : ""}">${s.spoiled ? foodN(s.id) : s.left === 1 ? tr("bagLast") : s.left === Infinity ? "" : tr("bagLeft", { n: s.left })}</small>
       <button class="act ${s.spoiled ? "" : "pink"}" data-usef>${s.spoiled ? tr("bagToss") : tr(isFood(s.id) ? "bagEat" : "bagDrink")}</button></div>`;
   sheet(`<div class="ttl px">${tr("bagT")}</div>
@@ -3780,10 +3821,16 @@ function openBag() {
   c.querySelectorAll("[data-usef]").forEach((b) => b.onclick = () => {
     const d = b.closest("[data-id]"), id = d.dataset.id;
     if (d.dataset.bad) { bag = tossSpoiled(bag, clock.t.day, id).bag; persist(); sfx("close"); toast(tr("tossT")); react("disappointed"); openBag(); return; }
+    // 5.2: món có buff mà hôm nay đã có buff đó / đủ 2 buff thì để dành, không bớt món
+    const e = eatBuff(buffs, clock.t.day, id);
+    if (!e.ok) { toast(e.why === "same" ? tr("buffSame", { name: tr("buffN")[e.buff] }) : tr("buffFull")); react("pleased"); return; }
     const r = useItem(bag, id, clock.t.day); if (!r.ok) return;
-    bag = r.bag; persist(); sfx("coin"); closeSheet();
-    toast(pick(tr(isFood(id) ? "usedEat" : "usedDrink")).replace("{name}", foodN(id))); react("excited");
-    qEvent({ type: "eat", item: id });   // 5.2 sẽ gắn buff ở đây
+    bag = r.bag; buffs = e.b; persist(); closeSheet();
+    const said = pick(tr(isFood(id) ? "usedEat" : "usedDrink")).replace("{name}", foodN(id));
+    if (e.buff) { sfx("sparkle"); showBuffs(true); toast(said + " " + tr("buffGot", { name: tr("buffN")[e.buff] })); }
+    else { sfx("coin"); toast(said); }
+    react("excited");
+    qEvent({ type: "eat", item: id, buff: e.buff });
   });
   c.querySelector("[data-close]").onclick = closeSheet;
 }
@@ -3860,7 +3907,7 @@ function enterCafe() {
 const cafeNight = () => seasonSky(clock.t.min, season()).dark > 0.3;
 function cafeUse(k) {
   if (k === "cexit") moveTo("street", STREET_SPOTS.cafe.go, tr("leaveCafe"));
-  else if (k === "counter" || k === "board") { if (!tryShift("cafe", openCafe)) openCafe(); }
+  else if (k === "counter" || k === "board") { if (!tryShift("cafe", openCafe) && !(k === "counter" && tryExtra("cafe", openCafe))) openCafe(); }
   else { const L = tr("cafeLook"), list = k === "window" && cafeNight() ? L.windowNight : L[k]; if (list) { toast(pick(list)); react(k === "sofa" ? "relieved" : "pleased"); } }
 }
 const cafeLayers = {}; let cafeSignOf = null, cafeSignKey = null;
@@ -4095,7 +4142,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs });
 let saveTimer;
 function persist() {
   if (intro && intro.fresh) return;   // ván mới đang xem cảnh mở đầu: chưa lưu, tắt giữa chừng thì lần sau xem lại từ đầu
@@ -4127,6 +4174,7 @@ function apply(d) {
   night = d.night || defaultNight(); showFx = null;
   sew = d.sew || defaultSew();
   bag = cleanBag(d.bag); showBag();
+  buffs = cleanBuffs(d.buffs); showBuffs();
   social = d.social || defaultSocial(); ensureInbox();
   // Đợt 4 (4.1): ván chưa có nhiệm vụ thì main quest các cấp đã qua tự xong + một lần quà bù gộp (Clair chọn 07/12)
   qQueue = [];
@@ -4242,7 +4290,7 @@ function frame(now) {
   footsteps(); if (intro) SND.music(intro.song || "duong"); else musicFor(place, clock.t.min);
   const m = Math.floor(clock.t.min);
   if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); checkWork(); }
-  if (digging && now - digging.t0 >= DIG_MS) finishDig();
+  if (digging && now - digging.t0 >= (digging.ms || DIG_MS)) finishDig();
   // phiên 3.3: tiệm đóng cửa thì mời Lina ra phố
   if (INSIDE.includes(place) && !isOpen(clock.t.min) && !clock.reasons.includes("move") && !forcing) closingTime();
   if (place === "fwhall" && !isOpenFW(clock.t.min) && !fwMode && !clock.reasons.includes("move") && !forcing) moveTo("fweek", FW_DOOR, tr("closingFw"));
@@ -4257,7 +4305,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; } };   // để kiểm thử
+window.__fashionista = { get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; } };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>

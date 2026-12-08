@@ -218,6 +218,7 @@ export function makePhone(api) {
     return `<div class="ppad">
       ${img ? `<img src="${img}" alt="" style="display:block;width:${SW - 24}px;height:${SW - 24}px;margin:0 auto 6px;image-rendering:pixelated">` : ""}
       <p class="pline h gain">+${api.short(r.gained)} ${esc(tr("fansS"))}</p>
+      ${r.boost ? `<p class="pline">${esc(tr("postBoost", { n: r.boost }))}</p>` : ""}
       ${r.best && r.best.age === 0 ? `<p class="pline">${esc(tr("postFirst", { t: api.trendName(r.best) }))}</p>` : r.best ? `<p class="pline">${esc(tr("postHit", { t: api.trendName(r.best), n: r.best.n }))}</p>` : ""}
       <p class="pline muted">${esc(tr("likesN", { n: api.short(r.likes) }))} · ${esc(tr("cmtsN", { n: r.comments }))}</p>
       <ul class="pcmts">${cm.map((x) => `<li><span class="who">@${esc(x.who)}</span> ${esc(x.text)}</li>`).join("")}</ul>

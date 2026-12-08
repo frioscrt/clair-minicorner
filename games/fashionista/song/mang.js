@@ -126,9 +126,11 @@ export function scorePost(social, day, look, catalog, trends = trendsFor(day)) {
 }
 export const postedToday = (social, day) => social.postDay === day;
 // đăng bài: mỗi ngày trong game 1 bài. img = ảnh nhỏ (data URL) để hiện ở trang cá nhân
-export function makePost(social, day, look, catalog, where = "", img = "") {
+// mult = hệ số buff "đăng bài thêm follower" (5.2, song/buff.js); 1 = không có buff
+export function makePost(social, day, look, catalog, where = "", img = "", mult = 1) {
   if (postedToday(social, day)) return { ok: false, why: "today" };
-  const r = scorePost(social, day, look, catalog);
+  const r0 = scorePost(social, day, look, catalog);
+  const r = mult !== 1 && r0.items ? { ...r0, gained: Math.round(r0.gained * mult), boost: Math.round(r0.gained * mult) - r0.gained } : r0;
   if (!r.items) return { ok: false, why: "empty" };
   const last = { ...social.last };
   for (const it of wornItems(look, catalog)) last[it.code] = day;
