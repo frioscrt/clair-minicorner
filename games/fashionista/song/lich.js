@@ -61,3 +61,20 @@ export const SEASON_TINT = {
   autumn: { top: "#8ab4d8", bottom: "#ffe2b0", k: 0.45 },
   winter: { top: "#a8bccf", bottom: "#e8eef4", k: 0.6 },
 };
+
+// ---------- tháng (Clair chốt 08/12, cho máy gacha đặc biệt ở Glass Office) ----------
+// 1 tháng = 14 ngày game = 2 mùa, năm 4 mùa = 2 tháng. Tháng 1 là ngày 1–14 của ván, tháng 2 là ngày 15–28…
+export const MONTH_DAYS = 14;
+export const monthOf = (day) => Math.floor((Math.max(1, Math.floor(+day || 1)) - 1) / MONTH_DAYS) + 1;
+// Chủ nhật đầu tiên của tháng thứ m (ván bắt đầu thứ Hai nên là ngày 7, 21, 35…)
+export function firstSunday(m) {
+  const start = (Math.max(1, Math.floor(+m || 1)) - 1) * MONTH_DAYS + 1;
+  for (let k = 0; k < WEEK; k++) if (dateOf(start + k).weekday === WEEK - 1) return start + k;
+  return start;
+}
+export const isFirstSunday = (day) => firstSunday(monthOf(day)) === Math.floor(+day || 1);
+// Chủ nhật đầu tháng gần nhất từ hôm nay trở đi (hôm nay đúng ngày thì trả hôm nay)
+export function nextFirstSunday(day) {
+  const d = Math.max(1, Math.floor(+day || 1)), m = monthOf(d), a = firstSunday(m);
+  return a >= d ? a : firstSunday(m + 1);
+}
