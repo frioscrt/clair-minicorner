@@ -23,12 +23,13 @@ for it in c['items']:
             if im.getpixel(p)!=BG and sum(abs(a-b) for a,b in zip(im.getpixel(p),(250,233,234)))<40: ImageDraw.floodfill(im,p,BG,thresh=it.get('thresh',14))
     if 'seg' in it:   # [[y đầu (toạ độ tờ), hệ số], ...] mỗi đoạn tới đoạn sau
         segs=it['seg']; parts=[]
-        for k,(ya,f) in enumerate(segs):
+        for k,sg in enumerate(segs):
+            ya,f=sg[0],sg[1]; hx=sg[2] if len(sg)>2 else 1
             yb=segs[k+1][0] if k+1<len(segs) else y1
-            p=im.crop((0,ya-y0,im.width,yb-y0)); parts.append(p.resize((p.width,round(p.height*f)),Image.BICUBIC))
+            p=im.crop((0,ya-y0,im.width,yb-y0)); parts.append(p.resize((round(p.width*hx),round(p.height*f)),Image.BICUBIC))
         top=im.crop((0,0,im.width,segs[0][0]-y0)); parts.insert(0,top)
-        H=sum(p.height for p in parts); o=Image.new('RGB',(im.width,H)); yy=0
-        for p in parts: o.paste(p,(0,yy)); yy+=p.height
+        H=sum(p.height for p in parts); WW=max(p.width for p in parts); o=Image.new('RGB',(WW,H),(0,255,0)); yy=0
+        for p in parts: o.paste(p,((WW-p.width)//2,yy)); yy+=p.height
         im=o
     im.save(D+n+'_src.png')
     args=['python3',P+'/don.py',D+n+'_src.png',D+n+'_d.png','--vat',str(it['vat'])]+it.get('don',[])

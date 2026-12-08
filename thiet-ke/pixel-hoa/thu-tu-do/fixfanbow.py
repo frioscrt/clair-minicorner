@@ -7,8 +7,8 @@ def ch(s):
     if n not in rev: c=next(pool); K[c]=n; rev[n]=c
     return rev[n]
 BOW={7:"TTTT",8:"T12XTT",9:"T221XXTTsv",10:"T2211XXTvP",11:"T1111XXTsv",12:"TX11XTTT",13:"TTTT XT",14:"     X1T",15:"    TX1T",16:"    T11T",17:"   TX1T",18:"   T11T",19:"   TTT"}
-R=[list(r.ljust(48)) for r in d['rows']]
+R=[list(r.ljust(64)) for r in d['rows']]
 for y,s in BOW.items():
     for i,c in enumerate(s):
-        if c!=' ': R[y][14+i]=ch(c)
+        if c!=' ': R[y][19+i]=ch(c)
 d['rows']=[''.join(r).rstrip() for r in R]; d['key']=K; json.dump(d,open(p,'w'))

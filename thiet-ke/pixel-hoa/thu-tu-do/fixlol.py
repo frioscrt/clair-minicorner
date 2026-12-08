@@ -7,11 +7,12 @@ def ch(s):
     n=SYM[s]
     if n not in rev: c=next(pool); K[c]=n; rev[n]=c
     return rev[n]
-R=[list(r.ljust(42)) for r in d['rows']]
+R=[list(r.ljust(60)) for r in d['rows']]
 full=["            GHAAAAAAA","          GGIKAEFFFFE","        GGKLLLIAEmmDm","        GHKLLKIAmPOmO","        GHLLLLIAmOOON","        GHLLLLICEmmmO","        GLLLLLLIAEmOm"]
 for y,s in enumerate(full):
-    for x in range(21): R[y][x]=ch(s[x]) if x<len(s) else ' '
+    OFF=5
+    for x in range(21): R[y][x+OFF]=ch(s[x]) if x<len(s) else ' '
 part={7:"AmND",8:"AEDR",9:"AEED",10:"AEDR",11:"ADDD"}
 for y,s in part.items():
-    for i,c in enumerate(s): R[y][17+i]=ch(c)
+    for i,c in enumerate(s): R[y][22+i]=ch(c)
 d['rows']=[''.join(r).rstrip() for r in R]; d['key']=K; json.dump(d,open(p,'w'))
