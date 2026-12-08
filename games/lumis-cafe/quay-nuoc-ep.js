@@ -170,8 +170,9 @@ export function juiceLinaPic(face, expr = null) {
   return pics.get(k);
 }
 // ông Fisher (khách thích tám chuyện): tóc bạc ngắn, kính, mũ bucket ô liu, áo sơ mi xanh biển, quần short kaki, râu bạc
-export const FISHER_LOOK = { ...BLANK, skin: "#e8b48e", eye: "#5a4a3a", hair: { id: "pixie", color: "#d8d4cc" },
-  top: { id: "tee", colors: ["#6a9ac8", "#fff6ea"] }, bottom: { id: "cargoShorts", colors: ["#c9b088"] }, shoes: { id: "slides", colors: ["#8a6a4a"] },
+// 08/12: dùng thân hình nam (build "m", tờ 53) + tóc bạc ngắn mSilver; áo sơ mi xanh nhạt như tờ 53 (áo tee có tay phồng, không hợp nam)
+export const FISHER_LOOK = { ...BLANK, build: "m", skin: "#e8b48e", eye: "#5a4a3a", hair: { id: "mSilver", color: "#d8d4cc" },
+  top: { id: "buttonup", colors: ["#9ac8ec"] }, bottom: { id: "cargoShorts", colors: ["#c9b088"] }, shoes: { id: "slides", colors: ["#8a6a4a"] },
   hat: { id: "bucket", colors: ["#8a9a6a"] }, glasses: { id: "round" } };
 export function fisherBeard(c) {   // râu mép + chòm râu cằm bạc vẽ đè lên hình 72 × 144 (miệng ở hàng 51–52)
   const g = c.getContext("2d"), b = ramp("#ece8e0");
@@ -552,7 +553,7 @@ function crab(g, now) {
 
 // ---------- khách đi biển (tờ 51) ----------
 // 6 khách nữ dựng từ kho đồ Fashionista (thân hình Lina), màu theo tờ 51; mỗi lần ra khách đổi da, mắt, màu tóc cho khỏi giống hệt.
-// 3 khách nam của tờ 51 (lướt sóng, ông bố áo hoa, chạy bộ) chờ thân hình nam (PR thân nam): thêm vào BEACH khi đã gộp.
+// 3 khách nam của tờ 51 dùng thân hình nam (build "m", tờ 53) + tóc nam NPC.
 const B0 = { ...BLANK };
 export const BEACH = [
   // cô lướt sóng: tóc cột lệch, áo rash-guard bạc hà, quần đùi san hô, chân trần
@@ -571,9 +572,18 @@ export const BEACH = [
   // cô du lịch boho: vòng hoa, áo ren kem, váy quấn đất nung, túi đeo chéo, dép
   { hair: { id: "curlyLong" }, hat: { id: "floralCrown", colors: ["#ff9fb8", "#ffd86b", "#5bbf7f"] }, top: { id: "lace", colors: ["#fff0d8"] },
     skirt: { id: "wrap", colors: ["#d9825a", "#fff6ea"] }, bag: { id: "crossbody", colors: ["#8f6a4a", "#c98d5e"] }, shoes: { id: "slides", colors: ["#c98d5e", "#fff6ea"] } },
+  // anh lướt sóng: tóc rối, áo ba lỗ xanh mòng két, quần đùi san hô, chân trần
+  { build: "m", hair: { id: "mSpiky" }, top: { id: "tank", colors: ["#3f9aa8"] }, bottom: { id: "sportShorts", colors: ["#ff8f7a", "#fff6ea"] } },
+  // ông bố đi nghỉ: mũ cói, sơ mi hồng (áo hoa), quần kaki, dép
+  { build: "m", hair: { id: "mSidePart" }, hat: { id: "boater", colors: ["#e8c07a", "#5a3a4a"] }, top: { id: "buttonup", colors: ["#ffb3c6"] },
+    bottom: { id: "cargoShorts", colors: ["#c9b088"] }, shoes: { id: "slides", colors: ["#8a6a4a", "#fff6ea"] } },
+  // anh chạy bộ: băng đô trắng, áo ba lỗ trắng, quần bạc hà, giày
+  { build: "m", hair: { id: "mCrop" }, headband: { id: "plain", colors: ["#ffffff"] }, top: { id: "tank", colors: ["#fff6ea"] },
+    bottom: { id: "sportShorts", colors: ["#9fe0c0", "#fff6ea"] }, shoes: { id: "sneakers", colors: ["#fff6ea", "#bfc8d8"] } },
 ];
 const B_SKIN = ["#ffe2cc", "#f6cfae", "#e8b48e", "#d9a070", "#b87a50"], B_EYE = ["#4f8fd8", "#7a4a2a", "#3fae86", "#5a3a4a"];
-const B_HAIR = [["#5a3428", "#8a5a3c"], ["#e0b070", "#c9905a"], ["#2a2a4a", "#3a2620"], ["#ff9fb8", "#c94f3a"], ["#5a3428", "#3a2620"], ["#8a5a3c", "#b9805a"]];
+const B_HAIR = [["#5a3428", "#8a5a3c"], ["#e0b070", "#c9905a"], ["#2a2a4a", "#3a2620"], ["#ff9fb8", "#c94f3a"], ["#5a3428", "#3a2620"], ["#8a5a3c", "#b9805a"],
+  ["#8a5a3c", "#5a3428"], ["#5a3428", "#3a2620"], ["#2a1c18", "#3a2620"]];
 export function beachLook(r) {
   const i = Math.floor(r() * BEACH.length), p = BEACH[i], hc = B_HAIR[i][Math.floor(r() * 2)];
   return { ...B0, ...p, hair: { ...p.hair, color: hc }, skin: B_SKIN[Math.floor(r() * B_SKIN.length)], eye: B_EYE[Math.floor(r() * B_EYE.length)] };
