@@ -83,6 +83,7 @@ button:disabled{opacity:.45;cursor:default}
 #introLine.on{opacity:1}
 #introTitle{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff6ea;font-family:var(--pxf);opacity:0;transition:opacity .8s steps(5);pointer-events:none}
 #introTitle.on{opacity:1}
+#intro.c2 #introTitle small{color:#ffd2a8}#intro.c2 #introTitle b{font-size:clamp(34px,9dvh,72px);text-shadow:3px 3px 0 #8a3a4a,6px 6px 0 #4a2a3a}   /* 08/12: tấm bảng Chapter 2 tông đỏ rượu */
 #introTitle small{font-size:clamp(22px,5dvh,34px);color:#ffc2d1;letter-spacing:2px}
 #introTitle b{display:block;font-weight:400;font-size:clamp(40px,11dvh,84px);line-height:1;margin:4px 0 14px;color:#fff6ea;text-shadow:3px 3px 0 #e0708f,6px 6px 0 #5a3a6a}
 #introTitle em,#introTap{font-style:normal;font-size:clamp(17px,3.4dvh,24px);color:#e6d8ee;animation:blink 1.2s steps(2) infinite}
@@ -512,7 +513,9 @@ import { statIcon } from "./icon-chi-so.js";
 import * as SND from "../chung/am-thanh.js";
 import "./song/chu-nhiem-vu.js";
 import "./song/chu-mo-dau.js";   // 07/12: chữ cảnh mở đầu Chapter 1
-import { CH as INTRO_H, drawOpening, lineAt, T_TITLE, T_STOP } from "./song/mo-dau.js";   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
+import { CH as INTRO_H, drawOpening, lineAt, T_TITLE, T_STOP } from "./song/mo-dau.js";
+import "./song/chu-mo-dau-2.js";   // 08/12 C2.2: chữ cảnh mở đầu Chapter 2
+import { drawOpening2, lineAt as lineAt2, T_TITLE as T_TITLE2, T_STOP as T_STOP2, warmOpening2 } from "./song/mo-dau-2.js";   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
 import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, nextMain, mainsDone, catchUp, startDay, pickDaily } from "./song/nhiem-vu.js";
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
@@ -2372,15 +2375,22 @@ function goSleep() {
     persist();
     f.textContent = dateText(clock.t.day);
     setTimeout(() => {
-      f.classList.remove("on"); clock.release("sleep"); react("happy", 3500);
-      morningNews(fresh);
-      remindShift();
-      brandMorning();
-      fwMorning();
-      showMorning();
-      if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
+      f.classList.remove("on"); clock.release("sleep");
+      // C2.2: sáng hôm sau khi lên cấp 2 thì chiếu cảnh mở đầu Chapter 2 (một lần; ván đã xong Chapter 2 thì thôi), chiếu xong buổi sáng chạy tiếp
+      if (op2Due()) { story = setFlag(story, "op2", clock.t.day); persist(); playIntro(() => wakeUp(fresh), false, 2); return; }
+      wakeUp(fresh);
     }, 900);
   }, 1100);
+}
+const op2Due = () => social.seenLv >= 2 && !flag(story, "op2") && !chapterDone(2);
+function wakeUp(fresh) {
+  react("happy", 3500);
+  morningNews(fresh);
+  remindShift();
+  brandMorning();
+  fwMorning();
+  showMorning();
+  if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
 }
 
 // lời chào buổi sáng: ngày lễ > mùa mới > chào thường
@@ -2702,6 +2712,7 @@ function openMenu() {
         <li><button class="pink" data-duels>${tr("duelsMenu")}</button></li>
         <li><button class="lav" data-giftcode>${tr("appGift")}</button></li>
         <li><button class="sea" data-intro>${tr("introMenu")}</button></li>
+        ${social.seenLv >= 2 ? `<li><button class="sea" data-intro2>${tr("intro2Menu")}</button></li>` : ""}
         <li><button data-backup>${tr("saveBk")}</button></li>
         <li><button data-restore>${tr("openBk")}</button></li>
         <li><button data-go="kho.html">${tr("allItems")}</button></li>
@@ -2721,6 +2732,7 @@ function openMenu() {
   c.querySelector("[data-backup]").onclick = saveBackup;
   c.querySelector("[data-giftcode]").onclick = () => openPhone("gift");
   c.querySelector("[data-intro]").onclick = () => { closeSheet(); playIntro(null); };
+  const i2 = c.querySelector("[data-intro2]"); if (i2) i2.onclick = () => { closeSheet(); playIntro(null, false, 2); };
   c.querySelector("[data-cal]").onclick = () => { closeSheet(); openCalendar(); };
   c.querySelector("[data-friends]").onclick = () => { closeSheet(); openFriends(); };
   c.querySelector("[data-jobs]").onclick = () => { closeSheet(); openJobs(); };
@@ -3101,10 +3113,12 @@ function playEndCard(n = 1) {
   const el = $("intro"), cv = $("introCv"), g = cv.getContext("2d");
   el.hidden = false; clock.hold("intro"); $("hint").hidden = true; $("introSkip").hidden = true; $("introTap").hidden = true;
   const r = el.getBoundingClientRect(), W = Math.max(260, Math.min(460, Math.round(INTRO_H * (r.width || innerWidth) / (r.height || innerHeight || 1))));
-  cv.width = W; cv.height = INTRO_H; drawOpening(g, W, T_STOP, look);
-  g.fillStyle = "rgba(26,18,48,.62)"; g.fillRect(0, 0, W, INTRO_H);   // phủ tím đêm cho chữ dễ đọc, vẫn thấy đèn thị trấn
+  const O = OPENINGS[n] || OPENINGS[1];   // nền là khung cuối cảnh mở đầu của chính chapter đó (Chapter 2: Lina trước cổng chợ)
+  cv.width = W; cv.height = INTRO_H; O.draw(g, W, O.T_STOP, look); el.classList.toggle("c2", n === 2);
+  g.fillStyle = "rgba(26,18,48,.62)"; g.fillRect(0, 0, W, INTRO_H);   // phủ tím đêm cho chữ dễ đọc
   const ttl = $("introTitle"), ln = $("introLine");
-  ttl.querySelector("small").textContent = n === 1 ? tr("introTitle") : tr("ch" + n + "Title"); ttl.querySelector("b").textContent = tr("ch" + n + "End");   // nền tạm là cảnh mở đầu Chapter 1 tới khi có cảnh C2.2 ttl.querySelector("em").textContent = tr("introNext");
+  ttl.querySelector("small").textContent = n === 1 ? tr("introTitle") : tr("ch" + n + "Title"); ttl.querySelector("b").textContent = tr("ch" + n + "End");
+  ttl.querySelector("em").textContent = tr("introNext");
   ln.textContent = tr("ch" + n + "EndLine"); ttl.classList.remove("on"); ln.classList.remove("on");
   const t0 = performance.now(); endCard = { t0 };
   setTimeout(() => { if (endCard) { ttl.classList.add("on"); sfx("lvup"); } }, 300);
@@ -3921,18 +3935,24 @@ function apply(d) {
 // ---- 07/12: cảnh mở đầu Chapter 1 "Hello, Port Lumi" (song/mo-dau.js) ----
 // Ván mới: chiếu trước khi Lina nghĩ việc đầu tiên. Ván cũ không bị ép xem; xem lại ở Menu > "Xem lại mở đầu".
 // Trang chưa được chạm lần nào (trình duyệt chưa cho phát tiếng) thì dừng ở khung đầu với dòng "Chạm để bắt đầu", để nhạc chạy cùng cảnh.
-function playIntro(done, fresh = false) {
-  const el = $("intro"), cv = $("introCv"), g = cv.getContext("2d");
+// 08/12 C2.2: thêm cảnh mở đầu Chapter 2 (song/mo-dau-2.js), chiếu sáng hôm sau khi lên cấp 2; n = số chapter
+const OPENINGS = {
+  1: { draw: drawOpening, lineAt, T_TITLE, T_STOP, song: "duong", lines: "introLines", ch: "introCh", title: "introTitle" },
+  2: { draw: drawOpening2, lineAt: lineAt2, T_TITLE: T_TITLE2, T_STOP: T_STOP2, song: "cho", lines: "intro2Lines", ch: "intro2Ch", title: "intro2Title", needle: 1.5, warm: warmOpening2 },
+};
+function playIntro(done, fresh = false, n = 1) {
+  const el = $("intro"), cv = $("introCv"), g = cv.getContext("2d"), O = OPENINGS[n] || OPENINGS[1];
   const size = () => {
     const r = el.getBoundingClientRect(), W = Math.max(260, Math.min(460, Math.round(INTRO_H * (r.width || innerWidth) / (r.height || innerHeight || 1))));
     if (cv.width !== W) { cv.width = W; cv.height = INTRO_H; }
   };
   el.hidden = false; clock.hold("intro"); $("hint").hidden = true;
   $("introSkip").textContent = tr("introSkip");
-  const ttl = $("introTitle"), ln = $("introLine"), tap = $("introTap"), lines = tr("introLines");
-  ttl.querySelector("small").textContent = tr("introCh"); ttl.querySelector("b").textContent = tr("introTitle"); ttl.querySelector("em").textContent = tr("introNext");
-  ttl.classList.remove("on"); ln.classList.remove("on"); ln.textContent = "";
-  const me = { t0: null, shown: -1, titled: false, done, fresh };
+  const ttl = $("introTitle"), ln = $("introLine"), tap = $("introTap"), lines = tr(O.lines);
+  ttl.querySelector("small").textContent = tr(O.ch); ttl.querySelector("b").textContent = tr(O.title); ttl.querySelector("em").textContent = tr("introNext");
+  ttl.classList.remove("on"); ln.classList.remove("on"); ln.textContent = ""; el.classList.toggle("c2", n === 2);
+  const me = { t0: null, shown: -1, titled: false, done, fresh, song: O.song, needled: false };
+  if (O.warm) O.warm(look);   // vẽ sẵn người + phố để lúc chiếu khỏi khựng
   intro = me;
   const wait = !(navigator.userActivation && navigator.userActivation.hasBeenActive);
   tap.hidden = !wait; tap.textContent = tr("introStart");
@@ -3942,18 +3962,19 @@ function playIntro(done, fresh = false) {
     if (intro !== me) return;
     size();
     const t = me.t0 == null ? 0 : (now - me.t0) / 1000;
-    drawOpening(g, cv.width, t, look);
-    const i = me.t0 == null ? -1 : lineAt(t);
+    O.draw(g, cv.width, t, look);
+    if (O.needle != null && !me.needled && me.t0 != null && t >= O.needle) { me.needled = true; sfx("needle"); }   // kim máy hát chạm đĩa
+    const i = me.t0 == null ? -1 : O.lineAt(t);
     if (i !== me.shown) { me.shown = i; if (i >= 0) { ln.textContent = lines[i]; ln.classList.add("on"); } else ln.classList.remove("on"); }
-    if (t >= T_TITLE && !me.titled) { me.titled = true; ttl.classList.add("on"); sfx("sparkle"); }
-    if (me.titled && t >= T_TITLE + 9) { endIntro(); return; }   // không chạm thì 9 giây sau tự vào game
+    if (t >= O.T_TITLE && !me.titled) { me.titled = true; ttl.classList.add("on"); sfx("sparkle"); }
+    if (me.titled && t >= O.T_TITLE + 9) { endIntro(); return; }   // không chạm thì 9 giây sau tự vào game
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
   el.onclick = (e) => {
     if (e.target.id === "introSkip") { sfx("tap"); endIntro(); return; }
     if (me.t0 == null) { me.t0 = performance.now(); tap.hidden = true; return; }
-    if (me.titled && performance.now() - me.t0 > T_TITLE * 1000 + 800) { sfx("tap"); endIntro(); }
+    if (me.titled && performance.now() - me.t0 > O.T_TITLE * 1000 + 800) { sfx("tap"); endIntro(); }
   };
 }
 function endIntro(silent) {
@@ -4001,7 +4022,7 @@ function frame(now) {
   clock.tick(dt);
   syncPad();
   if (!clock.reasons.includes("wardrobe") && !clock.reasons.includes("shop") && !clock.reasons.includes("move")) stepWalk(dt);
-  footsteps(); if (intro) SND.music("duong"); else musicFor(place, clock.t.min);
+  footsteps(); if (intro) SND.music(intro.song || "duong"); else musicFor(place, clock.t.min);
   const m = Math.floor(clock.t.min);
   if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); checkWork(); }
   if (digging && now - digging.t0 >= DIG_MS) finishDig();

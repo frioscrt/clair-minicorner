@@ -267,6 +267,10 @@ export const POSES = {
     L: { arm: [[28, 54], [24.6, 66], [31.4, 62.5]], hand: [33.4, 61.6], front: true },
     R: { arm: [[28, 54], [24.6, 66], [31.4, 62.5]], hand: [33.4, 61.6], front: true, lift: 9, out: 1.2 } },
 };
+// dáng riêng cho cảnh phim (không hiện trong danh sách pose chụp ảnh). 08/12 cảnh mở đầu Chapter 2: Margaret cầm tách trà trước ngực.
+export const SCENE_POSES = {
+  teacup: { expr: "smile", L: POSES.heel.L, R: "L" },
+};
 let SIDE = {};                                                             // bên đang vẽ (drawRaw đọc shape, front, hand "none")
 function setSide(sp = {}) {
   SIDE = sp;
@@ -297,7 +301,7 @@ export const longSkirt = (lk) => { const knee = XF.fwd(36, LEG[1][1] + 8)[1]; re
 // Vì nhiều món dựng một bên rồi soi gương, hai bên khác dáng thì vẽ hai lần (mỗi lần đối xứng), ghép nửa trái lần đầu với nửa phải lần sau.
 // Không có walk/pose thì vẽ y như cũ (Lumis Café, Your Idol mượn drawLina vẫn đúng).
 export function drawLina(look = DEFAULT_LOOK) {
-  const f = look && look.walk, P = look && POSES[look.pose];
+  const f = look && look.walk, P = look && (POSES[look.pose] || SCENE_POSES[look.pose]);
   if ((f == null || f === false) && !P) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };
   let Ls = {}, Rs = {}, lo = { ...look };

@@ -234,6 +234,8 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 08/12 · **Cảnh mở đầu Chapter 2 (C2.2), PR chờ Clair gộp.** Chi tiết ở dòng C2.2 trong `LO-TRINH.md`. Phố trong cảnh là chính phố Vintage Market của game (vẽ 1:1), hai cảnh cận (máy hát, cửa sổ Velvet Attic) vẽ riêng. Thêm dáng cảnh phim `SCENE_POSES.teacup` ở `lina-hd.js` (không hiện trong danh sách pose chụp ảnh). Kiểm bằng Playwright: lên cấp 2 rồi ngủ thì sáng ra chiếu cảnh, nhạc `cho`, ngủ lần nữa không chiếu lại, nút ở Menu chạy, bảng Hết Chapter 2 không lỗi; 0 lỗi console; 3 máy kiểm cũ vẫn đạt. Chưa thử trên máy thật.
+
 - 07/12 · **Chapter 1 trong game (C1.3) + cờ nhớ chuyện (L.1), PR chờ Clair gộp.**
   - Cờ: `song/chuyen.js` (không đụng màn hình). Ván lưu thêm trường `story` (vẫn v12): `g` cờ cả game, `npc` cờ từng NPC, `convo` cuộc nhắn đang dở. Giá trị cờ = ngày game lúc bật. Điều kiện `check(when, ctx)`: lv, maxLv, chapter, notChapter, flag, notFlag, dayAfter, sameDay, after, done, notDone, hearts, npcFlag, weekday, season, any. Game bật cờ tự động qua `noteEvent` (thắng/thua Runway, đăng bài, bài hot, ca, ngủ, mua nhà).
   - Câu NPC theo điều kiện: `REMARKS` (NPC nhắc chuyện Lina vừa làm: mua nhà, thắng Runway, bài hot; hôm đó hoặc hôm sau, mỗi chuyện một lần) + `SAY_IF` (câu có điều kiện bất kỳ, 2 câu mẫu). Chữ ở `song/chu-chuyen.js`, đều là câu Claude viết tạm.
