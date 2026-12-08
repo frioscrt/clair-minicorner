@@ -153,6 +153,8 @@ export const STORY_MSGS = [
   "fav1", "fav2",
   // Chapter 4 Đoạn 1 (Fubuki nhắn như người lạ) và Đoạn 3 (lời nhờ Linea)
   "c4h1", "c4h2", "c4h3", "c4h4", "c4hMe", "c4l1", "c4l2", "c4l3",
+  // Chapter 4 Đoạn 6 (Fubuki báo Maison Pearl gật, Lina nhắn Kai)
+  "c4p1", "c4p2", "c4p3", "c4p4", "c4kMe", "c4k1",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -186,6 +188,9 @@ export const CONVOS = {
   // Chapter 4 Đoạn 1: Fubuki (id "audrey") nhắn khi Lina chưa có số; Đoạn 3: Fubuki chuyển lời nhờ của Linea (index.html convoEnd đặt lời nhờ)
   c4Hi: { with: "audrey", lines: [["audrey", "c4h1"], ["audrey", "c4h2"], ["audrey", "c4h3"], ["audrey", "c4h4"], ["me", "c4hMe"]] },
   c4Linea: { with: "audrey", lines: [["audrey", "c4l1"], ["audrey", "c4l2"], ["audrey", "c4l3"]] },
+  // Chapter 4 Đoạn 6: Fubuki báo buổi chụp tối nay; xong thì Lina nhắn Kai (index.html convoEnd mở c4Kai, Lina mở lời)
+  c4Pearl: { with: "audrey", lines: [["audrey", "c4p1"], ["audrey", "c4p2"], ["audrey", "c4p3"], ["audrey", "c4p4"]] },
+  c4Kai: { with: "kai", start: "me", lines: [["me", "c4kMe"], ["kai", "c4k1"]] },
 };
 // L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
 Object.assign(CONVOS, LIFE_CONVOS);
@@ -251,6 +256,8 @@ export const TRIGGERS = [
   // Chapter 4 Đoạn 1: Lina vừa nghĩ "Cấp 4" (đã nhận việc c4Hi) thì Fubuki nhắn · Đoạn 3: mua xong ở Crisp & Co. thì Fubuki nhắn lời nhờ Linea
   { id: "c4Hi", when: { doing: "c4Hi", notChapter: 4 }, convo: "c4Hi" },
   { id: "c4Linea", when: { done: "c4Ivy", notChapter: 4 }, convo: "c4Linea" },
+  // Chapter 4 Đoạn 6: đã đấu Shika (thắng hay thua) + xong ca đầu ở Lumi Sparkle, ban ngày (để "tối nay 7 giờ" còn kịp) thì Fubuki nhắn
+  { id: "c4Pearl", when: { done: ["c4Duel", "c4Shift"], after: 8 * 60, before: 18 * 60, notChapter: 4 }, convo: "c4Pearl" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 

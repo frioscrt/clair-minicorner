@@ -21,6 +21,7 @@ const L = (o) => ({ ...BASE, ...o });
 //   "sunset": đang làm Đoạn 9 Chapter 3 (Mira, Willow ngồi quầy nước ép từ 16:00) · "ch3": đã xong Chapter 3.
 //   C4.3: "fubuki" = Lina đã quen Fubuki hoặc đã qua Chapter 4 (trước đó Fubuki không đi lại ngoài phố, để lần gặp đầu là cảnh Đoạn 2)
 //   · "c4meet": đang làm Đoạn 2 Chapter 4 · "ch3fubuki": đã xong Chapter 3 và đã quen Fubuki.
+//   · "c4shoot": đang chờ chụp cho Maison Pearl (Chapter 4 Đoạn 6), Kai đứng ở đài phun nước Glass Office 19:00–21:00.
 // Sau Chapter 3, mỗi thứ Bảy Mira với Willow ngồi quầy nước ép của Coral (giờ TẠM 16:00–18:00, lúc Coral còn đứng quầy).
 // at "bar": đứng cạnh ghế đẩu trước quầy (index.html vẽ sau mặt quầy, không bị quầy che). Đặt đầu bảng giờ để thắng các dòng thường.
 let world = {};
@@ -35,7 +36,8 @@ const BAR_DAYS = {
 // L.6 (08/12): mỗi người một lịch riêng, mở sau Chapter 3 (need "ch3"), giờ + chỗ TẠM chờ Clair duyệt. Đặt đầu bảng giờ để thắng dòng thường.
 // days: 0 = thứ Hai … 6 = Chủ nhật. Mira + Willow đã có thứ Bảy ở quầy nước ép (BAR_DAYS).
 export const SPECIAL = {
-  kai: [{ need: "ch3", days: [6], from: 8 * 60, to: 12 * 60, at: "bsea", x: 760, street: "bbeach" }],          // CN sáng ra Boho chụp bình minh
+  kai: [{ need: "c4shoot", from: 19 * 60, to: 21 * 60, at: "fountain", x: 1334, street: "goffice" },             // C4.3 Đoạn 6: chờ Lina chụp cho Maison Pearl
+    { need: "ch3", days: [6], from: 8 * 60, to: 12 * 60, at: "bsea", x: 760, street: "bbeach" }],          // CN sáng ra Boho chụp bình minh
   rose: [{ need: "ch3", days: [6], from: 8 * 60, to: 11 * 60, at: "sea", x: 1100 }],                          // CN sáng đi dạo biển, tiệm vẫn mở trưa
   hazel: [{ need: "ch3", days: [0], from: 9 * 60, to: 12 * 60, at: "cafe", x: 840 }],                         // thứ Hai sạp nghỉ: ghé quán Mira
   wren: [{ need: "ch3", days: [0], from: 15 * 60, to: 17 * 60, at: "hut", x: 260, street: "bbeach" }],        // thứ Hai sạp nghỉ: mua sợi ở chòi Willow

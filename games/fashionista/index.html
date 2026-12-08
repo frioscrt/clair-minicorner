@@ -565,6 +565,7 @@ import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HE
 import { PER_HEART, PTS, LIKES_AT, OFF_AT, GIFT_AT, MILE_FANS, TASTE, SHOP_OWNER, addPts, heartsOf, toNext, doneToday, tasteOf as giftTaste, giftPts, accepts, gift8, offAt, cut } from "./song/than.js";   // 5.3 độ thân kiểu mới
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
+import { galaLook, drawGalaBack } from "./song/chup-pearl.js";   // C4.3 phần 2: buổi chụp Maison Pearl (Chapter 4 Đoạn 6)
 import { fitBgNew, shopBgNew, runwayBgNew } from "./song/phong-nho-moi.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV, THEME_PT, THEME_CAP } from "./song/thi.js";
@@ -906,7 +907,7 @@ function faceOf(npc, cv) {
 }
 const heartRow = (f) => `♥ ${heartsOf(f)}/${MAX_HEARTS}`;
 // mặt người nói trong hộp thoại: Lina, NPC, hoặc đối thủ Runway (Coco)
-const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes", ivy: "gclothes" };   // C4.3: cô Ivy, chủ Crisp & Co.   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
+const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes", ivy: "gclothes", juno: "shoes" };   // C4.3 phần 2: chị Juno (Lumi Sparkle) nói trong cảnh   // C4.3: cô Ivy, chủ Crisp & Co.   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
 function faceOfWho(who, cv) {
   if (who === "lina") { linaFace(cv); return; }
   if (OWNER_OF[who]) { const { c, dy } = ownerSprite(OWNER_OF[who]), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }
@@ -1113,6 +1114,85 @@ function drawSienna(now) {
   rg.fillStyle = "#5a3a4a"; rg.fillRect(bx + 2, by + 10, 3, 3);
   rg.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) rg.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
 }
+// ---- C4.3 phần 2, Chapter 4 Đoạn 5: Shika đứng cạnh trạm xe buýt Glass Office trong lúc làm bước c4Shika (như Sienna), kéo vali bạc ----
+const SHIKA_X = 1424;
+const shikaHere = () => place === "goffice" && quests.cur?.id === "c4Shika";
+let shikaFoot = [null, 0];
+function drawShika(now) {
+  if (!shikaHere()) return;
+  const sx = SHIKA_X - cam; if (sx < -50 || sx > RW + 50) return;
+  const c = rivalSprite(rivalById("celeste")), bob = Math.floor(now / 900) % 2;
+  if (shikaFoot[0] !== c) {
+    let foot = c.height - 1; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    for (; foot > 0; foot--) { let any = false; for (let x = 0; x < c.width; x++) if (d[(foot * c.width + x) * 4 + 3]) { any = true; break; } if (any) break; }
+    shikaFoot = [c, foot];
+  }
+  const foot = shikaFoot[1];
+  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(sx + 6, B + 2, 20, 3, 0, 0, 7); rg.fill();
+  // vali bạc đứng bên phải, tay kéo dựng lên
+  const vx = Math.round(sx + 14), vy = B + 2 - 22;
+  rg.fillStyle = "#5a3a4a"; rg.fillRect(vx + 3, vy - 12, 1, 12); rg.fillRect(vx + 10, vy - 12, 1, 12); rg.fillRect(vx + 3, vy - 13, 8, 2);
+  rg.fillStyle = "#6e7290"; rg.fillRect(vx - 1, vy - 1, 16, 22);
+  rg.fillStyle = "#d8dcea"; rg.fillRect(vx, vy, 14, 20); rg.fillStyle = "#fdfdff"; rg.fillRect(vx + 1, vy + 1, 3, 18);
+  rg.fillStyle = "#a8acc4"; for (const y of [5, 10, 15]) rg.fillRect(vx + 5, vy + y, 9, 1);
+  rg.fillStyle = "#ffc2d1"; rg.fillRect(vx + 9, vy + 3, 3, 4);   // thẻ hành lý hồng
+  rg.fillStyle = "#5a3a4a"; rg.fillRect(vx + 1, vy + 20, 2, 2); rg.fillRect(vx + 11, vy + 20, 2, 2);
+  rg.drawImage(c, Math.round(sx - c.width / 2), B + 2 - foot - bob);
+}
+// áp phích Shika dán ở trạm xe buýt từ cấp 4: giấy bạc xanh, mặt Shika, máy bay nhỏ (đè lên áp phích có sẵn của trạm, hai bản vẽ phố)
+let shikaPosterImg = null;
+function drawShikaPoster() {
+  if (myLv() < 4) return;
+  const [px, py] = artOf("goffice") === "new" ? [1472, 86] : [1461, 89];
+  if (px - cam < -30 || px - cam > RW + 30) return;
+  if (!shikaPosterImg) {
+    const cv = document.createElement("canvas"); cv.width = 20; cv.height = 28; const g = cv.getContext("2d");
+    g.fillStyle = "#5a3a4a"; g.fillRect(0, 0, 20, 28); g.fillStyle = "#e2f0fc"; g.fillRect(1, 1, 18, 26);
+    g.fillStyle = "#8fc6e8"; g.fillRect(1, 1, 18, 4); g.fillRect(1, 23, 18, 4);
+    const rv = rivalById("celeste"), r = rivalSprite(rv); g.imageSmoothingEnabled = false; g.drawImage(r, 24, 8 + headDy(rv.look), 24, 24, 2, 4, 16, 16);
+    g.fillStyle = "#fdfdff"; g.fillRect(6, 24, 8, 1); g.fillRect(9, 23, 2, 3); g.fillRect(13, 23, 1, 2);   // máy bay
+    shikaPosterImg = cv;
+  }
+  rg.drawImage(shikaPosterImg, Math.round(px - cam), py);
+}
+// ---- C4.3 phần 2, Chapter 4 Đoạn 6: buổi chụp Maison Pearl ở đài phun nước (19:00–21:00, Kai chờ ở đó: dòng giờ "c4shoot" ở song/npc.js) ----
+// borrowed = bộ đồ của Lina trước khi mặc bộ Gala mượn (đang chụp); ván lưu lúc này ghi bộ cũ, tắt game giữa chừng thì bộ Gala không vào ván.
+let borrowed = null, pearlOpen = false;
+const pearlStep = () => quests.cur?.id === "c4Pearl" && quests.cur.step === 1;
+function pearlTap() {
+  const m = clock.t.min;
+  if (m < 19 * 60 || m >= 21 * 60) { toast(tr(m < 19 * 60 ? "c4PearlWait" : "c4PearlNoKai")); react("curious"); return; }
+  pearlShoot();
+}
+function paintGala(cv, lk, pose = null, expr = null) {
+  cv.width = PW; cv.height = PH;
+  const g = cv.getContext("2d"); drawGalaBack(g);
+  g.fillStyle = "rgba(20,14,40,.35)"; g.beginPath(); g.ellipse(PW / 2, STAND.foot + 1, 16, 3, 0, 0, 7); g.fill();
+  const e = expr && EXPRESSION[expr] ? expr : null;
+  const tmp = document.createElement("canvas"); toCanvas(drawLina(POSES[pose] ? { ...lk, pose, ...(e ? { expr: e } : {}) } : { ...lk, expr: e || "excited" }), tmp);
+  g.drawImage(tmp, Math.round(STAND.x), STAND.foot - H + 3);
+}
+function pearlShoot() {
+  if (borrowed) return;
+  borrowed = clone(look); look = galaLook(look); react("excited", 4000); sfx("cloth");
+  sheet(`<div class="ttl px">${tr("c4PhotoT")}</div>
+    <div class="photo"><div class="polaroid"><canvas id="photoCv"></canvas><span>${tr("c4PhotoCap")}</span></div><div>
+      <p>${tr("c4PhotoNote")}</p>
+      ${photoRows()}
+      <div class="row"><button class="pink" data-yes>${tr("c4PhotoOk")}</button></div></div></div>`, "photo");
+  pearlOpen = true;
+  const c = $("sheetCard"), shot = clone(look), ph = { pose: "hip", expr: "confident" }, draw = () => paintGala($("photoCv"), shot, ph.pose, ph.expr);
+  bindPhoto(c, ph, shot, draw); draw();
+  setTimeout(() => sfx("camera"), 300);
+  c.querySelector("[data-yes]").onclick = closeSheet;
+}
+function pearlDone() {
+  playScene("c4KaiShot", () => {
+    if (borrowed) { look = borrowed; borrowed = null; }
+    sfx("cloth"); toast(tr("c4PearlBack")); persist();
+    qEvent({ type: "pearl" });
+  });
+}
 // ---- phiên 3.6a: phố Glass Office (song/pho-5.js) ----
 let goLayer = null, goSeason = "";
 function drawGlassView() {
@@ -1124,7 +1204,9 @@ function drawGlassView() {
   rg.drawImage(goLayer, -cam, 0);
   drawBoxSpot(now);
   if (artOf("goffice") === "new") drawMachineStreet(rg, cam, now, !gacha.unlocked.length, gaStatus(gacha, clock.t) === "open");   // máy gacha sau kính sảnh
+  drawShikaPoster();
   drawNpcs(now);
+  drawShika(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
@@ -1987,6 +2069,7 @@ room.addEventListener("pointerdown", (e) => {
   if (place === "goffice") {   // phiên 3.6a: phố Glass Office
     const wx = rx + cam, who = npcAt(wx, ry);
     if (boxFx) return;
+    if (!who && shikaHere() && Math.abs(wx - SHIKA_X) <= 18 && ry >= 60) { walkTo(GO_SPOTS.busstop.go, "busstop"); return; }   // C4.3: chạm Shika = tới trạm xe buýt
     if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(GO_WALK[0], Math.min(GO_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
     for (const [k, s] of Object.entries(GO_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
@@ -2091,6 +2174,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function use(k) {
   if (sitDue() && (k === "hut" || k === "npc:willow")) { sitWithWillow(); return; }   // C3.3 Đoạn 2: ngồi nghe sóng với Willow
   if (sunsetStep() && (k === "juice" || k === "npc:mira" || k === "npc:willow" || k === "npc:coral")) { sunsetUse(); return; }   // C3.3 Đoạn 9
+  if (pearlStep() && place === "goffice" && (k === "npc:kai" || k === "gfountain")) { pearlTap(); return; }   // C4.3 Đoạn 6: buổi chụp Maison Pearl
   if (k === "bonfire" && siennaB()) { story = setNpcFlag(story, "sienna", "bigStage", clock.t.day); persist(); playScene("c3SienB"); return; }   // C3.3 Đoạn 7 nhánh B
   qEvent({ type: "use", spot: k, place });
   if (k.startsWith("fw")) fwUse(k);
@@ -3014,7 +3098,7 @@ function sheet(html, reason) {
   $("sheetCard").innerHTML = html; $("sheetCard").scrollTop = 0; $("sheet").hidden = false; $("sheet").dataset.reason = reason;
   clock.hold("sheet");
 }
-function closeSheet() { if (!$("sheet").hidden) sfx("close"); $("sheet").hidden = true; clock.release("sheet"); levelSoon(); }
+function closeSheet() { if (!$("sheet").hidden) sfx("close"); $("sheet").hidden = true; clock.release("sheet"); if (pearlOpen) { pearlOpen = false; pearlDone(); } levelSoon(); }   // C4.3: đóng ảnh Maison Pearl (nút hay chạm ra ngoài) thì Kai nói rồi trả bộ Gala
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet") && $("sheet").dataset.reason !== "life") closeSheet(); });   // L.2: bảng lựa chọn chuyện đời thường phải chọn
 function openMenu() {
   let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
@@ -3371,7 +3455,8 @@ function qSync() {
     const booked = flag(story, "c1Booked");
     const ev = c.id === "c1Income" && booked ? (c.step === 0 ? { type: "hire" } : { type: "msg", id: "book", who: "mira" })
       : c.id === "c1Shift" && booked && flag(story, "shift_cafe") > booked ? { type: "shift", job: "cafe" }
-      : c.id === "c3Glow" && c.step === 0 && glowPick() ? { type: "msg", id: "glow" + glowPick().slice(2), who: "willow" } : null;   // C3.3 Đoạn 7: chọn trước khi Lina kịp nghĩ ra việc
+      : c.id === "c3Glow" && c.step === 0 && glowPick() ? { type: "msg", id: "glow" + glowPick().slice(2), who: "willow" }
+      : c.id === "c4Pearl" && c.step === 0 && flag(story, "convo_c4Kai") ? { type: "msg", id: "c4Kai", who: "kai" } : null;   // C4.3 Đoạn 6: nhắn Kai trước khi Lina kịp nghĩ ra việc   // C3.3 Đoạn 7: chọn trước khi Lina kịp nghĩ ra việc
     if (!ev) return;
     qEvent(ev);
     if (quests.cur === c) return;
@@ -3421,6 +3506,7 @@ function convoEnd(id, who) {
   if (C.life && C.pick) lifeApply(C.life, C.pick);   // L.2: Lina chọn xong trong tin nhắn
   if (C2_HEARTS[C.end]) c2Choice(C.end);
   if (id === "c4Linea") c4LineaAsk();   // C4.3 Đoạn 3: lời nhờ đầu tiên của nhãn hàng đến từ truyện
+  if (id === "c4Pearl" && !story.convo) { story = startConvo(story, "c4Kai"); phone.refresh(); }   // C4.3 Đoạn 6: Fubuki nhắn xong thì câu Lina rủ Kai chờ sẵn ở khung chat Kai
   qEvent({ type: "msg", id, who });
   // Mira vừa chỉ cách tìm việc: câu nhận ca ở quán Mira chờ sẵn ngay trong khung chat (không đợi nhịp sau, kẻo nút xin ca thường hiện trước)
   if (id === "income" && !story.convo && !flag(story, "c1Booked")) { story = setFlag(startConvo(story, "book"), "t_c1Book", day); phone.refresh(); }
@@ -3463,7 +3549,7 @@ const jobsLocked = () => !flag(story, "jobsOpen") && !chapterDone(1);
 // C4.3: Fubuki chỉ đi lại ngoài phố khi Lina đã quen (lần gặp đầu là cảnh Chapter 4 Đoạn 2, Fubuki chờ ở quầy cà phê)
 function worldNow() {
   const fb = !!friends.audrey?.met || chapterDone(4), ch3 = !!flag(story, "ch3");
-  return { sunset: quests.cur?.id === "c3Sunset", ch3, fubuki: fb, ch3fubuki: ch3 && fb, c4meet: quests.cur?.id === "c4Fubuki" };
+  return { sunset: quests.cur?.id === "c3Sunset", ch3, fubuki: fb, ch3fubuki: ch3 && fb, c4meet: quests.cur?.id === "c4Fubuki", c4shoot: pearlStep() };
 }
 function syncWorld() { setWorld(worldNow()); }
 // ---- C3.3 phần 3, Đoạn 7: tối hôm Lina chọn (sân khấu Sienna / sóng Willow / cả hai) ----
@@ -3989,6 +4075,8 @@ function tryShift(id, later = null) {
     if (id === "boutique" && flag(story, "c2B") === clock.t.day && !npcFlag(story, "rose", "c2Late")) { story = setNpcFlag(story, "rose", "c2Late", clock.t.day); persist(); playScene("c2RoseLate", () => startShift(s)); return; }
     // Chapter 3 Đoạn 6: ca đầu ở quầy nước ép, Coral đưa tạp dề + luật quầy trước khi đi lướt
     if (id === "juice" && !statOf(work, "juice").n) { playScene("c3ShiftIn", () => startShift(s)); return; }
+    // C4.3 Đoạn 4: ca đầu của chuỗi Chapter 4 ở Lumi Sparkle, chị Juno nói luật quảng cáo (một lần)
+    if (id === "sparkle" && (quests.side || []).some((p) => p.id === "c4Shift") && !npcFlag(story, "juno", "c4In")) { story = setNpcFlag(story, "juno", "c4In", clock.t.day); persist(); playScene("c4ShiftIn", () => startShift(s)); return; }
     startShift(s);
   };
   $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); if (later) { shiftSkip = true; try { later(); } finally { shiftSkip = false; } } };
@@ -4908,7 +4996,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha });
+const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -5129,7 +5217,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { lifeTick, lifeTalk, lifeApply, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
