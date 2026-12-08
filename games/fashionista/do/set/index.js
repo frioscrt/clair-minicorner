@@ -1,4 +1,4 @@
-// 8 set giới hạn theo sự kiện (Đợt 7 trong LO-TRINH.md). Mỗi set một file, món vẽ tay từng điểm ảnh (do/pixel.js).
+// 8 set giới hạn theo sự kiện thường niên (Đợt 7 trong LO-TRINH.md) + set gacha đặc biệt (kind: "special", không gắn lễ trên lịch). Mỗi set một file, món vẽ tay từng điểm ảnh (do/pixel.js).
 // kho.js gộp các món vào đúng ô; mỗi món có trường set = mã set bên dưới.
 import * as lunar from "./lunar-blossom.js";
 import * as splash from "./sunny-splash.js";
@@ -8,6 +8,7 @@ import * as fairy from "./fairy-garden.js";
 import * as mermaid from "./mermaid-lagoon.js";
 import * as autumn from "./autumn-forest.js";
 import * as snow from "./snow-princess.js";
+import * as gala from "./lantern-tide-gala.js";
 
 export const SETS = [
   { id: "lunar", name: "Lunar Blossom", event: "tet", ref: "tham-khao/lo-trinh/29-set-lunar-blossom.jpg", mod: lunar },
@@ -18,6 +19,8 @@ export const SETS = [
   { id: "mermaid", name: "Mermaid Lagoon", event: "summer", ref: "tham-khao/lo-trinh/34-set-mermaid-lagoon.jpg", mod: mermaid },
   { id: "autumn", name: "Autumn Forest", event: "autumn", ref: "tham-khao/lo-trinh/35-set-autumn-forest.jpg", mod: autumn },
   { id: "snow", name: "Snow Princess", event: "winter", ref: "tham-khao/lo-trinh/36-set-snow-princess.jpg", mod: snow },
+  // set gacha đặc biệt: cách mở sự kiện chờ Clair chốt (xem LO-TRINH.md, Đợt 8)
+  { id: "gala", name: "Lantern Tide Gala", kind: "special", event: null, ref: "tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg", mod: gala },
 ];
 // { ô: { mã món: món } } của mọi set
 export const SET_ITEMS = {};

@@ -301,6 +301,16 @@ STYLE RULES (follow strictly):
 
 Ngoài các món, mỗi tờ có một ô "Event banner" (ảnh bìa sự kiện trên Innex) và một ô "Set icon" (icon nhỏ để hiện trên máy gacha). Tờ set dùng ma-nơ-canh đầu trứng (như trong Maple House) để không vẽ người; đính kèm ảnh Lina để ChatGPT vẽ đồ đúng tỉ lệ thân.
 
+**Luật mới cho mọi tờ set từ 08/12 (Clair dặn sau set Lantern Tide Gala):** bắt ChatGPT vẽ sát dáng Lina nhất có thể để dùng thẳng được. Ở set Gala, ChatGPT vẽ đầu ma-nơ-canh nhỏ như người thật và vẽ món riêng to, dẹt khác món trên người, nên tóc phải đắp tay mà vẫn lệch, đầm phải kéo giãn mới vừa. Từ nay dán thêm khối dưới đây vào prompt, ngay sau câu "Use the attached image of Lina ONLY for body size...":
+
+```
+FIT TO LINA (very important, the pieces will be cut out and placed on Lina's game sprite):
+- The mannequin must have EXACTLY Lina's silhouette from the attached image: the same very big round head (about one third of the total height, as wide as about 1.7 times the shoulders), the same short neck, narrow shoulders, short arms hanging straight down beside the body, short legs, feet together. Trace her outline; do not use a smaller or more realistic head.
+- Hair pieces are drawn on that same big head, framing a big oval face area (the face area stays empty), at exactly the size they would be on Lina. Bangs end above the eyes line, side hair falls in front of the shoulders.
+- Every piece card shows the piece at EXACTLY the same size, shape and angle as on the mannequin in the Full set card, simply cut out (no redrawing wider, flatter or more detailed). Skirts and gowns keep their full length from waist to hem.
+- Front view only, symmetric unless the item itself is one-sided.
+```
+
 Khung chung của tám tờ (đã ghép sẵn vào từng ô bên dưới):
 
 > Hàng 1: cả set mặc trên ma-nơ-canh, nhìn thẳng. Hàng 2–3: từng món riêng. Hàng 4: banner + icon set.
