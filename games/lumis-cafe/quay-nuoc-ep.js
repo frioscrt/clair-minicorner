@@ -375,7 +375,10 @@ export function drawJuiceStations(g, now, pour, hl, st = {}) {
 
 // ---------- cảnh sống (vẽ mỗi khung): sóng xô, Coral lướt sóng ngoài xa ----------
 export function drawJuiceLive(g, now, st = {}) {
-  if (st.phase >= 2) for (let i = 0; i < 5; i++) { const x = 320 + i * 30 + Math.round(Math.sin(now / 300 + i) * 2), y = 232 + (i % 2) * 8; R(g, x, y, 6, 1, "#fff4d8"); R(g, x + 6, y - 1, 5, 1, "#fff4d8"); }   // hơi nóng buổi trưa
+  // tờ 52: nắng về trưa có lấp lánh trên mặt biển; 12:00 có hơi nóng uốn lượn trên cát
+  if (st.phase >= 1) for (let i = 0; i < (st.phase >= 2 ? 9 : 5); i++) { const x = (i * 53 + 17) % QW, y = 118 + (i * 7) % 26, on = (Math.floor(now / 400) + i) % 3 === 0; R(g, x, y, 3, 1, "#ffffff"); if (on) { R(g, x + 1, y - 1, 1, 3, "#ffffff"); } }
+  if (st.phase >= 2) for (let i = 0; i < 3; i++) { const bx = 330 + i * 52, by = 214 + (i % 2) * 10; for (let j = 0; j < 10; j++) P(g, bx + Math.round(Math.sin(j / 2 + now / 250 + i) * 1.5), by + j, "#fff4d8"); }
+  if (st.idle) crab(g, now);
   if (st.waveT && now - st.waveT < 12000) return bigWave(g, now, now - st.waveT);
   // vệt sóng trắng trôi chậm
   for (let i = 0; i < 6; i++) { const x = Math.round(((now / 60 + i * 83) % (QW + 40)) - 20), y = 120 + (i * 5) % 24; R(g, x, y, 10, 1, "#ffffff"); R(g, x + 2, y - 1, 5, 1, "#e6fafa"); }
@@ -422,7 +425,11 @@ function surfer(g, cx, cy, k, now) {   // Coral trên ván, k = cỡ (1 = ngoài
 function bigWave(g, now, dt) {
   const t = dt / 12000, rise = Math.sin(Math.min(1, t) * Math.PI);   // sóng dâng lên rồi hạ
   const top = 128 - Math.round(rise * 10);
-  for (let x = 0; x < QW; x += 2) { const y = top + Math.round(Math.sin(x / 18 + now / 260) * 2); R(g, x, y, 2, 150 - y, x % 6 ? "#62c2cb" : "#4fb7c3"); R(g, x, y, 2, 2, "#ffffff"); }
+  for (let x = 0; x < QW; x += 2) {   // tờ 52 "Wave Rising": thân sóng xanh, mép trên bọt trắng cuộn, vệt sáng
+    const y = top + Math.round(Math.sin(x / 18 + now / 260) * 2);
+    R(g, x, y, 2, 150 - y, x % 6 ? "#62c2cb" : "#4fb7c3"); R(g, x, y + 6, 2, 2, "#79cfd3");
+    R(g, x, y - 1, 2, 3, "#ffffff"); if ((x + Math.floor(now / 120)) % 14 < 4) R(g, x, y - 3, 2, 2, "#f4fbff");
+  }
   const cx = Math.round(QW + 20 - t * 260), cy = top - 6 + Math.round(Math.sin(now / 300) * 1.5);
   surfer(g, cx, cy, 2, now);
   const dw = ramp(DRIFT); for (const x of [2, 296]) box(g, x, 26, 8, Y - 26, dw);   // cột chòi + cây dừa vẽ lại trước sóng
@@ -474,15 +481,30 @@ export function drawMeter(g, bl, p, zones, now) {
 }
 
 // ---------- gói B: việc lúc vắng ----------
-const SHELL_COL = { scallop: "#ffb3c6", spiral: "#fff0d8", cowrie: "#e8c8a0", star: "#ffa84d", glass: "#9fe0c0", pearl: "#fff6ea", rainbow: "#c9b6ff" };
-export function shellArt(g, k, x, y) {   // vỏ sò cỡ ~12 × 9, tâm (x, y)
+// vỏ sò theo tờ 52 (khung 16 × 12, tâm (x, y)); vẽ gấp đôi trên cát
+const SHELL_COL = { scallop: "#ffa8b8", spiral: "#fff0dc", cowrie: "#fbe6c8", dollar: "#f6e6c8", star: "#ffa040", glass: "#8fdcc0", conch: "#ffc49a", pearl: "#e8c8e0", rainbow: "#ffb3c6" };
+const fan = (g, x, y, cols) => {   // vỏ sò quạt: các gân toả từ chân, mép trên tròn
+  for (let j = 0; j < 8; j++) { const w = j < 2 ? 10 + j * 2 : j < 6 ? 14 : 14 - (j - 5) * 3; R(g, x - (w >> 1), y - 5 + j, w, 1, cols[j % cols.length] || cols[0]); }
+  R(g, x - 3, y + 3, 6, 2, cols[0]); R(g, x - 4, y + 4, 2, 1, cols[0]); R(g, x + 2, y + 4, 2, 1, cols[0]);
+};
+export function shellArt(g, k, x, y) {
   const c = ramp(SHELL_COL[k] || "#ffc2d1");
-  if (k === "star") { for (const [dx, dy] of [[0, -4], [-4, -1], [4, -1], [-3, 3], [3, 3]]) { R(g, x + Math.sign(dx) * 1, y + Math.sign(dy) * 1, 2, 2, c.b); R(g, x + dx, y + dy, 2, 2, c.b); } R(g, x - 1, y - 1, 3, 3, c.b); P(g, x, y - 1, c.h); return; }
-  if (k === "glass") { R(g, x - 3, y - 2, 6, 4, c.b); R(g, x - 2, y - 3, 4, 6, c.b); P(g, x - 2, y - 2, "#ffffff"); return; }
-  if (k === "spiral") { E(g, x, y, 4, 3, c.b); P(g, x, y, c.d); P(g, x + 1, y - 1, c.d); P(g, x + 2, y, c.d); R(g, x + 3, y + 1, 3, 1, c.d); return; }
-  if (k === "pearl") { E(g, x, y + 1, 6, 3, ramp("#b8a8c8").b); E(g, x, y - 1, 2.5, 2.5, "#ffffff"); P(g, x - 1, y - 2, "#fff0f8"); return; }
-  if (k === "rainbow") { for (let j = 0; j < 4; j++) R(g, x - 5 + j, y - 3 + j, 10 - j * 2, 1, ["#ffb3c6", "#ffe9a0", "#9fe0c0", "#bfe8ff"][j]); R(g, x - 1, y + 1, 3, 2, "#c9b6ff"); return; }
-  E(g, x, y, 5, 3.5, c.b); for (const i of [-3, 0, 3]) R(g, x + i, y - 2, 1, 4, c.d); R(g, x - 1, y + 3, 3, 1, c.d);
+  if (k === "scallop") { fan(g, x, y, [c.b]); for (const i of [-5, -2, 1, 4]) R(g, x + i, y - 4, 1, 7, c.d); R(g, x - 5, y - 5, 4, 1, c.h); return; }
+  if (k === "rainbow") { const rb = ["#ffb3c6", "#ffd8a0", "#fff0a0", "#a8e8c0", "#a8d8f8", "#c9b6ff"]; for (let i = 0; i < 6; i++) { const cc = ramp(rb[i]); for (let j = 0; j < 8; j++) R(g, x - 7 + i * 2 + 1 + (j > 5 ? 1 : 0), y - 5 + j + (i === 0 || i === 5 ? 1 : 0), 2, 1, j === 0 ? cc.h : cc.b); } R(g, x - 3, y + 3, 6, 2, "#ffd0dc"); return; }
+  if (k === "spiral") {   // ốc xoắn: vòng xoắn nâu nhạt từ ngoài vào tâm
+    E(g, x + 1, y, 5.5, 4.5, c.b); R(g, x - 6, y + 1, 4, 3, c.l);
+    const d = "#c9a07a"; for (const [i, j] of [[-3, -2], [-2, -3], [0, -3], [2, -3], [4, -2], [4, 0], [3, 2], [1, 2], [-1, 1], [-1, -1], [1, -1], [2, 0]]) P(g, x + 1 + i, y + j, d);
+    P(g, x - 2, y - 3, "#ffffff"); return;
+  }
+  if (k === "cowrie") { E(g, x, y, 6.5, 4, c.b); R(g, x - 4, y, 9, 1, "#6a3a2a"); for (const i of [-3, -1, 1, 3]) P(g, x + i, y + 1, "#fff6ea"); for (const [i, j] of [[-3, -2], [0, -3], [3, -2], [-2, 2], [2, 2]]) P(g, x + i, y + j, "#c08a5a"); P(g, x - 3, y - 3, "#ffffff"); return; }
+  if (k === "dollar") { E(g, x, y, 5.5, 5, c.b); E(g, x - 1, y - 1, 3, 3, c.l); const d = "#c9a07a"; for (const [i, j] of [[0, -3], [0, -2], [-3, -1], [-2, -1], [3, -1], [2, -1], [-2, 2], [-1, 1], [2, 2], [1, 1]]) P(g, x + i, y + j, d); P(g, x, y, d); return; }
+  if (k === "star") { for (const [dx, dy] of [[0, -5], [-5, -1], [5, -1], [-3, 4], [3, 4]]) for (let t = 0; t <= 4; t++) { const px = Math.round(x + dx * t / 5), py = Math.round(y + dy * t / 5); R(g, px - (t < 3 ? 1 : 0), py - (t < 3 ? 1 : 0), t < 3 ? 3 : 2, t < 3 ? 3 : 2, c.b); } R(g, x - 2, y - 2, 4, 4, c.b); for (const [i, j] of [[0, -3], [-2, 0], [2, 0]]) P(g, x + i, y + j, c.h); return; }
+  if (k === "glass") { E(g, x, y, 5.5, 3.5, c.b); R(g, x - 3, y - 2, 4, 1, c.h); R(g, x + 2, y + 2, 3, 1, c.d); return; }
+  if (k === "conch") {   // ốc tù và: thân tròn bên trái, chóp nhọn sang phải, sọc vòng, miệng hồng
+    E(g, x - 2, y, 4.5, 3.5, c.b); for (let i = 0; i < 6; i++) R(g, x + 2 + i, y - 2 + Math.floor(i / 2), 1, Math.max(1, 4 - i), c.b);
+    for (const i of [0, 3, 5]) R(g, x + i - 1, y - 2, 1, 4 - Math.floor(i / 2), c.d); E(g, x - 3, y + 1, 2.5, 1.5, "#ff9fb8"); P(g, x - 4, y - 2, "#ffffff"); return;
+  }
+  if (k === "pearl") { const o = ramp(SHELL_COL.pearl); fan(g, x, y - 1, [o.l]); E(g, x, y + 2, 7, 2.5, o.b); for (const i of [-4, 0, 4]) R(g, x + i, y - 5, 1, 4, o.d); E(g, x, y + 1, 2.5, 2.5, "#ffffff"); P(g, x - 1, y, "#fff0f8"); return; }
 }
 const shellBig = new Map();   // vỏ sò vẽ gấp đôi cho dễ thấy, dễ chạm trên điện thoại
 function bigShell(k) {
@@ -517,3 +539,42 @@ export function shellIconURL() {
 export const blendSound = () => play("cafe-machine", { rate: 1.6, vol: 0.7 });
 export const pourSound = () => play("cafe-milk", { rate: 0.9 });
 export const tidySound = () => play("sparkle");
+
+// cua nhỏ bò ngang trên cát lúc vắng (tờ 52 "Crab Walk"), 3 khung chân
+function crab(g, now) {
+  const period = 16000, t = now % period; if (t > 9000) return;
+  const x = Math.round(470 - t / 9000 * 150), y = 258, f = Math.floor(now / 150) % 3, c = ramp("#ff7a5a");
+  E(g, x, y, 5, 3, c.b); R(g, x - 3, y - 2, 6, 1, c.l);
+  R(g, x - 2, y - 5, 1, 2, c.d); R(g, x + 2, y - 5, 1, 2, c.d); P(g, x - 2, y - 6, PLUM); P(g, x + 2, y - 6, PLUM);   // mắt
+  R(g, x - 8, y - 3, 3, 2, c.b); R(g, x + 6, y - 3, 3, 2, c.b);   // càng
+  for (const i of [-4, -2, 2, 4]) P(g, x + i + (f === 1 ? 1 : f === 2 ? -1 : 0), y + 3, c.d);
+}
+
+// ---------- khách đi biển (tờ 51) ----------
+// 6 khách nữ dựng từ kho đồ Fashionista (thân hình Lina), màu theo tờ 51; mỗi lần ra khách đổi da, mắt, màu tóc cho khỏi giống hệt.
+// 3 khách nam của tờ 51 (lướt sóng, ông bố áo hoa, chạy bộ) chờ thân hình nam (PR thân nam): thêm vào BEACH khi đã gộp.
+const B0 = { ...BLANK };
+export const BEACH = [
+  // cô lướt sóng: tóc cột lệch, áo rash-guard bạc hà, quần đùi san hô, chân trần
+  { hair: { id: "sidePony" }, top: { id: "raglan", colors: ["#7fd0b8", "#fff6ea"] }, bottom: { id: "sportShorts", colors: ["#ff8f7a", "#fff6ea"] } },
+  // cô mũ rộng vành: mũ cói nơ hồng, kính tròn, váy vàng, giỏ cói, dép
+  { hair: { id: "wavyLong" }, hat: { id: "sunhat", colors: ["#e8c07a", "#ff8fab", "#fff6ea"] }, glasses: { id: "sunRound", colors: ["#c98d5e", "#5a3a4a"] },
+    dress: { id: "sundress", colors: ["#ffd86b", "#fff6ea"] }, bag: { id: "rattan", colors: ["#e0b070", "#c98d5e"] }, shoes: { id: "slides", colors: ["#ff9fb8", "#fff6ea"] } },
+  // cô lặn ống thở: kính lặn trên đầu, áo sọc xanh kem, khăn quấn xanh nhạt, dép
+  { hair: { id: "bunHigh" }, glasses: { id: "goggles", colors: ["#9fe0e4", "#4fb7c3", "#ff8fab"] }, top: { id: "striped", colors: ["#4fb7c3", "#fff6ea"] },
+    skirt: { id: "wrap", colors: ["#bfe0f8", "#fff6ea"] }, shoes: { id: "slides", colors: ["#9fe0c0", "#fff6ea"] } },
+  // cô đi dạo: mũ bucket kem, sơ mi trắng, quần jean ngắn, dép
+  { hair: { id: "messyShort" }, hat: { id: "bucket", colors: ["#f3dcb0", "#e8c07a"] }, top: { id: "buttonup", colors: ["#fff6ea"] },
+    bottom: { id: "cuffedShorts", colors: ["#7fa8d8", "#fff6ea"] }, shoes: { id: "slides", colors: ["#e8c07a", "#fff6ea"] } },
+  // cô bóng chuyền: tóc cột cao, áo crop tím nhạt, quần thể thao xanh than, giày
+  { hair: { id: "highPony" }, top: { id: "crop", colors: ["#c9b6ff"] }, bottom: { id: "sportShorts", colors: ["#3a4a7a", "#fff6ea"] }, shoes: { id: "sneakers", colors: ["#fff6ea", "#c9b6ff"] } },
+  // cô du lịch boho: vòng hoa, áo ren kem, váy quấn đất nung, túi đeo chéo, dép
+  { hair: { id: "curlyLong" }, hat: { id: "floralCrown", colors: ["#ff9fb8", "#ffd86b", "#5bbf7f"] }, top: { id: "lace", colors: ["#fff0d8"] },
+    skirt: { id: "wrap", colors: ["#d9825a", "#fff6ea"] }, bag: { id: "crossbody", colors: ["#8f6a4a", "#c98d5e"] }, shoes: { id: "slides", colors: ["#c98d5e", "#fff6ea"] } },
+];
+const B_SKIN = ["#ffe2cc", "#f6cfae", "#e8b48e", "#d9a070", "#b87a50"], B_EYE = ["#4f8fd8", "#7a4a2a", "#3fae86", "#5a3a4a"];
+const B_HAIR = [["#5a3428", "#8a5a3c"], ["#e0b070", "#c9905a"], ["#2a2a4a", "#3a2620"], ["#ff9fb8", "#c94f3a"], ["#5a3428", "#3a2620"], ["#8a5a3c", "#b9805a"]];
+export function beachLook(r) {
+  const i = Math.floor(r() * BEACH.length), p = BEACH[i], hc = B_HAIR[i][Math.floor(r() * 2)];
+  return { ...B0, ...p, hair: { ...p.hair, color: hc }, skin: B_SKIN[Math.floor(r() * B_SKIN.length)], eye: B_EYE[Math.floor(r() * B_EYE.length)] };
+}

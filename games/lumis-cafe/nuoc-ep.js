@@ -94,7 +94,7 @@ export const WAVE_GAP = 5, WAVE_SHOW = 12;   // giây
 // lúc quầy vắng: vỏ sò lấp lánh hiện trên cát (tối đa 2 cái, cách 6–11 giây), 1/8 là vỏ hiếm.
 // Ly giao xong để lại vết nước trên quầy (lau), cứ 3 lần lấy trái cây thì một trái lăn ra (xếp lại). Không có tiền, chỉ cho vui;
 // vỏ sò gom về Fashionista (đếm trong ván), dùng vào việc gì chốt sau.
-export const SHELLS = ["scallop", "spiral", "cowrie", "star", "glass"];
+export const SHELLS = ["scallop", "spiral", "cowrie", "dollar", "star", "glass", "conch"];
 export const RARE_SHELLS = ["pearl", "rainbow"];
 export const SHELL_MAX = 2, RARE_CHANCE = 1 / 8;
 export const shellGap = (r) => 6 + r() * 5;

@@ -160,7 +160,7 @@ const inLine = () => shift ? shift.guests.filter((x) => x.state !== "out") : [];
 
 const menu = () => JUICE ? juiceMenuAt(SHIFT.level) : menuOf(save.owned);
 function spawn() {
-  const r = shift.r, look = randomLook(r), order = JUICE ? [pickJuice(r, menu(), shift.phase)] : pickOrder(r, menu(), save.day);
+  const r = shift.r, look = JUICE ? JB.beachLook(r) : randomLook(r), order = JUICE ? [pickJuice(r, menu(), shift.phase)] : pickOrder(r, menu(), save.day);
   const gst = { id: ++gid, look, order, got: order.map(() => false), x: JUICE ? QW + 8 : DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 };
   if (JUICE) gst.deco = pickDeco(r, SHIFT.level);   // từ cấp 2 có khách đòi dù giấy / lát chanh / lá bạc hà
   // quầy nước ép: khách thứ FISHER_AT mỗi ca là ông Fisher, kể chuyện chiếc thuyền xong mới gọi đúng một ly
@@ -232,7 +232,7 @@ function beachTick() {
 
 function draw(now) {
   g.drawImage(room, 0, 0);
-  if (JUICE) { JB.drawJuiceLive(g, now, { phase: shift ? shift.phase : 0, waveT: shift ? shift.waveT : 0 }); if (shift) JB.drawShells(g, shift.shells, now); }
+  if (JUICE) { JB.drawJuiceLive(g, now, { phase: shift ? shift.phase : 0, waveT: shift ? shift.waveT : 0, idle: !!shift && !shift.done && !inLine().some((x) => x.state === "wait") }); if (shift) JB.drawShells(g, shift.shells, now); }
   g.drawImage(barista(now < miraHappy ? "happy" : "smile"), MIRA.x, MIRA.y);
   if (JUICE) {
     JB.drawJuiceCounter(g, menu()); JB.drawJuiceStations(g, now, pour, highlights(), { blender });
