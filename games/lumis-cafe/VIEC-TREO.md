@@ -1,6 +1,13 @@
 # Lumis Café · việc treo
 
 ## Đang treo
+- **Nâng cấp ca quầy nước ép, gói B** (Clair chốt 08/12: ca cũ "đơn giản quá, không xịn như mấy việc làm thêm khác"; xây trên chế độ `?shift=1&bar=juice` có sẵn, không làm lại). Tinh thần giữ nguyên câu Coral "đừng vội": không thêm áp lực giờ, thêm thao tác tay + việc nhỏ. Một PR. Chờ tờ ref 49–52 (prompt: `thiet-ke/prompt-fashionista-to-49-52-quay-nuoc-ep.md`). Mọi số là TẠM.
+  1. Pha có nghề: xoài, dưa hấu bỏ vào máy xay, giữ nút xay tới khi kim vào vùng "mịn"; thả sớm (lợn cợn) hay trễ (loãng) vẫn bán được, chỉ bớt 1 tim tip. Dừa: chạm 3 nhát mở nắp rồi cắm ống hút.
+  2. Thêm món theo cấp việc (3 → 6): cấp 2 Passion Fruit Cooler (ly cao + chanh dây + đá), cấp 3 Sunset Smoothie (xay xoài rót nửa dưới, xay dưa rót lớp trên), cấp 4 Pineapple Boat (dứa nguyên trái), cấp 5 chỉ thêm khách. Từ cấp 2 khách có thể đòi đồ trang trí (dù giấy, lát chanh, lá bạc hà), hiện trong bong bóng; lấy ở khay trang trí trên quầy.
+  4. Lúc quầy vắng: vỏ sò lấp lánh hiện trên cát (chạm để nhặt, có vỏ hiếm), vết ly ướt trên quầy để lau, thùng trái cây lộn xộn để xếp. Vỏ sò gom vào hũ, đếm theo ván Fashionista, hiện ở tổng kết; dùng vào việc gì (trang trí quầy / đổi quà) chốt sau.
+  5. Nhịp biển: giữa ca có "đợt sóng đẹp", Coral lướt gần bờ, khách tới dày lên một chút rồi lại thưa; trời sáng dần từ 9:00 tới 12:00, về trưa khách hay gọi món có đá.
+  - Không làm trong gói B (để sau nếu muốn): khách quen có tính cách (anh lướt sóng "như mọi khi", Willow/Kiki/Marisol ghé), chuyện ông Fisher thành chuỗi có câu đáp + quà mô hình thuyền.
+  - Ông Fisher giữ thân Lina + râu; thân hình nam làm một lần ở phiên riêng, dùng chung cho Kai và ông.
 - **Vẽ lại quán theo luật vẽ chung** (Clair đồng ý 06/12, đủ 3 tờ tham khảo trong `tham-khao/`). Luật: `thiet-ke/luat-ve-chung.md`; ghi chú từng tờ: cuối `thiet-ke/prompt-lumis-cafe.md`. Mỗi dòng một phiên:
   - [x] Tờ 1 `1-canh-quan.png` (xong 06/12): tường sọc, ốp chân tường, sàn gỗ, kệ hũ cà phê + cây, khung bảng menu, đèn thả, cửa sổ, cửa + chuông + biển OPEN, quầy sọc hồng + tủ kính (`drawRoom`, `drawCounter` trong quan.js). Bảng menu vẫn vẽ món và giá xu thật, không lấy chữ "50k".
   - [x] Tờ 2 `2-do-pha-che.png` (xong 06/12): máy pha (cả lúc rót), bình sữa, xô đá, hộp trà, hộp cacao, cốc sứ trống, chồng ly nhựa, thùng rác, khay (`drawStations`). Bánh trong tủ vẫn là croissant + bánh kem dâu, vẽ lại ở tờ 3 cùng các món.
