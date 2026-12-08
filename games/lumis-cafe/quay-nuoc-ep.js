@@ -461,11 +461,11 @@ function blender(g, x, now, bl, pour) {   // tờ 49: cối thuỷ tinh có quai
 // thanh xay: hiện khi máy xay có trái cây chưa xay hoặc đang xay; vùng giữa (mịn) màu bạc hà, có tim nhỏ
 export function drawMeter(g, bl, p, zones, now) {
   if (!bl.fruit || bl.q) return;
-  const x = 222, y = 106, w = 62, h = 8, a = Math.round(zones[0] * (w - 4)), b = Math.round(zones[1] * (w - 4));
+  const x = 218, y = 106, w = 70, h = 11, a = Math.round(zones[0] * (w - 4)), b = Math.round(zones[1] * (w - 4));
   R(g, x + 1, y, w - 2, h, PLUM); R(g, x, y + 1, w, h - 2, PLUM);
-  R(g, x + 2, y + 2, a, h - 4, "#ffe9a0"); R(g, x + 2 + a, y + 2, b - a, h - 4, "#9fe0c0"); R(g, x + 2 + b, y + 2, w - 4 - b, h - 4, "#bfe8ff");
+  R(g, x + 2, y + 2, a, h - 4, "#ffd86b"); R(g, x + 2 + a, y + 2, b - a, h - 4, "#6fd0a0"); R(g, x + 2 + b, y + 2, w - 4 - b, h - 4, "#8cc8f0");
   for (const i of [4, 10, 16]) if (i < a) P(g, x + 2 + i, y + 4, "#e0b040");
-  const hx = x + 2 + ((a + b) >> 1) - 2, hy = y + 2; R(g, hx, hy, 2, 1, "#ffffff"); R(g, hx + 3, hy, 2, 1, "#ffffff"); R(g, hx, hy + 1, 5, 2, "#ffffff"); R(g, hx + 1, hy + 3, 3, 1, "#ffffff");
+  const hx = x + 2 + ((a + b) >> 1) - 2, hy = y + 3; R(g, hx, hy, 2, 1, "#ffffff"); R(g, hx + 3, hy, 2, 1, "#ffffff"); R(g, hx, hy + 1, 5, 2, "#ffffff"); R(g, hx + 1, hy + 3, 3, 1, "#ffffff");
   for (const i of [w - 14, w - 8]) { R(g, x + i, y + 3, 2, 2, "#4fa0d8"); P(g, x + i, y + 2, "#4fa0d8"); }
   const px = x + 2 + Math.round(p * (w - 4)), pk = "#ff6f91";   // kim: tam giác hồng phía trên thanh
   R(g, px - 3, y - 4, 7, 1, PLUM); R(g, px - 2, y - 3, 5, 1, pk); R(g, px - 3, y - 3, 1, 1, PLUM); R(g, px + 3, y - 3, 1, 1, PLUM); R(g, px - 1, y - 2, 3, 1, pk); P(g, px - 2, y - 2, PLUM); P(g, px + 2, y - 2, PLUM); P(g, px, y - 1, PLUM);
