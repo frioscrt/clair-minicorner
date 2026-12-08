@@ -58,6 +58,21 @@ button:disabled{opacity:.45;cursor:default}
 .cal-h.s-spring{color:#e0608a}.cal-h.s-summer{color:#2f9e55}.cal-h.s-autumn{color:#d0702a}.cal-h.s-winter{color:#4a78b0}
 .cal-p{text-align:center;margin:8px 0 10px}
 .hud-r{display:flex;gap:6px}
+/* L.3 túi đồ: nút túi giấy trên thanh trên + ô món; 5.1 bảng phấn thực đơn Lumis Café */
+.ic.ic-tui{background-image:var(--i-tui)}
+#openBag{position:relative}#openBag .ic{width:30px;height:30px;vertical-align:-8px}
+.food{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px 8px}
+.food .fd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 7px;border-radius:12px;background:var(--paper);border:2px solid rgba(90,58,74,.25);font:400 16px/1.1 var(--pxf);text-align:center}
+.food canvas{width:64px;height:72px;image-rendering:pixelated}
+.food .act{min-height:30px;font-size:17px;padding:0 10px;margin-top:4px}
+.food .fd small{opacity:.75}.food .fd.bad{filter:saturate(.6)}.food .fd .last{color:#c0405a}
+.fsec{font:400 19px/1 var(--pxf);margin:12px 0 6px}
+#sheet[data-reason=cafe] #sheetCard{background:#4a4458;color:#fff6ea;border-color:#8f5f3c;box-shadow:inset 0 0 0 6px #b07a50,0 8px 0 rgba(0,0,0,.18)}
+#sheet[data-reason=cafe] .ttl{background:#3aa3b0;color:#fff6ea}
+#sheet[data-reason=cafe] .fsec{color:#ffd86b}
+#sheet[data-reason=cafe] .food .fd{background:#5a5468;border-color:#7a7488;color:#fff6ea}
+#sheet[data-reason=cafe] p{color:#ffc2d1}
+#sheet[data-reason=cafe] .pill{color:#5a3a4a}
 .hud-l{display:flex;gap:6px;align-items:flex-start}
 .coin-i{display:inline-block;width:18px;height:18px;background:var(--i-coin) center/contain no-repeat;image-rendering:pixelated;vertical-align:-3px;margin-right:6px}
 .ic{display:inline-block;width:1.1em;height:1.1em;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:-.18em;font-style:normal}
@@ -411,7 +426,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
     <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div><div class="pill px" id="fans" role="button" tabindex="0"><i class="ic ic-fans fi" aria-hidden="true"></i><b>0</b><small>Lv 1</small></div></div>
-    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openPhone" aria-label="Phone" style="position:relative"><i class="ic ic-phone" style="width:26px;height:26px;vertical-align:-6px"></i><span id="phoneBadge" class="ph-badge" hidden></span></button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openBag" aria-label="Bag" hidden><i class="ic ic-tui" aria-hidden="true"></i></button><button class="butter" id="openPhone" aria-label="Phone" style="position:relative"><i class="ic ic-phone" style="width:26px;height:26px;vertical-align:-6px"></i><span id="phoneBadge" class="ph-badge" hidden></span></button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
@@ -476,7 +491,7 @@ import { drawSparkle, drawChest, drawSandBurst, drawGlow, drawDugSpot, SAND_Y } 
 import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, boxReady, openBox } from "./song/nhan-hang.js";
 import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
-hudIcons();
+hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
 import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES } from "./lina-hd.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
@@ -520,6 +535,12 @@ import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, s
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
 import "./song/chu-sap-vai.js";   // L.5: chữ sạp vải Wren + Đoạn 9 (nạp sau chu-chapter-2)
+import "./song/chu-mon-quan.js";   // 5.1 + L.3: chữ quầy gọi món Lumis Café + túi đồ
+import { menuToday, priceOf as menuPrice, isFood } from "./song/mon-quan.js";   // 5.1 quầy gọi món khi Lina là khách
+import "./song/chu-trong-quan.js";   // 5.1b: chữ bên trong Lumis Café
+import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
+import { defaultBag, cleanBag, addItem, stacks, useItem, tossSpoiled, lastDay } from "./song/tui.js";   // L.3 túi đồ chung
+import { foodCanvas, bagIconURL } from "./song/ve-mon.js";   // hình món theo tờ 27
 import { defaultStory, cleanStory, flag, setFlag, npcFlag, setNpcFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, convoChoose, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor, C2_STALL_UNTIL, C2_CAKE, C2_HEARTS } from "./song/chuyen.js";
 import { mountQuestUI, questAppView } from "./song/nhiem-vu-ui.js";
 import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
@@ -575,6 +596,7 @@ let brand = defaultBrand(), boxFx = null;   // phiên 3.6b: lời nhờ đăng b
 let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên bãi (ngày đã đào) + cảnh đang đào { t0, loot, x, img }   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
 // phòng may (song/may.js): vải đang có, kệ vải của ngày, số món đã may
 let sew = defaultSew();
+let bag = defaultBag();   // L.3 (08/12): túi đồ chung (song/tui.js)
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
 let social = defaultSocial();
 // phiên 3.3c PR 2: việc làm thêm (song/lam-them.js): cấp việc từng tiệm, ca đã nhận
@@ -876,6 +898,7 @@ function drawRoom() {
   if (place === "fwhall") { drawFwHallView(); return; }
   if (place === "auction") { drawAuctionView(); return; }
   if (place === "wren") { drawWrenView(); return; }
+  if (place === "cafein") { drawCafeView(); return; }
   const min = clock.t.min, se = season();
   if (se !== staticSeason) { staticSeason = se; staticLayer = drawStatic(RW, se); }
   rg.clearRect(0, 0, RW, RH);
@@ -1622,7 +1645,8 @@ function applyLang() {
   $("hint").textContent = tr(place === "fweek" ? "hintFw" : place === "fwhall" ? "hintFwh" : place === "neon" ? "hintNy" : place === "nclothes" ? "hintBoutique" : place === "goffice" ? "hintGo" : place === "gclothes" ? "hintBoutique" : place === "bbeach" ? "hintBb" : place === "bclothes" ? "hintBoutique" : place === "bshoes" ? "hintBshoes" : place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
   if (place === "auction") { room.setAttribute("aria-label", tr("auLabel")); $("hint").textContent = tr("hintAuction", { s: timeText(AU_START), e: timeText(AU_END) }); }
   if (place === "wren") { room.setAttribute("aria-label", tr("wrLabel")); $("hint").textContent = tr("hintWren"); }
-  $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : INSIDE.includes(place) || place === "auction" || place === "wren" || place === "fwhall" ? "leave" : "goHome");
+  if (place === "cafein") { room.setAttribute("aria-label", tr("cfLabel")); $("hint").textContent = tr("hintCafeIn"); }
+  $("openDress").textContent = tr(place === "home" || place === "house" || place === "gallery" || place === "sewing" ? "wardrobe" : INSIDE.includes(place) || place === "auction" || place === "wren" || place === "cafein" || place === "fwhall" ? "leave" : "goHome");
   $("openDeco").hidden = (place !== "home" && place !== "house") || !!deco;
   $("openMap").hidden = place !== "street" && place !== "lane" && place !== "vmarket" && place !== "bbeach" && place !== "goffice" && place !== "neon" && place !== "fweek";
   if (deco) renderDeco();
@@ -1699,6 +1723,15 @@ room.addEventListener("pointerdown", (e) => {
     const hs = LANE_HOUSE;   // Mốc 6: nhà rao bán / nhà của Lina
     if (wx >= hs.x0 && wx <= hs.x1 && ry >= hs.y0 && ry <= hs.y1) { walkTo(hs.go, "house"); return; }
     walkTo(Math.max(LANE_WALK[0], Math.min(LANE_WALK[1], wx)), null);
+    return;
+  }
+  if (place === "cafein") {   // 5.1b: trong Lumis Café
+    const wx = rx + cam;
+    if (cafeOpen() && Math.abs(wx - MIRA_X) <= 18 && ry >= 30 && ry < 116) { walkTo(CF_ORDER, "npc:mira"); return; }
+    for (const [k, s] of Object.entries(CF_SPOTS)) {
+      if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, "cf:" + k); return; }
+    }
+    walkTo(Math.max(CF_WALK[0], Math.min(CF_WALK[1], wx)), null);
     return;
   }
   if (place === "wren") {   // L.5: trong sạp vải Wren
@@ -1797,7 +1830,7 @@ function walkTo(x, then) {
   lina.to = x; lina.then = then;
 }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
-const walkLim = () => place === "wren" ? WR_WALK : place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
+const walkLim = () => place === "cafein" ? CF_WALK : place === "wren" ? WR_WALK : place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
 const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!(showFx && place === "neon") || !!bidding || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
@@ -1844,6 +1877,7 @@ function use(k) {
   qEvent({ type: "use", spot: k, place });
   if (k.startsWith("fw")) fwUse(k);
   else if (k.startsWith("npc:")) startTalk(k.slice(4));
+  else if (k.startsWith("cf:")) cafeUse(k.slice(3));
   else if (k.startsWith("slot:")) useSlot(k.slice(5));
   else if (k === "lane") moveTo("lane", LANE_IN, tr("toLane"));
   else if (k === "back") moveTo("street", 40, tr("toStreet"));
@@ -1918,7 +1952,8 @@ function use(k) {
   else if (k === "door") goOut();
   else if (k === "home") goHome();
   else if (k === "shop") enterShop();
-  else if (k === "cafe") { if (!tryShift("cafe")) { toast(pick(tr("cafeT"))); react("pleased"); } }
+  else if (k === "cafe") { if (!tryShift("cafe", enterCafe)) enterCafe(); }   // 5.1b: không phải giờ ca thì Lina vào quán làm khách
+  else if (k === "menu") openCafe();
   else if (k === "bench") { toast(pick(tr("benchT"))); react("relieved"); }
   else if (k === "sea") { toast(pick(tr("seaT"))); react("excited"); }
   else if (k === "wardrobe") openDress();
@@ -2412,6 +2447,7 @@ function wakeUp(fresh) {
   brandMorning();
   fwMorning();
   showMorning();
+  if (lastDay(bag, clock.t.day)) setTimeout(() => toast(tr("bagWarn")), 3200);   // L.3: món trong túi hết hạn hôm nay
   if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
 }
 
@@ -2711,6 +2747,7 @@ $("openDress").addEventListener("click", () => {
   else if (place === "fwhall") walkTo(FWH_SPOTS.fwexit.go, "fwexit");
   else if (place === "auction") { if (!bidding) walkTo(AU_SPOTS.aexit.go, "aexit"); }
   else if (place === "wren") walkTo(WR_SPOTS.wexit.go, "wexit");
+  else if (place === "cafein") walkTo(CF_SPOTS.cexit.go, "cf:cexit");
   else if (place === "salon") walkTo(SL_SPOTS.lexit.go, "lexit");
   else walkTo(goOf(slotById("wardrobe")), "wardrobe");
 });
@@ -2960,7 +2997,7 @@ const phone = makePhone({
   // phiên 3.3c PR 2: việc làm thêm
   jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost, fwPost: () => storyPost() || fwPost(),
   redeem: redeemGift,
-  questView: () => questAppView(questInfo(), tr, (k) => FN()[k] || k), questThink: () => startThink(),
+  questView: () => questAppView(questInfo(), tr, (k) => FN()[k] || k, itemHTML), questThink: () => startThink(),
   questBadge: () => { const p = pending(quests, myLv(), clock.t.day, okWhen); return p.main || p.daily; },
 });
 
@@ -2980,7 +3017,8 @@ function giveReward(r) {
   if (r.coins) { coins += r.coins; showCoins(); }
   if (r.fans) gainFans(r.fans);
   if (r.fabric && Object.keys(r.fabric).length) sew = addFabric(sew, r.fabric);
-  persist();
+  for (const [k, n] of Object.entries(r.items || {})) if (n) bag = addItem(bag, k, clock.t.day, n);   // L.3: món vào túi
+  showBag(); persist();
 }
 function qCard(def, kind, at, done = false) {
   const T = qT(def.id), say = Array.isArray(T.done) ? T.done.join(" ") : T.done || "";
@@ -3159,6 +3197,7 @@ const UP = {
   runway: ["lane", RUN_SPOTS.rexit.go, LANE_SPOTS.runway.go], homeshop: ["lane", HS_SPOTS.hexit.go, LANE_SPOTS.furni.go], house: ["lane", HOUSE_SPOTS.exit.go, LANE_HOUSE.go],
   gallery: ["house", GAL_SPOTS.gexit.go, HOUSE_SPOTS.gallery.go], sewing: ["house", SEW_SPOTS.sexit.go, HOUSE_SPOTS.sewing.go],
   vclothes: ["vmarket", BT_SPOTS.bexit.go, CLOTHES_DOOR], vshoes: ["vmarket", SP_SPOTS.sexit.go, SHOES_DOOR], auction: ["vmarket", AU_SPOTS.aexit.go, AUCTION_X], wren: ["vmarket", WR_SPOTS.wexit.go, WREN_DOOR],
+  cafein: ["street", CF_SPOTS.cexit.go, STREET_SPOTS.cafe.go],
   bclothes: ["bbeach", BT_SPOTS.bexit.go, DRIFT_DOOR], bshoes: ["bbeach", SP_SPOTS.sexit.go, SANDY_DOOR],
   gclothes: ["goffice", BT_SPOTS.bexit.go, TAILOR_DOOR], shoeshop: ["goffice", SP_SPOTS.sexit.go, SPARKLE_DOOR],
   nclothes: ["neon", BT_SPOTS.bexit.go, POP_DOOR], salon: ["neon", SL_SPOTS.lexit.go, CURL_DOOR], fwhall: ["fweek", FWH_SPOTS.fwexit.go, FW_DOOR],
@@ -3177,6 +3216,7 @@ function aimOf(st) {
       if (!any) return null; id = any.n.id; w = any.w;
     } else w = whereIs(npcById(id), clock.t);
     if (!w) return null;
+    if (id === "mira" && w.at === "cafe" && place === "cafein") return { place: "cafein", x: MIRA_X };   // 5.1b: Lina trong quán thì chỉ Mira sau quầy
     return w.at === "shop" ? { place: "boutique", x: ROSE_X } : { place: w.street, x: w.x };
   }
   if (a.slot) { const s = slotById(a.slot); return { place: a.place, x: s ? goOf(s) : 200 }; }   // đồ đạc trong căn hộ (4.2: tủ đồ)
@@ -3244,7 +3284,7 @@ function questInfo() {
     save: quests.done.includes("c2Shift") && !house.bought ? tr("qSave", { n: Math.min(coins, HOUSE_PRICE).toLocaleString(lang() === "vi" ? "vi-VN" : "en-US"), of: HOUSE_PRICE.toLocaleString(lang() === "vi" ? "vi-VN" : "en-US") }) : "" };   // L.4: mục tiêu mua nhà, mua xong thì mất
 }
 const questUI = mountQuestUI({
-  tr, fansIcon: '<i class="ic ic-fans"></i>', fabricName: (k) => FN()[k] || k,
+  tr, fansIcon: '<i class="ic ic-fans"></i>', fabricName: (k) => FN()[k] || k, itemHTML,
   hold: () => { clock.hold("quest"); $("hint").hidden = true; }, release: () => { clock.release("quest"); levelSoon(); },
   sfx: (n) => sfx(n), expr: (e) => react(e, 60000),
   linaScreen: () => {
@@ -3698,6 +3738,56 @@ function placeSay() {
   say.style.setProperty("--tail", Math.max(14, Math.min(say.offsetWidth - 14, sx - parseFloat(say.style.left))) + "px");
 }
 addEventListener("resize", () => { if (bidding && !bidding.over) placeSay(); });
+// ---- 5.1 quầy gọi món Lumis Café + L.3 túi đồ (08/12) ----
+// Gọi món khi Mira đứng quầy trước quán (giờ của Mira ở song/npc.js). Mua xong món vào túi; dùng món trong túi.
+const MIRA_CAFE = () => npcById("mira").schedule.find((s) => s.at === "cafe");
+const cafeOpen = () => whereIs(npcById("mira"), clock.t)?.at === "cafe";
+const foodN = (id) => tr("foodN")[id] || id;
+const foodImg = (id) => `<img src="${foodCanvas(id, 2).toDataURL()}" alt="" style="height:1.8em;image-rendering:pixelated;vertical-align:middle;margin:-.4em 0">`;
+function itemHTML(k, n) { return `<span>${foodImg(k)}${foodN(k)} ×${n}</span>`; }
+function showBag() { const b = $("openBag"); if (b) { b.hidden = !bag.open; b.setAttribute("aria-label", tr("bagT")); } }
+function openCafe() {
+  if (!cafeOpen()) { const s = MIRA_CAFE(); toast(tr("cafeClosed", { s: timeText(s.from), e: timeText(s.to) })); react("curious"); return; }
+  const list = menuToday(season()), poor = (id) => coins < menuPrice(id);
+  const cards = (g) => list.filter((m) => m.group === g).map((m) => `<div class="fd" data-id="${m.id}"><canvas width="64" height="72"></canvas>${foodN(m.id)}
+      <button class="act ${poor(m.id) ? "" : "pink"}" data-buyf ${poor(m.id) ? "disabled" : ""}>${poor(m.id) ? tr("needMore", { n: m.price - coins }) : tr("buy", { p: m.price })}</button></div>`).join("");
+  sheet(`<div class="ttl px">${tr("cafeMenuT")}</div>
+    <div class="fhead"><p>${tr("cafeMenuP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
+    ${["old", "new", "season"].map((g) => `<div class="fsec">${tr("cafeGroup")[g]}</div><div class="food">${cards(g)}</div>`).join("")}
+    <div class="row"><button class="pink" data-close>${tr("leave")}</button></div>`, "cafe");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-id]").forEach((d) => { const g = d.querySelector("canvas").getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(foodCanvas(d.dataset.id, 2), 0, 0); });
+  c.querySelectorAll("[data-buyf]").forEach((b) => b.onclick = () => {
+    const id = b.closest("[data-id]").dataset.id, p = menuPrice(id);
+    if (coins < p) { react("disappointed"); return; }
+    const first = !bag.open;
+    coins -= p; bag = addItem(bag, id, clock.t.day); showCoins(); showBag(); persist(); sfx("coin");
+    toast(first ? tr("cafeGotFirst") : tr("cafeGot", { name: foodN(id) })); react("happy");
+    openCafe(); qEvent({ type: "order", item: id });
+  });
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+function openBag() {
+  const day = clock.t.day, st = stacks(bag, day);
+  const card = (s) => `<div class="fd${s.spoiled ? " bad" : ""}" data-id="${s.id}" data-bad="${s.spoiled ? 1 : ""}"><canvas width="64" height="72"></canvas>${s.spoiled ? tr("bagBad") : foodN(s.id)} ×${s.n}
+      <small class="${s.left === 1 ? "last" : ""}">${s.spoiled ? foodN(s.id) : s.left === 1 ? tr("bagLast") : s.left === Infinity ? "" : tr("bagLeft", { n: s.left })}</small>
+      <button class="act ${s.spoiled ? "" : "pink"}" data-usef>${s.spoiled ? tr("bagToss") : tr(isFood(s.id) ? "bagEat" : "bagDrink")}</button></div>`;
+  sheet(`<div class="ttl px">${tr("bagT")}</div>
+    ${st.length ? `<div class="food">${st.map(card).join("")}</div>` : `<p>${tr("bagEmpty")}</p>`}
+    <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "bag");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-id]").forEach((d) => { const g = d.querySelector("canvas").getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(foodCanvas(d.dataset.bad ? "spoiled" : d.dataset.id, 2), 0, 0); });
+  c.querySelectorAll("[data-usef]").forEach((b) => b.onclick = () => {
+    const d = b.closest("[data-id]"), id = d.dataset.id;
+    if (d.dataset.bad) { bag = tossSpoiled(bag, clock.t.day, id).bag; persist(); sfx("close"); toast(tr("tossT")); react("disappointed"); openBag(); return; }
+    const r = useItem(bag, id, clock.t.day); if (!r.ok) return;
+    bag = r.bag; persist(); sfx("coin"); closeSheet();
+    toast(pick(tr(isFood(id) ? "usedEat" : "usedDrink")).replace("{name}", foodN(id))); react("excited");
+    qEvent({ type: "eat", item: id });   // 5.2 sẽ gắn buff ở đây
+  });
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+$("openBag").addEventListener("click", () => { if (clock.reasons.some((k) => k !== "hidden" && k !== "sheet")) return; openBag(); });
 // ---- L.5: sạp vải của Wren (song/sap-vai.js) ----
 const wrenHere = () => whereIs(npcById("wren"), clock.t)?.street === "wren";
 // chạm sạp ngoài phố: chưa mở thì Lina ngắm chỗ trống; Wren vắng thì báo giờ; có Wren thì vào trong sạp
@@ -3760,6 +3850,44 @@ function drawWrenView() {
   shopLight(m);
   const d = seasonSky(m, season()).dark;
   if (d > 0.2) for (const x of WR_LAMPS) { rg.fillStyle = `rgba(255,236,170,${Math.min(1, (d - 0.2) * 3)})`; rg.fillRect(x - cam - 5, 36, 11, 10); }
+}
+// ---- 5.1b: bên trong Lumis Café (song/trong-quan.js) ----
+// chạm cửa quán ngoài phố: quán mở thì vào trong, Mira đứng quầy thì gọi món ở quầy
+function enterCafe() {
+  if (!isOpenCafeIn(clock.t.min)) { toast(tr("cafeShut", { s: timeText(CAFE_OPEN), e: timeText(CAFE_CLOSE) })); react("curious"); return; }
+  moveTo("cafein", CF_IN, tr("toCafe"));
+}
+const cafeNight = () => seasonSky(clock.t.min, season()).dark > 0.3;
+function cafeUse(k) {
+  if (k === "cexit") moveTo("street", STREET_SPOTS.cafe.go, tr("leaveCafe"));
+  else if (k === "counter" || k === "board") { if (!tryShift("cafe", openCafe)) openCafe(); }
+  else { const L = tr("cafeLook"), list = k === "window" && cafeNight() ? L.windowNight : L[k]; if (list) { toast(pick(list)); react(k === "sofa" ? "relieved" : "pleased"); } }
+}
+const cafeLayers = {}; let cafeSignOf = null, cafeSignKey = null;
+function drawCafeView() {
+  const now = performance.now(), m = clock.t.min, night = cafeNight(), open = cafeOpen();
+  const L = cafeLayers[night] || (cafeLayers[night] = drawCafeRoom(night));
+  if (cafeSignKey !== open) { cafeSignKey = open; cafeSignOf = cafeSigns(open); }
+  cam = Math.round(Math.max(0, Math.min(CFW - RW, lina.x - RW / 2)));
+  rg.clearRect(0, 0, RW, RH);
+  rg.drawImage(L.back, -cam, 0);
+  rg.drawImage(cafeSignOf.door, -cam, 0);
+  if (open) {   // Mira đứng sau quầy (quầy ở lớp front che nửa dưới)
+    const { c, foot } = npcSprite(npcById("mira")), bob = Math.floor(now / 900) % 2 && now % 1800 < 900 ? 1 : 0, sx = MIRA_X - cam;
+    rg.drawImage(c, Math.round(sx - W / 2), MIRA_FOOT - foot - bob);
+    if (!talkedToday("mira")) {
+      const by = MIRA_FOOT - foot - 16 + (Math.floor(now / 500) % 2), bx = Math.round(sx + 14);
+      rg.fillStyle = "#5a3a4a"; rg.fillRect(bx - 1, by - 1, 20, 12); rg.fillStyle = "#fff6ea"; rg.fillRect(bx, by, 18, 10);
+      rg.fillStyle = "#5a3a4a"; rg.fillRect(bx + 2, by + 10, 3, 3);
+      rg.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) rg.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
+    }
+  }
+  rg.drawImage(L.front, -cam, 0);
+  rg.drawImage(cafeSignOf.counter, -cam, 0);
+  drawLinaHere();
+  shopLight(m);
+  const d = seasonSky(m, season()).dark;
+  if (d > 0.2) drawCafeLamps(rg, cam, (d - 0.2) * 3);
 }
 function drawAuctionView() {
   const now = performance.now(), m = clock.t.min;
@@ -3967,7 +4095,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag });
 let saveTimer;
 function persist() {
   if (intro && intro.fresh) return;   // ván mới đang xem cảnh mở đầu: chưa lưu, tắt giữa chừng thì lần sau xem lại từ đầu
@@ -3998,6 +4126,7 @@ function apply(d) {
   brand = d.brand || defaultBrand(); boxFx = null;
   night = d.night || defaultNight(); showFx = null;
   sew = d.sew || defaultSew();
+  bag = cleanBag(d.bag); showBag();
   social = d.social || defaultSocial(); ensureInbox();
   // Đợt 4 (4.1): ván chưa có nhiệm vụ thì main quest các cấp đã qua tự xong + một lần quà bù gộp (Clair chọn 07/12)
   qQueue = [];
@@ -4012,8 +4141,9 @@ function apply(d) {
   place = PLACES.includes(d.place?.where) ? d.place.where : "home";   // 08/12: dùng chung danh sách với song/luu.js để chỗ mới không bị quên ở một bên
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
   if (place === "wren" && !wrenOpen()) place = "vmarket";
-  const x0 = d.place?.x ?? (place === "wren" ? WR_IN : place === "fweek" ? FW_IN : place === "fwhall" ? FWH_IN : place === "neon" ? NY_IN : place === "nclothes" ? BT_IN : place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
-  const lim = place === "wren" ? WR_WALK : place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
+  if (place === "cafein" && !isOpenCafeIn(clock.t.min)) place = "street";   // 5.1b: quán đã đóng thì mở lại ngoài phố
+  const x0 = d.place?.x ?? (place === "cafein" ? CF_IN : place === "wren" ? WR_IN : place === "fweek" ? FW_IN : place === "fwhall" ? FWH_IN : place === "neon" ? NY_IN : place === "nclothes" ? BT_IN : place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
+  const lim = place === "cafein" ? CF_WALK : place === "wren" ? WR_WALK : place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "auction" ? AU_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "sewing" ? SEW_WALK : place === "runway" ? RUN_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : [24, BASE_W - 24];
   lina.x = lina.to = Math.max(lim[0], Math.min(lim[1], x0));
   lina.then = null; applyLang();
   history = []; $("undo").disabled = true;
@@ -4118,6 +4248,7 @@ function frame(now) {
   if (place === "fwhall" && !isOpenFW(clock.t.min) && !fwMode && !clock.reasons.includes("move") && !forcing) moveTo("fweek", FW_DOOR, tr("closingFw"));
   if (place === "auction" && !bidding && !isOpenAU(clock.t.min) && !clock.reasons.includes("move") && !forcing) moveTo("vmarket", AUCTION_X, tr("closingAu"));
   if (place === "wren" && !wrenHere() && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { closeAllPanels(); moveTo("vmarket", WREN_DOOR, tr("closingWren")); }
+  if (place === "cafein" && !isOpenCafeIn(clock.t.min) && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { closeAllPanels(); moveTo("street", STREET_SPOTS.cafe.go, tr("closingCafe")); }
   // Clair 06/12: ngày hết lúc 12 giờ đêm; Lina chưa đi ngủ thì game bắt về nhà ngủ
   if (!clock.paused && !forcing && mustSleep(clock.t)) forceSleep();
   if ($("dress").hidden && $("shop").hidden) { drawRoom(); drawQuestMarks(now); }
@@ -4126,7 +4257,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; } };   // để kiểm thử
+window.__fashionista = { openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; } };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>

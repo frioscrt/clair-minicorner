@@ -8,7 +8,7 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 **Lộ trình dài hạn dạng checklist (07/12): `LO-TRINH.md`** (đã xong, còn dở Đợt 3, các đợt mới 4–10: nhiệm vụ thay hướng dẫn, quán cà phê + buff, thành tựu, sự kiện + set giới hạn, gacha, cày dài, bản đồ mới). Đầu phiên xem cả file đó.
 
-**4.3 Nhiệm vụ ngày (07/12, PR chờ Clair gộp).** Lõi `pickDaily` + kho `DAILY` ở `song/nhiem-vu.js`, chữ ở `song/chu-nhiem-vu.js`, máy kiểm `song/kiem-nhiem-vu-ngay.mjs`, nối ở `index.html` (`dailyTick`, `dailyOk`). Ảnh ở thư mục dự án `fashionista/dot-4-3/`. Còn chờ Clair: số thưởng, có muốn 1 hay 2 việc mỗi ngày. Khi làm L.3 túi đồ thì thêm món cà phê vào thưởng; khi có việc "mặc hợp gu NPC" thì thêm vào kho.
+**4.3 Nhiệm vụ ngày (07/12, PR chờ Clair gộp).** Lõi `pickDaily` + kho `DAILY` ở `song/nhiem-vu.js`, chữ ở `song/chu-nhiem-vu.js`, máy kiểm `song/kiem-nhiem-vu-ngay.mjs`, nối ở `index.html` (`dailyTick`, `dailyOk`). Ảnh ở thư mục dự án `fashionista/dot-4-3/`. Còn chờ Clair: số thưởng, có muốn 1 hay 2 việc mỗi ngày. ~~Khi làm L.3 túi đồ thì thêm món cà phê vào thưởng~~ (08/12 đã thêm); khi có việc "mặc hợp gu NPC" thì thêm vào kho.
 
 **Đời sống ở Port Lumi (Clair chốt 07/12, Phương án B):** giá Maple House 1.500 → 4.500 xu, Madame Rose nhắc mua nhà ở Chapter 2, vườn hoa (hạt bán ở Lumi Home), sạp vải ở Vintage Market, chuyện đời thường có lựa chọn không có cách an toàn, bỏ nông trại. Việc L.1–L.10 xếp theo chapter trong `LO-TRINH.md` (Phần 3), luật ở Phần 4 "Đời sống" và "Mở khoá". Bản tư vấn: thư mục dự án `fashionista/tu-van-life-sim/bao-cao-phase-1-vi.md`.
 
@@ -233,6 +233,10 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 08/12 · **Bên trong Lumis Café (5.1b), PR chờ Clair gộp, làm trên nhánh của PR 5.1 (chưa gộp).** Chi tiết ở dòng 5.1b trong `LO-TRINH.md`. Kiểm bằng Playwright: chạm cửa quán 10:00 thì vào trong, Mira đứng sau quầy, chạm quầy ra bảng thực đơn, chạm Mira ra hộp thoại; 19:40 Mira về, quầy dựng CLOSED, biển cửa CLOSED, cửa sổ trời sao; 21:01 Lina tự ra phố trước cửa quán; chạm cửa lúc đóng thì báo giờ mở. Lưu trong quán rồi mở lại vẫn ở trong quán (bỏ "cafein" khỏi danh sách chỗ lưu thì mở lại ở căn hộ: phép kiểm bắt được). Ảnh ở thư mục dự án `fashionista/trong-quan-lumis/`. Chờ Clair: giờ mở cửa 7:00–21:00, câu chữ TẠM. Chưa kiểm trên máy thật.
+
+- 08/12 · **Quầy gọi món Lumis Café (5.1) + túi đồ chung (L.3), PR chờ Clair gộp.** Chi tiết ở dòng 5.1, L.3 trong `LO-TRINH.md`. Kiểm bằng Playwright (màn ngang 960×540 và điện thoại ngang 844×390): gọi món trừ xu, món vào túi, nút túi hiện, món hạn cuối ghi "Hôm nay là hạn cuối!", món hư bỏ được, ăn/uống bớt món, tải lại trang túi còn nguyên, ngoài 7:00–15:00 Lina báo giờ quầy; nhiệm vụ ngày `dCafe` xong khi gọi món; quà nhiệm vụ hiện hình món. 4 máy kiểm đều đạt. Ảnh ở thư mục dự án `fashionista/quay-goi-mon/`. Chưa thử trên máy thật. Phiên sau: 5.2 buff (món nào buff gì, icon buff thanh trên theo tờ 27) rồi dựng Đoạn 1 Chapter 2. Thấy nhưng chưa sửa: `PLACES` trong `song/luu.js` thiếu "wren", nên lưu ván lúc đứng trong sạp Wren thì mở lại ở căn hộ.
 
 - 08/12 · **Cảnh mở đầu Chapter 2 (C2.2), PR chờ Clair gộp.** Chi tiết ở dòng C2.2 trong `LO-TRINH.md`. Phố trong cảnh là chính phố Vintage Market của game (vẽ 1:1), hai cảnh cận (máy hát, cửa sổ Velvet Attic) vẽ riêng. Thêm dáng cảnh phim `SCENE_POSES.teacup` ở `lina-hd.js` (không hiện trong danh sách pose chụp ảnh). Kiểm bằng Playwright: lên cấp 2 rồi ngủ thì sáng ra chiếu cảnh, nhạc `cho`, ngủ lần nữa không chiếu lại, nút ở Menu chạy, bảng Hết Chapter 2 không lỗi; 0 lỗi console; 3 máy kiểm cũ vẫn đạt. Chưa thử trên máy thật.
 

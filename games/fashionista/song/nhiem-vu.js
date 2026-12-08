@@ -151,18 +151,18 @@ export function guestAt(q, place) {
 //   npc (đã quen + khu của NPC đã mở), house (đã mua Maple House), chest (bãi Boho đã mở, hôm nay chưa đào),
 //   duel (còn đối thủ để đấu, hôm nay chưa đấu), post (hôm nay chưa đăng).
 // group: mỗi ngày tối đa một việc mỗi nhóm (không bao giờ hai việc "nói chuyện" cùng ngày).
-// Thưởng là số tạm, chờ Clair duyệt. Món của quán cà phê (Đợt 5) chưa có vì túi đồ chung (L.3) chưa làm: làm L.3 xong thì thêm vào reward.
+// Thưởng là số tạm, chờ Clair duyệt. items: món quán cà phê vào túi đồ (L.3, 08/12; Clair chốt "thỉnh thoảng thêm một món của quán").
 export const DAILY_N = 2;
 const talkD = (npc, lv = 1) => ({ id: "dTalk_" + npc, kind: "daily", group: "talk", lv, need: { npc }, reward: { coins: 30, fans: 15 },
   steps: [{ on: "talk", match: { npc }, aim: { npc } }] });
 export const DAILY = [
   { id: "dPost", kind: "daily", group: "post", lv: 1, need: { post: true }, reward: { coins: 60, fans: 40 },
     steps: [{ on: "post", match: { hit: true } }] },
-  { id: "dShoot", kind: "daily", group: "kai", lv: 1, reward: { coins: 50, fans: 30 },
+  { id: "dShoot", kind: "daily", group: "kai", lv: 1, reward: { coins: 50, fans: 30, items: { croissant: 1 } },
     steps: [{ on: "shoot", aim: { npc: "kai" } }] },
   { id: "dDuel", kind: "daily", group: "duel", lv: 1, need: { duel: true }, reward: { coins: 80, fans: 40, fabric: { silk: 1 } },
     steps: [{ on: "duel", match: { win: true }, aim: { place: "runway", x: 230 } }] },
-  { id: "dDig", kind: "daily", group: "shop", lv: 1, reward: { coins: 40, fans: 20 },
+  { id: "dDig", kind: "daily", group: "shop", lv: 1, reward: { coins: 40, fans: 20, items: { latte: 1 } },
     steps: [{ on: "dig", aim: { place: "boutique", x: 122 } }] },
   { id: "dBuy", kind: "daily", group: "shop", lv: 1, reward: { coins: 30, fans: 30, fabric: { cotton: 1 } },
     steps: [{ on: "buy" }] },
@@ -170,6 +170,9 @@ export const DAILY = [
     steps: [{ on: "sew", aim: { place: "sewing" } }] },
   { id: "dChest", kind: "daily", group: "chest", lv: 3, need: { chest: true }, reward: { coins: 30, fans: 20, fabric: { tulle: 1 } },
     steps: [{ on: "chest", aim: { place: "bbeach" } }] },
+  // 08/12 (5.1): gọi một món ở quầy Lumis Café, mở từ cấp 2 (Chapter 2 giới thiệu quầy)
+  { id: "dCafe", kind: "daily", group: "cafe", lv: 2, reward: { coins: 20, fans: 20 },
+    steps: [{ on: "order", aim: { place: "street", x: 900 } }] },
   talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("audrey", 4), talkD("roxy", 5),
 ];
 // số ngẫu nhiên cố định theo ngày (cùng ngày thì cùng kết quả, tải lại trang không đổi việc)
@@ -190,7 +193,7 @@ export function pickDaily(day, lv, ok = () => true, prev = [], n = DAILY_N) {
   return out;
 }
 export const STREAK = 7;                                // đủ 7 ngày (cộng dồn, không cần liền nhau) thì quà lớn
-export const BIG_GIFT = { coins: 500, fans: 300, fabric: { silk: 2 } };   // số tạm, chờ Clair duyệt
+export const BIG_GIFT = { coins: 500, fans: 300, fabric: { silk: 2 }, items: { macaron: 1 } };   // số tạm, chờ Clair duyệt
 
 const ALL = () => [...MAIN, ...DAILY];
 export const questById = (id) => ALL().find((q) => q.id === id) || null;
@@ -221,7 +224,9 @@ export function cleanQuests(x) {
 const addReward = (a, b) => {
   const f = { ...(a.fabric || {}) };
   for (const k in b.fabric || {}) f[k] = (f[k] || 0) + b.fabric[k];
-  return { coins: (a.coins || 0) + (b.coins || 0), fans: (a.fans || 0) + (b.fans || 0), fabric: f };
+  const it = { ...(a.items || {}) };
+  for (const k in b.items || {}) it[k] = (it[k] || 0) + b.items[k];
+  return { coins: (a.coins || 0) + (b.coins || 0), fans: (a.fans || 0) + (b.fans || 0), fabric: f, items: it };
 };
 
 // Ván chưa có nhiệm vụ: main quest có lv nhỏ hơn cấp hiện tại tự xong; bonus = tổng thưởng của chúng (tặng một lần).
