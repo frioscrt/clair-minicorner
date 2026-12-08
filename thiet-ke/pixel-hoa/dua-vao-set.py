@@ -96,7 +96,7 @@ rev,extra=keymap(set(v for px in parts_px for v in px.values()),KEY)
 def js(p):
     at,rows=(p['at'],p['rows']) if 'rows' in p else rows_of(p['px'],rev)
     g='{ at: [%d, %d]%s, rows: [\n%s\n    ] }'%(at[0],at[1],', mirror: true' if p.get('mirror') else '','\n'.join('      "%s",'%r for r in rows))
-    extra_attr=''.join(', %s: %s'%(k,json.dumps(p[k])) for k in ('when','side','group') if k in p)
+    extra_attr=''.join(', %s: %s'%(k,json.dumps(p[k])) for k in ('when','side','group','underArm') if k in p)
     return '    { mode: "%s"%s, grid: %s },'%(p.get('mode','body'),extra_attr,g)
 for it in spec['items']:
     a=s.index('  %s: '%it['id']); pa=s.index('parts: [',a)+len('parts: [')

@@ -31,7 +31,7 @@ const px = (def) => pixelItem({ pal: PAL, key: KEY, ...def });
 
 export const PX = {
   classicLolita: px({ recolor: ["plum", "cream", "gold"], parts: [
-    { mode: "body", group: "dress", grid: { at: [10, 55], mirror: true, rows: [
+    { mode: "body", group: "dress", underArm: true, grid: { at: [10, 55], mirror: true, rows: [
       "                 abggggggg",
       "                   gkllllk",
       "                   cgkmmjm",
@@ -107,7 +107,7 @@ export const PX = {
     ] } },
   ] }),
   fairyDress: px({ recolor: ["lav", "pink"], parts: [
-    { mode: "body", group: "dress", grid: { at: [14, 57], rows: [
+    { mode: "body", group: "dress", underArm: true, grid: { at: [14, 57], rows: [
       "                yyy      yy",
       "                yEKyyyyyyEy",
       "                yEEKKACEEEy",
@@ -172,7 +172,7 @@ export const PX = {
     ] } },
   ] }),
   fantasyDress: px({ recolor: ["cream", "blue", "gold"], parts: [
-    { mode: "body", group: "dress", grid: { at: [7, 55], mirror: true, rows: [
+    { mode: "body", group: "dress", underArm: true, grid: { at: [7, 55], mirror: true, rows: [
       "                      g",
       "                    ggjgggg",
       "                    gljjhjjgg",
@@ -292,7 +292,7 @@ export const PX = {
     ] } },
   ] }),
   sheer: px({ recolor: ["violet", "pink"], parts: [
-    { mode: "body", group: "bottom", grid: { at: [16, 73], mirror: true, rows: [
+    { mode: "body", group: "bottom", underArm: true, grid: { at: [16, 73], mirror: true, rows: [
       "              444444",
       "             4777777",
       "             4677777",
