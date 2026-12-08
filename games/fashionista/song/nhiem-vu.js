@@ -85,7 +85,16 @@ export const MAIN = [
       { on: "post" },
     ] },
   // ---------- Cấp 2 = Chapter 2 "Old Things, New Eyes" (Clair duyệt thoại 08/12, bản chốt ở thư mục dự án fashionista/chapter-2/nhap-chapter-2.md) ----------
-  // C2.3 phần 1 (Clair chọn 07/12): dựng Đoạn 2–8. Đoạn 1 (thực đơn mới của Mira, cần 5.1/5.2/L.3) chèn sau. Đoạn 9 (sạp vải Wren, L.5) làm 08/12.
+  // C2.3 phần 1 (Clair chọn 07/12): dựng Đoạn 2–8. Đoạn 9 (sạp vải Wren, L.5) làm 08/12. Đoạn 1 chèn trước Đoạn 2 (08/12, sau 5.1/5.2/L.3).
+  // Đoạn 1: lên cấp 2, Lina nghĩ → Mira nhắn (TRIGGERS c2Menu), Lina chạm "Tớ tới liền!" → gặp Mira ở quầy trong Lumis Café (Mira đứng quầy 7:00–15:00)
+  //   → gọi một món (Mira đưa thêm croissant vào túi, game tặng ở cảnh c2Croissant) → uống/ăn một món trong túi cho icon buff hiện (bước thêm, TẠM)
+  { id: "c2Menu", kind: "main", lv: 2, reward: { coins: 40, fans: 20 },
+    steps: [
+      { on: "msg", match: { id: "menu" } },
+      { on: "talk", match: { npc: "mira", place: "cafein" }, aim: { place: "cafein", x: 490 } },   // 490 = MIRA_X, 436 = CF_ORDER ở song/trong-quan.js
+      { on: "order", aim: { place: "cafein", x: 436 }, after: "c2Croissant" },
+      { on: "eat" },
+    ] },
   // Đoạn 2: Vintage Market, gặp Hazel ở sạp (thứ Hai chợ nghỉ: chờ ngày chợ mở) → Velvet Attic → Tick Tock Shoes → mua một món vintage
   { id: "c2Hazel", kind: "main", lv: 2, reward: { coins: 60, fans: 30 }, when: { weekday: [1, 2, 3, 4, 5, 6] },
     steps: [

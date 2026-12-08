@@ -1,4 +1,4 @@
-// Chữ Chapter 2 "Old Things, New Eyes" (C2.3 phần 1, Đoạn 2–8). Nạp SAU chu-chuyen.js và chu-nhiem-vu.js: trộn vào các bảng chữ đã có.
+// Chữ Chapter 2 "Old Things, New Eyes" (C2.3 phần 1, Đoạn 2–8; Đoạn 1 thêm 08/12). Nạp SAU chu-chuyen.js và chu-nhiem-vu.js: trộn vào các bảng chữ đã có.
 // Thoại lấy nguyên văn bản Clair đã chốt 08/12 (thư mục dự án fashionista/chapter-2/nhap-chapter-2.md).
 // Câu ghi "TẠM" là Claude viết thêm cho chỗ bản nháp chưa có chữ (tên việc, câu Lina nghĩ lúc nhận việc, bài Innex của Margaret…), chờ Clair duyệt.
 // "Chapter" và tên chapter không dịch. Rose, Yena, Daizy, Margaret không nói lóng.
@@ -6,6 +6,9 @@ import { STRINGS } from "./chu.js";
 
 const en = {
   scene: {
+    // Đoạn 1: gọi món xong, Mira đưa thêm croissant
+    c2Croissant: [["mira", "And this croissant is for later. Bag it, but don't forget it in there for three days. It'll go stale."], ["lina", "Yes, chef!"],
+      ["mira", "Now go! Hazel's at her stall till six. Say hi for me!"]],
     // Đoạn 2: vừa tới Vintage Market
     c2Market: [["lina", "So this is Vintage Market… it smells like old books and cinnamon."], ["lina", "That must be Hazel's stall!"]],
     // Đoạn 3: lần đầu vào hai tiệm
@@ -39,6 +42,7 @@ const en = {
       ["lina", "4,500 coins… that's a lot of shifts."], ["lina", "But a sewing room of my own… Okay. New goal!"]],
   },
   storyMsg: {
+    menu1: "LINAAA", menu2: "Did you see your follower count??", menu3: "Okay, celebration. I've got a NEW MENU and you're tasting it first.", menuMe: "On my way!",
     mg1: "Margaret just posted about you on Innex.", mg2: "Oh, it's on.", mgMe: "Wish me luck!",
     mg3: "Tea date… wear something you'd actually drink tea in. Not a ballgown, Lina.",
     sos1: "Lina, emergency!!", sos2: "Someone's selling a whole trunk of 1950s dresses across town. Today only.", sos3: "Can you watch my stall from noon? Just a few hours!",
@@ -50,6 +54,7 @@ const en = {
   sayIf: { hazelTrunkA: "Miss Finch got the trunk. Of course she did." },
   ch2Title: "Old Things, New Eyes", ch2End: "End of Chapter 2",
   ch2EndLine: "Old clocks, velvet coats, a rival in a beret, a real job… and a house to dream about. Port Lumi keeps getting bigger, and so does Lina's dream.",
+  c2CroissantT: "Mira slipped a croissant into Lina's bag!",           // TẠM
   c2StallT: "Lina minds the stall. She sells two things for Hazel.",
   c2CakeT: "Lina paid {n} coins for Mira's cake.",                       // TẠM
   c2TrunkGift: "Hazel gave Lina a {item} from the trunk!",                // TẠM
@@ -59,6 +64,8 @@ const en = {
 };
 const vi = {
   scene: {
+    c2Croissant: [["mira", "Còn cái croissant này để dành ăn sau. Bỏ vô túi đi, mà đừng bỏ quên trong đó ba ngày nha, hư đó."], ["lina", "Rõ, thưa bếp trưởng!"],
+      ["mira", "Giờ đi đi! Hazel ngồi sạp tới 6 giờ chiều. Gửi lời chào bạn ấy giùm tớ nha!"]],
     c2Market: [["lina", "Đây là Vintage Market… thơm mùi sách cũ với quế."], ["lina", "Chắc kia là sạp của Hazel!"]],
     c2Yena: [["yena", "Vào đi cháu. Coi chừng bậc cửa, sàn này còn già hơn cô."], ["yena", "Cô là Yena. Món nào ở đây cũng từng có một cuộc đời trước khi tới tay cháu."],
       ["lina", "Như vô bảo tàng mà được mặc thử hết vậy!"], ["yena", "Cô cũng nghĩ vậy. Váy nằm trong hộp thì chỉ là vải. Có người mặc vào, nó lại thành một câu chuyện."]],
@@ -86,6 +93,7 @@ const vi = {
       ["lina", "4.500 xu… vậy là nhiều ca lắm đây."], ["lina", "Mà có phòng may của riêng mình… Chốt. Mục tiêu mới!"]],
   },
   storyMsg: {
+    menu1: "LINAAA", menu2: "Thấy số follower của cậu chưa??", menu3: "Ăn mừng thôi. Quán tớ có THỰC ĐƠN MỚI, cậu phải thử đầu tiên.", menuMe: "Tớ tới liền!",
     mg1: "Margaret vừa đăng bài nhắc cậu trên Innex kìa.", mg2: "Tới công chuyện rồi.", mgMe: "Chúc tớ may mắn đi!",
     mg3: "Đề hẹn uống trà… mặc đồ mà ngồi uống trà được ấy. Đừng mặc váy dạ hội nha Lina.",
     sos1: "Lina ơi, cấp cứu!!", sos2: "Có người bán nguyên rương váy thập niên 50 ở đầu kia thị trấn. Chỉ hôm nay thôi.", sos3: "Trưa nay cậu trông sạp giùm tớ được không? Vài tiếng thôi!",
@@ -97,6 +105,7 @@ const vi = {
   sayIf: { hazelTrunkA: "Miss Finch hốt mất cái rương rồi. Biết ngay mà." },
   ch2Title: "Old Things, New Eyes", ch2End: "Hết Chapter 2",
   ch2EndLine: "Đồng hồ cũ, áo khoác nhung, một đối thủ đội mũ nồi, một công việc thật… và một căn nhà để mơ tới. Port Lumi cứ rộng dần ra, giấc mơ của Lina cũng vậy.",
+  c2CroissantT: "Mira bỏ thêm một cái bánh sừng bò vào túi Lina!",
   c2StallT: "Lina trông sạp. Bán được hai món cho Hazel.",
   c2CakeT: "Lina trả {n} xu tiền bánh kem cho Mira.",
   c2TrunkGift: "Hazel tặng Lina {item} trong rương váy!",
@@ -107,6 +116,15 @@ const vi = {
 
 // tên việc, câu Lina nghĩ lúc nhận việc, từng bước (cùng thứ tự với song/nhiem-vu.js); talk = lời NPC ở bước "nói chuyện"
 const qEn = {
+  c2Menu: {
+    name: "Mira's new menu",
+    think: ["Level 2! Port Lumi is starting to know my name."],
+    steps: ["Reply to Mira", "Meet Mira at the Lumis Café counter (7:00–15:00)", "Order something from the menu", "Eat or drink something from your bag"],   // TẠM
+    talk: { 1: ["Ta-da! Same café, brand new menu.", "Here's the secret: every item does a little something. This one keeps your legs going all day.",
+      ["lina", "Coffee with superpowers? Really? Let me fact-check that!"],
+      "You'll need it. Hazel posted again this morning, and Vintage Market is all the way across town."] },
+    done: "Legs fully charged. Next stop: Vintage Market!",
+  },
   c2Hazel: {
     name: "Vintage Market",
     think: ["Hazel from Innex has a stall at Vintage Market…", "Let's go see it!"],   // TẠM
@@ -166,6 +184,15 @@ const qEn = {
   },
 };
 const qVi = {
+  c2Menu: {
+    name: "Thực đơn mới của Mira",
+    think: ["Cấp 2 rồi! Port Lumi bắt đầu biết tên mình rồi nè."],
+    steps: ["Trả lời tin nhắn của Mira", "Gặp Mira ở quầy trong Lumis Café (7:00–15:00)", "Gọi một món trong thực đơn", "Ăn hoặc uống một món trong túi"],
+    talk: { 1: ["Tèn ten! Vẫn quán cũ, thực đơn mới toanh.", "Bí mật nè: món nào cũng có chút \"phép\". Ly này uống vào đi cả ngày không mỏi chân.",
+      ["lina", "Thiệc hông? Để check var cái nhé!"],
+      "Cậu sẽ cần đó. Sáng nay Hazel lại đăng bài, mà Vintage Market ở tận đầu kia thị trấn lận."] },
+    done: "Chân sạc đầy pin rồi. Thẳng tiến Vintage Market!",
+  },
   c2Hazel: {
     name: "Vintage Market",
     think: ["Hazel trên Innex có sạp ở Vintage Market…", "Đi xem thử thôi!"],
