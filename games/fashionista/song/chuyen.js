@@ -218,7 +218,7 @@ export const TRIGGERS = [
   // Chapter 2 Đoạn 1: Lina vừa nghĩ "Cấp 2 rồi!" (đã nhận việc c2Menu) thì Mira nhắn rủ thử thực đơn mới
   { id: "c2Menu", when: { doing: "c2Menu", notChapter: 2 }, convo: "menu" },
   // Chapter 2: thứ Hai chợ nghỉ (bước gặp Hazel chờ ngày chợ mở) · Margaret đăng bài, Mira nhắn · sáng hôm ca đầu Hazel nhờ trông sạp
-  { id: "c2Monday", when: { lv: 2, at: "vmarket", weekday: [0], notDone: "c2Hazel", notChapter: 2 }, think: "c2Monday" },
+  { id: "c2Monday", when: { lv: 2, done: "c2Menu", at: "vmarket", weekday: [0], notDone: "c2Hazel", notChapter: 2 }, think: "c2Monday" },
   { id: "c2Marg", when: { done: "c2Margaret", notChapter: 2 }, convo: "marg" },   // cờ t_c2Marg = ngày Margaret đăng bài (bài ghim trên Innex)
   { id: "c2Sos", when: { done: "c2Rose", dayAfter: "book_boutique", before: 12 * 60, notDone: "c2Shift", notChapter: 2 }, convo: "sos" },
   // Chapter 3 Đoạn 1: Lina đã nghĩ việc c3Tired (sáng hôm sau cảnh mở đầu), tới 9:00 thì nhắn nhầm cho Mira

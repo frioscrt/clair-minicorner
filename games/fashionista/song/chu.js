@@ -244,7 +244,7 @@ const en = {
   midnight: "It's midnight… Lina is too sleepy. Time to go home to bed.",
   fsP: "Every style for this spot. Buy one, then use it at home.", fsAll: "See all sets", backBtn: "Back",
 
-  fansUp: "+{n} followers", lvUpT: "Level up!", lvUpH: "Level {n} · {name}", lvUpZone: "{z} is now open on the map!", lvUpZoneSoon: "{z} is open on the map. Its street is still being built: coming soon!", lvUpWeek: "Port Lumi Fashion Week is coming soon!", lvUpRival: "New rival at Lumi Runway: {name} has a poster on the Street Stars board!",
+  fansUp: "+{n} followers", lvUpT: "Level up!", lvTomorrow: "Something new starts tomorrow!", lvUpH: "Level {n} · {name}", lvUpZone: "{z} is now open on the map!", lvUpZoneSoon: "{z} is open on the map. Its street is still being built: coming soon!", lvUpWeek: "Port Lumi Fashion Week is coming soon!", lvUpRival: "New rival at Lumi Runway: {name} has a poster on the Street Stars board!",
   lvMsg: {
     rose: { 2: "Darling, everyone at the boutique is talking about your posts! Have you been to Vintage Market yet? Treasures everywhere.", 4: "Influencer! I always knew you had an eye. The Glass Office crowd will love you.", 6: "Port Lumi Icon. Fashion Week has saved you a seat on the runway, my dear." },
     kai: { 3: "Your feed is getting good! Boho Beach just opened, I'm bringing my camera.", 5: "Style Star, huh? Neon Y2K lights up at night. Let's shoot there sometime!" },
@@ -612,7 +612,7 @@ const vi = {
   midnight: "12 giờ đêm rồi… Lina buồn ngủ quá, về nhà ngủ thôi.",
   fsP: "Mọi kiểu cho chỗ này. Mua xong về nhà chọn dùng.", fsAll: "Xem cả bộ", backBtn: "Quay lại",
 
-  fansUp: "+{n} người theo dõi", lvUpT: "Lên cấp!", lvUpH: "Cấp {n} · {name}", lvUpZone: "{z} đã mở trên bản đồ!", lvUpZoneSoon: "{z} đã mở trên bản đồ. Phố bên trong còn đang xây, sắp có!", lvUpWeek: "Port Lumi Fashion Week sắp tới rồi!", lvUpRival: "Đối thủ mới ở Lumi Runway: {name} đã có áp phích trên bảng Street Stars!",
+  fansUp: "+{n} người theo dõi", lvUpT: "Lên cấp!", lvTomorrow: "Mai bắt đầu chuyện mới nhé!", lvUpH: "Cấp {n} · {name}", lvUpZone: "{z} đã mở trên bản đồ!", lvUpZoneSoon: "{z} đã mở trên bản đồ. Phố bên trong còn đang xây, sắp có!", lvUpWeek: "Port Lumi Fashion Week sắp tới rồi!", lvUpRival: "Đối thủ mới ở Lumi Runway: {name} đã có áp phích trên bảng Street Stars!",
   lvMsg: {
     rose: { 2: "Cưng ơi, cả tiệm đang bàn về bài đăng của cưng đó! Ghé Vintage Market chưa? Toàn báu vật thôi.", 4: "Influencer! Ta biết ngay cưng có mắt thẩm mỹ mà. Dân Glass Office sẽ mê cưng cho xem.", 6: "Port Lumi Icon. Fashion Week đã chừa cho cưng một chỗ trên sàn diễn rồi đó." },
     kai: { 3: "Trang của cậu đẹp lên rồi đó! Boho Beach vừa mở, tớ mang máy ảnh theo nha.", 5: "Style Star cơ à? Neon Y2K về đêm sáng rực luôn. Hôm nào ra đó chụp nhé!" },
