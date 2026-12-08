@@ -13,6 +13,7 @@
 //   done / notDone: main quest đã xong / chưa xong (id hoặc mảng id) · hearts: { npc: số tim ít nhất }
 //   npcFlag / notNpcFlag: { npc: tên cờ } · weekday: [0 thứ Hai … 6 Chủ nhật] · season: ["spring", …]
 //   before: giờ hiện tại (phút trong ngày) trước mốc này · at: Lina đang đứng ở chỗ này (id chỗ, một tên hoặc mảng)
+//   doing: main quest đang làm (id hoặc mảng id; ctx.doing)
 
 export const defaultStory = () => ({ v: 1, g: {}, npc: {}, convo: null });
 const num = (v) => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0);
@@ -60,6 +61,7 @@ export function check(when, ctx) {
       case "at": ok = all(v).includes(ctx.place); break;
       case "done": ok = all(v).every((x) => ctx.done(x)); break;
       case "notDone": ok = all(v).every((x) => !ctx.done(x)); break;
+      case "doing": ok = !!ctx.doing && all(v).some((x) => ctx.doing(x)); break;
       case "hearts": ok = Object.entries(v).every(([id, n]) => ctx.hearts(id) >= n); break;
       case "npcFlag": ok = Object.entries(v).every(([id, x]) => npcFlag(s, id, x)); break;
       case "notNpcFlag": ok = Object.entries(v).every(([id, x]) => !npcFlag(s, id, x)); break;
@@ -129,6 +131,7 @@ export const STORY_MSGS = [
   // Chapter 2
   "mg1", "mg2", "mgMe", "mg3",
   "sos1", "sos2", "sos3", "sosA1", "sosA2", "sosB1", "sosB2", "sosBRose", "sosC1", "sosC2", "sosC3",
+  "menu1", "menu2", "menu3", "menuMe",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -142,6 +145,7 @@ export const CONVOS = {
   income: { with: "mira", lines: [["mira", "inc1"], ["me", "incMe1"], ["mira", "inc2"], ["mira", "inc3"], ["me", "incMe2"], ["mira", "inc4"], ["mira", "inc5"], ["mira", "inc6"], ["me", "incMe3"]], end: "jobsOpen" },
   book: { with: "mira", start: "me", lines: [["me", "bookMe"], ["mira", "book1"], ["mira", "book2"]], book: "cafe", end: "c1Booked" },
   // Chapter 2
+  menu: { with: "mira", lines: [["mira", "menu1"], ["mira", "menu2"], ["mira", "menu3"], ["me", "menuMe"]] },
   marg: { with: "mira", lines: [["mira", "mg1"], ["mira", "mg2"], ["me", "mgMe"], ["mira", "mg3"]] },
   sos: { with: "hazel", lines: [["hazel", "sos1"], ["hazel", "sos2"], ["hazel", "sos3"], ["me", ["sosA1", "sosB1", "sosC1"]]], choice: ["sosA", "sosB", "sosC"] },
   sosA: { with: "hazel", start: "me", lines: [["me", "sosA1"], ["hazel", "sosA2"]], end: "c2A" },
@@ -184,6 +188,8 @@ export const TRIGGERS = [
   { id: "c1Income", when: { done: "c1Sleep", dayAfter: "slept", notChapter: 1 }, convo: "income" },
   { id: "c1Book", when: { flag: "jobsOpen", notFlag: "c1Booked", notDone: "c1Income", done: "c1Sleep", notChapter: 1 }, convo: "book" },   // câu nhận ca ở quán Mira chờ sẵn trong khung chat
   { id: "c1Bed", when: { flag: "c1Booked", sameDay: "c1Booked", after: 20 * 60, notDone: "c1Shift", notChapter: 1 }, think: "c1Bed" },
+  // Chapter 2 Đoạn 1: Lina vừa nghĩ "Cấp 2 rồi!" (đã nhận việc c2Menu) thì Mira nhắn rủ thử thực đơn mới
+  { id: "c2Menu", when: { doing: "c2Menu", notChapter: 2 }, convo: "menu" },
   // Chapter 2: thứ Hai chợ nghỉ (bước gặp Hazel chờ ngày chợ mở) · Margaret đăng bài, Mira nhắn · sáng hôm ca đầu Hazel nhờ trông sạp
   { id: "c2Monday", when: { lv: 2, at: "vmarket", weekday: [0], notDone: "c2Hazel", notChapter: 2 }, think: "c2Monday" },
   { id: "c2Marg", when: { done: "c2Margaret", notChapter: 2 }, convo: "marg" },   // cờ t_c2Marg = ngày Margaret đăng bài (bài ghim trên Innex)

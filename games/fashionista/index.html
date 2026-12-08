@@ -865,7 +865,7 @@ function startTalk(id) {
   talkLines = qs || dialog(id, res, clock.t, lang()); talkIdx = 0; talkId = id; talkScene = null; talkWho = null;
   if (!qs) { const rm = remarkFor(story, id, clock.t.day); if (rm) { story = rm.story; const x = (tr("remark")[rm.id] || {})[id]; if (x) talkLines.splice(1, 0, x); } }   // L.1: NPC nhắc chuyện Lina vừa làm
   if (!qs) { const si = sayIfFor(story, id, storyCtx()); if (si) { story = si.story; const x = tr("sayIf")[si.id]; if (x) talkLines.push(x); } }   // L.1: câu thoại có điều kiện
-  qEvent({ type: "talk", npc: id });
+  qEvent({ type: "talk", npc: id, place });   // place: Chapter 2 Đoạn 1 chỉ tính lúc gặp Mira trong quán
   if (res.first && (id === "hazel" || id === "willow" || id === "audrey" || id === "roxy")) sendMsg(id, "hi");   // phiên 3.4, 3.5a: gặp lần đầu thì bạn ở khu mới nhắn số điện thoại
   if (id === "kai" && !qs) { const k = kaiJobLine(); if (k) talkLines.push(k); }
   if (id === "hazel") hazelTrunkGift();
@@ -2839,6 +2839,7 @@ function artPreview(cv, scene, ver) {
   drawFurniture(g, home, se, vf); drawLive(g, home, 0, 600, vf);
 }
 const ART_PREVIEW = {
+  auction: (g, ver) => { const L = drawHall(ver); g.drawImage(L.back, -40, 0); drawPendulum(g, 40, 0, ver); g.drawImage(L.front, -40, 0); },
   neon: (g, ver, se) => { const cx = 560, m = 22 * 60; drawStreetSky(g, cx, BASE_W, m, se, 0); g.drawImage(drawNeon(se, ver), -cx, 0); drawNeonLight(g, cx, BASE_W, m, se, true, ver); },
   goffice: (g, ver, se) => { const cx = 690; drawStreetSky(g, cx, BASE_W, 600, se, 0); g.drawImage(drawGlass(se, ver), -cx, 0); },
   fw: (g, ver, se) => { const cx = 520; drawStreetSky(g, cx, BASE_W, 720, se, 0); g.drawImage(drawFweek(se, ver), -cx, 0); },
@@ -2897,7 +2898,7 @@ function chapterDone(n) { return !!flag(story, "ch" + n) || (mainsDone(quests, n
 function storyCtx() {
   const t = clock.t;
   return { story, get lv() { return myLv(); }, day: t.day, min: t.min, weekday: dateOf(t.day).weekday, season: seasonOf(t.day),
-    done: (id) => quests.done.includes(id), chapterDone, hearts: (id) => friends[id]?.hearts || 0, place };
+    done: (id) => quests.done.includes(id), doing: (id) => quests.cur?.id === id, chapterDone, hearts: (id) => friends[id]?.hearts || 0, place };
 }
 const okWhen = (w) => check(w, storyCtx());
 const trendName = (t) => (t.kind === "style" ? tr("styleName")[t.key] : tr("theme")[t.key]) || t.key;
@@ -3055,7 +3056,7 @@ function qEvent(ev) {
     const r = report(quests, i ? { type: "go", place } : ev, clock.t.day);
     for (const sc of r.scenes || []) {   // cảnh thoại sau bước (Mira xem đồ, giám khảo, Coco…); khách trong nhà đứng lại tới hết cảnh
       if (g0 && !guestAt(r.q, place)) guestStay = g0;
-      qQueue.push(() => playScene(sc));
+      qQueue.push(() => playScene(sc, SCENE_GIFT[sc] ? () => sceneGift(sc) : undefined));
     }
     if (!r.moved) break;
     moved = true; quests = r.q;
@@ -3070,6 +3071,9 @@ function qEvent(ev) {
   if (!moved) { if (story !== s0) persist(); return; }
   persist(); phone.refresh(); sfx("page");
 }
+// cảnh thoại có quà trao tay (Chapter 2 Đoạn 1: Mira đưa croissant): hết cảnh thì món vào túi + một dòng báo
+const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2CroissantT" } };
+function sceneGift(id) { const g = SCENE_GIFT[id]; giveReward({ items: g.items }); sfx("coin"); toast(tr(g.toast)); react("excited"); }
 // chạy cảnh chờ khi không có gì khác đang mở (hộp thoại, điện thoại, tủ đồ, màn mờ…)
 function runQueue() {
   if (!qQueue.length || questUI.busy() || clock.reasons.some((k) => k !== "hidden" && k !== "portrait")) return;
@@ -3173,6 +3177,7 @@ const jobsLocked = () => !flag(story, "jobsOpen") && !chapterDone(1);
 function storyTick() {
   if (qQueue.length || questUI.busy() || intro || endCard || phone.isOpen() || clock.reasons.some((k) => k !== "hidden" && k !== "portrait")) return;
   if (!$("dress").hidden || !$("shop").hidden || !$("sheet").hidden || !$("talk").hidden) return;
+  if (myLv() > social.seenLv) return;   // bảng "Lên cấp!" chưa hiện thì chờ, kẻo Lina nghĩ "Cấp 2 rồi!" trước khi bảng hiện
   const ctx = storyCtx();
   for (const t of dueTriggers(story, ctx)) {
     if (t.convo && story.convo) continue;
@@ -3946,7 +3951,7 @@ function drawCafeView() {
 }
 function drawAuctionView() {
   const now = performance.now(), m = clock.t.min;
-  if (!hallLayers) hallLayers = drawHall();
+  if (!hallLayers || hallLayers.ver !== artOf("auction")) { hallLayers = drawHall(); hallLayers.ver = artOf("auction"); }   // đổi bản ở Hình cảnh thì vẽ lại
   const focus = bidding && !bidding.over ? (BID_X + HOST_X) / 2 - 20 : lina.x;
   cam = Math.round(Math.max(0, Math.min(AUW - RW, focus - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
@@ -4190,6 +4195,8 @@ function apply(d) {
   const fLv = levelOf(social.followers);   // cấp theo follower (trước khi có chapter thì đây là cấp thật của ván)
   if (d.quests) quests = catchUp(d.quests, fLv);   // 07/12: ván đã qua cấp 1 trước khi có Chapter 1 thì coi như xong các việc mới, không thưởng thêm
   else { const m = migrate(fLv); quests = m.q; if (m.bonus) { giveReward(m.bonus); qQueue.push(() => questUI.gift(tr("qBonusT"), "bag", m.bonus, tr("qBonusThink"), runQueueSoon)); } }
+  // 08/12: Đoạn 1 Chapter 2 (thực đơn mới của Mira) dựng sau Đoạn 2–9: ván đã bắt đầu chuỗi Chapter 2 thì coi như xong Đoạn 1, khỏi quay lại
+  if (!quests.done.includes("c2Menu") && (quests.done.some((id) => id.startsWith("c2")) || (quests.cur && quests.cur.id !== "c2Menu" && quests.cur.id.startsWith("c2")))) quests = { ...quests, done: [...quests.done, "c2Menu"] };
   work = d.work || defaultWork();
   // ván cũ: đã qua cấp 1, hoặc đã từng đi làm thêm trước khi có Chapter 1 → không khoá lại; đã qua cấp n thì chapter n coi như xong (không chiếu bảng)
   for (let n = 1; n < fLv; n++) if (!flag(story, "ch" + n)) story = setFlag(story, "ch" + n, clock.t.day);

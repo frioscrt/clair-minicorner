@@ -100,7 +100,7 @@ eq("ván cũ cấp 1 giữ nguyên", Q.catchUp({ ...Q.defaultQuests(), done: ["l
 // ---------- Chapter 2 (Đoạn 2–8) trên lớp tính: tiếp từ ván vừa xong Chapter 1, lên cấp 2 ----------
 function play2(loseFirst, pick, monday) {
   let q = W.q, s = W.s, day = 4, min = 8 * 60, place = "street", weekday = monday ? 0 : 2;
-  const ctx = () => ({ story: s, lv: 2, day, min, weekday, season: "spring", place, done: (id) => q.done.includes(id), chapterDone: (n) => n === 1, hearts: () => 0 });
+  const ctx = () => ({ story: s, lv: 2, day, min, weekday, season: "spring", place, done: (id) => q.done.includes(id), doing: (id) => q.cur?.id === id, chapterDone: (n) => n === 1, hearts: () => 0 });
   const ok = (w) => S.check(w, ctx());
   const scenes = [], thinks = [];
   const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
@@ -116,7 +116,7 @@ function play2(loseFirst, pick, monday) {
             const nx = S.convoNext(s);
             if (nx && Array.isArray(nx.id)) { s = S.convoChoose(s, pick); continue; }
             const r = S.convoStep(s); s = r.story;
-            if (r.done) { s = S.setFlag(s, "convo_" + r.done, day); if (S.CONVOS[r.done].end) s = S.setFlag(s, S.CONVOS[r.done].end, day); }
+            if (r.done) { s = S.setFlag(s, "convo_" + r.done, day); if (S.CONVOS[r.done].end) s = S.setFlag(s, S.CONVOS[r.done].end, day); ev({ type: "msg", id: r.done }); }
           }
         }
       }
@@ -124,6 +124,13 @@ function play2(loseFirst, pick, monday) {
     }
   };
   const go = (e) => { if (e.type === "go") place = e.place; ev(e); tick(); };
+  // Đoạn 1: Lina nghĩ → Mira nhắn (Lina đáp) → gặp Mira ngoài quán chưa tính → gặp trong quán → gọi món → ăn/uống
+  tick();
+  const menuMsg = !!S.flag(s, "convo_menu") && q.cur?.id === "c2Menu" && q.cur.step === 1;
+  go({ type: "talk", npc: "mira", place: "street" });
+  const menuStreet = q.cur?.step;
+  go({ type: "go", place: "cafein" }); go({ type: "talk", npc: "mira", place: "cafein" }); go({ type: "order", item: "espresso" }); go({ type: "eat", item: "espresso", buff: "walk" });
+  const menuDone = q.done.includes("c2Menu");
   go({ type: "go", place: "vmarket" });
   const mondayWait = monday ? !q.cur : null;
   if (monday) { weekday = 1; day++; tick(); }
@@ -140,11 +147,14 @@ function play2(loseFirst, pick, monday) {
   const beforeWren = Q.mainsDone(q, 2);   // L.5 Đoạn 9: chưa ghé sạp vải thì chưa hết chapter
   if (weekday === 0) { weekday = 1; day++; tick(); }
   go({ type: "go", place: "vmarket" }); go({ type: "go", place: "wren" });
-  return { q, s, scenes, thinks, mondayWait, beforeWren, done: Q.mainsDone(q, 2) && S.check(S.chapterOf(2).need, ctx()) };
+  return { q, s, scenes, thinks, mondayWait, beforeWren, menuMsg, menuStreet, menuDone, done: Q.mainsDone(q, 2) && S.check(S.chapterOf(2).need, ctx()) };
 }
 const C2 = play2(false, 1, false);
 eq("Chapter 2 thắng ngay: xong chapter", C2.done, true);
-eq("Chapter 2: cảnh thoại đúng thứ tự", C2.scenes, ["c2Market", "c2Yena", "c2Daizy", "c2Margaret", "c2MargWin", "c2AuHall", "c2AuWin", "c2Paid", "c2WrenMeet", "c2WrenIn"]);
+eq("Chapter 2 Đoạn 1: Mira nhắn ngay khi Lina nhận việc, đáp xong qua bước gặp Mira", C2.menuMsg, true);
+eq("Chapter 2 Đoạn 1: gặp Mira ngoài quán chưa tính", C2.menuStreet, 1);
+eq("Chapter 2 Đoạn 1: gọi món + ăn/uống xong thì xong việc", C2.menuDone, true);
+eq("Chapter 2: cảnh thoại đúng thứ tự", C2.scenes, ["c2Croissant", "c2Market", "c2Yena", "c2Daizy", "c2Margaret", "c2MargWin", "c2AuHall", "c2AuWin", "c2Paid", "c2WrenMeet", "c2WrenIn"]);
 eq("Chapter 2: xong ca đầu mà chưa ghé sạp vải Wren thì chưa hết chapter", C2.beforeWren, false);
 eq("Chapter 2: Margaret đăng bài + Mira nhắn xong", [!!S.flag(C2.s, "t_c2Marg"), !!S.flag(C2.s, "convo_marg")], [true, true]);
 eq("Chapter 2: sáng hôm ca đầu Hazel nhắn, chọn B → cờ c2B + pick", [!!S.flag(C2.s, "c2B"), S.flag(C2.s, "pick_sos"), !!S.flag(C2.s, "c2A")], [true, 2, false]);
