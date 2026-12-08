@@ -10,7 +10,7 @@ Biến món đồ trên tờ tham khảo ChatGPT thành lưới điểm ảnh ga
 | 2. Ép màu | `ep-mau.py` | Đổi mọi màu về `bang-mau-minicorner.json` (luật vẽ mục 3, mỗi họ 6 sắc như `ramp()` của game, thêm 5 màu da). `--vien`: mép ngoài thành sắc viền theo màu vật. `--them la=#7cc860`: thêm họ màu ngoài bảng. |
 | 3. Xuất | `xuat.py` | Lưới ký tự → `PAL`, `KEY`, `rows` dán vào `pixelItem()` (`games/fashionista/do/pixel.js`); `--kieu mang` ra mảng màu cho game vẽ thẳng lên canvas. |
 | 4. Đắp lên người | `dat-len-lina.mjs` | Riêng Mini Corner. Người luôn vẽ bằng `drawLina`; đắp món lên khung 72 × 144 để xem vừa chưa, cạnh ảnh ref. |
-| 5. Chỉnh tay | (Claude) | Theo `luat-ve-chung.md`: viền không đen, đèn trên trái, tách tay áo sang `mode: "arm"`, soi gương nửa trái, sửa chi tiết mất khi thu nhỏ. |
+| 5. Đưa vào set + chỉnh tay | `dua-vao-set.py` + Claude | Theo `luat-ve-chung.md`: viền không đen, đèn trên trái, tách tay áo sang `mode: "arm"`, soi gương nửa trái, sửa chi tiết mất khi thu nhỏ. |
 
 `kiem.py`: kiểm máy dò lưới, có ca phải đạt (pixel art thật phóng lẻ + JPEG) và ca phải trượt (ảnh mịn, ảnh mờ, ảnh nhiễu). Sửa `don.py` thì chạy lại.
 
@@ -39,3 +39,4 @@ Kết quả thử ở `thu-fairy-garden/`.
 ## Đã đưa vào game
 
 - 08/12 · Fairy Garden: vương miện hoa (`--vat 46`, đặt ở 13,4), áo lá (`--vat 34`, 19,52; cột 0–8 từ hàng 6 trở xuống tách thành tay áo `mode: "arm"`; khuy vàng chấm tay), váy cánh hoa (`--vat 36`, 18,74). Nửa trái + soi gương cho áo và váy; vương miện để nguyên vì hoa lệch. Ép về bảng riêng của set (`do/set/fairy-garden.js`, thêm họ `lime`, `sage`). Cần Python 3 có numpy, Pillow; Node cho bước 4.
+- 08/12 · Mermaid Lagoon: áo (`--vat 36`, 18,54, tay áo cột 0–9 từ hàng 3), chân váy vảy (`--vat 38`, 17,74), đầm bèo (`--vat 40`, 16,54; ảnh cắt được kéo dài phần dưới đai 1,6 lần trước khi dọn vì Clair chê đầm ngắn). Đưa vào bằng `dua-vao-set.py`, spec ở `thu-mermaid/spec.json`.
