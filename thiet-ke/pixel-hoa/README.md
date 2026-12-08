@@ -32,4 +32,10 @@ node dat-len-lina.mjs lina.png top.json:21,55 --look '{"top":null,"skirt":null}'
 python3 xuat.py top.json --at 21,55 --group top
 ```
 
-Kết quả thử ở `thu-fairy-garden/`. Cần Python 3 có numpy, Pillow; Node cho bước 4.
+Kết quả thử ở `thu-fairy-garden/`.
+
+**Mẹo ép màu (08/12):** luôn giới hạn họ màu bằng `--ho` theo đúng món (áo xanh kem: `--ho pink,lime,sage`). Để cả bảng thì màu kem dễ rơi vào họ vàng, lên game soi gương nửa phải thành vàng chóe. Món có màu bảng chưa có thì thêm họ màu vào bảng riêng của set (chọn tay 6 sắc), đừng ép về họ gần nhất.
+
+## Đã đưa vào game
+
+- 08/12 · Fairy Garden: vương miện hoa (`--vat 46`, đặt ở 13,4), áo lá (`--vat 34`, 19,52; cột 0–8 từ hàng 6 trở xuống tách thành tay áo `mode: "arm"`; khuy vàng chấm tay), váy cánh hoa (`--vat 36`, 18,74). Nửa trái + soi gương cho áo và váy; vương miện để nguyên vì hoa lệch. Ép về bảng riêng của set (`do/set/fairy-garden.js`, thêm họ `lime`, `sage`). Cần Python 3 có numpy, Pillow; Node cho bước 4.

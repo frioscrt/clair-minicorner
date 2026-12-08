@@ -32,6 +32,7 @@ Pastel, kẹo ngọt, ấm. Bảng màu gốc (lấy từ Fashionista và Lumis 
 | Vàng bơ | `#ffe7a6` `#ffd86b` |
 | Xanh bạc hà, xanh biển | `#4fb7c3` `#3aa3b0` `#bfe8ff` |
 | Tím oải hương | `#c9b6ff` |
+| Xanh lá (thêm 08/12, cho lá, cỏ, đồ thiên nhiên) | `#7cc860` `#b0da99` `#43aa43` |
 | Mực | `#5a3a4a` |
 
 Màu da theo `SKINS` của Fashionista: `#ffe1cf` `#f6cdb2` `#e3ad88` `#b97e5a` `#8a5a3c`.
