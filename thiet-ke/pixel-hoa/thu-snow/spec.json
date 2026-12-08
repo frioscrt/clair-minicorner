@@ -1,0 +1,95 @@
+{
+ "dir": "/tmp/sp/",
+ "items": [
+  {
+   "id": "snowCoat",
+   "parts": [
+    {
+     "src": "top",
+     "at": [
+      19,
+      52
+     ],
+     "mirror": true,
+     "group": "top",
+     "sleeve": [
+      8,
+      7
+     ]
+    },
+    {
+     "rows": [
+      "            AisA",
+      "          AisA",
+      "          AiSsA",
+      "         AiSSsA",
+      "         AiSSSsA",
+      "         AiSSSsA",
+      "         AiSSSsA",
+      "        AiSSSSSsA",
+      "        AiSSSSSsA",
+      "        AiSSSSSsA",
+      "       AiSSSSSsA",
+      "      AiSSSSSSsA",
+      "      AiSSSSSSsA",
+      "      AiSSSSSsA",
+      "     AiSSSSSSsA",
+      "     AiSSSSSSsA",
+      "     AiSSSSSSsA",
+      "     AiSSSSSsA",
+      "     AiSSSSSsA",
+      "    AiSSSSSSsA",
+      "    AiSSSSSsA",
+      "    AiSSSSSsA",
+      "    AiSSSSSsA",
+      "    AiSSSSSsA",
+      "   AiSSSSSsA",
+      "   AiSSSSSsA",
+      "   AiSSSSSsA",
+      "   AiSSSSSSsA",
+      "   AiSSSSSSsA",
+      "   KnCnnCnnCK",
+      "   KCnnCnnCK",
+      "   KnnCnnCnK",
+      "   KnCnnCnnK",
+      "   KCnnCnnCK",
+      "   KKKKKKKKK"
+     ],
+     "at": [
+      14,
+      59
+     ],
+     "mode": "arm"
+    }
+   ]
+  },
+  {
+   "id": "snowTulle",
+   "parts": [
+    {
+     "src": "skirt",
+     "at": [
+      18,
+      74
+     ],
+     "mirror": true,
+     "group": "skirt"
+    }
+   ]
+  },
+  {
+   "id": "snowGown",
+   "parts": [
+    {
+     "src": "dress",
+     "at": [
+      18,
+      55
+     ],
+     "mirror": true,
+     "group": "dress"
+    }
+   ]
+  }
+ ]
+}

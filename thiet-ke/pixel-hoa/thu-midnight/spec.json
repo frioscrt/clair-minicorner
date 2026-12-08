@@ -1,0 +1,7 @@
+{"dir":"/tmp/mc/","items":[
+ {"id":"candyBlouse","parts":[
+   {"src":"top","at":[18,54],"mirror":true,"group":"top","sleeve":[9,3]},
+   {"src":"top","at":[18,54],"mode":"arm","sleeve":[9,3]}]},
+ {"id":"candyTutu","parts":[{"src":"skirt","at":[18,74],"mirror":true,"group":"skirt"}]},
+ {"id":"candyPinafore","parts":[{"src":"dress","at":[18,55],"mirror":true,"group":"dress"}]}
+]}

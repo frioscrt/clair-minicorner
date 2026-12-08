@@ -1,0 +1,89 @@
+{
+ "dir": "/tmp/lb/",
+ "items": [
+  {
+   "id": "lunarJacket",
+   "parts": [
+    {
+     "src": "top",
+     "at": [
+      18,
+      54
+     ],
+     "mirror": true,
+     "group": "top",
+     "sleeve": [
+      9,
+      3
+     ]
+    },
+    {
+     "rows": [
+      "           OOOO",
+      "         OllRRR",
+      "        OlhlRRR",
+      "       OlhlRRRs",
+      "       OlhlRRRs",
+      "      OlhlRRRRs",
+      "      OlhlRRRRs",
+      "      OllRRRRRs",
+      "      OlRRRRRss",
+      "      OlRRRRsRs",
+      "      OlRRRsRRs",
+      "     OllRRsRRRs",
+      "     OlRRRRRRRs",
+      "     OlRRRRRRss",
+      "    OlRRRRRRsd",
+      "    OlRRRRRRsd",
+      "    OlhRRRRRsd",
+      "    OllRRRRssd",
+      "   OlhRqRRRRsd",
+      "   OlRqPqRRRsd",
+      "   OlqPJPqRRsd",
+      "   OlRqPqRRssd",
+      "  OlRRReRRRRsd",
+      "  OlRRRRRRRsd",
+      "  OlRRRRRRssd",
+      "  OsRRRRRRssd",
+      " OsRRRRRRRssd",
+      "zjjGGGGGGGGgz",
+      "zgggggggggguz",
+      " zzzzzzzzzzz"
+     ],
+     "at": [
+      16,
+      58
+     ],
+     "mode": "arm"
+    }
+   ]
+  },
+  {
+   "id": "lunarSkirt",
+   "parts": [
+    {
+     "src": "skirt",
+     "at": [
+      18,
+      74
+     ],
+     "mirror": true,
+     "group": "skirt"
+    }
+   ]
+  },
+  {
+   "id": "lunarQipao",
+   "parts": [
+    {
+     "src": "dress",
+     "at": [
+      21,
+      53
+     ],
+     "group": "dress"
+    }
+   ]
+  }
+ ]
+}
