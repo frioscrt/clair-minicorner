@@ -66,7 +66,7 @@ def shrink(im, w, h):
     return r
 
 # --- tờ 58: máy, ngọc, vé, mảnh ---
-big = cut(58, (1065, 130, 1515, 955), 4.3, "may", tol=40, keep=200)
+big = cut(58, (1065, 130, 1515, 955), 3.5, "may", tol=40, keep=200)
 shrink(Image.open(O + "may.png"), 32, 58).save(O + "may-pho.png")
 cl = grid(SH[58].crop((338, 198, 545, 432)), 4.4); P = cl.load()
 for j in range(cl.height):
