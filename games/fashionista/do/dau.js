@@ -61,7 +61,7 @@ function scallops(arc, off, r, n, m = mask()) {
 // 3) ngoài bề ngang mũ, tóc cao hơn mép dưới mũ (lọn vểnh, đoạn đuôi ngựa vòng lên) cũng bị xoá: đuôi tóc chui ra dưới vành (Clair chọn 05/12);
 // 4) chỗ cắt giáp nền trống được vẽ lại viền đậm để khỏi mất nét.
 const HAIRG = /^(hair|bun|tail|braid|crown|deco|tie|tw)/;
-function capHair(cv, m, ctx) {
+export function capHair(cv, m, ctx) {
   let x0 = W, x1 = -1, yb = -1;
   for (let i = 0; i < m.length; i++) if (m[i]) { const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); yb = Math.max(yb, y); }
   if (x1 < 0) return;

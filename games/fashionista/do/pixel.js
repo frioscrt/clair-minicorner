@@ -79,7 +79,7 @@ export function pixelItem(def) {
       for (const [i, t] of px) { cv.owner[i] = id; cv.tone[i] = t; cv.fixed.delete(i); }
     }
   }
-  function drawPart(cv, p, rp) {
+  function drawPart(cv, p, rp, ctx) {
     const hits = [];
     if (p.mode === "hand") {
       const side = p.side || "L", hx = side === "L" ? HAND[0] : 72 - HAND[0], h0 = side === "L" ? HAND0 : [72 - HAND0[0], HAND0[1]];
@@ -106,10 +106,11 @@ export function pixelItem(def) {
       const [X0, Y0] = LINA(x, y), fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));
       if (fs && X0 >= 0 && X0 < W) hits.push([Y * W + X, fs]);
     }
+    if (p.cap && ctx) { const m = mask(); for (const [i] of hits) m[i] = 1; p.cap(cv, m, ctx); }   // mũ: cắt tóc nhô trên vành (capHair của do/dau.js)
     put(cv, hits, rp, p.group || "px");
   }
   const by = (k) => parts.filter((p) => (p.when || "draw") === k);
-  const out = { colors, draw(cv, cols) { const rp = ramps(cols); for (const p of by("draw")) drawPart(cv, p, rp); } };
-  for (const k of ["back", "onHand", "afterHair"]) if (by(k).length) out[k] = (cv, cols) => { const rp = ramps(cols); for (const p of by(k)) drawPart(cv, p, rp); };
+  const out = { colors, draw(cv, cols, ctx) { const rp = ramps(cols); for (const p of by("draw")) drawPart(cv, p, rp, ctx); } };
+  for (const k of ["back", "onHand", "afterHair"]) if (by(k).length) out[k] = (cv, cols, ctx) => { const rp = ramps(cols); for (const p of by(k)) drawPart(cv, p, rp, ctx); };
   return out;
 }
