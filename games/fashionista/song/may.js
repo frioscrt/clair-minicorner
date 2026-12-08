@@ -10,7 +10,8 @@
 //   - Công thức tự tính: loại vải theo style đầu tiên của món, số tấm theo độ hiếm (thường 2, hiếm 4, rất hiếm 8).
 //   - May tốn giờ trong game: thường 1 giờ, hiếm 2, rất hiếm 3.
 // Ván: sew = { fabric: { [loại]: số tấm }, rackDay, rackN (số tấm đã mua ở kệ hôm rackDay), made (số món đã may),
-//   plans: [mã món rất hiếm đã có bản vẽ, chưa may], planDay (ngày mua bản vẽ gần nhất) }.
+//   plans: [mã món rất hiếm đã có bản vẽ, chưa may], planDay (ngày mua bản vẽ gần nhất),
+//   wDay, wBuy { loại: số tấm }, wPlanDay (L.5: số tấm đã mua ở sạp vải Wren hôm wDay, ngày mua bản vẽ của Wren; song/sap-vai.js) }.
 import { norm } from "./dong-ho.js";
 import { isLimited } from "./cua-hang.js";
 import { RH, B } from "./phong.js";
@@ -70,7 +71,7 @@ export const canSew = (sew, c) => !Object.keys(missing(sew, c)).length;
 export const patterns = (catalog, owned, slot) => catalog.filter((c) => isSewable(c) && !owned.has(c.code) && (!slot || c.slot === slot));
 
 // ---------- ván ----------
-export const defaultSew = () => ({ fabric: Object.fromEntries(FABRICS.map((k) => [k, 0])), rackDay: 0, rackN: 0, made: 0, plans: [], planDay: 0 });
+export const defaultSew = () => ({ fabric: Object.fromEntries(FABRICS.map((k) => [k, 0])), rackDay: 0, rackN: 0, made: 0, plans: [], planDay: 0, wDay: 0, wBuy: {}, wPlanDay: 0 });
 export function cleanSew(s) {
   const d = defaultSew();
   if (!s || typeof s !== "object") return d;
@@ -80,9 +81,11 @@ export function cleanSew(s) {
   d.made = Math.max(0, Math.floor(+s.made || 0));
   d.plans = Array.isArray(s.plans) ? [...new Set(s.plans.filter((x) => typeof x === "string"))] : [];
   d.planDay = Math.max(0, Math.floor(+s.planDay || 0));
+  d.wDay = Math.max(0, Math.floor(+s.wDay || 0)); d.wPlanDay = Math.max(0, Math.floor(+s.wPlanDay || 0));
+  for (const k of FABRICS) { const n = Math.floor(+(s.wBuy && s.wBuy[k]) || 0); if (n > 0) d.wBuy[k] = Math.min(9, n); }
   return d;
 }
-const copy = (s) => ({ ...s, fabric: { ...s.fabric }, plans: [...(s.plans || [])] });
+const copy = (s) => ({ ...s, fabric: { ...s.fabric }, plans: [...(s.plans || [])], wBuy: { ...(s.wBuy || {}) } });
 export const rackLeft = (sew, day) => sew.rackDay === day ? Math.max(0, RACK_MAX - sew.rackN) : RACK_MAX;
 
 // mua 1 tấm ở kệ: { ok, sew, coins, why: "kind" | "sold" | "coins" }

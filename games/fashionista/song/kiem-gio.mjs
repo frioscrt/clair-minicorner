@@ -10,6 +10,7 @@ import { DX } from "./phong.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote, V } from "./luu.js";
 import { SHOOTS, defaultJobs, cleanJobs, unlockedCount, isUnlocked, nextShoot, scoreLook, finishShoot, giftForShoot, totalStars, STAR_COINS, GIFT_FALLBACK } from "./viec.js";
 import { CATALOG } from "../kho.js";
+import * as WR from "./sap-vai.js";
 import { isLimited as limitedC } from "./cua-hang.js";
 import * as AU from "./dau-gia.js";
 import * as CH from "./ruong.js";
@@ -401,7 +402,7 @@ eq("đồ giới hạn: không may được, không có trong sổ mẫu", [sewI
 eq("giày, trang sức không may được", sewItem(rich, CATALOG.find((c) => c.slot === "shoes" && !ownS.has(c.code)).code, ownS, CATALOG, { day: 3, min: 600 }).why, "none");
 eq("may lúc 23:30 món 2 giờ: sang 1:30 ngày sau", sewItem(addFabric(S0, { silk: 2, tulle: 2 }), cRare.code, ownS, CATALOG, { day: 3, min: 1410 }).t, { day: 4, min: 90 });
 eq("sổ mẫu chỉ có món chưa có", [patterns(CATALOG, m1.owned, cCom.slot).some((c) => c.code === cCom.code), patterns(CATALOG, ownS, "top").every((c) => c.slot === "top")], [false, true]);
-eq("dọn sew lạ", cleanSew({ fabric: { silk: "3", gold: 9, wool: -2 }, rackDay: "5", rackN: 99, made: "2", plans: ["dress/x", 4, "dress/x"], planDay: "3" }), { fabric: { cotton: 0, denim: 0, lace: 0, silk: 3, wool: 0, tulle: 0 }, rackDay: 5, rackN: RACK_MAX, made: 2, plans: ["dress/x"], planDay: 3 });
+eq("dọn sew lạ", cleanSew({ fabric: { silk: "3", gold: 9, wool: -2 }, rackDay: "5", rackN: 99, made: "2", plans: ["dress/x", 4, "dress/x"], planDay: "3" }), { fabric: { cotton: 0, denim: 0, lace: 0, silk: 3, wool: 0, tulle: 0 }, rackDay: 5, rackN: RACK_MAX, made: 2, plans: ["dress/x"], planDay: 3, wDay: 0, wBuy: {}, wPlanDay: 0 });
 // bản vẽ món siêu hiếm (Clair chốt 06/12: đồ rất hiếm cần bản vẽ, tốn nhiều vải hơn)
 const cSup = sewables.find((c) => c.rarity === "super");
 const allFab = addFabric(S0, Object.fromEntries(FABRICS.map((k) => [k, 20])));
@@ -411,6 +412,15 @@ const pd = planFor(5, allFab, ownS, CATALOG);
 eq("bản vẽ của ngày: món siêu hiếm may được, chưa có, cố định theo ngày", [!!pd, CATALOG.find((c) => c.code === pd).rarity, isSewable(CATALOG.find((c) => c.code === pd)), planFor(5, allFab, ownS, CATALOG) === pd], [true, "super", true, true]);
 const bp = buyPlan(allFab, 5, PLAN_PRICE + 50, ownS, CATALOG);
 eq("mua bản vẽ: trừ 150 xu, ghi ngày, bản vẽ đổi sang món khác", [bp.ok, bp.coins, bp.code, bp.sew.plans, bp.sew.planDay, planFor(5, bp.sew, ownS, CATALOG) !== pd], [true, 50, pd, [pd], 5, true]);
+// L.5 sạp vải Wren: mỗi ngày 3 loại × 2 tấm, hết là hết; bản vẽ riêng khác bảng ghim
+const wk = WR.wrenKinds(5), wOut = FABRICS.find((k) => !wk.includes(k));
+eq("Wren: 3 loại vải mỗi ngày, cố định theo ngày, có ngày khác bộ", [wk.length, new Set(wk).size, WR.wrenKinds(5).join() === wk.join(), [6, 7, 8, 9, 10].some((d) => WR.wrenKinds(d).join() !== wk.join())], [3, 3, true, true]);
+let wS = defaultSew(), wC = 1000; for (let i = 0; i < 3; i++) { const r = WR.buyWren(wS, wk[0], wC, 5); if (r.ok) { wS = r.sew; wC = r.coins; } }
+eq("Wren: mua 2 tấm thì hết, tấm thứ 3 báo hết, trừ đúng xu, không đụng kệ phòng may", [wS.fabric[wk[0]], WR.wrenLeft(wS, wk[0], 5), WR.buyWren(wS, wk[0], wC, 5).why, wC, wS.rackN, rackLeft(wS, 5)], [2, 0, "sold", 1000 - 2 * WR.WREN_PRICE, 0, RACK_MAX]);
+eq("Wren: hôm sau bày lại, loại không bày thì không mua được, thiếu xu thì báo", [WR.wrenLeft(wS, WR.wrenKinds(6)[0], 6), WR.buyWren(wS, wOut, 999, 5).why, WR.buyWren(defaultSew(), wk[1], 5, 5).why], [WR.WREN_EACH, "kind", "coins"]);
+const wrp = WR.wrenPlan(5, allFab, ownS, CATALOG), wb = WR.buyWrenPlan(allFab, 5, WR.WREN_PLAN_PRICE, ownS, CATALOG);
+eq("Wren: bản vẽ của ngày khác bảng ghim, mua xong vào plans, mua lần hai báo today", [!!wrp, wrp !== planFor(5, allFab, ownS, CATALOG), wb.ok, wb.coins, wb.sew.plans.includes(wrp), WR.buyWrenPlan(wb.sew, 5, 9999, ownS, CATALOG).why], [true, true, true, 0, true, "today"]);
+eq("Wren: dọn ván giữ số đã mua", cleanSew({ wDay: 5, wBuy: { silk: 2, gold: 3 }, wPlanDay: 4 }).wBuy, { silk: 2 });
 eq("mỗi ngày chỉ mua 1 bản vẽ", buyPlan(bp.sew, 5, 9999, ownS, CATALOG).why, "today");
 eq("thiếu xu: không mua bản vẽ", buyPlan(allFab, 5, PLAN_PRICE - 1, ownS, CATALOG).why, "coins");
 eq("bản vẽ giá cực đắt (≥ 1.000 xu)", PLAN_PRICE >= 1000, true);

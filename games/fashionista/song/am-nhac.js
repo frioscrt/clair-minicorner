@@ -80,7 +80,7 @@ registerSongs({
 });
 
 const SONG_OF = { home: "nha", house: "nha", sewing: "nha", gallery: "nha", street: "pho", lane: "pho", boutique: "tiem", homeshop: "tiem", shoeshop: "tiem", salon: "tiem", runway: "tiem",
-  vmarket: "pho", vclothes: "tiem", vshoes: "tiem", auction: "tiem",   // phiên 3.4: Vintage Market dùng tạm nhạc phố, hai tiệm dùng nhạc tiệm
+  vmarket: "pho", vclothes: "tiem", vshoes: "tiem", auction: "tiem", wren: "tiem",   // phiên 3.4: Vintage Market dùng tạm nhạc phố, hai tiệm dùng nhạc tiệm
   bbeach: "pho", bclothes: "tiem", bshoes: "tiem",                    // phiên 3.5a: Boho Beach cũng vậy (nhạc riêng để sau)
   goffice: "pho", gclothes: "tiem", neon: "pho", nclothes: "tiem", fweek: "pho", fwhall: "tiem" };                   // phiên 3.5a: Boho Beach cũng vậy (nhạc riêng để sau)
 /** Gọi mỗi khung hình: chọn bài theo nơi Lina đứng và giờ trong game (phút từ 0:00). */

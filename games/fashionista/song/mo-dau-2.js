@@ -9,7 +9,7 @@
 // Vẽ theo thiet-ke/luat-ve-chung.md: viền theo màu vật (put), trời tô từng dải, không chuyển màu mượt, không toả mờ.
 import { R, P, E, ramp, box, put, ball } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
-import { drawVintage, VMW } from "./pho-3.js";
+import { drawVintage, VMW, VM_DX } from "./pho-3.js";   // L.5: phố nới VM_DX sau cổng chợ, toạ độ từ đèn đường trở đi cộng thêm VM_DX
 import { ATTIC_KEEPER, TICK_KEEPER } from "./pho-3.js";
 import { B } from "./phong.js";
 import { npcById, npcLook } from "./npc.js";
@@ -302,19 +302,19 @@ function signSpr(text) {
   }, 2);
 }
 function shotTick(g, W, t) {
-  const cam = camFor(930 + t * 2, W);
+  const cam = camFor(930 + VM_DX + t * 2, W);
   streetAt(g, W, t, cam);
   // đồng hồ quả lắc đứng trong tủ kính, quả lắc đung đưa
-  const cx = 908 - cam; blit(g, sprite("gclock", 24, 52, grandClock), cx - 12, 100);
+  const cx = 908 + VM_DX - cam; blit(g, sprite("gclock", 24, 52, grandClock), cx - 12, 100);
   const sw = Math.sin(t * Math.PI / 0.6), bx = Math.round(cx + sw * 4);
   for (let i = 0; i < 16; i++) P(g, Math.round(cx + sw * 4 * i / 16), 124 + i, BRASS);
   ball(g, bx, 142, 3, 3, ramp(BRASS)); if (Math.abs(sw) > 0.92) { P(g, bx + (sw > 0 ? 5 : -5), 140, "#fff6ea"); P(g, bx + (sw > 0 ? 6 : -6), 143, "#fff6ea"); }
   const k = Math.max(0, Math.min(1, (t - 1.7) / 0.5)), q = step(k, 6), wid = Math.abs(Math.cos(q * Math.PI)), text = q < 0.5 ? "CLOSED" : "OPEN";   // bảng lật lúc 1,7–2,2 giây
   // Daizy đứng cạnh cửa, tay giơ lên lật bảng (vẽ trước, bảng đè lên tay cho thấy đang cầm mép bảng)
   const dz = person("daizy" + (k >= 1 ? "H" : "S"), { ...TICK_KEEPER, pose: "wave", expr: k >= 1 ? "happy" : "smile" });
-  stand(g, dz, 966 + 30 - cam);
+  stand(g, dz, 966 + VM_DX + 30 - cam);
   // bảng gỗ treo trên cửa: lật quanh trục dọc (co bề ngang), qua nửa thì đổi mặt
-  const s = signSpr(text), sx = 966 - cam, sy = 88;
+  const s = signSpr(text), sx = 966 + VM_DX - cam, sy = 88;
   R(g, sx - 9, sy - 7, 1, 7, PLUM); R(g, sx + 8, sy - 7, 1, 7, PLUM); R(g, sx - 9, sy - 7, 18, 1, PLUM); R(g, sx - 1, sy - 9, 2, 2, BRASS);
   const dw = Math.max(2, Math.round((54 + 2 * s.M) * wid));
   g.drawImage(s.c, Math.round(sx - dw / 2), sy - s.M, dw, 17 + 2 * s.M);
@@ -407,14 +407,14 @@ function bucket(t) {
   box(t, 2, 8, 20, 16, m); R(t, 0, 7, 24, 3, m.l); R(t, 3, 10, 18, 2, "#fff6ea"); R(t, 6, 12, 2, 4, "#fff6ea");
 }
 function shotPoster(g, W, t) {
-  const cam = camFor(1032 + t * 2, W);
+  const cam = camFor(1032 + VM_DX + t * 2, W);
   streetAt(g, W, t, cam);
-  const px = 1022 - cam, py = 82;
+  const px = 1022 + VM_DX - cam, py = 82;
   blit(g, sprite("poster", 44, 48, poster), px, py);
   if (Math.floor(t * 3) % 2 === 0) sparkle(g, px + 36, py + 10, "#ffffff");   // hồ còn ướt bóng
   const d = Math.min(1, t / 1.6); R(g, px + 30, py + 48, 2, 1 + Math.round(d * 4), "#fff6ea");
   if (t > 1.8) { const f = (t - 1.8) * 40; if (f < 60) R(g, px + 30, py + 54 + Math.round(f), 2, 2, "#fff6ea"); }
-  blit(g, sprite("bucket", 24, 24, bucket), 1052 - cam, B - 24);
+  blit(g, sprite("bucket", 24, 24, bucket), 1052 + VM_DX - cam, B - 24);
   // bàn tay áo nâu vừa dán xong, rút ra khỏi khung
   const hx = Math.round(lerp(px - 2, -40, step(ease(t / 1.1), 8))), hy = py + 22;
   if (hx > -40) {
@@ -433,10 +433,10 @@ function teacup(t) {
   R(t, 13, 3, 3, 1, cr.b); R(t, 15, 3, 1, 3, cr.b); R(t, 13, 5, 3, 1, cr.b);
 }
 function shotMarg(g, W, t) {
-  const cam = camFor(728 + t * 1.5, W);
+  const cam = camFor(728 + VM_DX + t * 1.5, W);
   streetAt(g, W, t, cam);
   // tia nước chạy theo vòng cung của đài phun nước
-  const fc = 702 - cam;
+  const fc = 702 + VM_DX - cam;
   for (const s of [-1, 1]) for (let k = 0; k < 4; k++) {
     const a = (t * 1.4 + k / 4) % 1, i = a * 7; R(g, Math.round(fc + s * (3 + i * 2)), Math.round(89 + i * i * 0.35), 2, 2, "#ffffff");
     const b = (t * 1.1 + k / 4 + 0.5) % 1; R(g, Math.round(fc + s * (19 + b * 4)), Math.round(120 + b * 18), 1, 2, "#e6f6ff");
@@ -444,7 +444,7 @@ function shotMarg(g, W, t) {
   const glance = t >= 2.1;
   const mg = person("marg" + (glance ? "G" : "S"), { ...margLook(), pose: "teacup",
     expr: glance ? { eyes: "side", mouth: "small", brows: "flat", extras: [] } : { eyes: "closed", mouth: "small", brows: "normal", extras: ["blush"] } });
-  const mx = 764, [x, y] = stand(g, mg, mx - cam);
+  const mx = 764 + VM_DX, [x, y] = stand(g, mg, mx - cam);
   const cupY = glance ? y + 66 : y + 58 - (t < 1.6 ? Math.round(Math.sin(Math.min(1, t / 0.8) * Math.PI / 2) * 6) : 0);
   blit(g, sprite("cup", 16, 10, teacup, 2), x + 28, cupY);
   for (let i = 0; i < 3; i++) { const a = (t * 0.8 + i / 3) % 1; P(g, x + 34 + Math.round(Math.sin(a * 8 + i) * 2), cupY - 2 - Math.round(a * 10), a < 0.6 ? "#ffffff" : "#efe6f0"); }

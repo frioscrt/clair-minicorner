@@ -78,9 +78,22 @@ export const NPCS = [
     // bán sạp đồ cổ dưới cổng chợ; chiều tối ngồi cạnh đài phun nước. Thứ Hai chợ nghỉ: chỉ ra đài phun nước buổi chiều.
     schedule: [
       { days: [1, 2, 3, 4, 5, 6], from: 9 * 60, to: 18 * 60, at: "stall", x: 200, street: "vmarket" },
-      { days: [1, 2, 3, 4, 5, 6], from: 18 * 60, to: 20 * 60, at: "fountain", x: 648, street: "vmarket" },
-      { days: [0], from: 14 * 60, to: 18 * 60, at: "fountain", x: 648, street: "vmarket" },
+      { days: [1, 2, 3, 4, 5, 6], from: 18 * 60, to: 20 * 60, at: "fountain", x: 848, street: "vmarket" },
+      { days: [0], from: 14 * 60, to: 18 * 60, at: "fountain", x: 848, street: "vmarket" },
     ],
+  },
+  // L.5 (08/12): Wren đứng sạp vải ở Vintage Market (tờ 41). Thân hình Lina; tóc búi thấp đen (đuôi nhuộm chàm vẽ thêm ở wrenExtra), trâm gỗ, khăn cổ cam gỉ, áo lanh trắng ngà, quần ống rộng chàm, guốc gỗ
+  {
+    id: "wren", name: "Wren", likes: ["boho", "vintage"], zone: "vmarket",
+    base: { skin: "#b07850", eye: "#4a2e20", hair: { id: "lowBunMed", color: "#26202e" }, hat: { id: "hairStick", colors: ["#b07a40", "#4a5aa8", "#fff3e0"] } },
+    looks: {
+      spring: { top: { id: "oversized", colors: ["#f6eedc", "#f6eedc"] }, bottom: { id: "wideLeg", colors: ["#4a5aa8"] }, shoes: { id: "mules", colors: ["#9a6a40", "#7a4e30", "#c98d5e"] }, other: { id: "scarf", colors: ["#c9603a", "#f2b48a"] } },
+      summer: { top: { id: "oversized", colors: ["#f6eedc", "#f6eedc"] }, bottom: { id: "culottes", colors: ["#4a5aa8"] }, shoes: { id: "mules", colors: ["#9a6a40", "#7a4e30", "#c98d5e"] }, other: { id: "scarf", colors: ["#c9603a", "#f2b48a"] } },
+      autumn: { top: { id: "oversized", colors: ["#f6eedc", "#f6eedc"] }, bottom: { id: "wideLeg", colors: ["#4a5aa8"] }, shoes: { id: "mules", colors: ["#9a6a40", "#7a4e30", "#c98d5e"] }, other: { id: "scarf", colors: ["#c9603a", "#f2b48a"] } },
+      winter: { top: { id: "chunkycardi", colors: ["#e8dcc4"] }, bottom: { id: "wideLeg", colors: ["#4a5aa8"] }, shoes: { id: "mules", colors: ["#9a6a40", "#7a4e30", "#c98d5e"] }, other: { id: "muffler", colors: ["#c9603a"] } },
+    },
+    // đứng quầy trong sạp; thứ Hai chợ nghỉ. street "wren" = trong sạp (song/sap-vai.js), không đứng ngoài phố.
+    schedule: [{ days: [1, 2, 3, 4, 5, 6], from: 9 * 60, to: 18 * 60, at: "stall", x: 548, street: "wren" }],
   },
   // phiên 3.5a: bạn mới ở Boho Beach (mở cấp 3), tên Claude đặt tạm. Làm dreamcatcher, vòng hạt bán ở chòi macramé dưới cổng biển.
   {
@@ -288,6 +301,28 @@ LINES.hazel = {
   m5: { en: ["I saved this old brooch for you. Just kidding… or am I?"], vi: ["Tớ để dành cái ghim cài áo cổ này cho cậu. Đùa thôi… mà chắc không đùa đâu."] },
   // Chapter 2: Hazel đã dẫn Lina đi phiên đầu nên câu cũ ("khi nào nhà đấu giá mở…") đổi. Câu TẠM, chờ Clair duyệt.
   m10: { en: ["Remember your first auction? I still laugh thinking about Miss Finch's face."], vi: ["Còn nhớ phiên đấu giá đầu tiên không? Nghĩ tới mặt Miss Finch là tớ vẫn còn cười."] },
+};
+
+// L.5 (08/12): Wren, cô bạn tự nhuộm vải (tờ 41: ít nói mà ấm). Câu intro lấy từ Đoạn 9 đã chốt; còn lại TẠM, chờ Clair duyệt.
+LINES.wren = {
+  intro: { en: ["Hi! I dye all my own fabric. Rare colors, and one new pattern a day.", "When it's gone, it's gone."], vi: ["Chào cậu! Vải ở đây tớ tự nhuộm hết. Màu hiếm, mỗi ngày một bản vẽ mới.", "Hết là hết nha."] },
+  morning: { en: ["The indigo vat woke up before me today.", "Morning light is best for checking colours."], vi: ["Sáng nay thùng chàm dậy sớm hơn cả tớ.", "Nắng sáng là lúc soi màu chuẩn nhất."] },
+  afternoon: { en: ["Hazel keeps trying to trade me a clock for a scarf.", "This saffron took three tries. Worth it."], vi: ["Hazel cứ đòi đổi cái đồng hồ lấy một cái khăn của tớ.", "Màu nghệ này nhuộm ba lần mới được. Mà đáng."] },
+  evening: { en: ["Almost time to cover the stall.", "Tomorrow's colour is a secret. Even from me."], vi: ["Sắp tới giờ phủ bạt rồi.", "Màu ngày mai là bí mật. Tớ cũng chưa biết."] },
+  spring: { en: ["Spring rain makes the dye go soft. I like it."], vi: ["Mưa xuân làm màu nhuộm dịu đi. Tớ thích vậy."] },
+  summer: { en: ["Summer dries a whole rack in an hour."], vi: ["Nắng hè phơi khô nguyên giá vải trong một tiếng."] },
+  autumn: { en: ["Autumn colours are just… better. Rust, moss, plum."], vi: ["Màu mùa thu cứ… đẹp hơn sao á. Gỉ sắt, rêu, mận."] },
+  winter: { en: ["Cold hands, warm colours."], vi: ["Tay lạnh, màu ấm."] },
+  newYear: { en: ["New year, new vat of indigo."], vi: ["Năm mới, thùng chàm mới."] },
+  beachDay: { en: ["Beach Day! Salt water is a dye trick, you know."], vi: ["Beach Day! Nước biển cũng là một mẹo nhuộm đó."] },
+  halloween: { en: ["I dyed a cape the colour of midnight. Want to see?"], vi: ["Tớ nhuộm cái áo choàng màu nửa đêm. Xem không?"] },
+  christmas: { en: ["Merry Christmas. I wrapped your gift in shibori."], vi: ["Giáng sinh vui vẻ. Quà của cậu tớ gói bằng vải shibori đó."] },
+  love: { en: ["Those colours together… you have a good eye.", "That outfit looks hand-made. Highest compliment."], vi: ["Mấy màu đó đi chung với nhau… cậu có mắt ghê.", "Bộ này nhìn như đồ tự may. Khen cao nhất của tớ đó."] },
+  like: { en: ["Nice. A hand-dyed scarf would finish it.", "I like the texture on that one."], vi: ["Xinh. Thêm cái khăn nhuộm tay là trọn.", "Tớ thích chất vải món đó."] },
+  meh: { en: ["Very… factory. No offence.", "Hmm. Too many colours from the same bottle."], vi: ["Nhìn… đồ nhà máy quá. Đừng giận nha.", "Hừm. Nhiều màu mà cùng một lọ."] },
+  again: { en: ["Back for the blue?", "Still here. Still dyeing."], vi: ["Quay lại vì màu xanh hả?", "Vẫn ở đây. Vẫn nhuộm."] },
+  m5: { en: ["I saved a little offcut for you. Same blue you liked."], vi: ["Tớ để dành cho cậu một mẩu vải. Đúng màu xanh cậu thích."] },
+  m10: { en: ["One day let's dye a whole collection together. Your designs, my colours."], vi: ["Mai mốt mình nhuộm nguyên một bộ sưu tập nha. Cậu thiết kế, tớ lên màu."] },
 };
 
 LINES.willow = {

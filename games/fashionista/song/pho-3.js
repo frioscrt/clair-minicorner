@@ -9,20 +9,29 @@ import { RH, B } from "./phong.js";
 import { R, tree, snowCap, pixText, pixWidth } from "./pho.js";
 import { ramp, box, inset, ball, E, P, put } from "./ve.js";
 
-export const VMW = 1320;
+// L.5 (08/12): nới phố thêm VM_DX điểm ảnh ngay sau cổng chợ cho sạp vải của Wren (tờ 42: sạp nằm sát sạp Hazel).
+// Mọi thứ từ đèn đường đầu tiên trở đi (Velvet Attic, đài phun nước, Tick Tock, nhà đấu giá) dời sang phải VM_DX.
+// Hàm vẽ bên dưới vẫn dùng toạ độ cũ (…0) và được dời bằng translate; toạ độ xuất ra ngoài là toạ độ mới.
+export const VM_DX = 200;
+export const VMW = 1320 + VM_DX;
 export const VM_WALK = [24, VMW - 24];
 export const VM_IN = 76;                          // đi bản đồ sang thì đứng ở đây (ngay sau biển chỉ đường)
 export const STALL_X = 196;                       // Hazel đứng sau sạp
-export const ATTIC_SIGN_X = 486, TICK_SIGN_X = 900, AUCTION_X = 1180;
+const ATTIC0 = 486, TICK0 = 900, AUC0 = 1180, CLOTHES0 = 590, SHOES0 = 966;
+export const ATTIC_SIGN_X = ATTIC0 + VM_DX, TICK_SIGN_X = TICK0 + VM_DX, AUCTION_X = AUC0 + VM_DX;
+export const WREN_X0 = 306, WREN_X1 = 498;        // sạp vải của Wren (L.5)
+export const WREN_DOOR = 402;                     // chạm sạp: Lina đứng đây rồi vào trong sạp
 export const VM_SPOTS = {
   vmap:     { x0: 0,    x1: 46,   y0: 100, go: 40 },     // biển chỉ đường: mở bản đồ
   stall:    { x0: 110,  x1: 290,  y0: 60,  go: 150 },    // sạp đồ cổ (Hazel đứng thì nói chuyện, vắng thì Lina ngắm)
-  vclothes: { x0: 334,  x1: 640,  y0: 0,   go: 590 },    // VELVET ATTIC
-  fountain: { x0: 660,  x1: 760,  y0: 90,  go: 710 },
-  vshoes:   { x0: 776,  x1: 1030, y0: 0,   go: 966 },    // TICK TOCK SHOES
-  auction:  { x0: 1060, x1: 1290, y0: 0,   go: 1180 },   // nhà đấu giá (PR B)
+  wren:     { x0: WREN_X0, x1: WREN_X1, y0: 50, go: WREN_DOOR },   // sạp vải Wren (chưa mở thì Lina chỉ ngắm chỗ trống)
+  vclothes: { x0: 334 + VM_DX,  x1: 640 + VM_DX,  y0: 0,   go: 590 + VM_DX },    // VELVET ATTIC
+  fountain: { x0: 660 + VM_DX,  x1: 760 + VM_DX,  y0: 90,  go: 710 + VM_DX },
+  vshoes:   { x0: 776 + VM_DX,  x1: 1030 + VM_DX, y0: 0,   go: 966 + VM_DX },    // TICK TOCK SHOES
+  auction:  { x0: 1060 + VM_DX, x1: 1290 + VM_DX, y0: 0,   go: 1180 + VM_DX },   // nhà đấu giá (PR B)
 };
-export const CLOTHES_DOOR = 590, SHOES_DOOR = 966;
+export const CLOTHES_DOOR = CLOTHES0 + VM_DX, SHOES_DOOR = SHOES0 + VM_DX;
+export const VM_FOUNTAIN_X = 648 + VM_DX;         // Hazel / Margaret đứng cạnh đài phun nước
 
 const WAL = "#7a4e30", BURG = "#8a3a4a", CREAM = "#fff3e0", BRASS = "#d9a441", SAGE = "#7f9a6a", IRON = "#3e4658", LEAF = "#5f9a52";
 const FLOWER = ["#ff9fb8", "#f07a9a", "#fff6ea", "#ffb8cc", "#e8607e"], WFLOWER = ["#ffffff", "#d94a5a", "#ffffff", "#e6eef8"];
@@ -177,6 +186,94 @@ function marketGate(g, season) {
   box(g, 76, 146, 22, 14, ramp("#b07a50")); flowers(g, 72, 128, 30, 18, winter, 6);
 }
 
+// ---------- L.5 sạp vải của Wren (306–498, theo tờ 42 "Stall on the street") ----------
+// mái bạt sọc chàm–kem, bảng gỗ "WREN'S DYE HOUSE" trên mái, dây phơi 5 tấm vải nhuộm tay (chàm hoa trắng, hồng điều,
+// nghệ, rêu lá, tím shibori), bàn gỗ chồng vải gấp + 2 cây vải đứng, bảng phấn chữ A "PATTERN" vẽ chiếc váy.
+// Chưa mở (trước Đoạn 9): chỉ có hai thùng gỗ trồng hoa.
+export const DYES = { indigo: "#4a5aa8", rose: "#c95a6a", saffron: "#e8a830", moss: "#6a8a4a", lilac: "#b9a2f0" };
+// một tấm vải nhuộm buông dọc (x, y = góc trên trái), hoạ tiết theo loại; sway: lệch mép dưới theo gió
+export function dyeCloth(g, x, y, w, h, kind, sway = 0) {
+  const r = ramp(DYES[kind]);
+  put(g, w + 3, h + 2, (t) => {
+    for (let yy = 0; yy < h; yy++) { const dx = Math.round(sway * (yy / h) ** 2); R(t, dx, yy, w, 1, r.b); P(t, dx, yy, r.l); P(t, dx + w - 1, yy, r.d); }
+    for (let yy = 0; yy < h; yy += 5) { const dx = Math.round(sway * (yy / h) ** 2); R(t, dx + 2, yy, 1, 4, r.l); }
+    const dot = (cx, cy, c) => { const dx = Math.round(sway * (cy / h) ** 2); P(t, cx + dx, cy, c); P(t, cx + dx - 1, cy, c); P(t, cx + dx + 1, cy, c); P(t, cx + dx, cy - 1, c); P(t, cx + dx, cy + 1, c); };
+    const at = (cx, cy) => [cx + Math.round(sway * (cy / h) ** 2), cy];
+    const star = (cx, cy, c, cc) => { const [x0, y0] = at(cx, cy); for (let i = -3; i <= 3; i++) { P(t, x0 + i, y0, c); P(t, x0, y0 + i, c); } for (const d of [-2, -1, 1, 2]) { P(t, x0 + d, y0 + d, c); P(t, x0 + d, y0 - d, c); } P(t, x0, y0, cc); };
+    const ring = (cx, cy, c) => { const [x0, y0] = at(cx, cy); R(t, x0 - 1, y0 - 3, 3, 1, c); R(t, x0 - 1, y0 + 3, 3, 1, c); R(t, x0 - 3, y0 - 1, 1, 3, c); R(t, x0 + 3, y0 - 1, 1, 3, c); for (const [a, b] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) P(t, x0 + a, y0 + b, c); };
+    const leaf = (cx, cy, c) => { const [x0, y0] = at(cx, cy); for (let i = 0; i < 5; i++) { P(t, x0 - 2 + i, y0 + 2 - i, c); P(t, x0 - 1 + i, y0 + 2 - i, c); } P(t, x0 - 3, y0 + 3, c); };
+    const flower = (cx, cy, c) => { const [x0, y0] = at(cx, cy); R(t, x0 - 1, y0 - 2, 3, 5, c); R(t, x0 - 2, y0 - 1, 5, 3, c); P(t, x0, y0, r.d); };
+    const mid = w >> 1;
+    if (kind === "indigo") { star(mid, 9, "#e8ecff", r.d); star(5, 26, "#c8d0f4", r.b); star(w - 6, 33, "#e8ecff", r.d); }
+    else if (kind === "lilac") { ring(mid, 8, "#f8f4ff"); ring(5, 20, "#f8f4ff"); ring(w - 6, 30, "#f8f4ff"); }
+    else if (kind === "moss") { leaf(mid, 9, "#c8e0a8"); leaf(5, 22, "#c8e0a8"); leaf(w - 6, 31, "#c8e0a8"); }
+    else if (kind === "saffron") { leaf(mid, 10, "#fff0c0"); leaf(6, 24, "#fff0c0"); leaf(w - 6, 34, "#fff0c0"); }
+    else { flower(mid, 9, "#ffd0d8"); flower(5, 23, "#ffd0d8"); flower(w - 6, 32, "#ffd0d8"); }
+    const ex = Math.round(sway); for (let i = 0; i < w; i += 2) P(t, ex + i, h - 1, r.d);   // mép tua
+  }, { M: 1 });
+}
+// cuộn vải đứng (x, y = góc trên trái, w × h), sọc hoa văn ngang
+export function dyeBolt(g, x, y, w, h, kind) {
+  const r = ramp(DYES[kind]);
+  box(g, x, y, w, h, r); R(g, x + 1, y + 1, 2, h - 2, r.l);
+  for (let yy = y + 4; yy < y + h - 2; yy += 6) { R(g, x + 3, yy, w - 5, 1, kind === "indigo" ? "#e8ecff" : r.h); }
+  E(g, x + w / 2, y + 1, w / 2, 2, r.l); E(g, x + w / 2, y + 1, 1.5, 1, "#d9b27a");
+}
+// chồng vải gấp: n tấm, mỗi tấm cao 3
+export function dyeStack(g, x, y, w, kinds) {
+  kinds.forEach((k, i) => { const r = ramp(DYES[k]), yy = y - (i + 1) * 4; box(g, x, yy, w, 4, r, { hi: false }); R(g, x, yy + 3, w, 1, r.dd); R(g, x + w - 3, yy + 1, 2, 2, r.d); });
+}
+function flowerBarrel(g, cx, winter, seed) {
+  const wd = ramp("#9a6a44");
+  box(g, cx - 13, B - 20, 26, 20, wd); for (const y of [B - 16, B - 6]) R(g, cx - 13, y, 26, 2, ramp("#6a5a5a").b);
+  for (let x = cx - 9; x < cx + 10; x += 6) R(g, x, B - 19, 1, 18, wd.d);
+  flowers(g, cx - 17, B - 36, 34, 18, winter, seed);
+}
+function wrenStall(g, season, open) {
+  const winter = season === "winter", wd = ramp("#a8704a"), cr = ramp(CREAM);
+  if (!open) { flowerBarrel(g, 352, winter, 8); flowerBarrel(g, 452, winter, 2); return; }
+  // cột + mái bạt chàm–kem
+  for (const x of [314, 486]) box(g, x, 66, 5, 94, wd);
+  awning(g, 308, 66, 186, DYES.indigo, CREAM, winter);
+  // bảng gỗ vẽ tay trên mái: hai cột ngắn + tấm ván, chữ chàm
+  const t = "WREN'S DYE HOUSE", tw = pixWidth(t, 1), sx = Math.round(WREN_DOOR - tw / 2 - 8);
+  for (const x of [sx + 6, sx + tw + 8]) box(g, x, 50, 3, 14, ramp("#8a5a3a"));
+  box(g, sx, 44, tw + 16, 13, ramp("#e8c79a")); R(g, sx + 2, 46, tw + 12, 1, "#f6dfb8");
+  pixText(g, t, sx + 8, 48, "#3a4a8a", 1);
+  for (const [x, c] of [[sx + 3, DYES.rose], [sx + tw + 12, DYES.saffron]]) { P(g, x, 49, c); P(g, x, 51, c); P(g, x - 1, 50, c); P(g, x + 1, 50, c); }
+  if (winter) R(g, sx, 42, tw + 16, 2, "#ffffff");
+  // dây phơi dưới mái + 5 tấm vải
+  g.strokeStyle = "#8a6a4a"; g.lineWidth = 1; g.beginPath(); g.moveTo(319, 84); g.quadraticCurveTo(402, 92, 486, 84); g.stroke();
+  [["indigo", 326, 44], ["rose", 358, 40], ["saffron", 390, 43], ["moss", 422, 39], ["lilac", 454, 42]].forEach(([k, x, h], i) => {
+    const yy = Math.round(84 + 8 * Math.sin(((x + 11 - 319) / 167) * Math.PI) * 0.9);
+    g.save(); g.translate(x, yy); dyeCloth(g, 0, 0, 22, h, k, i % 2 ? 2 : 3); g.restore();
+    R(g, x + 3, yy - 1, 2, 3, "#d9b27a"); R(g, x + 17, yy - 1, 2, 3, "#d9b27a");   // kẹp gỗ
+  });
+  // bàn gỗ
+  box(g, 318, 128, 150, 26, ramp("#b07a50")); for (let x = 324; x < 462; x += 36) inset(g, x, 134, 30, 16, ramp("#9a6844"));
+  R(g, 316, 126, 154, 3, wd.l); R(g, 318, 154, 150, 6, wd.d);
+  // vải gấp + hai cây vải đứng
+  dyeStack(g, 324, 127, 24, ["indigo", "indigo", "lilac"]);
+  dyeStack(g, 352, 127, 24, ["rose", "rose", "rose"]);
+  dyeStack(g, 380, 127, 24, ["saffron", "moss", "saffron"]);
+  dyeBolt(g, 412, 103, 10, 24, "rose"); dyeBolt(g, 424, 106, 10, 21, "indigo"); dyeBolt(g, 436, 109, 9, 18, "lilac");
+  // giỏ cúc gỗ nhỏ
+  box(g, 450, 118, 14, 9, ramp("#c9a070")); for (const [x, c] of [[452, "#8a5a3a"], [456, BURG], [460, SAGE]]) R(g, x, 116, 3, 3, c);
+  // bảng phấn chữ A dựa chân bàn: "PATTERN" + phác váy
+  const ch = ramp("#8a5a3a");
+  g.fillStyle = ch.o; g.beginPath(); g.moveTo(466, 116); g.lineTo(502, 116); g.lineTo(508, 160); g.lineTo(460, 160); g.fill();
+  g.fillStyle = ch.b; g.beginPath(); g.moveTo(467, 117); g.lineTo(501, 117); g.lineTo(506, 159); g.lineTo(462, 159); g.fill();
+  R(g, 468, 120, 32, 34, "#3e4a44"); R(g, 468, 120, 32, 1, "#56645c");
+  pixText(g, "PATTERN", 470, 123, "#f6ead6", 1);
+  const cl = "#f6ead6", dx = 484;
+  // phác váy bằng phấn: vai, thân ôm, eo, chân váy xoè, gấu
+  R(g, dx - 5, 131, 3, 1, cl); R(g, dx + 2, 131, 3, 1, cl); P(g, dx - 2, 132, cl); P(g, dx + 1, 132, cl); P(g, dx - 1, 133, cl); P(g, dx, 133, cl);
+  for (let y = 132; y < 137; y++) { P(g, dx - 5 + (y > 134 ? 1 : 0), y, cl); P(g, dx + 4 - (y > 134 ? 1 : 0), y, cl); }
+  R(g, dx - 4, 137, 8, 1, cl);
+  for (let i = 0; i < 10; i++) { P(g, dx - 4 - Math.round(i * 0.45), 138 + i, cl); P(g, dx + 3 + Math.round(i * 0.45), 138 + i, cl); }
+  R(g, dx - 8, 148, 16, 1, cl); P(g, dx - 9, 129, "#ffd86b"); P(g, dx + 7, 130, "#ffd86b");
+}
+
 // ---------- VELVET ATTIC: nhà gạch mái ngói đỏ rượu có cửa mái, cửa sổ rèm nhung 2 ma-nơ-canh (330–644) ----------
 function dressForm(g, mx, col, bow) {
   const r = ramp(col), sk = ramp("#efe0cc");
@@ -207,7 +304,7 @@ function attic(g, season) {
   R(g, 330, 38, 314, 5, cr.b); R(g, 330, 38, 314, 1, cr.h); R(g, 330, 42, 314, 1, cr.d); for (let x = 332; x < 642; x += 6) R(g, x, 43, 3, 2, cr.d);
   // trụ góc
   for (const x of [334, 632]) { R(g, x, 45, 8, 115, "#9a4a40"); R(g, x, 45, 1, 115, "#c0685a"); }
-  plaque(g, ATTIC_SIGN_X, 48, "VELVET ATTIC", BURG);
+  plaque(g, ATTIC0, 48, "VELVET ATTIC", BURG);
   // cửa sổ lớn: khung kem, rèm nhung buộc dây, hai ma-nơ-canh, hộp mũ
   awning(g, 342, 80, 192, BURG, CREAM, winter);
   R(g, 344, 94, 192, 54, cr.o); R(g, 346, 96, 188, 50, "#5a3a44");
@@ -221,7 +318,7 @@ function attic(g, season) {
   R(g, 342, 146, 196, 4, cr.b); R(g, 342, 146, 196, 1, cr.h);
   box(g, 346, 150, 188, 9, ramp("#8a5a3a"));
   flowers(g, 344, 138, 192, 14, winter, 3);
-  archDoor(g, CLOTHES_DOOR, 82, 42, BURG);
+  archDoor(g, CLOTHES0, 82, 42, BURG);
   // thường xuân + hoa leo góc phải
   ivy(g, 626, 44, 158, winter); ivy(g, 638, 56, 150, winter);
   flowers(g, 600, 40, 40, 16, winter, 9);
@@ -264,7 +361,7 @@ function tickTock(g, season) {
   clockFace(g, 904, 30, 12, "#7a4e30");
   if (winter) { g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(772, 44); g.lineTo(904, -4); g.lineTo(1036, 44); g.lineTo(1030, 44); g.lineTo(904, 2); g.lineTo(778, 44); g.fill(); }
   R(g, 776, 46, 258, 3, wd.d);
-  plaque(g, TICK_SIGN_X, 54, "TICK TOCK SHOES", "#3f5f45");
+  plaque(g, TICK0, 54, "TICK TOCK SHOES", "#3f5f45");
   awning(g, 788, 86, 208, "#5f8a5a", CREAM, winter);
   // tủ kính: khung gỗ, 3 tầng kệ gỗ, giày cỡ to
   R(g, 790, 100, 140, 56, wd.o); R(g, 792, 102, 136, 52, wd.b); R(g, 796, 104, 128, 46, "#f6ead6");
@@ -280,7 +377,7 @@ function tickTock(g, season) {
   [[802, 149, "#e9a9b8", 2], [832, 149, "#8a3a4a", 2], [862, 149, "#e9a9b8", 2], [894, 149, "#4a3a3a", 2]].forEach(([x, y, c, b]) => shoe(x, y, c, b));
   R(g, 796, 104, 128, 1, "#ffffff"); for (let i = 0; i < 3; i++) R(g, 916 - i * 4, 106 + i * 7, 2, 6, "rgba(255,255,255,.35)");
   R(g, 788, 154, 144, 4, cr.b); R(g, 788, 154, 144, 1, cr.h);
-  archDoor(g, SHOES_DOOR, 96, 42, "#4a7a52", "#e8dcc4");
+  archDoor(g, SHOES0, 96, 42, "#4a7a52", "#e8dcc4");
   // bảng phấn chữ A vẽ chiếc giày
   const ch = ramp("#8a5a3a");
   g.fillStyle = ch.o; g.beginPath(); g.moveTo(1000, 128); g.lineTo(1022, 128); g.lineTo(1028, 160); g.lineTo(994, 160); g.fill();
@@ -295,26 +392,26 @@ function auctionHouse(g, season) {
   R(g, 1060, 30, 232, 130, st.b);
   for (let y = 36; y < 150; y += 8) R(g, 1060, y, 232, 1, st.d);
   // trán tường tam giác + hoa văn cuộn
-  g.fillStyle = st.o; g.beginPath(); g.moveTo(1052, 26); g.lineTo(AUCTION_X, -2); g.lineTo(1308, 26); g.fill();
-  g.fillStyle = st.b; g.beginPath(); g.moveTo(1058, 24); g.lineTo(AUCTION_X, 1); g.lineTo(1302, 24); g.fill();
-  g.fillStyle = st.l; g.beginPath(); g.moveTo(1072, 22); g.lineTo(AUCTION_X, 5); g.lineTo(1288, 22); g.fill();
-  for (const s of [-1, 1]) { for (let i = 0; i < 14; i++) P(g, AUCTION_X + s * (4 + i), 16 - Math.round(Math.sin(i / 13 * Math.PI) * 4), st.d); E(g, AUCTION_X + s * 19, 17, 2, 2, st.d); }
-  E(g, AUCTION_X, 15, 4, 4, st.d); E(g, AUCTION_X, 14, 2.5, 2.5, st.h);
-  if (winter) { g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(1052, 25); g.lineTo(AUCTION_X, -3); g.lineTo(1308, 25); g.lineTo(1308, 27); g.lineTo(AUCTION_X, 0); g.lineTo(1052, 27); g.fill(); }
+  g.fillStyle = st.o; g.beginPath(); g.moveTo(1052, 26); g.lineTo(AUC0, -2); g.lineTo(1308, 26); g.fill();
+  g.fillStyle = st.b; g.beginPath(); g.moveTo(1058, 24); g.lineTo(AUC0, 1); g.lineTo(1302, 24); g.fill();
+  g.fillStyle = st.l; g.beginPath(); g.moveTo(1072, 22); g.lineTo(AUC0, 5); g.lineTo(1288, 22); g.fill();
+  for (const s of [-1, 1]) { for (let i = 0; i < 14; i++) P(g, AUC0 + s * (4 + i), 16 - Math.round(Math.sin(i / 13 * Math.PI) * 4), st.d); E(g, AUC0 + s * 19, 17, 2, 2, st.d); }
+  E(g, AUC0, 15, 4, 4, st.d); E(g, AUC0, 14, 2.5, 2.5, st.h);
+  if (winter) { g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(1052, 25); g.lineTo(AUC0, -3); g.lineTo(1308, 25); g.lineTo(1308, 27); g.lineTo(AUC0, 0); g.lineTo(1052, 27); g.fill(); }
   box(g, 1052, 24, 256, 6, st); for (let x = 1054; x < 1306; x += 6) R(g, x, 30, 3, 2, st.d);
   // trụ hai bên + hai cột tròn cạnh cửa
   for (const x of [1068, 1284]) { box(g, x - 8, 32, 16, 120, st); R(g, x - 10, 32, 20, 4, st.l); for (let y = 40; y < 148; y += 9) R(g, x - 3, y, 1, 7, st.d); R(g, x + 2, 40, 1, 108, st.d); }
   for (const x of [1120, 1240]) { box(g, x - 6, 40, 12, 112, st); R(g, x - 8, 36, 16, 5, st.l); R(g, x - 8, 148, 16, 4, st.d); R(g, x - 2, 44, 1, 104, st.d); R(g, x + 3, 44, 1, 104, st.l); }
-  plaque(g, AUCTION_X, 38, "AUCTION", BURG);
+  plaque(g, AUC0, 38, "AUCTION", BURG);
   // vòm cửa đá có đá khoá, cánh gỗ đôi, búa đấu giá đồng phía trên
   const top = 70, rad = 30;
-  for (let y = top - 6; y < 156; y++) { const dy = top + rad - y, k = dy > 0 ? Math.sqrt(Math.max(0, 1 - (dy / (rad + 6)) ** 2)) : 1, h = Math.round((rad + 6) * k); R(g, AUCTION_X - h, y, h * 2, 1, st.d); }
-  R(g, AUCTION_X - 4, top - 8, 8, 8, st.h); R(g, AUCTION_X - 4, top - 8, 8, 1, st.o);
-  for (let y = top; y < 156; y++) { const dy = top + rad - y, k = dy > 0 ? Math.sqrt(Math.max(0, 1 - (dy / rad) ** 2)) : 1, h = Math.round(rad * k); if (h > 0) { R(g, AUCTION_X - h, y, h * 2, 1, wd.b); P(g, AUCTION_X - h, y, wd.o); P(g, AUCTION_X + h - 1, y, wd.o); } }
-  R(g, AUCTION_X - 1, top + 4, 2, 152 - top, wd.o);
-  for (const s of [-1, 1]) { inset(g, AUCTION_X + (s < 0 ? -24 : 5), top + 30, 19, 22, ramp(wd.l)); inset(g, AUCTION_X + (s < 0 ? -24 : 5), top + 58, 19, 24, ramp(wd.l)); }
-  R(g, AUCTION_X - 5, top + 56, 3, 6, br.b); R(g, AUCTION_X + 2, top + 56, 3, 6, br.b);
-  g.save(); g.translate(AUCTION_X - 2, top + 14); g.rotate(-0.5); R(g, -8, -4, 14, 7, br.d); R(g, -8, -4, 14, 2, br.l); R(g, -2, 3, 3, 14, br.b); g.restore();
+  for (let y = top - 6; y < 156; y++) { const dy = top + rad - y, k = dy > 0 ? Math.sqrt(Math.max(0, 1 - (dy / (rad + 6)) ** 2)) : 1, h = Math.round((rad + 6) * k); R(g, AUC0 - h, y, h * 2, 1, st.d); }
+  R(g, AUC0 - 4, top - 8, 8, 8, st.h); R(g, AUC0 - 4, top - 8, 8, 1, st.o);
+  for (let y = top; y < 156; y++) { const dy = top + rad - y, k = dy > 0 ? Math.sqrt(Math.max(0, 1 - (dy / rad) ** 2)) : 1, h = Math.round(rad * k); if (h > 0) { R(g, AUC0 - h, y, h * 2, 1, wd.b); P(g, AUC0 - h, y, wd.o); P(g, AUC0 + h - 1, y, wd.o); } }
+  R(g, AUC0 - 1, top + 4, 2, 152 - top, wd.o);
+  for (const s of [-1, 1]) { inset(g, AUC0 + (s < 0 ? -24 : 5), top + 30, 19, 22, ramp(wd.l)); inset(g, AUC0 + (s < 0 ? -24 : 5), top + 58, 19, 24, ramp(wd.l)); }
+  R(g, AUC0 - 5, top + 56, 3, 6, br.b); R(g, AUC0 + 2, top + 56, 3, 6, br.b);
+  g.save(); g.translate(AUC0 - 2, top + 14); g.rotate(-0.5); R(g, -8, -4, 14, 7, br.d); R(g, -8, -4, 14, 2, br.l); R(g, -2, 3, 3, 14, br.b); g.restore();
   // chậu đồng cây cắt tỉa hình nón
   for (const x of [1094, 1266]) {
     box(g, x - 9, 148, 18, 6, br); E(g, x, 142, 10, 7, br.d); E(g, x, 141, 9, 6, br.b); R(g, x - 10, 135, 20, 3, br.l); box(g, x - 5, 152, 10, 8, br);
@@ -322,10 +419,11 @@ function auctionHouse(g, season) {
     if (winter) { R(g, x - 6, 110, 12, 2, "#ffffff"); R(g, x - 3, 88, 6, 2, "#ffffff"); }
   }
   // bậc thềm 3 bậc
-  for (let i = 0; i < 3; i++) box(g, AUCTION_X - 38 - i * 6, 148 + i * 4, 76 + i * 12, 4, st, { hi: false });
+  for (let i = 0; i < 3; i++) box(g, AUC0 - 38 - i * 6, 148 + i * 4, 76 + i * 12, 4, st, { hi: false });
 }
 
-export function drawVintage(season = "spring") {
+// wren: sạp vải đã mở chưa (Đoạn 9 Chapter 2); chưa mở thì chỗ đó chỉ có thùng hoa
+export function drawVintage(season = "spring", wren = false) {
   BULBS.length = 0;
   const c = document.createElement("canvas"); c.width = VMW; c.height = RH;
   const g = c.getContext("2d"), winter = season === "winter";
@@ -340,6 +438,8 @@ export function drawVintage(season = "spring") {
   if (winter) for (let x = 0; x < VMW; x += 9) R(g, x, 185, 6 + (x % 4), 2, "#ffffff");
   woodSign(g, 22, "MAP");
   marketGate(g, season);
+  wrenStall(g, season, wren);
+  g.save(); g.translate(VM_DX, 0);
   vLamp(g, 314, winter);
   attic(g, season);
   fountain(g, season);
@@ -347,12 +447,13 @@ export function drawVintage(season = "spring") {
   vLamp(g, 1044, winter);
   auctionHouse(g, season);
   tree(g, 1310, 14, season, 0.9);
+  g.restore();
   return c;
 }
 
 // ánh sáng ban đêm: cửa sổ tiệm sáng khi mở, dây đèn cổng chợ, đèn đường
-const LIT = [[348, 96, 184, 50], [575, 92, 30, 24], [796, 104, 128, 46], [951, 106, 30, 24]];
-const VM_LAMPS = [314, 1044];
+const LIT = [[348, 96, 184, 50], [575, 92, 30, 24], [796, 104, 128, 46], [951, 106, 30, 24]].map(([x, y, w, h]) => [x + VM_DX, y, w, h]);
+const VM_LAMPS = [314 + VM_DX, 1044 + VM_DX];
 export function drawVintageLight(g, cam, vw, min, season, open) {
   const d = skyAt(sunMin(min, season)).dark;
   if (d <= 0) return;
