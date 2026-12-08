@@ -14,7 +14,7 @@ function eq(name, got, want, mustFail = false) {
 }
 
 // món nào cũng có buff, đủ 4 loại
-eq("14 món đều có buff", MENU_IDS.every((id) => B.BUFF_IDS.includes(B.buffOf(id))), true);
+eq("16 món đều có buff", MENU_IDS.every((id) => B.BUFF_IDS.includes(B.buffOf(id))), true);
 eq("đủ 4 loại buff", [...new Set(MENU_IDS.map(B.buffOf))].sort(), ["browse", "fans", "shift", "walk"]);
 eq("4 món mùa 4 buff khác nhau", new Set(["sakura", "mango", "pumpkin", "ginger"].map(B.buffOf)).size, 4);
 

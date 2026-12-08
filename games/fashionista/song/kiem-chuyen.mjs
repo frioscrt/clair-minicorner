@@ -164,6 +164,50 @@ eq("Chapter 2 thứ Hai: chưa nhận việc gặp Hazel, Lina nghĩ chợ ngh�
 eq("Chapter 2 chọn C: nhờ Mira", !!S.flag(C2c.s, "c2C"), true);
 eq("chọn câu khi không phải lúc chọn thì không đổi gì", S.convoChoose(S.defaultStory(), 0), null);
 
+// ---------- Chapter 3 phần 1 (C3.3, 08/12): Đoạn 1–5 ----------
+function play3(loseFirst) {
+  let q = { ...Q.defaultQuests(), done: Q.MAIN.filter((m) => m.lv < 3).map((m) => m.id) }, s = S.defaultStory(), day = 10, min = 7 * 60, place = "home";
+  const ctx = () => ({ story: s, lv: 3, day, min, weekday: 2, season: "spring", place, done: (id) => q.done.includes(id), doing: (id) => q.cur?.id === id, chapterDone: (n) => n < 3, hearts: () => 0 });
+  const ok = (w) => S.check(w, ctx());
+  const scenes = [], msgs = [];
+  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const tick = () => {
+    for (let k = 0; k < 6; k++) {
+      for (const t of S.dueTriggers(s, ctx())) {
+        if (t.convo && s.convo) continue;
+        s = S.setFlag(s, "t_" + t.id, day);
+        if (t.convo) { s = S.startConvo(s, t.convo); while (s.convo) { const r = S.convoStep(s); s = r.story; if (r.msg) msgs.push(r.msg.who); if (r.done) { s = S.setFlag(s, "convo_" + r.done, day); ev({ type: "msg", id: r.done }); } } }
+      }
+      if (Q.pending(q, 3, day, ok).main) { q = Q.accept(q, 3, day, ok).q; ev({ type: "go", place }); }
+    }
+  };
+  const go = (e) => { if (e.type === "go") place = e.place; ev(e); tick(); };
+  tick();
+  const beforeOp3 = q.cur;   // chưa chiếu cảnh mở đầu thì Lina chưa nghĩ việc gì
+  s = S.setFlag(s, "op3", day); tick();
+  const at7 = [q.cur?.id, !!S.flag(s, "t_c3Tired")];   // 7:00 nhận việc, chưa có tin nhắn
+  min = 9 * 60; tick();
+  go({ type: "go", place: "bbeach" });
+  go({ type: "talk", npc: "willow" }); go({ type: "sit" }); go({ type: "chest" });
+  go({ type: "go", place: "bclothes" }); go({ type: "buy", place: "bclothes" });   // mua trước khi ghé Sandy Toes: chưa tính
+  go({ type: "go", place: "bbeach" }); go({ type: "go", place: "bshoes" }); go({ type: "buy", place: "bshoes" });
+  go({ type: "go", place: "bbeach" }); go({ type: "talk", npc: "coral" });
+  go({ type: "order", item: "latte", bar: "cafe" });   // gọi ở quán Mira: chưa tính
+  go({ type: "order", item: "coconut", bar: "juice" });
+  go({ type: "use", spot: "bonfire", place: "bbeach" });
+  go({ type: "go", place: "runway" }); go({ type: "duel", rival: "sienna", win: !loseFirst });
+  if (loseFirst) { day++; tick(); go({ type: "duel", rival: "sienna", win: true }); }
+  return { q, s, scenes, msgs, beforeOp3, at7, need: S.check(S.chapterOf(3).need, ctx()) };
+}
+const C3 = play3(false);
+eq("Chapter 3: chưa chiếu cảnh mở đầu thì chưa nghĩ việc; 7:00 nhận việc mà 9:00 mới có tin", [C3.beforeOp3, C3.at7], [null, ["c3Tired", false]]);
+eq("Chapter 3 Đoạn 1: tin đầu là Lina tự gửi, rồi Mira, Lina đáp một câu", C3.msgs, ["me!", "mira", "mira", "mira", "mira", "me", "mira", "mira", "mira"]);
+eq("Chapter 3 phần 1: cảnh thoại đúng thứ tự", C3.scenes, ["c3Sat", "c3Dug", "c3Marisol", "c3Kiki", "c3Bought", "c3CoralJob", "c3Sienna", "c3SienWin"]);
+eq("Chapter 3 phần 1: xong đủ 6 việc", ["c3Tired", "c3Willow", "c3Shops", "c3Coral", "c3Sienna", "c3Duel"].every((id) => C3.q.done.includes(id)), true);
+eq("Chapter 3 chưa xong khi chưa có Đoạn 9 (phần 3), dù đã thắng Sienna", [!!S.flag(C3.s, "beat_sienna"), C3.need], [true, false]);
+const C3l = play3(true);
+eq("Chapter 3 thua Sienna: hôm sau đấu lại, thắng thì xong việc phụ", [C3l.q.done.includes("c3Rematch"), C3l.scenes.slice(-2)], [true, ["c3SienLose", "c3SienWin"]]);
+
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);
 if (bad || !caught) process.exitCode = 1;

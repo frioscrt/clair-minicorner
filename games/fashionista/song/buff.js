@@ -22,6 +22,7 @@ export const FOOD_BUFF = {
   latte: "browse", milktea: "browse", peach: "browse", sakura: "browse",
   cake: "fans", matcha: "fans", macaron: "fans", pumpkin: "fans",
   croissant: "shift", choco: "shift", ginger: "shift",
+  coconut: "browse", melon: "fans",   // C3.3: quầy nước ép Boho (TẠM)
 };
 export const buffOf = (food) => FOOD_BUFF[food] || null;
 

@@ -132,6 +132,8 @@ export const STORY_MSGS = [
   "mg1", "mg2", "mgMe", "mg3",
   "sos1", "sos2", "sos3", "sosA1", "sosA2", "sosB1", "sosB2", "sosBRose", "sosC1", "sosC2", "sosC3",
   "menu1", "menu2", "menu3", "menuMe",
+  // Chapter 3
+  "tiredMe0", "tired1", "tired2", "tired3", "tired4", "tiredMe", "tired5", "tired6", "tired7",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -151,6 +153,9 @@ export const CONVOS = {
   sosA: { with: "hazel", start: "me", lines: [["me", "sosA1"], ["hazel", "sosA2"]], end: "c2A" },
   sosB: { with: "hazel", start: "me", lines: [["me", "sosB1"], ["hazel", "sosB2"]], also: ["rose", "sosBRose"], end: "c2B" },
   sosC: { with: "mira", start: "me", lines: [["me", "sosC1"], ["mira", "sosC2"], ["mira", "sosC3"]], end: "c2C" },
+  // Chapter 3 Đoạn 1: Lina tự gửi nhầm "chúc ngủ ngon" (dòng "me!" = tin của Lina tự gửi, không chờ chạm) rồi Mira nhắn
+  tired: { with: "mira", lines: [["me!", "tiredMe0"], ["mira", "tired1"], ["mira", "tired2"], ["mira", "tired3"], ["mira", "tired4"], ["me", "tiredMe"],
+    ["mira", "tired5"], ["mira", "tired6"], ["mira", "tired7"]] },
 };
 // Chapter 2 Đoạn 7, số tạm chờ Clair duyệt: nhánh B nhảy đồng hồ tới 13:00 (trông sạp tới lúc Hazel về); nhánh C trả tiền một cái bánh kem cho Mira
 // (quầy gọi món 5.1 chưa có nên trừ xu ngay lúc Mira nhận lời). Tim: A Hazel −1; B Hazel +1, Rose −1.
@@ -194,6 +199,8 @@ export const TRIGGERS = [
   { id: "c2Monday", when: { lv: 2, at: "vmarket", weekday: [0], notDone: "c2Hazel", notChapter: 2 }, think: "c2Monday" },
   { id: "c2Marg", when: { done: "c2Margaret", notChapter: 2 }, convo: "marg" },   // cờ t_c2Marg = ngày Margaret đăng bài (bài ghim trên Innex)
   { id: "c2Sos", when: { done: "c2Rose", dayAfter: "book_boutique", before: 12 * 60, notDone: "c2Shift", notChapter: 2 }, convo: "sos" },
+  // Chapter 3 Đoạn 1: Lina đã nghĩ việc c3Tired (sáng hôm sau cảnh mở đầu), tới 9:00 thì nhắn nhầm cho Mira
+  { id: "c3Tired", when: { doing: "c3Tired", after: 9 * 60, notChapter: 3 }, convo: "tired" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 
@@ -203,5 +210,8 @@ export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.
 export const CHAPTERS = [
   { n: 1, need: { flag: "beat_coco" } },   // thua Coco thì chưa xong, hôm sau đấu lại tới khi thắng (Clair chốt 07/12)
   { n: 2, need: { flag: "beat_margaret" } },   // thua Margaret cũng vậy (Clair chốt 08/12). Tạm hết chapter sau Đoạn 8; Đoạn 9 (sạp vải) chèn sau
+  // Chapter 3: thua Sienna cũng vậy. C3.3 dựng làm 3 phần: chapter chỉ xong khi có Đoạn 9 (việc c3Sunset, phần 3), để ván không lên cấp 4
+  // rồi lỡ mất các đoạn dựng sau (lúc nạp ván, việc của cấp đã qua tự tính là xong).
+  { n: 3, need: { flag: "beat_sienna", done: "c3Sunset" } },
 ];
 export const chapterOf = (n) => CHAPTERS.find((c) => c.n === n) || { n };

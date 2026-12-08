@@ -465,3 +465,36 @@ export function warmOpening3(look) {
   coral("openW", { pose: "wave", expr: "smile" });
   const key = JSON.stringify(look || {}); person("l3" + key, { ...look, shoes: null, socks: null, walk: 1, dir: 1, expr: { eyes: "normal", mouth: "smile", brows: "normal", extras: ["blush"] } });
 }
+
+// ================= C3.3 (08/12): quầy nước ép của Coral đứng thật trên phố Boho Beach =================
+// Cùng hình với cảnh 3 ở trên (tờ 46). index.html vẽ quầy thành hai lớp quanh người: juiceBack trước NPC (Coral đứng sau quầy),
+// juiceFront sau NPC (mặt quầy che Coral từ thắt lưng trở xuống). cx = giữa quầy, toạ độ trên canvas đang vẽ (đã trừ camera).
+// open: Coral đứng quầy (bảng OPEN, trái cây bày ra); đóng thì bảng CLOSED, khăn phủ trái cây, ghế úp lên quầy.
+export function juiceBack(g, cx, open) {
+  const dw = ramp(DRIFT), x0 = cx - 118, x1 = cx + 118;
+  for (const x of [x0, x1 - 8]) box(g, x, 28, 8, B - 28, dw);
+  blit(g, sprite("barBack", 120, 50, barBack), cx - 104, 64);
+  thatch(g, x0 - 16, x1 + 16, 0, 30, false);
+  const bs = barSign(); blit(g, bs, cx - (bs.c.width - 2 * bs.M) / 2, 22);
+  for (let x = x0 + 10; x < x1 - 6; x += 14) { const y = 50 + Math.round(Math.sin((x - x0) / (x1 - x0) * Math.PI) * 4); R(g, x, 46, 1, y - 46, ROPE); const s = ramp(x % 28 ? "#ffd2c4" : "#ffe48a"); ball(g, x, y + 2, 3, 2.5, s, false); P(g, x - 1, y + 3, s.d); }
+  // bảng OPEN / CLOSED treo góc mái bên phải
+  const sx = x1 - 34, sy = 62, s = signSpr(open ? "OPEN" : "CLOSED");
+  R(g, sx - 8, 40, 1, sy - 47, ROPE); R(g, sx + 7, 40, 1, sy - 47, ROPE);
+  R(g, sx - 8, sy - 7, 1, 7, PLUM); R(g, sx + 7, sy - 7, 1, 7, PLUM); R(g, sx - 8, sy - 7, 16, 1, PLUM);
+  g.drawImage(s.c, Math.round(sx - 22 - s.M), sy - s.M);
+}
+export function juiceFront(g, cx, open) {
+  const cw = 220; g.save(); g.translate(cx - cw / 2, 126); put(g, cw, 64, (tt) => counterFront(tt, cw), { M: 4 }); g.restore();
+  blit(g, sprite("fruit", 120, 30, fruit), cx - 60, 96);
+  if (!open) {   // khăn kem phủ trái cây, hai ghế đẩu úp trên quầy
+    const cr = ramp("#fff3ea"), a = cx - 62, b = cx + 62;
+    for (let x = a; x < b; x++) { const h = 24 - Math.round(Math.abs(x - (a + b) / 2) / ((b - a) / 2) * 6); R(g, x, 126 - h, 1, h + 4, (x >> 2) % 3 ? cr.b : cr.l); P(g, x, 126 - h, cr.o); }
+    for (let x = a; x < b; x += 8) R(g, x, 128, 4, 1, "#ff9fb8");
+  }
+  blit(g, boardSpr(true), cx + 120, 112);
+  const wd = ramp("#a8805a");
+  for (const sx2 of [cx - 60, cx + 40]) {
+    if (open) { box(g, sx2 - 12, 168, 24, 5, ramp(STRAW)); R(g, sx2 - 10, 173, 3, B - 173, wd.b); R(g, sx2 + 7, 173, 3, B - 173, wd.b); R(g, sx2 - 10, 184, 20, 2, wd.d); }
+  }
+}
+export { apron as coralApron };

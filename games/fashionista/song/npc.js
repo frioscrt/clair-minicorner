@@ -113,6 +113,19 @@ export const NPCS = [
       { days: [0, 1, 2, 3, 4, 5, 6], from: 19 * 60, to: 22 * 60, at: "bonfire", x: 1186, street: "bbeach" },
     ],
   },
+  // C3.3 (08/12): Coral, chủ quầy nước ép ở Boho Beach (tờ 45, Chapter 3). Sáng sớm đi lướt sóng, 9:00–18:00 đứng sau quầy (CORAL_X ở song/pho-4.js).
+  // Tạp dề xanh bạc hà vẽ chồng lên thân hình (coralApron ở song/mo-dau-3.js). Gu, bộ mùa thu/đông là TẠM, chờ Clair duyệt.
+  {
+    id: "coral", name: "Coral", likes: ["sporty", "boho"], zone: "bbeach",
+    base: { skin: "#d9a070", eye: "#7a4a28", hair: { id: "bunHigh", color: "#4a3022" }, tie: { id: "scrunchie", colors: ["#ff8f7a"] }, necklace: { id: "pearl" } },
+    looks: {
+      spring: { top: { id: "tee", colors: ["#ff8f7a", "#ffffff"] }, bottom: { id: "denimShorts" }, shoes: { id: "slides", colors: ["#ff8f7a"] } },
+      summer: { top: { id: "tee", colors: ["#ff8f7a", "#ffffff"] }, bottom: { id: "denimShorts" }, shoes: { id: "slides", colors: ["#ff8f7a"] } },
+      autumn: { top: { id: "hoodie", colors: ["#4fb7c3"] }, bottom: { id: "denimShorts" }, shoes: { id: "slides", colors: ["#ff8f7a"] } },
+      winter: { top: { id: "puffer", colors: ["#ff8f7a"] }, bottom: { id: "flare", colors: ["#5a7aa8"] }, shoes: { id: "sneakers" } },
+    },
+    schedule: [{ from: 9 * 60, to: 18 * 60, at: "juice", x: 1440, street: "bbeach" }],
+  },
   // phiên 3.6a: bạn mới ở Glass Office (mở cấp 4), tên Claude đặt tạm. Làm PR cho nhãn hàng trong toà Lumi Tower (3.6b: nhãn hàng gửi hộp quà).
   {
     id: "audrey", name: "Audrey", likes: ["office", "elegant"], zone: "goffice",
@@ -343,7 +356,30 @@ LINES.willow = {
   meh: { en: ["So sharp! Aren't you warm though?", "Hmm, try some beads and sandals. Trust me!"], vi: ["Gọn gàng ghê! Mà cậu không nóng hả?", "Hừm, thử đeo vòng hạt với mang xăng-đan xem. Tin tớ!"] },
   again: { en: ["Back already? The waves missed you.", "Want to help me sort shells by colour?"], vi: ["Quay lại rồi hả? Sóng nhớ cậu đó.", "Phụ tớ xếp vỏ sò theo màu không?"] },
   m5: { en: ["I made you a bracelet. Same colour as the sea at 6 pm."], vi: ["Tớ làm cho cậu cái vòng tay nè. Màu y như biển lúc 6 giờ chiều."] },
-  m10: { en: ["The sand here hides little treasures, you know. One day I'll show you where to dig!"], vi: ["Cát ở đây giấu kho báu nhỏ đó nha. Hôm nào tớ chỉ cậu chỗ đào!"] },
+  // C3.3: Willow đã chỉ chỗ đào ngay ở Chapter 3 nên câu cũ ("hôm nào tớ chỉ cậu chỗ đào") đổi. Câu TẠM, chờ Clair duyệt.
+  m10: { en: ["Remember your first day here? Shoes in your hand, sand on your nose. Look at you now."], vi: ["Nhớ hôm đầu cậu ra đây không? Tay xách giày, mũi dính cát. Giờ nhìn cậu xem."] },
+};
+
+// C3.3 (08/12): Coral (Chapter 3). Lần đầu gặp trong chuỗi Chapter 3 thì nói lời của truyện (chu-chapter-3.js); câu dưới đây TẠM, chờ Clair duyệt.
+LINES.coral = {
+  intro: { en: ["Hi hi! I'm Coral. Mango, coconut, watermelon.", "I surf in the morning and squeeze fruit the rest of the day."], vi: ["Chào chào! Tớ là Coral. Xoài, dừa, dưa hấu.", "Sáng tớ lướt sóng, cả ngày còn lại thì ép trái cây."] },
+  morning: { en: ["Salt in my hair, mango on my hands. Good morning!", "The waves were glassy today. Pure magic."], vi: ["Tóc còn mặn, tay dính xoài. Chào buổi sáng!", "Sáng nay sóng phẳng như gương. Đã gì đâu."] },
+  afternoon: { en: ["Afternoon rush! Everyone wants something cold.", "Coconut? Watermelon? Both? Both is allowed."], vi: ["Giờ đông khách nè! Ai cũng muốn cái gì mát mát.", "Dừa? Dưa hấu? Cả hai? Cả hai cũng được luôn."] },
+  evening: { en: ["Closing soon. The sunset is my last customer.", "Last juice of the day tastes the best. Science."], vi: ["Sắp dọn quầy rồi. Khách cuối là hoàng hôn.", "Ly cuối ngày luôn ngon nhất. Khoa học đó."] },
+  spring: { en: ["Spring swell is coming. I can feel it."], vi: ["Sóng xuân sắp tới rồi. Tớ cảm được."] },
+  summer: { en: ["Summer! The bar never sleeps. Well, I do. At six."], vi: ["Mùa hè! Quầy không bao giờ ngủ. À, tớ thì ngủ. Lúc 6 giờ."] },
+  autumn: { en: ["Autumn water's cold, but the waves are worth it."], vi: ["Nước mùa thu lạnh, mà sóng thì đáng lắm."] },
+  winter: { en: ["Winter wetsuit, hot ginger juice. That's the deal."], vi: ["Mùa đông mặc đồ lặn dày, uống nước gừng nóng. Vậy đó."] },
+  newYear: { en: ["Happy New Year! First wave of the year, caught it!"], vi: ["Chúc mừng năm mới! Con sóng đầu năm, tớ bắt được rồi!"] },
+  beachDay: { en: ["BEACH DAY! I squeezed two hundred mangoes. Help."], vi: ["BEACH DAY! Tớ ép hai trăm trái xoài rồi. Cứu."] },
+  halloween: { en: ["Halloween special: zombie juice. It's just kiwi."], vi: ["Món Halloween: nước ép xác sống. Thật ra là kiwi."] },
+  christmas: { en: ["Merry Christmas! Santa surfs, you know."], vi: ["Giáng sinh vui vẻ! Ông già Noel cũng lướt sóng đó nha."] },
+  love: { en: ["That outfit could ride a wave. Love it!", "Comfy, bright, ready for sand. Perfect."], vi: ["Bộ này lướt sóng được luôn. Mê!", "Thoải mái, tươi sáng, sẵn sàng ra cát. Chuẩn."] },
+  like: { en: ["Cute! Swap the shoes for sandals and you're one of us.", "Nice. Very sunny."], vi: ["Xinh nè! Đổi giày sang dép là thành dân biển.", "Xinh. Nhìn nắng ghê."] },
+  meh: { en: ["So fancy! Careful, sand gets everywhere.", "Hmm, can you run on the beach in that?"], vi: ["Sang chảnh ghê! Coi chừng cát vô hết đó.", "Hừm, mặc vậy chạy trên cát được không?"] },
+  again: { en: ["Back for a refill?", "You again! Sit, sit."], vi: ["Quay lại lấy ly nữa hả?", "Lại là cậu! Ngồi đi, ngồi đi."] },
+  m5: { en: ["I saved you the ripest mango. Don't tell the others."], vi: ["Tớ để dành cho cậu trái xoài chín nhất. Đừng nói ai nha."] },
+  m10: { en: ["One morning I'm teaching you to surf. No excuses."], vi: ["Sáng nào đó tớ dạy cậu lướt sóng. Cấm kiếm cớ."] },
 };
 
 // chọn câu (hàm r(n) trả số ngẫu nhiên 0..n-1, để máy kiểm cố định được). Trả về mảng câu theo ngôn ngữ lang.
