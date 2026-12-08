@@ -54,9 +54,7 @@ Bước 4–5 đọc mục này trước khi đặt `at`, để khỏi phải ch
 | Cằm | ≈52–53 | |
 | Cổ | ≈53–58 | 33–35 (rộng 6, soi gương ra 33–38) |
 | Vai | ≈59–60 | 25 |
-| Eo | ≈75 | 30 |
 | Cổ tay / bàn tay | ≈86 / 86–96 | 19–24 |
-| Đầu gối | ≈108 | 27–34 |
 | Mép dưới giày | ≈136 | |
 
 1. **Áo không được che miệng, cằm, cổ.** Mép trên áo khoác, áo có mũ, cổ cao đặt từ y ≈56 (sát vai) trở xuống. Lina gần như không có cổ, nên áo mở trước thì khoét cổ chữ V ở giữa (`thu-virtual/clean_top.py`, tham số cuối) cho thấy cổ và một chút da ngực như ref. Mũ trùm sau gáy trên tờ ref cắt bỏ phần nhô cao hơn vai.
