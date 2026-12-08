@@ -93,6 +93,17 @@ button:disabled{opacity:.45;cursor:default}
 #hint{max-width:calc(100vw - 200px)}
 #cover{position:absolute;inset:0;z-index:40;background:#2a2050;display:grid;grid-template-rows:1fr auto;cursor:pointer}#cover[hidden]{display:none}#cover canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;min-height:0}#cover p{margin:0;padding:6px 12px 10px;background:none;border:0;box-shadow:none;text-align:center;color:#fff6ea;font:400 clamp(16px,3.4dvh,26px)/1.2 var(--pxf)}#cover p small{display:block;opacity:.75;font-size:.8em}
 /* 07/12: cảnh mở đầu Chapter 1 cả màn hình (song/mo-dau.js); lời kể và tấm bảng chương là chữ pixel đè lên tranh */
+/* 08/12: màn chào đầu game, cả màn hình là phố Port Lumi (song/man-chao.js), nút nằm thẳng trên cảnh, không khung menu */
+#title{position:absolute;inset:0;z-index:50;background:#2a1c18;overflow:hidden}#title[hidden]{display:none}
+#title canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#title .tt-go{position:absolute;left:52%;right:0;top:34%;bottom:12%;display:flex;align-items:center;justify-content:center;padding:0 12px}
+#title .tt-go>div{display:flex;flex-direction:column;align-items:center;gap:8px}
+#title .tt-go button{min-width:min(40vw,300px);min-height:clamp(52px,8dvh,76px);font-size:clamp(22px,4.6dvh,40px)}
+#title .tt-go button[hidden]{display:none}
+#ttNote{position:absolute;left:76%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(44%,420px);margin:0;padding:6px 14px;text-align:center;font-size:clamp(17px,3.4dvh,22px)}#ttNote[hidden]{display:none}
+#title .tt-lang{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex}
+#title .tt-lang button{min-height:clamp(38px,6dvh,56px);min-width:clamp(52px,7dvh,74px);padding:0 10px;font-size:clamp(20px,3.4dvh,28px);margin:0 0 0 6px}
+#title .tt-lang button[aria-pressed="true"]{--f:var(--lav);transform:translateY(3px);box-shadow:inset 0 3px 0 0 rgba(90,58,74,.14),0 1px 0 0 var(--shade)}
 #intro{position:absolute;inset:0;z-index:45;background:#1a1230;overflow:hidden}#intro[hidden]{display:none}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 #introLine{position:absolute;left:50%;bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%);width:min(80%,760px);margin:0;padding:8px 44px;text-align:center;color:#fff6ea;font:400 clamp(19px,4dvh,30px)/1.25 var(--pxf);text-shadow:2px 2px 0 #3e3644;background:rgba(98,90,100,.94);border:3px solid #f6eef4;border-radius:4px;box-shadow:0 0 0 3px #4a4050;opacity:0;transition:opacity .5s steps(4)}
@@ -438,6 +449,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
   <div id="fade" aria-hidden="true"></div>
   <div id="intro" hidden><canvas id="introCv" width="400" height="200" aria-label="Chapter 1 opening"></canvas><p class="px" id="introLine"></p><div id="introTitle"><small></small><b></b><em></em></div><div id="introTap" hidden></div><button id="introSkip"></button></div>
+  <div id="title" hidden><canvas id="titleCv" width="400" height="200"></canvas><div class="tt-lang" role="group"><button data-l="en">EN</button><button data-l="vi">VI</button></div><p class="px" id="ttNote" hidden></p><div class="tt-go"><div><button class="pink" id="ttMain"></button><button id="ttNew" hidden></button></div></div></div>
   <div id="cover" hidden><canvas id="coverCv" width="400" height="200" aria-label="LUMI magazine cover"></canvas><p class="px" id="coverTxt"></p></div>
   <div id="auc" hidden><div class="au-lot px"></div><div class="au-say px" hidden></div><div class="au-pads" hidden></div></div>
   <div id="deco" class="px" hidden><div class="dh"><b class="px" id="decoTitle">Decorate</b><span id="decoHint"></span><button class="sea" id="decoDone" data-t="decoDone">Done ✓</button></div><div class="styles" id="decoStyles"></div><p class="deco-note" id="decoNote" hidden></p></div>
@@ -533,6 +545,8 @@ import { JOBS, jobById, jobOfOwner, jobAtPlace, jobPoints, byServed, endOf, open
 import { statIcon } from "./icon-chi-so.js";
 import * as SND from "../chung/am-thanh.js";
 import "./song/chu-nhiem-vu.js";
+import "./song/chu-man-chao.js";   // 08/12: chữ màn chào
+import { CH as TITLE_H, drawTitle } from "./song/man-chao.js";
 import "./song/chu-mo-dau.js";   // 07/12: chữ cảnh mở đầu Chapter 1
 import { CH as INTRO_H, drawOpening, lineAt, T_TITLE, T_STOP } from "./song/mo-dau.js";
 import "./song/chu-mo-dau-2.js";   // 08/12 C2.2: chữ cảnh mở đầu Chapter 2
@@ -598,6 +612,7 @@ let shoots = defaultJobs(), job = null;
 let duels = defaultDuels(), duel = null;
 // phiên 3.8: Fashion Week mỗi Chủ nhật (song/tuan-le.js); fwMode = đang thay đồ cho một vòng Fashion Week (duel = id đối thủ vòng đó)
 let fw = defaultFw(), fwMode = false, coverFx = null;
+let title = null;   // 08/12: màn chào đầu game đang hiện (xem showTitle)
 let intro = null;   // 07/12: cảnh mở đầu Chapter 1 đang chiếu (xem playIntro)
 let story = defaultStory();   // L.1 (07/12): cờ nhớ chuyện (song/chuyen.js)
 let quests = defaultQuests(), qQueue = [];   // Đợt 4 (4.1): nhiệm vụ (song/nhiem-vu.js) + hàng cảnh chờ hiện (xong việc, quà)
@@ -4220,6 +4235,7 @@ $("restoreFile").addEventListener("change", () => {
 const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs });
 let saveTimer;
 function persist() {
+  if (title && title.wipe) return;   // 08/12: đang bấm Ván mới ở màn chào
   if (intro && intro.fresh) return;   // ván mới đang xem cảnh mở đầu: chưa lưu, tắt giữa chừng thì lần sau xem lại từ đầu
   const data = currentSave();
   try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
@@ -4328,11 +4344,55 @@ function endIntro(silent) {
   intro = null; $("intro").hidden = true; clock.release("intro"); $("hint").hidden = false;
   if (!silent && me.done) me.done();
 }
+// ---- 08/12: màn chào đầu game (song/man-chao.js) ----
+// Có ván lưu: Chơi tiếp + Ván mới (chạm Ván mới hai lần mới xoá; ván cũ cất thêm một bản ở khoá KEY + ":cu" trên máy cho chắc).
+// Chưa có ván: Bắt đầu → cảnh mở đầu Chapter 1. Nút EN / VI đổi ngôn ngữ ngay và nhớ cho lần sau (setLang lưu trên máy).
+function showTitle(hasSave) {
+  const el = $("title"), cv = $("titleCv"), g = cv.getContext("2d"), note = $("ttNote"), main = $("ttMain"), nw = $("ttNew");
+  const me = { t0: performance.now(), sure: false }; title = me;
+  el.hidden = false; clock.hold("title"); $("hint").hidden = true;
+  const text = () => {
+    cv.setAttribute("aria-label", tr("ttLabel"));
+    main.textContent = tr(hasSave ? "ttCont" : "ttStart"); nw.textContent = tr("ttNew"); nw.hidden = !hasSave;
+    el.querySelector(".tt-lang").setAttribute("aria-label", tr("ttLang"));
+    el.querySelectorAll("[data-l]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.l === lang())));
+    note.textContent = tr("ttNewSure");
+  };
+  text();
+  const size = () => {
+    const r = el.getBoundingClientRect(), W = Math.max(260, Math.min(520, Math.round(TITLE_H * (r.width || innerWidth) / (r.height || innerHeight || 1))));
+    if (cv.width !== W) { cv.width = W; cv.height = TITLE_H; }
+  };
+  const step = (now) => {
+    if (title !== me) return;
+    size();
+    const sp = linaSprite();
+    drawTitle(g, cv.width, (now - me.t0) / 1000, sp ? { c: sp, foot: lina.foot } : null);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  el.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { sfx("tap"); setLang(b.dataset.l); applyLang(); text(); });
+  main.onclick = () => { sfx("tap"); closeTitle(); if (!hasSave) freshStart(); };
+  nw.onclick = () => {
+    sfx("tap");
+    if (!me.sure) { me.sure = true; note.hidden = false; return; }
+    try { const old = localStorage.getItem(KEY); if (old) localStorage.setItem(KEY + ":cu", old); localStorage.removeItem(KEY); sessionStorage.setItem(KEY + ":new", "1"); } catch (e) {}
+    me.wipe = true; location.reload();   // persist() bỏ qua khi đang xoá, khỏi ghi lại ván cũ lúc trang tải lại
+  };
+}
+function closeTitle() {
+  if (!title) return;
+  title = null; $("title").hidden = true; $("ttNote").hidden = true; clock.release("title"); $("hint").hidden = false;
+}
 let fromDisk = null;
 try { fromDisk = readSave(JSON.parse(localStorage.getItem(KEY) || "null")); } catch (e) {}
 if (fromDisk) apply(fromDisk);
 // phiên 4.2: ván mới thì Lina tự nghĩ luôn việc đầu tiên (Mira tới đón), khỏi chờ chạm; 07/12: chiếu cảnh mở đầu Chapter 1 trước
-else playIntro(() => { qQueue.push(() => startThink()); persist(); }, true);
+// 08/12: mở game là vào màn chào trước; ván mới bấm Bắt đầu mới chiếu cảnh mở đầu (lúc đó đã chạm nên nhạc chạy ngay)
+const freshStart = () => playIntro(() => { qQueue.push(() => startThink()); persist(); }, true);
+let autoNew = false; try { autoNew = sessionStorage.getItem(KEY + ":new") === "1"; sessionStorage.removeItem(KEY + ":new"); } catch (e) {}
+if (autoNew && !fromDisk) freshStart();   // vừa bấm Ván mới (trang tải lại) thì vào thẳng cảnh mở đầu
+else showTitle(!!fromDisk);
 checkWork();
 if (!owned) owned = startOwned(CATALOG, [look]);
 ensureInbox(); showFans(); brandMorning(); showMorning();   // phiên 3.6b: ván đã tới cấp 4 thì có lời nhờ ngay, khỏi chờ sáng mai
@@ -4368,7 +4428,7 @@ function frame(now) {
   clock.tick(dt);
   syncPad();
   if (!clock.reasons.includes("wardrobe") && !clock.reasons.includes("shop") && !clock.reasons.includes("move")) stepWalk(dt);
-  footsteps(); if (intro) SND.music(intro.song || "duong"); else musicFor(place, clock.t.min);
+  footsteps(); if (title) SND.music("pho"); else if (intro) SND.music(intro.song || "duong"); else musicFor(place, clock.t.min);
   const m = Math.floor(clock.t.min);
   if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); checkWork(); }
   if (digging && now - digging.t0 >= (digging.ms || DIG_MS)) finishDig();
@@ -4386,7 +4446,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; } };   // để kiểm thử
+window.__fashionista = { get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!$("talk").hidden) return; const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
