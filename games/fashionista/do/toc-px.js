@@ -67,7 +67,7 @@ export const KAI = [
 // Cả đầu (tóc + mặt) là một lưới chữ, mỗi chữ một màu trong KAI_PAL; "s" = màu da của look; "_" = da (xoá); "." = để lộ thân bên dưới.
 // Hàng 0 của lưới nằm 14 hàng trên đỉnh đầu (đỉnh đầu = XF.fwd(36, 12)); cột 0 là x = 0.
 // Mắt, lông mày, miệng chấm riêng (KAI_FEAT) rồi đặt lên theo nét mặt (faceParts), toạ độ cùng hệ với lưới.
-export const KAI_PAL = { o: [62,32,46], h: [72,42,58], H: [94,58,76], L: [118,80,98], g: [186,128,112], b: [244,160,140], B: [236,140,124], w: [255,255,255], e: [222,214,222], l: [52,28,34], p: [64,34,30], I: [118,64,40], i: [156,92,52], a: [196,128,66], m: [150,70,70], r: [170,60,72], M: [232,120,120], t: [250,186,186], y: [255,214,110], Y: [216,150,56], c: [255,244,206], d: [150,90,60] };
+export const KAI_PAL = { o: [62,32,46], h: [72,42,58], H: [94,58,76], L: [118,80,98], g: [186,128,112], b: [244,160,140], B: [236,140,124], w: [255,255,255], e: [222,214,222], l: [52,28,34], p: [64,34,30], I: [118,64,40], i: [156,92,52], a: [196,128,66], m: [150,70,70], r: [170,60,72], M: [232,120,120], t: [250,186,186], y: [255,214,110], Y: [216,150,56], c: [255,244,206], d: [132,76,66] };
 export const KAI_HEAD = [
   "..................................oooooooo..............................",
   "...................................oHHHHHho.............................",
@@ -111,18 +111,18 @@ export const KAI_HEAD = [
   "..........ohhhssshhhssssssssssssssssssssssssssssssssshhhssshho..........",
   "..........ohhhsssshhssssssssssssssssssssssssssssssssshhsssshho..........",
   "..........ooohssssHhsssssssssssssssssssssssssssssssssooooooho...........",
-  ".............osssssssssssssssssssssssssssssssssssssss...................",
-  "...................ssssssssssssssssssssssssssssssssss...................",
-  "....................sssssssssssssssssssssssssssYYsss....................",
-  ".....................bbbbsssssssssssssssssssssYyyYs.....................",
-  ".....................bBbbbsssssssssssssssssssYyccyY.....................",
-  "......................bbbsssssssssssssssssssYyccyY......................",
-  "......................ssssssssssssssssssssssYyyyYs......................",
-  ".......................ssssssssssssssssssssssYYYs.......................",
-  "..........................ssssssssssssssssssss..........................",
-  "............................ssssssssssssssss............................",
-  "..............................ssssssssssss..............................",
-  "...............................ssssssssss...............................",
+  ".............osssdssssssssssssssssssssssssssssssssssssd.................",
+  ".................dssssssssssssssssssssssssssssssssssssd.................",
+  ".................dsssssssssssssssssssssssssssssYYsssssd.................",
+  ".................dsssbbbbsssssssssssssssssssssYyyYssssd.................",
+  "..................dssbBbbbsssssssssssssssssssYyccyYssd..................",
+  "..................dsssbbbsssssssssssssssssssYyccyYsssd..................",
+  "...................dssssssssssssssssssssssssYyyyYsssd...................",
+  "....................dssssssssssssssssssssssssYYYsssd....................",
+  ".....................dssssssssssssssssssssssssssssd.....................",
+  "......................ddssssssssssssssssssssssssdd......................",
+  "........................ddssssssssssssssssssssdd........................",
+  "..........................dddddddddddddddddddd..........................",
   "........................................................................",
   "........................................................................",
 ];
