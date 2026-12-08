@@ -80,6 +80,29 @@ button:disabled{opacity:.45;cursor:default}
 #sheet[data-reason=cafe] .pill{color:#5a3a4a}
 .hud-l{display:flex;gap:6px;align-items:flex-start}
 .coin-i{display:inline-block;width:18px;height:18px;background:var(--i-coin) center/contain no-repeat;image-rendering:pixelated;vertical-align:-3px;margin-right:6px}
+/* máy gacha đặc biệt Glass Office */
+#sheet[data-reason=gacha] .ttl{--f:#3a4090;color:#ffe27a}
+.ga{display:flex;gap:12px;align-items:flex-start}
+.ga-m{width:66px;height:102px;image-rendering:pixelated;flex:none;margin-top:6px}
+.ga-r{flex:1;min-width:0}
+.ga-ban{display:block;max-width:100%;height:92px;border-radius:10px;border:3px solid #f2c444;box-shadow:0 3px 0 rgba(90,58,74,.25)}
+.ga-tabs{display:flex;gap:6px;margin:0 0 6px}
+.ga-tabs button{display:flex;align-items:center;gap:6px;min-height:34px;padding:2px 10px 2px 3px;font:400 16px var(--pxf)}
+.ga-tabs button[aria-pressed=true]{background:#3a4090;color:#ffe27a}
+.ga-tabs img{width:28px;height:28px}
+.ga-st{display:flex;flex-wrap:wrap;margin:4px -3px 0}.ga-st .pill{font-size:19px;align-items:center;padding:4px 12px}.ga-st small{font-size:16px}
+.ga-note{margin:3px 0!important;font-size:16px!important}
+.ga-btns{flex-wrap:wrap;gap:5px;margin-top:6px}.ga-btns .act{min-height:34px;font-size:16px;padding:0 9px}
+.pearl-i{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 25%,#f4ecff 26% 55%,#c9b6ff 56%);box-shadow:0 0 0 2px #b9782c;vertical-align:-2px}
+.ga-open{display:flex;justify-content:center;align-items:center;height:170px}
+.ga-pearl{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 18%,#f4ecff 19% 50%,#c9b6ff 51% 78%,#8058aa 79%);box-shadow:0 0 0 4px #f2c444,0 0 24px 6px #ffe27a;animation:gaShake .9s ease-in-out, gaGlow 1.5s ease-in-out}
+@keyframes gaShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+@keyframes gaGlow{0%{filter:brightness(1)}80%{filter:brightness(1.1)}100%{filter:brightness(1.6);transform:scale(1.15)}}
+.ga-res canvas{width:auto;height:72px}
+.ga-res .fd{gap:3px}.ga-res .ga-gold{border-color:#f2c444;background:#fff6d0;box-shadow:0 0 0 2px #ffe27a}
+.ga-k{font-size:13px}.ga-k.set{color:#b9782c}.ga-k.rare{color:#3a7fd0}.ga-new{color:#c0508a}
+.ga-fab{display:block;width:44px;height:44px;margin:10px auto 14px;border:3px solid;border-radius:6px}
+.ga-coin{width:44px!important;height:44px!important;margin:12px auto 14px!important;display:block}
 .ic{display:inline-block;width:1.1em;height:1.1em;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:-.18em;font-style:normal}
 .ic-coin{background-image:var(--i-coin)}.ic-fans{background-image:var(--i-fans)}.ic-phone{background-image:var(--i-phone)}.ic-basket{background-image:var(--i-basket)}.ic-gift{background-image:var(--i-gift)}.ic-camera{background-image:var(--i-camera)}.ic-chat{background-image:var(--i-chat)}.ic-lock{background-image:var(--i-lock)}
 #coins{font-size:23px;align-items:center}
@@ -572,6 +595,9 @@ import "./song/chu-chapter-3.js";   // C3.3: chữ Chapter 3 + quầy nước é
 import "./song/chu-nho-mua.js";   // 5.4: chữ lời nhờ mua giùm
 import "./song/chu-doi-song.js";   // L.6: sinh nhật, quan hệ NPC, tên chỗ đứng (nạp sau chu-chapter-3)
 import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song)
+import "./song/chu-gacha.js";   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
+import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
+import { paintMachine, drawMachineStreet } from "./song/gacha-ve.js";
 import { FLOWER, BIRTHDAY, isBirthday, birthdaysOn, BIRTHDAY_X, relMention } from "./song/doi-song-npc.js";   // L.6 NPC có đời sống riêng
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
 import { defaultBag, cleanBag, addItem, stacks, useItem, tossSpoiled, lastDay, count, kindOf } from "./song/tui.js";   // L.3 túi đồ chung
@@ -637,6 +663,7 @@ let sew = defaultSew();
 let bag = defaultBag();   // L.3 (08/12): túi đồ chung (song/tui.js)
 let favor = defaultFavor();   // 5.4 (08/12): NPC nhờ mua giùm (song/nho-mua.js)
 let garden = defaultGarden();   // L.7 (08/12): vườn hoa Maple House (song/vuon.js)
+let gacha = defaultGacha();     // máy gacha đặc biệt sảnh toà kính Glass Office (song/gacha.js)
 let buffs = defaultBuffs();   // 5.2 (08/12): buff trong ngày (song/buff.js)
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
 let social = defaultSocial();
@@ -1089,6 +1116,7 @@ function drawGlassView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(goLayer, -cam, 0);
   drawBoxSpot(now);
+  if (artOf("goffice") === "new") drawMachineStreet(rg, cam, now, !gacha.unlocked.length, gaStatus(gacha, clock.t) === "open");   // máy gacha sau kính sảnh
   drawNpcs(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
@@ -2073,7 +2101,7 @@ function use(k) {
   else if (k === "vending") { toast(pick(tr("vendingT"))); react("happy"); }
   else if (k === "kiosk" || k === "gbench" || k === "gfountain") audreyTap(k);
   else if (k === "locker") lockerTap();
-  else if (k === "lobby") { toast(pick(tr("lobbyT"))); react("curious"); }
+  else if (k === "lobby") gachaTap();   // máy gacha đặc biệt trong sảnh
   else if (k === "busstop") { toast(pick(tr("busT"))); react("pleased"); }
   else if (k === "hammock") { toast(pick(tr("hammockT"))); react("pleased"); }
   else if (k === "bonfire") { const night = clock.t.min >= 19 * 60 || clock.t.min < 5 * 60; toast(pick(tr(night ? "bonfireNightT" : "bonfireT"))); react(night ? "happy" : "pleased"); }
@@ -4319,6 +4347,132 @@ function openSeeds() {
   });
   c.querySelector("[data-close]").onclick = closeSheet;
 }
+// ---- Máy gacha đặc biệt ở sảnh toà kính, phố Glass Office (song/gacha.js, hình song/gacha-ve.js, chữ song/chu-gacha.js) ----
+// Chạm sảnh: máy còn phủ vải thì Lina ngắm; mở khoá rồi thì mở bảng máy (chọn banner, mua vé, quay, xem món, đổi mảnh).
+let gaBanner = "", gaBusy = false;
+function gachaTap() {
+  if (gaStatus(gacha, clock.t) === "covered") { toast(pick(tr("gaCovered"))); react("curious"); return; }
+  openGacha();
+}
+const gaPick = () => (gacha.unlocked.includes(gaBanner) ? gaBanner : (gaBanner = gacha.unlocked[0] || ""));
+function gaStatusText() {
+  const st = gaStatus(gacha, clock.t), day = clock.t.day;
+  if (st === "open") return tr("gaOpen", { t: timeText(GA_CLOSE) });
+  if (st === "hours") return tr("gaHours", { a: timeText(GA_OPEN), b: timeText(GA_CLOSE) });
+  const d = gaNextOpen(gacha, day + 1), n = d - day;
+  return n === 1 ? tr("gaClosedTomorrow", { d: dateText(d) }) : tr("gaClosed", { d: dateText(d), n });
+}
+function gaItemPaint(root) {
+  dropJobs("gacha");
+  root.querySelectorAll("canvas[data-c]").forEach((cv) => { const it = itemOf(cv.dataset.c), l = lookWith(it.slot, it.id, look); paintLater(cv, l, cropFor(it.slot, l), "gacha"); });
+}
+function openGacha() {
+  const id = gaPick(); if (!id) return;
+  const B = gaBannerOf(id), st = gaStatus(gacha, clock.t), open = st === "open", day = clock.t.day;
+  const left = gaPityLeft(gacha, id), sh = gaShards(gacha, id), canB = gaCanBuy(gacha, day), nB = Math.min(canB, GA_MAX_DAY);
+  const btn = (attr, label, on, cls = "pink") => `<button class="act ${on ? cls : ""}" ${attr} ${on ? "" : "disabled"}>${label}</button>`;
+  sheet(`<div class="ttl px">${tr("gaT")}</div>
+    <div class="ga">
+      <canvas class="ga-m" width="66" height="102"></canvas>
+      <div class="ga-r">
+        ${gacha.unlocked.length > 1 ? `<div class="ga-tabs">${gacha.unlocked.map((b) => `<button data-b="${b}" aria-pressed="${b === id}"><img src="${gaBannerOf(b).icon}" alt="">${gaSetName(b)}</button>`).join("")}</div>` : ""}
+        <img class="ga-ban" src="${B.banner}" alt="${gaSetName(id)}">
+        <div class="ga-st"><span class="pill px"><span class="pearl-i"></span><b>${tr("gaTickets", { n: gacha.tickets })}</b></span><span class="pill px"><span class="coin-i"></span><b>${coins}</b></span><span class="pill px"><small>${tr("gaShards", { n: sh, c: GA_SHARD_COST })}</small></span></div>
+        <p class="ga-note">${gaStatusText()} ${left <= 1 ? tr("gaPitySure") : tr("gaPity", { n: left })}.</p>
+      </div>
+    </div>
+    <div class="row ga-btns">
+      ${btn("data-spin=\"1\"", tr("gaSpin1"), open && gacha.tickets >= 1)}
+      ${btn("data-spin=\"10\"", tr("gaSpin10"), open && gacha.tickets >= 10)}
+      ${btn("data-buy=\"1\"", tr("gaBuy", { p: GA_PRICE }), open && canB >= 1 && coins >= GA_PRICE, "sea")}
+      ${nB > 1 ? btn(`data-buy="${nB}"`, tr("gaBuy10", { n: nB, p: nB * GA_PRICE }), open && coins >= nB * GA_PRICE, "sea") : ""}
+      <button class="act" data-setv>${tr("gaSet")}</button>
+      <button class="act" data-close>${tr("gaLeave")}</button>
+    </div>
+    <p class="rule">${open ? tr("gaBought", { n: gaBoughtToday(gacha, day), m: GA_MAX_DAY }) + " · " : ""}${tr("gaHow")}</p>
+    <p class="rule">${tr("gaOdds", { s: GA_ODDS.set, r: GA_ODDS.rare, c: GA_ODDS.common, g: GA_ODDS.gift, p: GA_PITY, d: GA_DUP, m: GA_MISS, k: GA_SHARD_COST })}</p>`, "gacha");
+  const c = $("sheetCard");
+  paintMachine(c.querySelector(".ga-m"), false, open, 3);
+  c.querySelectorAll("[data-b]").forEach((b) => b.onclick = () => { gaBanner = b.dataset.b; sfx("tap"); openGacha(); });
+  c.querySelectorAll("[data-spin]").forEach((b) => b.onclick = () => gachaSpin(+b.dataset.spin));
+  c.querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => gachaBuy(+b.dataset.buy));
+  c.querySelector("[data-setv]").onclick = () => openGachaSet();
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+function gachaBuy(n) {
+  const r = gaBuy(gacha, clock.t, n, coins);
+  if (!r.ok) { toast(tr(r.why === "coins" ? "gaNoCoins" : r.why === "limit" ? "gaLimit" : "gaClosedNow", { m: GA_MAX_DAY })); react("disappointed"); return; }
+  gacha = r.g; coins = r.coins; showCoins(); persist(); sfx("coin"); toast(tr("gaBuyT", { n })); react("happy");
+  openGacha();
+}
+// quay n lượt (hết vé thì dừng); xong thì hiện viên ngọc mở rồi bảng kết quả
+function gachaSpin(n, rnd = Math.random) {
+  if (gaBusy) return;
+  const id = gaPick(), got = [];
+  for (let i = 0; i < n; i++) {
+    const r = gaPull(gacha, id, clock.t, owned, coins, CATALOG, rnd);
+    if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "gaNoTicket" : "gaClosedNow")); react("disappointed"); return; } break; }
+    gacha = r.g; owned = r.owned; coins = r.coins; if (r.fabric) sew = addFabric(sew, r.fabric);
+    got.push(r.loot);
+  }
+  showCoins(); persist();
+  qEvent({ type: "gacha", banner: id, n: got.length, set: got.filter((l) => l.kind === "set" && !l.dup).length });
+  gaBusy = true; sfx("open"); toast(tr("gaToast"));
+  sheet(`<div class="ttl px">${tr("gaT")}</div><div class="ga-open"><div class="ga-pearl"></div></div>`, "gacha");
+  const best = got.some((l) => l.kind === "set");
+  setTimeout(() => {
+    gaBusy = false; if ($("sheet").dataset.reason !== "gacha") return;
+    sfx(best ? "win" : "sparkle"); react(best ? "excited" : "happy", 2600);
+    const s = got.find((l) => l.kind === "set" && !l.dup); if (s) toast(tr("gaGotSet", { set: gaSetName(id), name: itemOf(s.code).name }));
+    showGachaResult(got);
+  }, best ? 1500 : 1100);
+}
+function gaLootCard(l) {
+  if (l.kind === "set" || l.kind === "item") {
+    const it = itemOf(l.code), tag = l.kind === "set" ? `<small class="ga-k set">${tr("gaKind").set}</small>${l.dup ? `<small>${tr("gaDup", { n: l.shards })}</small>` : `<small class="ga-new">${tr("gaNew")}</small>`}${l.pity ? `<small class="ga-new">${tr("gaPityHit")}</small>` : ""}`
+      : `<small class="ga-k ${l.rarity}">${tr("gaKind")[l.rarity]}</small><small class="ga-new">${tr("gaNew")}</small>`;
+    return `<div class="fd ${l.kind === "set" ? "ga-gold" : ""}"><canvas data-c="${l.code}"></canvas>${it.name}${tag}</div>`;
+  }
+  if (l.kind === "fabric") { const [a, b] = FAB_COL[l.fab] || ["#fff", "#ccc"]; return `<div class="fd"><span class="ga-fab" style="background:${a};border-color:${b}"></span>${tr("gaFabric", { f: (tr("fabricName")[l.fab] || l.fab).toLowerCase() })}<small class="ga-k">${tr("gaKind").gift}</small></div>`; }
+  return `<div class="fd"><span class="coin-i ga-coin"></span>${tr("gaCoins", { n: l.n })}<small class="ga-k">${l.from ? tr("gaFallback", { n: l.n }) : tr("gaKind").gift}</small></div>`;
+}
+function showGachaResult(got) {
+  const order = { set: 0, item: 1, fabric: 2, coins: 3 }, list = [...got].sort((a, b) => order[a.kind] - order[b.kind] || (a.rarity === "rare" ? -1 : 0) + (b.rarity === "rare" ? 1 : 0));
+  const id = gaPick(), open = gaStatus(gacha, clock.t) === "open", again = Math.min(got.length, gacha.tickets);
+  sheet(`<div class="ttl px">${tr("gaT")}</div>
+    <div class="fhead"><p>${gaSetName(id)} · ${tr("gaTickets", { n: gacha.tickets })} · ${tr("gaShards", { n: gaShards(gacha, id), c: GA_SHARD_COST })}</p></div>
+    <div class="food ga-res">${list.map(gaLootCard).join("")}</div>
+    <div class="row">${open && again ? `<button class="pink" data-again>${tr("gaAgain")} ×${again}</button>` : ""}<button class="sea" data-back>${tr("gaBack")}</button></div>`, "gacha");
+  const c = $("sheetCard"); gaItemPaint(c);
+  c.querySelector("[data-again]")?.addEventListener("click", () => gachaSpin(again));
+  c.querySelector("[data-back]").onclick = () => openGacha();
+}
+// món trong set của banner đang chọn: đã có hay chưa, đổi mảnh lấy món chưa có
+function openGachaSet() {
+  const id = gaPick(), sh = gaShards(gacha, id), codes = gaSetCodes(id, CATALOG);
+  sheet(`<div class="ttl px">${tr("gaSet")}</div>
+    <div class="fhead"><p>${gaSetName(id)} · ${tr("gaShards", { n: sh, c: GA_SHARD_COST })}</p></div>
+    <div class="food ga-res">${codes.map((code) => { const mine = owned.has(code); return `<div class="fd ${mine ? "" : "bad"}"><canvas data-c="${code}"></canvas>${itemOf(code).name}
+      ${mine ? `<small class="ga-new">✓ ${tr("gaMine")}</small>` : sh >= GA_SHARD_COST ? `<button class="act pink" data-trade="${code}">${tr("gaTrade", { c: GA_SHARD_COST })}</button>` : `<small>${tr("gaNeedShards", { n: GA_SHARD_COST - sh })}</small>`}</div>`; }).join("")}</div>
+    <div class="row"><button class="sea" data-back>${tr("gaBack")}</button></div>`, "gacha");
+  const c = $("sheetCard"); gaItemPaint(c);
+  c.querySelectorAll("[data-trade]").forEach((b) => b.onclick = () => {
+    const r = gaTrade(gacha, id, b.dataset.trade, owned, CATALOG);
+    if (!r.ok) { react("disappointed"); return; }
+    gacha = r.g; owned = r.owned; persist(); sfx("win"); react("excited");
+    toast(tr("gaTraded", { name: itemOf(b.dataset.trade).name, c: GA_SHARD_COST })); qEvent({ type: "gachaTrade", banner: id });
+    openGachaSet();
+  });
+  c.querySelector("[data-back]").onclick = () => openGacha();
+}
+// ---- móc cho truyện (Chapter 4 đêm ra mắt, Chapter 5 Virtual Realm, quà vé) ----
+// gachaLaunch(): mở banner Lantern Tide Gala + máy mở riêng hôm nay (tới 22:00) + Fubuki tặng 1 Vé Ngọc Trai. Gọi lại không tặng thêm vé.
+function gachaLaunch(banner = "gala") {
+  if (gacha.extra.includes(clock.t.day) && gacha.unlocked.includes(banner)) return gacha;
+  gacha = gaLaunch(gacha, clock.t.day, { banner, tickets: 1 }); gaBanner = banner; persist(); return gacha;
+}
+function gachaUnlock(id) { gacha = gaUnlock(gacha, id); gaBanner = id; persist(); return gacha; }
+function gachaGive(n = 1) { gacha = gaGive(gacha, n); persist(); return gacha; }
 $("openBag").addEventListener("click", () => { if (clock.reasons.some((k) => k !== "hidden" && k !== "sheet")) return; openBag(); });
 // ---- L.5: sạp vải của Wren (song/sap-vai.js) ----
 const wrenHere = () => whereIs(npcById("wren"), clock.t)?.street === "wren";
@@ -4627,7 +4781,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden });
+const currentSave = () => makeSave(look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -4662,6 +4816,7 @@ function apply(d) {
   sew = d.sew || defaultSew();
   bag = cleanBag(d.bag); showBag();
   garden = cleanGarden(d.garden);
+  gacha = cleanGacha(d.gacha); gaBusy = false;
   buffs = cleanBuffs(d.buffs); showBuffs();
   favor = cleanFavor(d.favor);
   social = d.social || defaultSocial(); ensureInbox();
@@ -4846,7 +5001,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

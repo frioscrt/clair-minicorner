@@ -103,7 +103,7 @@ Hợp đồng nhãn hàng đầu tiên: Fubuki (đổi tên từ Audrey) mời L
 
 - [x] C4.1 Viết nháp Chapter 4 (Clair duyệt hết 08/12). Gacha: vé riêng máy đặc biệt, bảo hiểm 30 lượt chắc 1 món set, trùng thành mảnh, mảnh đổi món tự chọn, banner + icon cắt từ tờ 39/40; tỉ lệ 4% món set / 16% hiếm / 40% thường / 40% quà nhỏ, trùng 10 mảnh, lượt trượt +1 mảnh, 30 mảnh đổi 1 món, vé 120 xu tối đa 10 vé/ngày máy mở (Clair đồng ý 08/12, số tạm). L.2 kéo vào chương này, mở sau khi hết Chương 4.
 - [ ] L.2 (dời vào đây, Clair 08/12) Bộ máy chuyện đời thường + 5 thẻ đầu, mở sau Chương 4, thẻ đầu là thẻ công việc (L.8).
-- [ ] Máy gacha đặc biệt ở sảnh Glassway (việc ở `VIEC-TREO.md`), làm trước hoặc cùng C4.3. Chương 5 thêm banner Virtual Realm: giới thiệu ở Neon Y2K rồi dẫn qua Glass Office quay thử.
+- [ ] Máy gacha đặc biệt ở sảnh Glassway (việc ở `VIEC-TREO.md`), làm trước hoặc cùng C4.3. 08/12: đã dựng máy + móc `gachaLaunch()` cho truyện, chờ Clair duyệt ảnh rồi mới đẩy. Chương 5 thêm banner Virtual Realm: giới thiệu ở Neon Y2K rồi dẫn qua Glass Office quay thử.
 - [ ] C4.2 Cảnh mở đầu Chapter 4
 - [ ] C4.3 Dựng chuỗi main quest Chapter 4
 - [ ] L.8 Thẻ chuyện đời thường nhóm **công việc** (nhãn hàng chê thiết kế, khách phàn nàn lúc làm ca, cơ hội việc bất ngờ). Claude nháp, Clair duyệt.
