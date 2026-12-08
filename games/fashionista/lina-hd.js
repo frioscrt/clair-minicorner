@@ -376,7 +376,7 @@ const maleX = (kH, S, L) => (y) => (y < 44 ? kH : y < 52 ? lerp(kH, S, (y - 44) 
 // dáng nam (tờ 53): thân dài hơn một chút, chân ngắn và dày, nên tổng chiều cao thấp hơn mức tall một ít
 const figureOf = (look) => {
   const kBy = TALL[look && look.tall] || KBY, m = look && look.build === "m";
-  return kBy === KBY && !m ? null : m ? styleOf(1.17, kBy * 1.06, maleX(1.17, 1.16, 1.4), kBy * 0.84) : styleOf(1.17, kBy, femX(1.17, 0.98));
+  return kBy === KBY && !m ? null : m ? styleOf(1.17, kBy * 1.06, maleX(1.17, 1.08, 1.28), kBy * 0.84) : styleOf(1.17, kBy, femX(1.17, 0.98));
 };
 // chỗ đỉnh đầu dời đi bao nhiêu hàng so với Lina (âm = cao hơn): để cắt khung mặt, vẽ đồ chồng (tạp dề, râu) đúng chỗ
 export const headDy = (look) => { const f = figureOf(look); return f ? Math.round(f.chin - (140 - 93.5 * KBY)) : 0; };
