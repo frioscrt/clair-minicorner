@@ -710,6 +710,7 @@ import { plotCanvas, PH as PLOT_H, seedRack, RACK_W, RACK_H } from "./song/ve-vu
 import { defaultStory, cleanStory, flag, setFlag, npcFlag, setNpcFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, convoChoose, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor, C2_STALL_UNTIL, C2_CAKE, C2_HEARTS, C3_NIGHT, C3_NIGHT_AT, GIFT_HEARTS } from "./song/chuyen.js";
 import { mountQuestUI, questAppView } from "./song/nhiem-vu-ui.js";
 import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
+import { spinSound as gaSpinSound, burstSound as gaBurstSound, bestOf as gaBestOf, PEARL_T as GA_SND_T } from "./song/am-gacha.js";   // tiếng quay gacha
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
 import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountOn, priceIn, setFriendOff, dig, rackOpen, payBasket, boutiqueToday, BTW, BT_WALK, BT_IN, BT_SPOTS, ROSE_X, drawBoutique, HSW, HS_WALK, HS_IN, HS_SPOTS, SO, KEEPER_X, drawHomeShop, showSet } from "./song/tiem.js";
 import { AU_OPEN, AU_CLOSE, AU_START, AU_END, isOpenAU, isSessionAU, BIDDERS, defaultAuction, auctionToday, lotFor, startAuction, linaBid, nextPrice, finishAuction } from "./song/dau-gia.js";
@@ -4774,18 +4775,20 @@ function gachaSpin(n, rnd = Math.random) {
   }
   showCoins(); persist();
   qEvent({ type: "gacha", banner: id, n: got.length, set: got.filter((l) => l.kind === "set" && !l.dup).length });
-  gaBusy = true; sfx("open");
+  gaBusy = true;
   sheet(`<div class="ttl px">${tr("gaTitle")}</div><div class="ga-stage ga-spinbox"><div class="ga-spinc"></div><button class="ga-skip" data-skip>${tr("gaSkip")} ▸▸</button></div>`, "gacha");
-  const best = got.some((l) => l.kind === "set"), c = $("sheetCard");
+  const kinds = got.map(gaRar), best = got.some((l) => l.kind === "set"), c = $("sheetCard"), t0 = performance.now();
+  sndAt = t0; const hush = gaSpinSound("pearl", kinds);   // tiếng quay khớp nhịp hình (song/am-gacha.js), nổ theo viên hiếm nhất
   let shown = false;
   const finish = () => {
     if (shown) return; shown = true; gaBusy = false; gaStop = null;
+    // bấm bỏ qua trước lúc nổ: tắt tiếng quay, phát ngay tiếng nổ cho kịp kết quả
+    if (performance.now() - t0 < (kinds.length === 1 ? GA_SND_T.burst : GA_SND_T.reveal)) { hush(); gaBurstSound("pearl", gaBestOf(kinds)); }
     if ($("sheet").dataset.reason !== "gacha") return;
-    sfx(best ? "win" : "sparkle"); react(best ? "excited" : "happy", 2600);
+    react(best ? "excited" : "happy", 2600);
     showGachaResult(got);
   };
-  setTimeout(() => { if (!shown) sfx("sparkle"); }, got.length === 1 ? 1800 : 1500);
-  gaStop = playSpin(c.querySelector(".ga-spinc"), got.map(gaRar), finish);
+  gaStop = playSpin(c.querySelector(".ga-spinc"), kinds, finish);
   c.querySelector("[data-skip]").onclick = () => gaStop && gaStop();
 }
 function gaCard(l) {
