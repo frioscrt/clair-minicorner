@@ -12,6 +12,7 @@ import { earrings, necklace, bracelet, glasses, bag, other, back } from "./do/ph
 export { RARITY, STYLES, THEMES } from "./the.js";
 import { XF, W, H } from "./hd.js";
 import { statsOf, isDreamy } from "./chi-so.js";
+import { SET_ITEMS } from "./do/set/index.js";
 
 // nhóm để gom tab trong game; vi = tên tiếng Việt cho trang kho
 export const GROUPS = [
@@ -45,6 +46,7 @@ export const SLOTS = [
   { k: "other", g: "extras", name: "Other", vi: "Khác (khăn, găng, ô…)", set: other, target: 13, crop: [18, 40, 36, 40] },
   { k: "back", g: "extras", name: "Back", vi: "Sau lưng (áo choàng, cánh)", set: back, target: 2, crop: [0, 8, 72, 120] },
 ];
+for (const s of SLOTS) Object.assign(s.set, SET_ITEMS[s.k]);   // 8 set giới hạn (do/set/) nằm cuối mỗi ô
 export const ONE_OF = { bottom: "skirt", skirt: "bottom" };
 export const SLOT = Object.fromEntries(SLOTS.map((s) => [s.k, s]));
 
