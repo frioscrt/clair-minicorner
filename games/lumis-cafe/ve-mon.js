@@ -223,7 +223,7 @@ let cupArt = null;
 export const setCupArt = (f) => { cupArt = f; };
 export function drawDrink(g, x, y, cup, t = 0) {
   if (!cup) return;
-  if (cup.cup === "glass" || cup.cup === "nut") { if (cupArt) cupArt(g, x, y, cup, t); return; }
+  if (cup.cup === "glass" || cup.cup === "nut" || cup.cup === "pine") { if (cupArt) cupArt(g, x, y, cup, t); return; }
   if (cup.cup === "hot") mug(g, x, y, cup.parts, t); else if (cup.cup === "plate") plate(g, x, y, cup.parts); else iced(g, x, y, cup.parts);
 }
 export function drinkIcon(g, id, x, y, t = 0) {

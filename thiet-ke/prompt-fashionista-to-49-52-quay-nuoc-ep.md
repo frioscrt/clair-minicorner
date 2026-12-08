@@ -4,7 +4,8 @@ Viết 08/12/2026 cho việc nâng cấp ca ở quầy nước ép của Coral (
 
 ## Tờ nào đã nhận
 
-(chưa có)
+- 08/12: tờ 49 (`games/fashionista/tham-khao/chapter-3/49-quay-nuoc-ep-do-nghe.jpg`) + 50 (`50-quay-nuoc-ep-mon.jpg`). Claude soát: đạt luật vẽ chung, chữ đúng, đủ món. Tờ 49 đặt khay trang trí trên mặt quầy, trong game để trên kệ sau lưng Lina (mặt quầy hết chỗ); nút HOLD có chữ tiếng Anh, trong game không dùng chữ. Đã vẽ lại bằng code trong `games/lumis-cafe/quay-nuoc-ep.js` (món mới, các bước pha, dừa/dứa lúc chặt, máy xay, thanh xay, đồ trang trí).
+- Còn chờ tờ 51 (khách đi biển, gửi kèm tờ thân hình nam) và 52 (bãi lúc vắng). Đang dùng hình tạm: khách mặc đồ đi phố, vỏ sò / sóng đẹp / trời theo giờ tớ tự vẽ.
 
 ## Đã có, không cần vẽ thêm
 

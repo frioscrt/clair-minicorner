@@ -31,13 +31,14 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 .butter{--f:var(--butter)}
 .sea{--f:var(--sea);color:#fff;text-shadow:0 2px 0 rgba(20,60,70,.4)}
 
-#game{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+#game{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
 .hud>*{pointer-events:auto}
 .hud .r{display:flex;gap:6px;align-items:center}
 .pill{--f:var(--cream);margin:3px;padding:5px 14px;font:400 26px/1.1 var(--pxf);display:flex;align-items:center;gap:10px}
 .pill small{font:400 18px var(--pxf);color:var(--ink2)}
 .coin-i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffd34a;box-shadow:inset -2px -2px 0 #e0a030,0 0 0 2px var(--ink);margin-right:2px}
+.shell-i{width:21px;height:16px;image-rendering:pixelated;vertical-align:-2px;margin-right:2px}
 #hint{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:7px 16px;font:400 19px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:min(92vw,720px)}
 
 #sheet{position:fixed;inset:0;background:rgba(40,22,34,.5);display:grid;place-items:center;padding:16px;z-index:5}
@@ -102,7 +103,9 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 import { QW, QH, MIRA, SLOTS_X, DOOR_X, FLOOR, SPOTS, CUP_SPOT, hit, shown, drawRoom, drawCounter, drawStations, drawCup, drawBubble, drawFloat, drinkIcon, BUBBLE_H } from "./quan.js";
 import { levelOf, newShiftState, arrivalTick, shiftParams } from "./ca.js";
 import { DRINKS, drinkOf, addPart, tipFor, rng, pickOrder, summary, menuOf, buy, UNLOCKS, UNLOCK_IDS, TWO_FROM_DAY, TWO_MIN_MENU, READY } from "./mon.js";
-import { JUICE_MENU, PACE as J_PACE, TIP_STEPS as J_TIPS, WALK as J_WALK, FISHER_AT, FISHER_TIP, fisherTalk, fisherOrder, levelOf as juiceLevel } from "./nuoc-ep.js";
+import { JUICE_MENU, PACE as J_PACE, TIP_STEPS as J_TIPS, WALK as J_WALK, FISHER_AT, FISHER_TIP, fisherTalk, fisherOrder, levelOf as juiceLevel,
+  juiceMenuAt, BLENDED, DIRECT, CHOP_CUPS, CHOPS, ZONES, blendAt, blendZone, tipAfterBlend, pickDeco, decoOk, sunPhase, clockOf, pickJuice,
+  waveAt, WAVE_GAP, SHELL_MAX, shellGap, pickShell, RARE_SHELLS, MESSY_EVERY, DECOS, DECO_FROM } from "./nuoc-ep.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang, useLang } from "./chu.js";
 import { miraPic, linaPic, randomLook, guestPic, W, H } from "./nguoi.js";
@@ -115,6 +118,7 @@ import { partSound, take, toss, doorBell, startMusic } from "./am-thanh.js";
 import { seen, markSeen, forget, guide, howTo, sceneRect } from "../chung/huong-dan.js";
 
 const $ = (id) => document.getElementById(id);
+const R0 = (g2, x, y, w, h, c) => { g2.fillStyle = c; g2.fillRect(x, y, w, h); };
 const cv = $("game"), g = cv.getContext("2d");
 g.imageSmoothingEnabled = false;
 
@@ -145,18 +149,22 @@ const decorNow = () => decorOf(corner, CORNER);
 // ---------- ca làm ----------
 let shift = null;   // { sec, nextAt, total, arrived, closing (ca.js) + r, guests, served, earned, done }
 let cup = null, pour = null, floats = [], miraHappy = 0, gid = 0;
+let blender = { fruit: null, q: null, holding: false, t0: 0 };   // máy xay ở quầy nước ép: trái đang trong cối, độ mịn khi xay xong
 function newShift() {
   shift = { ...newShiftState(LV(save.served).guests, JUICE ? J_PACE : undefined), r: rng(save.day * 7919 + 13), guests: [], served: [], earned: 0, done: false };
-  cup = null; pour = null; floats = []; startTut();
+  // quầy nước ép (gói B): vỏ sò trên cát, vết ly trên quầy, trái lăn ra, khúc nắng, đợt sóng đẹp
+  if (JUICE) Object.assign(shift, { shells: [], shellN: 0, rareN: 0, shellAt: 4, rings: [], spill: null, takes: 0, phase: 0, waveT: 0, sr: rng(save.day * 104729 + 7) });
+  cup = null; pour = null; floats = []; blender = { fruit: null, q: null, holding: false, t0: 0 }; startTut();
 }
 const inLine = () => shift ? shift.guests.filter((x) => x.state !== "out") : [];
 
-const menu = () => JUICE ? JUICE_MENU : menuOf(save.owned);
+const menu = () => JUICE ? juiceMenuAt(SHIFT.level) : menuOf(save.owned);
 function spawn() {
-  const r = shift.r, look = randomLook(r), order = pickOrder(r, menu(), save.day);
+  const r = shift.r, look = randomLook(r), order = JUICE ? [pickJuice(r, menu(), shift.phase)] : pickOrder(r, menu(), save.day);
   const gst = { id: ++gid, look, order, got: order.map(() => false), x: JUICE ? QW + 8 : DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 };
+  if (JUICE) gst.deco = pickDeco(r, SHIFT.level);   // từ cấp 2 có khách đòi dù giấy / lát chanh / lá bạc hà
   // quầy nước ép: khách thứ FISHER_AT mỗi ca là ông Fisher, kể chuyện chiếc thuyền xong mới gọi đúng một ly
-  if (JUICE && shift.arrived === FISHER_AT) Object.assign(gst, { look: JB.FISHER_LOOK, order: [fisherOrder(SHIFT.n)], got: [false], fisher: true, chatted: false });
+  if (JUICE && shift.arrived === FISHER_AT) Object.assign(gst, { look: JB.FISHER_LOOK, order: [fisherOrder(SHIFT.n)], got: [false], fisher: true, chatted: false, deco: null });
   if (!JUICE) doorBell();
   shift.guests.push(gst);
 }
@@ -167,7 +175,7 @@ const asking = (gst) => gst.fisher && !gst.chatted;   // ông Fisher chưa kể 
 
 // ---------- nền tĩnh vẽ một lần ----------
 const room = document.createElement("canvas"); room.width = QW; room.height = QH;
-const paintRoom = () => JUICE ? JB.drawJuiceRoom(room.getContext("2d"), menu()) : drawRoom(room.getContext("2d"), menu(), decorNow(), corner.owned);
+const paintRoom = () => JUICE ? JB.drawJuiceRoom(room.getContext("2d"), menu(), shift ? shift.phase : 0) : drawRoom(room.getContext("2d"), menu(), decorNow(), corner.owned);
 paintRoom();
 
 // ---------- vòng lặp ----------
@@ -181,10 +189,12 @@ function step(now) {
 }
 // chỉ khi thử nhanh (?speed=): cho máy kiểm biết khách đầu hàng gọi gì
 // chỉ khi thử nhanh: giao luôn món đúng cho khách đầu hàng (máy thử chơi hết một ca)
-if (SPEED > 1) window.__auto = () => { const f = shift && inLine().find((x) => x.state === "wait"); if (!f || pour) return false; if (asking(f)) { f.chatted = true; f.since = shift.sec; return true; } const d = DRINKS[need(f)[0]]; cup = { cup: d.cup, parts: [...d.parts] }; serve(f); return true; };
-if (SPEED > 1) window.__front = () => { const f = shift && inLine().find((x) => x.state === "wait"); return f ? { order: f.order, need: need(f), x: f.x, fisher: !!f.fisher, asking: asking(f) } : null; };
+if (SPEED > 1) window.__auto = () => { const f = shift && inLine().find((x) => x.state === "wait"); if (!f || pour) return false; if (asking(f)) { f.chatted = true; f.since = shift.sec; return true; } const d = DRINKS[need(f)[0]]; cup = { cup: d.cup, parts: [...d.parts], deco: f.deco || undefined }; serve(f); return true; };
+if (SPEED > 1) window.__front = () => { const f = shift && inLine().find((x) => x.state === "wait"); return f ? { order: f.order, need: need(f), x: f.x, fisher: !!f.fisher, asking: asking(f), deco: f.deco || null } : null; };
+if (SPEED > 1 && JUICE) window.__juice = () => ({ shift: shift && { phase: shift.phase, waveT: shift.waveT, shells: shift.shells.map((x) => [x.x, x.y]), shellN: shift.shellN, rareN: shift.rareN, rings: shift.rings.map((r) => r.x), spill: !!shift.spill, arrived: shift.arrived, total: shift.total }, blender: { ...blender }, cup, menu: menu(), hl: highlights() });
 function tick(dt, now) {
-  if (arrivalTick(shift, dt, inLine().length, shift.r, JUICE ? J_PACE : undefined)) spawn();
+  if (arrivalTick(shift, dt, inLine().length, shift.r, JUICE ? J_PACE : undefined)) { spawn(); if (JUICE) afterArrive(now); }
+  if (JUICE) beachTick(now);
   if (tut) for (const gst of shift.guests) if (gst.state !== "out") gst.since = shift.sec;   // đang hướng dẫn: khách không mất tim
   for (const gst of shift.guests) if (asking(gst)) gst.since = shift.sec;                    // ông Fisher chưa kể xong thì chưa tính giờ chờ
   // khách đi tới chỗ xếp hàng, khách xong thì đi ra cửa
@@ -202,11 +212,33 @@ function tick(dt, now) {
   updateHud();
 }
 
+// ---------- quầy nước ép (gói B): nắng về trưa, đợt sóng đẹp, vỏ sò lúc vắng ----------
+function afterArrive(now) {
+  const ph = sunPhase(shift.arrived, shift.total);
+  if (ph !== shift.phase) { shift.phase = ph; paintRoom(); }
+  if (!shift.waveT && shift.arrived === waveAt(shift.total)) {
+    shift.waveT = now; toast(jt("wave"));
+    if (!shift.closing) shift.nextAt = Math.min(shift.nextAt, shift.sec + WAVE_GAP);   // khách kế tới nhanh hơn chút rồi lại thưa
+  }
+}
+function beachTick() {
+  const busy = inLine().some((x) => x.state === "wait");
+  if (busy || tut) { shift.shellAt = Math.max(shift.shellAt, shift.sec + 3); return; }
+  if (shift.sec < shift.shellAt || shift.shells.length >= SHELL_MAX) return;
+  const r = shift.sr, kind = pickShell(r);
+  shift.shells.push({ kind, rare: RARE_SHELLS.includes(kind), x: Math.round(350 + r() * 110), y: Math.round(236 + r() * 20) });
+  shift.shellAt = shift.sec + shellGap(r);
+}
+
 function draw(now) {
   g.drawImage(room, 0, 0);
-  if (JUICE) JB.drawJuiceLive(g, now);
+  if (JUICE) { JB.drawJuiceLive(g, now, { phase: shift ? shift.phase : 0, waveT: shift ? shift.waveT : 0 }); if (shift) JB.drawShells(g, shift.shells, now); }
   g.drawImage(barista(now < miraHappy ? "happy" : "smile"), MIRA.x, MIRA.y);
-  if (JUICE) { JB.drawJuiceCounter(g); JB.drawJuiceStations(g, now, pour, highlights()); }
+  if (JUICE) {
+    JB.drawJuiceCounter(g, menu()); JB.drawJuiceStations(g, now, pour, highlights(), { blender });
+    if (shift) { JB.drawRings(g, shift.rings); JB.drawSpill(g, shift.spill); }
+    JB.drawMeter(g, blender, blender.holding ? blendAt(now - blender.t0) : 0, ZONES.smooth, now);
+  }
   else { drawCounter(g, save.owned, decorNow()); drawStations(g, now, pour, highlights(), save.owned, corner.owned); }
   drawCup(g, pour ? pour.cup : cup, undefined, undefined, now);
   if (shift) {
@@ -217,7 +249,11 @@ function draw(now) {
       g.globalAlpha = 1;
     }
     for (const gst of order) if (gst.state === "wait" && asking(gst)) JB.drawTalkBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 30, now);
-    for (const gst of order) if (gst.state === "wait" && !asking(gst)) drawBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 44, gst.order, hearts(gst), shift.sec < gst.oops, now, gst.got);
+    for (const gst of order) if (gst.state === "wait" && !asking(gst)) {
+      const cx = Math.round(gst.x) + W / 2;
+      drawBubble(g, cx, FLOOR - H - 44, gst.order, hearts(gst), shift.sec < gst.oops, now, gst.got);
+      if (gst.deco) { R0(g, cx + 6, FLOOR - H - 46, 14, 14, "#5a3a4a"); R0(g, cx + 7, FLOOR - H - 45, 12, 12, "#fff6ea"); JB.decoIcon(g, gst.deco, cx + 8, FLOOR - H - 44); }   // khách đòi đồ trang trí
+    }
   }
   floats = floats.filter((f) => now - f.t0 < 1200);
   for (const f of floats) drawFloat(g, f.s, f.x, Math.round(f.y - (now - f.t0) / 40), f.col);
@@ -258,6 +294,7 @@ function runGuide() {
     const x = Math.round(front.x) + 14;
     return guide.say({ ...base, text: tr("g.serve"), at: at([x, FLOOR - H - 46, 44, BUBBLE_H + 4]), ring: true });
   }
+  if (JUICE) return juiceGuide(hl[0], d, base, at);
   const k = hl[0], spot = at(SPOT[SRC_SPOT[k]]);
   base.ring = true;
   if (k === "glass") return guide.say({ ...base, text: gt("cup", { d }), at: spot });
@@ -266,6 +303,20 @@ function runGuide() {
   if (k === "croissant" || k === "cake") return guide.say({ ...base, text: tr("g.cake", { d }), at: spot });
   if (k === "bin") return guide.say({ ...base, text: gt("bin"), at: spot });
   return guide.say({ ...base, text: tr("g.part", { p: tr("parts." + k), s: gt("src." + k) }), at: spot });
+}
+
+// quầy nước ép (gói B): Coral chỉ từng bước theo chỗ đang sáng (máy xay, chặt dừa, đồ trang trí…)
+function juiceGuide(k, d, base, at) {
+  const S = JB.JSPOTS, b = { ...base, ring: true, at: at(S[k === "binB" ? "bin" : k]) };
+  if (k === "glass") return guide.say({ ...b, text: gt("cup", { d }) });
+  if (k === "coconut") return guide.say({ ...b, text: gt("nut", { d }) });
+  if (k === "pine") return guide.say({ ...b, text: jt("g.pine", { d }) });
+  if (k === "cup") return guide.say({ ...b, text: jt("g.chop", { n: CHOPS - ((cup && cup.cuts) || 0) }) });
+  if (BLENDED.includes(k)) return guide.say({ ...b, text: jt("g.blendIn", { p: tr("parts." + k), s: jt("g.src." + k) }) });
+  if (k === "blender") return guide.say({ ...b, text: blender.q ? jt("g.pourB") : jt("g.hold") });
+  if (DECOS.includes(k)) return guide.say({ ...b, text: jt("g.deco", { x: jt("deco." + k) }) });
+  if (k === "bin") return guide.say({ ...b, text: cup ? gt("bin") : jt("g.binB") });
+  return guide.say({ ...b, text: tr("g.part", { p: tr("parts." + k), s: jt("g.src." + k) }) });
 }
 
 // ---------- trang Cách chơi (mở từ Menu) ----------
@@ -301,6 +352,7 @@ function highlights() {
   if (!front) return null;
   const want = need(front);
   if (asking(front)) return null;
+  if (JUICE) return juiceHL(front);
   const source = (id) => { const d = DRINKS[id]; return d.cup === "hot" ? "mug" : d.cup === "iced" ? "icedCup" : d.cup === "glass" ? "glass" : d.parts[0]; };
   if (!cup) return [source(want[0])];
   if (want.includes(drinkOf(cup))) return null;                     // cầm đúng món rồi: chạm khách để giao
@@ -309,6 +361,19 @@ function highlights() {
   if (!fit) return ["bin"];
   const miss = fit.parts.filter((p) => !cup.parts.includes(p));
   return miss.length ? miss : null;
+}
+
+// quầy nước ép: bước kế tiếp cho khách đầu hàng (lấy ly / trái → cho trái vào máy xay → giữ nút xay → rót → đá, chanh dây → đồ trang trí)
+function juiceHL(front) {
+  const id = need(front)[0], d = DRINKS[id];
+  if (blender.holding) return ["blender"];
+  if (!cup) return [d.cup === "glass" ? "glass" : d.cup === "nut" ? "coconut" : "pine"];
+  if (CHOP_CUPS[cup.cup] && !cup.parts.length) return d.cup === cup.cup ? ["cup"] : ["bin"];
+  if (drinkOf(cup) === id) return decoOk(front.deco, cup.deco) ? null : [front.deco];
+  if (cup.cup !== d.cup || !cup.parts.every((p) => d.parts.includes(p))) return ["bin"];
+  const miss = d.parts.filter((p) => !cup.parts.includes(p)), m = miss.find((p) => BLENDED.includes(p));
+  if (m) return blender.fruit === m ? ["blender"] : blender.fruit ? ["bin"] : [m];
+  return miss.length ? [miss[0]] : null;
 }
 
 // ---------- chạm ----------
@@ -343,21 +408,74 @@ cv.addEventListener("pointerdown", (e) => {
     return;
   }
 });
-// quầy nước ép: ly cao, giỏ dừa, xoài / dưa hấu / đá, giỏ rác
+// quầy nước ép (gói B): dọn dẹp + vỏ sò trước, rồi giỏ rác, khay trang trí, máy xay, ly cao, dừa / dứa (chặt 3 nhát), trái cây, đá, chanh dây
+const BL0 = () => ({ fruit: null, q: null, holding: false, t0: 0 });
 function juiceTap(x, y) {
-  const S = JB.JSPOTS;
-  if (hit(S.bin, x, y)) { if (cup) { cup = null; toss(); toast(tr("tossed")); } return; }
+  const S = JB.JSPOTS, now = performance.now(), m = menu();
+  if (shift.spill && hit(JB.SPILL_RECT, x, y)) { shift.spill = null; JB.tidySound(); toast(jt("tidy")); return; }
+  const ri = shift.rings.findIndex((r) => hit(JB.ringRect(r.x), x, y));
+  if (ri >= 0) { shift.rings.splice(ri, 1); JB.tidySound(); toast(pick(jt("wiped"))); return; }
+  const si = shift.shells.findIndex((sh) => hit(JB.shellRect(sh), x, y));
+  if (si >= 0) {
+    const sh = shift.shells.splice(si, 1)[0]; shift.shellN++; if (sh.rare) shift.rareN++;
+    SND.play(sh.rare ? "sparkle" : "pop"); toast(sh.rare ? jt("rare") : jt("shell", { n: shift.shellN })); lastHud = ""; updateHud(); return;
+  }
+  if (hit(S.bin, x, y)) {
+    if (cup) { cup = null; toss(); toast(tr("tossed")); }
+    else if (blender.fruit && !blender.holding) { blender = BL0(); toss(); toast(jt("binB")); }
+    return;
+  }
+  if (SHIFT.level >= DECO_FROM) for (const k of DECOS) if (hit(S[k], x, y)) {
+    if (!cup) return toast(tr("noCup"));
+    cup = { ...cup, deco: k }; SND.play("pop"); updateHud(); return;
+  }
+  if (hit(S.blender, x, y)) return blenderTap(now);
   if (hit(S.glass, x, y)) { if (cup) return toast(tr("hasCup")); cup = { cup: "glass", parts: [] }; take("glass"); updateHud(); return; }
-  if (hit(S.coconut, x, y)) { if (cup) return toast(tr("hasCup")); cup = { cup: "nut", parts: ["coconut"] }; take("iced"); updateHud(); return; }
-  for (const part of JB.JUICE_PARTS) if (hit(S[part], x, y)) {
+  if (cup && CHOP_CUPS[cup.cup] && !cup.parts.length && hit(S.cup, x, y)) {   // chặt dừa / dứa: 3 nhát là mở nắp
+    cup = { ...cup, cuts: (cup.cuts || 0) + 1 }; JB.chopSound();
+    if (cup.cuts >= CHOPS) { cup.parts = [CHOP_CUPS[cup.cup]]; SND.play("pop", { at: 0.15 }); }
+    updateHud(); return;
+  }
+  for (const [k, c] of [["coconut", "nut"], ["pine", "pine"]]) if (m.includes(k) && hit(S[k], x, y)) {
+    if (cup) return toast(tr("hasCup"));
+    cup = { cup: c, parts: [], cuts: 0 }; take("iced"); updateHud(); return;
+  }
+  for (const f of BLENDED) if (hit(S[f], x, y)) {   // trái cây vào máy xay
+    if (blender.fruit) return toast(jt("blenderFull", { p: tr("parts." + blender.fruit) }));
+    blender = { ...BL0(), fruit: f, chop: f, chopUntil: now + 500 }; JB.chopSound(); messy(f); return;
+  }
+  for (const part of DIRECT) if ((part === "ice" || m.includes(part)) && hit(S[part], x, y)) {   // đá, chanh dây cho thẳng vào ly
     const r = addPart(cup, part);
     if (!r.ok) return toast(r.why === "twice" ? tr("twice", { p: tr("parts." + part) }) : r.why === "plate" ? tr("hasCup") : tr(r.why));
-    const base = part === "ice" ? 500 : 800, ms = pourMs(base, fx);
-    pour = { part, cup: r.cup, until: performance.now() + ms };
-    if (part === "ice") partSound("ice"); else JB.chopSound();
+    pour = { part, cup: r.cup, until: now + pourMs(500, fx) };
+    if (part === "ice") partSound("ice"); else { JB.chopSound(); messy(part); }
     return;
   }
 }
+// cứ vài lần lấy trái cây thì một trái lăn ra quầy (xếp lại cho gọn; không phạt gì)
+function messy(kind) { if (++shift.takes % MESSY_EVERY === 0 && !shift.spill && !tut) shift.spill = { kind: kind === "melon" ? "melon" : "mango" }; }
+// máy xay: có trái chưa xay thì nhấn giữ để xay (thả tay ở cuối cv pointerup); xay xong thì chạm để rót vào ly cao đang cầm
+function blenderTap(now) {
+  if (blender.q) {
+    if (!cup) return toast(jt("needGlass"));
+    if (cup.cup !== "glass") return toast(tr("hasCup"));
+    const r = addPart(cup, blender.fruit);
+    if (!r.ok) return toast(r.why === "twice" ? tr("twice", { p: tr("parts." + blender.fruit) }) : tr(r.why));
+    const ms = 700;
+    pour = { part: blender.fruit, from: "blender", ms, cup: { ...r.cup, bad: (cup.bad || 0) + (blender.q === "smooth" ? 0 : 1) }, until: now + ms };
+    blender = BL0(); JB.pourSound(); return;
+  }
+  if (!blender.fruit) return toast(jt("blenderEmpty"));
+  blender.holding = true; blender.t0 = now; JB.blendSound();
+}
+function releaseBlend() {
+  if (!blender.holding) return;
+  blender.holding = false;
+  const q = blendZone(blendAt(performance.now() - blender.t0));
+  if (!q) { toast(jt("holdMore")); return; }
+  blender.q = q; toast(jt("q." + q)); if (q === "smooth") SND.play("sparkle");
+}
+if (JUICE) { addEventListener("pointerup", releaseBlend); addEventListener("pointercancel", releaseBlend); cv.addEventListener("contextmenu", (e) => e.preventDefault()); }
 // ông Fisher kể chuyện: mỗi câu một khung (mặt ông + tên), chạm "Dạ…" để nghe tiếp; trong lúc nghe mọi thứ dừng.
 // Kể xong ông gọi một ly (câu cuối), giờ chờ tính từ lúc này.
 let chat = null;
@@ -376,6 +494,8 @@ function serve(gst) {
   if (!cup || pour) { toast(tr("tapOrder", { d: need(gst).map((id) => tr("drinks." + id)).join(" + ") })); return; }
   const id = drinkOf(cup), i = gst.order.findIndex((o, k) => o === id && !gst.got[k]);
   if (i < 0) { gst.oops = shift.sec + 1.6; SND.play("err"); toast(pick(tr("wrong"))); return; }
+  if (JUICE && !decoOk(gst.deco, cup.deco)) { gst.oops = shift.sec + 1.6; SND.play("err"); toast(jt("needDeco", { x: jt("deco." + gst.deco) })); return; }
+  const bad = (JUICE && !gst.fisher && cup.bad) || 0;   // lớp xay chưa mịn: bớt 1 tim tip
   const got = DRINKS[id].price + perItem(fx);   // cốc in logo: thêm xu mỗi món
   gst.got[i] = true; cup = null; shift.earned += got;
   SND.play("coin");
@@ -384,7 +504,8 @@ function serve(gst) {
   floats.push({ s: "+" + got, x: cx, y: FLOOR - H - 18, t0, col: "#ffd86b" });
   const left = need(gst);
   if (left.length) { toast(tr("oneMore", { d: tr("drinks." + left[0]) })); updateHud(); return; }
-  const tip = tipWith(hearts(gst), fx);   // hũ tip to: tip gấp đôi
+  const tip = tipWith(JUICE ? tipAfterBlend(hearts(gst), bad) : hearts(gst), fx);   // hũ tip to: tip gấp đôi
+  if (JUICE && shift.rings.length < 3) shift.rings.push({ x: 128 + Math.round(shift.sr() * 160) });   // ly để lại vết nước trên quầy
   shift.served.push({ items: gst.order, tip });
   if (tut) tutPraise = true;
   gst.state = "out"; gst.tip = tip; shift.earned += tip;
@@ -405,7 +526,8 @@ function updateHud() {
     const waiting = inLine().some((x) => x.state === "wait");
     const c = pour ? pour.cup : cup;
     const H = (k) => JUICE && tr("j." + k) != null ? tr("j." + k) : tr(k);
-    if (c && c.cup === "plate") hint = tr("hPlate", { c: tr("drinks." + drinkOf(c)) });
+    if (JUICE) hint = juiceHint(c, waiting);
+    else if (c && c.cup === "plate") hint = tr("hPlate", { c: tr("drinks." + drinkOf(c)) });
     else if (c && c.cup === "nut") hint = jt("hNut", { c: tr("drinks.coconut") });
     else if (c) { const id = drinkOf(c); hint = c.parts.length ? tr("hCup", { c: id ? tr("drinks." + id) : [tr("cups." + c.cup), ...c.parts.map((p) => tr("parts." + p))].join(" + ") }) : H("hEmpty"); }
     else if (JUICE && inLine().some((x) => x.state === "wait" && asking(x))) hint = jt("hFisher");
@@ -413,11 +535,24 @@ function updateHud() {
     else hint = shift.closing ? H("hClosing") : H("hIdle");
   }
   if (tut) hint = "";   // Mira đang hướng dẫn: không cần dòng gợi ý
-  const key = [save.day, done, total, save.coins + today, hint, getLang()].join("|");
+  const key = [save.day, done, total, save.coins + today, hint, getLang(), JUICE && shift ? shift.shellN + ":" + shift.arrived : ""].join("|");
   if (key === lastHud) return; lastHud = key;
-  $("clock").innerHTML = `${SHIFT ? tr("shiftN", { n: save.day }) : tr("day", { n: save.day })} <small>${tr("guestsN", { a: done, b: total })}</small>`;
+  const extra = JUICE && shift ? `${hhmm(clockOf(shift.arrived, shift.total))} · ` : "";
+  const shells = JUICE && shift && shift.shellN ? ` · <img class="shell-i" src="${JB.shellIconURL()}" alt="">${shift.shellN}` : "";
+  $("clock").innerHTML = `${SHIFT ? tr("shiftN", { n: save.day }) : tr("day", { n: save.day })} <small>${extra}${tr("guestsN", { a: done, b: total })}${shells}</small>`;
   $("coinN").textContent = save.coins + today;
   $("hint").hidden = !hint; $("hint").textContent = hint;
+}
+const hhmm = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+function juiceHint(c, waiting) {
+  if (blender.holding) return jt("hHolding");
+  if (c && CHOP_CUPS[c.cup] && !c.parts.length) return jt("hChop", { n: CHOPS - (c.cuts || 0) });
+  if (c && c.cup !== "glass") return jt("hNut", { c: tr("drinks." + drinkOf(c)) });
+  if (c) { const id = drinkOf(c); return c.parts.length ? tr("hCup", { c: id ? tr("drinks." + id) : [tr("cups.glass"), ...c.parts.map((p) => tr("parts." + p))].join(" + ") }) : blender.q ? jt("hPourB") : jt("hEmpty"); }
+  if (inLine().some((x) => x.state === "wait" && asking(x))) return jt("hFisher");
+  if (waiting) return blender.q ? jt("hPourB") : jt("hNoCup");
+  if (shift.closing) return jt("hClosing");
+  return shift.shells.length ? jt("hShells") : shift.rings.length || shift.spill ? jt("hTidy") : jt("hIdle");
 }
 function translate() {
   document.documentElement.lang = getLang();
@@ -438,7 +573,7 @@ const PART_KEY = { shot: "rShot", milk: "rMilk", ice: "rIce", tea: "rTea", cocoa
 const J_PART = { mango: "j.rMango", melon: "j.rMelon", ice: "j.rIce" };
 function recipeHtml() {
   return `<div class="recipes${menu().length > 6 ? " many" : ""}">${menu().map((id) => {
-    const d = DRINKS[id], parts = d.cup === "nut" ? [tr("j.rNut")] : d.cup === "glass" ? [tr("j.rGlass"), ...d.parts.map((p) => tr(J_PART[p]))] : d.cup === "plate" ? [tr("rCase")] : [d.cup === "hot" ? tr("rMug") : tr("rIced"), ...d.parts.map((p) => tr(PART_KEY[p]))];
+    const d = DRINKS[id], parts = JUICE ? [jt("rec." + id)] : d.cup === "nut" ? [tr("j.rNut")] : d.cup === "glass" ? [tr("j.rGlass"), ...d.parts.map((p) => tr(J_PART[p]))] : d.cup === "plate" ? [tr("rCase")] : [d.cup === "hot" ? tr("rMug") : tr("rIced"), ...d.parts.map((p) => tr(PART_KEY[p]))];
     return `<div class="px"><canvas width="24" height="28" data-icon="${id}"></canvas>${tr("drinks." + id)}<small>${parts.join(" + ")}</small><small>${d.price} ${tr("coins").toLowerCase()}</small></div>`;
   }).join("")}</div>`;
 }
@@ -457,6 +592,7 @@ function shiftOver() {
   const s = summary(shift.served);
   toast(tr("shiftDone")); SND.play("win");
   const msg = { type: "lumis-cafe:shift", served: s.served, sales: s.sales, tips: s.tips };
+  if (JUICE) Object.assign(msg, { shells: shift.shellN, rare: shift.rareN });   // vỏ sò nhặt lúc vắng (gói B), Fashionista đếm vào ván
   setTimeout(() => { if (parent !== window) parent.postMessage(msg, location.origin === "null" ? "*" : location.origin); else window.__shiftResult = msg; }, 1200);
 }
 function showOpen() {
