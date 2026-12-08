@@ -59,7 +59,8 @@ export const CATALOG = SLOTS.flatMap((s) => Object.entries(s.set).map(([id, it])
 export const item = (slot, id) => SLOT[slot] && SLOT[slot].set[id];
 // khung cắt ghi theo toạ độ gốc, đổi sang điểm ảnh thật theo dáng hiện tại
 export function cropFor(slot, look) {
-  let c = SLOT[slot].crop;
+  const own = look && look[slot] && item(slot, look[slot].id);
+  let c = (own && own.crop) || SLOT[slot].crop;                     // món có khung riêng (kẹp tóc cài bên trái...)
   if (c === "tie") { const h = hair[look && look.hair && look.hair.id] || hair.long, [x, y] = h.ties[0]; c = [x - 14, y - 14, 28, 28]; }
   const P = [[c[0], c[1]], [c[0] + c[2], c[1]], [c[0], c[1] + c[3]], [c[0] + c[2], c[1] + c[3]]].map(([x, y]) => XF.fwd(x, y));
   const x0 = Math.min(...P.map((p) => p[0])), x1 = Math.max(...P.map((p) => p[0])), y0 = P[0][1], y1 = P[3][1];

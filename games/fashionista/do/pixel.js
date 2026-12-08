@@ -38,15 +38,17 @@ function parse(grids, key) {
 
 // điểm (x, y) toạ độ gốc -> vị trí trên xương tay (đoạn, t, lệch vuông góc), rồi dựng lại trên xương khác
 function onBone(p, bone) {
+  // chỉ nhận đoạn mà điểm chiếu vuông góc rơi vào (đầu vai, đầu cổ tay để hở); vùng ngoài khuỷu khi tay gập thì bỏ,
+  // để tay áo không phình cục ở khuỷu
   let best = null;
   for (let s = 0; s < 2; s++) {
-    const a = bone[s], b = bone[s + 1], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy;
-    const t = ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2, L = Math.sqrt(L2);
-    const tc = Math.max(0, Math.min(1, t)), dx = p[0] - (a[0] + vx * tc), dy = p[1] - (a[1] + vy * tc), d2 = dx * dx + dy * dy;
+    const a = bone[s], b = bone[s + 1], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy, L = Math.sqrt(L2);
+    const t = ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2;
+    if (s === 0 ? t > 1 : t < 0) continue;
     const off = ((p[0] - a[0]) * -vy + (p[1] - a[1]) * vx) / L;
-    if (!best || d2 < best.d2) best = { s, t, off, d2 };
+    if (!best || Math.abs(off) < Math.abs(best.off)) best = { s, t, off, d2: off * off };
   }
-  return best;
+  return best || { d2: 1e9 };
 }
 function fromBone({ s, t, off }, bone) {
   const a = bone[s], b = bone[s + 1], vx = b[0] - a[0], vy = b[1] - a[1], L = Math.hypot(vx, vy);
@@ -91,7 +93,7 @@ export function pixelItem(def) {
       for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
         let [x, y] = XF.inv(X + 0.5, Y + 0.5); if (x < -50) continue;
         const right = x > 36; if (right) x = 72 - x;
-        const b = onBone([x, y], ARM); if (b.d2 > 64) continue;
+        const b = onBone([x, y], ARM); if (b.d2 > 81) continue;
         const [bx, by] = fromBone(b, ARM0), [X0, Y0] = LINA(bx, by);
         const fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));          // tay phải đã soi gương sang trái ở trên
         if (fs) (right ? R : L).push([Y * W + X, right ? [fs[0], DIM[fs[1]]] : fs]);
