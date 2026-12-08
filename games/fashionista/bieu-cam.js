@@ -56,6 +56,10 @@ export const EYES = {
     "BkkkkkkB", "BkkWkkkB", "BSSSSSSB", ".SSSSSS.", ".BLLLLB.", "..BBBB.."] },
 };
 // ---------- lông mày (6 rộng × 4 cao, nằm dưới mái nên hay bị tóc che một phần) ----------
+// mặt nam cho NPC (08/12): mắt thấp, không mi cong; maleExpr đổi mắt/mày thường sang bản nam, bỏ má hồng
+EYES.male = { vi: "Mắt nam", npc: true, rows: [
+  "........", "........", "gggggggg", "gUUUUUUg", "BkDDWWkB", "BkDDWWkB",
+  "BkDDDDkB", "BkSSSSkB", ".BLLLLB.", "..BBBB..", "........", "........"] };
 export const BROWS = {
   normal: { vi: "Bình thường", rows: ["......", "......", ".bbbb.", "......"] },
   up: { vi: "Nhướn", rows: ["......", ".bbbb.", "......", "......"] },
@@ -63,6 +67,7 @@ export const BROWS = {
   worried: { vi: "Chau (đầu mày nhướn)", rows: ["......", "...bbb", ".bbb..", "bb...."] },
   flat: { vi: "Phẳng thấp", rows: ["......", "......", "......", ".bbbbb"] },
   none: { vi: "Không vẽ", rows: [] },
+  male: { vi: "Mày nam", npc: true, rows: ["......", "......", "bbbbbb", ".bbbbb"] },
 };
 // ---------- miệng (8 rộng, tối đa 4 cao, giữa mặt) ----------
 // l nét môi · o trong miệng · q lưỡi · w răng · t nước dãi · up: nhích lên để khỏi chạm cằm
@@ -280,6 +285,15 @@ export const EXPRESSION = Object.fromEntries(EXPRESSIONS.map((e) => [e.k, e]));
 
 // ---------- vẽ ----------
 // gọi thay cho mặt mặc định khi look có expr. Phần "dưới tóc" vẽ ngay, dấu hiệu trên đầu vẽ đè tóc qua over().
+const MALE_EYES = { normal: "male", sparkle: "male" };
+export function maleExpr(expr) {
+  const ex = typeof expr === "string" ? EXPRESSION[expr] || EXPRESSION.neutral : { ...EXPRESSION.neutral, ...(expr || {}) };
+  const out = { ...ex, extras: [...new Set([...(ex.extras || []), "noBlush"])] };
+  out.eyes = MALE_EYES[ex.eyes || "normal"] || ex.eyes;
+  if (ex.eyesR) out.eyesR = MALE_EYES[ex.eyesR] || ex.eyesR;
+  if (!ex.brows || ex.brows === "normal") out.brows = "male";
+  return out;
+}
 export function drawFace(cv, { eye, skin, hair }, expr) {
   const ex = typeof expr === "string" ? EXPRESSION[expr] || EXPRESSION.neutral : { ...EXPRESSION.neutral, ...expr };
   const [ecx, ecy] = XF.fwd(27.4, 34.6), [, mcy] = XF.fwd(36, 42.7), [hx] = XF.fwd(36 - 16.6, 30), [, ty] = XF.fwd(36, 12);

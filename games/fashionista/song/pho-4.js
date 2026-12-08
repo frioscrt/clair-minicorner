@@ -353,5 +353,5 @@ const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, 
 export const DRIFT_KEEPER = { ...BLANK, skin: "#a86a48", eye: "#3a2a1a", hair: { id: "layeredLong", color: "#2a1a14" },
   dress: { id: "offShoulderDress", colors: ["#c9734a"] }, shoes: { id: "espadrilles" }, necklace: { id: "layered" }, earrings: { id: "hoop" }, bracelet: { id: "stacked" } };
 // Kiki ở SANDY TOES
-export const SANDY_KEEPER = { ...BLANK, skin: "#f0c8a8", eye: "#3f6a6a", hair: { id: "sideBraid", color: "#c9803a" },
+export const SANDY_KEEPER = { ...BLANK, tall: "lo", skin: "#f0c8a8", eye: "#3f6a6a", hair: { id: "sideBraid", color: "#c9803a" },
   dress: { id: "smockedDress", colors: ["#9fc7c0"] }, shoes: { id: "moccasins" }, hat: { id: "sunhat" }, bracelet: { id: "beaded" } };

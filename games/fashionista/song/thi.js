@@ -31,7 +31,7 @@ const L = (o) => ({ ...BASE, ...o });
 // 5 đối thủ, mạnh dần. prize: loại đồ giới hạn tặng khi thắng lần đầu.
 export const RIVALS = [
   { id: "coco", pts: 20, stat: "sweet", name: "Coco", style: "cute", theme: "picnic", coins: 80, prize: "seasonal",
-    look: L({ skin: "#ffe9dc", eye: "#e0485e", hair: { id: "twintail", color: "#ff9fc0" },
+    look: L({ tall: "lo", skin: "#ffe9dc", eye: "#e0485e", hair: { id: "twintail", color: "#ff9fc0" },
       dress: { id: "babydoll", colors: ["#ffd6e2"] }, socks: { id: "frilled" }, shoes: { id: "slides", colors: ["#ff9fb8"] }, bow: { id: "big", colors: ["#ff7aa0"] } }),
     tag: { en: "Sweet as candy. Has 40k followers.", vi: "Ngọt như kẹo. Có 40 nghìn người theo dõi." } },
   { id: "nina", pts: 26, stat: "sweet", name: "Nina", style: "boho", theme: "beach", coins: 100, prize: "seasonal",
@@ -40,7 +40,7 @@ export const RIVALS = [
       hat: { id: "sunhat" }, earrings: { id: "dangle" }, bracelet: { id: "beaded" }, bag: { id: "rattan" } }),
     tag: { en: "Travels the coast with a rattan bag and a ukulele.", vi: "Đi khắp bờ biển với cái túi mây và cây ukulele." } },
   { id: "vivi", pts: 30, stat: "chic", name: "Vivi", style: "office", theme: "interview", coins: 120, prize: "fantasy",
-    look: L({ skin: "#ffe1cf", eye: "#33416e", hair: { id: "bob", color: "#2c2638" },
+    look: L({ tall: "hi", skin: "#ffe1cf", eye: "#33416e", hair: { id: "bob", color: "#2c2638" },
       top: { id: "blazer", colors: ["#3d4f86"] }, skirt: { id: "pencil", colors: ["#2b2230"] }, socks: { id: "sheerTights" }, shoes: { id: "ballet", colors: ["#2b2230"] },
       earrings: { id: "pearlStud" }, necklace: { id: "pearl" }, glasses: { id: "halfRim" }, bag: { id: "satchel" } }),
     tag: { en: "Fashion editor. Has a spreadsheet for her outfits.", vi: "Biên tập viên thời trang. Có cả bảng tính cho đồ mặc." } },
@@ -50,7 +50,7 @@ export const RIVALS = [
       earrings: { id: "gemStud" }, necklace: { id: "chokerCharm" }, clip: { id: "star" }, bracelet: { id: "chainB" } }),
     tag: { en: "Glitter, chains and platform boots. Never sleeps.", vi: "Kim tuyến, dây xích, bốt đế cao. Không bao giờ ngủ." } },
   { id: "bella", pts: 38, stat: "chic", name: "Bella", style: "elegant", theme: "wedding", coins: 160, prize: "halloween",
-    look: L({ skin: "#fff1e8", eye: "#8a4a7a", hair: { id: "bunLow", color: "#e9c27a" },
+    look: L({ tall: "hi", skin: "#fff1e8", eye: "#8a4a7a", hair: { id: "bunLow", color: "#e9c27a" },
       dress: { id: "laceDress", colors: ["#fff6ea"] }, socks: { id: "laceCovers" }, shoes: { id: "ribbonHeels", colors: ["#fff6ea"] },
       hat: { id: "fascinator", colors: ["#ffd6e2"] }, earrings: { id: "drop" }, necklace: { id: "pearl" }, bracelet: { id: "pearlB" }, other: { id: "glovesShort", colors: ["#fff6ea"] } }),
     tag: { en: "Port Lumi's It Girl. Undefeated… so far.", vi: "It Girl của Port Lumi. Chưa thua ai… cho tới giờ." } },
@@ -73,7 +73,7 @@ export const ZONE_RIVALS = [
   // phiên 3.6b: đối thủ khu Glass Office (tên Claude đặt tạm, chờ Clair). Khác Vivi (office, phỏng vấn, Chic): street sang trọng
   // của dân start-up hay bay công tác, đề Du lịch (chưa đối thủ nào ra đề này), đòi Cool.
   { id: "celeste", pts: 36, zone: "goffice", lv: 4, stat: "cool", name: "Celeste", style: "street", theme: "travel", coins: 150, prize: "halloween", fans: 250,
-    look: L({ skin: "#f3d2b8", eye: "#3a3a5a", hair: { id: "sideBob", color: "#2c2638" },
+    look: L({ tall: "hi", skin: "#f3d2b8", eye: "#3a3a5a", hair: { id: "sideBob", color: "#2c2638" },
       top: { id: "bomber", colors: ["#2b2230"] }, skirt: { id: "utilitySkirt", colors: ["#c8c8d8"] }, shoes: { id: "biker", colors: ["#2b2230"] },
       earrings: { id: "climber" }, bracelet: { id: "leather" }, glasses: { id: "sunClassic" }, bag: { id: "sling" } }),
     tag: { en: "Glass Office start-up founder. Three cities a week, one carry-on.", vi: "Sáng lập start-up ở Glass Office. Một tuần ba thành phố, một vali xách tay." } },

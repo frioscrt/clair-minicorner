@@ -105,7 +105,7 @@ import { DRINKS, drinkOf, addPart, tipFor, rng, pickOrder, summary, menuOf, buy,
 import { JUICE_MENU, PACE as J_PACE, TIP_STEPS as J_TIPS, WALK as J_WALK, FISHER_AT, FISHER_TIP, fisherTalk, fisherOrder, levelOf as juiceLevel } from "./nuoc-ep.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang, useLang } from "./chu.js";
-import { miraPic, linaPic, randomLook, guestPic, W, H } from "./nguoi.js";
+import { miraPic, linaPic, randomLook, guestPic, W, H, MIRA_DY } from "./nguoi.js";
 import { CORNER, pourMs, waitedWith, tipWith, perItem, withBonus } from "./goc.js";
 import { cornerOf, decorOf, effects } from "../chung/goc-tiem.js";
 import { openCorner } from "../chung/goc-tiem-ui.js";
@@ -235,7 +235,7 @@ const faces = {};
 function faceOf(k, src) {   // mặt cắt từ hình đứng (khung 72 × 144)
   if (faces[k]) return faces[k];
   const f = faces[k] = document.createElement("canvas"); f.width = f.height = 44;
-  f.getContext("2d").drawImage(src(), 13, 14, 44, 44, 0, 0, 44, 44);
+  f.getContext("2d").drawImage(src(), 13, 14 + (k === "mira" ? MIRA_DY : 0), 44, 44, 0, 0, 44, 44);   // Mira thấp hơn Lina
   return f;
 }
 const miraFace = () => JUICE ? faceOf("coral", () => JB.coralPic()) : faceOf("mira", () => miraPic("happy"));

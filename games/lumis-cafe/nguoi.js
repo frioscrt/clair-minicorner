@@ -1,6 +1,6 @@
 // Người trong quán: Mira (chủ quán, người chơi vào vai) và khách. Vẽ bằng drawLina của Fashionista (khung 72 × 144),
 // chỉ mượn cách vẽ, không đọc ván Fashionista. Mira mặc bộ đồ mùa xuân của Mira bên Fashionista, thêm tạp dề.
-import { drawLina, CATALOG, SKINS } from "../fashionista/lina-hd.js";
+import { drawLina, CATALOG, SKINS, rowFor, headDy } from "../fashionista/lina-hd.js";
 import { NPCS } from "../fashionista/song/npc.js";
 import { W, H } from "../fashionista/hd.js";
 export { W, H };
@@ -14,8 +14,8 @@ export function miraLook() {
 }
 
 // tạp dề kem viền hồng vẽ đè lên hình (toạ độ khung 72 × 144)
-function apron(buf) {
-  const put = (x, y, c) => { const i = (y * W + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
+function apron(buf, m = (y) => y) {   // m: đổi hàng thân Lina sang thân người mặc (Mira thấp hơn Lina, rowFor ở lina-hd.js)
+  const put = (x, y0, c) => { const y = m(y0), i = (y * W + x) * 4; buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
   const CR = [255, 250, 240], PK = [255, 143, 171], IN = [90, 58, 74], SH = [240, 226, 214];
   const top = 60, waist = 72, hem = 100;
   for (let y = top; y <= hem; y++) {
@@ -41,17 +41,19 @@ function toCanvas(buf) {
 // hình Mira với một biểu cảm (nhớ hình theo biểu cảm)
 export function miraPic(expr = null) {
   const k = "mira:" + expr;
-  if (!cache.has(k)) { const buf = drawLina(expr ? { ...miraLook(), expr } : miraLook()); apron(buf); cache.set(k, toCanvas(buf)); }
+  if (!cache.has(k)) { const buf = drawLina(expr ? { ...miraLook(), expr } : miraLook()); apron(buf, rowFor(miraLook())); cache.set(k, toCanvas(buf)); }
   return cache.get(k);
 }
-export const miraBuf = (expr = null) => { const b = drawLina(expr ? { ...miraLook(), expr } : miraLook()); apron(b); return b; };
+export const miraBuf = (expr = null) => { const b = drawLina(expr ? { ...miraLook(), expr } : miraLook()); apron(b, rowFor(miraLook())); return b; };
+// khung mặt Mira dời xuống bao nhiêu hàng so với Lina (Mira thấp hơn Lina)
+export const MIRA_DY = headDy(miraLook());
 
 // Lina đi làm thêm (Fashionista 3.3c): giữ tóc, da, mắt của Lina, mặc đồng phục quán (bộ của Mira) + tạp dề
 export function linaPic(face, expr = null) {
   const k = "lina:" + expr;
   if (!cache.has(k)) {
     const f = face || {}, base = miraLook();
-    const lk = { ...base, skin: f.skin || base.skin, eye: f.eye || base.eye, hair: f.hair && f.hair.id ? f.hair : base.hair };
+    const lk = { ...base, skin: f.skin || base.skin, eye: f.eye || base.eye, hair: f.hair && f.hair.id ? f.hair : base.hair, tall: null, build: null };   // Lina giữ chiều cao của Lina, không lấy chiều cao Mira
     const buf = drawLina(expr ? { ...lk, expr } : lk); apron(buf); cache.set(k, toCanvas(buf));
   }
   return cache.get(k);

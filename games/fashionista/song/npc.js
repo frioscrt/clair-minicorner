@@ -1,5 +1,6 @@
 // NPC có giờ giấc (Mốc 4 cuộc sống). Chỉ là dữ liệu và phép tính, không vẽ gì, để kiểm bằng máy (song/kiem-gio.mjs).
 // Thêm NPC = thêm một mục vào NPCS: tên, gu (style thích), 4 bộ đồ theo mùa, bảng giờ, lời thoại hai thứ tiếng.
+// base.tall ("lo" | "hi" | "top") và base.build ("m" = dáng nam): xem TALL trong lina-hd.js. Clair duyệt danh sách chiều cao 08/12.
 // Bảng giờ viết thành danh sách: { days?, from, to, at, x }. days bỏ trống = mọi ngày (0 = thứ Hai … 6 = Chủ nhật).
 // at: "cafe" | "bench" | "sea" | "park" | "shopFront" (đứng trên phố, x là chỗ đứng) hoặc "shop" (trong cửa hàng, không đứng trên phố).
 // Ngoài các khung giờ thì NPC ở nhà, không thấy trên phố. Lỡ gặp thì hôm sau vẫn gặp, không mất gì.
@@ -19,7 +20,7 @@ const L = (o) => ({ ...BASE, ...o });
 export const NPCS = [
   {
     id: "mira", name: "Mira", likes: ["cute", "casual"],
-    base: { skin: "#f6cdb2", eye: "#7a4a2a", hair: { id: "doubleBuns", color: "#5a3428" } },
+    base: { tall: "lo", skin: "#f6cdb2", eye: "#7a4a2a", hair: { id: "doubleBuns", color: "#5a3428" } },
     looks: {
       spring: { top: { id: "striped", colors: ["#fff6ea", "#ff8fab"] }, skirt: { id: "aline", colors: ["#c98d5e"] }, socks: { id: "crew", colors: ["#ffffff"] }, shoes: { id: "maryjane", colors: ["#e0485e"] } },
       summer: { dress: { id: "sundress", colors: ["#ffd86b"] }, shoes: { id: "espadrilles" }, clip: { id: "flower" } },
@@ -35,7 +36,7 @@ export const NPCS = [
   },
   {
     id: "rose", name: "Madame Rose", likes: ["elegant", "vintage"],
-    base: { skin: "#ffe1cf", eye: "#8a4a7a", hair: { id: "bunLow", color: "#d9c9d6" }, glasses: { id: "catEye" }, necklace: { id: "pearl" } },
+    base: { tall: "hi", skin: "#ffe1cf", eye: "#8a4a7a", hair: { id: "bunLow", color: "#d9c9d6" }, glasses: { id: "catEye" }, necklace: { id: "pearl" } },
     looks: {
       spring: { dress: { id: "wrapFormal", colors: ["#8a3a5a"] }, shoes: { id: "pumps", colors: ["#3a2a3a"] } },
       summer: { dress: { id: "sheath", colors: ["#fff6ea"] }, shoes: { id: "kitten", colors: ["#c0508a"] }, hat: { id: "sunhat" } },
@@ -50,7 +51,7 @@ export const NPCS = [
   },
   {
     id: "kai", name: "Kai", likes: ["street", "sporty"],
-    base: { skin: "#b97e5a", eye: "#3a2a1a", hair: { id: "messyShort", color: "#1e1a24" }, bag: { id: "crossbody" } },
+    base: { tall: "top", build: "m", skin: "#b97e5a", eye: "#3a2a1a", hair: { id: "mSpiky", color: "#1e1a24" }, bag: { id: "crossbody" } },
     looks: {
       spring: { top: { id: "oversizedhoodie", colors: ["#3aa3b0"] }, bottom: { id: "cargoPants", colors: ["#6a6a5a"] }, shoes: { id: "chunky" }, hat: { id: "baseball", colors: ["#ffd86b"] } },
       summer: { top: { id: "tee", colors: ["#fff6ea"] }, bottom: { id: "cargoShorts", colors: ["#6a6a5a"] }, socks: { id: "crew" }, shoes: { id: "highTop" }, hat: { id: "bucket", colors: ["#3aa3b0"] } },
@@ -85,7 +86,7 @@ export const NPCS = [
   // L.5 (08/12): Wren đứng sạp vải ở Vintage Market (tờ 41). Thân hình Lina; tóc búi thấp đen (đuôi nhuộm chàm vẽ thêm ở wrenExtra), trâm gỗ, khăn cổ cam gỉ, áo lanh trắng ngà, quần ống rộng chàm, guốc gỗ
   {
     id: "wren", name: "Wren", likes: ["boho", "vintage"], zone: "vmarket",
-    base: { skin: "#b07850", eye: "#4a2e20", hair: { id: "lowBunMed", color: "#26202e" }, hat: { id: "hairStick", colors: ["#b07a40", "#4a5aa8", "#fff3e0"] } },
+    base: { tall: "hi", skin: "#b07850", eye: "#4a2e20", hair: { id: "lowBunMed", color: "#26202e" }, hat: { id: "hairStick", colors: ["#b07a40", "#4a5aa8", "#fff3e0"] } },
     looks: {
       spring: { top: { id: "oversized", colors: ["#f6eedc", "#f6eedc"] }, bottom: { id: "wideLeg", colors: ["#4a5aa8"] }, shoes: { id: "mules", colors: ["#9a6a40", "#7a4e30", "#c98d5e"] }, other: { id: "scarf", colors: ["#c9603a", "#f2b48a"] } },
       summer: { top: { id: "oversized", colors: ["#f6eedc", "#f6eedc"] }, bottom: { id: "culottes", colors: ["#4a5aa8"] }, shoes: { id: "mules", colors: ["#9a6a40", "#7a4e30", "#c98d5e"] }, other: { id: "scarf", colors: ["#c9603a", "#f2b48a"] } },
@@ -129,7 +130,7 @@ export const NPCS = [
   // phiên 3.6a: bạn mới ở Glass Office (mở cấp 4), tên Claude đặt tạm. Làm PR cho nhãn hàng trong toà Lumi Tower (3.6b: nhãn hàng gửi hộp quà).
   {
     id: "audrey", name: "Audrey", likes: ["office", "elegant"], zone: "goffice",
-    base: { skin: "#e8b896", eye: "#4a5a8a", hair: { id: "sideBob", color: "#2a2030" }, earrings: { id: "pearlStud" }, bag: { id: "handbag", colors: ["#ffc2d1"] } },
+    base: { tall: "hi", skin: "#e8b896", eye: "#4a5a8a", hair: { id: "sideBob", color: "#2a2030" }, earrings: { id: "pearlStud" }, bag: { id: "handbag", colors: ["#ffc2d1"] } },
     looks: {
       spring: { top: { id: "blazer", colors: ["#c9b6ff"] }, skirt: { id: "pencil", colors: ["#4a5a8a"] }, shoes: { id: "pointed" } },
       summer: { dress: { id: "sheath", colors: ["#bfe8ff"] }, shoes: { id: "mules" }, glasses: { id: "halfRim" } },
@@ -149,7 +150,7 @@ export const NPCS = [
   // phiên 3.7a: bạn mới ở Neon Y2K (mở cấp 5), tên Claude đặt tạm. DJ nghiệp dư, sống về đêm (3.7b: sân khấu sự kiện đêm).
   {
     id: "roxy", name: "Roxy", likes: ["y2k", "street"], zone: "neon",
-    base: { skin: "#d9a07a", eye: "#7a4ab8", hair: { id: "wolf", color: "#c9b6ff" }, earrings: { id: "hoop" }, necklace: { id: "chokerPlain", colors: ["#5a3a4a"] }, clip: { id: "star" } },
+    base: { tall: "lo", skin: "#d9a07a", eye: "#7a4ab8", hair: { id: "wolf", color: "#c9b6ff" }, earrings: { id: "hoop" }, necklace: { id: "chokerPlain", colors: ["#5a3a4a"] }, clip: { id: "star" } },
     looks: {
       spring: { top: { id: "crop", colors: ["#ff6fae"] }, bottom: { id: "baggy", colors: ["#d8dcea"] }, shoes: { id: "platformSneakers" } },
       summer: { top: { id: "halter", colors: ["#7fe8ff"] }, skirt: { id: "mini", colors: ["#c9b6ff"] }, shoes: { id: "platformHeels" }, glasses: { id: "sunClassic" } },
