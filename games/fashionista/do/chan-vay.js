@@ -5,6 +5,7 @@ import { mask, ellipse, poly, paint, L2, union, stroke, ink } from "../dang.js";
 import { minus, ramp, dot, W, H } from "../hd.js";
 import { area, and, tint, hl, vl } from "./ao.js";
 import { WAIST, rect, btns, belt, cargo, patch } from "./quan.js";
+import { PX } from "./tu-do-px.js";
 import { tag } from "../the.js";
 
 // ---------- khuôn dựng chân váy ----------
@@ -428,17 +429,8 @@ export const skirts = {
       band(cv, c);
     },
   },
-  sheer: {
-    name: "Sheer overlay skirt", colors: ["#7c80a8", "#c8c4dc"], tags: tag("super", ["elegant", "fantasy"], ["wedding", "party"]),
-    draw(cv, [c, c2]) {
-      const inner = shape({ hem: 94, hw: 13, dip: 0.6 });
-      paint(cv, inner.m, c, { R: 4, group: "bottom", lines: folds(inner, [-0.5, 0.5], { a: 6, step: 1 }) });
-      const outer = shape({ hem: 126, hw: 18.6, bulge: 0.3, dip: 1.2 });
-      veil(cv, minus(outer.m, area((x, y) => y < 74)), c2, 0.72);
-      ink(cv, dots(outer.m, (x, y) => y > 98 && (Math.floor(x * 0.7) * 7 + Math.floor(y * 0.6) * 3) % 11 === 0), c2, 5);
-      band(cv, c);
-    },
-  },
+  sheer: { name: "Sheer overlay skirt", tags: tag("super", ["elegant", "fantasy"], ["wedding", "party"]), ...PX.sheer },   // vẽ lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
+
   // ===== Kiểu đặc biệt =====
   buttonFront: {
     name: "Button-front skirt", colors: ["#2f3556", "#c9a76a"], tags: tag("common", ["vintage", "casual"], ["picnic", "school"]),

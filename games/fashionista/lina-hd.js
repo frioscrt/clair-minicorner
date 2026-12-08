@@ -218,7 +218,7 @@ function drawRaw(look) {
   const hIds = [];
   hair.front(cv, hc, hIds, { skin: lk.skin, ex: EXPR });
   for (const id of hIds) castShadow(cv, id, { dx: 1, dy: 2, onto: [ids.head] });
-  hairShine(cv, hIds);
+  if (!hair.noShine) hairShine(cv, hIds);                                   // tóc chấm điểm ảnh (noShine) đã có sẵn bóng lóa
   ctx.hairMask = union(...cv.pieces.filter((p) => p.group === "hair").map((p) => p.m));
   // 5. đồ trên tóc, mũ sau cùng; khuyên tai đè lên lọn mai
   if (worn("tie")) wear("tie");

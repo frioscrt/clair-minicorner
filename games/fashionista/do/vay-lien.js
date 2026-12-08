@@ -5,6 +5,7 @@ import { minus, ramp, dot, W, H } from "../hd.js";
 import { legs, rect, belt } from "./quan.js";
 import { hl, vl, area, and, tint, NECK, coatM, arms, shirtCollar, roundCollar, hood, standCollar, strings, btnLines, btns, ribbon, lapels } from "./ao.js";
 import { shape, curve, scal, folds, spread, hemLine, tier, lace, bowAt, plaid, veil, dots } from "./chan-vay.js";
+import { PX } from "./tu-do-px.js";
 import { tag } from "../the.js";
 
 // ---------- khuôn dựng váy liền (Phiên 6) ----------
@@ -536,23 +537,8 @@ export const dress = {
       ribbon(cv, c3, 53, 0.75);
     },
   },
-  classicLolita: {
-    name: "Classic Lolita dress", colors: ["#3c3048", "#f6e6dc", "#c9a76a"], tags: tag("super", ["cute", "vintage", "fantasy"], ["party", "holiday"]),
-    draw(cv, [c, c2, c3]) {
-      const under = tier(cv, c2, 92, 103, 15.4, 18, { p: 2.2, a: 1.1, n: 8, group: "petti" });
-      lace(cv, under, c2, 2.6, 1.2, 2.2, "plc");
-      const { s } = frock(cv, c, { neck: NECK.sq(), sk: { hem: 96, hw: 17, bulge: 1, dip: 1.6 } });
-      paint(cv, s.m, c, { R: 6, group: "dress", lines: folds(s, spread(5, 0.75), { a: 6, hi: 4 }) });
-      tint(cv, and(s.m, area((x, y) => { const d = s.hemAt(x) - y; return (d > 1.6 && d < 3.2) || (d > 5.6 && d < 6.6); })), c2, "dress");
-      ink(cv, and(s.m, area((x, y) => { const d = s.hemAt(x) - y; return d > 1.6 && d < 3.2 && (Math.floor(x) + Math.floor(y)) % 3 === 0; })), c2, 1);
-      paint(cv, poly(mask(), [[33, 55], [39, 55], [38.4, 71], [33.6, 71]]), c2, { R: 2, group: "panel", lines: btnLines(36, [58, 62, 66], 1) });
-      arms(cv, c, { r0: 5, r1: 4.4, t: 1, puff: 1.05 });
-      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) { const [cx, cy] = onForearm([[x, 87.5]])[0]; ellipse(cuff, cx, cy, 1.5, 1.8); }
-      paint(cv, cuff, c2, { R: 1, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 1, group: "cuffR" });
-      bowAt(cv, c2, 36, 71.6, 1.1);
-      btns(cv, c3, [[36, 58], [36, 62], [36, 66]], 0.6);
-    },
-  },
+  classicLolita: { name: "Classic Lolita dress", tags: tag("super", ["cute", "vintage", "fantasy"], ["party", "holiday"]), ...PX.classicLolita },   // vẽ lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
+
   steampunkDress: {
     name: "Steampunk dress", colors: ["#5c3f30", "#c9a76a", "#2e2a2a"], tags: tag("super", ["fantasy", "vintage"], ["halloween", "party", "travel"]),
     draw(cv, [c, c2, c3]) {
@@ -595,21 +581,8 @@ export const dress = {
       paint(cv, col, c2, { R: 2, group: "collar", lines: vl(36, 50, 56, 1) });
     },
   },
-  fairyDress: {
-    name: "Fairy dress", colors: ["#f5f1fb", "#c4bbe8", "#f4bfd6"], tags: tag("super", ["fantasy", "cute"], ["party", "halloween", "wedding"]),
-    draw(cv, [c, c2, c3]) {
-      const pt = (base, n, d) => (x) => base + d * Math.abs(((((x - 36) / n) % 1) + 1) % 1 - 0.5) * 2;
-      const u = shape({ hem: 104, hw: 17, bulge: 0.5, hemFn: pt(98, 5.4, 6) });
-      paint(cv, u.m, c2, { R: 4, group: "under", lines: folds(u, spread(6, 0.8), { a: 10 }) });
-      const { s } = frock(cv, c, { body: SWEET(), sk: { hem: 96, hw: 15.6, bulge: 0.5, hemFn: pt(90, 4.6, 6) } });
-      paint(cv, s.m, c, { R: 5, group: "dress", lines: folds(s, spread(6, 0.8), { a: 6, hi: 4 }) });
-      veil(cv, minus(shape({ hem: 106, hw: 18.6, bulge: 0.5, hemFn: pt(100, 6.2, 7) }).m, area((x, y) => y < 80)), c2, 0.35);
-      paint(cv, straps(30.8, 1, 57), c, { R: 1, group: "ostrap" });
-      const fl = mask(); for (const x of [31, 36, 41]) ellipse(fl, x, 57.6, 1.4, 1.2);
-      paint(cv, fl, c3, { R: 1, group: "flower" });
-      ink(cv, dots(s.m, (x, y) => y > 76 && (Math.floor(x * 0.8) * 5 + Math.floor(y * 0.7) * 3) % 13 === 0), c3, 5);
-    },
-  },
+  fairyDress: { name: "Fairy dress", tags: tag("super", ["fantasy", "cute"], ["party", "halloween", "wedding"]), ...PX.fairyDress },   // vẽ lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
+
   witchDress: {
     name: "Witch dress", colors: ["#2e2c4e", "#6c4f98", "#d9b45a"], tags: tag("rare", ["fantasy"], ["halloween", "party"]),
     draw(cv, [c, c2, c3]) {
@@ -639,25 +612,8 @@ export const dress = {
       bowAt(cv, c2, 23, 88, 0.6); bowAt(cv, c2, 49, 88, 0.6);
     },
   },
-  fantasyDress: {
-    name: "Fantasy dress", colors: ["#fbf3e6", "#9db6e2", "#d9b45a"], tags: tag("super", ["fantasy", "elegant"], ["party", "wedding", "holiday"]),
-    draw(cv, [c, c2, c3]) {
-      const u = shape({ hem: 127, hw: 19, bulge: 0.5, dip: 1.4 });
-      paint(cv, u.m, c2, { R: 5, group: "under", lines: folds(u, spread(7, 0.82), { a: 8, hi: 4 }) });
-      ink(cv, dots(u.m, (x, y) => y > 92 && (Math.floor(x * 0.7) * 7 + Math.floor(y * 0.6) * 3) % 11 === 0), c2, 5);
-      // váy ngoài xẻ giữa, hai vạt kéo lệch sang hai bên, viền vàng
-      const o = shape({ hem: 116, hw: 19.6, bulge: 0.6, hemFn: (x) => 92 + Math.min(1, Math.abs(x - 36) / 19.6) ** 1.6 * 24 });
-      const om = minus(o.m, area((x, y) => Math.abs(x - 36) < (y - 74) * 0.36));
-      paint(cv, om, c, { R: 5, group: "over", lines: folds(o, [-0.8, -0.6, 0.6, 0.8], { a: 8, hi: 4 }) });
-      tint(cv, and(om, area((x, y) => y > o.hemAt(x) - 1.4 || Math.abs(x - 36) < (y - 74) * 0.36 + 1.2)), c3, "over");
-      frock(cv, c, { neck: NECK.sq(), sk: null, lines: [...vl(36, 57, 71, 4)] });
-      paint(cv, rect(31.5, 54.5, 40.5, 55.8), c3, { R: 1, group: "ntrim" });
-      paint(cv, poly(mask(), [[29.6, 69.6], [42.4, 69.6], [42.4, 71.6], [36, 73.6], [29.6, 71.6]]), c3, { R: 1, group: "waistT" });
-      arms(cv, c, { r0: 4.8, r1: 4.2, t: 1, puff: 1.2 });
-      const cuff = mask(); for (let x = 16.5; x <= 25.5; x += 2) { const [cx, cy] = onForearm([[x, 87.5]])[0]; ellipse(cuff, cx, cy, 1.5, 1.8); }
-      paint(cv, cuff, c2, { R: 1, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 1, group: "cuffR" });
-    },
-  },
+  fantasyDress: { name: "Fantasy dress", tags: tag("super", ["fantasy", "elegant"], ["party", "wedding", "holiday"]), ...PX.fantasyDress },   // vẽ lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
+
   // ===== từ tấm quần (Phiên 4): quần yếm, jumpsuit, quần dây đeo =====
   overalls: {
     name: "Short overalls", colors: ["#5d84c8", "#f2d36b"], overTop: true, tags: tag("common", ["casual", "cute"], ["picnic", "travel"]),
