@@ -55,7 +55,7 @@ function fromBone({ s, t, off }, bone) {
   return [a[0] + vx * t + (-vy / L) * off, a[1] + vy * t + (vx / L) * off];
 }
 
-// món vẽ tay. def = { pal: { họ: [6 màu] }, key, recolor: [họ màu cho colors[0], colors[1]...], parts: [{ mode, grid, group, side }] }
+// món vẽ tay. def = { pal: { họ: [6 màu] }, key, recolor: [họ màu cho colors[0], colors[1]...], parts: [{ mode, grid, group, side, underArm? }] }
 // trả về { colors, draw, onHand? } để gộp vào món trong do/*.js
 export function pixelItem(def) {
   const parts = def.parts.map((p) => ({ ...p, px: parse(p.grid, def.key) }));
@@ -105,6 +105,10 @@ export function pixelItem(def) {
       const [x, y] = XF.inv(X + 0.5, Y + 0.5); if (x < -50) continue;
       const [X0, Y0] = LINA(x, y), fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));
       if (fs && X0 >= 0 && X0 < W) hits.push([Y * W + X, fs]);
+    }
+    if (p.underArm) {   // váy phồng rộng hơn tay: tay trần của Lina nằm trên váy (08/12, đầm Lolita, Fantasy...)
+      const own = (i) => { const o = cv.owner[i]; return o >= 0 && /^arm[LR]$/.test(cv.pieces[o].group); };
+      for (let k = hits.length - 1; k >= 0; k--) if (own(hits[k][0])) hits.splice(k, 1);
     }
     if (p.cap && ctx) { const m = mask(); for (const [i] of hits) m[i] = 1; p.cap(cv, m, ctx); }   // mũ: cắt tóc nhô trên vành (capHair của do/dau.js)
     put(cv, hits, rp, p.group || "px");

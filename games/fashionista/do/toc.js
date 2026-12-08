@@ -8,6 +8,7 @@
 import { W, mask, ellipse, poly, stroke, flipX, clip, paint, get, union } from "../dang.js";
 import { XF, paintHair } from "../hd.js";
 import { tag } from "../the.js";
+import { HAIR } from "./tu-do-px.js";
 import { pxHair, KAI, pxHead, KAI_HEAD, KAI_FEAT, KAI_PAL } from "./toc-px.js";
 
 // ---------- hình học ----------
@@ -489,16 +490,8 @@ export const hair = {
     },
     front: (cv, c, ids) => hairFront(cv, c, ids, { side: [16, 16, 0, 0] }),
   },
-  crownBraid: {
-    name: "Crown Braid", tags: tag("super", ["fantasy", "elegant", "boho"], ["wedding", "holiday"]),
-    ties: [[19.5, 60], [52.5, 60]],
-    back: (cv, c) => mass(cv, c, { L: MED }),
-    front: (cv, c, ids) => hairFront(cv, c, ids, {
-      side: [36, 36, 0, 0],
-      before: (ids) => ids.push(...braid(cv, c, [[20.5, 27], [20, 14], [36, 13], [52, 14], [51.5, 27]], 12, 3.2, 3.2, "crown")),
-      locks: WISPY.map(([p, r0, r1]) => [[[p[0][0], p[0][1] + 3], p[1], p[2]], r0 * 0.9, r1]),
-    }),
-  },
+  crownBraid: { name: "Crown Braid", tags: tag("super", ["fantasy", "elegant", "boho"], ["wedding", "holiday"]), ties: [[19.5, 60], [52.5, 60]], ...HAIR.crownBraid },   // chấm lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
+
   sideBraid: {
     name: "Side Braid", tags: tag("rare", ["boho", "elegant"], ["date", "beach"]),
     ties: [[59, 78]],
@@ -551,18 +544,8 @@ export const hair = {
       after: (ids) => ids.push(...braid(cv, c, [[18.5, 26], [19, 15], [28, 11]], 5, 2.6, 2, "twL"), ...braid(cv, c, [[53.5, 26], [53, 15], [44, 11]], 5, 2.6, 2, "twR")),
     }),
   },
-  ribbonUpdo: {
-    name: "Ribbon Updo", tags: tag("super", ["elegant", "cute", "fantasy"], ["party", "wedding", "holiday"]),
-    ties: [[52, 14]],
-    back: (cv, c) => {
-      const id = snug(cv, c, { base: [36, 26.5, 19, 18.5] });
-      tail(cv, c, [[[[52, 14], [62, 20], [60, 34], [58, 42], [61, 50]], 5.5, 1.2], [[[53, 16], [58, 28], [55, 40]], 4, 1]], "hairT");
-      bun(cv, c, 52, 14, 5.2, "hairT2");
-      return id;
-    },
-    front: (cv, c, ids) => hairFront(cv, c, ids, { side: [24, 24, 0, 0] }),
-    deco: (cv) => ribbon(cv, 53, 13),
-  },
+  ribbonUpdo: { name: "Ribbon Updo", tags: tag("super", ["elegant", "cute", "fantasy"], ["party", "wedding", "holiday"]), ties: [[52, 14]], ...HAIR.ribbonUpdo },   // chấm lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
+
 };
 
 // ---------------- Tóc nam, chỉ cho NPC (08/12, theo tờ 53 "Port Lumi Guys") ----------------

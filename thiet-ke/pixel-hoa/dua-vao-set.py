@@ -2,7 +2,7 @@
 import sys, json, re
 # Bước 5 (nửa máy) cho set giới hạn Fashionista: lấy kết quả ep-mau.py, đặt lên khung Lina, tách tay áo, soi gương, thay parts của món trong do/set/<set>.js.
 #   python3 dua-vao-set.py games/fashionista/do/set/<set>.js spec.json
-# spec.json: {"dir": "thư mục chứa <src>.json", "items": [{"id": "mãMón", "recolor"?: [...], "parts": [{"src", "at": [x,y], "mode"?: "body|arm", "group"?, "mirror"?, "sleeve"?: [cột tối đa, hàng tối thiểu], "swap"?: [[[họ,sắc],[họ,sắc]]], "dots"?: [[x,y,họ,sắc]], "min"?: 6} | {"rows": [...vẽ tay, ký tự KEY...], "at", "mode"?}]}]}
+# spec.json: {"dir": "thư mục chứa <src>.json", "items": [{"id": "mãMón", "recolor"?: [...], "parts": [{"src", "at": [x,y], "mode"?: "body|arm", "group"?, "mirror"?, "sleeve"?: [cột tối đa, hàng tối thiểu, hàng tối đa?], "swap"?: [[[họ,sắc],[họ,sắc]]], "dots"?: [[x,y,họ,sắc]], "min"?: 6} | {"rows": [...vẽ tay, ký tự KEY...], "at", "mode"?}]}]}
 # Ví dụ: thu-mermaid/spec.json. Viết 08/12 (Mermaid Lagoon). Riêng Mini Corner, không chép sang repo tools.
 from collections import Counter
 D=''
@@ -85,9 +85,9 @@ for it in spec['items']:
                     if v and list(v)==a: r[i]=tuple(b)
         px=place(g,*p['at'])
         for x,y,fam,t in p.get('dots',[]): px[(x,y)]=(fam,t)
-        sx=p.get('sleeve')  # [cột tối đa (tính từ at), hàng tối thiểu]: phần tay áo
+        sx=p.get('sleeve')  # [cột tối đa (tính từ at), hàng tối thiểu, hàng tối đa nếu có]: phần tay áo
         if sx:
-            isarm=lambda k: k[0]-p['at'][0]<=sx[0] and k[1]-p['at'][1]>=sx[1]
+            isarm=lambda k: k[0]-p['at'][0]<=sx[0] and sx[1]<=k[1]-p['at'][1]<=(sx[2] if len(sx)>2 else 1e9)
             if p.get('mode')=='arm': px={k:v for k,v in px.items() if isarm(k)}
             else: px={k:v for k,v in px.items() if not isarm(k)}
         if p.get('mirror'): px={k:v for k,v in px.items() if k[0]<=35}
@@ -96,7 +96,7 @@ rev,extra=keymap(set(v for px in parts_px for v in px.values()),KEY)
 def js(p):
     at,rows=(p['at'],p['rows']) if 'rows' in p else rows_of(p['px'],rev)
     g='{ at: [%d, %d]%s, rows: [\n%s\n    ] }'%(at[0],at[1],', mirror: true' if p.get('mirror') else '','\n'.join('      "%s",'%r for r in rows))
-    extra_attr=''.join(', %s: %s'%(k,json.dumps(p[k])) for k in ('when','side','group') if k in p)
+    extra_attr=''.join(', %s: %s'%(k,json.dumps(p[k])) for k in ('when','side','group','underArm') if k in p)
     return '    { mode: "%s"%s, grid: %s },'%(p.get('mode','body'),extra_attr,g)
 for it in spec['items']:
     a=s.index('  %s: '%it['id']); pa=s.index('parts: [',a)+len('parts: [')
