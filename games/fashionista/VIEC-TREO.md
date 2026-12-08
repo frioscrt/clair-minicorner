@@ -9,6 +9,7 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 - [ ] **Máy gacha đặc biệt ở Glass Office + set Lantern Tide Gala (Clair chốt 08/12).** Set gacha đặc biệt, khác 8 set thường niên. 9 món đã vẽ ở `do/set/lantern-tide-gala.js` (`kind: "special"` trong `do/set/index.js`), tờ ref `tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg`; kiểu tóc trên tờ chưa vẽ, banner + icon set để lúc làm máy. Cách mở đã chốt:
   - Một **máy gacha thứ hai đặt ở phố Glass Office**, riêng cho sự kiện gacha đặc biệt (máy thường quanh năm vẫn ở Neon Y2K, 8.1).
   - Thêm khái niệm **tháng** vào lịch (`song/lich.js`): 1 tháng = 14 ngày game (2 mùa), năm 28 ngày = 2 tháng. Máy **chỉ mở vào Chủ nhật đầu tiên của mỗi tháng**, tức mỗi 14 ngày một lần; ngày khác máy đóng (hiện ngày mở lần tới).
+  - 08/12: set đặc biệt thứ hai **Virtual Realm** (`do/set/virtual-realm.js`, tờ ref `tham-khao/lo-trinh/40-set-virtual-realm.jpg`): 10 món + kiểu tóc hai bím xoăn `vrTwin` (dáng ở `twinWaves` + mái `VR_BANGS` trong `do/toc.js`, nơ + kẹp mèo vẽ tay). Áo khoác, chân váy, cánh, tai nghe qua dây chuyền (`thiet-ke/pixel-hoa/thu-virtual/`); vòng cổ, khuyên, găng (ô "other"), tất, giày, túi vẽ tay. Banner + icon set chờ máy gacha Glass Office.
   - Còn để lúc làm: vé riêng hay dùng vé thường, tỉ lệ, bảo hiểm, có khoá theo cấp không, lần sau có set đặc biệt khác thì máy xoay vòng set thế nào. Làm ở phiên riêng.
 
 - [ ] **Vẽ lại 5 set giới hạn cho giống ref hơn (Clair dặn 08/12, sau PR 173).** Clair duyệt: Lunar Blossom, Sunny Splash, Midnight Candy. Cần làm:

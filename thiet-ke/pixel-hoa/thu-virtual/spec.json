@@ -1,0 +1,230 @@
+{
+ "dir": "/tmp/vr/",
+ "items": [
+  {
+   "id": "vrCatPhones",
+   "parts": [
+    {
+     "src": "head",
+     "at": [
+      5,
+      2
+     ],
+     "mirror": true,
+     "group": "hat",
+     "min": 8
+    }
+   ]
+  },
+  {
+   "id": "vrJacket",
+   "parts": [
+    {
+     "src": "top",
+     "at": [
+      14,
+      56
+     ],
+     "mirror": true,
+     "group": "top",
+     "sleeve": [
+      12,
+      3
+     ],
+     "dots": [
+      [
+       18,
+       71,
+       "hongnhat",
+       2
+      ],
+      [
+       19,
+       71,
+       "hongnhat",
+       3
+      ],
+      [
+       20,
+       71,
+       "hongnhat",
+       2
+      ],
+      [
+       18,
+       72,
+       "hongnhat",
+       1
+      ],
+      [
+       19,
+       72,
+       "hongnhat",
+       2
+      ],
+      [
+       20,
+       72,
+       "hongnhat",
+       1
+      ],
+      [
+       27,
+       67,
+       "troi",
+       3
+      ],
+      [
+       28,
+       67,
+       "troi",
+       4
+      ],
+      [
+       27,
+       68,
+       "troi",
+       2
+      ],
+      [
+       28,
+       68,
+       "troi",
+       3
+      ],
+      [
+       34,
+       66,
+       "hongnhat",
+       2
+      ],
+      [
+       34,
+       67,
+       "hongnhat",
+       1
+      ]
+     ]
+    },
+    {
+     "src": "top",
+     "at": [
+      14,
+      56
+     ],
+     "mode": "arm",
+     "group": "sleeve",
+     "sleeve": [
+      12,
+      3
+     ],
+     "dots": [
+      [
+       18,
+       71,
+       "hongnhat",
+       2
+      ],
+      [
+       19,
+       71,
+       "hongnhat",
+       3
+      ],
+      [
+       20,
+       71,
+       "hongnhat",
+       2
+      ],
+      [
+       18,
+       72,
+       "hongnhat",
+       1
+      ],
+      [
+       19,
+       72,
+       "hongnhat",
+       2
+      ],
+      [
+       20,
+       72,
+       "hongnhat",
+       1
+      ],
+      [
+       27,
+       67,
+       "troi",
+       3
+      ],
+      [
+       28,
+       67,
+       "troi",
+       4
+      ],
+      [
+       27,
+       68,
+       "troi",
+       2
+      ],
+      [
+       28,
+       68,
+       "troi",
+       3
+      ],
+      [
+       34,
+       66,
+       "hongnhat",
+       2
+      ],
+      [
+       34,
+       67,
+       "hongnhat",
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vrSkirt",
+   "parts": [
+    {
+     "src": "skirt",
+     "at": [
+      16,
+      71
+     ],
+     "mirror": true,
+     "group": "skirt",
+     "min": 8
+    }
+   ]
+  },
+  {
+   "id": "vrWings",
+   "parts": [
+    {
+     "src": "wings",
+     "at": [
+      1,
+      24
+     ],
+     "mirror": true,
+     "when": "overHairBack",
+     "group": "wings",
+     "min": 8
+    }
+   ]
+  }
+ ]
+}
