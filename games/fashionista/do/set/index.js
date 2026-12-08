@@ -7,6 +7,7 @@ import * as holly from "./starry-holly.js";
 import * as fairy from "./fairy-garden.js";
 import * as mermaid from "./mermaid-lagoon.js";
 import * as autumn from "./autumn-forest.js";
+import * as snow from "./snow-princess.js";
 
 export const SETS = [
   { id: "lunar", name: "Lunar Blossom", event: "tet", ref: "tham-khao/lo-trinh/29-set-lunar-blossom.jpg", mod: lunar },
@@ -16,6 +17,7 @@ export const SETS = [
   { id: "fairy", name: "Fairy Garden", event: "spring", ref: "tham-khao/lo-trinh/33-set-fairy-garden.jpg", mod: fairy },
   { id: "mermaid", name: "Mermaid Lagoon", event: "summer", ref: "tham-khao/lo-trinh/34-set-mermaid-lagoon.jpg", mod: mermaid },
   { id: "autumn", name: "Autumn Forest", event: "autumn", ref: "tham-khao/lo-trinh/35-set-autumn-forest.jpg", mod: autumn },
+  { id: "snow", name: "Snow Princess", event: "winter", ref: "tham-khao/lo-trinh/36-set-snow-princess.jpg", mod: snow },
 ];
 // { ô: { mã món: món } } của mọi set
 export const SET_ITEMS = {};
