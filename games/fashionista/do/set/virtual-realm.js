@@ -208,23 +208,20 @@ export const hat = {
 
 export const top = {
   vrJacket: item("Holo puffer jacket", "super", ["street"], ["concert", "party"], {}, { parts: [
-    { mode: "body", group: "top", grid: { at: [24, 50], mirror: true, rows: [
-      "    NNNNNNNN",
-      "    Nnnwwwww",
-      "   NWwnmmmmm",
-      "  NnWWmnnEEE",
+    { mode: "body", group: "top", grid: { at: [24, 53], mirror: true, rows: [
+      "  NNNNNNNDDD",
       "  NwmwwwnDEE",
       " NnwwwwWWfDD",
       " NwwwwwWwfee",
       " Nnnwwwwwffe",
       "NnwmnwwWwffe",
       "   MmnnmwfDD",
-      "   wwmnnnfqD",
-      "   SrnmmndpE",
-      "   sSnnmnfdD",
-      "   nwnnmnfdD",
-      "   nnMnnnfde",
-      "   nnnnmnfde",
+      "   wwmnnnfDD",
+      "   WwnmmnddE",
+      "   WwnnmnfdD",
+      "   WwnnmnfqD",
+      "   SrMnnnfpe",
+      "   sSnnmnfde",
       "   nnnnnnfde",
       "   nnmnnnfde",
       "   nwWwwnfde",
@@ -252,11 +249,11 @@ export const top = {
       "        NnnwW",
       "       NnmnnW",
       "       NMMnnn",
-      "    qQqMMmnWW",
-      "    pqpnnmnWW",
+      "      NMMmnWW",
+      "     NnnnmnWW",
       "     NmmmnWWW",
-      "    NnnnnWWWw",
-      "   NnWWwwwWWw",
+      "    qQqnnWWWw",
+      "   NpqpwwwWWw",
       "  NnmmWWWWwwn",
       " NnnmmmwWWwmn",
       "NnWWnmMmmWWmn",
@@ -371,7 +368,7 @@ export const back = {
 
 export const necklace = {
   vrChoker: item("Crystal byte choker", "rare", ["street", "cute"], ["concert", "party"], {}, { parts: [
-    { mode: "body", group: "necklace", grid: { at: [30, 50], mirror: true, rows: [
+    { mode: "body", group: "necklace", grid: { at: [30, 52], mirror: true, rows: [
       "DDDDDD",
       "DfEfEf",
       "DDDDDP",

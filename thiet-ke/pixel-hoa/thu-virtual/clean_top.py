@@ -1,6 +1,6 @@
 import json,sys
 d=json.load(open(sys.argv[1])); P=json.load(open('/tmp/vr/bang.json'))
-rows=d['rows']; H=len(rows); W=max(map(len,rows)); key=d['key']
+rows=d['rows'][int(sys.argv[6]) if len(sys.argv)>6 else 0:]; H=len(rows); W=max(map(len,rows)); key=d['key']
 def lum(h): r,g,b=(int(h[i:i+2],16) for i in (1,3,5)); return .3*r+.59*g+.11*b
 g=[[None]*W for _ in range(H)]
 for y,r in enumerate(rows):
