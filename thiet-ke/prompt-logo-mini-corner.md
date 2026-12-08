@@ -1,6 +1,6 @@
 # Prompt ChatGPT: logo tab cho Clair's Mini Corner
 
-Dán nguyên khối dưới vào ChatGPT. Ảnh ra chỉ để tớ nhìn rồi vẽ lại bằng điểm ảnh, không đưa thẳng vào trang.
+Dán nguyên khối dưới vào ChatGPT. Ảnh ra chỉ để tớ nhìn rồi vẽ lại bằng điểm ảnh.
 
 ```
 Draw a reference sheet of 6 tiny favicon / app-icon ideas for a website called "Clair's Mini Corner", a cozy collection of small pixel-art games (a fashion life game in a harbor town called Port Lumi, a café, a clothes boutique, a shoe & jewelry shop, a hair salon, a farm).

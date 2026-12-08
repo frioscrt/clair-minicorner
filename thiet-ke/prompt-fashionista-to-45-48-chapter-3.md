@@ -32,7 +32,7 @@ Phố Boho Beach, cổng, võng, ghế cứu hộ, lửa trại, rương (tờ 1
 - **Coral tớ tự nghĩ dáng** (21 tuổi, mê lướt sóng, vui tính, thong thả; da rám nắng, tóc nâu đen búi cao đuôi cháy nắng, dây buộc tóc màu san hô, tạp dề xanh bạc hà in lát chanh, ván lướt màu san hô). Cậu muốn khác thì sửa dòng "Row Coral" trước khi gửi. Tên quầy "CORAL'S JUICE BAR" là tên tạm.
 - Tờ 15 vẽ tiệm quần áo tên "SUNNY DRIFT", trong game là **DRIFTWOOD**: prompt đã ghi đúng tên game.
 
-**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ có sai không (CORAL'S JUICE BAR, OPEN/CLOSED, DRIFTWOOD, SANDY TOES, Chapter 3: Barefoot Days), Coral có lỡ to/nhỏ hơn Lina không, tờ 46 có lỡ vẽ người không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong thread. Ảnh AI không đưa thẳng vào game: tớ vẽ lại bằng code.
+**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ có sai không (CORAL'S JUICE BAR, OPEN/CLOSED, DRIFTWOOD, SANDY TOES, Chapter 3: Barefoot Days), Coral có lỡ to/nhỏ hơn Lina không, tờ 46 có lỡ vẽ người không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong thread. Tớ vẽ lại bằng code.
 
 ---
 

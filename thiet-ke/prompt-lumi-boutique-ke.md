@@ -4,7 +4,7 @@ Clair chốt 06/12: bảng mở kệ làm kiểu **tường kệ trong tiệm** 
 
 Một tờ, dán cả khung vào ChatGPT. Luật vẽ chung đã ghép sẵn ở cuối prompt.
 
-Nhận ảnh về thì soát nhanh: viền có đen không, có chỗ mờ/chuyển màu mịn không, mỗi kệ nhìn ra đúng style không, chữ nhãn đúng chưa. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project, tớ nhìn rồi vẽ lại bằng code (ảnh AI không đưa thẳng vào game).
+Nhận ảnh về thì soát nhanh: viền có đen không, có chỗ mờ/chuyển màu mịn không, mỗi kệ nhìn ra đúng style không, chữ nhãn đúng chưa. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project, tớ nhìn rồi vẽ lại bằng code.
 
 ---
 

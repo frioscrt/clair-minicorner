@@ -28,7 +28,7 @@ Tớ soát cả 9 đoạn của Chapter 2. Phố Vintage Market, Velvet Attic, T
   - Tờ 42, 43: `to-14-vintage-market.jpg`.
 - **Wren tớ tự nghĩ dáng** (22 tuổi, ít nói, tóc đen đuôi nhuộm chàm, tạp dề dính màu nhuộm, tay hơi lem xanh). Cậu muốn khác thì sửa dòng "Row Wren" trước khi gửi. Tên sạp "WREN'S DYE HOUSE" cũng là tên tạm.
 
-**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ trên bảng có sai không (VINTAGE MARKET, AUCTION 3 PM, CLOSED/OPEN, Chapter 2: Old Things, New Eyes), Wren có lỡ to/nhỏ hơn Lina không, tờ 42–43 có lỡ vẽ người không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project. Ảnh AI không đưa thẳng vào game: tớ vẽ lại bằng code, mỗi tờ một phiên, giữ bản cũ để cậu chọn.
+**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ trên bảng có sai không (VINTAGE MARKET, AUCTION 3 PM, CLOSED/OPEN, Chapter 2: Old Things, New Eyes), Wren có lỡ to/nhỏ hơn Lina không, tờ 42–43 có lỡ vẽ người không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project. Tớ vẽ lại bằng code, mỗi tờ một phiên, giữ bản cũ để cậu chọn.
 
 ---
 

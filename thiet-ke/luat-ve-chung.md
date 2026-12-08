@@ -2,7 +2,7 @@
 
 Chuẩn lấy từ kho đồ Lina của Fashionista (cách tô trong `games/fashionista/hd.js`). Mọi game trong Mini Corner vẽ theo luật này, cả khi nhờ ChatGPT vẽ ảnh tham khảo lẫn khi Claude vẽ lại bằng code.
 
-Cách làm giữ như Fashionista: ChatGPT vẽ tờ tham khảo → Claude nhìn và tự vẽ lại bằng code, mỗi phiên một tờ. **Ảnh AI không bao giờ đưa thẳng vào game.**
+Cách làm thường dùng như Fashionista: ChatGPT vẽ tờ tham khảo → Claude nhìn và vẽ lại bằng code, mỗi phiên một tờ. Đây là cách cho đỡ tốn, **không phải luật** (Clair 08/12): khi cần, được dùng ảnh AI làm nền (thu nhỏ, chấm đè, đổi về màu game).
 
 ## 1. Viền
 
