@@ -61,7 +61,7 @@ export const SPOTS = {
   rose: [{ at: "shopFront", x: 636, h: [8, 12] }, { at: "shopFront", x: 600, h: [8, 12] }],
   kai: [{ at: "sea", x: 1206, h: [8, 13] }, { at: "park", x: 1062, h: [16, 20] }, { at: "cafe", x: 706, h: [13, 15] }],
   // street: ảnh chụp trên phố Vintage Market (song/pho-3.js) thay cho phố chính
-  hazel: [{ at: "stall", x: 200, h: [9, 17], street: "vmarket" }, { at: "fountain", x: 648, h: [18, 20], street: "vmarket" }],
+  hazel: [{ at: "stall", x: 200, h: [9, 17], street: "vmarket" }, { at: "fountain", x: 848, h: [18, 20], street: "vmarket" }],
   // phiên 3.5a: ảnh chụp trên phố Boho Beach (song/pho-4.js)
   willow: [{ at: "hut", x: 200, h: [10, 16], street: "bbeach" }, { at: "hammock", x: 690, h: [17, 18], street: "bbeach" }, { at: "bonfire", x: 1186, h: [19, 21], street: "bbeach" }],
   // phiên 3.6a: ảnh chụp trên phố Glass Office (song/pho-5.js)

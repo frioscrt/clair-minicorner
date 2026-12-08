@@ -85,7 +85,7 @@ export const MAIN = [
       { on: "post" },
     ] },
   // ---------- Cấp 2 = Chapter 2 "Old Things, New Eyes" (Clair duyệt thoại 08/12, bản chốt ở thư mục dự án fashionista/chapter-2/nhap-chapter-2.md) ----------
-  // C2.3 phần 1 (Clair chọn 07/12): dựng Đoạn 2–8. Đoạn 1 (thực đơn mới của Mira, cần 5.1/5.2/L.3) và Đoạn 9 (sạp vải Wren, L.5) chèn sau.
+  // C2.3 phần 1 (Clair chọn 07/12): dựng Đoạn 2–8. Đoạn 1 (thực đơn mới của Mira, cần 5.1/5.2/L.3) chèn sau. Đoạn 9 (sạp vải Wren, L.5) làm 08/12.
   // Đoạn 2: Vintage Market, gặp Hazel ở sạp (thứ Hai chợ nghỉ: chờ ngày chợ mở) → Velvet Attic → Tick Tock Shoes → mua một món vintage
   { id: "c2Hazel", kind: "main", lv: 2, reward: { coins: 60, fans: 30 }, when: { weekday: [1, 2, 3, 4, 5, 6] },
     steps: [
@@ -101,7 +101,7 @@ export const MAIN = [
   // Đoạn 4: ra phố gặp Margaret (xong thì Margaret đăng Innex, Mira nhắn: TRIGGERS c2Marg) → Lumi Runway
   { id: "c2Margaret", kind: "main", lv: 2, reward: { coins: 30, fans: 20 },
     steps: [
-      { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 648 }, after: "c2Margaret" },
+      { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 848 }, after: "c2Margaret" },
     ] },
   { id: "c2Duel", kind: "main", lv: 2, reward: { coins: 60, fans: 40 }, when: { flag: "convo_marg" },
     steps: [
@@ -130,6 +130,12 @@ export const MAIN = [
   { id: "c2Shift", kind: "main", lv: 2, reward: { coins: 0, fans: 30 }, when: { dayAfter: "book_boutique" },
     steps: [
       { on: "shift", match: { job: "boutique" }, aim: { place: "boutique", x: 122 }, after: "c2Paid" },
+    ] },
+  // Đoạn 9 (L.5, 08/12): lần tới sang Vintage Market, Hazel giới thiệu Wren ở sạp vải mới → ghé sạp (mua hay không tuỳ người chơi)
+  { id: "c2Wren", kind: "main", lv: 2, reward: { coins: 50, fans: 30 }, when: { weekday: [1, 2, 3, 4, 5, 6] },
+    steps: [
+      { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 402 }, after: "c2WrenMeet" },
+      { on: "go", match: { place: "wren" }, aim: { place: "vmarket", x: 402 }, after: "c2WrenIn" },
     ] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null

@@ -137,11 +137,15 @@ function play2(loseFirst, pick, monday) {
   go({ type: "talk", npc: "rose" }); go({ type: "book", job: "boutique" });
   day++; min = 9 * 60; tick();
   go({ type: "shift", job: "boutique" });
-  return { q, s, scenes, thinks, mondayWait, done: Q.mainsDone(q, 2) && S.check(S.chapterOf(2).need, ctx()) };
+  const beforeWren = Q.mainsDone(q, 2);   // L.5 Đoạn 9: chưa ghé sạp vải thì chưa hết chapter
+  if (weekday === 0) { weekday = 1; day++; tick(); }
+  go({ type: "go", place: "vmarket" }); go({ type: "go", place: "wren" });
+  return { q, s, scenes, thinks, mondayWait, beforeWren, done: Q.mainsDone(q, 2) && S.check(S.chapterOf(2).need, ctx()) };
 }
 const C2 = play2(false, 1, false);
 eq("Chapter 2 thắng ngay: xong chapter", C2.done, true);
-eq("Chapter 2: cảnh thoại đúng thứ tự", C2.scenes, ["c2Market", "c2Yena", "c2Daizy", "c2Margaret", "c2MargWin", "c2AuHall", "c2AuWin", "c2Paid"]);
+eq("Chapter 2: cảnh thoại đúng thứ tự", C2.scenes, ["c2Market", "c2Yena", "c2Daizy", "c2Margaret", "c2MargWin", "c2AuHall", "c2AuWin", "c2Paid", "c2WrenMeet", "c2WrenIn"]);
+eq("Chapter 2: xong ca đầu mà chưa ghé sạp vải Wren thì chưa hết chapter", C2.beforeWren, false);
 eq("Chapter 2: Margaret đăng bài + Mira nhắn xong", [!!S.flag(C2.s, "t_c2Marg"), !!S.flag(C2.s, "convo_marg")], [true, true]);
 eq("Chapter 2: sáng hôm ca đầu Hazel nhắn, chọn B → cờ c2B + pick", [!!S.flag(C2.s, "c2B"), S.flag(C2.s, "pick_sos"), !!S.flag(C2.s, "c2A")], [true, 2, false]);
 const C2c = play2(true, 2, true);
