@@ -6,6 +6,15 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
 
 ## Đang treo
 
+- [ ] 08/12 · **Dây chuyền ảnh ref → pixel art bằng code** (Clair chốt 08/12). Lý do: Claude nhìn ảnh ChatGPT vẽ lại bằng code thì ra không giống và xấu. Cách đã chốt: dùng công cụ dọn ảnh có sẵn rồi Claude chỉnh, **giữ khung người `drawLina`**:
+  - Bước 1, dọn ảnh: ảnh ChatGPT → đưa về lưới pixel thật, gom màu. Thử `proper-pixel-art` (PyPI, KennethJAllen, làm riêng cho ảnh GPT-4o) trước; trượt thì thử Pixel Snapper (`Hugo-Dz/spritefusion-pixel-snapper`) hoặc `harjeb/perfectPixel`. Kiểm giấy phép trước khi dùng.
+  - Bước 2, ép màu: đổi mọi màu về bảng màu `thiet-ke/luat-ve-chung.md` mục 3 (màu da theo `SKINS`).
+  - Bước 3, xuất ra code: mỗi món thành mảng màu/lệnh vẽ mà game đọc được.
+  - Bước 4, người: thân, mặt, dáng **luôn vẽ bằng `drawLina`**, từ ảnh ref chỉ lấy tóc, quần áo, phụ kiện, nắn cho vừa khung 72 × 144 rồi đắp lên. Đồ vật không phải người thì dùng thẳng kết quả bước 3.
+  - Bước 5, Claude chỉnh tay theo luật vẽ: viền không đen (mục 1), đèn trên trái, mắt hai chấm sáng, má hồng.
+  - Dùng lại được ở dự án khác: phần chung (bước 1–3, không dính `drawLina`) chép một bản vào repo `tools` (theo luật số 9 của bộ chung), ghi rõ bản gốc ở đâu; sửa thì sửa cả hai.
+  - Thử đầu tiên trên một tờ tham khảo có sẵn, đặt ảnh gốc, ảnh dọn xong và bản code cạnh nhau cho Clair so. Có một ca cố ý sai (ảnh không phải pixel art) để chắc máy dò lưới biết báo trượt.
+
 - [ ] 06/12 · **Icon riêng + cài ra màn hình chính cho 6 game** (Fashionista, Lumis Café, Lumi Boutique, Lumi Sparkle, Lumi Curl, Your Idol). Ưu tiên cao. Clair chốt:
   - Máy dùng: laptop, iPhone, iPad, Android, nên phải đủ cả hai kiểu icon.
   - Trang chính Mini Corner **không** cần cài như app: giữ icon tab + icon iPhone hiện có, không thêm manifest.
