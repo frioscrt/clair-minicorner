@@ -3,6 +3,7 @@
 // Có một ca cố ý sai ở cuối: máy kiểm phải bắt được nó, nếu không thì chính máy kiểm hỏng.
 import * as S from "./chuyen.js";
 import * as Q from "./nhiem-vu.js";
+import { lifeNo } from "./doi-thuong.js";
 
 let ok = 0, bad = 0, caught = false;
 function eq(name, got, want, mustFail = false) {
@@ -43,7 +44,8 @@ for (let i = 0; i < 3; i++) { const r = S.convoStep(c); c = r.story; sent.push(r
 eq("Coco nhắn 3 tin rồi tới lượt Lina", [sent, S.convoNext(c)], [["coco1", "coco2", "coco3"], { who: "me", id: "cocoMe" }]);
 const fin = S.convoStep(c);
 eq("Lina đáp xong thì hết cuộc nhắn", [fin.done, fin.story.convo], ["coco1", null]);
-eq("mọi mã tin trong CONVOS có số", Object.values(S.CONVOS).every((C) => C.lines.every(([, id]) => [id].flat().every((x) => S.msgNo(x) >= 0)) && (!C.also || S.msgNo(C.also[1]) >= 0)), true);
+const hasNo = (C, x) => (C.life ? lifeNo(x) : S.msgNo(x)) >= 0;   // L.2: tin của thẻ chuyện đời thường đánh số riêng
+eq("mọi mã tin trong CONVOS có số", Object.values(S.CONVOS).every((C) => C.lines.every(([, id]) => [id].flat().every((x) => hasNo(C, x))) && (!C.also || hasNo(C, C.also[1])) && (!C.pre || C.pre[1].every((x) => hasNo(C, x)))), true);
 eq("mọi nhánh lựa chọn có cuộc nhắn", Object.values(S.CONVOS).every((C) => !C.choice || C.choice.every((id) => S.CONVOS[id])), true);
 
 // ---------- cả Chapter 1 trên lớp tính ----------
