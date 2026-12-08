@@ -8,6 +8,8 @@ import { R, P, E, ramp, box, inset, ball, glass, put } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
 import { at, door } from "./tiem.js";
 import { vShell, domeLamp, plaque } from "./tiem-3.js";
+import { artOf } from "./ban-ve.js";
+import { drawHallNew, drawPendulumNew } from "./nha-dau-gia-moi.js";   // bản vẽ lại tờ 43 (08/12)
 
 export const AUW = 560;
 export const AU_WALK = [24, 400];
@@ -17,7 +19,7 @@ export const EASEL_X = 344, HOST_X = 432, HAZEL_X = 150;
 export const SEATS = { finch: 198, plum: 246 };   // chỗ hai khách quen đứng cạnh ghế
 export const AU_SPOTS = {
   aexit:    { x0: 2,   x1: 50,  y0: B - 128, go: AU_IN },
-  frame:    { x0: 70,  x1: 118, y0: 30, y1: 100, go: 94 },
+  frame:    { x0: 66,  x1: 146, y0: 28, y1: 100, go: 104 },   // rộng ra 08/12 cho tranh bản vẽ lại (64–148)
   chairs:   { x0: 140, x1: 268, y0: B - 46, go: 150 },
   easel:    { x0: 322, x1: 368, y0: B - 120, go: BID_X },
   podium:   { x0: 400, x1: 466, y0: B - 150, go: AU_WALK[1] },
@@ -108,7 +110,8 @@ function wallClock(g, x) {
   }, { drop: true }));
 }
 // quả lắc đung đưa (vẽ lúc chạy)
-export function drawPendulum(g, cam, now) {
+export function drawPendulum(g, cam, now, ver = artOf("auction")) {
+  if (ver === "new") return drawPendulumNew(g, cam, now);
   const x = 508 - cam, a = Math.sin(now / 520) * 0.35, L = 28, px = x + Math.round(Math.sin(a) * L), py = 66 + Math.round(Math.cos(a) * L);
   for (let i = 0; i < L; i += 2) P(g, x + Math.round(Math.sin(a) * i), 66 + Math.round(Math.cos(a) * i), "#b07a30");
   g.fillStyle = "#d9a441"; g.beginPath(); g.arc(px, py, 4, 0, 7); g.fill(); g.fillStyle = "#fff1a8"; g.fillRect(px - 2, py - 2, 2, 2);
@@ -122,7 +125,8 @@ function palm(g, x) {
   }, { floor: [6, 26] }));
 }
 
-export function drawHall() {
+export function drawHall(ver = artOf("auction")) {
+  if (ver === "new") return drawHallNew();
   const back = document.createElement("canvas"); back.width = AUW; back.height = RH;
   const g = back.getContext("2d");
   vShell(g, AUW, "#f3e4d0", "#e8d4bc", BURG);
