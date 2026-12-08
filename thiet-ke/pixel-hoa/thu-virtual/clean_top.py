@@ -23,6 +23,11 @@ for y in range(H):
             if x in (13, W-14) and y>=12: t=1
         if v[1]==0: t=1 if f=="snow" else 0
         out[y][x]=(f,t)
+# khoét cổ chữ V ở giữa cho lộ cổ (Clair 08/12: áo không che cổ)
+V=int(sys.argv[7]) if len(sys.argv)>7 else 0
+for y in range(V):
+    for x in range(W):
+        if abs(x-(W-1)/2) <= V-y-0.5: out[y][x]=None
 # mép ngoài thành viền
 for y in range(H):
     for x in range(W):
