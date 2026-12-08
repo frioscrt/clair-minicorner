@@ -314,13 +314,17 @@ export function drawLina(look = DEFAULT_LOOK) {
 }
 function drawLinaFig(look) {
   const f = look && look.walk, P = look && (POSES[look.pose] || SCENE_POSES[look.pose]);
-  if ((f == null || f === false) && !P) { FACE_DX = 0; return drawRaw(look); }
+  // món cầm tay có dáng riêng (08/12, quạt set Lunar Blossom): đứng yên thì tay bên phải màn hình co lên cầm món
+  const held = look && look.other && item("other", look.other.id), hold = held && held.hold;
+  if ((f == null || f === false) && !P && !hold) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };
   let Ls = {}, Rs = {}, lo = { ...look };
   if (P) {
     Ls = P.L; Rs = P.R === "L" ? P.L : P.R;
     if (!look.expr) lo.expr = P.expr;
     if (longSkirt(lk)) for (const k of ["L", "R"]) { const s0 = k === "L" ? Ls : Rs; if (s0.lift) { const s1 = { ...s0, lift: Math.min(s0.lift, 3), out: 0 }; if (k === "L") Ls = s1; else Rs = s1; } }
+  } else if (f == null || f === false) {
+    Rs = hold;
   } else {
     const fr = ((f | 0) % 4 + 4) % 4, step = fr === 0 ? 1 : fr === 2 ? -1 : 0;
     FACE_DX = (look.dir === -1 ? -1 : look.dir === 1 ? 1 : 0) * (look.faceDx ?? 0.9);   // faceDx: di-bo.js cho mặt ngó mạnh hơn

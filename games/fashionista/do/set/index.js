@@ -1,0 +1,24 @@
+// 8 set giới hạn theo sự kiện (Đợt 7 trong LO-TRINH.md). Mỗi set một file, món vẽ tay từng điểm ảnh (do/pixel.js).
+// kho.js gộp các món vào đúng ô; mỗi món có trường set = mã set bên dưới.
+import * as lunar from "./lunar-blossom.js";
+import * as splash from "./sunny-splash.js";
+import * as candy from "./midnight-candy.js";
+import * as holly from "./starry-holly.js";
+import * as fairy from "./fairy-garden.js";
+import * as mermaid from "./mermaid-lagoon.js";
+import * as autumn from "./autumn-forest.js";
+import * as snow from "./snow-princess.js";
+
+export const SETS = [
+  { id: "lunar", name: "Lunar Blossom", event: "tet", ref: "tham-khao/lo-trinh/29-set-lunar-blossom.jpg", mod: lunar },
+  { id: "splash", name: "Sunny Splash", event: "beach", ref: "tham-khao/lo-trinh/30-set-sunny-splash.jpg", mod: splash },
+  { id: "candy", name: "Midnight Candy", event: "halloween", ref: "tham-khao/lo-trinh/31-set-midnight-candy.jpg", mod: candy },
+  { id: "holly", name: "Starry Holly", event: "christmas", ref: "tham-khao/lo-trinh/32-set-starry-holly.jpg", mod: holly },
+  { id: "fairy", name: "Fairy Garden", event: "spring", ref: "tham-khao/lo-trinh/33-set-fairy-garden.jpg", mod: fairy },
+  { id: "mermaid", name: "Mermaid Lagoon", event: "summer", ref: "tham-khao/lo-trinh/34-set-mermaid-lagoon.jpg", mod: mermaid },
+  { id: "autumn", name: "Autumn Forest", event: "autumn", ref: "tham-khao/lo-trinh/35-set-autumn-forest.jpg", mod: autumn },
+  { id: "snow", name: "Snow Princess", event: "winter", ref: "tham-khao/lo-trinh/36-set-snow-princess.jpg", mod: snow },
+];
+// { ô: { mã món: món } } của mọi set
+export const SET_ITEMS = {};
+for (const s of SETS) for (const [slot, items] of Object.entries(s.mod)) Object.assign((SET_ITEMS[slot] ||= {}), items);

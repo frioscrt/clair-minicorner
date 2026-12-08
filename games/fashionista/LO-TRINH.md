@@ -132,7 +132,7 @@ Làm xen vào lúc nào cũng được sau Chapter 1. Banner gacha set đi cùng
 - [ ] 6.2 Thưởng + danh hiệu: chọn một danh hiệu hiện dưới tên Lina ở Trang cá nhân và trên bài Innex.
 - [ ] 7.1 Khung sự kiện theo lịch trong game: sự kiện kéo dài 3–4 ngày, banner trên Innex, nhiệm vụ sự kiện riêng.
 - [ ] 7.2 Sự kiện đầu tiên gắn vào một lễ đã có trên lịch (ví dụ Halloween: Runway đề hoá trang, đòi món Dreamy).
-- [ ] 7.3 Set giới hạn mới: mỗi set một tờ ChatGPT → Claude vẽ lại bằng code, mỗi set một phiên.
+- [x] 7.3 Set giới hạn mới: mỗi set một tờ ChatGPT → Claude vẽ lại bằng code, mỗi set một phiên. (08/12, PR chờ Clair gộp) Cả 8 set vẽ tay từng điểm ảnh trong một PR: Lunar Blossom, Sunny Splash, Midnight Candy, Starry Holly, Fairy Garden, Mermaid Lagoon, Autumn Forest, Snow Princess (tờ 29–36), mỗi set 9 món, nằm cuối mỗi ô trong tủ, mỗi món có trường `set`. Cách vẽ: lưới chữ trên dáng Lina (`do/pixel.js`), tự giãn theo NPC cao thấp, đi bộ, tư thế; món cầm tay có dáng tay giơ lên ngực khi đứng yên. File: `do/set/<tên-set>.js`, danh sách ở `do/set/index.js`. Chưa làm: banner sự kiện + icon set trên tờ (để 8.2), hình món cho rương/đấu giá/gacha (`icon/hinh/<ô>/<mã>.png`), chưa gắn món vào sự kiện/cách nhận (7.1, 7.2, 8.2).
 - [ ] 7.4 Sự kiện quay lại năm sau, kèm vài món mới.
 - [ ] 8.2 Banner set sự kiện (Đợt 7) trên cùng máy, chỉ mở khi có sự kiện.
 - [ ] 8.3 Mảnh từ món trùng + bảng đổi mảnh.
