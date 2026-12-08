@@ -6,6 +6,8 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+- [ ] **Sửa ô đen đè lên chữ trong hộp thoại NPC (Clair dặn 08/12, phiên riêng).** Khi nói chuyện với NPC, một ô chữ nhật tím đậm (~30×20 điểm ảnh) đè giữa dòng chữ, khoảng chính giữa màn hình ngang (ảnh: thư mục dự án `fashionista/tinh-ban-npc/1-…png`, `6-…png`). Có từ trước 5.3 (thử trên main cũng thấy). Nghi: ô `#toast` rỗng hoặc bong bóng biểu cảm của Lina nằm trên `#talk`. Cách thử: Playwright 860×420, `closeTitle`, Enter qua mấy dòng nghĩ, `clock.set({day:3,min:600})`, `moveTo("street",760)`, `startTalk("mira")`, chụp; soi `document.elementsFromPoint` ở chỗ ô đen.
+
 - [ ] **Máy gacha đặc biệt ở Glass Office + set Lantern Tide Gala (Clair chốt 08/12).** Set gacha đặc biệt, khác 8 set thường niên. 9 món đã vẽ ở `do/set/lantern-tide-gala.js` (`kind: "special"` trong `do/set/index.js`), tờ ref `tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg`; kiểu tóc trên tờ chưa vẽ, banner + icon set để lúc làm máy. Cách mở đã chốt:
   - Một **máy gacha thứ hai đặt ở phố Glass Office**, riêng cho sự kiện gacha đặc biệt (máy thường quanh năm vẫn ở Neon Y2K, 8.1).
   - Thêm khái niệm **tháng** vào lịch (`song/lich.js`): 1 tháng = 14 ngày game (2 mùa), năm 28 ngày = 2 tháng. Máy **chỉ mở vào Chủ nhật đầu tiên của mỗi tháng**, tức mỗi 14 ngày một lần; ngày khác máy đóng (hiện ngày mở lần tới).
@@ -98,6 +100,15 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - Tóc (từ Phiên 2): `toc.js` có sẵn khuôn dựng: `mass` (khối tóc sau), `snug` (bó sát đầu cho tóc búi/tém), `hairFront` (mái: WISPY, MESSY, SWEPT, CURTAIN, SHORTF, mái bằng `blunt`, lọn mai cắt bằng `hime`), `braid`, `bun`, `tail`, `wave`. `ties` là chỗ dây buộc đeo vào; `deco` là món đi kèm kiểu tóc (nơ của Ribbon Updo, kẹp càng cua của Claw Clip Up), đeo dây buộc khác thì món đi kèm ẩn.
 
 ## Phương án đã chốt
+
+### 5.3 Độ thân kiểu mới + L.6 NPC có đời sống riêng (Clair chốt 08/12, "ok" cả 6 mục + thẻ chọn A)
+
+- Vẫn hiện 10 tim, mỗi tim 100 điểm thân. Mỗi cách 1 lần/ngày/người: nói chuyện +10 · mặc đúng gu +10 · tặng món thích +50 / thường +20 / ghét −20 · mua ở tiệm họ +15 · làm ca ở tiệm họ +30 · chụp với Kai +20 · việc họ nhờ +60–80 (để 5.4). Số TẠM.
+- **Không tụt khi lâu không gặp** (Clair chọn A; đã gạt B: 7 ngày không gặp mỗi ngày −5). Chỉ truyện/lựa chọn làm mất.
+- Mốc: 3 tim hiện quà thích · 5 tim +50 follower + giảm 10% tiệm họ · 8 tim họ tặng một món đồ · 10 tim +150 follower (sau có thành tựu "Bạn thân").
+- Tặng quà: chạm người → nút Tặng quà → chọn món trong túi. Mỗi người thích 2–3 món, ghét 1 (bảng TẠM ở `song/than.js`, Clair duyệt).
+- L.6: sinh nhật (quà ×2, câu riêng, Lina nhắc buổi sáng từ 3 tim) · quan hệ ghi sẵn chỉ cho lời thoại (Mira–Willow, Coral–Willow, Hazel–Wren, Kai–Mira, Audrey kình Roxy) · mỗi người một lịch riêng · hoa thích cho L.7.
+- Ván cũ: tim cũ × 100 điểm, giữ nguyên số tim; chỗ Chapter 2–3 cộng/trừ tim = ±100 điểm.
 
 ### Cuộc sống: giờ giấc, nhà, NPC (chốt 05/12)
 
@@ -256,6 +267,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 08/12 · **5.3 độ thân kiểu mới + L.6 NPC có đời sống riêng, commit ở máy (nhánh `claude/project-thread-1c4ayb`), chưa đẩy, chờ Clair duyệt ảnh.** Chi tiết ở dòng 5.3 và L.6 trong `LO-TRINH.md`. Kiểm: máy kiểm mới `song/kiem-than.mjs` 47 ca + ca cố ý sai; `kiem-gio.mjs` sửa 6 ca tim cũ sang điểm (còn đúng 1 ca sai cũ "Dreamy 85 món"); `kiem-chuyen`, `kiem-tui`, `kiem-buff`, `kiem-nhiem-vu-ngay` đạt hết. Thử Playwright (Việt, 860×420): nói chuyện + nút Tặng quà, chọn quà, mốc 3 tim, mốc 8 tim Kai tặng áo, giá quán giảm ở 5 tim, Bạn bè, câu sinh nhật Willow. Ảnh: thư mục dự án `fashionista/tinh-ban-npc/`. Chưa làm: câu m3/m8 riêng từng người (giờ dùng bảng báo chung); lịch riêng chưa thử bằng mắt trên phố (chỉ máy kiểm).
 - 08/12 · **8 set giới hạn vẽ tay (7.3), PR chờ Clair gộp.** Chi tiết ở dòng 7.3 trong `LO-TRINH.md`. Clair duyệt Lunar Blossom bản sửa (chấm theo lưới từ tờ ref), 7 set sau vẽ cùng cách. Kiểm: mỗi set dựng 2 look, thử đứng, đi bộ 2 nhịp, vẫy tay, tạo dáng peace, NPC cao nhất, NPC thấp dáng "m"; trang Tủ đồ (Playwright route file từ đĩa) hiện đủ món, ảnh nhỏ đúng chỗ, không lỗi console; 5 máy kiểm `song/kiem-*.mjs` vẫn đạt. Ảnh so với ref ở thư mục dự án `fashionista/set-gioi-han/`. Chưa thử máy thật. Món đội đầu cao (mũ cáo, kẹp) bị cắt mép trên khi NPC cao nhất, giống đồ cũ.
 - 08/12 · **C3.3 phần 1 (Chapter 3 Đoạn 1–5 + quầy nước ép Coral), PR chờ Clair gộp.** Chi tiết ở dòng C3.3 trong `LO-TRINH.md`. Kiểm: máy kiểm `song/kiem-chuyen.mjs` chạy hết chuỗi (thắng ngay, và thua Sienna rồi đấu lại; chapter chưa xong khi chưa có Đoạn 9), cả 5 máy kiểm đạt. Playwright (route file từ đĩa): ván cấp 3 ngủ dậy thì chiếu cảnh mở đầu Chapter 3 → Lina nghĩ mệt → 9:00 tin nhắn Mira (tin đầu là Lina tự gửi) → chạm "…thôi chết." → tới bãi → Willow → ngồi nghe sóng (đồng hồ +30 phút) → đào rương → hai tiệm → Coral → gọi nước dừa → Sienna ở lửa trại → c3Duel; quầy mở/đóng/ban đêm vẽ đúng. Chưa thử trận đấu Runway bằng tay. Ảnh ở thư mục dự án `fashionista/chapter-3-phan-1/`. Phiên sau: phần 2 (ca ở quầy nước ép). Sửa kèm: tải lại ván đang dở chapter mà follower đủ cấp sau thì cả chapter tự xong (đã thử trên bản cũ: lỗi có thật; bản mới giữ nguyên chuỗi).
 - 08/12 · **C3.2 cảnh mở đầu Chapter 3 xong, PR chờ Clair gộp.** `song/mo-dau-3.js` + chữ `song/chu-mo-dau-3.js` + bài nhạc `bien` (`song/am-nhac.js`). Tờ 45–48 lưu ở `tham-khao/chapter-3/`. Coral vẽ bằng drawLina (tóc búi cao, áo thun san hô, short jean, dép san hô, vòng puka), tạp dề vẽ chồng vì tủ đồ chưa có; look để ở `CORAL_LOOK` trong `mo-dau-3.js`, C3.3 chuyển sang `npc.js`. Quầy nước ép mới vẽ trong cảnh phim (cận cảnh), chưa đặt ra phố. Sienna đứng gảy đàn (chưa có dáng ngồi). Thử Playwright điện thoại ngang 844×390 + iPad 1180×820: Menu có nút, chạy hết 7 cảnh tới tấm bảng, không lỗi; 5 máy kiểm `song/kiem-*.mjs` đều đạt. Chưa thử máy thật.

@@ -38,14 +38,14 @@ export function wrenLeft(sew, kind, day) {
 }
 const copy = (s) => ({ ...s, fabric: { ...s.fabric }, plans: [...(s.plans || [])], wBuy: { ...(s.wBuy || {}) } });
 /** Mua 1 tấm ở sạp Wren: { ok, sew, coins, why: "kind" | "sold" | "coins" } */
-export function buyWren(sew, kind, coins, day) {
+export function buyWren(sew, kind, coins, day, price = WREN_PRICE) {   // price: giá đã giảm khi thân Wren (5.3)
   if (!wrenKinds(day).includes(kind)) return { ok: false, sew, coins, why: "kind" };
   if (wrenLeft(sew, kind, day) <= 0) return { ok: false, sew, coins, why: "sold" };
-  if (coins < WREN_PRICE) return { ok: false, sew, coins, why: "coins" };
+  if (coins < price) return { ok: false, sew, coins, why: "coins" };
   const s = copy(sew);
   if (s.wDay !== day) { s.wDay = day; s.wBuy = {}; }
   s.wBuy[kind] = (s.wBuy[kind] || 0) + 1; s.fabric[kind] = Math.min(999, (s.fabric[kind] || 0) + 1);
-  return { ok: true, sew: s, coins: coins - WREN_PRICE };
+  return { ok: true, sew: s, coins: coins - price };
 }
 /** Bản vẽ của Wren hôm `day`: món rất hiếm may được, Lina chưa có, chưa có bản vẽ, khác bản trên bảng ghim hôm đó. null nếu hết. */
 export function wrenPlan(day, sew, owned, catalog) {
@@ -56,13 +56,13 @@ export function wrenPlan(day, sew, owned, catalog) {
   return rest[Math.floor(rng(day * 2246822519 + 97)() * rest.length)].code;
 }
 /** Mua bản vẽ của Wren: { ok, sew, coins, code, why: "today" | "none" | "coins" } */
-export function buyWrenPlan(sew, day, coins, owned, catalog) {
+export function buyWrenPlan(sew, day, coins, owned, catalog, price = WREN_PLAN_PRICE) {
   if (sew.wPlanDay === day) return { ok: false, sew, coins, why: "today" };
   const code = wrenPlan(day, sew, owned, catalog);
   if (!code) return { ok: false, sew, coins, why: "none" };
-  if (coins < WREN_PLAN_PRICE) return { ok: false, sew, coins, why: "coins" };
+  if (coins < price) return { ok: false, sew, coins, why: "coins" };
   const s = copy(sew); s.plans.push(code); s.wPlanDay = day;
-  return { ok: true, sew: s, coins: coins - WREN_PLAN_PRICE, code };
+  return { ok: true, sew: s, coins: coins - price, code };
 }
 
 // ---------- Wren (tờ 41) ----------

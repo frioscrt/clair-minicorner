@@ -2,7 +2,7 @@
 // v1, v2: chỉ có { look, closet } của phòng thử đồ. v3 (Mốc 1): thêm life = { day, min, lastMorning }.
 // v4 (Mốc 2): thêm coins (xu), owned (mã món đã có, "ô/tên").
 // v5 (Mốc 3): thêm place (Lina đang ở "home" hay "street", và đứng ở x nào) và shop (kệ cửa hàng của ngày: { day, style, codes }).
-// v6 (Mốc 4): thêm friends (tim thân thiết với từng NPC: { [id]: { hearts, met, talkDay, likeDay } }, xem song/npc.js).
+// v6 (Mốc 4): thêm friends (tim thân thiết với từng NPC). Từ 5.3 (08/12, vẫn v12): { [id]: { pts, met, days, got8 } }, xem song/than.js; ván cũ { hearts } tự đổi hearts × 100 điểm.
 // v7 (Mốc 5): thêm home (kiểu đồ đạc trong căn hộ: { use: {chỗ: bộ}, own: ["chỗ/bộ"] }, xem song/noi-that.js);
 //   place.where có thêm "lane" (khu phố 2, Maple Lane).
 // v8 (Mốc 6): thêm house (nhà riêng: { bought: ngày mua, 0 = chưa; use: {chỗ: bộ} }, xem song/nha.js);
@@ -17,7 +17,7 @@
 // Đọc ván cũ thì giữ look và tủ look, đồng hồ bắt đầu từ 8:00 sáng ngày 1 (v1, v2);
 // ván v1–v3 chưa có owned thì trả owned = null, người gọi tự tính từ đồ khởi đầu + look + tủ look (song/qua.js).
 import { START, norm } from "./dong-ho.js";
-import { cleanFriends } from "./npc.js";
+import { cleanFriends } from "./than.js";
 import { cleanHome } from "./noi-that.js";
 import { cleanHouse } from "./nha.js";
 import { cleanJobs } from "./viec.js";

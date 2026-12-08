@@ -204,22 +204,25 @@ const lookCute = { hair: { id: "h" }, top: { id: "c1" }, skirt: { id: "c2" }, sh
 eq("gu: 2/3 món dễ thương thì Mira mê", tasteOf(mira, lookCute, NCAT), { n: 3, hit: 2, verdict: "love" });
 eq("gu: 1 món sang trọng thì Rose khen vừa", tasteOf(rose, lookCute, NCAT).verdict, "like");
 eq("gu: không món nào hợp thì Kai chê nhẹ", tasteOf(kai, lookCute, NCAT).verdict, "meh");
+// 5.3 (08/12): độ thân tính bằng điểm, 100 điểm = 1 tim; chi tiết ở song/kiem-than.mjs
 let fr = {}, res = talk(fr, "mira", { day: 4, min: 500 }, lookCute, NCAT);
-eq("lần đầu gặp: +1 tim nói chuyện +1 tim hợp gu", [res.first, res.gained, res.hearts], [true, 2, 2]);
+eq("lần đầu gặp: +10 nói chuyện +10 hợp gu", [res.first, res.gained, res.friends.mira.pts], [true, 20, 20]);
 res = talk(res.friends, "mira", { day: 4, min: 600 }, lookCute, NCAT);
-eq("cùng ngày nói lại: không thêm tim", [res.first, res.again, res.gained, res.hearts], [false, true, 0, 2]);
+eq("cùng ngày nói lại: không thêm điểm", [res.first, res.again, res.gained, res.friends.mira.pts], [false, true, 0, 20]);
 res = talk(res.friends, "mira", { day: 5, min: 600 }, { top: { id: "e1" } }, NCAT);
-eq("ngày mới, đồ không hợp gu: chỉ +1", [res.gained, res.hearts], [1, 3]);
-fr = { kai: { hearts: 9, met: true, talkDay: 1, likeDay: 0 } };
+eq("ngày mới, đồ không hợp gu: chỉ +10", [res.gained, res.friends.mira.pts], [10, 30]);
+fr = cleanFriends({ kai: { hearts: 9, met: true, talkDay: 1, likeDay: 0 } });
+eq("ván cũ 9 tim thành 900 điểm", fr.kai.pts, 900);
+fr = { kai: { ...fr.kai, pts: 995 } };
 res = talk(fr, "kai", { day: 2, min: 700 }, lookCute, NCAT);
-eq("tim tối đa 10, chạm mốc 10", [res.hearts, res.milestone], [MAX_HEARTS, 10]);
-eq("dọn dữ liệu bạn bè lạ", cleanFriends({ mira: { hearts: 99, met: 1 }, ghost: { hearts: 3 } }), { mira: { hearts: 10, met: true, talkDay: 0, likeDay: 0 } });
+eq("tim tối đa 10, chạm mốc 10", [res.hearts, res.milestone, res.friends.kai.pts], [MAX_HEARTS, 10, 1000]);
+eq("dọn dữ liệu bạn bè lạ", cleanFriends({ mira: { hearts: 99, met: 1 }, ghost: { hearts: 3 } }), { mira: { pts: 1000, met: true, days: {}, got8: false } });
 const first = talk({}, "rose", { day: 1, min: 600 }, lookCute, NCAT);
 eq("thoại lần đầu: giới thiệu 2 câu + nhận xét đồ", dialog("rose", first, { day: 1, min: 600 }, "vi", () => 0).length, 3);
 eq("thoại ngày lễ: Tết thì chúc Tết", dialog("mira", { verdict: "meh", gained: 1 }, { day: 1, min: 600 }, "en", () => 0)[0], LINES.mira.newYear.en[0]);
 eq("nói lại cùng ngày không thêm tim: chỉ 1 câu", dialog("kai", { again: true, gained: 0, verdict: "love" }, { day: 3, min: 600 }, "en", () => 0).length, 1);
 const s6 = makeSave(look, closet, { day: 9, min: 600 }, { friends: res.friends });
-eq("ván v6 giữ tim thân thiết", readSave(JSON.parse(JSON.stringify(s6))).friends.kai.hearts, 10);
+eq("ván v6 giữ độ thân", readSave(JSON.parse(JSON.stringify(s6))).friends.kai.pts, 1000);
 eq("ván v5 cũ chưa có bạn", readSave({ ...s5 }).friends, {});
 
 // ---- Mốc 5: đồ đạc đổi kiểu ----

@@ -5,8 +5,8 @@
 // at: "cafe" | "bench" | "sea" | "park" | "shopFront" (đứng trên phố, x là chỗ đứng) hoặc "shop" (trong cửa hàng, không đứng trên phố).
 // Ngoài các khung giờ thì NPC ở nhà, không thấy trên phố. Lỡ gặp thì hôm sau vẫn gặp, không mất gì.
 import { dateOf, seasonOf, eventOn } from "./lich.js";
-
-export const MAX_HEARTS = 10;
+import { talkPts } from "./than.js";
+export { cleanFriends, MAX_HEARTS } from "./than.js";   // 5.3: độ thân nằm ở song/than.js
 
 // đồ chung của mọi NPC (giống DEFAULT_LOOK nhưng trống phụ kiện), từng NPC chỉ ghi chỗ khác
 const BASE = {
@@ -29,6 +29,17 @@ const BAR_DAYS = {
     { need: "ch3", days: [5], from: 16 * 60, to: 18 * 60, at: "bar", x: BAR_SEAT.mira, street: "bbeach" }],
   willow: [{ need: "sunset", from: 16 * 60, to: 19 * 60, at: "bar", x: BAR_SEAT.willow, street: "bbeach" },
     { need: "ch3", days: [5], from: 16 * 60, to: 18 * 60, at: "bar", x: BAR_SEAT.willow, street: "bbeach" }],
+};
+// L.6 (08/12): mỗi người một lịch riêng, mở sau Chapter 3 (need "ch3"), giờ + chỗ TẠM chờ Clair duyệt. Đặt đầu bảng giờ để thắng dòng thường.
+// days: 0 = thứ Hai … 6 = Chủ nhật. Mira + Willow đã có thứ Bảy ở quầy nước ép (BAR_DAYS).
+export const SPECIAL = {
+  kai: [{ need: "ch3", days: [6], from: 8 * 60, to: 12 * 60, at: "bsea", x: 760, street: "bbeach" }],          // CN sáng ra Boho chụp bình minh
+  rose: [{ need: "ch3", days: [6], from: 8 * 60, to: 11 * 60, at: "sea", x: 1100 }],                          // CN sáng đi dạo biển, tiệm vẫn mở trưa
+  hazel: [{ need: "ch3", days: [0], from: 9 * 60, to: 12 * 60, at: "cafe", x: 840 }],                         // thứ Hai sạp nghỉ: ghé quán Mira
+  wren: [{ need: "ch3", days: [0], from: 15 * 60, to: 17 * 60, at: "hut", x: 260, street: "bbeach" }],        // thứ Hai sạp nghỉ: mua sợi ở chòi Willow
+  coral: [{ need: "ch3", days: [4], from: 19 * 60, to: 21 * 60, at: "bonfire", x: 1240, street: "bbeach" }],  // tối thứ Sáu ngồi lửa trại với Willow
+  audrey: [{ need: "ch3", days: [6], from: 9 * 60, to: 11 * 60, at: "shopFront", x: 690 }],                   // CN sáng ghé Lumi Boutique
+  roxy: [{ need: "ch3", days: [5], from: 10 * 60, to: 12 * 60, at: "fountain", x: 900, street: "vmarket" }],  // thứ Bảy săn đồ Y2K cũ ở chợ
 };
 export const NPCS = [
   {
@@ -191,6 +202,7 @@ export function npcLook(npc, day) {
 }
 
 // NPC đang ở đâu lúc t = { day, min }: { at, x } hoặc null (ở nhà)
+for (const n of NPCS) if (SPECIAL[n.id]) n.schedule.unshift(...SPECIAL[n.id]);
 export function whereIs(npc, t) {
   const wd = dateOf(t.day).weekday, m = t.min;
   for (const s of npc.schedule) {
@@ -219,30 +231,12 @@ export function tasteOf(npc, look, catalog) {
   return { n, hit, verdict: hit >= 2 && hit * 2 >= n ? "love" : hit >= 1 ? "like" : "meh" };
 }
 
-// ---------- tim thân thiết ----------
-// friends = { [id]: { hearts, met, talkDay, likeDay } }. Mỗi ngày: nói chuyện lần đầu +1 tim; bộ đồ hợp gu (love) thêm +1 (một lần/ngày).
-export function cleanFriends(f) {
-  const out = {};
-  if (!f || typeof f !== "object") return out;
-  for (const n of NPCS) {
-    const v = f[n.id]; if (!v || typeof v !== "object") continue;
-    out[n.id] = { hearts: Math.max(0, Math.min(MAX_HEARTS, Math.floor(+v.hearts || 0))), met: !!v.met, talkDay: Math.floor(+v.talkDay || 0), likeDay: Math.floor(+v.likeDay || 0) };
-  }
-  return out;
-}
-// Nói chuyện với NPC: trả về { friends (bản mới), first (lần đầu gặp), again (đã nói hôm nay), gained (số tim được), verdict, hearts }
+// ---------- độ thân (5.3, song/than.js) ----------
+// Nói chuyện với NPC: trả về { friends (bản mới), first (lần đầu gặp), again (đã nói hôm nay), gained (điểm thân được), verdict, hearts,
+//   crossed (mốc tim vừa vượt), milestone (mốc lớn nhất vừa vượt, để chọn câu m5/m10) }
 export function talk(friends, id, t, look, catalog) {
-  const npc = npcById(id), old = friends[id] || { hearts: 0, met: false, talkDay: 0, likeDay: 0 };
-  const f = { ...old }, verdict = tasteOf(npc, look, catalog).verdict;
-  const first = !f.met, again = f.talkDay === t.day;
-  let gained = 0;
-  if (!again) { gained++; f.talkDay = t.day; }
-  if (verdict === "love" && f.likeDay !== t.day) { gained++; f.likeDay = t.day; }
-  f.met = true;
-  const before = f.hearts;
-  f.hearts = Math.min(MAX_HEARTS, f.hearts + gained);
-  gained = f.hearts - before;
-  return { friends: { ...friends, [id]: f }, first, again, gained, verdict, hearts: f.hearts, milestone: [5, 10].find((m) => before < m && f.hearts >= m) || 0 };
+  const verdict = tasteOf(npcById(id), look, catalog).verdict, r = talkPts(friends, id, t.day, verdict);
+  return { ...r, verdict, milestone: r.crossed.length ? Math.max(...r.crossed) : 0 };
 }
 
 // ---------- lời thoại ----------
