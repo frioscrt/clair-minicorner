@@ -255,9 +255,47 @@ export const MAIN = [
       { on: "brand", match: { b: 0 } },
       { on: "box", aim: { place: "goffice", x: 1220 }, after: "c4Box" },
     ] },
-  // Chỗ giữ cho phần 2–3 (Juno, Shika, buổi chụp, ảnh bị sửa, đêm ra mắt, đài phun nước). Chưa bao giờ nhận được (cờ không ai bật),
-  // nên Chapter 4 chưa xong và Lina dừng ở cấp 4 sau Đoạn 3; ván đã lên cấp 5 thì lúc nạp tự tính xong (catchUp). Phần 2 thay việc này.
-  { id: "c4Wip", kind: "main", lv: 4, reward: { coins: 0, fans: 0 }, when: { flag: "c4Part2" }, steps: [{ on: "never" }] },
+  // ---------- C4.3 phần 2 (08/12): Đoạn 4–6 ----------
+  // Đoạn 4: vào Lumi Sparkle, chị Juno nói lần đầu (cảnh c4Juno) → nhắn chị Juno xin ca (tin tuyển Lumi Sparkle có sẵn từ cấp 4)
+  { id: "c4Juno", kind: "main", lv: 4, reward: { coins: 40, fans: 20 },
+    steps: [
+      { on: "go", match: { place: "shoeshop" }, aim: { place: "shoeshop" }, after: "c4Juno" },
+      { on: "book", match: { job: "sparkle" } },
+    ] },
+  // ca đầu 13:00–17:00 (việc phụ, chạy song song với Shika). Đầu ca chị Juno nói luật quảng cáo (cảnh c4ShiftIn, index.html tryShift,
+  // một lần), tan ca Lina nghĩ (cảnh c4JunoPaid). when done c4Juno (không dùng cờ book_sparkle: ván có thể đã nhận ca Sparkle trước truyện).
+  { id: "c4Shift", kind: "main", lv: 4, side: true, reward: { coins: 0, fans: 30 }, when: { done: "c4Juno" },
+    steps: [
+      { on: "shift", match: { job: "sparkle" }, aim: { place: "shoeshop" }, after: "c4JunoPaid" },
+    ] },
+  // Đoạn 5: Shika đứng cạnh trạm xe buýt Glass Office trong lúc làm bước này (như Sienna, index.html drawShika) → Lumi Runway, đề Du lịch (Cool)
+  { id: "c4Shika", kind: "main", lv: 4, reward: { coins: 30, fans: 20 },
+    steps: [
+      { on: "use", match: { spot: "busstop", place: "goffice" }, aim: { place: "goffice", x: 1452 }, after: "c4Shika" },
+    ] },
+  { id: "c4Duel", kind: "main", lv: 4, reward: { coins: 60, fans: 40 },
+    steps: [
+      { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 } },
+      { on: "duel", match: { rival: "celeste" }, aim: { place: "runway", x: 230 }, afterWin: "c4ShikaWin", afterLose: "c4ShikaLose" },
+    ] },
+  // thua Shika: hôm sau đấu lại tới khi thắng (như Coco, Margaret, Sienna). done c4Shika: ván thua Shika trước khi vào truyện không nhận sớm.
+  { id: "c4Rematch", kind: "main", lv: 4, side: true, reward: { coins: 50, fans: 30 },
+    when: { flag: "lost_celeste", notFlag: "beat_celeste", dayAfter: "lost_celeste", done: "c4Shika" },
+    steps: [
+      { on: "duel", match: { rival: "celeste", win: true }, aim: { place: "runway", x: 230 }, afterWin: "c4ShikaWin", afterLose: "c4ShikaLose" },
+    ] },
+  // Đoạn 6: đã đấu Shika + xong ca đầu, ban ngày (8:00–18:00) Fubuki nhắn "Maison Pearl gật rồi" (TRIGGERS c4Pearl) → Lina nhắn Kai
+  //   (cuộc nhắn c4Kai, index.html convoEnd mở ngay sau tin Fubuki) → tối 19:00–21:00 Kai chờ ở đài phun nước Glass Office (dòng giờ
+  //   "c4shoot" ở npc.js) → chạm Kai hoặc đài phun nước: Lina mặc bộ Lantern Tide Gala MƯỢN, chụp (chọn dáng như buổi chụp thường),
+  //   Kai nói, Lina nghĩ (cảnh c4KaiShot, index.html pearlDone), rồi trả bộ Gala (không vào kho). Lỡ tối nay thì tối nào Kai cũng chờ ở đó tới khi chụp.
+  { id: "c4Pearl", kind: "main", lv: 4, reward: { coins: 0, fans: 60 }, when: { flag: "convo_c4Pearl" },
+    steps: [
+      { on: "msg", match: { id: "c4Kai" } },
+      { on: "pearl", aim: { place: "goffice", x: 1360 } },   // cảnh c4KaiShot do index.html pearlDone diễn trước khi báo xong (để Lina còn mặc bộ Gala lúc Kai nói)
+    ] },
+  // Chỗ giữ cho phần 3 (ảnh bị sửa, đêm ra mắt, đài phun nước). Chưa bao giờ nhận được (cờ không ai bật),
+  // nên Chapter 4 chưa xong và Lina dừng ở cấp 4 sau Đoạn 6; ván đã lên cấp 5 thì lúc nạp tự tính xong (catchUp). Phần 3 thay việc này.
+  { id: "c4Wip", kind: "main", lv: 4, reward: { coins: 0, fans: 0 }, when: { flag: "c4Part3" }, steps: [{ on: "never" }] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {

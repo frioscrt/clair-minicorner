@@ -269,7 +269,7 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
 // ---------- C4.3 phần 1 (08/12): Đoạn 1–3 Chapter 4 ----------
 {
   const c4 = Q.MAIN.filter((m) => m.lv === 4).map((m) => m.id);
-  eq("C4.3: thứ tự việc Chapter 4 phần 1, chỗ giữ cho phần 2 ở cuối", c4, ["c4Hi", "c4Fubuki", "c4Ivy", "c4Linea", "c4Wip"]);
+  eq("C4.3: thứ tự việc Chapter 4 phần 1–2, chỗ giữ cho phần 3 ở cuối", c4, ["c4Hi", "c4Fubuki", "c4Ivy", "c4Linea", "c4Juno", "c4Shift", "c4Shika", "c4Duel", "c4Rematch", "c4Pearl", "c4Wip"]);
   const allMsg = ["c4Hi", "c4Linea"].every((id) => S.CONVOS[id].lines.every(([, m]) => S.msgNo(m) >= 0));
   eq("C4.3: tin nhắn Fubuki đều có mã (thêm ở cuối, mã cũ không đổi)", [allMsg, S.msgNo("fav2") < S.msgNo("c4h1")], [true, true]);
   const ctx = (o) => ({ ...base({ lv: 4 }), ...o });
@@ -287,8 +287,63 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("C4.3: bài đạt lời nhờ nhãn khác không tính", r.moved, false);
   r = Q.report(r.q, { type: "brand", b: 0 }, 5); r = Q.report(r.q, { type: "box" }, 6);
   eq("C4.3: đăng đạt Linea rồi mở hộp thì xong, cảnh Lina nghĩ", [r.q.done.includes("c4Linea"), r.scenes], [true, ["c4Box"]]);
-  eq("C4.3: chỗ giữ c4Wip không nhận được, Chapter 4 chưa xong", [Q.nextMain(r.q, 4, ok4({ op4: 1 }))?.id ?? null, Q.mainsDone(r.q, 4)], [null, false]);
+  eq("C4.3: xong Linea thì sang phần 2 (việc Juno), Chapter 4 chưa xong", [Q.nextMain(r.q, 4, ok4({ op4: 1 }))?.id ?? null, Q.mainsDone(r.q, 4)], ["c4Juno", false]);
   eq("C4.3: ván đã qua cấp 4 thì Chapter 4 tự xong", Q.mainsDone(Q.catchUp(q, 5), 4), true);
+}
+// ---------- C4.3 phần 2 (08/12): Đoạn 4–6 Chapter 4 ----------
+{
+  const ctx = (o) => ({ ...base({ lv: 4 }), ...o });
+  const ok4 = (flags, done = []) => (w) => S.check(w, ctx({ story: { ...S.defaultStory(), g: flags }, done: (x) => done.includes(x) }));
+  const p1 = ["c4Hi", "c4Fubuki", "c4Ivy", "c4Linea"];
+  let q = { ...Q.defaultQuests(), done: [...Q.MAIN.filter((m) => m.lv < 4).map((m) => m.id), ...p1] };
+  eq("C4.3 p2: mở hộp Linea xong thì nghĩ ra việc Juno", Q.nextMain(q, 4, ok4({ op4: 1 }))?.id, "c4Juno");
+  let r = Q.report({ ...q, cur: { id: "c4Juno", step: 0, n: 0 } }, { type: "go", place: "gclothes" }, 7);
+  eq("C4.3 p2: vào tiệm khác không tính", r.moved, false);
+  r = Q.report(r.q, { type: "go", place: "shoeshop" }, 7);
+  eq("C4.3 p2: vào Lumi Sparkle thì chị Juno nói (cảnh c4Juno)", r.scenes, ["c4Juno"]);
+  r = Q.report(r.q, { type: "book", job: "boutique" }, 7);
+  eq("C4.3 p2: nhận ca tiệm khác không tính", r.q.cur?.step, 1);
+  r = Q.report(r.q, { type: "book", job: "sparkle" }, 7);
+  eq("C4.3 p2: nhắn chị Juno xin ca thì xong việc Juno", r.q.done.includes("c4Juno"), true);
+  q = r.q;
+  const done1 = [...q.done];
+  // ca đầu là việc phụ, Shika là việc chính kế tiếp: cả hai nhận cùng lúc
+  const pend = Q.pending(q, 4, 7, ok4({}, done1));
+  eq("C4.3 p2: sau Juno: việc chính Shika + việc phụ ca đầu", [pend.main?.id, pend.side.map((x) => x.id)], ["c4Shika", ["c4Shift"]]);
+  const sideEarly = Q.nextSide({ ...Q.defaultQuests(), done: Q.MAIN.filter((m) => m.lv < 4).map((m) => m.id) }, 4, ok4({ book_sparkle: 3 }, [])).map((x) => x.id);
+  eq("C4.3 p2: đã nhận ca Sparkle trước truyện thì ca đầu chưa nhận sớm", sideEarly.includes("c4Shift"), false);
+  q = Q.accept(q, 4, 7, ok4({}, done1)).q;
+  r = Q.report(q, { type: "use", spot: "busstop", place: "goffice" }, 7);
+  eq("C4.3 p2: tới trạm xe buýt gặp Shika (cảnh c4Shika)", [r.scenes, r.q.done.includes("c4Shika")], [["c4Shika"], true]);
+  r = Q.report(r.q, { type: "shift", job: "sparkle" }, 8);
+  eq("C4.3 p2: ca đầu xong (việc phụ), Lina nghĩ (cảnh c4JunoPaid)", [r.q.done.includes("c4Shift"), r.scenes], [true, ["c4JunoPaid"]]);
+  q = { ...r.q, cur: { id: "c4Duel", step: 0, n: 0 } };
+  r = Q.report(q, { type: "go", place: "runway" }, 8);
+  r = Q.report(r.q, { type: "duel", rival: "sienna", win: true }, 8);
+  eq("C4.3 p2: đấu người khác không tính", r.q.done.includes("c4Duel"), false);
+  const rl = Q.report(r.q, { type: "duel", rival: "celeste", win: false }, 8);
+  eq("C4.3 p2: thua Shika: vẫn qua việc, cảnh thua (Skill issue)", [rl.q.done.includes("c4Duel"), rl.scenes], [true, ["c4ShikaLose"]]);
+  const rw = Q.report(r.q, { type: "duel", rival: "celeste", win: true }, 8);
+  eq("C4.3 p2: thắng Shika: cảnh thắng", rw.scenes, ["c4ShikaWin"]);
+  const reW = Q.MAIN.find((m) => m.id === "c4Rematch").when;
+  const dn = rl.q.done;
+  eq("C4.3 p2: thua thì hôm sau đấu lại; thắng rồi thì thôi", [S.check(reW, ctx({ day: 9, story: { ...S.defaultStory(), g: { lost_celeste: 8 } }, done: (x) => dn.includes(x) })),
+    S.check(reW, ctx({ day: 8, story: { ...S.defaultStory(), g: { lost_celeste: 8 } }, done: (x) => dn.includes(x) })),
+    S.check(reW, ctx({ day: 9, story: { ...S.defaultStory(), g: { lost_celeste: 8, beat_celeste: 9 } }, done: (x) => dn.includes(x) }))], [true, false, false]);
+  eq("C4.3 p2: thua Shika trước truyện thì chưa nhận đấu lại", S.check(reW, ctx({ day: 9, story: { ...S.defaultStory(), g: { lost_celeste: 2 } } })), false);
+  // Fubuki báo Maison Pearl gật: cần đấu Shika + xong ca đầu, ban ngày
+  const tP = S.TRIGGERS.find((t) => t.id === "c4Pearl"), both = (x) => ["c4Duel", "c4Shift"].includes(x);
+  eq("C4.3 p2: Fubuki nhắn buổi chụp: đủ hai việc, 8:00–18:00", [S.check(tP.when, ctx({ done: both, min: 600 })), S.check(tP.when, ctx({ done: (x) => x === "c4Duel", min: 600 })),
+    S.check(tP.when, ctx({ done: both, min: 19 * 60 })), S.check(tP.when, ctx({ done: both, min: 7 * 60 }))], [true, false, false, false]);
+  const msgsOk = ["c4Pearl", "c4Kai"].every((id) => S.CONVOS[id].lines.every(([, m]) => S.msgNo(m) >= 0));
+  eq("C4.3 p2: tin nhắn Fubuki, Kai đều có mã, thêm sau mã phần 1", [msgsOk, S.msgNo("c4l3") < S.msgNo("c4p1"), S.CONVOS.c4Kai.start], [true, true, "me"]);
+  q = { ...rl.q, cur: null };
+  eq("C4.3 p2: việc Maison Pearl chờ tin Fubuki", [Q.nextMain(q, 4, ok4({}, q.done))?.id ?? null, Q.nextMain(q, 4, ok4({ convo_c4Pearl: 9 }, q.done))?.id], [null, "c4Pearl"]);
+  r = Q.report({ ...q, cur: { id: "c4Pearl", step: 0, n: 0 } }, { type: "msg", id: "c4Kai", who: "kai" }, 9);
+  r = Q.report(r.q, { type: "shoot", stars: 3 }, 9);
+  eq("C4.3 p2: buổi chụp thường với Kai không tính", r.q.done.includes("c4Pearl"), false);
+  r = Q.report(r.q, { type: "pearl" }, 9);
+  eq("C4.3 p2: chụp Maison Pearl xong; chỗ giữ phần 3 không nhận, Chapter 4 chưa xong", [r.q.done.includes("c4Pearl"), Q.nextMain(r.q, 4, ok4({ op4: 1 }, r.q.done))?.id ?? null, Q.mainsDone(r.q, 4)], [true, null, false]);
 }
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);
