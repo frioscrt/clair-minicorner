@@ -140,7 +140,8 @@ export function mountQuestUI(api) {
       <ol>${steps}</ol><div class="qr">${rewardHTML(c.reward)}</div>${o.say ? `<p class="qsay">${esc(o.say)}</p>` : ""}${o.done ? `<canvas class="stampv" width="16" height="16"></canvas>` : ""}</div>`;
   }
   const rewardHTML = (r) => [r.coins ? `<span>${qic("bag")}${r.coins.toLocaleString()}</span>` : "", r.fans ? `<span>${api.fansIcon}+${r.fans.toLocaleString()}</span>` : "",
-    ...Object.entries(r.fabric || {}).filter(([, n]) => n).map(([k, n]) => `<span>${qic("fabric")}${esc(api.fabricName(k))} ×${n}</span>`)].join("");
+    ...Object.entries(r.fabric || {}).filter(([, n]) => n).map(([k, n]) => `<span>${qic("fabric")}${esc(api.fabricName(k))} ×${n}</span>`),
+    ...Object.entries(r.items || {}).filter(([, n]) => n).map(([k, n]) => api.itemHTML ? api.itemHTML(k, n) : "")].join("");   // L.3: món vào túi đồ
 
   // Lina tự nghĩ: lines (từng câu) rồi các tờ việc mới (cards); xong thì done()
   function think(lines, cards, done) {
@@ -189,10 +190,10 @@ export function mountQuestUI(api) {
 
 // ---------- app Nhiệm vụ trong điện thoại ----------
 // d = { main: card | null, daily: [card], streak: { cells, n, all }, offer: bool }; card = { name, kind, steps, at, reward, done }
-export function questAppView(d, tr, fabricName) {
+export function questAppView(d, tr, fabricName, itemHTML = () => "") {
   const card = (c) => `<div class="qcard ${c.done ? "done" : ""}"><div class="qct">${qic(c.kind === "daily" ? "sun" : "star")}<b>${esc(c.name)}</b>${c.done ? qic("stamp") : ""}</div>
     <ol>${c.steps.map((s, i) => `<li class="${i < c.at || c.done ? "ok" : i === c.at ? "now" : ""}">${esc(s)}</li>`).join("")}</ol>
-    <div class="qcr">${c.reward.coins ? `<span>${qic("bag")}${c.reward.coins}</span>` : ""}${c.reward.fans ? `<span><i class="ic ic-fans"></i>+${c.reward.fans}</span>` : ""}${Object.entries(c.reward.fabric || {}).map(([k, n]) => `<span>${qic("fabric")}${esc(fabricName(k))} ×${n}</span>`).join("")}</div></div>`;
+    <div class="qcr">${c.reward.coins ? `<span>${qic("bag")}${c.reward.coins}</span>` : ""}${c.reward.fans ? `<span><i class="ic ic-fans"></i>+${c.reward.fans}</span>` : ""}${Object.entries(c.reward.fabric || {}).map(([k, n]) => `<span>${qic("fabric")}${esc(fabricName(k))} ×${n}</span>`).join("")}${Object.entries(c.reward.items || {}).map(([k, n]) => itemHTML(k, n)).join("")}</div></div>`;
   const offer = d.offer ? `<button class="btn qoffer" data-act="qthink">${qic("note")} ${esc(tr("qTapThink"))}</button>` : "";
   const main = d.main ? `<div class="qsec">${esc(tr("qMain"))}</div>${card(d.main)}` : "";
   const daily = d.daily.length ? `<div class="qsec">${esc(tr("qDaily"))}</div>${d.daily.map(card).join("")}` : "";

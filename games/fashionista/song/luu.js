@@ -33,6 +33,7 @@ import { cleanBrand, brandUsed } from "./nhan-hang.js";
 import { cleanUsed } from "../../chung/ma-qua.js";
 import { cleanQuests } from "./nhiem-vu.js";
 import { cleanStory, storyUsed } from "./chuyen.js";
+import { cleanBag } from "./tui.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -59,6 +60,8 @@ const withGifts = (out, g) => { const v = cleanUsed(g); if (v.length) out.gifts 
 const withQuests = (out, q) => { const v = cleanQuests(q); if (v) out.quests = v; return out; };
 // 07/12 (vẫn v12): story = cờ nhớ chuyện (song/chuyen.js, L.1 + Chapter 1); chỉ ghi khi đã bật ít nhất một cờ.
 const withStory = (out, s) => { const v = cleanStory(s); if (storyUsed(v)) out.story = v; return out; };
+// 08/12 (vẫn v12): bag = túi đồ chung (L.3, song/tui.js); chỉ ghi khi túi đã mở (đã từng có món).
+const withBag = (out, b) => { const v = cleanBag(b); if (v.open) out.bag = v; return out; };
 const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.brand = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
@@ -94,6 +97,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withGifts(out, extra.gifts);
   withQuests(out, extra.quests);
   withStory(out, extra.story);
+  withBag(out, extra.bag);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -134,6 +138,7 @@ export function readSave(d) {
   withGifts(out, d.v >= 12 ? d.gifts : null);
   withQuests(out, d.v >= 12 ? d.quests : null);
   withStory(out, d.v >= 12 ? d.story : null);
+  withBag(out, d.v >= 12 ? d.bag : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

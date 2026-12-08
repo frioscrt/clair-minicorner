@@ -14,6 +14,7 @@ export const WALK = [24, SW - 24];                 // Lina đi được trong kh
 export const STREET_SPOTS = {
   home:  { x0: 100,  x1: 180,  y0: 30,  go: 140 },
   shop:  { x0: 336,  x1: 654,  y0: 0,   go: 578 },
+  menu:  { x0: 888,  x1: 934,  y0: 100, go: 900 },     // 5.1 (08/12): bảng phấn trước quán = quầy gọi món (đứng trước "cafe" để chạm trúng trước)
   cafe:  { x0: 686,  x1: 934,  y0: 0,   go: 856 },
   bench: { x0: 1104, x1: 1216, y0: 108, go: 1160 },
   sea:   { x0: 960,  x1: SW,   y0: 0, y1: 116, go: 1080 },
