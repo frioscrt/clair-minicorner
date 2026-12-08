@@ -14,6 +14,9 @@
 //   npcFlag / notNpcFlag: { npc: tên cờ } · weekday: [0 thứ Hai … 6 Chủ nhật] · season: ["spring", …]
 //   before: giờ hiện tại (phút trong ngày) trước mốc này · at: Lina đang đứng ở chỗ này (id chỗ, một tên hoặc mảng)
 //   doing: main quest đang làm (id hoặc mảng id; ctx.doing)
+//   met: Lina đã gặp NPC này (một tên hoặc mảng; ctx.met), L.2 chuyện đời thường
+
+import { LIFE_CONVOS } from "./doi-thuong.js";
 
 export const defaultStory = () => ({ v: 1, g: {}, npc: {}, convo: null });
 const num = (v) => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0);
@@ -61,6 +64,7 @@ export function check(when, ctx) {
       case "at": ok = all(v).includes(ctx.place); break;
       case "done": ok = all(v).every((x) => ctx.done(x)); break;
       case "notDone": ok = all(v).every((x) => !ctx.done(x)); break;
+      case "met": ok = !!ctx.met && all(v).every((x) => ctx.met(x)); break;
       case "doing": ok = !!ctx.doing && all(v).some((x) => ctx.doing(x)); break;
       case "hearts": ok = Object.entries(v).every(([id, n]) => ctx.hearts(id) >= n); break;
       case "npcFlag": ok = Object.entries(v).every(([id, x]) => npcFlag(s, id, x)); break;
@@ -116,6 +120,15 @@ export const SAY_IF = [
   { id: "hazelTrunkA", npc: "hazel", when: { flag: "c2A", dayAfter: "c2A" } },
   { id: "roseCh1", npc: "rose", when: { chapter: 1 } },
   { id: "kaiHearts3", npc: "kai", when: { hearts: { kai: 3 }, flag: "beat_coco" } },
+  // L.2 chuyện đời thường: nhắc lại lựa chọn (câu TẠM, chu-doi-thuong.js). Cờ dt_<thẻ>_<k> bật ngày chọn.
+  { id: "dtSpoB", npc: "audrey", when: { dayAfter: "dt_spority_B" } },
+  { id: "dtSpoSkip", npc: "audrey", when: { dayAfter: "dt_spority_skip" } },
+  { id: "dtSpoC", npc: "kai", when: { dayAfter: "dt_spority_C" } },
+  { id: "dtInvC", npc: "mira", when: { dayAfter: "dt_twoInvites_C" } },
+  { id: "dtInvSkip", npc: "kai", when: { dayAfter: "dt_twoInvites_skip" } },
+  { id: "dtCoatC", npc: "wren", when: { dayAfter: "dt_hazelCoat_C" } },
+  { id: "dtPupB", npc: "mira", when: { dayAfter: "dt_lostPup_B" } },
+  { id: "dtPupA", npc: "coral", when: { dayAfter: "dt_lostPup_A" } },
 ];
 export function sayIfFor(s, npc, ctx) {
   const x = SAY_IF.find((c) => c.npc === npc && !npcFlag(s, npc, "said_" + c.id) && check(c.when, ctx));
@@ -169,6 +182,8 @@ export const CONVOS = {
   // Chapter 3 Đoạn 8: Willow nhờ mua giùm Coral một croissant (không cần Lina đáp)
   favor: { with: "willow", lines: [["willow", "fav1"], ["willow", "fav2"]] },
 };
+// L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
+Object.assign(CONVOS, LIFE_CONVOS);
 // Chapter 2 Đoạn 7, số tạm chờ Clair duyệt: nhánh B nhảy đồng hồ tới 13:00 (trông sạp tới lúc Hazel về); nhánh C trả tiền một cái bánh kem cho Mira
 // (quầy gọi món 5.1 chưa có nên trừ xu ngay lúc Mira nhận lời). Tim: A Hazel −1; B Hazel +1, Rose −1.
 export const C2_STALL_UNTIL = 13 * 60, C2_CAKE = 60;

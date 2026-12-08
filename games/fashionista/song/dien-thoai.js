@@ -18,7 +18,7 @@ export const INBOX_MAX = 60;
 // 08/12 5.4 nhờ mua giùm (song/nho-mua.js, n = favorCode: món + người nhận): fAsk (nhờ) · fOk (Lina nhận, me) · fThx (người nhờ cảm ơn khi Lina nhận)
 //   · fDone (kiểu đưa người khác: người nhờ cảm ơn sau khi đưa) · fMiss (hết hạn chưa đưa: "thôi không sao")
 // 07/12 Chapter 1: story (tin nhắn theo truyện, n = số thứ tự mã tin trong STORY_MSGS của song/chuyen.js)
-export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "story", "fAsk", "fOk", "fThx", "fDone", "fMiss"];
+export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "story", "fAsk", "fOk", "fThx", "fDone", "fMiss", "life"];
 const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "fAsk", "fOk", "fThx", "fDone", "fMiss"];   // các tin này mỗi ngày gửi lại được
 export function cleanInbox(a) {
   if (!Array.isArray(a)) return [];
