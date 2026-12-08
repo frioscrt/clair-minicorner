@@ -36,9 +36,12 @@ export const unreadCount = (inbox) => inbox.filter((m) => !m.read).length;
 export const markRead = (inbox, from) => inbox.map((m) => (m.from === from && !m.read ? { ...m, read: true } : m));
 const when = (m) => m.day * 1440 + m.min;
 // các cuộc trò chuyện, mới nhất lên đầu: [{ from, msgs (cũ → mới), unread }]
+// 08/12: trong một ngày giữ đúng thứ tự gửi (thứ tự trong hộp), không xếp theo phút: tin người kia được cộng 1 phút
+//   (để "ok" nằm sau "ask"), nên cả cuộc nhắn diễn ra trong cùng phút thì mọi câu của Lina bị dồn lên trước.
+//   Chỉ xếp theo ngày (xếp ổn định) để tin bù lúc nạp ván (chúc mừng lên cấp, ngày 0) vẫn nằm trên cùng.
 export function threadsOf(inbox) {
   return PEOPLE.map((from) => {
-    const msgs = inbox.filter((m) => m.from === from).sort((a, b) => when(a) - when(b));
+    const msgs = inbox.filter((m) => m.from === from).sort((a, b) => a.day - b.day);
     return { from, msgs, unread: msgs.filter((m) => !m.read).length };
   }).filter((t) => t.msgs.length).sort((a, b) => when(b.msgs[b.msgs.length - 1]) - when(a.msgs[a.msgs.length - 1]));
 }
