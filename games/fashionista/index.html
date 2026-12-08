@@ -486,7 +486,7 @@ import { t as tr, lang, setLang, timeText, backupNoteT, dateText } from "./song/
 import { giftFor, takeGift, startOwned, weekPlan } from "./song/qua.js";
 import { dateOf, seasonOf, eventOn, nextEvent, sunMin, SEASON_DAYS, WEEK } from "./song/lich.js";
 const clockText = (x) => timeText(x.min);
-import { KEY, BACKUP_AT, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
+import { KEY, BACKUP_AT, PLACES, makeSave, readSave, backupName, backupText, parseBackup } from "./song/luu.js";
 import { RH, B, DX, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, seasonSky } from "./song/phong.js";
 import { SCENES as ART_SCENES, artOf, setArt, artKey } from "./song/ban-ve.js";
 import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHome, owns, buyStyle, useStyle, setCount, priceOfStyle, drawFurniture, drawLive, drawLamp, thumb } from "./song/noi-that.js";
@@ -4009,7 +4009,7 @@ function apply(d) {
   // ván cũ: đã qua cấp 1, hoặc đã từng đi làm thêm trước khi có Chapter 1 → không khoá lại; đã qua cấp n thì chapter n coi như xong (không chiếu bảng)
   for (let n = 1; n < fLv; n++) if (!flag(story, "ch" + n)) story = setFlag(story, "ch" + n, clock.t.day);
   if (!flag(story, "jobsOpen") && (fLv > 1 || work.shift || Object.values(work.jobs || {}).some((j) => j && j.n))) story = setFlag(story, "jobsOpen", clock.t.day);
-  place = ["street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "wren", "bbeach", "bclothes", "bshoes", "goffice", "gclothes", "neon", "nclothes", "fweek", "fwhall"].includes(d.place?.where) ? d.place.where : "home";
+  place = PLACES.includes(d.place?.where) ? d.place.where : "home";   // 08/12: dùng chung danh sách với song/luu.js để chỗ mới không bị quên ở một bên
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
   if (place === "wren" && !wrenOpen()) place = "vmarket";
   const x0 = d.place?.x ?? (place === "wren" ? WR_IN : place === "fweek" ? FW_IN : place === "fwhall" ? FWH_IN : place === "neon" ? NY_IN : place === "nclothes" ? BT_IN : place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
