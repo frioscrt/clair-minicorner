@@ -80,11 +80,11 @@ Gặp Hazel, Yena (Velvet Attic), Daizy (Tick Tock Shoes), áp phích Margaret, 
 - [x] L.4 (07/12, cùng C2.3 phần 1) **Mục tiêu mua nhà**: đoạn Madame Rose trong chuỗi Chapter 2 + dòng "Để dành mua nhà: x / 4.500" trong app Nhiệm vụ (mua xong thì mất). **Giá nhà đổi 1.500 → 4.500 xu** (Clair 07/12; `HOUSE_PRICE` ở `song/nha.js`, bảng FOR SALE tự theo). Ván đã mua nhà giữ nguyên.
 - [x] L.5 **Sạp vải ở Vintage Market** (Clair 07/12; làm 08/12, PR chờ Clair gộp): vẽ lại từ tờ 41 (Wren) + 42 (sạp). Phố Vintage Market nới thêm 200 điểm ảnh sau cổng chợ cho sạp nằm sát sạp Hazel (`VM_DX` ở `song/pho-3.js`, mọi toạ độ từ đèn đường trở đi dời theo, cảnh mở đầu C2.2 dời theo). Bên trong sạp: `song/sap-vai.js`; Wren trong `NPCS` (`song/npc.js`), đứng quầy 9:00–18:00, thứ Hai nghỉ. **Clair chọn 08/12 cách A:** bán 6 loại vải có sẵn của phòng may, mỗi ngày 3 loại × 2 tấm, 30 xu/tấm, hết là hết (không tính vào 6 tấm/ngày của kệ phòng may); 1 bản vẽ món rất hiếm/ngày 800 xu, khác bản bảng ghim (số tạm). Chưa có nhà vẫn mua để dành. Kèm Đoạn 9 (việc `c2Wren`): sạp chỉ hiện sau ca đầu ở Lumi Boutique; xong Đoạn 9 mới "Hết Chapter 2". Chữ ở `song/chu-sap-vai.js` (câu TẠM chờ duyệt). (Đã gạt: thêm 5 loại vải nhuộm mới; vải nhuộm để may ra màu riêng.)
 
-### Chapter 3 · Boho Beach (cấp 3)
+### Chapter 3 · Barefoot Days (cấp 3, Boho Beach)
 
 Gặp Willow, vào Sunny Driftwood + Sandy Toes, dò rương trên bãi, áp phích Sienna. Truyện giới thiệu thân thiết kiểu mới: tặng món, giúp NPC, quầy nước ép Boho.
 
-- [ ] C3.1 Viết nháp Chapter 3. **Nháp xong 08/12, chờ Clair duyệt:** `cot-truyen/nhap-chapter-3.md`. Clair chốt hướng 08/12: Lina làm cật lực nên mệt, Willow dạy sống chậm; ca làm thêm mới ở quầy nước ép; quầy do NPC mới đứng (tạm tên Coral); có lựa chọn cách nào cũng mất (sân khấu Sienna hay đêm sóng phát sáng với Willow); thua Sienna thì hôm sau đấu lại; Willow kết vòng hoa dại cho Lina mang tặng, vườn chỉ nhắc nhẹ.
+- [x] C3.1 Viết nháp Chapter 3 (Clair duyệt hết 08/12): tên "Barefoot Days", NPC mới Coral, giữ tên Marisol, Kiki. Bản đã chốt: `cot-truyen/nhap-chapter-3.md`. Clair chốt hướng 08/12: Lina làm cật lực nên mệt, Willow dạy sống chậm; ca làm thêm mới ở quầy nước ép; quầy do NPC mới đứng (tạm tên Coral); có lựa chọn cách nào cũng mất (sân khấu Sienna hay đêm sóng phát sáng với Willow); thua Sienna thì hôm sau đấu lại; Willow kết vòng hoa dại cho Lina mang tặng, vườn chỉ nhắc nhẹ.
 - [ ] C3.2 Cảnh mở đầu Chapter 3
 - [ ] C3.3 Dựng chuỗi main quest Chapter 3
 - [ ] 5.3 **Độ thân thiết NPC kiểu mới** (Clair 07/12, thay cơ chế tim cũ): thân lên nhờ tương tác với NPC: tặng quà, làm việc giúp (nhiệm vụ NPC nhờ), tới tiệm của họ mua đồ, tới tiệm của họ làm thêm…

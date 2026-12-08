@@ -1,6 +1,6 @@
-# Fashionista · Chapter 3 · NHÁP (chờ Clair duyệt)
+# Fashionista · Chapter 3 · ĐÃ CHỐT (Clair duyệt 08/12)
 
-Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Rose, Marisol không nói lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Tên người mới (Coral, Marisol, Kiki) và mọi số tiền, số follower đều là số tạm.
+Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Rose, Marisol không nói lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Tên Coral, Marisol, Kiki Clair giữ (08/12). Mọi số tiền, số follower vẫn là số tạm.
 
 Clair chốt hướng ngày 08/12:
 1. Sợi chính: **Lina làm cật lực từ Chapter 2 nên mệt, Willow dạy sống chậm.**
@@ -10,7 +10,7 @@ Clair chốt hướng ngày 08/12:
 5. Thua Sienna thì **hôm sau đấu lại** tới khi thắng.
 6. Willow **kết một vòng hoa dại** cho Lina mang đi tặng; vườn hoa chỉ nhắc nhẹ.
 
-## Tên Chapter (Clair chọn)
+## Tên Chapter (Clair chốt: Barefoot Days)
 
 1. **Barefoot Days** *(tớ nghiêng về cái này)*. Luật đầu tiên của Willow là "cởi giày ra". Lina đi chân trần là lúc Lina chịu chậm lại. Nghe nhẹ, hợp biển.
 2. **Slow Tides**. Con nước chậm: khớp chủ đề sống chậm và cảnh sóng phát sáng ở Đoạn 7. Hơi trầm.
@@ -364,7 +364,7 @@ Tấm bảng cuối: **End of Chapter 3** / **Hết Chapter 3**, kèm một dòn
 
 (Chapter 4 mở khi Lina lên cấp 4: xong Chapter 3 + đủ follower.)
 
-## Các điểm cần Clair chốt
+## Các điểm Clair đã chốt (08/12: giữ tên chapter, Coral, Marisol, Kiki; đồng ý hết các điểm còn lại)
 
 1. **Tên chapter:** tớ nghiêng về "Barefoot Days".
 2. **Tên NPC mới ở quầy nước ép:** tớ đặt tạm **Coral** (cô bạn lướt sóng, thuê người đứng quầy buổi sáng để đi lướt). Cậu đổi tên hay tính cách thì nói. Cần một tờ ChatGPT vẽ Coral + quầy nước ép.
