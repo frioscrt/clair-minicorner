@@ -17,6 +17,19 @@ const BASE = {
 };
 const L = (o) => ({ ...BASE, ...o });
 
+// Dòng giờ có điều kiện (L.6 bản đầu, C3.3 phần 3): need = tên cờ thế giới game bật qua setWorld (index.html gọi mỗi nhịp).
+//   "sunset": đang làm Đoạn 9 Chapter 3 (Mira, Willow ngồi quầy nước ép từ 16:00) · "ch3": đã xong Chapter 3.
+// Sau Chapter 3, mỗi thứ Bảy Mira với Willow ngồi quầy nước ép của Coral (giờ TẠM 16:00–18:00, lúc Coral còn đứng quầy).
+// at "bar": đứng cạnh ghế đẩu trước quầy (index.html vẽ sau mặt quầy, không bị quầy che). Đặt đầu bảng giờ để thắng các dòng thường.
+let world = {};
+export const setWorld = (w) => { world = w || {}; };
+export const BAR_SEAT = { mira: 1392, willow: 1528 };   // hai ghế đẩu trước quầy nước ép (JUICE_X 1460 − 60 / + 40, đứng lệch ra ngoài ghế)
+const BAR_DAYS = {
+  mira: [{ need: "sunset", from: 16 * 60, to: 19 * 60, at: "bar", x: BAR_SEAT.mira, street: "bbeach" },
+    { need: "ch3", days: [5], from: 16 * 60, to: 18 * 60, at: "bar", x: BAR_SEAT.mira, street: "bbeach" }],
+  willow: [{ need: "sunset", from: 16 * 60, to: 19 * 60, at: "bar", x: BAR_SEAT.willow, street: "bbeach" },
+    { need: "ch3", days: [5], from: 16 * 60, to: 18 * 60, at: "bar", x: BAR_SEAT.willow, street: "bbeach" }],
+};
 export const NPCS = [
   {
     id: "mira", name: "Mira", likes: ["cute", "casual"],
@@ -29,6 +42,7 @@ export const NPCS = [
     },
     // Mira phụ quán cà phê: sáng ở quán, chiều ngồi ghế công viên, chạng vạng ngắm biển
     schedule: [
+      ...BAR_DAYS.mira,
       { from: 7 * 60, to: 15 * 60, at: "cafe", x: 772 },
       { from: 15 * 60, to: 18 * 60, at: "bench", x: 1150 },
       { from: 18 * 60, to: 20 * 60, at: "sea", x: 1000 },
@@ -108,6 +122,7 @@ export const NPCS = [
     },
     // ngày ở chòi dưới cổng; chiều nằm võng giữa hai cây dừa; tối nhóm lửa trại trên bãi. Chủ nhật dậy muộn, chòi mở trưa.
     schedule: [
+      ...BAR_DAYS.willow,
       { days: [0, 1, 2, 3, 4, 5], from: 10 * 60, to: 17 * 60, at: "hut", x: 200, street: "bbeach" },
       { days: [6], from: 12 * 60, to: 17 * 60, at: "hut", x: 200, street: "bbeach" },
       { days: [0, 1, 2, 3, 4, 5, 6], from: 17 * 60, to: 19 * 60, at: "hammock", x: 690, street: "bbeach" },
@@ -180,6 +195,7 @@ export function whereIs(npc, t) {
   const wd = dateOf(t.day).weekday, m = t.min;
   for (const s of npc.schedule) {
     if (s.days && !s.days.includes(wd)) continue;
+    if (s.need && !world[s.need]) continue;
     if (m >= s.from && m < s.to) return { at: s.at, x: s.x ?? null, street: s.street || "street" };
   }
   return null;

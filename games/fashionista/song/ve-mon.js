@@ -132,6 +132,22 @@ const DRAW = {
     for (let j = 0; j < 6; j++) P(t, 20, 3 + j, rk.b); for (let j = 0; j < 6; j++) P(t, 19 - j, 9, rk.d);
     P(t, 16, 6, "#3a2a3a"); P(t, 18, 7, "#3a2a3a");
   },
+  // C3.3 phần 3: vòng hoa dại Willow kết (cúc biển + oải hương biển), quà tặng trong túi
+  wreath: (t) => {
+    const vn = ramp("#7fae5a"), dz = ramp("#fffaf2"), lv = ramp("#b79ae0");
+    for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; P(t, Math.round(12 + Math.cos(a) * 8), Math.round(15 + Math.sin(a) * 8), i % 3 ? vn.b : vn.d); P(t, Math.round(12 + Math.cos(a) * 7), Math.round(15 + Math.sin(a) * 7), vn.l); }
+    for (let i = 0; i < 6; i++) {   // cúc biển: 4 cánh trắng + nhuỵ vàng
+      const a = i / 6 * Math.PI * 2 + 0.3, x = Math.round(12 + Math.cos(a) * 8), y = Math.round(15 + Math.sin(a) * 8);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) P(t, x + dx, y + dy, dz.b);
+      P(t, x, y, "#ffd86b");
+    }
+    for (let i = 0; i < 6; i++) {   // oải hương biển xen giữa
+      const a = i / 6 * Math.PI * 2 + 0.82, x = Math.round(12 + Math.cos(a) * 8), y = Math.round(15 + Math.sin(a) * 8);
+      P(t, x, y, lv.b); P(t, x + 1, y - 1, lv.l); P(t, x - 1, y + 1, lv.d);
+    }
+    const rb = ramp("#ff9fb8");   // nơ ruy băng dưới vòng
+    R(t, 9, 23, 3, 2, rb.b); R(t, 13, 23, 3, 2, rb.b); P(t, 12, 23, rb.d); R(t, 10, 25, 1, 3, rb.d); R(t, 14, 25, 1, 3, rb.d);
+  },
   // đồ hỏng (món để quá 3 ngày): lát bánh xám xịt, khói hôi xanh, con ruồi nhỏ
   spoiled: (t) => {
     const c = ramp("#c8c0a8"), s = ramp("#b4a888");

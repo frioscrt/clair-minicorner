@@ -1,4 +1,4 @@
-// Chữ Chapter 3 "Barefoot Days" (C3.3 phần 1, Đoạn 1–5) + quầy nước ép của Coral. Nạp SAU chu-sap-vai.js: trộn vào các bảng chữ đã có.
+// Chữ Chapter 3 "Barefoot Days" (C3.3 phần 1–3, Đoạn 1–9) + quầy nước ép của Coral. Nạp SAU chu-sap-vai.js: trộn vào các bảng chữ đã có.
 // Thoại lấy nguyên văn bản Clair đã chốt 08/12 (cot-truyen/nhap-chapter-3.md).
 // Câu ghi "TẠM" là Claude viết thêm cho chỗ bản nháp chưa có chữ (tên việc, câu Lina nghĩ lúc nhận việc, chữ quầy nước ép…), chờ Clair duyệt.
 // "Chapter" và tên chapter không dịch. Marisol không nói lóng.
@@ -43,21 +43,56 @@ const en = {
       ["lina", "An old man told me about his boat for forty minutes. He bought one juice."],
       ["coral", "Mr. Fisher! He loves you. He'll be back tomorrow."], ["coral", "Here's your pay. And a coconut, on the house."],
       ["lina", "Fewer coins than Madame Rose's shift… but I'm not tired at all."]],
+    // ---- phần 3 (Đoạn 7–9) ----
+    c3NightC: [["sienna", "One song and you ran? Bold."], ["willow", "You came. Just… out of breath."]],
+    c3SienB: [["sienna", "Still scared of big stages?"]],
+    c3Bread: [["coral", "Willow sent you, right? She always knows when I forget lunch."],
+      ["coral", "Okay, you two. Mira's coming tomorrow. Sunset at the bar. No shifts, no phones."]],
+    c3Four: [["mira", "She came! She actually came without a shift!"], ["willow", "Shoes?"],
+      ["lina", "(Lina holds up the shoes she's been carrying) Off."], ["coral", "Proud of you."]],
+    c3Dusk: [["lina", "Madame Rose said a designer needs a place to make things."], ["lina", "Maybe a designer also needs a place to stop."]],
   },
   storyMsg: {
     tiredMe0: "good night mira", tired1: "Lina.", tired2: "It's 9 AM.", tired3: "You just told me good night.", tired4: "Your system's glitching.",
     tiredMe: "…oh no.", tired5: "That's it. No café shift for you today. I'm banning you.",
     tired6: "Boho Beach just opened for you, right? Go. Take your shoes off. Talk to Willow.",
     tired7: "Willow is the only person in Port Lumi who has never been in a hurry.",
+    gw1: "Lina! Tonight's the night.", gw2: "Once a season, the waves glow blue. Tiny sea creatures. Like the ocean turned on its lights.",
+    gw3: "8 PM by the bonfire. I've got something for you too.",
+    gs1: "Pop-up show on Main Street tonight! 8 PM!", gs2: "I want you on stage with me. Styled by you, worn by you.",
+    gs3: "Half of Port Lumi will be there. Your Innex is going to explode.",
+    glowA1: "Willow, I'm so sorry… Sienna asked me to go on stage tonight.", glowA2: "Oh! Go, go! The sea will glow again next season.",
+    glowB1: "Sienna, I can't tonight. I promised Willow.", glowB2: "Seriously? The whole town will be there.", glowB3: "Fine. Your loss, beach girl.",
+    glowC1: "I'll be there! A little late, but I'll be there!",
+    fav1: "Little favor? Coral's been out on the water since six. Can you bring her a croissant from Mira's?", fav2: "She never remembers to eat.",
   },
+  glowNightT: { c3A: "Lina stands on stage. Lights, music, cheers.", c3B: "The waves glow blue under their feet. Nobody says a word, and nobody needs to.",
+    c3C: "Lina does one song on stage, then runs all the way to the sea. The waves glow a little longer, then fade." },
+  glowFans: { c3A: "+300 followers from the show! Willow sounded a little sad, though.", c3B: "Closer to Willow. Sienna posted a jab on Innex: −100 followers.",   // TẠM
+    c3C: "+100 followers. Both of them are a little miffed." },                                                                                    // TẠM
+  lateWakeT: "Last night's double run caught up with her: Lina overslept by two hours.",   // TẠM
+  c3SienPost: "Some people are scared of big stages.",
+  posterT: ["A poster on the lifeguard chair: SIENNA, festival queen of Boho Beach. Every bonfire, every stage.", "Someone drew a tiny crown on Sienna's poster."],   // TẠM
+  c3WreathT: "Willow tucked the wildflower wreath into Lina's bag.",   // TẠM
+  giveQ: "Give this to {name}?", giveYes: "Give", giveNo: "Just chat", giveT: "{name} feels closer to Lina (+{n} ♥)",   // TẠM
+  giveHow: "Tap the person you want to give it to.", bagGive: "Give",   // TẠM
+  giveLina: "This is for you. You made my week a little better.",   // TẠM
+  // người nhận vòng hoa nói một câu riêng (Mira theo bản chốt, còn lại TẠM)
+  wreathThanks: { mira: "For me?! I'm putting it on the espresso machine.", rose: "A wreath? How lovely, dear. It's going in the window, next to the roses.",
+    kai: "For me? …Hold still. I need a photo of this.", hazel: "Wildflowers! They'll dry beautifully. I'm keeping it forever.",
+    coral: "Aww! It's going on the bar. The customers will love it.", wren: "Sea lavender… I could dye a whole bolt in this color. Thank you.", _: "Thank you! It's lovely." },
+  duskT: "Nobody posts anything. Nobody checks the time. The sun sets slowly, like it doesn't want to leave yet.",
+  saturdays: "Sat",
+  ch3Title: "Barefoot Days", ch3End: "End of Chapter 3",
+  ch3EndLine: "Bare feet, blue waves, a juice bar at sunset, and friends who made her sit down. Lina is still saving for the house… just a little slower now.",
   sitT: "Lina sits and listens to the waves. Her head hasn't felt this light in a long time.",
   // quầy nước ép (TẠM)
-  foodN: { coconut: "Coconut Drink", melon: "Watermelon Juice" },
+  foodN: { coconut: "Coconut Drink", melon: "Watermelon Juice", wreath: "Wildflower Wreath" },
   juiceMenuT: "Coral's Juice Bar", juiceMenuP: "Fresh every morning. Coral bags them to go. Keeps for 3 days.",   // TẠM
   cafeGroup: { juice: "Squeezed today" },                                                                     // TẠM
   juiceClosed: "Coral's juice bar is open {s}–{e}. Mornings she's out surfing!",                             // TẠM
   juiceT: ["A surfboard, a fruit basket, a sign that says CLOSED. Coral's out on the waves.", "Shells on a string, clinking in the wind."],   // TẠM
-  places: { juice: "at the juice bar" },
+  places: { juice: "at the juice bar", bar: "at the juice bar seats" },
   msgHi: { coral: "Hi hi! Coral from the juice bar. Here's my number! Text me if the waves are good. Or if you're thirsty." },   // TẠM
   // ca ở quầy nước ép (phần 2, TẠM)
   shopName: { juice: "Coral's Juice Bar" },
@@ -98,20 +133,53 @@ const vi = {
       ["lina", "Có ông cụ kể chuyện chiếc thuyền của ổng bốn mươi phút. Ổng mua đúng một ly."],
       ["coral", "Ông Fisher đó! Ông mê cậu rồi. Mai ông quay lại cho coi."], ["coral", "Lương cậu nè. Thêm trái dừa, quầy mời."],
       ["lina", "Ít tiền hơn ca ở tiệm Madame Rose… mà mình không thấy mệt chút nào."]],
+    c3NightC: [["sienna", "Một bài rồi chạy mất tiêu? Gan ghê."], ["willow", "Cậu tới rồi. Mà… thở không ra hơi."]],
+    c3SienB: [["sienna", "Vẫn còn sợ sân khấu lớn hả?"]],
+    c3Bread: [["coral", "Willow nhờ cậu phải không? Lúc nào tớ quên ăn trưa là bạn ấy biết."],
+      ["coral", "Thôi, hai người nè. Mai Mira ra đây. Ngồi quầy ngắm hoàng hôn. Không ca, không điện thoại."]],
+    c3Four: [["mira", "Tới rồi! Tới mà không có ca nào thật kìa!"], ["willow", "Giày đâu?"],
+      ["lina", "(Lina giơ đôi giày đang xách trên tay) Cởi rồi."], ["coral", "Tự hào về cậu ghê."]],
+    c3Dusk: [["lina", "Madame Rose nói nhà thiết kế cần một chỗ để làm ra đồ."], ["lina", "Chắc nhà thiết kế cũng cần một chỗ để dừng lại."]],
   },
   storyMsg: {
     tiredMe0: "chúc mira ngủ ngon", tired1: "Lina.", tired2: "Bây giờ là 9 giờ sáng.", tired3: "Cậu vừa chúc tớ ngủ ngon.", tired4: "Hệ điều hành lỗi rồi.",
     tiredMe: "…thôi chết.", tired5: "Vậy là đủ rồi. Hôm nay khỏi ca ở quán. Tớ cấm cửa cậu.",
     tired6: "Boho Beach vừa mở cho cậu rồi phải không? Đi đi. Cởi giày ra. Nói chuyện với Willow.",
     tired7: "Willow là người duy nhất ở Port Lumi chưa từng vội cái gì.",
+    gw1: "Lina! Tối nay đó.", gw2: "Mỗi mùa có đúng một đêm sóng phát sáng màu xanh. Mấy sinh vật biển tí hon. Như biển tự bật đèn vậy.",
+    gw3: "8 giờ tối ở lửa trại nha. Tớ cũng có cái này cho cậu.",
+    gs1: "Tối nay tớ diễn ngoài phố chính! 8 giờ!", gs2: "Tớ muốn cậu lên sân khấu với tớ. Đồ cậu phối, cậu mặc.",
+    gs3: "Nửa Port Lumi sẽ có mặt. Innex của cậu nổ tung cho coi.",
+    glowA1: "Willow ơi, tớ xin lỗi… Sienna rủ tớ lên sân khấu tối nay.", glowA2: "Ồ! Đi đi! Mùa sau biển lại sáng mà.",
+    glowB1: "Sienna ơi, tối nay tớ không đi được. Tớ hứa với Willow rồi.", glowB2: "Thiệt hả? Cả thị trấn sẽ có mặt đó.", glowB3: "Thôi được. Cậu tự bỏ lỡ nha, cô gái bãi biển.",
+    glowC1: "Tớ tới! Hơi trễ chút, mà tớ sẽ tới!",
+    fav1: "Nhờ cậu chút nha? Coral ở ngoài biển từ 6 giờ sáng rồi. Cậu mua giùm bạn ấy cái croissant ở quán Mira được không?", fav2: "Bạn ấy chẳng bao giờ nhớ ăn.",
   },
+  glowNightT: { c3A: "Lina đứng trên sân khấu. Đèn, nhạc, tiếng hò reo.", c3B: "Sóng phát sáng xanh dưới chân hai người. Không ai nói gì, mà chẳng cần nói.",
+    c3C: "Lina lên sân khấu một bài, rồi chạy một mạch ra biển. Sóng còn sáng được một lúc thì tắt." },
+  glowFans: { c3A: "+300 follower nhờ đêm diễn! Mà nghe giọng Willow hơi buồn.", c3B: "Willow thân với Lina hơn. Sienna đăng bài nói xéo: −100 follower.",
+    c3C: "+100 follower. Cả hai người đều hơi phật ý." },
+  lateWakeT: "Tối qua chạy cả hai chỗ, sáng nay Lina ngủ quên mất 2 tiếng.",
+  c3SienPost: "Có người sợ sân khấu lớn.",
+  posterT: ["Áp phích dán trên ghế cứu hộ: SIENNA, nữ hoàng lễ hội của Boho Beach. Lửa trại nào, sân khấu nào cũng có mặt.", "Ai đó vẽ thêm cái vương miện tí xíu lên áp phích của Sienna."],
+  c3WreathT: "Willow bỏ vòng hoa dại vào túi Lina.",
+  giveQ: "Tặng món này cho {name} nha?", giveYes: "Tặng", giveNo: "Nói chuyện thôi", giveT: "{name} thân với Lina hơn (+{n} ♥)",
+  giveHow: "Chạm vào người cậu muốn tặng.", bagGive: "Tặng",
+  giveLina: "Tặng cậu nè. Tuần này nhờ cậu mà dễ chịu hơn chút.",
+  wreathThanks: { mira: "Cho tớ hả?! Tớ treo lên máy pha cà phê luôn.", rose: "Vòng hoa à? Dễ thương quá cháu. Cô treo ở cửa sổ, cạnh mấy chậu hồng.",
+    kai: "Cho tớ á? …Đứng yên đó. Phải chụp cái này mới được.", hazel: "Hoa dại! Phơi khô lên đẹp lắm. Tớ giữ luôn.",
+    coral: "Ui! Treo lên quầy liền. Khách mê cho coi.", wren: "Oải hương biển… Màu này nhuộm được nguyên một cây vải. Cảm ơn cậu.", _: "Cảm ơn cậu! Đẹp ghê." },
+  duskT: "Không ai đăng bài. Không ai xem giờ. Mặt trời lặn chậm như chưa muốn về.",
+  saturdays: "T7",
+  ch3Title: "Barefoot Days", ch3End: "Hết Chapter 3",
+  ch3EndLine: "Chân trần, sóng xanh, quầy nước ép lúc hoàng hôn, và mấy người bạn bắt Lina ngồi xuống. Lina vẫn để dành mua nhà… chỉ là chậm lại một chút.",
   sitT: "Lina ngồi nghe sóng. Lâu lắm rồi mới thấy đầu nhẹ như vậy.",
-  foodN: { coconut: "Nước dừa", melon: "Nước ép dưa hấu" },
+  foodN: { coconut: "Nước dừa", melon: "Nước ép dưa hấu", wreath: "Vòng hoa dại" },
   juiceMenuT: "Coral's Juice Bar", juiceMenuP: "Sáng nào cũng ép tươi. Coral gói mang về, để được 3 ngày.",
   cafeGroup: { juice: "Ép hôm nay" },
   juiceClosed: "Quầy nước ép của Coral mở từ {s} tới {e}. Buổi sáng Coral đi lướt sóng!",
   juiceT: ["Một tấm ván lướt sóng, một giỏ trái cây, tấm bảng ghi CLOSED. Coral ra biển rồi.", "Dây vỏ sò kêu leng keng trong gió."],
-  places: { juice: "ở quầy nước ép" },
+  places: { juice: "ở quầy nước ép", bar: "ngồi quầy nước ép" },
   msgHi: { coral: "Chào chào! Coral ở quầy nước ép nè. Số tớ đây! Sóng đẹp thì nhắn tớ nha. Hoặc khát nước cũng được." },
   shopName: { juice: "Coral's Juice Bar" },
   hireText: { juice: "Quầy nước ép Coral cần người đứng quầy từ 9 giờ tới trưa để tớ đi lướt sóng! Sáng chậm rãi, gió biển, dừa miễn phí. Nhắn Coral nha ♥" },
@@ -130,6 +198,16 @@ const jobVi = {
   remind: "Chào buổi sáng! Hôm nay cậu đứng quầy, {t}. Cười lên, đừng vội nha ♥", paid: "Sóng đỉnh luôn, nhờ cậu đó! Tớ gửi {n} xu rồi nha.",
   noshow: "Lina ơi? Quầy đóng nguyên buổi sáng luôn… Tớ giữ {n} xu nha.",
 };
+
+// Đoạn 8: lời Willow lúc đưa vòng hoa (nhánh A thêm câu đầu, nhánh B đổi câu đầu)
+const WR_EN = ["This is what I had for you. Beach daisies and sea lavender. I made it while I waited.", ["lina", "For me?"], "Nope. For someone else.",
+  "Give it to someone who made your week a little better. That's the whole rule.",
+  "Gifts aren't about price. A juice, a croissant, a flower. It's the \"I thought of you\" that counts.",
+  ["lina", "Then… can I give one back to you someday?"], "You'd better."];
+const WR_VI = ["Đây là cái tớ định đưa cậu. Cúc biển với oải hương biển. Tớ kết trong lúc ngồi chờ.", ["lina", "Cho tớ hả?"], "Không. Cho người khác.",
+  "Tặng cho ai làm tuần này của cậu dễ chịu hơn một chút. Luật chỉ có vậy.",
+  "Quà đâu phải ở giá tiền. Một ly nước ép, một cái croissant, một bông hoa. Cái quý là \"tớ có nghĩ tới cậu\".",
+  ["lina", "Vậy… hôm nào tớ tặng lại cậu được không?"], "Phải tặng chứ sao."];
 
 // tên việc, câu Lina nghĩ lúc nhận việc, từng bước, lời NPC ở bước "nói chuyện"
 const qEn = {
@@ -181,6 +259,34 @@ const qEn = {
     name: "Style it loud",   // TẠM
     think: ["Concert theme. Okay, Sienna… let's get loud."],   // TẠM
     steps: ["Go to Lumi Runway", "Duel Sienna"],
+    done: "",
+  },
+  // ---- phần 3 ----
+  c3Glow: {
+    name: "Two invitations",   // TẠM
+    think: ["8 PM… both of them."],
+    steps: ["Reply to Willow or Sienna", "Tonight, 8 PM"],   // TẠM
+    done: "",
+  },
+  c3Wreath: {
+    name: "Wildflower wreath",   // TẠM
+    think: ["Willow said she had something for me…"],   // TẠM
+    steps: ["Visit Willow (hut 10:00–17:00)", "Give the wreath to someone who made your week better"],
+    talk: { 0: WR_EN },
+    talk_c3A: { 0: ["It was so blue last night. I took a photo, but it's not the same.", ...WR_EN] },
+    talk_c3B: { 0: ["This is what I had for you. Beach daisies and sea lavender. I made it while we watched the waves.", ...WR_EN.slice(1)] },
+    done: "",
+  },
+  c3Bread: {
+    name: "A croissant for Coral",   // TẠM
+    think: ["A croissant from Mira's, for Coral. Easy."],   // TẠM
+    steps: ["Buy a croissant at Mira's café", "Bring it to Coral at the juice bar"],
+    done: "",
+  },
+  c3Sunset: {
+    name: "Sunset at the bar",   // TẠM
+    think: ["No shifts today. Not because I can't. Because I don't want to."],
+    steps: ["Go to the juice bar in the afternoon (from 16:00)", "Sit until sunset"],
     done: "",
   },
   c3Rematch: {
@@ -239,6 +345,33 @@ const qVi = {
     name: "Phối cho thật \"ồn\"",
     think: ["Đề concert. Được thôi Sienna… chơi lớn luôn."],
     steps: ["Tới Lumi Runway", "Đấu với Sienna"],
+    done: "",
+  },
+  c3Glow: {
+    name: "Hai lời mời",
+    think: ["8 giờ… cả hai luôn."],
+    steps: ["Trả lời Willow hoặc Sienna", "Tối nay, 8 giờ"],
+    done: "",
+  },
+  c3Wreath: {
+    name: "Vòng hoa dại",
+    think: ["Willow bảo có cái này cho mình…"],
+    steps: ["Ghé Willow (chòi mở 10:00–17:00)", "Tặng vòng hoa cho ai làm tuần này dễ chịu hơn"],
+    talk: { 0: WR_VI },
+    talk_c3A: { 0: ["Đêm qua xanh lắm. Tớ có chụp, mà ảnh không giống thật.", ...WR_VI] },
+    talk_c3B: { 0: ["Đây là cái tớ định đưa cậu. Cúc biển với oải hương biển. Tớ kết trong lúc hai đứa ngồi ngắm sóng.", ...WR_VI.slice(1)] },
+    done: "",
+  },
+  c3Bread: {
+    name: "Croissant cho Coral",
+    think: ["Một cái croissant ở quán Mira cho Coral. Dễ ợt."],
+    steps: ["Mua một croissant ở quán Mira", "Mang ra quầy nước ép cho Coral"],
+    done: "",
+  },
+  c3Sunset: {
+    name: "Hoàng hôn ở quầy",
+    think: ["Hôm nay không đi ca. Không phải vì không được. Vì mình không muốn."],
+    steps: ["Ra quầy nước ép lúc chiều (từ 16:00)", "Ngồi tới hoàng hôn"],
     done: "",
   },
   c3Rematch: {

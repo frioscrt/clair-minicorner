@@ -531,7 +531,7 @@ import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, defaultNight, is
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
-import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS } from "./song/npc.js";
+import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT } from "./song/npc.js";
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
 import { fitBgNew, shopBgNew, runwayBgNew } from "./song/phong-nho-moi.js";
@@ -564,9 +564,9 @@ import { menuToday, juiceMenu, priceOf as menuPrice, isFood } from "./song/mon-q
 import "./song/chu-trong-quan.js";   // 5.1b: chữ bên trong Lumis Café
 import "./song/chu-chapter-3.js";   // C3.3: chữ Chapter 3 + quầy nước ép (nạp sau chu-mon-quan để trộn tên món)
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
-import { defaultBag, cleanBag, addItem, stacks, useItem, tossSpoiled, lastDay } from "./song/tui.js";   // L.3 túi đồ chung
+import { defaultBag, cleanBag, addItem, stacks, useItem, tossSpoiled, lastDay, count, kindOf } from "./song/tui.js";   // L.3 túi đồ chung
 import { foodCanvas, bagIconURL } from "./song/ve-mon.js";   // hình món theo tờ 27
-import { defaultStory, cleanStory, flag, setFlag, npcFlag, setNpcFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, convoChoose, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor, C2_STALL_UNTIL, C2_CAKE, C2_HEARTS } from "./song/chuyen.js";
+import { defaultStory, cleanStory, flag, setFlag, npcFlag, setNpcFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, convoChoose, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor, C2_STALL_UNTIL, C2_CAKE, C2_HEARTS, C3_NIGHT, C3_NIGHT_AT, GIFT_HEARTS } from "./song/chuyen.js";
 import { mountQuestUI, questAppView } from "./song/nhiem-vu-ui.js";
 import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
 import { GALW, GAL_WALK, GAL_IN, GAL_SPOTS, frameAt, frameGo, drawGallery, drawGalleryLight } from "./song/trung-bay.js";
@@ -815,8 +815,9 @@ function npcSprite(npc) {
 }
 const npcStreet = () => place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" || place === "wren" ? place : "street";
 const talkedToday = (id) => friends[id]?.talkDay === clock.t.day;
-function drawNpcs(now, g = rg) {   // g: vẽ vào canvas khác (phố Neon vẽ người riêng để chỉnh sáng tối)
-  for (const { npc, x } of onStreet(clock.t, npcStreet())) {
+function drawNpcs(now, g = rg, bar = false) {   // g: vẽ vào canvas khác (phố Neon vẽ người riêng để chỉnh sáng tối)
+  for (const { npc, x, at } of onStreet(clock.t, npcStreet())) {
+    if ((at === "bar") !== bar) continue;   // C3.3 phần 3: người ngồi quầy nước ép vẽ sau mặt quầy (bar = true), không bị quầy che
     const sx = x - cam; if (sx < -50 || sx > RW + 50) continue;
     const { c, foot } = npcSprite(npc), bob = Math.floor((now + x * 7) / 900) % 2;   // thở nhẹ
     g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(sx, B + 2, 15, 3, 0, 0, 7); g.fill();
@@ -875,9 +876,10 @@ function showTalkLine() {
   $("talkHearts").style.visibility = $("talkUp").style.visibility = who === talkId ? "" : "hidden";   // tim của NPC, không hiện khi Lina nói
   $("talkText").textContent = text;
 }
-function startTalk(id) {
+function startTalk(id, noGift = false) {
   const npc = npcById(id), w = whereIs(npc, clock.t), gu = guestAt(quests, place);
   if (!w && gu?.npc !== id) { toast(tr("npcGone", { name: npc.name })); return; }
+  const gv = !noGift && giveDue(id); if (gv) { offerGive(id, gv); return; }   // C3.3 Đoạn 8: đang cầm món để tặng
   if (gu?.npc === id) guestStay = gu;
   const qs = questSay(id);   // phiên 4.2: bước main quest "nói chuyện với X" có lời riêng thì X nói lời đó
   const res = talk(friends, id, clock.t, look, CATALOG);
@@ -1005,6 +1007,8 @@ function drawBeachView() {
   if (jx > -160 && jx < RW + 160) juiceBack(rg, jx, jOpen);
   drawNpcs(now);
   if (jx > -160 && jx < RW + 160) juiceFront(rg, jx, jOpen);
+  drawNpcs(now, rg, true);
+  drawPoster();
   drawSienna(now);
   drawChestSpot(now);
   const [sp, bob] = linaPose(), shake = chestFx && now - chestFx.t0 < CHEST_DIG ? Math.round(Math.sin(now / 60)) : 0;
@@ -1018,7 +1022,27 @@ function drawBeachView() {
 const coralAtBar = () => onStreet(clock.t, "bbeach").some((o) => o.npc.id === "coral");
 // C3.3 Đoạn 5: Sienna đứng cạnh lửa trại trong lúc làm bước c3Sienna (như khách của chuỗi, không có giờ giấc riêng)
 const SIENNA_X = FIRE_X + 34;
-const siennaHere = () => quests.cur?.id === "c3Sienna";
+const POSTER_X = 1252;   // giữa hai chân ghế cứu hộ (1232–1276, song/pho-4.js beachEnd), dưới phao tròn
+// C3.3 phần 3: nhánh B (Lina bỏ sân khấu của Sienna), những tối sau Sienna ngồi lửa trại (19:00–22:00) tới khi Lina gặp một lần
+const siennaB = () => place === "bbeach" && !!flag(story, "c3B") && flag(story, "c3Night") > 0 && flag(story, "c3Night") < clock.t.day
+  && !npcFlag(story, "sienna", "bigStage") && clock.t.min >= 19 * 60 && clock.t.min < 22 * 60;
+const siennaHere = () => quests.cur?.id === "c3Sienna" || siennaB();
+// C3.3 phần 3: áp phích Sienna dán trên ghế cứu hộ (từ cấp 3, khi khu Boho mở): giấy hồng, mặt Sienna, ngôi sao
+let posterImg = null;
+function drawPoster() {
+  if (myLv() < 3) return;
+  const px = POSTER_X - cam; if (px < -30 || px > RW + 30) return;
+  if (!posterImg) {
+    const c = document.createElement("canvas"); c.width = 24; c.height = 30; const g = c.getContext("2d");
+    g.fillStyle = "#5a3a4a"; g.fillRect(0, 0, 24, 30); g.fillStyle = "#ffd6e2"; g.fillRect(1, 1, 22, 28);
+    g.fillStyle = "#ff8fab"; g.fillRect(1, 1, 22, 4); g.fillRect(1, 25, 22, 4);
+    const r = rivalSprite(rivalById("sienna")); g.imageSmoothingEnabled = false; g.drawImage(r, 24, 8 + headDy(rivalById("sienna").look), 24, 24, 2, 4, 20, 20);
+    g.fillStyle = "#ffd86b"; for (const [x, y] of [[4, 26], [11, 26], [18, 26]]) { g.fillRect(x, y, 3, 1); g.fillRect(x + 1, y - 1, 1, 3); }
+    g.fillStyle = "#c9b6ff"; g.fillRect(10, 0, 4, 2);   // băng keo
+    posterImg = c;
+  }
+  rg.drawImage(posterImg, Math.round(px - 12), 104);
+}
 let siennaFoot = [null, 0];
 function drawSienna(now) {
   if (!siennaHere()) return;
@@ -1241,7 +1265,13 @@ function fwPost() {
 }
 // Chapter 2: bài Margaret nhắc tên Lina, ghim đầu Innex hôm đăng và hôm sau
 let margPostImg = null;
+let sienPostImg = null;
 function storyPost() {
+  const b = flag(story, "c3B") && flag(story, "c3Night");   // C3.3 Đoạn 7 nhánh B: bài Sienna ghim tối hôm đó và hôm sau
+  if (b && clock.t.day - b <= 1) {
+    if (!sienPostImg) { const r = rivalById("sienna"), c = rivalSprite(r), cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d"); g.fillStyle = "#ffd6e2"; g.fillRect(0, 0, 40, 40); g.drawImage(c, 16, 4, 40, 40, 0, 0, 40, 40); sienPostImg = cv.toDataURL(); }
+    return { img: sienPostImg, tag: "Sienna", meta: "@sienna.fest", text: tr("c3SienPost") };
+  }
   const d = flag(story, "t_c2Marg"); if (!d || clock.t.day - d > 1) return null;
   if (!margPostImg) { const r = rivalById("margaret"), c = rivalSprite(r), cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d"); g.fillStyle = "#ffd6e2"; g.fillRect(0, 0, 40, 40); g.drawImage(c, 16, 4, 40, 40, 0, 0, 40, 40); margPostImg = cv.toDataURL(); }
   return { img: margPostImg, tag: "Margaret", meta: "@margaret.tea", text: tr("c2MargPost") };
@@ -1937,6 +1967,8 @@ function stepWalk(dt) {
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function use(k) {
   if (sitDue() && (k === "hut" || k === "npc:willow")) { sitWithWillow(); return; }   // C3.3 Đoạn 2: ngồi nghe sóng với Willow
+  if (sunsetStep() && (k === "juice" || k === "npc:mira" || k === "npc:willow" || k === "npc:coral")) { sunsetUse(); return; }   // C3.3 Đoạn 9
+  if (k === "bonfire" && siennaB()) { story = setNpcFlag(story, "sienna", "bigStage", clock.t.day); persist(); playScene("c3SienB"); return; }   // C3.3 Đoạn 7 nhánh B
   qEvent({ type: "use", spot: k, place });
   if (k.startsWith("fw")) fwUse(k);
   else if (k.startsWith("npc:")) startTalk(k.slice(4));
@@ -1964,7 +1996,7 @@ function use(k) {
   else if (k === "bonfire") { const night = clock.t.min >= 19 * 60 || clock.t.min < 5 * 60; toast(pick(tr(night ? "bonfireNightT" : "bonfireT"))); react(night ? "happy" : "pleased"); }
   else if (k === "chest") digChestNow();
   else if (k === "chestDug") { toast(pick(tr("chestDugT"))); react("pleased"); }
-  else if (k === "tower") { toast(pick(tr("towerT"))); react("curious"); }
+  else if (k === "tower") { toast(pick(tr(myLv() >= 3 ? "posterT" : "towerT"))); react("curious"); }   // C3.3: áp phích Sienna trên ghế cứu hộ
   else if (k === "fountain") { toast(pick(tr("fountainT"))); react("pleased"); }
   else if (k === "auction") enterAuction();
   else if (k === "wren") wrenTap();
@@ -2512,6 +2544,9 @@ function goSleep() {
   const f = $("fade"); f.textContent = "Z z z…"; f.classList.add("on");
   setTimeout(() => {
     clock.set(sleep(clock.t));
+    // C3.3 Đoạn 7 nhánh C: chạy qua cả hai nên sáng hôm sau ngủ quên (một lần)
+    const lateK = flag(story, "c3LateDue"), late = lateK && lateK < clock.t.day && !flag(story, "c3LateDone") && C3_NIGHT.c3C.late;
+    if (late) { clock.set({ day: clock.t.day, min: clock.t.min + late }); story = setFlag(story, "c3LateDone", clock.t.day); setTimeout(() => toast(tr("lateWakeT")), 2600); }
     buffs = sleepBuffs(buffs); showBuffs();   // 5.2: đi ngủ thì hết buff
     checkWork();
     const fresh = morningDue(clock.t, lastMorning);
@@ -2943,7 +2978,8 @@ function openArt() {
 function scheduleText(npc) {
   const P = tr("places"), seen = new Set(), out = [];
   for (const s of npc.schedule) {
-    const d = !s.days ? "" : s.days.length === 1 && s.days[0] === 6 ? tr("sundays") + " " : s.days.length === 6 ? tr("wkdays") + " " : "";
+    if (s.need && !(s.need === "ch3" && flag(story, "ch3"))) continue;   // dòng giờ có điều kiện: chỉ hiện khi đã mở (thứ Bảy ở quầy nước ép sau Chapter 3)
+    const d = !s.days ? "" : s.days.length === 1 && s.days[0] === 6 ? tr("sundays") + " " : s.days.length === 1 && s.days[0] === 5 ? tr("saturdays") + " " : s.days.length === 6 ? tr("wkdays") + " " : "";
     const line = `${d}${timeText(s.from)}–${timeText(s.to)} ${P[s.at]}`;
     if (!seen.has(line)) { seen.add(line); out.push(line); }
   }
@@ -3102,7 +3138,8 @@ const qT = (id) => tr("qText")[id] || {};
 function questSay(npc) {
   const c = quests.cur, st = c && questById(c.id)?.steps[c.step];
   if (!st || st.on !== "talk" || st.match?.npc !== npc) return null;
-  const L = qT(c.id).talk?.[c.step];
+  const by = (questById(c.id).talkBy || []).find((f) => flag(story, f));   // C3.3 Đoạn 8: lời khác theo nhánh đã chọn (talk_c3A…)
+  const L = (by && qT(c.id)["talk_" + by]?.[c.step]) || qT(c.id).talk?.[c.step];
   return L && L.length ? [...L] : null;
 }
 function giveReward(r) {
@@ -3135,6 +3172,7 @@ function qEvent(ev) {
     if (!r.moved) break;
     moved = true; quests = r.q;
     for (const f of r.finished) {
+      if (f.quest.id === "c3Shift") story = setFlag(story, "c3ShiftDone", clock.t.day);   // C3.3 Đoạn 7 chờ ít nhất một hôm sau ca đầu ở quầy
       giveReward(f.reward); const c = qCard(f.quest, f.kind, f.quest.steps.length, true); qQueue.push(() => questUI.finish(c, runQueueSoon));
       // 4.2: xong một việc trong chuỗi main quest mà còn việc sau thì Lina nghĩ tiếp luôn (người mới chưa biết chạm dòng nhắc)
       if (f.kind === "main" && pending(quests, myLv(), clock.t.day, okWhen).main) qQueue.push(() => { if (hasPending()) startThink(); });
@@ -3146,7 +3184,7 @@ function qEvent(ev) {
   persist(); phone.refresh(); sfx("page");
 }
 // cảnh thoại có quà trao tay (Chapter 2 Đoạn 1: Mira đưa croissant): hết cảnh thì món vào túi + một dòng báo
-const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2CroissantT" }, c3Paid: { items: { coconut: 1 }, toast: "c3CoconutT" } };
+const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2CroissantT" }, c3Paid: { items: { coconut: 1 }, toast: "c3CoconutT" }, c3WreathGift: { items: { wreath: 1 }, toast: "c3WreathT" } };
 function sceneGift(id) { const g = SCENE_GIFT[id]; giveReward({ items: g.items }); sfx("coin"); toast(tr(g.toast)); react("excited"); }
 // chạy cảnh chờ khi không có gì khác đang mở (hộp thoại, điện thoại, tủ đồ, màn mờ…)
 function runQueue() {
@@ -3178,7 +3216,8 @@ function qSync() {
     const c = quests.cur; if (!c) return;
     const booked = flag(story, "c1Booked");
     const ev = c.id === "c1Income" && booked ? (c.step === 0 ? { type: "hire" } : { type: "msg", id: "book", who: "mira" })
-      : c.id === "c1Shift" && booked && flag(story, "shift_cafe") > booked ? { type: "shift", job: "cafe" } : null;
+      : c.id === "c1Shift" && booked && flag(story, "shift_cafe") > booked ? { type: "shift", job: "cafe" }
+      : c.id === "c3Glow" && c.step === 0 && glowPick() ? { type: "msg", id: "glow" + glowPick().slice(2), who: "willow" } : null;   // C3.3 Đoạn 7: chọn trước khi Lina kịp nghĩ ra việc
     if (!ev) return;
     qEvent(ev);
     if (quests.cur === c) return;
@@ -3262,15 +3301,97 @@ function hazelTrunkGift() {
 // làm thêm khoá tới khi Mira nhắn hỏi thu nhập (Chapter 1 ngày 2, Clair chốt 07/12)
 const jobsLocked = () => !flag(story, "jobsOpen") && !chapterDone(1);
 // mỗi nhịp game, lúc rảnh: chuyện tự xảy ra (TRIGGERS) + Lina tự nghĩ việc chapter mới mở (mỗi việc một lần)
+// C3.3 phần 3: cờ thế giới cho dòng giờ có điều kiện của NPC (song/npc.js setWorld): Đoạn 9 ngồi quầy, thứ Bảy sau Chapter 3
+function syncWorld() { setWorld({ sunset: quests.cur?.id === "c3Sunset", ch3: !!flag(story, "ch3") }); }
+// ---- C3.3 phần 3, Đoạn 7: tối hôm Lina chọn (sân khấu Sienna / sóng Willow / cả hai) ----
+const glowPick = () => ["c3A", "c3B", "c3C"].find((k) => flag(story, k)) || null;
+function glowDue() {
+  const c = quests.cur; if (!c || c.id !== "c3Glow" || questById(c.id).steps[c.step]?.on !== "night") return false;
+  return !onShift && clock.t.min >= C3_NIGHT_AT && !!glowPick();
+}
+function addHearts(map) {
+  for (const [id, d] of Object.entries(map || {})) {
+    if (!npcById(id)) continue;
+    const f = friends[id] || { hearts: 0, met: true, talkDay: 0, likeDay: 0 };
+    friends = { ...friends, [id]: { ...f, hearts: Math.max(0, Math.min(MAX_HEARTS, f.hearts + d)) } };
+  }
+}
+function loseFans(n) {   // không tụt dưới mốc của cấp đang ở
+  const floor = (LEVELS.find((l) => l.n === myLv()) || LEVELS[0]).min;
+  social = { ...social, followers: Math.max(floor, social.followers - n) }; showFans(); persist();
+}
+function glowNight() {
+  const k = glowPick(), N = C3_NIGHT[k], f = $("fade");
+  closeAllPanels(); clock.hold("move"); lina.then = null; lina.to = lina.x;
+  f.textContent = tr("glowNightT")[k]; f.classList.add("on");
+  story = setFlag(story, "c3Night", clock.t.day); if (N.late) story = setFlag(story, "c3LateDue", clock.t.day);
+  persist();
+  setTimeout(() => {
+    clock.set({ day: clock.t.day, min: Math.max(clock.t.min, N.until) });
+    addHearts(N.hearts);
+    if (N.fans > 0) gainFans(N.fans); else if (N.fans < 0) loseFans(-N.fans);
+    if (place !== N.to) { place = N.to; lina.x = lina.to = N.to === "bbeach" ? BB_SPOTS.bonfire.go : STREET_SPOTS.cafe.go; applyLang(); }   // A: phố chính (sân khấu Sienna) · B, C: bãi biển
+    f.classList.remove("on"); f.textContent = ""; clock.release("move");
+    qEvent({ type: "night" });
+    qQueue.push(() => toast(tr("glowFans")[k]));   // sau tờ "Xong việc!" cho khỏi đè nhau
+    if (k === "c3C") qQueue.push(() => playScene("c3NightC"));
+    react(k === "c3B" ? "pleased" : "excited", 3000);
+  }, 3600);
+}
+// ---- C3.3 phần 3, Đoạn 8: tặng món trong túi (vòng hoa cho ai cũng được, croissant cho Coral) ----
+// Bước "give" đang làm + người được chạm hợp + trong túi còn món đó: hỏi có tặng không. Willow không nhận lại vòng hoa của chính mình.
+function giveDue(id) {
+  const c = quests.cur, st = c && questById(c.id)?.steps[c.step];
+  if (!st || st.on !== "give") return null;
+  const item = st.match.item;
+  if (st.match.npc && st.match.npc !== id) return null;
+  if (item === "wreath" && id === "willow") return null;
+  return count(bag, item, clock.t.day) ? item : null;
+}
+function offerGive(id, item) {
+  const npc = npcById(id);
+  sheet(`<div class="ttl px">${foodN(item)}</div><p>${tr("giveQ", { name: npc.name, item: foodN(item) })}</p>
+    <div class="row"><button class="pink" data-yes>${tr("giveYes")}</button><button data-no>${tr("giveNo")}</button></div>`, "give");
+  $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); giveTo(id, item); };
+  $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); startTalk(id, true); };
+}
+function giveTo(id, item) {
+  const r = useItem(bag, item, clock.t.day); if (!r.ok) return;
+  bag = r.bag; addHearts({ [id]: GIFT_HEARTS }); showBag(); persist(); sfx("sparkle"); react("excited", 3000);
+  const L = item === "wreath" ? (tr("wreathThanks")[id] || tr("wreathThanks")._) : null;
+  const go = () => { qEvent({ type: "give", npc: id, item }); toast(tr("giveT", { name: npcById(id).name, n: GIFT_HEARTS })); };
+  if (L) { const sc = tr("scene"); sc._gift = [["lina", tr("giveLina")], [id, L]]; playScene("_gift", go); } else go();
+}
+// ---- C3.3 phần 3, Đoạn 9: hoàng hôn ở quầy nước ép ----
+const SUNSET_AT = 16 * 60, DUSK_TO = 18 * 60 + 30;
+function sunsetStep() {
+  const c = quests.cur; if (!c || c.id !== "c3Sunset" || place !== "bbeach") return null;
+  return clock.t.min >= SUNSET_AT && clock.t.min < 19 * 60 ? questById(c.id).steps[c.step]?.on : null;
+}
+function sunsetUse() {
+  if (sunsetStep() === "meet") { qEvent({ type: "meet" }); return; }
+  const f = $("fade"); f.textContent = tr("duskT"); f.classList.add("on"); clock.hold("move"); react("pleased", 4000);
+  setTimeout(() => {
+    clock.set({ day: clock.t.day, min: Math.max(clock.t.min, DUSK_TO) });
+    f.classList.remove("on"); f.textContent = ""; clock.release("move");
+    qEvent({ type: "dusk" });
+  }, 4200);
+}
 function storyTick() {
   if (qQueue.length || questUI.busy() || intro || endCard || phone.isOpen() || clock.reasons.some((k) => k !== "hidden" && k !== "portrait")) return;
   if (!$("dress").hidden || !$("shop").hidden || !$("sheet").hidden || !$("talk").hidden) return;
   if (myLv() > social.seenLv) return;   // bảng "Lên cấp!" chưa hiện thì chờ, kẻo Lina nghĩ "Cấp 2 rồi!" trước khi bảng hiện
+  if (glowDue()) { glowNight(); return; }   // C3.3 Đoạn 7: 20:00 tối đã chọn
   const ctx = storyCtx();
   for (const t of dueTriggers(story, ctx)) {
     if (t.convo && story.convo) continue;
     story = setFlag(story, "t_" + t.id, clock.t.day);
-    if (t.convo) { story = startConvo(story, t.convo); if (CONVOS[t.convo].start !== "me") convoPush(); else persist(); }
+    if (t.convo) {
+      story = startConvo(story, t.convo);
+      const pre = CONVOS[t.convo].pre;   // Chapter 3 Đoạn 7: người thứ hai nhắn cùng lúc (Sienna)
+      if (pre) { for (const id of pre[1]) sendMsg(pre[0], "story", { n: msgNo(id) }); setTimeout(() => notify(pre[0], tr("storyMsg")[pre[1][pre[1].length - 1]] || ""), 3200); }
+      if (CONVOS[t.convo].start !== "me") convoPush(); else persist();
+    }
     if (t.think) { persist(); questUI.think(tr("thinkLine")[t.think] || [], [], () => {}); }
     return;
   }
@@ -3922,7 +4043,7 @@ function openBag() {
   const day = clock.t.day, st = stacks(bag, day);
   const card = (s) => `<div class="fd${s.spoiled ? " bad" : ""}" data-id="${s.id}" data-bad="${s.spoiled ? 1 : ""}"><canvas width="64" height="72"></canvas>${s.spoiled ? tr("bagBad") : foodN(s.id)} ×${s.n}${s.spoiled ? "" : buffTag(s.id)}
       <small class="${s.left === 1 ? "last" : ""}">${s.spoiled ? foodN(s.id) : s.left === 1 ? tr("bagLast") : s.left === Infinity ? "" : tr("bagLeft", { n: s.left })}</small>
-      <button class="act ${s.spoiled ? "" : "pink"}" data-usef>${s.spoiled ? tr("bagToss") : tr(isFood(s.id) ? "bagEat" : "bagDrink")}</button></div>`;
+      <button class="act ${s.spoiled ? "" : "pink"}" data-usef>${s.spoiled ? tr("bagToss") : kindOf(s.id) === "gift" ? tr("bagGive") : tr(isFood(s.id) ? "bagEat" : "bagDrink")}</button></div>`;
   sheet(`<div class="ttl px">${tr("bagT")}</div>
     ${st.length ? `<div class="food">${st.map(card).join("")}</div>` : `<p>${tr("bagEmpty")}</p>`}
     <div class="row"><button class="pink" data-close>${tr("back")}</button></div>`, "bag");
@@ -3931,6 +4052,7 @@ function openBag() {
   c.querySelectorAll("[data-usef]").forEach((b) => b.onclick = () => {
     const d = b.closest("[data-id]"), id = d.dataset.id;
     if (d.dataset.bad) { bag = tossSpoiled(bag, clock.t.day, id).bag; persist(); sfx("close"); toast(tr("tossT")); react("disappointed"); openBag(); return; }
+    if (kindOf(id) === "gift") { closeSheet(); toast(tr("giveHow")); react("happy"); return; }   // C3.3 Đoạn 8: quà tặng thì chạm người muốn tặng
     // 5.2: món có buff mà hôm nay đã có buff đó / đủ 2 buff thì để dành, không bớt món
     const e = eatBuff(buffs, clock.t.day, id);
     if (!e.ok) { toast(e.why === "same" ? tr("buffSame", { name: tr("buffN")[e.buff] }) : tr("buffFull")); react("pleased"); return; }
@@ -4461,6 +4583,7 @@ function frame(now) {
   if (place === "cafein" && !isOpenCafeIn(clock.t.min) && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { closeAllPanels(); moveTo("street", STREET_SPOTS.cafe.go, tr("closingCafe")); }
   // Clair 06/12: ngày hết lúc 12 giờ đêm; Lina chưa đi ngủ thì game bắt về nhà ngủ
   if (!clock.paused && !forcing && mustSleep(clock.t)) forceSleep();
+  syncWorld();
   if ($("dress").hidden && $("shop").hidden) { drawRoom(); drawQuestMarks(now); }
   questTick(); runQueue(); storyTick();
   if (running && (sinceSave += dt) > 5000) { sinceSave = 0; persist(); }

@@ -87,6 +87,7 @@ export function noteEvent(s, ev, day) {
   if (ev.type === "book" && ev.job) o = setFlag(o, "book_" + ev.job, day);   // Chapter 2: nhận ca ở Lumi Boutique
   if (ev.type === "sleep") o = setFlag(o, "slept", day);
   if (ev.type === "house") o = setFlag(o, "house", day);
+  if (ev.type === "give" && ev.item) { o = setFlag(o, "gave_" + ev.item, day); if (ev.npc) o = setNpcFlag(o, ev.npc, "gift_" + ev.item, day); }   // Chapter 3 Đoạn 8
   return o;
 }
 
@@ -134,6 +135,9 @@ export const STORY_MSGS = [
   "menu1", "menu2", "menu3", "menuMe",
   // Chapter 3
   "tiredMe0", "tired1", "tired2", "tired3", "tired4", "tiredMe", "tired5", "tired6", "tired7",
+  // Chapter 3 Đoạn 7 (Willow + Sienna nhắn cùng lúc, Lina chọn) và Đoạn 8 (Willow nhờ mua croissant)
+  "gw1", "gw2", "gw3", "gs1", "gs2", "gs3", "glowA1", "glowA2", "glowB1", "glowB2", "glowB3", "glowC1",
+  "fav1", "fav2",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -156,12 +160,30 @@ export const CONVOS = {
   // Chapter 3 Đoạn 1: Lina tự gửi nhầm "chúc ngủ ngon" (dòng "me!" = tin của Lina tự gửi, không chờ chạm) rồi Mira nhắn
   tired: { with: "mira", lines: [["me!", "tiredMe0"], ["mira", "tired1"], ["mira", "tired2"], ["mira", "tired3"], ["mira", "tired4"], ["me", "tiredMe"],
     ["mira", "tired5"], ["mira", "tired6"], ["mira", "tired7"]] },
+  // Chapter 3 Đoạn 7: pre = tin người thứ hai nhắn cùng lúc (Sienna), gửi ngay khi cuộc nhắn bắt đầu. A nhắn Willow, B nhắn Sienna, C nhắn cả hai.
+  glow: { with: "willow", pre: ["sienna", ["gs1", "gs2", "gs3"]], lines: [["willow", "gw1"], ["willow", "gw2"], ["willow", "gw3"], ["me", ["glowA1", "glowB1", "glowC1"]]],
+    choice: ["glowA", "glowB", "glowC"] },
+  glowA: { with: "willow", start: "me", lines: [["me", "glowA1"], ["willow", "glowA2"]], end: "c3A" },
+  glowB: { with: "sienna", start: "me", lines: [["me", "glowB1"], ["sienna", "glowB2"], ["sienna", "glowB3"]], end: "c3B" },
+  glowC: { with: "willow", start: "me", lines: [["me", "glowC1"]], also: ["sienna", "glowC1"], end: "c3C" },
+  // Chapter 3 Đoạn 8: Willow nhờ mua giùm Coral một croissant (không cần Lina đáp)
+  favor: { with: "willow", lines: [["willow", "fav1"], ["willow", "fav2"]] },
 };
 // Chapter 2 Đoạn 7, số tạm chờ Clair duyệt: nhánh B nhảy đồng hồ tới 13:00 (trông sạp tới lúc Hazel về); nhánh C trả tiền một cái bánh kem cho Mira
 // (quầy gọi món 5.1 chưa có nên trừ xu ngay lúc Mira nhận lời). Tim: A Hazel −1; B Hazel +1, Rose −1.
 export const C2_STALL_UNTIL = 13 * 60, C2_CAKE = 60;
 export const C2_HEARTS = { c2A: { hazel: -1 }, c2B: { hazel: 1, rose: -1 }, c2C: {} };
 // Lina chọn câu thứ i ở dòng lựa chọn: bật cờ "pick_<cuộc nhắn>" = i + 1, chuyển sang cuộc nhắn của câu đó. Trả story mới | null nếu không phải lúc chọn.
+// Chapter 3 Đoạn 7, số TẠM chờ Clair duyệt (bản nháp ghi "số tạm"): 20:00 tối hôm đó diễn cảnh, đồng hồ nhảy tới until.
+// fans: follower được/mất · hearts: tim NPC (Sienna là đối thủ, không có tim: thân/giận ghi bằng cờ c3A/c3B/c3C) · late: sáng hôm sau dậy trễ (phút).
+export const C3_NIGHT_AT = 20 * 60;
+export const C3_NIGHT = {
+  c3A: { until: 22 * 60, fans: 300, hearts: { willow: -1 }, to: "street" },
+  c3B: { until: 22 * 60, fans: -100, hearts: { willow: 1 }, to: "bbeach" },
+  c3C: { until: 23 * 60, fans: 100, hearts: { willow: -1 }, to: "bbeach", late: 120 },
+};
+// Chapter 3 Đoạn 8: tặng món làm người nhận thân thêm (bản nhỏ của 5.3 + 5.4, số TẠM)
+export const GIFT_HEARTS = 1;
 export function convoChoose(s, i) {
   const c = s.convo; if (!c) return null;
   const C = CONVOS[c.id], L = C.lines[c.at];
@@ -201,6 +223,11 @@ export const TRIGGERS = [
   { id: "c2Sos", when: { done: "c2Rose", dayAfter: "book_boutique", before: 12 * 60, notDone: "c2Shift", notChapter: 2 }, convo: "sos" },
   // Chapter 3 Đoạn 1: Lina đã nghĩ việc c3Tired (sáng hôm sau cảnh mở đầu), tới 9:00 thì nhắn nhầm cho Mira
   { id: "c3Tired", when: { doing: "c3Tired", after: 9 * 60, notChapter: 3 }, convo: "tired" },
+  // Chapter 3 Đoạn 7: đã thắng Sienna, ca đầu ở quầy nước ép đã qua ít nhất một hôm (ván cũ chưa có cờ c3ShiftDone thì thôi không chờ), chiều 15:00–19:30
+  { id: "c3Glow", when: { done: ["c3Duel", "c3Shift"], flag: "beat_sienna", any: [{ dayAfter: "c3ShiftDone" }, { notFlag: "c3ShiftDone" }],
+    after: 15 * 60, before: 19 * 60 + 30, notChapter: 3 }, convo: "glow" },
+  // Chapter 3 Đoạn 8: tặng vòng hoa xong thì Willow nhắn nhờ mua croissant cho Coral
+  { id: "c3Favor", when: { done: "c3Wreath", notChapter: 3 }, convo: "favor" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 
