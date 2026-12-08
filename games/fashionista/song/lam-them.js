@@ -104,10 +104,11 @@ export function payFor(work, id, res, lateMin) {
   return { wage, tips, pct, cut, total: gross - cut, fans: FANS_BASE + FANS_LV * lv };
 }
 // ghi ca đã làm: cộng số ca, khách, xoá ca đang giữ. Trả { work, up: cấp mới nếu vừa lên }
-export function finishShift(work, id, res, lateMin) {
+// extra = ca thêm của buff Ca đôi (song/buff.js): không đụng ca đang hẹn
+export function finishShift(work, id, res, lateMin, extra = false) {
   const before = jobLevel(work, id).level, s = statOf(work, id);
   const jobs = { ...work.jobs, [id]: { ...s, n: s.n + 1, served: s.served + n0(res.served), xp: s.xp + n0(res.xp), late: s.late + (latePct(lateMin) ? 1 : 0) } };
-  const w2 = { ...work, jobs, shift: null }, after = jobLevel(w2, id).level;
+  const w2 = { ...work, jobs, shift: extra ? work.shift : null }, after = jobLevel(w2, id).level;
   return { work: w2, up: after > before ? after : 0 };
 }
 // giờ đồng hồ sau ca: nhảy tới giờ hết ca (đi muộn vẫn tan ca đúng giờ)
