@@ -182,6 +182,7 @@ function drawRaw(look) {
   for (const k of ["back", "bag", "hat", "other"]) { const w = worn(k); if (w && w[0].back) w[0].back(cv, w[1], ctx); }
   // 2. tóc sau, người, quần áo
   hair.back(cv, hc);
+  { const w = worn("back"); if (w && w[0].overHairBack) w[0].overHairBack(cv, w[1], ctx); }   // cánh to đè lên tóc sau (bím dài), vẫn nằm sau người
   const ids = body(cv, lk.skin);
   // quần áo xếp theo lớp của từng món (xem layerOf), không theo thứ tự ô cố định
   const dr = worn("dress");

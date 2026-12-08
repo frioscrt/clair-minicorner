@@ -9,6 +9,7 @@ import * as mermaid from "./mermaid-lagoon.js";
 import * as autumn from "./autumn-forest.js";
 import * as snow from "./snow-princess.js";
 import * as gala from "./lantern-tide-gala.js";
+import * as virtual from "./virtual-realm.js";
 
 export const SETS = [
   { id: "lunar", name: "Lunar Blossom", event: "tet", ref: "tham-khao/lo-trinh/29-set-lunar-blossom.jpg", mod: lunar },
@@ -21,6 +22,7 @@ export const SETS = [
   { id: "snow", name: "Snow Princess", event: "winter", ref: "tham-khao/lo-trinh/36-set-snow-princess.jpg", mod: snow },
   // set gacha đặc biệt: cách mở sự kiện chờ Clair chốt (xem LO-TRINH.md, Đợt 8)
   { id: "gala", name: "Lantern Tide Gala", kind: "special", event: null, ref: "tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg", mod: gala },
+  { id: "virtual", name: "Virtual Realm", kind: "special", event: null, ref: "tham-khao/lo-trinh/40-set-virtual-realm.jpg", mod: virtual },
 ];
 // { ô: { mã món: món } } của mọi set
 export const SET_ITEMS = {};

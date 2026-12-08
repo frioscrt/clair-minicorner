@@ -115,6 +115,6 @@ export function pixelItem(def) {
   }
   const by = (k) => parts.filter((p) => (p.when || "draw") === k);
   const out = { colors, draw(cv, cols, ctx) { const rp = ramps(cols); for (const p of by("draw")) drawPart(cv, p, rp, ctx); } };
-  for (const k of ["back", "onHand", "afterHair"]) if (by(k).length) out[k] = (cv, cols, ctx) => { const rp = ramps(cols); for (const p of by(k)) drawPart(cv, p, rp, ctx); };
+  for (const k of ["back", "overHairBack", "onHand", "afterHair"]) if (by(k).length) out[k] = (cv, cols, ctx) => { const rp = ramps(cols); for (const p of by(k)) drawPart(cv, p, rp, ctx); };
   return out;
 }
