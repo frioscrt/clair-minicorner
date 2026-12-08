@@ -216,11 +216,11 @@
     {
      "src": "wings",
      "at": [
-      2,
-      34
+      1,
+      24
      ],
      "mirror": true,
-     "when": "back",
+     "when": "overHairBack",
      "group": "wings",
      "min": 8
     }
