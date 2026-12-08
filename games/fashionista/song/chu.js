@@ -732,7 +732,8 @@ const vi = {
 export const STRINGS = { en, vi };
 
 let cur = "en";
-try { const s = localStorage.getItem(LKEY); if (LANGS.includes(s)) cur = s; } catch (e) {}
+// 08/12 (Clair chốt): chưa chọn lần nào thì theo ngôn ngữ của máy (máy tiếng Việt → vi, còn lại en); đã chọn thì nhớ lựa chọn đó
+try { const s = localStorage.getItem(LKEY); if (LANGS.includes(s)) cur = s; else if (/^vi\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "")) cur = "vi"; } catch (e) {}
 export const lang = () => cur;
 export function setLang(l) { if (!LANGS.includes(l)) return; cur = l; try { localStorage.setItem(LKEY, l); } catch (e) {} document.documentElement.lang = l; }
 export function t(k, vars = {}) {
