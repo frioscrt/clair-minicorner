@@ -2,6 +2,10 @@
 
 Viết 08/12/2026 cho L.7 vườn hoa (Clair chốt: 9 loại hoa, quên tưới 2 ngày liền thì héo). Game đã có bản vẽ tạm bằng code (`games/fashionista/song/ve-vuon.js`); có tờ này thì Claude vẽ lại theo ảnh. Đánh số tiếp sau tờ 53.
 
+## Tờ nào đã nhận
+
+- 08/12: tờ 54 (`games/fashionista/tham-khao/lo-trinh/54-vuon-hoa.png`). Soát: đạt luật vẽ chung, đủ 9 hàng, chữ đúng. Đã vẽ lại bằng code trong `song/ve-vuon.js` (luống, 9 hoa 3 giai đoạn, bó hoa, gói hạt, giá xoay). Bình tưới và hàng rào góc dưới chưa dùng.
+
 ## Cách gửi
 
 - Chép nguyên khung chữ tiếng Anh trong ô, một tin nhắn. Khối STYLE RULES là luật vẽ chung, đừng xoá.

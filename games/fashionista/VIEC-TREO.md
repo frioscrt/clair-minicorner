@@ -107,7 +107,7 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - **A (a): 9 loại hoa**, mỗi NPC một loại đúng bảng L.6 (tulip Mira, hồng Rose, hướng dương Kai, oải hương Hazel, thanh cúc Wren, cúc dại Willow, dâm bụt Coral, ly Audrey, lan Roxy). Tặng đúng hoa thích +50, hoa khác +20.
 - **B (b): quên tưới 2 ngày liền thì luống héo, mất hạt**; chạm luống héo để dọn.
 - Bán hoa ở giá hạt Lumi Home, mỗi bông ~0,75 giá hạt (một luống 2 bông ~1,5 lần tiền hạt). Lần đầu có hoa trong túi Willow nhắn nhắc chuyện vòng hoa. Nhiệm vụ ngày "Tưới vườn" khi có luống đang lớn.
-- Lời nhờ mua hoa để luồng 5.4. Mọi số, mùa của hoa, câu chữ đều TẠM. Hình vẽ tạm, có ảnh ChatGPT tờ 54 thì vẽ lại.
+- Lời nhờ mua hoa để luồng 5.4. Mọi số, mùa của hoa, câu chữ đều TẠM. Hình vẽ lại theo tờ 54 (08/12).
 
 ### 5.3 Độ thân kiểu mới + L.6 NPC có đời sống riêng (Clair chốt 08/12, "ok" cả 6 mục + thẻ chọn A)
 
