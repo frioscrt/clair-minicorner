@@ -112,6 +112,26 @@ const DRAW = {
     P(t, 11, 2, "#5a3a4a"); P(t, 13, 2, "#5a3a4a"); R(t, 11, 7, 3, 1, "#fff6ea");
     const bw = ramp("#ffb3cf"); R(t, 6, 18, 3, 3, bw.b); R(t, 11, 18, 3, 3, bw.b); R(t, 9, 19, 2, 2, bw.d); P(t, 6, 18, bw.h);
   },
+  // C3.3 quầy nước ép Coral (tờ 46 "Coconut Drink"): trái dừa xanh bổ nắp, ống hút hồng, dù giấy hồng
+  coconut: (t) => {
+    const gr = ramp("#7cc25a"), wh = ramp("#fff6ea");
+    ball(t, 12, 18, 9, 8, gr); R(t, 5, 22, 3, 1, gr.d); R(t, 15, 24, 4, 1, gr.d);
+    E(t, 12, 11, 7, 2, wh.b); R(t, 6, 11, 12, 1, wh.d); E(t, 12, 11, 5, 1, "#f6f0d8");
+    straw(t, 13, 1, 10);
+    const um = ramp("#ff8fab");   // dù giấy
+    for (let j = 0; j < 4; j++) R(t, 3 + j, 3 + j, 9 - j * 2, 1, j % 2 ? um.l : um.b);
+    R(t, 7, 3, 1, 9, "#c98d5e"); P(t, 7, 2, um.d);
+  },
+  // Watermelon Juice (tờ 46): ly đá hồng, lát dưa hấu cắm miệng ly, ống hút
+  melon: (t) => {
+    cup(t, 4, 9, 18, [[16, "#ff9fb0"]], 2);
+    for (const [x, y] of [[8, 16], [12, 20], [10, 23]]) P(t, x, y, "#ffd0d8");
+    straw(t, 8, 1, 12, "#ffffff");
+    const rd = ramp("#ff6478"), rk = ramp("#5bbf7f");
+    for (let j = 0; j < 5; j++) R(t, 14 + j, 4 + j, 7 - j, 1, rd.b);
+    for (let j = 0; j < 6; j++) P(t, 20, 3 + j, rk.b); for (let j = 0; j < 6; j++) P(t, 19 - j, 9, rk.d);
+    P(t, 16, 6, "#3a2a3a"); P(t, 18, 7, "#3a2a3a");
+  },
   // đồ hỏng (món để quá 3 ngày): lát bánh xám xịt, khói hôi xanh, con ruồi nhỏ
   spoiled: (t) => {
     const c = ramp("#c8c0a8"), s = ramp("#b4a888");

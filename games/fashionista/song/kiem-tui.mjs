@@ -13,7 +13,7 @@ function eq(name, got, want, mustFail = false) {
 // thực đơn: 7 quen + 3 mới + 1 món mùa
 for (const se of ["spring", "summer", "autumn", "winter"]) eq("thực đơn " + se + " có 11 món", menuToday(se).length, 11);
 eq("xuân có Sakura Latte, không có Gingerbread", [menuToday("spring").some((m) => m.id === "sakura"), menuToday("spring").some((m) => m.id === "ginger")], [true, false]);
-eq("đủ 14 món", MENU_IDS.length, 14);
+eq("đủ 16 món (14 món quán + 2 món quầy nước ép)", MENU_IDS.length, 16);
 
 // túi
 let b = T.defaultBag();

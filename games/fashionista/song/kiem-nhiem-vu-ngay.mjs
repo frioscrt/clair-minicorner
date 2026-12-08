@@ -3,6 +3,7 @@
 import * as Q from "./nhiem-vu.js";
 import { STRINGS } from "./chu.js";
 import "./chu-nhiem-vu.js";
+import "./chu-chapter-3.js";   // C3.3: chữ việc ngày "Ghé Coral"
 
 let ok = 0, bad = 0, caught = false;
 function eq(name, got, want, mustFail = false) {

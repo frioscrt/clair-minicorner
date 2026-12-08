@@ -11,7 +11,9 @@ import { ramp, box, inset, ball, E, P, put } from "./ve.js";
 import { artOf } from "./ban-ve.js";
 import { drawBeachNew } from "./pho-4-moi.js";
 
-export const BBW = 1320;
+// C3.3 (08/12): phố nới từ 1320 ra 1620 để đặt quầy nước ép của Coral sau ghế cứu hộ (tờ 46). Mọi toạ độ cũ giữ nguyên.
+export const BBW = 1620;
+export const JUICE_X = 1460, CORAL_X = 1440;     // giữa quầy nước ép · chỗ Coral đứng sau quầy (quầy vẽ ở song/mo-dau-3.js juiceBack/juiceFront)
 export const BB_WALK = [24, BBW - 24];
 export const BB_IN = 76;                          // đi bản đồ sang thì đứng ở đây (ngay sau biển chỉ đường)
 export const HUT_X = 200;                         // Willow đứng sau chòi
@@ -24,6 +26,7 @@ export const BB_SPOTS = {
   bshoes:  { x0: 776,  x1: 1030, y0: 0,   go: 966 },    // SANDY TOES
   bonfire: { x0: 1090, x1: 1210, y0: 110, go: 1110 },
   tower:   { x0: 1220, x1: 1300, y0: 0,   go: 1250 },
+  juice:   { x0: 1336, x1: 1600, y0: 20,  go: 1440 },    // C3.3: quầy nước ép (Coral đứng quầy thì gọi món / nói chuyện)
 };
 export const DRIFT_DOOR = 590, SANDY_DOOR = 966;
 

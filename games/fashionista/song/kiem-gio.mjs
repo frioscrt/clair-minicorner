@@ -775,7 +775,8 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.5a: kệ boho khác kệ Velvet Attic cùng ngày", bc.codes.join() === shopStock("vclothes", 9, CATALOG, 3).codes.join(), false);
   const wl = npcById("willow");
   eq("3.5a: Willow ở chòi 11:00 thứ Ba, trên phố Boho, không hiện ở phố chính hay Vintage", [whereIs(wl, { day: 2, min: 660 }), onStreet({ day: 2, min: 660 }).some((o) => o.npc.id === "willow"), onStreet({ day: 2, min: 660 }, "vmarket").some((o) => o.npc.id === "willow"), onStreet({ day: 2, min: 660 }, "bbeach").map((o) => o.npc.id)],
-    [{ at: "hut", x: 200, street: "bbeach" }, false, false, ["willow"]]);
+    [{ at: "hut", x: 200, street: "bbeach" }, false, false, ["willow", "coral"]]);   // C3.3: Coral đứng quầy nước ép 9:00–18:00
+  eq("C3.3: Coral ở quầy nước ép 9:00–18:00 mọi ngày, sáng sớm đi lướt (không trên phố)", [whereIs(npcById("coral"), { day: 7, min: 540 })?.at, whereIs(npcById("coral"), { day: 2, min: 1079 })?.at, whereIs(npcById("coral"), { day: 2, min: 480 }), whereIs(npcById("coral"), { day: 2, min: 1080 })], ["juice", "juice", null, null]);
   eq("3.5a: Chủ nhật Willow dậy muộn; chiều nằm võng, tối lửa trại, khuya về nhà", [whereIs(wl, { day: 7, min: 660 }), whereIs(wl, { day: 7, min: 780 })?.at, whereIs(wl, { day: 3, min: 1080 })?.at, whereIs(wl, { day: 3, min: 1200 })?.at, whereIs(wl, { day: 3, min: 1340 })], [null, "hut", "hammock", "bonfire", null]);
   eq("3.5a: Willow thích boho, có đủ lời thoại hai thứ tiếng", [wl.likes.includes("boho"), ["intro", "morning", "afternoon", "evening", "love", "like", "meh", "again", "m5", "m10", "beachDay"].every((k) => LINES.willow[k]?.en?.length && LINES.willow[k]?.vi?.length)], [true, true]);
   const wall = []; for (let d = 1; d <= 200; d++) wall.push(...postsOn(d).filter((p) => p.who === "willow"));

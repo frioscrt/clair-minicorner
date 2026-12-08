@@ -146,6 +146,51 @@ export const MAIN = [
       { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 402 }, after: "c2WrenMeet" },
       { on: "go", match: { place: "wren" }, aim: { place: "vmarket", x: 402 }, after: "c2WrenIn" },
     ] },
+  // ---------- Cấp 3 = Chapter 3 "Barefoot Days" (Clair duyệt thoại 08/12, bản chốt ở cot-truyen/nhap-chapter-3.md) ----------
+  // C3.3 phần 1 (08/12): Đoạn 1–5. Phần 2 (phiên sau): nhận ca + ca đầu ở quầy nước ép (cuối Đoạn 4, Đoạn 6). Phần 3: Đoạn 7–9.
+  // Chapter 3 chỉ xong khi có Đoạn 9 (c3Sunset, phần 3): trước đó Lina ở cấp 3, không lỡ đoạn nào (xem CHAPTERS ở song/chuyen.js).
+  // Đoạn 1: sáng hôm sau cảnh mở đầu (cờ op3) Lina thức dậy mệt → 9:00 Lina nhắn nhầm "chúc ngủ ngon", Mira nhắn (TRIGGERS c3Tired) → tới Boho Beach
+  { id: "c3Tired", kind: "main", lv: 3, reward: { coins: 30, fans: 20 }, when: { flag: "op3" },
+    steps: [
+      { on: "msg", match: { id: "tired" } },
+      { on: "go", match: { place: "bbeach" }, aim: { place: "bbeach", x: 200 } },
+    ] },
+  // Đoạn 2: Willow (chòi 10:00–17:00, Chủ nhật từ 12:00; nói ở chỗ khác cũng tính) → ngồi nghe sóng với Willow (màn mờ, đồng hồ +30 phút) → đào rương
+  { id: "c3Willow", kind: "main", lv: 3, reward: { coins: 60, fans: 30 },
+    steps: [
+      { on: "talk", match: { npc: "willow" }, aim: { npc: "willow" } },
+      { on: "sit", aim: { npc: "willow" }, after: "c3Sat" },
+      { on: "chest", aim: { place: "bbeach" }, after: "c3Dug" },
+    ] },
+  // Đoạn 3: Driftwood (cô Marisol) → Sandy Toes (Kiki) → mua một món ở tiệm nào cũng được
+  { id: "c3Shops", kind: "main", lv: 3, reward: { coins: 80, fans: 40 },
+    steps: [
+      { on: "go", match: { place: "bclothes" }, aim: { place: "bclothes" }, after: "c3Marisol" },
+      { on: "go", match: { place: "bshoes" }, aim: { place: "bshoes" }, after: "c3Kiki" },
+      { on: "buy", match: { place: ["bclothes", "bshoes"] }, after: "c3Bought" },
+    ] },
+  // Đoạn 4: quầy nước ép (Coral 9:00–18:00) → gọi một món → Coral rủ đứng quầy buổi sáng (cảnh). Bước "Nhận ca" thêm ở phần 2.
+  { id: "c3Coral", kind: "main", lv: 3, reward: { coins: 50, fans: 30 },
+    steps: [
+      { on: "talk", match: { npc: "coral" }, aim: { npc: "coral" } },
+      { on: "order", match: { bar: "juice" }, aim: { place: "bbeach", x: 1440 }, after: "c3CoralJob" },
+    ] },
+  // Đoạn 5: Sienna ngồi cạnh lửa trại (chỉ hiện trong lúc làm bước này, như khách của chuỗi) → Lumi Runway, đề Concert (chỉ số Cool)
+  { id: "c3Sienna", kind: "main", lv: 3, reward: { coins: 30, fans: 20 },
+    steps: [
+      { on: "use", match: { spot: "bonfire", place: "bbeach" }, aim: { place: "bbeach", x: 1110 }, after: "c3Sienna" },
+    ] },
+  { id: "c3Duel", kind: "main", lv: 3, reward: { coins: 60, fans: 40 },
+    steps: [
+      { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 } },
+      { on: "duel", match: { rival: "sienna" }, aim: { place: "runway", x: 230 }, afterWin: "c3SienWin", afterLose: "c3SienLose" },
+    ] },
+  // thua Sienna: hôm sau đấu lại tới khi thắng (như Coco, Margaret)
+  { id: "c3Rematch", kind: "main", lv: 3, side: true, reward: { coins: 50, fans: 30 },
+    when: { flag: "lost_sienna", notFlag: "beat_sienna", dayAfter: "lost_sienna" },
+    steps: [
+      { on: "duel", match: { rival: "sienna", win: true }, aim: { place: "runway", x: 230 }, afterWin: "c3SienWin", afterLose: "c3SienLose" },
+    ] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
@@ -181,8 +226,8 @@ export const DAILY = [
     steps: [{ on: "chest", aim: { place: "bbeach" } }] },
   // 08/12 (5.1): gọi một món ở quầy Lumis Café, mở từ cấp 2 (Chapter 2 giới thiệu quầy)
   { id: "dCafe", kind: "daily", group: "cafe", lv: 2, reward: { coins: 20, fans: 20 },
-    steps: [{ on: "order", aim: { place: "street", x: 900 } }] },
-  talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("audrey", 4), talkD("roxy", 5),
+    steps: [{ on: "order", match: { bar: "cafe" }, aim: { place: "street", x: 900 } }] },
+  talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("coral", 3), talkD("audrey", 4), talkD("roxy", 5),
 ];
 // số ngẫu nhiên cố định theo ngày (cùng ngày thì cùng kết quả, tải lại trang không đổi việc)
 function dayRng(day) { let a = (day * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
