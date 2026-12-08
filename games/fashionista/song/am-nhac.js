@@ -64,6 +64,20 @@ registerSongs({
       "D5 . F5 . A5 - G5 F5", "Db5 . F5 . G5 - . .", "E5 . G5 . C6 - A5 .", "F#5 - A5 - D6 . . .",
       "Bb5 . A5 . G5 . F5 .", "E5 . G5 . Bb5 - . .", "A5 . F5 . D5 . C5 .", "F5 - - - . . . ."],
   },
+  // 08/12: cảnh mở đầu Chapter 3 (bình minh ở Boho Beach): thong thả kiểu bossa bên biển, đàn gảy như ukulele, kalimba rồi huýt sáo,
+  // lắc cát nhẹ, gõ mõ thưa; chậm hơn hai bài mở đầu trước cho hợp chuyện "sống chậm", vẫn vui, không 8-bit
+  bien: {
+    bpm: 96, swing: 0.2, lead: "kalimba", leadB: "whistle", double: "bell", comp: { inst: "pluck", pat: "x..x..x." }, bass: "1..2.3..",
+    drums: { kick: "x.....x.", shaker: "x.xxx.xx", block: "...x...." }, vol: { lead: 0.11, comp: 0.04, drums: 0.08 },
+    chords: [["D4", "F#4", "A4"], ["B3", "D4", "F#4"], ["G3", "B3", "D4"], ["A3", "C#4", "E4"],
+      ["D4", "F#4", "A4"], ["F#3", "A3", "C#4"], ["G3", "B3", "D4"], ["A3", "C#4", "E4"],
+      ["E3", "G3", "B3"], ["A3", "C#4", "E4"], ["D4", "F#4", "A4"], ["B3", "D4", "F#4"],
+      ["G3", "B3", "D4"], ["A3", "C#4", "E4"], ["D4", "F#4", "A4"], ["A3", "C#4", "E4", "G4"]],
+    melody: ["F#5 . A5 . D6 - A5 .", "B5 . F#5 . D5 - . .", "G5 . B5 . D6 . B5 G5", "A5 - - - E5 . . .",
+      "F#5 . A5 . D6 - E6 .", "C#6 . A5 . F#5 - . .", "B5 . A5 G5 . D5 G5 .", "A5 - - - . . . .",
+      "G5 . E5 . B4 . E5 G5", "A5 . C#6 . E6 - . .", "D6 . A5 . F#5 . A5 .", "B5 - F#5 - D5 . . .",
+      "D6 . B5 . G5 . B5 D6", "C#6 . E6 . A5 - . .", "F#5 . E5 . D5 . F#5 .", "E5 - - - . . . ."],
+  },
   // 07/12: cảnh mở đầu Chapter 1 (xe tải chạy đường biển): ukulele gảy rộn, kalimba rồi huýt sáo, vỗ tay nhẹ, kiểu đi chơi xa vui vẻ
   duong: {
     bpm: 128, swing: 0.14, lead: "kalimba", leadB: "whistle", double: "bell", comp: { inst: "pluck", pat: "x.xxx.x." }, bass: "1.3.8.3.",
