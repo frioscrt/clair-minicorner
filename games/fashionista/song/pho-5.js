@@ -151,7 +151,7 @@ function tailored(g, season) {
   box(g, 696, 38, 322, 10, wt); if (winter) snowCap(g, 696, 38, 322);
   for (const px of [700, 1006]) box(g, px, 48, 8, 112, m);
   // bảng tên navy chữ kem
-  const s = "THE TAILORED", sw = pixWidth(s, 2), w = sw + 28, x = Math.round(856 - w / 2);
+  const s = "CRISP & CO.", sw = pixWidth(s, 2), w = sw + 28, x = Math.round(856 - w / 2);
   at(g, x, 52, () => put(g, w, 22, (t) => { box(t, 0, 0, w, 22, nv); R(t, 3, 3, w - 6, 1, nv.l); R(t, 3, 18, w - 6, 1, cr.d); pixText(t, s, 14, 7, CREAM, 2); }, { M: 2, drop: true }));
   // mái hiên kem phẳng, mép vỏ sò
   R(g, 712, 82, 214, 8, cr.b); R(g, 712, 82, 214, 1, cr.h); for (let i = 0; i < 214; i += 10) E(g, 717 + i, 90, 5, 3, cr.d);
@@ -201,7 +201,7 @@ function lobby(g, season) {
   box(g, 1136, 40, 170, 120, ramp("#eef0f8"));
   box(g, 1130, 34, 182, 10, wt); if (winter) snowCap(g, 1130, 34, 182);
   // tên toà
-  const s = "LUMI TOWER", sw = pixWidth(s, 1) * 2;
+  const s = "GLASSWAY", sw = pixWidth(s, 1) * 2;
   pixText(g, s, Math.round(1196 - sw / 2), 52, NAVY, 2);
   R(g, 1144, 66, 104, 1, m.d);
   // mái che kính + cửa kính lùa
@@ -293,13 +293,13 @@ export function drawGlassLight(g, cam, vw, min, season, open, ver = artOf("goffi
   for (const x of LAMPS) { g.fillStyle = `rgba(255,241,168,${k})`; g.fillRect(x + 11 - cam, 48, 10, 2); }
 }
 
-// ---------- chủ The Tailored (tên Claude đặt tạm, Clair đổi được) ----------
+// ---------- cô Ivy, chủ Crisp & Co. (Chapter 4: thợ cắt vest 40 năm, tóc bạc, cùng dáng cảnh mở đầu tờ 55) ----------
 const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, shoes: null, hat: null, headband: null, clip: null, bow: null, tie: null,
   earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null };
-// Ivy ở THE TAILORED
-export const TAILOR_KEEPER = { ...BLANK, skin: "#f3d2b8", eye: "#4a5a8a", hair: { id: "lowBunMed", color: "#3a2a2a" },
-  top: { id: "blazer", colors: ["#4a5a8a"] }, skirt: { id: "pencil", colors: ["#c8c8d8"] }, shoes: { id: "pumps" }, earrings: { id: "pearlStud" }, glasses: { id: "halfRim" } };
+export const IVY_LOOK = { ...BLANK, skin: "#f3d2b8", eye: "#4a5a8a", hair: { id: "lowBunMed", color: "#c8c8d8" },
+  top: { id: "blazer", colors: ["#3f4f7f"] }, skirt: { id: "pencil", colors: ["#3f4f7f"] }, shoes: { id: "pumps" }, earrings: { id: "pearlStud" }, glasses: { id: "halfRim" } };
+export const TAILOR_KEEPER = IVY_LOOK;
 
-// phòng THE TAILORED: dùng lại phòng Lumi Boutique (giữ vùng chạm BT_SPOTS), đổi màu công sở; có ảnh tờ 16 thì vẽ riêng như tờ 14
-export const TAILOR_THEME = { wall: "#e6f4ff", stripe: "#fdfdff", trim: NAVY, wains: "#dcdce8", door: GLASS, sign: "THE TAILORED", signCol: NAVY, signX: 520,
+// phòng CRISP & CO. (id cũ "gclothes", trước tên The Tailored): dùng lại phòng Lumi Boutique (giữ vùng chạm BT_SPOTS), đổi màu công sở; có ảnh tờ 16 thì vẽ riêng như tờ 14
+export const TAILOR_THEME = { wall: "#e6f4ff", stripe: "#fdfdff", trim: NAVY, wains: "#dcdce8", door: GLASS, sign: "CRISP & CO.", signCol: NAVY, signX: 520,
   counter: "#fdfdff", counterD: "#c8c8d8", mark: NAVY };

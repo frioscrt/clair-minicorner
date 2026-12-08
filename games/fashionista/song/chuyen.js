@@ -14,6 +14,9 @@
 //   npcFlag / notNpcFlag: { npc: tên cờ } · weekday: [0 thứ Hai … 6 Chủ nhật] · season: ["spring", …]
 //   before: giờ hiện tại (phút trong ngày) trước mốc này · at: Lina đang đứng ở chỗ này (id chỗ, một tên hoặc mảng)
 //   doing: main quest đang làm (id hoặc mảng id; ctx.doing)
+//   met: Lina đã gặp NPC này (một tên hoặc mảng; ctx.met), L.2 chuyện đời thường
+
+import { LIFE_CONVOS } from "./doi-thuong.js";
 
 export const defaultStory = () => ({ v: 1, g: {}, npc: {}, convo: null });
 const num = (v) => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0);
@@ -61,6 +64,7 @@ export function check(when, ctx) {
       case "at": ok = all(v).includes(ctx.place); break;
       case "done": ok = all(v).every((x) => ctx.done(x)); break;
       case "notDone": ok = all(v).every((x) => !ctx.done(x)); break;
+      case "met": ok = !!ctx.met && all(v).every((x) => ctx.met(x)); break;
       case "doing": ok = !!ctx.doing && all(v).some((x) => ctx.doing(x)); break;
       case "hearts": ok = Object.entries(v).every(([id, n]) => ctx.hearts(id) >= n); break;
       case "npcFlag": ok = Object.entries(v).every(([id, x]) => npcFlag(s, id, x)); break;
@@ -116,6 +120,15 @@ export const SAY_IF = [
   { id: "hazelTrunkA", npc: "hazel", when: { flag: "c2A", dayAfter: "c2A" } },
   { id: "roseCh1", npc: "rose", when: { chapter: 1 } },
   { id: "kaiHearts3", npc: "kai", when: { hearts: { kai: 3 }, flag: "beat_coco" } },
+  // L.2 chuyện đời thường: nhắc lại lựa chọn (câu TẠM, chu-doi-thuong.js). Cờ dt_<thẻ>_<k> bật ngày chọn.
+  { id: "dtSpoB", npc: "audrey", when: { dayAfter: "dt_spority_B" } },
+  { id: "dtSpoSkip", npc: "audrey", when: { dayAfter: "dt_spority_skip" } },
+  { id: "dtSpoC", npc: "kai", when: { dayAfter: "dt_spority_C" } },
+  { id: "dtInvC", npc: "mira", when: { dayAfter: "dt_twoInvites_C" } },
+  { id: "dtInvSkip", npc: "kai", when: { dayAfter: "dt_twoInvites_skip" } },
+  { id: "dtCoatC", npc: "wren", when: { dayAfter: "dt_hazelCoat_C" } },
+  { id: "dtPupB", npc: "mira", when: { dayAfter: "dt_lostPup_B" } },
+  { id: "dtPupA", npc: "coral", when: { dayAfter: "dt_lostPup_A" } },
 ];
 export function sayIfFor(s, npc, ctx) {
   const x = SAY_IF.find((c) => c.npc === npc && !npcFlag(s, npc, "said_" + c.id) && check(c.when, ctx));
@@ -138,6 +151,10 @@ export const STORY_MSGS = [
   // Chapter 3 Đoạn 7 (Willow + Sienna nhắn cùng lúc, Lina chọn) và Đoạn 8 (Willow nhờ mua croissant)
   "gw1", "gw2", "gw3", "gs1", "gs2", "gs3", "glowA1", "glowA2", "glowB1", "glowB2", "glowB3", "glowC1",
   "fav1", "fav2",
+  // Chapter 4 Đoạn 1 (Fubuki nhắn như người lạ) và Đoạn 3 (lời nhờ Linea)
+  "c4h1", "c4h2", "c4h3", "c4h4", "c4hMe", "c4l1", "c4l2", "c4l3",
+  // Chapter 4 Đoạn 6 (Fubuki báo Maison Pearl gật, Lina nhắn Kai)
+  "c4p1", "c4p2", "c4p3", "c4p4", "c4kMe", "c4k1",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -168,7 +185,15 @@ export const CONVOS = {
   glowC: { with: "willow", start: "me", lines: [["me", "glowC1"]], also: ["sienna", "glowC1"], end: "c3C" },
   // Chapter 3 Đoạn 8: Willow nhờ mua giùm Coral một croissant (không cần Lina đáp)
   favor: { with: "willow", lines: [["willow", "fav1"], ["willow", "fav2"]] },
+  // Chapter 4 Đoạn 1: Fubuki (id "audrey") nhắn khi Lina chưa có số; Đoạn 3: Fubuki chuyển lời nhờ của Linea (index.html convoEnd đặt lời nhờ)
+  c4Hi: { with: "audrey", lines: [["audrey", "c4h1"], ["audrey", "c4h2"], ["audrey", "c4h3"], ["audrey", "c4h4"], ["me", "c4hMe"]] },
+  c4Linea: { with: "audrey", lines: [["audrey", "c4l1"], ["audrey", "c4l2"], ["audrey", "c4l3"]] },
+  // Chapter 4 Đoạn 6: Fubuki báo buổi chụp tối nay; xong thì Lina nhắn Kai (index.html convoEnd mở c4Kai, Lina mở lời)
+  c4Pearl: { with: "audrey", lines: [["audrey", "c4p1"], ["audrey", "c4p2"], ["audrey", "c4p3"], ["audrey", "c4p4"]] },
+  c4Kai: { with: "kai", start: "me", lines: [["me", "c4kMe"], ["kai", "c4k1"]] },
 };
+// L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
+Object.assign(CONVOS, LIFE_CONVOS);
 // Chapter 2 Đoạn 7, số tạm chờ Clair duyệt: nhánh B nhảy đồng hồ tới 13:00 (trông sạp tới lúc Hazel về); nhánh C trả tiền một cái bánh kem cho Mira
 // (quầy gọi món 5.1 chưa có nên trừ xu ngay lúc Mira nhận lời). Tim: A Hazel −1; B Hazel +1, Rose −1.
 export const C2_STALL_UNTIL = 13 * 60, C2_CAKE = 60;
@@ -228,6 +253,11 @@ export const TRIGGERS = [
     after: 15 * 60, before: 19 * 60 + 30, notChapter: 3 }, convo: "glow" },
   // Chapter 3 Đoạn 8: tặng vòng hoa xong thì Willow nhắn nhờ mua croissant cho Coral
   { id: "c3Favor", when: { done: "c3Wreath", notChapter: 3 }, convo: "favor" },
+  // Chapter 4 Đoạn 1: Lina vừa nghĩ "Cấp 4" (đã nhận việc c4Hi) thì Fubuki nhắn · Đoạn 3: mua xong ở Crisp & Co. thì Fubuki nhắn lời nhờ Linea
+  { id: "c4Hi", when: { doing: "c4Hi", notChapter: 4 }, convo: "c4Hi" },
+  { id: "c4Linea", when: { done: "c4Ivy", notChapter: 4 }, convo: "c4Linea" },
+  // Chapter 4 Đoạn 6: đã đấu Shika (thắng hay thua) + xong ca đầu ở Lumi Sparkle, ban ngày (để "tối nay 7 giờ" còn kịp) thì Fubuki nhắn
+  { id: "c4Pearl", when: { done: ["c4Duel", "c4Shift"], after: 8 * 60, before: 18 * 60, notChapter: 4 }, convo: "c4Pearl" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 

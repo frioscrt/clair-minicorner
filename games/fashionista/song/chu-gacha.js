@@ -1,5 +1,5 @@
 // Chữ máy gacha đặc biệt ở sảnh toà kính, phố Glass Office (08/12/2026). Mọi câu đều TẠM, chờ Clair duyệt. Nạp sau chu-vuon.js: trộn vào bảng chữ đã có.
-// Không gọi tên toà (đang đổi Lumi Tower → Glassway ở việc Chapter 4), chỉ nói "sảnh".
+// Không gọi tên toà (đang đổi Glassway → Glassway ở việc Chapter 4), chỉ nói "sảnh".
 import { STRINGS } from "./chu.js";
 
 const en = {

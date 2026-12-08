@@ -340,6 +340,12 @@ function drawLinaFig(look) {
     Ls = P.L; Rs = P.R === "L" ? P.L : P.R;
     if (!look.expr) lo.expr = P.expr;
     if (longSkirt(lk)) for (const k of ["L", "R"]) { const s0 = k === "L" ? Ls : Rs; if (s0.lift) { const s1 = { ...s0, lift: Math.min(s0.lift, 3), out: 0 }; if (k === "L") Ls = s1; else Rs = s1; } }
+    // 08/12 cảnh mở đầu Chapter 4: dáng tay cảnh phim + bước chân đi bộ (Fubuki ôm hai ly cà phê đi vội)
+    if (f != null && f !== false) {
+      const fr = ((f | 0) % 4 + 4) % 4, step = fr === 0 ? 1 : fr === 2 ? -1 : 0, leg = longSkirt(lk) ? { lift: 2.2, out: 0 } : { lift: 3.5, out: 2.2 };
+      FACE_DX = (look.dir === -1 ? -1 : look.dir === 1 ? 1 : 0) * (look.faceDx ?? 0.9);
+      if (step === -1) Ls = { ...Ls, ...leg }; else if (step === 1) Rs = { ...Rs, ...leg };
+    }
   } else if (f == null || f === false) {
     Rs = hold;
   } else {

@@ -19,6 +19,9 @@ const L = (o) => ({ ...BASE, ...o });
 
 // Dòng giờ có điều kiện (L.6 bản đầu, C3.3 phần 3): need = tên cờ thế giới game bật qua setWorld (index.html gọi mỗi nhịp).
 //   "sunset": đang làm Đoạn 9 Chapter 3 (Mira, Willow ngồi quầy nước ép từ 16:00) · "ch3": đã xong Chapter 3.
+//   C4.3: "fubuki" = Lina đã quen Fubuki hoặc đã qua Chapter 4 (trước đó Fubuki không đi lại ngoài phố, để lần gặp đầu là cảnh Đoạn 2)
+//   · "c4meet": đang làm Đoạn 2 Chapter 4 · "ch3fubuki": đã xong Chapter 3 và đã quen Fubuki.
+//   · "c4shoot": đang chờ chụp cho Maison Pearl (Chapter 4 Đoạn 6), Kai đứng ở đài phun nước Glass Office 19:00–21:00.
 // Sau Chapter 3, mỗi thứ Bảy Mira với Willow ngồi quầy nước ép của Coral (giờ TẠM 16:00–18:00, lúc Coral còn đứng quầy).
 // at "bar": đứng cạnh ghế đẩu trước quầy (index.html vẽ sau mặt quầy, không bị quầy che). Đặt đầu bảng giờ để thắng các dòng thường.
 let world = {};
@@ -33,12 +36,14 @@ const BAR_DAYS = {
 // L.6 (08/12): mỗi người một lịch riêng, mở sau Chapter 3 (need "ch3"), giờ + chỗ TẠM chờ Clair duyệt. Đặt đầu bảng giờ để thắng dòng thường.
 // days: 0 = thứ Hai … 6 = Chủ nhật. Mira + Willow đã có thứ Bảy ở quầy nước ép (BAR_DAYS).
 export const SPECIAL = {
-  kai: [{ need: "ch3", days: [6], from: 8 * 60, to: 12 * 60, at: "bsea", x: 760, street: "bbeach" }],          // CN sáng ra Boho chụp bình minh
+  kai: [{ need: "c4shoot", from: 19 * 60, to: 21 * 60, at: "fountain", x: 1334, street: "goffice" },             // C4.3 Đoạn 6: chờ Lina chụp cho Maison Pearl
+    { need: "ch3", days: [6], from: 8 * 60, to: 12 * 60, at: "bsea", x: 760, street: "bbeach" }],          // CN sáng ra Boho chụp bình minh
   rose: [{ need: "ch3", days: [6], from: 8 * 60, to: 11 * 60, at: "sea", x: 1100 }],                          // CN sáng đi dạo biển, tiệm vẫn mở trưa
   hazel: [{ need: "ch3", days: [0], from: 9 * 60, to: 12 * 60, at: "cafe", x: 840 }],                         // thứ Hai sạp nghỉ: ghé quán Mira
   wren: [{ need: "ch3", days: [0], from: 15 * 60, to: 17 * 60, at: "hut", x: 260, street: "bbeach" }],        // thứ Hai sạp nghỉ: mua sợi ở chòi Willow
   coral: [{ need: "ch3", days: [4], from: 19 * 60, to: 21 * 60, at: "bonfire", x: 1240, street: "bbeach" }],  // tối thứ Sáu ngồi lửa trại với Willow
-  audrey: [{ need: "ch3", days: [6], from: 9 * 60, to: 11 * 60, at: "shopFront", x: 690 }],                   // CN sáng ghé Lumi Boutique
+  audrey: [{ need: "c4meet", from: 7 * 60, to: 21 * 60, at: "kiosk", x: 1100, street: "goffice" },             // C4.3: Chapter 4 Đoạn 2, Fubuki chờ Lina ở quầy cà phê
+    { need: "ch3fubuki", days: [6], from: 9 * 60, to: 11 * 60, at: "shopFront", x: 690 }],                    // CN sáng ghé Lumi Boutique (khi đã quen Fubuki)
   roxy: [{ need: "ch3", days: [5], from: 10 * 60, to: 12 * 60, at: "fountain", x: 900, street: "vmarket" }],  // thứ Bảy săn đồ Y2K cũ ở chợ
 };
 export const NPCS = [
@@ -153,9 +158,9 @@ export const NPCS = [
     },
     schedule: [{ from: 9 * 60, to: 18 * 60, at: "juice", x: 1440, street: "bbeach" }],
   },
-  // phiên 3.6a: bạn mới ở Glass Office (mở cấp 4), tên Claude đặt tạm. Làm PR cho nhãn hàng trong toà Lumi Tower (3.6b: nhãn hàng gửi hộp quà).
+  // phiên 3.6a: bạn mới ở Glass Office (mở cấp 4), tên Claude đặt tạm. Làm PR cho nhãn hàng trong toà Glassway (3.6b: nhãn hàng gửi hộp quà).
   {
-    id: "audrey", name: "Audrey", likes: ["office", "elegant"], zone: "goffice",
+    id: "audrey", name: "Fubuki", likes: ["office", "elegant"], zone: "goffice",
     base: { tall: "hi", skin: "#e8b896", eye: "#4a5a8a", hair: { id: "sideBob", color: "#2a2030" }, earrings: { id: "pearlStud" }, bag: { id: "handbag", colors: ["#ffc2d1"] } },
     looks: {
       spring: { top: { id: "blazer", colors: ["#c9b6ff"] }, skirt: { id: "pencil", colors: ["#4a5a8a"] }, shoes: { id: "pointed" } },
@@ -165,12 +170,12 @@ export const NPCS = [
     },
     // ngày thường: sáng mua cà phê ở quầy, trưa ăn trên ghế dài, tối ngồi đài phun nước. Thứ Bảy dậy muộn; Chủ nhật đọc sách trên ghế.
     schedule: [
-      { days: [0, 1, 2, 3, 4], from: 8 * 60, to: 10 * 60, at: "kiosk", x: 1100, street: "goffice" },
-      { days: [0, 1, 2, 3, 4], from: 12 * 60, to: 14 * 60, at: "bench", x: 650, street: "goffice" },
-      { days: [0, 1, 2, 3, 4], from: 18 * 60, to: 20 * 60, at: "fountain", x: 1392, street: "goffice" },
-      { days: [5], from: 10 * 60, to: 13 * 60, at: "kiosk", x: 1100, street: "goffice" },
-      { days: [5], from: 15 * 60, to: 19 * 60, at: "fountain", x: 1392, street: "goffice" },
-      { days: [6], from: 11 * 60, to: 16 * 60, at: "bench", x: 650, street: "goffice" },
+      { need: "fubuki", days: [0, 1, 2, 3, 4], from: 8 * 60, to: 10 * 60, at: "kiosk", x: 1100, street: "goffice" },
+      { need: "fubuki", days: [0, 1, 2, 3, 4], from: 12 * 60, to: 14 * 60, at: "bench", x: 650, street: "goffice" },
+      { need: "fubuki", days: [0, 1, 2, 3, 4], from: 18 * 60, to: 20 * 60, at: "fountain", x: 1392, street: "goffice" },
+      { need: "fubuki", days: [5], from: 10 * 60, to: 13 * 60, at: "kiosk", x: 1100, street: "goffice" },
+      { need: "fubuki", days: [5], from: 15 * 60, to: 19 * 60, at: "fountain", x: 1392, street: "goffice" },
+      { need: "fubuki", days: [6], from: 11 * 60, to: 16 * 60, at: "bench", x: 650, street: "goffice" },
     ],
   },
   // phiên 3.7a: bạn mới ở Neon Y2K (mở cấp 5), tên Claude đặt tạm. DJ nghiệp dư, sống về đêm (3.7b: sân khấu sự kiện đêm).
@@ -395,7 +400,7 @@ LINES.coral = {
 
 // chọn câu (hàm r(n) trả số ngẫu nhiên 0..n-1, để máy kiểm cố định được). Trả về mảng câu theo ngôn ngữ lang.
 LINES.audrey = {
-  intro: { en: ["Oh hi! You must be Lina, the blogger everyone posts about. I'm Audrey.", "I do PR for fashion brands up in Lumi Tower. Brands love new faces, you know!"], vi: ["Ồ chào! Chắc cậu là Lina, blogger ai cũng đăng về đó. Tớ là Audrey.", "Tớ làm PR cho mấy nhãn thời trang trên toà Lumi Tower. Nhãn hàng mê gương mặt mới lắm nha!"] },
+  intro: { en: ["Oh hi! You must be Lina, the blogger everyone posts about. I'm Fubuki.", "I do PR for fashion brands up in Glassway. Brands love new faces, you know!"], vi: ["Ồ chào! Chắc cậu là Lina, blogger ai cũng đăng về đó. Tớ là Fubuki.", "Tớ làm PR cho mấy nhãn thời trang trên toà Glassway. Nhãn hàng mê gương mặt mới lắm nha!"] },
   morning: { en: ["Oat latte, extra foam. Then twelve emails. Then another latte.", "Morning! The tower looks so pretty when the sun hits the glass."], vi: ["Latte yến mạch, nhiều bọt. Rồi mười hai cái email. Rồi thêm ly latte nữa.", "Chào buổi sáng! Nắng chiếu lên kính toà nhà đẹp ghê."] },
   afternoon: { en: ["Lunch break! Ten minutes of sunshine before the next meeting.", "My boss wants a campaign by Friday. It's Monday. Help."], vi: ["Nghỉ trưa! Mười phút nắng trước cuộc họp tiếp theo.", "Sếp muốn chiến dịch xong trước thứ Sáu. Nay mới thứ Hai. Cứu."] },
   evening: { en: ["Shoes off, feet in the breeze. Office life is done for today.", "The fountain lights up at night. Best part of my day."], vi: ["Cởi giày, cho chân hóng gió. Hết giờ làm rồi.", "Tối đài phun nước lên đèn. Khúc đẹp nhất trong ngày của tớ."] },

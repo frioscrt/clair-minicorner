@@ -26,7 +26,7 @@ const en = {
     wren: { hazel: "Hazel finds the old buttons, I find the old colours." },
     kai: { mira: "Mira saves me the window seat. Best light in Port Lumi." },
     audrey: { roxy: "Roxy? Her neon would clash with every brand I work with." },
-    roxy: { audrey: "Audrey from the glass tower? She'd never survive one night on Neon Street, haha." },
+    roxy: { audrey: "Fubuki from the glass tower? She'd never survive one night on Neon Street, haha." },
   },
 };
 const vi = {
@@ -53,7 +53,7 @@ const vi = {
     wren: { hazel: "Hazel tìm cúc áo cũ, tớ tìm màu cũ." },
     kai: { mira: "Mira giữ cho tớ chỗ cạnh cửa sổ. Ánh sáng đẹp nhất Port Lumi." },
     audrey: { roxy: "Roxy hả? Đèn neon của cô ấy đặt cạnh nhãn nào của tớ cũng chỏi." },
-    roxy: { audrey: "Audrey trên toà kính hả? Một đêm ở phố Neon là chị ấy xỉu, haha." },
+    roxy: { audrey: "Fubuki trên toà kính hả? Một đêm ở phố Neon là chị ấy xỉu, haha." },
   },
 };
 for (const [S, x] of [[STRINGS.en, en], [STRINGS.vi, vi]]) { const p = { ...S.places, ...x.places }; Object.assign(S, x); S.places = p; }
