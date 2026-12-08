@@ -153,7 +153,7 @@ export function drawTailor(byRack, lv, style = "", ver = artOf("goffice")) {
   shell(g, BTW);
   at(g, 0, B - 130, () => glassDoor(g));
   for (const x of [150, 300, 600, 704]) globeLamp(g, x);
-  navySign(g, 470, 20, "THE TAILORED");
+  navySign(g, 470, 20, "CRISP & CO.");
   if (style) styleSign(g, 326, 40, style);
   at(g, 62, B - 112, () => chromeRail(g, 120, byRack.tops || []));
   at(g, 196, B - 112, () => chromeRail(g, 120, byRack.bottoms || []));

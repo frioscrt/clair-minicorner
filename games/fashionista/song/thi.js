@@ -72,7 +72,7 @@ export const ZONE_RIVALS = [
     tag: { en: "Boho Beach's festival girl. Follows the music up and down the coast.", vi: "Cô nàng lễ hội của Boho Beach. Nhạc ở đâu trên bờ biển là có mặt ở đó." } },
   // phiên 3.6b: đối thủ khu Glass Office (tên Claude đặt tạm, chờ Clair). Khác Vivi (office, phỏng vấn, Chic): street sang trọng
   // của dân start-up hay bay công tác, đề Du lịch (chưa đối thủ nào ra đề này), đòi Cool.
-  { id: "celeste", pts: 36, zone: "goffice", lv: 4, stat: "cool", name: "Celeste", style: "street", theme: "travel", coins: 150, prize: "halloween", fans: 250,
+  { id: "celeste", pts: 36, zone: "goffice", lv: 4, stat: "cool", name: "Shika", style: "street", theme: "travel", coins: 150, prize: "halloween", fans: 250,
     look: L({ tall: "hi", skin: "#f3d2b8", eye: "#3a3a5a", hair: { id: "sideBob", color: "#2c2638" },
       top: { id: "bomber", colors: ["#2b2230"] }, skirt: { id: "utilitySkirt", colors: ["#c8c8d8"] }, shoes: { id: "biker", colors: ["#2b2230"] },
       earrings: { id: "climber" }, bracelet: { id: "leather" }, glasses: { id: "sunClassic" }, bag: { id: "sling" } }),
