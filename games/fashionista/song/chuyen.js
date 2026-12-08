@@ -138,6 +138,8 @@ export const STORY_MSGS = [
   // Chapter 3 Đoạn 7 (Willow + Sienna nhắn cùng lúc, Lina chọn) và Đoạn 8 (Willow nhờ mua croissant)
   "gw1", "gw2", "gw3", "gs1", "gs2", "gs3", "glowA1", "glowA2", "glowB1", "glowB2", "glowB3", "glowC1",
   "fav1", "fav2",
+  // Chapter 4 Đoạn 1 (Fubuki nhắn như người lạ) và Đoạn 3 (lời nhờ Linea)
+  "c4h1", "c4h2", "c4h3", "c4h4", "c4hMe", "c4l1", "c4l2", "c4l3",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -168,6 +170,9 @@ export const CONVOS = {
   glowC: { with: "willow", start: "me", lines: [["me", "glowC1"]], also: ["sienna", "glowC1"], end: "c3C" },
   // Chapter 3 Đoạn 8: Willow nhờ mua giùm Coral một croissant (không cần Lina đáp)
   favor: { with: "willow", lines: [["willow", "fav1"], ["willow", "fav2"]] },
+  // Chapter 4 Đoạn 1: Fubuki (id "audrey") nhắn khi Lina chưa có số; Đoạn 3: Fubuki chuyển lời nhờ của Linea (index.html convoEnd đặt lời nhờ)
+  c4Hi: { with: "audrey", lines: [["audrey", "c4h1"], ["audrey", "c4h2"], ["audrey", "c4h3"], ["audrey", "c4h4"], ["me", "c4hMe"]] },
+  c4Linea: { with: "audrey", lines: [["audrey", "c4l1"], ["audrey", "c4l2"], ["audrey", "c4l3"]] },
 };
 // Chapter 2 Đoạn 7, số tạm chờ Clair duyệt: nhánh B nhảy đồng hồ tới 13:00 (trông sạp tới lúc Hazel về); nhánh C trả tiền một cái bánh kem cho Mira
 // (quầy gọi món 5.1 chưa có nên trừ xu ngay lúc Mira nhận lời). Tim: A Hazel −1; B Hazel +1, Rose −1.
@@ -228,6 +233,9 @@ export const TRIGGERS = [
     after: 15 * 60, before: 19 * 60 + 30, notChapter: 3 }, convo: "glow" },
   // Chapter 3 Đoạn 8: tặng vòng hoa xong thì Willow nhắn nhờ mua croissant cho Coral
   { id: "c3Favor", when: { done: "c3Wreath", notChapter: 3 }, convo: "favor" },
+  // Chapter 4 Đoạn 1: Lina vừa nghĩ "Cấp 4" (đã nhận việc c4Hi) thì Fubuki nhắn · Đoạn 3: mua xong ở Crisp & Co. thì Fubuki nhắn lời nhờ Linea
+  { id: "c4Hi", when: { doing: "c4Hi", notChapter: 4 }, convo: "c4Hi" },
+  { id: "c4Linea", when: { done: "c4Ivy", notChapter: 4 }, convo: "c4Linea" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 

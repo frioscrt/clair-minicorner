@@ -4,7 +4,7 @@ import { START, advance, sleep, morningDue, clockText, makeClock, norm, skyAt, M
 import { dateOf, seasonOf, eventOn, nextEvent, sunMin, isWeekEnd, EVENTS, SEASON_DAYS, SUN } from "./lich.js";
 import { giftFor, takeGift, startOwned, codesInLook, COINS, ALL_OWNED_COINS } from "./qua.js";
 import { stockFor, shelfToday, styleFor, isLimited, buy, isOpen, priceOf, PRICE, SHELF, SHOP_STYLES } from "./cua-hang.js";
-import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, tasteOf, talk, dialog, cleanFriends, LINES, MAX_HEARTS } from "./npc.js";
+import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, tasteOf, talk, dialog, cleanFriends, LINES, MAX_HEARTS, setWorld } from "./npc.js";
 import { SLOTS, SETS, defaultHome, cleanHome, buyStyle, useStyle, owns, slotAt, setCount, priceOfStyle } from "./noi-that.js";
 import { DX } from "./phong.js";
 import { makeSave, readSave, parseBackup, backupText, backupName, backupNote, V } from "./luu.js";
@@ -806,9 +806,16 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   const gc = shopStock("gclothes", 9, CATALOG, 4);
   eq("3.6a: The Tailored luôn style office, bán quần áo, đủ món theo cấp", [[1, 2, 5, 13].every((d) => shopStock("gclothes", d, CATALOG).style === "office"), gc.codes.map((c) => CATALOG.find((x) => x.code === c)).every((c) => sellsIn("gclothes", c)), gc.codes.length], [true, true, 14]);
   const au = npcById("audrey");
+  // C4.3 (08/12): Fubuki (id audrey) chỉ đi lại ngoài phố khi Lina đã quen (cờ thế giới "fubuki"); trước đó chỉ chờ ở quầy trong Đoạn 2 (cờ "c4meet")
+  setWorld({});
+  eq("C4.3: chưa quen Fubuki thì sáng thứ Hai không có ở quầy", whereIs(au, { day: 1, min: 500 }), null);
+  setWorld({ c4meet: true });
+  eq("C4.3: Đoạn 2 Fubuki chờ ở quầy cà phê cả 15:00", whereIs(au, { day: 1, min: 900 }), { at: "kiosk", x: 1100, street: "goffice" });
+  setWorld({ fubuki: true });
   eq("3.6a: Audrey sáng thứ Hai ở quầy cà phê Glass Office, không hiện ở phố khác", [whereIs(au, { day: 1, min: 500 }), onStreet({ day: 1, min: 500 }, "goffice").map((o) => o.npc.id), onStreet({ day: 1, min: 500 }).some((o) => o.npc.id === "audrey")],
     [{ at: "kiosk", x: 1100, street: "goffice" }, ["audrey"], false]);
   eq("3.6a: Audrey trưa ở ghế, tối ở đài phun nước; Chủ nhật đọc sách trên ghế", [whereIs(au, { day: 2, min: 750 })?.at, whereIs(au, { day: 3, min: 1100 })?.at, whereIs(au, { day: 7, min: 700 })?.at, whereIs(au, { day: 7, min: 1100 })], ["bench", "fountain", "bench", null]);
+  setWorld({});
   eq("3.6a: Audrey thích office, đủ lời thoại hai thứ tiếng, có trong danh bạ", [au.likes.includes("office"), ["intro", "morning", "afternoon", "evening", "love", "like", "meh", "again", "m5", "m10", "beachDay"].every((k) => LINES.audrey[k]?.en?.length && LINES.audrey[k]?.vi?.length), PEOPLE.includes("audrey")], [true, true, true]);
   const aw = []; for (let d = 1; d <= 200; d++) aw.push(...postsOn(d).filter((p) => p.who === "audrey"));
   eq("3.6a: bài Audrey chụp ở Glass Office, chỉ hiện từ cấp 4", [aw.length > 30, aw.every((p) => p.street === "goffice"), feedAt({ day: 30, min: 1439 }, 30, 3).some((p) => p.who === "audrey"), feedAt({ day: 30, min: 1439 }, 30, 4).some((p) => p.who === "audrey")], [true, true, false, true]);

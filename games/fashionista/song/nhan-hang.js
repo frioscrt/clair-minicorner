@@ -1,5 +1,5 @@
-// Đợt 3 phiên 3.6b: hộp quà nhãn hàng ở tủ gửi đồ sảnh Lumi Tower (phố Glass Office). Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
-// Clair chọn 06/12 "nhãn hàng nhờ đăng bài": Audrey (PR nhãn hàng) nhắn tin chuyển lời một nhãn hàng nhờ Lina đăng bài mặc
+// Đợt 3 phiên 3.6b: hộp quà nhãn hàng ở tủ gửi đồ sảnh Glassway (phố Glass Office). Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
+// Clair chọn 06/12 "nhãn hàng nhờ đăng bài": Fubuki (PR nhãn hàng) nhắn tin chuyển lời một nhãn hàng nhờ Lina đăng bài mặc
 // ít nhất 2 món style của nhãn; đăng đạt thì sáng hôm sau có hộp quà ở tủ gửi đồ, chạm để mở ra món.
 // Số liệu (số nhãn, tần suất, hạn, tỉ lệ quà) là số tạm của Claude, chờ Clair. Tên nhãn cũng là tên tạm.
 // Ván lưu: brand = { ask: { b, day, done } | null, box: { b, day } | null, n } (chỉ ghi khi đã có lời nhờ đầu tiên).
@@ -14,10 +14,10 @@ export const ASK_EVERY = 3;     // lời nhờ mới cách lời nhờ trước 
 // thêm ở cuối để lời nhờ của ván cũ không đổi nhãn
 export const BRANDS = [
   { id: "linea", name: "Linea", style: "office" },
-  { id: "sugarloop", name: "Sugar Loop", style: "cute" },
+  { id: "sugarloop", name: "Sugar Pop", style: "cute" },
   { id: "pearl", name: "Maison Pearl", style: "elegant" },
-  { id: "boltlab", name: "Bolt Lab", style: "sporty" },
-  { id: "asphalt", name: "Asphalt", style: "street" },
+  { id: "boltlab", name: "Spority", style: "sporty" },
+  { id: "asphalt", name: "Ne.On", style: "street" },
 ];
 // quà trong hộp (tổng 100): món thường, hiếm, rất hiếm của style nhãn, chưa có, không giới hạn, không tóc
 export const BOX_ODDS = { common: 45, rare: 40, super: 15 };
@@ -48,7 +48,7 @@ export function brandFor(day, prev = -1) {
   const pool = BRANDS.map((_, i) => i).filter((i) => i !== prev);
   return pool[Math.floor(r() * pool.length)];
 }
-// sáng nay có lời nhờ mới không: tới cấp 4, đã có số Audrey, hộp trước đã mở, cách lời nhờ trước đủ ASK_EVERY ngày
+// sáng nay có lời nhờ mới không: tới cấp 4, đã có số Fubuki, hộp trước đã mở, cách lời nhờ trước đủ ASK_EVERY ngày
 export const askDue = (s, day, lv, met) => lv >= BRAND_LV && !!met && !s.box && (!s.ask || day >= s.ask.day + ASK_EVERY);
 export function newAsk(s, day) { const b = brandFor(day, s.ask ? s.ask.b : -1); return { ...s, ask: { b, day, done: 0 } }; }
 // lời nhờ còn hạn (chưa đạt, chưa quá ngày)

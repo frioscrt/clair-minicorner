@@ -228,6 +228,36 @@ export const MAIN = [
     steps: [
       { on: "duel", match: { rival: "sienna", win: true }, aim: { place: "runway", x: 230 }, afterWin: "c3SienWin", afterLose: "c3SienLose" },
     ] },
+  // ---------- C4.3 phần 1 (08/12): Đoạn 1–3 Chapter 4 "Fine Print" (cot-truyen/nhap-chapter-4.md) ----------
+  // Id NPC giữ cũ để ván không lệch: Fubuki = "audrey", Shika = "celeste", Crisp & Co. = "gclothes".
+  // Đoạn 1: sáng hôm sau cảnh mở đầu (cờ op4) Lina nghĩ "Cấp 4" → Fubuki nhắn như người lạ (TRIGGERS c4Hi), Lina chạm "Tớ tới liền!" → tới Glass Office
+  { id: "c4Hi", kind: "main", lv: 4, reward: { coins: 30, fans: 20 }, when: { flag: "op4" },
+    steps: [
+      { on: "msg", match: { id: "c4Hi" } },
+      { on: "go", match: { place: "goffice" }, aim: { place: "goffice", x: 1100 }, after: "c4Glass" },
+    ] },
+  // Đoạn 2: Fubuki chờ ở quầy cà phê suốt bước này (dòng giờ "c4meet" ở npc.js, 7:00–21:00), lời gặp lần đầu thay lời chào thường.
+  //   talkBy "@sandals": Lina đang mang dép đi biển thì Fubuki nói câu dép (index.html LIVE_BY), không thì câu "đồ cuối tuần".
+  { id: "c4Fubuki", kind: "main", lv: 4, reward: { coins: 50, fans: 30 }, talkBy: ["@sandals"],
+    steps: [
+      { on: "talk", match: { npc: "audrey" }, aim: { npc: "audrey" } },
+    ] },
+  // Đoạn 3: Crisp & Co. (cô Ivy nói lần đầu bước vào) → mua một món (tiệm chỉ bán đồ office) → Fubuki nhắn lời nhờ Linea (TRIGGERS c4Linea)
+  { id: "c4Ivy", kind: "main", lv: 4, reward: { coins: 60, fans: 30 },
+    steps: [
+      { on: "go", match: { place: "gclothes" }, aim: { place: "gclothes" }, after: "c4Ivy" },
+      { on: "buy", match: { place: "gclothes" }, after: "c4Suit" },
+    ] },
+  // lời nhờ Linea chạy trên hộp quà nhãn hàng có sẵn (song/nhan-hang.js): đăng bài mặc ≥ 2 món office → sáng hôm sau mở tủ gửi đồ ở sảnh Glassway.
+  // Lời nhờ hết hạn mà chưa đăng thì sáng nào Fubuki cũng nhắc lại (index.html brandMorning), không kẹt việc.
+  { id: "c4Linea", kind: "main", lv: 4, reward: { coins: 60, fans: 40 }, when: { flag: "convo_c4Linea" },
+    steps: [
+      { on: "brand", match: { b: 0 } },
+      { on: "box", aim: { place: "goffice", x: 1220 }, after: "c4Box" },
+    ] },
+  // Chỗ giữ cho phần 2–3 (Juno, Shika, buổi chụp, ảnh bị sửa, đêm ra mắt, đài phun nước). Chưa bao giờ nhận được (cờ không ai bật),
+  // nên Chapter 4 chưa xong và Lina dừng ở cấp 4 sau Đoạn 3; ván đã lên cấp 5 thì lúc nạp tự tính xong (catchUp). Phần 2 thay việc này.
+  { id: "c4Wip", kind: "main", lv: 4, reward: { coins: 0, fans: 0 }, when: { flag: "c4Part2" }, steps: [{ on: "never" }] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {
