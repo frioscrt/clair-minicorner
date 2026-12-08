@@ -3145,7 +3145,8 @@ function showLevelUp() {
     <p>🗺️ ${zl}</p>${ZONE_RIVALS.filter((z) => z.lv === n).map((z) => `<p>${ic("chat")} ${tr("lvUpRival", { name: z.name })}</p>`).join("")}
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "levelup");
   faceOf(from, $("sheetCard").querySelector("[data-face]"));
-  $("sheetCard").querySelector("[data-yes]").onclick = closeSheet;
+  // chuyện của chapter mới chờ tới hôm sau: Lina nghĩ một câu cho người chơi biết (Clair thêm 08/12)
+  $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); if (!chapterBegun(n)) questUI.think([tr("lvTomorrow")], [], () => {}); };
   react("excited", 4000); sfx("lvup");
 }
 $("fans").addEventListener("click", () => openPhone("profile"));
