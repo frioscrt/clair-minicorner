@@ -1,0 +1,7 @@
+{"dir":"/tmp/mm/","items":[
+ {"id":"mermaidShrug","parts":[
+   {"src":"top","at":[18,54],"mirror":true,"group":"top","sleeve":[9,3]},
+   {"src":"top","at":[18,54],"mode":"arm","sleeve":[9,3]}]},
+ {"id":"mermaidScales","parts":[{"src":"skirt","at":[17,74],"mirror":true,"group":"skirt"}]},
+ {"id":"mermaidRuffle","parts":[{"src":"dress","at":[16,54],"mirror":true,"group":"dress"}]}
+]}
