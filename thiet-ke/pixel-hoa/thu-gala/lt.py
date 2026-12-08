@@ -41,11 +41,14 @@ def drop_small(g,minsz=6):
     return g
 
 # ---- đầm ----
-gown=load('gown'); GX,GY=8,54
+gown=load('gown'); GX,GY=0,54
 gown=half(gown,GX)
 for y in range(6):
     for x in range(len(gown[y])):
         if gown[y][x] and gown[y][x][0]=='cream': gown[y][x]=None
+for y in range(22):
+    lim=23 if y<14 else 23-(y-13)*2
+    for x in range(min(lim,len(gown[y]))): gown[y][x]=None
 gown=edge(drop_small(gown))
 H=len(gown)
 def inner(g,y,x): return all(0<=y+a<len(g) and 0<=x+b<len(g[y+a]) and g[y+a][x+b] for a,b in((1,0),(-1,0),(0,1),(0,-1)))
@@ -59,7 +62,7 @@ for y in range(H):
 cx=35-GX
 STAR=[(0,0,('gold',3)),(-1,0,('gold',4)),(-2,0,('gold',3)),(-3,0,('gold',2)),(1,0,('gold',4)),(2,0,('gold',3)),(3,0,('gold',2)),
       (0,-1,('gold',4)),(0,-2,('gold',3)),(0,-3,('gold',2)),(-1,-1,('gold',3)),(1,-1,('gold',3)),(-2,-2,('gold',2)),(2,-2,('gold',2)),(0,0,('gold',5))]
-for dy,dx,v in STAR: gown[46+dy][cx+dx]=v
+for dy,dx,v in STAR: gown[34+dy][cx+dx]=v
 # ---- áo choàng (sau lưng) ----
 cape=load('cape'); cape=cape[1:]   # bỏ hàng viền thẻ
 CX,CY=2,56; cape=edge(drop_small(half(cape,CX)))

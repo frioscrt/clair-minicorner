@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 d=json.load(open('/tmp/lt/grids.json')); G=d['grids']; KEY=d['key']; PAL=d['pal']
 ref=Image.open('/mnt/user-data/uploads/0c37777a-image.png').convert('RGB')
 # 1) ref | mới
-c=Image.open('/tmp/lt/c4.png'); w=c.width//8; one=c.crop((0,0,w,c.height)); one=one.resize((one.width*2,one.height*2),Image.NEAREST)
+c=Image.open('/tmp/lt/c5.png'); w=c.width//8; one=c.crop((0,0,w,c.height)); one=one.resize((one.width*2,one.height*2),Image.NEAREST)
 r=ref.crop((440,80,820,400)); r=r.resize((int(r.width*one.height/r.height),one.height),Image.LANCZOS)
 o=Image.new('RGB',(r.width+one.width+20,one.height),'white'); o.paste(r,(0,0)); o.paste(one,(r.width+20,0)); o.save('/tmp/lt/out1.png')
 # 3) từng món: ref | lưới
