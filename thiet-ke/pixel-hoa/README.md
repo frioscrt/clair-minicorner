@@ -41,3 +41,28 @@ Kết quả thử ở `thu-fairy-garden/`.
 - 08/12 · Fairy Garden: vương miện hoa (`--vat 46`, đặt ở 13,4), áo lá (`--vat 34`, 19,52; cột 0–8 từ hàng 6 trở xuống tách thành tay áo `mode: "arm"`; khuy vàng chấm tay), váy cánh hoa (`--vat 36`, 18,74). Nửa trái + soi gương cho áo và váy; vương miện để nguyên vì hoa lệch. Ép về bảng riêng của set (`do/set/fairy-garden.js`, thêm họ `lime`, `sage`). Cần Python 3 có numpy, Pillow; Node cho bước 4.
 - 08/12 · Mermaid Lagoon: áo (`--vat 36`, 18,54, tay áo cột 0–9 từ hàng 3), chân váy vảy (`--vat 38`, 17,74), đầm bèo (`--vat 40`, 16,54; ảnh cắt được kéo dài phần dưới đai 1,6 lần trước khi dọn vì Clair chê đầm ngắn). Đưa vào bằng `dua-vao-set.py`, spec ở `thu-mermaid/spec.json`.
 - 08/12 · Autumn, Lunar, Sunny, Midnight, Snow: mỗi bộ 3 món to (áo, chân váy/quần, váy liền) qua dây chuyền; spec ở `thu-<bộ>/spec.json`. Váy liền và chân váy dài: kéo dài phần dưới eo 1,2–1,75 lần trước khi dọn (Clair muốn tới gần gối). Tay áo dài máy chấm ra ngắn thì giữ tay áo vẽ tay cũ (phần `rows` trong spec). Ô ca rô Autumn: đổi `cream0` xám thành `brown2`. Quần short Sunny giữ bản vẽ tay, nới rộng + dài thêm theo Clair.
+
+## Luật căn đồ lên Lina (Clair dặn 08/12, sau set Virtual Realm)
+
+Bước 4–5 đọc mục này trước khi đặt `at`, để khỏi phải chỉnh nhiều vòng. Mốc trên khung 72 × 144 (Lina đứng thẳng):
+
+| Mốc | y | x (nửa trái) |
+|---|---|---|
+| Đỉnh tóc | ≈8 | |
+| Lông mày / mép mái | ≈30–32 | |
+| Miệng | ≈47 | |
+| Cằm | ≈52–53 | |
+| Cổ | ≈53–58 | 33–35 (rộng 6, soi gương ra 33–38) |
+| Vai | ≈59–60 | 25 |
+| Eo | ≈75 | 30 |
+| Cổ tay / bàn tay | ≈86 / 86–96 | 19–24 |
+| Đầu gối | ≈108 | 27–34 |
+| Mép dưới giày | ≈136 | |
+
+1. **Áo không được che miệng, cằm, cổ.** Mép trên áo khoác, áo có mũ, cổ cao đặt từ y ≈56 (sát vai) trở xuống. Lina gần như không có cổ, nên áo mở trước thì khoét cổ chữ V ở giữa (`thu-virtual/clean_top.py`, tham số cuối) cho thấy cổ và một chút da ngực như ref. Mũ trùm sau gáy trên tờ ref cắt bỏ phần nhô cao hơn vai.
+2. **Vòng cổ nằm trên cổ, y 55–58**, rộng không quá x 33–38; mặt dây nhỏ (2–3 ô), không to quá che cổ.
+3. **Tay áo phải phủ tới cổ tay (y ≈85)**, tách phần tay áo sang `mode: "arm"` để đi, vẫy tay không rời ra.
+4. **Tai nghe, đồ đội hai bên đầu:** chụp tai nằm ngang mắt trở lên (y ≈20–34), ở mép tóc hai bên, không đè lên má.
+5. **Cánh, áo choàng to:** khung chỉ rộng 72, không nới ngang được. Kiểu tóc dài, hai bím che mất thì cho cánh cao hơn và dùng `when: "overHairBack"` (đè lên tóc sau, vẫn nằm sau người).
+6. **Tờ ref vẽ quá nhiều chi tiết** (áo khoác có túi, khoá, sọc): máy chấm ra lốm đốm. Dọn với `--mau 12` rồi ép lại theo độ sáng về 1–2 họ màu chính (`clean_top.py`), xong chấm tay vài điểm nhấn (`dots` trong spec).
+7. **Trước khi gửi Clair:** chụp phóng to vùng mặt–cổ–vai (Lina trần cạnh Lina mặc đồ) và xem đủ các dáng (`do/set/cong-cu/chk.mjs`), không chỉ ảnh cả người thu nhỏ.
