@@ -624,7 +624,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
 {
   eq("làm thêm: cấp 1 chỉ thấy tin quán cà phê", openJobs(1).map((j) => j.id), ["cafe"]);
   eq("làm thêm: mọi ca xong trước 21h", JOBS.every((j) => endOf(j) <= 21 * 60), true);
-  eq("làm thêm: cấp mở theo kế hoạch (Café 1, Boutique 2, Sparkle 4, salon 5)", JOBS.map((j) => j.lv), [1, 2, 4, 5]);
+  eq("làm thêm: cấp mở theo kế hoạch (Café 1, Boutique 2, quầy nước ép 3, Sparkle 4, salon 5)", JOBS.map((j) => j.lv), [1, 2, 3, 4, 5]);
   const w0 = defaultWork(), t5 = { day: 5, min: 14 * 60 };
   const b = book(w0, t5, "cafe", 1);
   eq("làm thêm: xin ca là ca ngày mai", [b.ok, b.work.shift.job, b.work.shift.day], [true, "cafe", 6]);
@@ -655,7 +655,11 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("làm thêm: ván chưa từng nhận ca không có trường work", "work" in makeSave({}, [], { day: 6, min: 0 }, {}), false);
   eq("làm thêm: ván hỏng được dọn", cleanWork({ jobs: { cafe: { n: "3", served: -2 }, pizza: { n: 9 } }, shift: { job: "pizza", day: 3 } }), { jobs: { cafe: { n: 3, served: 0, xp: 0, late: 0, miss: 0 } }, shift: null });
   // ---- phiên 3.3c PR 3: ca ở Lumi Boutique, Lumi Sparkle, salon Lumi Curl ----
-  eq("PR 3: cả 4 tiệm đều có chế độ ca, mỗi tiệm một game nhỏ", JOBS.map((j) => [j.ready, j.game]), [[true, "lumis-cafe"], [true, "lumi-boutique"], [true, "lumi-sparkle"], [true, "lumi-curl"]]);
+  eq("PR 3: cả 5 chỗ đều có chế độ ca (quầy nước ép dùng game quán ở ?bar=juice)", JOBS.map((j) => [j.ready, j.game, j.bar || ""]), [[true, "lumis-cafe", ""], [true, "lumi-boutique", ""], [true, "lumis-cafe", "juice"], [true, "lumi-sparkle", ""], [true, "lumi-curl", ""]]);
+  // C3.3 phần 2: ca quầy nước ép 9:00–12:00, lương thấp hơn ca Rose ở mọi cấp, cấp việc theo số khách (bậc của nuoc-ep.js)
+  { const jj = jobById("juice"), rose = jobById("boutique");
+    eq("quầy nước ép: ca 9:00–12:00, lương mọi cấp thấp hơn ca Rose", [jj.start, endOf(jj), jj.wage.every((w, i) => w < rose.wage[i])], [540, 720, true]);
+    eq("quầy nước ép: cấp việc theo khách (0 → 1, 12 → 2, 85 → 5), đưa ?served= sang game", [0, 12, 85].map((n) => jobLevel({ jobs: { juice: { served: n } } }, "juice").level).concat(jobPoints({ jobs: { juice: { served: 7, xp: 99 } } }, "juice")), [1, 2, 5, 7]); }
   eq("PR 3: đứng trong tiệm nào thì biết ca tiệm đó", ["boutique", "shoeshop", "salon", "street"].map((p) => jobAtPlace(p)?.id || null), ["boutique", "sparkle", "curl", null]);
   // cấp việc dùng đúng mốc của game nhỏ: Boutique 12 sao lên cấp 2, Curl 9 sao, Sparkle 6 màn quảng cáo
   const lvAt = (id, xp) => jobLevel({ jobs: { [id]: { xp } } }, id).level;

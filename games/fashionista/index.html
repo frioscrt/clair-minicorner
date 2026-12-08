@@ -541,7 +541,7 @@ import { STATS } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
 import { drawAppTile } from "./song/icon-app.js";
-import { JOBS, jobById, jobOfOwner, jobAtPlace, jobPoints, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
+import { JOBS, jobById, jobOfOwner, jobAtPlace, jobPoints, byServed, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
 import { statIcon } from "./icon-chi-so.js";
 import * as SND from "../chung/am-thanh.js";
 import "./song/chu-nhiem-vu.js";
@@ -2289,7 +2289,10 @@ function hutTap() {
 }
 // C3.3: quầy nước ép: Coral đứng quầy thì mở thực đơn, vắng thì Lina ngắm quầy
 function juiceTap() {
-  if (coralAtBar()) openCafe("juice"); else { toast(pick(tr("juiceT"))); react("curious"); }
+  // C3.3 phần 2: hôm có ca ở quầy thì hỏi vào ca (tới sớm tối đa 1 tiếng, như các ca khác); buff Ca đôi cũng làm thêm được ở đây
+  const open = () => { if (coralAtBar()) openCafe("juice"); else { toast(pick(tr("juiceT"))); react("curious"); } };
+  if (tryShift("juice", open) || (coralAtBar() && jobShown(jobById("juice")) && tryExtra("juice", open))) return;
+  open();
 }
 // C3.3 Đoạn 2: bước "ngồi nghe sóng với Willow": chạm Willow hoặc chòi khi Willow đang ở bãi → màn mờ, một dòng kể, đồng hồ nhảy 30 phút
 const SIT_MIN = 30;
@@ -3137,7 +3140,7 @@ function qEvent(ev) {
   persist(); phone.refresh(); sfx("page");
 }
 // cảnh thoại có quà trao tay (Chapter 2 Đoạn 1: Mira đưa croissant): hết cảnh thì món vào túi + một dòng báo
-const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2CroissantT" } };
+const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2CroissantT" }, c3Paid: { items: { coconut: 1 }, toast: "c3CoconutT" } };
 function sceneGift(id) { const g = SCENE_GIFT[id]; giveReward({ items: g.items }); sfx("coin"); toast(tr(g.toast)); react("excited"); }
 // chạy cảnh chờ khi không có gì khác đang mở (hộp thoại, điện thoại, tủ đồ, màn mờ…)
 function runQueue() {
@@ -3420,13 +3423,16 @@ function sendMsg(from, k, o = {}) {
   showPhoneBadge();
 }
 // nút trả lời nhanh trong cuộc trò chuyện với chủ tiệm (không phải chủ tiệm thì null: ô nhập "sắp trả lời được")
+// C3.3 phần 2: ca ở quầy nước ép chỉ có sau khi Coral rủ (Đoạn 4, cảnh c3CoralJob): trước đó không có tin tuyển, không có nút xin ca
+const juiceOffered = () => quests.done.includes("c3Coral") || (quests.cur?.id === "c3Coral" && quests.cur.step >= 2);
+const jobShown = (j) => !!j && (j.id !== "juice" || juiceOffered());
 function chatReplies(who) {
   if (story.convo && convoWith() === who) {   // tin nhắn theo truyện: tới lượt Lina thì hiện câu soạn sẵn
     const nx = convoNext(story);
     if (nx && nx.who === "me" && Array.isArray(nx.id)) return { note: "", acts: nx.id.map((x, i) => ({ k: "story:" + i, label: tr("storyMsg")[x] || "" })) };   // Chapter 2: Lina chọn một câu
     return nx && nx.who === "me" ? { note: "", acts: [{ k: "story", label: tr("storyMsg")[nx.id] || "" }] } : { note: "", acts: [] };
   }
-  const job = jobOfOwner(who); if (!job) return null;
+  const job = jobOfOwner(who); if (!jobShown(job)) return null;
   if (jobsLocked()) return { note: tr("jobsLockedNote"), acts: [] };
   if (myLv() < job.lv) return { note: tr("noteLocked", { shop: shopN(job.id), n: job.lv }), acts: [] };
   const sh = work.shift;
@@ -3439,7 +3445,7 @@ function chatReplies(who) {
 function chatReply(who, k) {
   if (k === "story") { if (convoWith() === who) convoReply(); return; }
   if (String(k).startsWith("story:")) { if (convoWith() === who) { const s2 = convoChoose(story, +k.slice(6)); if (s2) { story = s2; convoReply(); } } return; }
-  const job = jobOfOwner(who); if (!job) return;
+  const job = jobOfOwner(who); if (!jobShown(job)) return;
   if (k === "ask") {
     const r = book(work, clock.t, job.id, myLv()); if (!r.ok) return; work = r.work; sendMsg(who, "ask", { me: true }); sendMsg(who, "ok", { read: true });
     qEvent({ type: "book", job: job.id });   // Chapter 2: nhận ca ở Lumi Boutique
@@ -3458,12 +3464,12 @@ function auctionPost() {
 }
 function hiring() {
   if (jobsLocked()) return [];
-  const list = jobPosts(myLv());
+  const list = jobPosts(myLv()).filter(jobShown);
   if (list.length) setTimeout(() => qEvent({ type: "hire" }), 0);   // Chapter 1: "Mở Innex, tìm tin tuyển"
   return list.map((j) => ({ owner: j.owner, shop: shopN(j.id), text: tr("hireText")[j.id] || "", meta: tr("jobMeta", { t: spanT(j), w: wageOf(j, jobLevel(work, j.id).level) }) }));
 }
 function jobsInfo() {
-  return { shift: work.shift ? shiftLine() : jobsLocked() ? tr("jobsLockedNote") : "", list: JOBS.map((j) => {
+  return { shift: work.shift ? shiftLine() : jobsLocked() ? tr("jobsLockedNote") : "", list: JOBS.filter(jobShown).map((j) => {
     const st = statOf(work, j.id), jl = jobLevel(work, j.id).level;
     return { owner: j.owner, shop: shopN(j.id), lv: j.lv, locked: myLv() < j.lv || jobsLocked(), ready: j.ready, meta: tr("jobMeta", { t: spanT(j), w: wageOf(j, jl) }), stat: j.ready && st.n ? tr("jobStat", { l: jl, n: st.n }) : "" };
   }) };
@@ -3518,6 +3524,8 @@ function tryShift(id, later = null) {
     closeSheet();
     // Chapter 2 nhánh B: vào ca muộn, Madame Rose nói một câu trước khi vào ca (một lần)
     if (id === "boutique" && flag(story, "c2B") === clock.t.day && !npcFlag(story, "rose", "c2Late")) { story = setNpcFlag(story, "rose", "c2Late", clock.t.day); persist(); playScene("c2RoseLate", () => startShift(s)); return; }
+    // Chapter 3 Đoạn 6: ca đầu ở quầy nước ép, Coral đưa tạp dề + luật quầy trước khi đi lướt
+    if (id === "juice" && !statOf(work, "juice").n) { playScene("c3ShiftIn", () => startShift(s)); return; }
     startShift(s);
   };
   $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); if (later) { shiftSkip = true; try { later(); } finally { shiftSkip = false; } } };
@@ -3541,9 +3549,10 @@ function tryExtra(id, later = null) {
   return true;
 }
 // Clair chọn cách A: mở chính game nhỏ ở chế độ ca, phủ cả màn. Cấp việc lấy từ ván Fashionista, game nhỏ không đọc ván nào.
-// Quán cà phê nhận ?served= (cấp theo khách), ba tiệm sau nhận ?xp= (sao / màn quảng cáo); mỗi tiệm gửi về tin "<game>:shift".
+// Quán cà phê, quầy nước ép nhận ?served= (cấp theo khách), ba tiệm sau nhận ?xp= (sao / màn quảng cáo); mỗi tiệm gửi về tin "<game>:shift".
 function startShift(s, extraEnd = 0) {   // extraEnd = giờ xong ca thêm (buff Ca đôi), 0 = ca hẹn
-  const st = statOf(work, s.job.id), q = new URLSearchParams({ shift: "1", [s.job.id === "cafe" ? "served" : "xp"]: jobPoints(work, s.job.id), n: st.n, lang: lang(), lina: JSON.stringify({ skin: look.skin, eye: look.eye, hair: look.hair }) });
+  const st = statOf(work, s.job.id), q = new URLSearchParams({ shift: "1", [byServed(s.job.id) ? "served" : "xp"]: jobPoints(work, s.job.id), n: st.n, lang: lang(), lina: JSON.stringify({ skin: look.skin, eye: look.eye, hair: look.hair }) });
+  if (s.job.bar) q.set("bar", s.job.bar);   // quầy nước ép: cùng game quán Mira, cảnh + món + nhịp khách riêng
   const sp = new URLSearchParams(location.search).get("speed"); if (sp) { q.set("speed", sp); q.set("fast", "1"); }
   onShift = { job: s.job.id, late: s.late, extraEnd };
   clock.hold("shift"); persist();

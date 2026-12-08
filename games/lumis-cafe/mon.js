@@ -3,7 +3,7 @@
 // Thứ tự cho vào ly không quan trọng, chỉ cần đủ và không thừa.
 // Bánh (plate) lấy thẳng từ tủ kính: chạm tủ là có ngay đĩa bánh, không pha gì thêm.
 
-export const PARTS = ["shot", "milk", "ice", "tea", "cocoa"];
+export const PARTS = ["shot", "milk", "ice", "tea", "cocoa", "mango", "melon"];
 export const PASTRIES = ["croissant", "cake"];
 export const DRINKS = {
   espresso: { cup: "hot", parts: ["shot"], price: 8 },
@@ -14,7 +14,14 @@ export const DRINKS = {
   milktea: { cup: "iced", parts: ["tea", "milk", "ice"], price: 15 },
   croissant: { cup: "plate", parts: ["croissant"], price: 7 },
   cake: { cup: "plate", parts: ["cake"], price: 9 },
+  // Fashionista C3.3 phần 2: quầy nước ép của Coral (chế độ ca ?bar=juice, xem nuoc-ep.js). Không bán ở quán Mira.
+  // glass = ly cao trong · nut = trái dừa bổ sẵn (chạm giỏ dừa là có ngay, như đĩa bánh). Giá TẠM.
+  mango: { cup: "glass", parts: ["mango", "ice"], price: 14 },
+  melon: { cup: "glass", parts: ["melon"], price: 12 },
+  coconut: { cup: "nut", parts: ["coconut"], price: 12 },
 };
+// đồ đựng không pha thêm gì được (lấy ra là xong món)
+export const READY = ["plate", "nut"];
 export const DRINK_IDS = Object.keys(DRINKS);
 export const BASE_MENU = ["espresso", "latte", "iced"];
 // món mở bằng xu (Mốc 2). Mở ở bảng "Mở món mới" trước giờ mở cửa.
@@ -51,7 +58,7 @@ export function drinkOf(cup) {
 // thêm một thứ vào ly: trả { ok, cup, why } (why: "noCup" | "plate" | "twice" | "full")
 export function addPart(cup, part) {
   if (!cup) return { ok: false, cup, why: "noCup" };
-  if (cup.cup === "plate") return { ok: false, cup, why: "plate" };
+  if (READY.includes(cup.cup)) return { ok: false, cup, why: "plate" };
   if (cup.parts.includes(part)) return { ok: false, cup, why: "twice" };
   if (cup.parts.length >= 3) return { ok: false, cup, why: "full" };
   return { ok: true, cup: { ...cup, parts: [...cup.parts, part] } };
@@ -61,10 +68,10 @@ export function addPart(cup, part) {
 // khách gọi 2 món thì được chờ thêm 15 giây mỗi mốc (Mốc 2)
 export const TIP_STEPS = [15, 30, 45];
 export const EXTRA_PER_ITEM = 15;
-export function tipFor(waited, n = 1) {
+export function tipFor(waited, n = 1, steps = TIP_STEPS) {   // steps: mốc riêng (quầy nước ép khách chịu chờ hơn)
   let t = 3;
   const extra = (Math.max(1, n) - 1) * EXTRA_PER_ITEM;
-  for (const s of TIP_STEPS) if (waited > s + extra) t--;
+  for (const s of steps) if (waited > s + extra) t--;
   return Math.max(0, t);
 }
 export const heartsFor = tipFor;   // số tim trên bong bóng = số xu tip nếu giao ngay lúc này

@@ -101,7 +101,8 @@ button:focus-visible,.btn:focus-visible{outline:3px dashed var(--sea2);outline-o
 <script type="module">
 import { QW, QH, MIRA, SLOTS_X, DOOR_X, FLOOR, SPOTS, CUP_SPOT, hit, shown, drawRoom, drawCounter, drawStations, drawCup, drawBubble, drawFloat, drinkIcon, BUBBLE_H } from "./quan.js";
 import { levelOf, newShiftState, arrivalTick, shiftParams } from "./ca.js";
-import { DRINKS, drinkOf, addPart, tipFor, rng, pickOrder, summary, menuOf, buy, UNLOCKS, UNLOCK_IDS, TWO_FROM_DAY, TWO_MIN_MENU } from "./mon.js";
+import { DRINKS, drinkOf, addPart, tipFor, rng, pickOrder, summary, menuOf, buy, UNLOCKS, UNLOCK_IDS, TWO_FROM_DAY, TWO_MIN_MENU, READY } from "./mon.js";
+import { JUICE_MENU, PACE as J_PACE, TIP_STEPS as J_TIPS, WALK as J_WALK, FISHER_AT, FISHER_TIP, fisherTalk, fisherOrder, levelOf as juiceLevel } from "./nuoc-ep.js";
 import { KEY, BACKUP_AT, NEW_SAVE, readSave, makeSave, endDay, backupName, backupText, parseBackup, daysSince } from "./luu.js";
 import { tr, pick, getLang, setLang, useLang } from "./chu.js";
 import { miraPic, linaPic, randomLook, guestPic, W, H } from "./nguoi.js";
@@ -122,7 +123,14 @@ g.imageSmoothingEnabled = false;
 // Không đọc, không ghi ván của game quán; chỉ có nút vào ca; xong khách cuối thì báo kết quả về Fashionista.
 const SHIFT = shiftParams(location.search);
 if (SHIFT && SHIFT.lang) useLang(SHIFT.lang);
-const barista = (expr) => SHIFT ? linaPic(SHIFT.lina, expr) : miraPic(expr);
+// ?bar=juice (Fashionista C3.3 phần 2): ca ở quầy nước ép của Coral trên Boho Beach. Cùng cách chơi, khác cảnh, món, nhịp khách
+// (nuoc-ep.js: chậm hơn, hàng 2 người, khách chịu chờ lâu hơn) và có ông Fisher kể chuyện. Cảnh vẽ ở quay-nuoc-ep.js, chỉ nạp khi cần.
+const JUICE = !!(SHIFT && SHIFT.bar === "juice");
+const JB = JUICE ? await import("./quay-nuoc-ep.js") : null;
+const jt = (k, v) => tr("j." + k, v);
+const LV = JUICE ? juiceLevel : levelOf;
+const EXIT_X = JUICE ? QW + 24 : DOOR_X + 4;   // bãi biển không có cửa: khách đi vào từ mép phải, đi ra mép phải
+const barista = (expr) => JUICE ? JB.juiceLinaPic(SHIFT.lina, expr) : SHIFT ? linaPic(SHIFT.lina, expr) : miraPic(expr);
 
 // ---------- ván ----------
 let save = NEW_SAVE;
@@ -138,23 +146,28 @@ const decorNow = () => decorOf(corner, CORNER);
 let shift = null;   // { sec, nextAt, total, arrived, closing (ca.js) + r, guests, served, earned, done }
 let cup = null, pour = null, floats = [], miraHappy = 0, gid = 0;
 function newShift() {
-  shift = { ...newShiftState(levelOf(save.served).guests), r: rng(save.day * 7919 + 13), guests: [], served: [], earned: 0, done: false };
+  shift = { ...newShiftState(LV(save.served).guests, JUICE ? J_PACE : undefined), r: rng(save.day * 7919 + 13), guests: [], served: [], earned: 0, done: false };
   cup = null; pour = null; floats = []; startTut();
 }
 const inLine = () => shift ? shift.guests.filter((x) => x.state !== "out") : [];
 
-const menu = () => menuOf(save.owned);
+const menu = () => JUICE ? JUICE_MENU : menuOf(save.owned);
 function spawn() {
   const r = shift.r, look = randomLook(r), order = pickOrder(r, menu(), save.day);
-  doorBell();
-  shift.guests.push({ id: ++gid, look, order, got: order.map(() => false), x: DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 });
+  const gst = { id: ++gid, look, order, got: order.map(() => false), x: JUICE ? QW + 8 : DOOR_X - 10, state: "in", since: shift.sec, oops: 0, fade: 1 };
+  // quầy nước ép: khách thứ FISHER_AT mỗi ca là ông Fisher, kể chuyện chiếc thuyền xong mới gọi đúng một ly
+  if (JUICE && shift.arrived === FISHER_AT) Object.assign(gst, { look: JB.FISHER_LOOK, order: [fisherOrder(SHIFT.n)], got: [false], fisher: true, chatted: false });
+  if (!JUICE) doorBell();
+  shift.guests.push(gst);
 }
 const need = (gst) => gst.order.filter((_, i) => !gst.got[i]);
-const hearts = (gst) => tipFor(waitedWith(shift.sec - gst.since, fx), gst.order.length);   // ghế chờ êm: khách chịu chờ hơn
+const hearts = (gst) => gst.fisher ? FISHER_TIP : tipFor(waitedWith(shift.sec - gst.since, fx), gst.order.length, JUICE ? J_TIPS : undefined);   // ghế chờ êm: khách chịu chờ hơn
+const pic = (gst, expr) => { const c = guestPic(gst, expr); if (gst.fisher && !c.beard) { JB.fisherBeard(c); c.beard = true; } return c; };
+const asking = (gst) => gst.fisher && !gst.chatted;   // ông Fisher chưa kể xong: bong bóng "…", chưa gọi món
 
 // ---------- nền tĩnh vẽ một lần ----------
 const room = document.createElement("canvas"); room.width = QW; room.height = QH;
-const paintRoom = () => drawRoom(room.getContext("2d"), menu(), decorNow(), corner.owned);
+const paintRoom = () => JUICE ? JB.drawJuiceRoom(room.getContext("2d"), menu()) : drawRoom(room.getContext("2d"), menu(), decorNow(), corner.owned);
 paintRoom();
 
 // ---------- vòng lặp ----------
@@ -162,22 +175,23 @@ let last = performance.now(), paused = false;
 const SPEED = Math.min(20, Math.max(1, +new URLSearchParams(location.search).get("speed") || 1));   // ?speed=10 để thử nhanh
 function step(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (shift && !shift.done && !paused && $("sheet").hidden && !document.querySelector(".hd-page")) tick(dt * SPEED, now);
+  if (shift && !shift.done && !paused && !chat && $("sheet").hidden && !document.querySelector(".hd-page")) tick(dt * SPEED, now);
   draw(now);
   requestAnimationFrame(step);
 }
 // chỉ khi thử nhanh (?speed=): cho máy kiểm biết khách đầu hàng gọi gì
 // chỉ khi thử nhanh: giao luôn món đúng cho khách đầu hàng (máy thử chơi hết một ca)
-if (SPEED > 1) window.__auto = () => { const f = shift && inLine().find((x) => x.state === "wait"); if (!f || pour) return false; const d = DRINKS[need(f)[0]]; cup = { cup: d.cup, parts: [...d.parts] }; serve(f); return true; };
-if (SPEED > 1) window.__front = () => { const f = shift && inLine().find((x) => x.state === "wait"); return f ? { order: f.order, need: need(f), x: f.x } : null; };
+if (SPEED > 1) window.__auto = () => { const f = shift && inLine().find((x) => x.state === "wait"); if (!f || pour) return false; if (asking(f)) { f.chatted = true; f.since = shift.sec; return true; } const d = DRINKS[need(f)[0]]; cup = { cup: d.cup, parts: [...d.parts] }; serve(f); return true; };
+if (SPEED > 1) window.__front = () => { const f = shift && inLine().find((x) => x.state === "wait"); return f ? { order: f.order, need: need(f), x: f.x, fisher: !!f.fisher, asking: asking(f) } : null; };
 function tick(dt, now) {
-  if (arrivalTick(shift, dt, inLine().length, shift.r)) spawn();
+  if (arrivalTick(shift, dt, inLine().length, shift.r, JUICE ? J_PACE : undefined)) spawn();
   if (tut) for (const gst of shift.guests) if (gst.state !== "out") gst.since = shift.sec;   // đang hướng dẫn: khách không mất tim
+  for (const gst of shift.guests) if (asking(gst)) gst.since = shift.sec;                    // ông Fisher chưa kể xong thì chưa tính giờ chờ
   // khách đi tới chỗ xếp hàng, khách xong thì đi ra cửa
   const line = inLine();
   for (const gst of shift.guests) {
-    const target = gst.state === "out" ? DOOR_X + 4 : SLOTS_X[line.indexOf(gst)];
-    const d = target - gst.x, sp = 70 * dt;
+    const target = gst.state === "out" ? EXIT_X : SLOTS_X[line.indexOf(gst)];
+    const d = target - gst.x, sp = (JUICE ? J_WALK : 70) * dt;
     gst.x += Math.abs(d) <= sp ? d : Math.sign(d) * sp;
     if (gst.state === "in" && Math.abs(target - gst.x) < 1) gst.state = "wait";
     if (gst.state === "out" && Math.abs(target - gst.x) < 1) gst.fade -= dt * 3;
@@ -190,18 +204,20 @@ function tick(dt, now) {
 
 function draw(now) {
   g.drawImage(room, 0, 0);
+  if (JUICE) JB.drawJuiceLive(g, now);
   g.drawImage(barista(now < miraHappy ? "happy" : "smile"), MIRA.x, MIRA.y);
-  drawCounter(g, save.owned, decorNow());
-  drawStations(g, now, pour, highlights(), save.owned, corner.owned);
+  if (JUICE) { JB.drawJuiceCounter(g); JB.drawJuiceStations(g, now, pour, highlights()); }
+  else { drawCounter(g, save.owned, decorNow()); drawStations(g, now, pour, highlights(), save.owned, corner.owned); }
   drawCup(g, pour ? pour.cup : cup, undefined, undefined, now);
   if (shift) {
     const order = [...shift.guests].sort((a, b) => b.x - a.x);
     for (const gst of order) {
       g.globalAlpha = Math.max(0, gst.fade);
-      g.drawImage(guestPic(gst, exprOf(gst)), Math.round(gst.x), FLOOR - H);
+      g.drawImage(pic(gst, exprOf(gst)), Math.round(gst.x), FLOOR - H);
       g.globalAlpha = 1;
     }
-    for (const gst of order) if (gst.state === "wait") drawBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 44, gst.order, hearts(gst), shift.sec < gst.oops, now, gst.got);
+    for (const gst of order) if (gst.state === "wait" && asking(gst)) JB.drawTalkBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 30, now);
+    for (const gst of order) if (gst.state === "wait" && !asking(gst)) drawBubble(g, Math.round(gst.x) + W / 2, FLOOR - H - 44, gst.order, hearts(gst), shift.sec < gst.oops, now, gst.got);
   }
   floats = floats.filter((f) => now - f.t0 < 1200);
   for (const f of floats) drawFloat(g, f.s, f.x, Math.round(f.y - (now - f.t0) / 40), f.col);
@@ -212,35 +228,44 @@ function draw(now) {
 // Chạy ở khách đầu tiên của lần chơi đầu; khách không mất tim khi đang hướng dẫn. Xong (hoặc Bỏ qua) thì nhớ lại, không hiện nữa.
 // Chơi lại được: Menu → Cách chơi → Chơi lại hướng dẫn.
 let tut = false, tutPraise = false;
-const startTut = () => { tut = !seen("lumis-cafe"); tutPraise = false; };
-function endTut() { tut = false; markSeen("lumis-cafe"); guide.hide(); lastHud = ""; updateHud(); }
-let face = null;
-function miraFace() {   // mặt Mira cắt từ hình đứng quầy
-  if (face) return face;
-  face = document.createElement("canvas"); face.width = face.height = 44;
-  face.getContext("2d").drawImage(miraPic("happy"), 13, 14, 44, 44, 0, 0, 44, 44);
-  return face;
+const TUT_KEY = JUICE ? "lumis-cafe-juice" : "lumis-cafe";   // quầy nước ép có hướng dẫn riêng (Coral dẫn), nhớ riêng
+const startTut = () => { tut = !seen(TUT_KEY); tutPraise = false; };
+function endTut() { tut = false; markSeen(TUT_KEY); guide.hide(); lastHud = ""; updateHud(); }
+const faces = {};
+function faceOf(k, src) {   // mặt cắt từ hình đứng (khung 72 × 144)
+  if (faces[k]) return faces[k];
+  const f = faces[k] = document.createElement("canvas"); f.width = f.height = 44;
+  f.getContext("2d").drawImage(src(), 13, 14, 44, 44, 0, 0, 44, 44);
+  return f;
 }
-const SRC_SPOT = { mug: "mug", icedCup: "icedCup", bin: "bin", croissant: "croissant", cake: "cake", shot: "shot", milk: "milk", ice: "ice", tea: "tea", cocoa: "cocoa" };
+const miraFace = () => JUICE ? faceOf("coral", () => JB.coralPic()) : faceOf("mira", () => miraPic("happy"));
+const guideWho = () => JUICE ? "Coral" : "Mira";
+const SRC_SPOT = { mug: "mug", icedCup: "icedCup", bin: "bin", croissant: "croissant", cake: "cake", shot: "shot", milk: "milk", ice: "ice", tea: "tea", cocoa: "cocoa", glass: "glass", coconut: "coconut", mango: "mango", melon: "melon" };
+const SPOT = JUICE ? JB.JSPOTS : SPOTS;
+const gt = (k, v) => (JUICE && tr("j.g." + k) != null ? tr("j.g." + k, v) : tr("g." + k, v));   // chữ hướng dẫn riêng của quầy nước ép, thiếu thì dùng chữ chung
 function runGuide() {
+  if (chat) return;   // đang nghe ông Fisher kể chuyện
   if (!tut || !shift || shift.done || !$("sheet").hidden || document.querySelector(".gt, .hd-page")) { if (guide.on) guide.hide(); return; }
   const at = (r) => sceneRect(cv, QW, QH, r);
-  const base = { who: "Mira", face: miraFace(), skip: tr("g.skip"), onSkip: endTut };
-  if (tutPraise) return guide.say({ ...base, skip: null, text: tr("g.praise", { n: shift.total }), btn: tr("g.ok"), onBtn: endTut });
+  const base = { who: guideWho(), face: miraFace(), skip: tr("g.skip"), onSkip: endTut };
+  if (tutPraise) return guide.say({ ...base, skip: null, text: gt("praise", { n: shift.total }), btn: tr("g.ok"), onBtn: endTut });
   const front = inLine().find((x) => x.state === "wait");
-  if (!front) return guide.say({ ...base, text: tr("g.door"), at: at([434, 52, 38, 104]), ring: true, hand: false });
-  if (pour) return guide.say({ ...base, text: tr("g.pour") });
+  if (!front) return guide.say({ ...base, text: gt("door"), at: at(JUICE ? [404, 120, 70, 140] : [434, 52, 38, 104]), ring: true, hand: false });
+  if (pour) return guide.say({ ...base, text: gt("pour") });
+  if (asking(front)) { const x = Math.round(front.x) + 14; return guide.say({ ...base, text: jt("hFisher"), at: at([x, FLOOR - H - 32, 44, H + 30]), ring: true }); }
   const want = need(front), d = tr("drinks." + want[0]), hl = highlights();
   if (!hl) {   // cầm đúng món: chỉ vào bong bóng của khách
     const x = Math.round(front.x) + 14;
     return guide.say({ ...base, text: tr("g.serve"), at: at([x, FLOOR - H - 46, 44, BUBBLE_H + 4]), ring: true });
   }
-  const k = hl[0], spot = at(SPOTS[SRC_SPOT[k]]);
+  const k = hl[0], spot = at(SPOT[SRC_SPOT[k]]);
   base.ring = true;
+  if (k === "glass") return guide.say({ ...base, text: gt("cup", { d }), at: spot });
+  if (k === "coconut") return guide.say({ ...base, text: gt("nut", { d }), at: spot });
   if (k === "mug" || k === "icedCup") return guide.say({ ...base, text: tr("g.cup", { d, c: tr("cups." + (k === "mug" ? "hot" : "iced")) }), at: spot });
   if (k === "croissant" || k === "cake") return guide.say({ ...base, text: tr("g.cake", { d }), at: spot });
-  if (k === "bin") return guide.say({ ...base, text: tr("g.bin"), at: spot });
-  return guide.say({ ...base, text: tr("g.part", { p: tr("parts." + k), s: tr("g.src." + k) }), at: spot });
+  if (k === "bin") return guide.say({ ...base, text: gt("bin"), at: spot });
+  return guide.say({ ...base, text: tr("g.part", { p: tr("parts." + k), s: gt("src." + k) }), at: spot });
 }
 
 // ---------- trang Cách chơi (mở từ Menu) ----------
@@ -275,7 +300,8 @@ function highlights() {
   const front = inLine().find((x) => x.state === "wait");
   if (!front) return null;
   const want = need(front);
-  const source = (id) => { const d = DRINKS[id]; return d.cup === "hot" ? "mug" : d.cup === "iced" ? "icedCup" : d.parts[0]; };
+  if (asking(front)) return null;
+  const source = (id) => { const d = DRINKS[id]; return d.cup === "hot" ? "mug" : d.cup === "iced" ? "icedCup" : d.cup === "glass" ? "glass" : d.parts[0]; };
   if (!cup) return [source(want[0])];
   if (want.includes(drinkOf(cup))) return null;                     // cầm đúng món rồi: chạm khách để giao
   // món nào còn pha tiếp được từ ly đang cầm thì sáng thứ còn thiếu, không thì sáng thùng rác
@@ -295,8 +321,9 @@ cv.addEventListener("pointerdown", (e) => {
   const [x, y] = toScene(e);
   // khách: chạm người hoặc bong bóng
   const gst = inLine().filter((k) => x >= k.x + 14 && x < k.x + 58 && y >= FLOOR - H - 46 && y < FLOOR).sort((a, b) => a.x - b.x)[0];
-  if (gst) return serve(gst);
-  if (pour) return toast(tr("pouring"));
+  if (gst) return asking(gst) ? fisherChat(gst) : serve(gst);
+  if (pour) return toast(JUICE ? gt("pour") : tr("pouring"));
+  if (JUICE) return juiceTap(x, y);
   if (hit(SPOTS.bin, x, y)) { if (cup) { cup = null; toss(); toast(tr("tossed")); } return; }
   if (hit(SPOTS.mug, x, y) || hit(SPOTS.icedCup, x, y)) {
     if (cup) return toast(tr("hasCup"));
@@ -316,6 +343,34 @@ cv.addEventListener("pointerdown", (e) => {
     return;
   }
 });
+// quầy nước ép: ly cao, giỏ dừa, xoài / dưa hấu / đá, giỏ rác
+function juiceTap(x, y) {
+  const S = JB.JSPOTS;
+  if (hit(S.bin, x, y)) { if (cup) { cup = null; toss(); toast(tr("tossed")); } return; }
+  if (hit(S.glass, x, y)) { if (cup) return toast(tr("hasCup")); cup = { cup: "glass", parts: [] }; take("glass"); updateHud(); return; }
+  if (hit(S.coconut, x, y)) { if (cup) return toast(tr("hasCup")); cup = { cup: "nut", parts: ["coconut"] }; take("iced"); updateHud(); return; }
+  for (const part of JB.JUICE_PARTS) if (hit(S[part], x, y)) {
+    const r = addPart(cup, part);
+    if (!r.ok) return toast(r.why === "twice" ? tr("twice", { p: tr("parts." + part) }) : r.why === "plate" ? tr("hasCup") : tr(r.why));
+    const base = part === "ice" ? 500 : 800, ms = pourMs(base, fx);
+    pour = { part, cup: r.cup, until: performance.now() + ms };
+    if (part === "ice") partSound("ice"); else JB.chopSound();
+    return;
+  }
+}
+// ông Fisher kể chuyện: mỗi câu một khung (mặt ông + tên), chạm "Dạ…" để nghe tiếp; trong lúc nghe mọi thứ dừng.
+// Kể xong ông gọi một ly (câu cuối), giờ chờ tính từ lúc này.
+let chat = null;
+function fisherChat(gst) {
+  const talks = tr("j.talks"), lines = [...talks[fisherTalk(SHIFT.n, talks.length)], jt("order", { d: tr("drinks." + gst.order[0]) })];
+  chat = { gst, i: 0 };
+  const face = faceOf("fisher", () => pic(gst, "happy"));
+  const say = () => guide.say({ who: jt("fisher"), face, text: lines[chat.i], btn: chat.i < lines.length - 1 ? jt("next") : tr("g.ok"), onBtn: () => {
+    if (++chat.i < lines.length) return say();
+    gst.chatted = true; gst.since = shift.sec; chat = null; guide.hide(); last = performance.now(); lastHud = ""; updateHud();
+  } });
+  say();
+}
 function serve(gst) {
   if (gst.state !== "wait") return;
   if (!cup || pour) { toast(tr("tapOrder", { d: need(gst).map((id) => tr("drinks." + id)).join(" + ") })); return; }
@@ -335,7 +390,7 @@ function serve(gst) {
   gst.state = "out"; gst.tip = tip; shift.earned += tip;
   if (tip) SND.play("sparkle", { at: 0.15 });
   if (tip) floats.push({ s: "+" + tip + " TIP", x: cx, y: FLOOR - H - 2, t0: t0 + 150, col: "#ff8fab" });
-  toast(pick(tr("thanks")));
+  toast(pick(JUICE ? tr("j.thanks") : tr("thanks")));
   updateHud();
 }
 
@@ -344,15 +399,18 @@ let lastHud = "";
 function updateHud() {
   // chế độ ca: tiền món là của quán, ô xu chỉ đếm tip Lina được nhận
   const today = !shift ? 0 : SHIFT ? shift.served.reduce((a, x) => a + x.tip, 0) : shift.earned;   // tiền món đã giao (kể cả khách 2 món mới nhận 1) + tip
-  const lv = levelOf(save.served), total = shift ? shift.total : lv.guests, done = shift ? shift.served.length : 0;
+  const lv = LV(save.served), total = shift ? shift.total : lv.guests, done = shift ? shift.served.length : 0;
   let hint = "";
   if (shift && !shift.done) {
     const waiting = inLine().some((x) => x.state === "wait");
     const c = pour ? pour.cup : cup;
+    const H = (k) => JUICE && tr("j." + k) != null ? tr("j." + k) : tr(k);
     if (c && c.cup === "plate") hint = tr("hPlate", { c: tr("drinks." + drinkOf(c)) });
-    else if (c) { const id = drinkOf(c); hint = c.parts.length ? tr("hCup", { c: id ? tr("drinks." + id) : [tr("cups." + c.cup), ...c.parts.map((p) => tr("parts." + p))].join(" + ") }) : tr("hEmpty"); }
-    else if (waiting) hint = save.owned.includes("case") ? tr("hNoCupCase") : tr("hNoCup");
-    else hint = shift.closing ? tr("hClosing") : tr("hIdle");
+    else if (c && c.cup === "nut") hint = jt("hNut", { c: tr("drinks.coconut") });
+    else if (c) { const id = drinkOf(c); hint = c.parts.length ? tr("hCup", { c: id ? tr("drinks." + id) : [tr("cups." + c.cup), ...c.parts.map((p) => tr("parts." + p))].join(" + ") }) : H("hEmpty"); }
+    else if (JUICE && inLine().some((x) => x.state === "wait" && asking(x))) hint = jt("hFisher");
+    else if (waiting) hint = save.owned.includes("case") ? tr("hNoCupCase") : H("hNoCup");
+    else hint = shift.closing ? H("hClosing") : H("hIdle");
   }
   if (tut) hint = "";   // Mira đang hướng dẫn: không cần dòng gợi ý
   const key = [save.day, done, total, save.coins + today, hint, getLang()].join("|");
@@ -377,9 +435,10 @@ $("sheet").addEventListener("pointerdown", (e) => { if (e.target === $("sheet") 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden && onClose !== "lock") closeSheet(); });
 
 const PART_KEY = { shot: "rShot", milk: "rMilk", ice: "rIce", tea: "rTea", cocoa: "rCocoa" };
+const J_PART = { mango: "j.rMango", melon: "j.rMelon", ice: "j.rIce" };
 function recipeHtml() {
   return `<div class="recipes${menu().length > 6 ? " many" : ""}">${menu().map((id) => {
-    const d = DRINKS[id], parts = d.cup === "plate" ? [tr("rCase")] : [d.cup === "hot" ? tr("rMug") : tr("rIced"), ...d.parts.map((p) => tr(PART_KEY[p]))];
+    const d = DRINKS[id], parts = d.cup === "nut" ? [tr("j.rNut")] : d.cup === "glass" ? [tr("j.rGlass"), ...d.parts.map((p) => tr(J_PART[p]))] : d.cup === "plate" ? [tr("rCase")] : [d.cup === "hot" ? tr("rMug") : tr("rIced"), ...d.parts.map((p) => tr(PART_KEY[p]))];
     return `<div class="px"><canvas width="24" height="28" data-icon="${id}"></canvas>${tr("drinks." + id)}<small>${parts.join(" + ")}</small><small>${d.price} ${tr("coins").toLowerCase()}</small></div>`;
   }).join("")}</div>`;
 }
@@ -387,7 +446,8 @@ function paintIcons() { for (const c of $("sheetCard").querySelectorAll("canvas[
 
 // chế độ ca: tấm vào ca (không có mở món, góc trang trí, Menu) và báo kết quả về Fashionista
 function showShiftOpen() {
-  sheet(`<div class="ttl px">${tr("shiftTtl")}</div><h3>${tr("shiftT")}</h3><p>${tr("shiftP", { l: SHIFT.level, n: SHIFT.guests })}</p>
+  const T = (k, v) => JUICE ? jt(k, v) : tr(k, v);
+  sheet(`<div class="ttl px">${tr("shiftTtl")}</div><h3>${T("shiftT")}</h3><p>${T("shiftP", { l: SHIFT.level, n: SHIFT.guests })}</p>
     <div class="row"><button class="pink" data-open>${tr("shiftBtn")}</button></div>
     <h4 style="font:400 22px var(--pxf);margin:12px 0 2px">${tr("recipes")}</h4>${recipeHtml()}`, "lock");
   paintIcons();
@@ -520,7 +580,8 @@ translate();
 // tiếng bấm nút (nút mua và công tắc có tiếng riêng); nhạc quán bắt đầu sau lần chạm đầu (chế độ ca: không có nhạc quán)
 document.addEventListener("click", (e) => { const b = e.target.closest("button, a.btn"); if (b && !b.matches("[data-buy], [data-snd], [data-mus]") && !b.disabled) SND.play("tap"); }, true);
 startMusic();
-if (SHIFT) { $("menuBtn").hidden = true; document.title = "Lumis Café · " + tr("shiftTtl"); }
+if (SHIFT) { $("menuBtn").hidden = true; document.title = (JUICE ? "Coral's Juice Bar" : "Lumis Café") + " · " + tr("shiftTtl"); }
+if (JUICE) { cv.setAttribute("aria-label", "Coral's juice bar on Boho Beach. Lina behind the counter, customers coming along the sand."); document.querySelector('meta[name="theme-color"]').content = "#4fb7c3"; }
 showOpen();
 requestAnimationFrame(step);
 </script>

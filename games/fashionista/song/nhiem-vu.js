@@ -169,11 +169,13 @@ export const MAIN = [
       { on: "go", match: { place: "bshoes" }, aim: { place: "bshoes" }, after: "c3Kiki" },
       { on: "buy", match: { place: ["bclothes", "bshoes"] }, after: "c3Bought" },
     ] },
-  // Đoạn 4: quầy nước ép (Coral 9:00–18:00) → gọi một món → Coral rủ đứng quầy buổi sáng (cảnh). Bước "Nhận ca" thêm ở phần 2.
+  // Đoạn 4: quầy nước ép (Coral 9:00–18:00) → gọi một món → Coral rủ đứng quầy buổi sáng (cảnh) → nhận ca (phần 2, 08/12):
+  // nhắn Coral xin ca sáng mai trong Tin nhắn, như ca ở quán Mira. Tin tuyển + nút xin ca của Coral chỉ hiện từ bước này (index.html jobShown).
   { id: "c3Coral", kind: "main", lv: 3, reward: { coins: 50, fans: 30 },
     steps: [
       { on: "talk", match: { npc: "coral" }, aim: { npc: "coral" } },
       { on: "order", match: { bar: "juice" }, aim: { place: "bbeach", x: 1440 }, after: "c3CoralJob" },
+      { on: "book", match: { job: "juice" } },
     ] },
   // Đoạn 5: Sienna ngồi cạnh lửa trại (chỉ hiện trong lúc làm bước này, như khách của chuỗi) → Lumi Runway, đề Concert (chỉ số Cool)
   { id: "c3Sienna", kind: "main", lv: 3, reward: { coins: 30, fans: 20 },
@@ -184,6 +186,14 @@ export const MAIN = [
     steps: [
       { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 } },
       { on: "duel", match: { rival: "sienna" }, aim: { place: "runway", x: 230 }, afterWin: "c3SienWin", afterLose: "c3SienLose" },
+    ] },
+  // Đoạn 6 (phần 2, 08/12): ca đầu ở quầy nước ép, 9:00–12:00. Việc phụ chạy song song với Sienna (Đoạn 5), nhận ngay khi vừa
+  // nhận ca, nên ca sáng mai tính dù Lina còn đang làm bước nào của Sienna. Coral đưa tạp dề + luật quầy trước khi vào ca
+  // (cảnh c3ShiftIn, chỉ ca đầu, index.html tryShift); tan ca Coral về, ông Fisher, lương + trái dừa quầy mời (cảnh c3Paid).
+  // Phần 3 (Đoạn 9) cần việc này xong: when { done: "c3Shift" }.
+  { id: "c3Shift", kind: "main", lv: 3, side: true, reward: { coins: 0, fans: 30 }, when: { flag: "book_juice" },
+    steps: [
+      { on: "shift", match: { job: "juice" }, aim: { place: "bbeach", x: 1440 }, after: "c3Paid" },
     ] },
   // thua Sienna: hôm sau đấu lại tới khi thắng (như Coco, Margaret)
   { id: "c3Rematch", kind: "main", lv: 3, side: true, reward: { coins: 50, fans: 30 },
