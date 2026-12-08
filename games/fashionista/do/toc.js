@@ -87,6 +87,13 @@ const SHORTF = [   // mái ngắn của tóc tém, hất sang một bên
   [[[44, 10], [34, 12], [27, 23]], 6, 0.8], [[[41, 12], [32, 16], [29, 26]], 4.6, 0.6], [[[47, 12], [42, 15], [37, 22]], 4.6, 0.6],
   [[[23.5, 15], [21.5, 21], [22, 28]], 4, 0.6], [[[49.5, 14], [51.5, 20], [51, 26]], 4, 0.6], [[[37, 11], [39, 5], [43, 3.5]], 1.8, 0.5],
 ];
+// mái set Lantern Tide Gala (tờ 39, 08/12): rẽ ngôi giữa, lọn nhọn thưa rủ xuống ngang mày, hai lọn con chụm ở giữa trán
+export const GALA_BANGS = [
+  [[[36, 10], [31.5, 17], [29.5, 28]], 5, 0.6], [[[36, 10], [40.5, 17], [42.5, 28]], 5, 0.6],
+  [[[30, 12], [26, 20], [24.5, 30]], 4.8, 0.6], [[[42, 12], [46, 20], [47.5, 30]], 4.8, 0.6],
+  [[[24, 15], [21, 24], [20.5, 35]], 4.4, 0.6], [[[48, 15], [51, 24], [51.5, 35]], 4.4, 0.6],
+  [[[34, 12], [34.5, 19], [35, 25]], 2.6, 0.5], [[[38, 12], [37.5, 19], [37, 25]], 2.6, 0.5],
+];
 // o.locks bộ mái, o.side lọn mai [dài trái, dài phải, đuôi trái lệch, đuôi phải lệch] (lệch âm = hất ra ngoài),
 // o.blunt mái bằng (y mép dưới), o.hime lọn mai cắt bằng (y mép dưới), o.before vẽ sau chỏm trước mái (bím vương miện)
 function hairFront(cv, c, ids, o = {}) {
@@ -190,6 +197,12 @@ const MED = [
 ];
 const HIMEB = (y) => [[[[20.5, 28], [17.5, 40], [18.5, y]], 6, 5], [[[26, 32], [22, 42], [23, y]], 6, 5], [[[31, 34], [28, 42], [29, y]], 5, 4.5]];
 const flatCut = (y) => (x, yy) => yy < y;
+
+// lớp trước của Wavy Long nhưng thay bộ mái (dùng cho tóc của set, do/set/*.js)
+export const wavyFront = (locks) => (cv, c, ids) => {
+  hairFront(cv, c, ids, { locks });
+  for (const f of [(p) => p, MX]) ids.push(paint(cv, path(mask(), wave([22, 20], 48, 1.8, 4, -3).map(f), 4.5, 1), c, { R: 3, group: "hair", maxTone: 3 }));
+};
 
 export const hair = {
   // ---------------- Ngắn ----------------

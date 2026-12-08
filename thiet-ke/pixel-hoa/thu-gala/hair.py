@@ -12,8 +12,8 @@ rows=[''.join(r) for r in g]
 rows='\n'.join('      "%s",'%x.rstrip() for x in rows)
 f='/home/user/clair-minicorner/games/fashionista/do/set/lantern-tide-gala.js'
 s=open(f).read()
-s=s.replace('import { tag } from "../../the.js";','import { tag } from "../../the.js";\nimport { hair as HAIR } from "../toc.js";')
-add='''// Kiểu tóc riêng của set (Clair dặn 08/12: set đặc biệt có kèm kiểu tóc). Dáng tóc dùng lại "Wavy Long" nên đổi màu tóc được như mọi kiểu;
+s=s.replace('import { tag } from "../../the.js";','import { tag } from "../../the.js";\nimport { hair as HAIR, wavyFront, GALA_BANGS } from "../toc.js";')
+add='''// Kiểu tóc riêng của set (Clair dặn 08/12: set đặc biệt có kèm kiểu tóc). Dáng tóc dùng lại "Wavy Long" (mái riêng GALA_BANGS ở do/toc.js) nên đổi màu tóc được như mọi kiểu;
 // phần riêng là đồ cài (nơ voan to có đuôi rủ hai bên + dây hạt vàng uốn chữ S trên lọn tóc), vẽ từng điểm ảnh, không đổi theo màu tóc.
 const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
   { mode: "body", group: "deco", grid: { at: [1, 18], mirror: true, rows: [
@@ -22,7 +22,7 @@ const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
 ] });
 export const hair = {
   galaWaves: { name: "Lantern tide waves", ...SET, tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
-    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: HAIR.wavyLong.front, deco: (cv) => galaDeco.draw(cv) },
+    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(GALA_BANGS), deco: (cv) => galaDeco.draw(cv) },
 };
 
 ''' % rows

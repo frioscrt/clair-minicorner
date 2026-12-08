@@ -2,7 +2,7 @@
 // Đầm, áo choàng, vương miện qua dây chuyền thiet-ke/pixel-hoa/ rồi chỉnh tay; 6 món nhỏ vẽ tay từng điểm ảnh (do/pixel.js).
 import { pixelItem } from "../pixel.js";
 import { tag } from "../../the.js";
-import { hair as HAIR } from "../toc.js";
+import { hair as HAIR, wavyFront, GALA_BANGS } from "../toc.js";
 
 // 0 viền · 1 bóng đậm · 2 bóng · 3 gốc · 4 sáng · 5 lóa
 const PAL = {
@@ -25,7 +25,7 @@ const T = (rarity, styles, themes) => tag(rarity, ["fantasy", ...styles], themes
 const SET = { set: "gala" };
 const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, key: KEY, ...def }) });
 
-// Kiểu tóc riêng của set (Clair dặn 08/12: set đặc biệt có kèm kiểu tóc). Dáng tóc dùng lại "Wavy Long" nên đổi màu tóc được như mọi kiểu;
+// Kiểu tóc riêng của set (Clair dặn 08/12: set đặc biệt có kèm kiểu tóc). Dáng tóc dùng lại "Wavy Long" (mái riêng GALA_BANGS ở do/toc.js) nên đổi màu tóc được như mọi kiểu;
 // phần riêng là đồ cài (nơ voan to có đuôi rủ hai bên + dây hạt vàng uốn chữ S trên lọn tóc), vẽ từng điểm ảnh, không đổi theo màu tóc.
 const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
   { mode: "body", group: "deco", grid: { at: [1, 18], mirror: true, rows: [
@@ -117,7 +117,7 @@ const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
 ] });
 export const hair = {
   galaWaves: { name: "Lantern tide waves", ...SET, tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
-    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: HAIR.wavyLong.front, deco: (cv) => galaDeco.draw(cv) },
+    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(GALA_BANGS), deco: (cv) => galaDeco.draw(cv) },
 };
 
 export const hat = {
