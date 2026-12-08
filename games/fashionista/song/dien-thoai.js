@@ -15,9 +15,11 @@ export const INBOX_MAX = 60;
 // phiên 3.6b: hộp quà nhãn hàng (Audrey nhắn, n = số thứ tự nhãn trong BRANDS của nhan-hang.js):
 //   bAsk (nhãn nhờ đăng bài) · bDone (đăng đạt, hộp có sáng mai) · bBox (sáng nay hộp đã ở tủ)
 // phiên 3.7b: nShow (Roxy báo sáng hôm có đêm diễn, n = số thứ tự chủ đề trong SHOW_THEMES của dem-dien.js)
+// 08/12 5.4 nhờ mua giùm (song/nho-mua.js, n = favorCode: món + người nhận): fAsk (nhờ) · fOk (Lina nhận, me) · fThx (người nhờ cảm ơn khi Lina nhận)
+//   · fDone (kiểu đưa người khác: người nhờ cảm ơn sau khi đưa) · fMiss (hết hạn chưa đưa: "thôi không sao")
 // 07/12 Chapter 1: story (tin nhắn theo truyện, n = số thứ tự mã tin trong STORY_MSGS của song/chuyen.js)
-export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "story"];
-const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow"];   // các tin này mỗi ngày gửi lại được
+export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "story", "fAsk", "fOk", "fThx", "fDone", "fMiss"];
+const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "fAsk", "fOk", "fThx", "fDone", "fMiss"];   // các tin này mỗi ngày gửi lại được
 export function cleanInbox(a) {
   if (!Array.isArray(a)) return [];
   return a.filter((m) => m && PEOPLE.includes(m.from) && KINDS.includes(m.k) && Number.isFinite(+m.day))

@@ -35,6 +35,7 @@ import { cleanQuests } from "./nhiem-vu.js";
 import { cleanStory, storyUsed } from "./chuyen.js";
 import { cleanBag } from "./tui.js";
 import { cleanBuffs, buffsUsed } from "./buff.js";
+import { cleanFavor, favorUsed } from "./nho-mua.js";
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -65,6 +66,8 @@ const withStory = (out, s) => { const v = cleanStory(s); if (storyUsed(v)) out.s
 const withBag = (out, b) => { const v = cleanBag(b); if (v.open) out.bag = v; return out; };
 // 08/12 (vẫn v12): buffs = buff trong ngày (5.2, song/buff.js); chỉ ghi khi đã từng có buff hoặc đã làm ca thêm.
 const withBuffs = (out, b) => { const v = cleanBuffs(b); if (buffsUsed(v)) out.buffs = v; return out; };
+// 08/12 (vẫn v12): favor = NPC nhờ mua giùm (5.4, song/nho-mua.js); chỉ ghi khi đã có lời nhờ đầu tiên.
+const withFavor = (out, f) => { const v = cleanFavor(f); if (favorUsed(v)) out.favor = v; return out; };
 const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.brand = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
@@ -104,6 +107,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withStory(out, extra.story);
   withBag(out, extra.bag);
   withBuffs(out, extra.buffs);
+  withFavor(out, extra.favor);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -146,6 +150,7 @@ export function readSave(d) {
   withStory(out, d.v >= 12 ? d.story : null);
   withBag(out, d.v >= 12 ? d.bag : null);
   withBuffs(out, d.v >= 12 ? d.buffs : null);
+  withFavor(out, d.v >= 12 ? d.favor : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
