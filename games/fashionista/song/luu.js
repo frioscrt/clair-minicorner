@@ -67,7 +67,9 @@ const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.b
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
 // phiên 3.4 (vẫn v12): thêm "vmarket" (phố Vintage Market), "vclothes" (VELVET ATTIC), "vshoes" (TICK TOCK SHOES); shops thêm vclothes, vshoes.
 // phiên 3.5a (vẫn v12): thêm "bbeach" (phố Boho Beach), "bclothes" (DRIFTWOOD), "bshoes" (SANDY TOES); shops thêm bclothes, bshoes.
-export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes", "neon", "nclothes", "fweek", "fwhall"];
+export const PLACES = ["home", "street", "lane", "house", "gallery", "sewing", "runway", "boutique", "homeshop", "shoeshop", "salon", "vmarket", "vclothes", "vshoes", "auction", "bbeach", "bclothes", "bshoes", "goffice", "gclothes", "neon", "nclothes", "fweek", "fwhall", "wren", "cafein"];
+// 08/12 (vẫn v12): thêm "cafein" (bên trong Lumis Café, 5.1b).
+// 08/12 (vẫn v12): thêm "wren" (trong sạp vải của Wren, L.5); trước đó lưu trong sạp thì mở lại ở căn hộ.
 // phiên 3.8 (vẫn v12): thêm "fweek" (quảng trường Fashion Week), "fwhall" (sảnh sàn diễn lớn).
 // phiên 3.7a (vẫn v12): thêm "neon" (phố Neon Y2K), "nclothes" (PIXEL POP); shops thêm nclothes. Salon Lumi Curl ("salon") nay đứng trên phố này.
 // phiên 3.6a (vẫn v12): thêm "goffice" (phố Glass Office), "gclothes" (THE TAILORED); shops thêm gclothes. Tiệm giày ở Glass Office là Lumi Sparkle cũ ("shoeshop").
