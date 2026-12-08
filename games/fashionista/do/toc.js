@@ -204,6 +204,28 @@ export const wavyFront = (locks) => (cv, c, ids) => {
   for (const f of [(p) => p, MX]) ids.push(paint(cv, path(mask(), wave([22, 20], 48, 1.8, 4, -3).map(f), 4.5, 1), c, { R: 3, group: "hair", maxTone: 3 }));
 };
 
+// mái set Virtual Realm (tờ 40, 08/12): rẽ ngôi giữa, mái dày hất ra hai bên, hở hình chữ V ngược ở ngôi, mũi nhọn rủ tới ngang mày
+export const VR_BANGS = [
+  [[[35, 11], [33.5, 19], [33, 30]], 4.6, 0.8], [[[37, 11], [38.5, 19], [39, 30]], 4.6, 0.8],
+  [[[32, 11], [29, 19], [28, 31]], 5, 0.8], [[[40, 11], [43, 19], [44, 31]], 5, 0.8],
+  [[[28, 12], [24.5, 21], [24, 32]], 4.8, 0.8], [[[44, 12], [47.5, 21], [48, 32]], 4.8, 0.8],
+  [[[24, 15], [20.5, 25], [20.5, 37]], 3.6, 0.6], [[[48, 15], [51.5, 25], [51.5, 37]], 3.6, 0.6],
+];
+// tóc hai bím xoăn dài của set (Virtual Realm): buộc cao hai bên đỉnh đầu, đuôi gợn sóng to dài tới gối, lọn mai gợn sóng rủ trước vai
+export const twinWaves = (locks) => ({
+  ties: [[18, 15], [54, 15]],
+  back: (cv, c) => {
+    const id = mass(cv, c, { L: [[wave([24, 30], 34, 1.6, 3, -3), 6, 2], [wave([30, 34], 30, 1.4, 3, -1), 5, 2]] });
+    const t = [[wave([18, 14], 94, 2.2, 5, -9), 6.5, 3], [wave([14, 22], 86, 2.2, 5, -8), 6, 2.5], [wave([20, 20], 76, 2.2, 5, -4), 5, 2]];
+    tail(cv, c, t, "hairT"); tail(cv, c, flipLocks(t), "hairT2");
+    return id;
+  },
+  front: (cv, c, ids) => {
+    hairFront(cv, c, ids, { locks });
+    for (const f of [(p) => p, MX]) ids.push(paint(cv, path(mask(), wave([22, 20], 38, 1.4, 4, -2).map(f), 3.6, 1), c, { R: 3, group: "hair", maxTone: 3 }));
+  },
+});
+
 export const hair = {
   // ---------------- Ngắn ----------------
   bob: {
