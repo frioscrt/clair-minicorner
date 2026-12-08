@@ -2,6 +2,10 @@
 
 Viết 08/12/2026. Clair chọn: giờ gọi món ở bảng phấn trước quán, sau này thêm cảnh Lina bước vào trong quán, Mira đứng quầy, chạm quầy để gọi món (`LO-TRINH.md` dòng 5.1b).
 
+## Đã nhận (08/12/2026)
+
+Lưu ở `games/fashionista/tham-khao/chapter-2/44-trong-quan-cafe.jpg`. Claude soát: đúng thứ tự 5 chỗ, đủ bản ngày + tối, đạt luật vẽ chung. Lưu ý khi vẽ lại: bản tối cửa vẫn treo bảng OPEN (đổi thành CLOSED); mặt quầy bày kín đồ, khi vẽ chừa một khoảng trống giữa máy pha và lọ TIP cho Mira đứng sau quầy. Chưa vẽ lại (việc 5.1b, một phiên riêng).
+
 ## Cách gửi
 
 - Chép nguyên khung chữ tiếng Anh trong ô. Khối STYLE RULES cuối ô là luật vẽ chung, đừng xoá.
