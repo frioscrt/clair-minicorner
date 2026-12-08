@@ -218,8 +218,12 @@ function plate(g, x, y, parts) {
 }
 export const pastryIcon = (g, id, x, y) => plate(g, x, y, [id]);
 
+// đồ đựng của quầy nước ép (glass, nut) do quay-nuoc-ep.js vẽ: nạp file đó thì nó tự gắn vào đây (tránh nạp vòng với Fashionista)
+let cupArt = null;
+export const setCupArt = (f) => { cupArt = f; };
 export function drawDrink(g, x, y, cup, t = 0) {
   if (!cup) return;
+  if (cup.cup === "glass" || cup.cup === "nut") { if (cupArt) cupArt(g, x, y, cup, t); return; }
   if (cup.cup === "hot") mug(g, x, y, cup.parts, t); else if (cup.cup === "plate") plate(g, x, y, cup.parts); else iced(g, x, y, cup.parts);
 }
 export function drinkIcon(g, id, x, y, t = 0) {

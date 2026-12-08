@@ -7,6 +7,7 @@ import { CORNER, pourMs, waitedWith, tipWith, withBonus } from "./goc.js";
 import { checkCatalog, cornerOf, effects, buy as cbuy, EMPTY } from "../chung/goc-tiem.js";
 import { tr, setLang } from "./chu.js";
 import { BASE_DECOR } from "./quan.js";
+import { levelOf as jLevel, PACE, TIP_STEPS as J_TIPS, JUICE_MENU, fisherOrder, fisherTalk } from "./nuoc-ep.js";
 
 let pass = 0, fail = 0;
 function eq(name, got, want, expectFail = false) {
@@ -108,6 +109,22 @@ const list = [{ items: ["latte"], tip: 3 }, { items: ["espresso", "cake"], tip: 
 eq("cốc in logo: +3 xu mỗi món trong tổng kết", withBonus(summary(list), list, all), { served: 2, sales: 29, tips: 3, total: 41, cups: 9 });
 eq("chưa mua cốc in logo thì tổng kết y như cũ", withBonus(summary(list), list, {}).total, summary(list).total);
 eq("CA CỐ Ý SAI 3: chưa mua máy pha mới mà rót đã nhanh", pourMs(900, {}), 450, true);
+// ---------- quầy nước ép của Coral (Fashionista C3.3 phần 2, ?bar=juice) ----------
+eq("ly cao + xoài + đá = sinh tố xoài (thứ tự nào cũng được)", [drinkOf(make("glass", "ice", "mango")), drinkOf(make("glass", "mango", "ice"))], ["mango", "mango"]);
+eq("ly cao + dưa hấu = nước ép dưa hấu; thiếu đá thì xoài chưa ra món", [drinkOf(make("glass", "melon")), drinkOf(make("glass", "mango"))], ["melon", null]);
+eq("trái dừa lấy ra là xong món, không cho thêm gì vào được", [drinkOf({ cup: "nut", parts: ["coconut"] }), addPart({ cup: "nut", parts: ["coconut"] }, "ice").why], ["coconut", "plate"]);
+eq("món quầy nước ép không lọt vào thực đơn quán Mira", menuOf(["choco", "milktea", "case"]).some((id) => JUICE_MENU.includes(id)), false);
+eq("ca quầy: ?bar=juice đọc đúng, cấp theo bậc riêng (ít khách hơn quán)", (() => { const q = shiftParams("?shift=1&bar=juice&served=12&n=3"); return [q.bar, q.level, q.guests, q.day, shiftParams("?shift=1&served=12").bar]; })(), ["juice", 2, 5, 4, "cafe"]);
+eq("bậc khách quầy: 4 → 8", [0, 12, 30, 55, 85, 999].map((n) => jLevel(n).guests), [4, 5, 6, 7, 8, 8]);
+eq("khách quầy chịu chờ lâu hơn quán (25 giây vẫn đủ 3 tim, quán còn 2)", [tipFor(25, 1, J_TIPS), tipFor(25)], [3, 2]);
+{ // nhịp khách: chạy giả, mỗi khách giao sau 8 giây; quầy chậm hơn quán, hàng không quá 2
+  const run = (pace) => { const st = newShiftState(6, pace), r = rng(3), line = []; let t = 0, mx = 0;
+    while (t < 3600 && !(st.closing && !line.length)) { t += 0.1; while (line.length && t - line[0] >= 8) line.shift(); if (arrivalTick(st, 0.1, line.length, r, pace)) line.push(t); mx = Math.max(mx, line.length); }
+    return { t, mx }; };
+  const j = run(PACE), c = run();
+  eq("quầy nước ép: cùng số khách mà ca dài hơn quán, hàng tối đa 2", [j.t > c.t * 1.3, j.mx <= 2], [true, true]);
+}
+eq("ông Fisher: ca đầu gọi sinh tố xoài, chuyện xoay vòng theo ca", [fisherOrder(0), fisherOrder(1), fisherTalk(0, 4), fisherTalk(5, 4)], ["mango", "melon", 0, 1]);
 // ca cố ý sai: latte mà thiếu sữa thì KHÔNG được ra latte
 eq("CA CỐ Ý SAI", drinkOf(make("hot", "shot")), "latte", true);
 

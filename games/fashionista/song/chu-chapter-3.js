@@ -34,6 +34,15 @@ const en = {
       ["lina", "Loud? I can do loud."]],
     c3SienWin: [["sienna", "Okay. That was top tier."], ["lina", "(Lina takes a bow to the stage; Sienna bursts out laughing)"]],
     c3SienLose: [["lina", "Louder. Tomorrow I go louder."]],
+    // Đoạn 6 (phần 2): ca đầu ở quầy nước ép. Đầu ca Coral đưa tạp dề + luật quầy; tan ca Coral về, tóc còn ướt, ôm ván
+    c3ShiftIn: [["lina", "(Coral hands Lina her mint apron, the one with the lemon slice)"],
+      ["coral", "Rules: smile, don't rush, and if someone wants to chat, let them chat."],
+      ["lina", "Don't rush? At Mira's café, the line goes out the door!"], ["coral", "This is the beach. Nobody here is late for anything."]],
+    c3Paid: [["lina", "(Coral comes back, hair still wet, hugging her surfboard)"],
+      ["coral", "Best waves of the week! How was the bar?"],
+      ["lina", "An old man told me about his boat for forty minutes. He bought one juice."],
+      ["coral", "Mr. Fisher! He loves you. He'll be back tomorrow."], ["coral", "Here's your pay. And a coconut, on the house."],
+      ["lina", "Fewer coins than Madame Rose's shift… but I'm not tired at all."]],
   },
   storyMsg: {
     tiredMe0: "good night mira", tired1: "Lina.", tired2: "It's 9 AM.", tired3: "You just told me good night.", tired4: "Your system's glitching.",
@@ -50,6 +59,10 @@ const en = {
   juiceT: ["A surfboard, a fruit basket, a sign that says CLOSED. Coral's out on the waves.", "Shells on a string, clinking in the wind."],   // TẠM
   places: { juice: "at the juice bar" },
   msgHi: { coral: "Hi hi! Coral from the juice bar. Here's my number! Text me if the waves are good. Or if you're thirsty." },   // TẠM
+  // ca ở quầy nước ép (phần 2, TẠM)
+  shopName: { juice: "Coral's Juice Bar" },
+  hireText: { juice: "Coral's Juice Bar needs someone at the bar, 9 to noon, while I surf! Slow mornings, sea breeze, free coconuts. Text Coral ♥" },
+  c3CoconutT: "Coral tucked a coconut into Lina's bag!",
 };
 const vi = {
   scene: {
@@ -77,6 +90,14 @@ const vi = {
       ["lina", "\"Ồn\" hả? Tớ làm được."]],
     c3SienWin: [["sienna", "Đỉnh nóc, kịch trần."], ["lina", "(Lina làm động tác cúi chào sân khấu; Sienna phá ra cười)"]],
     c3SienLose: [["lina", "\"Ồn\" hơn nữa. Mai mình chơi lớn hơn."]],
+    c3ShiftIn: [["lina", "(Coral đưa Lina chiếc tạp dề bạc hà in lát chanh)"],
+      ["coral", "Luật nè: cười lên, đừng vội, ai muốn tám chuyện thì cho người ta tám."],
+      ["lina", "Đừng vội á? Ở quán Mira khách xếp hàng ra tới cửa luôn!"], ["coral", "Đây là biển mà. Ở đây chẳng ai trễ cái gì hết."]],
+    c3Paid: [["lina", "(Coral về, tóc còn ướt, ôm tấm ván)"],
+      ["coral", "Sóng đẹp nhất tuần luôn! Quầy sao rồi?"],
+      ["lina", "Có ông cụ kể chuyện chiếc thuyền của ổng bốn mươi phút. Ổng mua đúng một ly."],
+      ["coral", "Ông Fisher đó! Ông mê cậu rồi. Mai ông quay lại cho coi."], ["coral", "Lương cậu nè. Thêm trái dừa, quầy mời."],
+      ["lina", "Ít tiền hơn ca ở tiệm Madame Rose… mà mình không thấy mệt chút nào."]],
   },
   storyMsg: {
     tiredMe0: "chúc mira ngủ ngon", tired1: "Lina.", tired2: "Bây giờ là 9 giờ sáng.", tired3: "Cậu vừa chúc tớ ngủ ngon.", tired4: "Hệ điều hành lỗi rồi.",
@@ -92,6 +113,22 @@ const vi = {
   juiceT: ["Một tấm ván lướt sóng, một giỏ trái cây, tấm bảng ghi CLOSED. Coral ra biển rồi.", "Dây vỏ sò kêu leng keng trong gió."],
   places: { juice: "ở quầy nước ép" },
   msgHi: { coral: "Chào chào! Coral ở quầy nước ép nè. Số tớ đây! Sóng đẹp thì nhắn tớ nha. Hoặc khát nước cũng được." },
+  shopName: { juice: "Coral's Juice Bar" },
+  hireText: { juice: "Quầy nước ép Coral cần người đứng quầy từ 9 giờ tới trưa để tớ đi lướt sóng! Sáng chậm rãi, gió biển, dừa miễn phí. Nhắn Coral nha ♥" },
+  c3CoconutT: "Coral bỏ thêm một trái dừa vào túi Lina!",
+};
+// tin nhắn việc làm thêm của Coral (TẠM): trộn vào từng loại tin của jobMsg (không đè tin của chủ tiệm khác)
+const jobEn = {
+  ask: "Coral! Can I take the morning bar tomorrow, {t}?", off: "Coral, something came up. Can I skip tomorrow's bar shift?",
+  ok: "YES! Tomorrow {t}. The waves thank you. Apron's on the hook ♥", offOk: "No worries! The sea's not going anywhere.",
+  remind: "Morning! Bar shift today, {t}. Smile, don't rush ♥", paid: "Best waves ever, thanks to you! {n} coins sent.",
+  noshow: "Lina? The bar stayed closed all morning… I'm keeping {n} coins, okay?",
+};
+const jobVi = {
+  ask: "Coral ơi! Mai cho tớ đứng quầy buổi sáng, {t} nha?", off: "Coral ơi, tớ có việc đột xuất. Mai cho tớ nghỉ ca quầy nha?",
+  ok: "Được luôn! Mai {t} nha. Sóng cảm ơn cậu. Tạp dề treo sẵn trên móc ♥", offOk: "Không sao! Biển có chạy đi đâu đâu.",
+  remind: "Chào buổi sáng! Hôm nay cậu đứng quầy, {t}. Cười lên, đừng vội nha ♥", paid: "Sóng đỉnh luôn, nhờ cậu đó! Tớ gửi {n} xu rồi nha.",
+  noshow: "Lina ơi? Quầy đóng nguyên buổi sáng luôn… Tớ giữ {n} xu nha.",
 };
 
 // tên việc, câu Lina nghĩ lúc nhận việc, từng bước, lời NPC ở bước "nói chuyện"
@@ -122,10 +159,16 @@ const qEn = {
   c3Coral: {
     name: "Coral's juice bar",   // TẠM
     think: ["Willow said Coral, at the juice bar. I could really use something cold."],
-    steps: ["Find Coral at the juice bar (9:00–18:00)", "Order something at the juice bar"],
+    steps: ["Find Coral at the juice bar (9:00–18:00)", "Order something at the juice bar", "Text Coral to take tomorrow's morning shift (9:00–12:00)"],
     talk: { 0: ["Hi hi! You must be Lina. Willow told me you'd come. She also said you look tired.", "She's right. You look like you need two.",
       "I'm Coral. Mango, coconut, watermelon. I surf in the morning and squeeze fruit the rest of the day.",
       "Every juice here does a little something, like Mira's coffee. Pick one!"] },
+    done: "",
+  },
+  c3Shift: {
+    name: "Morning at the bar",   // TẠM
+    think: ["Tomorrow, nine to noon, Coral's juice bar. A shift… at the beach."],   // TẠM
+    steps: ["Work the morning shift at the juice bar (9:00–12:00)"],
     done: "",
   },
   c3Sienna: {
@@ -174,10 +217,16 @@ const qVi = {
   c3Coral: {
     name: "Quầy nước ép của Coral",
     think: ["Willow bảo tìm Coral ở quầy nước ép. Đang thèm cái gì mát mát ghê."],
-    steps: ["Tìm Coral ở quầy nước ép (9:00–18:00)", "Gọi một món ở quầy nước ép"],
+    steps: ["Tìm Coral ở quầy nước ép (9:00–18:00)", "Gọi một món ở quầy nước ép", "Nhắn Coral nhận ca sáng mai (9:00–12:00)"],
     talk: { 0: ["Chào chào! Chắc cậu là Lina. Willow báo cậu sẽ tới. Bạn ấy còn nói nhìn cậu mệt lắm.", "Bạn ấy nói đúng. Nhìn cậu chắc phải uống hai ly.",
       "Tớ là Coral. Xoài, dừa, dưa hấu. Sáng tớ lướt sóng, cả ngày còn lại thì ép trái cây.",
       "Ly nào ở đây cũng có chút \"phép\", giống cà phê của Mira đó. Chọn đi!"] },
+    done: "",
+  },
+  c3Shift: {
+    name: "Buổi sáng ở quầy",
+    think: ["Mai, 9 giờ tới trưa, quầy nước ép Coral. Đi ca… mà ở biển."],
+    steps: ["Làm ca sáng ở quầy nước ép (9:00–12:00)"],
     done: "",
   },
   c3Sienna: {
@@ -204,4 +253,8 @@ for (const [L, add, q] of [["en", en, qEn], ["vi", vi, qVi]]) {
   const S = STRINGS[L];
   for (const [k, v] of Object.entries(add)) S[k] = v && typeof v === "object" && !Array.isArray(v) && S[k] ? { ...S[k], ...v } : v;
   S.qText = { ...S.qText, ...q };
+}
+for (const [L, add] of [["en", jobEn], ["vi", jobVi]]) {
+  const J = STRINGS[L].jobMsg;
+  for (const [k, v] of Object.entries(add)) J[k] = { ...J[k], coral: v };
 }

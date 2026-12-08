@@ -8,12 +8,16 @@ import { levelOf as cafeLevel } from "../../lumis-cafe/ca.js";
 import { levelOf as boutiqueLevel } from "../../lumi-boutique/khach.js";
 import { levelOf as sparkleLevel } from "../../lumi-sparkle/bo-suu-tap.js";
 import { levelOf as curlLevel } from "../../lumi-curl/khach.js";
+import { levelOf as juiceLevel } from "../../lumis-cafe/nuoc-ep.js";
 
 // lv = cấp Lina (follower) để thấy tin tuyển; start/hours = khung ca; ready = đã có chế độ ca
 // game = thư mục game nhỏ mở khi vào ca (gửi về tin "<game>:shift"); place = chỗ đứng trong Fashionista là bên trong tiệm đó
 export const JOBS = [
   { id: "cafe", owner: "mira", lv: 1, start: 9 * 60, hours: 4, wage: [60, 75, 90, 105, 120], ready: true, game: "lumis-cafe" },
   { id: "boutique", owner: "rose", lv: 2, start: 12 * 60, hours: 4, wage: [80, 95, 110, 125, 140], ready: true, game: "lumi-boutique", place: "boutique" },
+  // C3.3 phần 2 (08/12): quầy nước ép của Coral trên Boho Beach, ca sáng 9:00–12:00 (Coral đi lướt sóng). Mở sau khi Coral rủ
+  // ở Đoạn 4 (index.html jobShown). Cùng game quán Mira ở chế độ ?bar=juice: khách chậm, ông Fisher. Lương thấp hơn ca Rose (số TẠM).
+  { id: "juice", owner: "coral", lv: 3, start: 9 * 60, hours: 3, wage: [50, 60, 70, 80, 90], ready: true, game: "lumis-cafe", bar: "juice" },
   { id: "sparkle", owner: "juno", lv: 4, start: 13 * 60, hours: 4, wage: [100, 115, 130, 145, 160], ready: true, game: "lumi-sparkle", place: "shoeshop" },
   { id: "curl", owner: "suri", lv: 5, start: 14 * 60, hours: 4, wage: [120, 135, 150, 165, 180], ready: true, game: "lumi-curl", place: "salon" },
 ];
@@ -52,13 +56,15 @@ export const statOf = (work, id) => ({ n: 0, served: 0, xp: 0, late: 0, miss: 0,
 export function jobLevel(work, id) {
   const s = statOf(work, id);
   if (id === "cafe") return cafeLevel(s.served);
+  if (id === "juice") return juiceLevel(s.served);
   if (id === "boutique") return boutiqueLevel(s.xp);
   if (id === "sparkle") return sparkleLevel(s.xp);
   if (id === "curl") return curlLevel(s.xp);
   return { level: 1, guests: 0, from: 0, to: null };
 }
-// điểm đưa sang game nhỏ khi vào ca (?served= cho quán cà phê, ?xp= cho ba tiệm sau)
-export const jobPoints = (work, id) => (id === "cafe" ? statOf(work, id).served : statOf(work, id).xp);
+// điểm đưa sang game nhỏ khi vào ca (?served= cho quán cà phê và quầy nước ép, ?xp= cho ba tiệm sau)
+export const byServed = (id) => id === "cafe" || id === "juice";
+export const jobPoints = (work, id) => (byServed(id) ? statOf(work, id).served : statOf(work, id).xp);
 export const wageOf = (job, lv) => job.wage[Math.max(1, Math.min(job.wage.length, lv)) - 1];
 
 // ---------- nhận ca, xin nghỉ ----------
