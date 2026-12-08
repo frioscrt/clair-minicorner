@@ -1,17 +1,22 @@
 import math
-bow=[" VV  z  VV ","VxwVzjzVwxV","VxwwGJGwwxV","VxwVzGzVwxV"," VV zuz VV ","   Vw wV   ","  Vw   wV  ","  V     V  "]
-rows=list(bow)
-for r in range(8,64):
-    off=round(1.5*math.sin(r/4)); col=3+off
-    rows.append(' '*col+('j' if r%3==0 else ('G' if r%3==1 else 'u')))
+bow=['   VV    VV', '  VvwV  VwvV', ' VvwwVzzVwwvV', ' VvwwzGJzwwvV', '  VvVzGgzVvV', '   VVxzzxVV', '   VxXXxxXV', '  VxXxxxxxV', '  VxXxxzxxV', '  VxXxzjzxwV', ' VxXxxxzxxwV', ' VxXxxxxxxwV', ' VxXxxxxxxwwV', 'VxXxzxxxxxwwV', 'VxXzjzxxxxwwV', 'VxxxzxxxxzwwV', 'VxxxxxxxzjzwV', 'VxxxxwVxxzxwV', 'VxxwwV VxxwwV', ' VVVV   VVVV']
+g=[list(r.ljust(24)) for r in bow]+[[' ']*24 for _ in range(100)]
+# dây hạt vàng uốn chữ S trên lọn tóc hai bên (như tờ ref)
+for y in range(36,84):
+    x=int(round(12+4.5*math.sin((y-34)/7.5)))
+    if y%3==0: g[y][x]='G'; g[y][x+1]='j'; g[y-1][x]='u'
+    else: g[y][x]='u'
+    if y%12==0: g[y-1][x]='J'; g[y][x-1]='G'; g[y+1][x]='G'
+while g and not ''.join(g[-1]).strip(): g.pop()
+rows=[''.join(r) for r in g]
 rows='\n'.join('      "%s",'%x.rstrip() for x in rows)
 f='/home/user/clair-minicorner/games/fashionista/do/set/lantern-tide-gala.js'
 s=open(f).read()
 s=s.replace('import { tag } from "../../the.js";','import { tag } from "../../the.js";\nimport { hair as HAIR } from "../toc.js";')
 add='''// Kiểu tóc riêng của set (Clair dặn 08/12: set đặc biệt có kèm kiểu tóc). Dáng tóc dùng lại "Wavy Long" nên đổi màu tóc được như mọi kiểu;
-// phần riêng là đồ cài (nơ voan sao vàng hai bên + dây hạt vàng luồn trong tóc), vẽ từng điểm ảnh, không đổi theo màu tóc.
+// phần riêng là đồ cài (nơ voan to có đuôi rủ hai bên + dây hạt vàng uốn chữ S trên lọn tóc), vẽ từng điểm ảnh, không đổi theo màu tóc.
 const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
-  { mode: "body", group: "deco", grid: { at: [12, 18], mirror: true, rows: [
+  { mode: "body", group: "deco", grid: { at: [1, 18], mirror: true, rows: [
 %s
   ] } },
 ] });
