@@ -4,7 +4,7 @@ Viết 08/12/2026, theo truyện đã chốt (`fashionista/chapter-2/nhap-chapte
 
 ## Tờ nào đã nhận (08/12/2026)
 
-Đã nhận đủ 39–43 (lưu ở `fashionista/chapter-2/tham-khao/`). Chưa vẽ lại bằng code tờ nào.
+Đã nhận đủ 39–43 (lưu ở `fashionista/chapter-2/tham-khao/`). Tờ 39 + 40 đã vẽ lại bằng code (08/12, cảnh mở đầu C2.2: `games/fashionista/song/mo-dau-2.js`). Tờ 41–43 chưa.
 
 ## Chapter 2 còn thiếu hình gì
 

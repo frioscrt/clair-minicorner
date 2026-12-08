@@ -9,6 +9,8 @@ import { registerSongs, registerSounds, music } from "../../chung/am-thanh.js";
 // phiên 3.4b: búa đấu giá gõ gỗ (i = số lần gõ)
 // phiên 3.5b: xúc cát đào rương (tiếng sột soạt mềm, trầm)
 registerSounds({ dig: (t, i, S) => { for (let k = 0; k < 3; k++) S.noise(t + k * 0.13, { dur: 0.09, vol: 0.22, hp: 300, lp: 1800 }); } });
+// 08/12: kim máy hát chạm đĩa (cảnh mở đầu Chapter 2): tiếng "cạch" nhỏ rồi rè lách tách của đĩa than
+registerSounds({ needle: (t, i, S) => { S.noise(t, { dur: 0.04, vol: 0.25, bp: 1800 }); for (let k = 0; k < 9; k++) S.noise(t + 0.08 + k * 0.11 + Math.random() * 0.05, { dur: 0.012, vol: 0.12, hp: 2500 }); } });
 registerSounds({ gavel: (t, i, S) => { for (let k = 0; k < (i || 1); k++) { S.noise(t + k * 0.32, { dur: 0.05, vol: 0.4, hp: 80, lp: 1100 }); const o = S.osc(t + k * 0.32, 180, "sine", 0.08, 0.25, S.out); o.frequency.exponentialRampToValueAtTime(90, t + k * 0.32 + 0.07); } } });
 
 registerSongs({
@@ -47,6 +49,20 @@ registerSongs({
       "F#5 . A5 . D6 - C#6 .", "A5 - F#5 - C#5 . E5 .", "D5 . F#5 . B5 . A5 G5", "E5 - - - . . . .",
       "B5 . A5 . G5 . F#5 G5", "A5 - E5 - C#5 . . .", "A5 . F#5 . C#6 . A5 .", "B5 - - - D6 . . .",
       "G5 . B5 . E6 - D6 B5", "C#6 - A5 - G5 . E5 .", "F#5 . A5 . D6 . F#6 .", "E6 - - - C#6 . . ."],
+  },
+  // 08/12: cảnh mở đầu Chapter 2 (Vintage Market buổi sáng): jazz đu đưa kiểu đĩa than cũ, piano điện rồi hộp nhạc,
+  // gõ mõ tích tắc như đồng hồ quả lắc, búng tay; vẫn vui và nhẹ, không 8-bit
+  cho: {
+    bpm: 108, swing: 0.26, lead: "epiano", leadB: "bell", double: "kalimba", comp: { inst: "pluck", pat: "x..x.x.." }, bass: "1.3.2.3.",
+    drums: { block: "x...x...", snap: "..x...x.", shaker: "x.x.x.x." }, vol: { lead: 0.11, comp: 0.035, drums: 0.08 },
+    chords: [["F3", "A3", "C4", "E4"], ["D4", "F4", "A4", "C5"], ["G3", "Bb3", "D4", "F4"], ["C4", "E4", "G4", "Bb4"],
+      ["F3", "A3", "C4", "E4"], ["D4", "F#4", "A4", "C5"], ["G3", "Bb3", "D4", "F4"], ["C4", "E4", "G4", "Bb4"],
+      ["Bb3", "D4", "F4", "A4"], ["Bb3", "Db4", "F4", "G4"], ["A3", "C4", "E4", "G4"], ["D4", "F#4", "A4", "C5"],
+      ["G3", "Bb3", "D4", "F4"], ["C4", "E4", "G4", "Bb4"], ["F3", "A3", "C4", "D4"], ["C4", "E4", "G4", "Bb4"]],
+    melody: ["A4 . C5 . F5 - E5 .", "D5 . F5 . A5 - . .", "G5 . F5 . D5 . Bb4 .", "C5 - E5 - G5 . . .",
+      "A4 . C5 . F5 - A5 .", "F#5 . A5 . C6 - . .", "Bb5 . A5 G5 F5 . D5 .", "E5 - - - . . . .",
+      "D5 . F5 . A5 - G5 F5", "Db5 . F5 . G5 - . .", "E5 . G5 . C6 - A5 .", "F#5 - A5 - D6 . . .",
+      "Bb5 . A5 . G5 . F5 .", "E5 . G5 . Bb5 - . .", "A5 . F5 . D5 . C5 .", "F5 - - - . . . ."],
   },
   // 07/12: cảnh mở đầu Chapter 1 (xe tải chạy đường biển): ukulele gảy rộn, kalimba rồi huýt sáo, vỗ tay nhẹ, kiểu đi chơi xa vui vẻ
   duong: {
