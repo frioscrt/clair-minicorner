@@ -40,8 +40,8 @@ Bản đồ đường dài của game: cái gì đã xong, cái gì đang dở, 
 ## Phần 2. Còn dở của Đợt 3 và việc treo cũ
 
 - [ ] Clair duyệt các tên và số tạm Claude đặt: Sienna, Celeste, Nova, Roxy, Momo, Pixel Pop, 5 nhãn hàng; tỉ lệ rương, hộp quà, quà đêm diễn.
-- [ ] Vẽ lại cảnh theo bộ ảnh mới `tham-khao/canh-2/`, mỗi tờ một phiên. Đã vẽ: 2–10, 14, 15 + 15b, 1 bản đồ (07/12). Còn: 16 Glass Office, 17 Neon Y2K, 18 Fashion Week (ảnh có 07/12), 13 chỉnh nhẹ. Giữ bản cũ, Clair chọn ở Hình cảnh.
-- [ ] Hộp quà, sân khấu đêm diễn đang vẽ tạm: chỉnh lại theo ảnh tờ 16–17 (rương đã vẽ lại theo tờ 15, 07/12).
+- [ ] Vẽ lại cảnh theo bộ ảnh mới `tham-khao/canh-2/`, mỗi tờ một phiên. Đã vẽ: 2–10, 14, 15 + 15b, 1 bản đồ, 16 Glass Office (PR #139), 17 Neon Y2K (PR #140), 18 Fashion Week (đều 07/12). Còn: 13 chỉnh nhẹ. Giữ bản cũ, Clair chọn ở Hình cảnh.
+- [x] Hộp quà, sân khấu đêm diễn vẽ lại theo ảnh tờ 16–17 (07/12, cùng PR #139, #140; rương theo tờ 15).
 - [ ] Bản đồ có ban đêm.
 - [ ] NPC trông khác Lina: Clair nhờ ChatGPT vẽ từng NPC, Claude vẽ lại bằng code.
 - [ ] Thay nốt emoji còn trong vài câu chữ.
