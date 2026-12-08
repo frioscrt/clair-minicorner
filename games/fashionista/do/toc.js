@@ -8,6 +8,7 @@
 import { W, mask, ellipse, poly, stroke, flipX, clip, paint, get, union } from "../dang.js";
 import { XF, paintHair } from "../hd.js";
 import { tag } from "../the.js";
+import { pxHair, KAI, pxHead, KAI_HEAD, KAI_FEAT, KAI_PAL } from "./toc-px.js";
 
 // ---------- hình học ----------
 const MX = (p) => [71 - p[0], p[1]];
@@ -531,62 +532,77 @@ export const hair = {
 
 // ---------------- Tóc nam, chỉ cho NPC (08/12, theo tờ 53 "Port Lumi Guys") ----------------
 // KHÔNG nằm trong `hair` nên không vào tủ đồ / kho; lina-hd.js tìm ở đây khi look.hair.id không có trong kho.
-// Tóc nam ngắn, không quá gáy: khối sau bó sát đầu (snug), mái ngắn chừa trán.
+// Tóc nam ngắn, không quá gáy: khối sau cắt ở ngang tai (cut) để hai bên má lộ ra, mái rủ xuống trán như tờ 53.
 const ring = (n, a0, a1, rx, ry, cy, r0, r1, out = 4) => Array.from({ length: n }, (_, i) => {   // lọn ngắn xoè quanh đầu (từ a0 tới a1 độ, 0 = đỉnh, 90 = bên trái)
   const a = ((a0 + ((a1 - a0) * i) / Math.max(1, n - 1)) * Math.PI) / 180, s = Math.sin(a), c = Math.cos(a);
   const p0 = [36 - s * rx * 0.7, cy - c * ry * 0.7], p2 = [36 - s * (rx + out), cy - c * (ry + out)];
   return [[p0, [(p0[0] + p2[0]) / 2 - c * 1.2, (p0[1] + p2[1]) / 2 + s * 1.2], p2], r0, r1];
 });
-const SPIKY = [
-  [[[35, 11], [33, 17], [30.5, 23]], 4.6, 0.6], [[[29, 12], [25.5, 17], [23.5, 23]], 4.6, 0.6], [[[42, 12], [45.5, 17], [47.5, 22]], 4.6, 0.6],
-  [[[39, 12], [40, 17], [38, 22]], 3.8, 0.5], [[[24, 15], [21, 20], [20, 26]], 3.8, 0.5], [[[48, 15], [51, 20], [52, 25]], 3.8, 0.5],
-  [[[36, 11], [37, 5], [41.5, 2.5]], 1.8, 0.5], [[[31, 12], [29, 6], [25, 4]], 1.6, 0.5],
+const SPIKY = [   // tờ 53 "Messy Spiky": lọn to nhọn rủ xuống trán, lọn giữa chạm tới mắt
+  [[[36, 11], [35.5, 21], [33.5, 30.5]], 5.4, 0.6], [[[30, 12], [26.5, 20], [24.5, 28]], 5.2, 0.6], [[[42, 12], [45.5, 20], [47.5, 27.5]], 5.2, 0.6],
+  [[[39.5, 12], [41.5, 20], [40.5, 27]], 4.4, 0.5], [[[24.5, 15], [20.5, 24], [19.5, 33]], 4.6, 0.6], [[[47.5, 15], [51.5, 24], [52.5, 33]], 4.6, 0.6],
 ];
-const PARTED = [   // rẽ ngôi bên phải màn hình, hất sang trái, chừa trán
-  [[[44, 10], [35, 11], [26, 19]], 6, 1.2], [[[42, 12], [33, 14], [28, 21]], 4.6, 0.8], [[[46, 12], [41, 14], [36, 18]], 4, 0.7],
-  [[[24, 15], [21.5, 20], [21.5, 25]], 3.8, 0.6], [[[49, 14], [51, 19], [51, 24]], 3.6, 0.6],
+const PARTED = [   // tờ 53 "Side Part": rẽ ngôi bên phải màn hình, mảng lớn hất sang trái che nửa trán, mai rủ qua tai
+  [[[44, 10], [33, 12], [24, 25]], 6.5, 0.9], [[[42, 12], [31, 17], [27, 29]], 5, 0.7], [[[47, 12], [41, 16], [36, 24]], 4.6, 0.7],
+  [[[23.5, 15], [20.5, 24], [20.5, 33]], 4.4, 0.7], [[[49.5, 14], [51.5, 22], [51.5, 30]], 4, 0.7], [[[51, 17], [53, 24], [52.5, 31]], 3.2, 0.6],
 ];
-const CROP = [   // mái ngắn rủ nhẹ, tóc hai bên cắt sát
-  [[[34, 11], [33, 15], [32, 19.5]], 4.4, 0.8], [[[29, 12], [27.5, 16], [26.5, 20]], 4.2, 0.8], [[[39, 11], [39.5, 15], [39, 19.5]], 4.2, 0.8],
-  [[[44, 12], [45.5, 16], [46, 20]], 4, 0.8], [[[24.5, 15], [23, 19], [22.5, 23]], 3.4, 0.6], [[[47.5, 15], [49, 19], [49.5, 23]], 3.4, 0.6],
-  [[[37, 11], [38, 7], [40.5, 5.5]], 1.5, 0.5],
+const CROP = [   // tờ 53 "Short Crop": mái ngắn rủ thẳng xuống trán, hai bên cắt ngắn
+  [[[34, 11], [33, 17], [32, 23.5]], 4.6, 0.8], [[[28.5, 12], [27, 17.5], [26, 23]], 4.4, 0.8], [[[39.5, 11], [40, 17], [39.5, 23.5]], 4.4, 0.8],
+  [[[44.5, 12], [46, 17.5], [46.5, 23]], 4.2, 0.8], [[[24, 15], [22, 21], [21.5, 27]], 3.8, 0.6], [[[48, 15], [50, 21], [50.5, 27]], 3.8, 0.6],
+  [[[37, 11], [38, 6], [41, 4.5]], 1.6, 0.5],
 ];
-const SLICK = [   // vuốt ngược: chỉ vài sợi tối chạy ngược ra sau trên chỏm, trán lộ hết
-  [[[30, 17], [31, 12], [35, 9]], 1.2, 0.5], [[[36, 17], [36.5, 12], [39.5, 9]], 1.2, 0.5], [[[42, 17], [42, 13], [44.5, 10]], 1.2, 0.5],
-  [[[25, 19], [25.5, 15], [28, 12]], 1.1, 0.5], [[[47, 19], [47, 15], [49, 13]], 1.1, 0.5],
+const SLICK = [   // tờ 53 "Slicked Back": tóc chải ngược lên, chân tóc lộ trán; vài lọn gợn trên chỏm, một sợi rơi trước trán
+  [[[29, 18], [30, 11], [36, 7]], 3.4, 1.2], [[[36, 18], [37, 11], [42, 7.5]], 3.4, 1.2], [[[42.5, 18.5], [43, 12], [47, 9.5]], 3, 1],
+  [[[24, 20], [24, 14], [28, 10]], 2.8, 1], [[[48, 20.5], [48, 15], [50, 12.5]], 2.6, 1], [[[38, 14], [36.5, 19], [37.5, 23]], 1.2, 0.5],
 ];
-const CURLS = [   // mái xoăn: chùm tròn ngắn
-  [[[29, 13], [27.5, 16], [28.5, 19]], 3.6, 2.4], [[[35, 12], [33.5, 15.5], [34.5, 19]], 3.8, 2.6], [[[41, 12], [42, 15.5], [40.5, 19]], 3.8, 2.6],
-  [[[46.5, 13], [48, 16], [46.5, 19.5]], 3.4, 2.2], [[[24, 16], [22, 19.5], [23, 23]], 3.2, 2], [[[50, 16], [51.5, 19.5], [50, 23]], 3, 2],
+const CURLS = [   // tờ 53 "Short Curly": chùm xoăn tròn rủ xuống trán
+  [[[29, 13], [27, 18], [28.5, 23]], 4.2, 2.6], [[[35, 12], [33, 17.5], [34.5, 23.5]], 4.4, 2.8], [[[41, 12], [42.5, 17.5], [40.5, 23]], 4.4, 2.8],
+  [[[46.5, 13], [48.5, 18], [46.5, 23]], 4, 2.4], [[[24, 16], [21.5, 21.5], [22.5, 27]], 3.6, 2.2], [[[50, 16], [52, 21.5], [50.5, 27]], 3.4, 2.2],
 ];
-const SILVER = [   // tóc bạc ông Fisher: hất ngang, chân tóc cao, hai bên phồng
-  [[[43, 11], [35, 12], [28, 17.5]], 5, 1], [[[46, 13], [40, 14], [35, 17]], 3.6, 0.8],
-  [[[24, 17], [21, 21], [21, 26]], 4.2, 1.2], [[[48, 17], [51, 21], [51, 26]], 4.2, 1.2],
+const SILVER = [   // tờ 53 "Silver Short": hất sang trái, mai bồng che tai
+  [[[44, 10], [34, 12], [26, 22]], 6, 1], [[[46, 13], [39, 15], [33, 21]], 4.4, 0.8],
+  [[[24, 16], [20.5, 23], [21, 30]], 4.6, 1.4], [[[48, 16], [51.5, 23], [51, 30]], 4.6, 1.4],
 ];
+// rãnh tối trên khối tóc (đường ngôi, nếp lọn): tô đậm những điểm tóc nằm dưới nét pts
+function groove(cv, ids, pts, r = 0.6, tone = 1) {
+  const m = path(mask(), pts, r, r), own = new Set(ids);
+  for (let i = 0; i < m.length; i++) if (m[i] && own.has(cv.owner[i])) cv.tone[i] = tone;
+}
 const npcHair = (name, o) => ({ name, npc: true, tags: tag("common", ["casual"], []), ties: [[20, 32], [52, 32]], ...o });
 export const hairNpc = {
+  pxKai: npcHair("Kai (pixel)", { back: () => {}, front: (cv, c, ids) => pxHair(cv, c, ids, KAI) }),
+  pxKaiHead: npcHair("Kai (đầu theo tờ 53)", { back: () => {}, front: (cv, c, ids, lk) => pxHead(cv, ids, KAI_HEAD, KAI_FEAT, KAI_PAL, lk.skin, lk.ex) }),
+  mNone: npcHair("No hair", { back: () => {}, front: () => {} }),   // đầu trọn để chấm tóc điểm ảnh lên (toc-nam-px.js)
   mSpiky: npcHair("Messy Spiky", {
-    back: (cv, c) => snug(cv, c, { base: [36, 26.5, 20, 19.5], L: [...ring(4, 20, 95, 18, 17, 27, 3.4, 0.6, 5), [[[22, 31], [18, 36], [18.5, 41]], 4, 0.8]] }),
-    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: SPIKY, side: [9, 9, -2, -2] }),
+    back: (cv, c) => mass(cv, c, { base: [36, 25.5, 21.5, 20.5], strands: false, cut: (x, y) => y < 46 - Math.abs(x - 36) * 0.5, L: [...ring(4, 50, 115, 19, 18, 26, 5.2, 0.6, 7), ...ring(2, 12, 32, 19, 18, 26, 4.6, 0.6, 5), [[[21, 30], [15, 35], [14, 40]], 4.6, 0.6]] }),
+    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: SPIKY, side: [15, 15, -4, -4] }),
   }),
   mSidePart: npcHair("Side Part", {
-    back: (cv, c) => snug(cv, c, { base: [36, 26.5, 19.8, 19.2], L: [[[[22, 30], [19, 35], [20.5, 39]], 3.6, 1]] }),
-    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: PARTED, side: [7, 6, 0, 0] }),
+    back: (cv, c) => mass(cv, c, { base: [36, 26, 20.8, 20.2], strands: false, cut: (x, y) => y < 44 - Math.abs(x - 36) * 0.5, L: [[[[21, 28], [16.5, 34], [18.5, 40]], 4.6, 1.2], [[[25, 32], [21, 37], [22.5, 41]], 3.6, 1]] }),
+    front: (cv, c, ids) => {
+      hairFront(cv, c, ids, { locks: PARTED, side: [9, 8, -1, 0] });
+      groove(cv, ids, [[45, 8.5], [43.5, 12.5], [45.5, 17]], 0.7, 0);                                   // đường ngôi
+      groove(cv, ids, [[43, 12], [34, 13.5], [27, 21]], 0.5); groove(cv, ids, [[44, 15], [37, 17], [32, 24]], 0.5);   // nếp mảng tóc hất
+    },
   }),
   mCrop: npcHair("Short Crop", {
-    back: (cv, c) => snug(cv, c, { base: [36, 26.8, 19.2, 18.8], L: [[[[22, 30], [20, 34], [21.5, 37]], 3, 1]] }),
-    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: CROP, side: [5, 5, 0, 0] }),
+    back: (cv, c) => mass(cv, c, { base: [36, 26.5, 20, 19.6], strands: false, cut: (x, y) => y < 42 - Math.abs(x - 36) * 0.5, L: [...ring(4, 20, 90, 18, 17, 27, 3.4, 0.7, 3), [[[22, 30], [19, 35], [20, 38]], 3.6, 1]] }),
+    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: CROP, side: [6, 6, -1, -1] }),
   }),
   mSlick: npcHair("Slicked Back", {
-    back: (cv, c) => snug(cv, c, { base: [36, 26, 19.6, 19.2], L: [[[[22, 30], [19.5, 35], [21, 39]], 3.4, 1]] }),
+    back: (cv, c) => mass(cv, c, { base: [36, 24.5, 20.4, 21], strands: false, cut: (x, y) => y < 42 - Math.abs(x - 36) * 0.5, L: [[[[22, 29], [18.5, 34], [20, 39]], 4, 1.1]] }),
     front: (cv, c, ids) => hairFront(cv, c, ids, { locks: SLICK, side: [6, 6, 0, 0] }),
   }),
   mCurly: npcHair("Short Curly", {
-    back: (cv, c) => snug(cv, c, { base: [36, 26, 20.5, 20], L: ring(7, 0, 100, 18, 17.5, 26, 4.2, 3.4, 3.5) }),
-    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: CURLS, side: [8, 8, -1, -1] }),
+    back: (cv, c) => mass(cv, c, { base: [36, 26, 20.5, 20], strands: false, cut: (x, y) => y < 45 - Math.abs(x - 36) * 0.5, L: [...ring(9, 0, 112, 18.5, 18, 26, 4, 3.4, 3.5), ...ring(5, 8, 100, 17, 16.5, 26, 3.4, 3, 5.5)] }),
+    front: (cv, c, ids) => {
+      hairFront(cv, c, ids, { locks: CURLS, side: [9, 9, -1, -1] });
+      for (const [x, y] of [[29, 13], [37, 12], [45, 13.5], [33, 18.5], [41, 18.5]])   // vòng xoăn: nét cong tối trong vài chùm
+        groove(cv, ids, [[x - 1.5, y], [x, y + 1.8], [x + 1.5, y]], 0.45);
+    },
   }),
   mSilver: npcHair("Silver Short", {
-    back: (cv, c) => snug(cv, c, { base: [36, 27, 20.2, 19.2], L: [[[[21, 26], [16.5, 31], [18.5, 36]], 4.2, 1.6], [[[23, 32], [20, 36], [22, 39]], 3.4, 1]] }),
-    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: SILVER, side: [6, 6, -1, -1] }),
+    back: (cv, c) => mass(cv, c, { base: [36, 26.5, 21, 19.8], strands: false, cut: (x, y) => y < 45 - Math.abs(x - 36) * 0.5, L: [[[[21, 25], [15.5, 31], [17.5, 38]], 5, 1.8], [[[23, 31], [19, 36], [21, 40]], 3.8, 1.2]] }),
+    front: (cv, c, ids) => hairFront(cv, c, ids, { locks: SILVER, side: [10, 10, -2, -2] }),
   }),
 };

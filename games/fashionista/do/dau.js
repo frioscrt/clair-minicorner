@@ -667,3 +667,19 @@ export const tie = {
     });
   } },
 };
+
+// ---------- đồ đội đầu chỉ cho NPC (08/12, tờ 53): không nằm trong `hat` nên không vào tủ đồ ----------
+export const hatNpc = {
+  // mũ lưỡi trai quay ngược của Kai: lưỡi chìa ra sau đầu phía trên bên trái, phía trước là đai + khe chỉnh
+  capBack: { name: "Backwards cap", npc: true, colors: ["#ffd86b", "#c98d3a"], tags: tag("common", ["street"], []),
+    draw(cv, [c, c2], ctx) {
+      cover(6.5, () => {   // đội sâu hơn mũ thường: đè tóc xuống, Kai cao hơn Lina mà mũ không chạm mép hình
+        const crown = clipMask(ellipse(mask(), 36, 16, 17.5, 12), (x, y) => y < 16.5);
+        const band = clipMask(ellipse(mask(), 36, 16, 17.6, 12.1), (x, y) => y >= 13.5 && y < 16.5);
+        paint(cv, poly(mask(), [[30, 9], [16, 6.5], [4, 10], [6, 15.5], [24, 16]]), c, { R: 3, group: "visor", bias: -0.2 });   // lưu trai chìa ra sau, đè lên tóc
+        hatParts(cv, [[crown, c, { R: 7, group: "hat", lines: [[30, 6, 2], [29, 8, 2], [28, 10, 2], [42, 6, 2], [43, 8, 2], [44, 10, 2]] }], [band, c2, { R: 2, group: "band" }]], ctx);
+        paint(cv, poly(mask(), [[33, 11.5], [39, 11.5], [39, 15.5], [33, 15.5]]), c2, { R: 1, group: "strap", bias: -0.25 });
+        paint(cv, ellipse(mask(), 36, 4.3, 1.3, 1), c, { R: 1, group: "btn" });
+      });
+    } },
+};

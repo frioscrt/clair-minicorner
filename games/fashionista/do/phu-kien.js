@@ -684,3 +684,15 @@ export const back = {
     },
     draw() {} },
 };
+
+// ---------- đồ chỉ cho NPC (08/12, tờ 53): không nằm trong `necklace` nên không vào tủ đồ ----------
+export const necklaceNpc = {
+  // máy ảnh đeo cổ của Kai: dây hai bên cổ, thân máy trước ngực có ống kính tròn
+  camera: { name: "Camera", npc: true, colors: ["#4a4450", "#c9d6e8"], tags: tag("common", ["street"], []), draw(cv, [c, c2]) {
+    for (const s of [1, -1]) ink(cv, stroke(mask(), [36 + 4.5 * s, 50], [36 + 6 * s, 57], [36 + 5 * s, 63], 0.6, 0.6), c, 1);
+    paint(cv, poly(mask(), [[29.5, 62], [42.5, 62], [42.5, 69], [29.5, 69]]), c, { R: 2, group: "camera" });
+    paint(cv, poly(mask(), [[31, 60.5], [35, 60.5], [35, 62.5], [31, 62.5]]), c, { R: 1, group: "camTop" });
+    paint(cv, ellipse(mask(), 36.5, 65.5, 2.8, 2.8), c2, { R: 2, group: "lens", bias: -0.2 });
+    paint(cv, ellipse(mask(), 36.5, 65.5, 1.3, 1.3), c, { R: 1, group: "lensIn" });
+  } },
+};

@@ -58,8 +58,8 @@ export const EYES = {
 // ---------- lông mày (6 rộng × 4 cao, nằm dưới mái nên hay bị tóc che một phần) ----------
 // mặt nam cho NPC (08/12): mắt thấp, không mi cong; maleExpr đổi mắt/mày thường sang bản nam, bỏ má hồng
 EYES.male = { vi: "Mắt nam", npc: true, rows: [
-  "........", "........", "gggggggg", "gUUUUUUg", "BkDDWWkB", "BkDDWWkB",
-  "BkDDDDkB", "BkSSSSkB", ".BLLLLB.", "..BBBB..", "........", "........"] };
+  "........", ".gggggg.", "gggggggg", "gUUUUUUg", "WUDDDWWB", "WkDDDWkB",
+  "WkDDDDkB", "WkkSSkkB", ".BSSSSB.", "..BBBB..", "........", "........"] };
 export const BROWS = {
   normal: { vi: "Bình thường", rows: ["......", "......", ".bbbb.", "......"] },
   up: { vi: "Nhướn", rows: ["......", ".bbbb.", "......", "......"] },
@@ -67,7 +67,7 @@ export const BROWS = {
   worried: { vi: "Chau (đầu mày nhướn)", rows: ["......", "...bbb", ".bbb..", "bb...."] },
   flat: { vi: "Phẳng thấp", rows: ["......", "......", "......", ".bbbbb"] },
   none: { vi: "Không vẽ", rows: [] },
-  male: { vi: "Mày nam", npc: true, rows: ["......", "......", "bbbbbb", ".bbbbb"] },
+  male: { vi: "Mày nam", npc: true, rows: ["......", "......", ".bbbbb", "bbbbbb"] },
 };
 // ---------- miệng (8 rộng, tối đa 4 cao, giữa mặt) ----------
 // l nét môi · o trong miệng · q lưỡi · w răng · t nước dãi · up: nhích lên để khỏi chạm cằm
@@ -156,6 +156,12 @@ export const EXTRAS = {
     for (const s of [0, 1]) for (const i of [1, 3, 5]) { const x = A.cheekX + i, xx = s ? AX - x : x, x2 = s ? AX - (x + 1) : x + 1; dot(cv, x2, A.cheekY, [230, 70, 100], 0.8); dot(cv, xx, A.cheekY + 1, [230, 70, 100], 0.8); }
   } },
   noBlush: { vi: "Bỏ má hồng", draw: () => {} },
+  // băng cá nhân chéo trên má phải màn hình (Kai, tờ 19 và 53); chỉ NPC dùng qua look.marks
+  bandage: { vi: "Băng cá nhân", npc: true, draw: (cv, A) => {
+    const x0 = AX - A.cheekX - 6, y0 = A.cheekY - 3, P = [255, 200, 120], D = [196, 128, 70], M = [255, 232, 190];
+    for (let i = 0; i < 7; i++) { const y = y0 + 4 - Math.floor(i / 2); dot(cv, x0 + i, y - 1, D); dot(cv, x0 + i, y, P); dot(cv, x0 + i, y + 1, P); dot(cv, x0 + i, y + 2, D); }
+    dot(cv, x0 + 3, y0 + 2, M); dot(cv, x0 + 4, y0 + 2, M);   // miếng gạc giữa băng
+  } },
   redFace: { vi: "Mặt đỏ bừng", under: true, draw: (cv, A) => {
     for (let y = A.eyeY; y <= A.mouthY + 2; y++) for (let x = 18; x <= 53; x++) {
       const d = ((x - 35.5) / 15) ** 2 + ((y - A.eyeY - 10) / 5.5) ** 2;
@@ -286,9 +292,9 @@ export const EXPRESSION = Object.fromEntries(EXPRESSIONS.map((e) => [e.k, e]));
 // ---------- vẽ ----------
 // gọi thay cho mặt mặc định khi look có expr. Phần "dưới tóc" vẽ ngay, dấu hiệu trên đầu vẽ đè tóc qua over().
 const MALE_EYES = { normal: "male", sparkle: "male" };
-export function maleExpr(expr) {
+export function maleExpr(expr, marks = []) {
   const ex = typeof expr === "string" ? EXPRESSION[expr] || EXPRESSION.neutral : { ...EXPRESSION.neutral, ...(expr || {}) };
-  const out = { ...ex, extras: [...new Set([...(ex.extras || []), "noBlush"])] };
+  const out = { ...ex, extras: [...(ex.extras || []), ...(marks || [])] };   // tờ 53: nam vẫn có má hồng nhẹ
   out.eyes = MALE_EYES[ex.eyes || "normal"] || ex.eyes;
   if (ex.eyesR) out.eyesR = MALE_EYES[ex.eyesR] || ex.eyesR;
   if (!ex.brows || ex.brows === "normal") out.brows = "male";
