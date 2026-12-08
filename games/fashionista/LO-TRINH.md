@@ -86,7 +86,7 @@ Gặp Hazel, Yena (Velvet Attic), Daizy (Tick Tock Shoes), áp phích Margaret, 
 Gặp Willow, vào Sunny Driftwood + Sandy Toes, dò rương trên bãi, áp phích Sienna. Truyện giới thiệu thân thiết kiểu mới: tặng món, giúp NPC, quầy nước ép Boho.
 
 - [x] C3.1 Viết nháp Chapter 3 (Clair duyệt hết 08/12): tên "Barefoot Days", NPC mới Coral, giữ tên Marisol, Kiki. Bản đã chốt: `cot-truyen/nhap-chapter-3.md`. Clair chốt hướng 08/12: Lina làm cật lực nên mệt, Willow dạy sống chậm; ca làm thêm mới ở quầy nước ép; quầy do NPC mới đứng (tạm tên Coral); có lựa chọn cách nào cũng mất (sân khấu Sienna hay đêm sóng phát sáng với Willow); thua Sienna thì hôm sau đấu lại; Willow kết vòng hoa dại cho Lina mang tặng, vườn chỉ nhắc nhẹ.
-- [ ] C3.2 Cảnh mở đầu Chapter 3
+- [ ] C3.2 Cảnh mở đầu Chapter 3 (08/12: prompt tờ 45 Coral, 46 quầy nước ép, 47–48 cảnh mở đầu ở `thiet-ke/prompt-fashionista-to-45-48-chapter-3.md`; chờ Clair gửi tờ rồi vẽ bằng code)
 - [ ] C3.3 Dựng chuỗi main quest Chapter 3
 - [ ] 5.3 **Độ thân thiết NPC kiểu mới** (Clair 07/12, thay cơ chế tim cũ): thân lên nhờ tương tác với NPC: tặng quà, làm việc giúp (nhiệm vụ NPC nhờ), tới tiệm của họ mua đồ, tới tiệm của họ làm thêm…
 - [ ] 5.4 Tặng món cho NPC + **NPC nhờ mua giùm** một món (Clair 07/12), làm thành loại nhiệm vụ của Đợt 4.
