@@ -6,13 +6,15 @@
 // Món có hạn (món quán): nhận ngày d thì dùng được tới hết ngày d + SPOIL_DAYS − 1, sang ngày d + SPOIL_DAYS thì hỏng
 // (Clair chốt 07/12 "để quá 3 ngày thì hỏng"; Mira dặn "đừng bỏ quên trong đó ba ngày"). Món hỏng chỉ bỏ đi được.
 import { MENU } from "./mon-quan.js";
+import { isFlower, isSeed } from "./vuon.js";
 
 export const SPOIL_DAYS = 3;
 // loại món: spoils = có hạn dùng
 // gift: quà tặng không hỏng, không ăn uống được, chỉ để tặng (C3.3 phần 3: vòng hoa dại Willow kết, bản nhỏ của 5.4)
-export const KINDS = { cafe: { spoils: true }, gift: { spoils: false } };
+// flower: hoa hái ở vườn (L.7), tươi 3 ngày như món quán; seed: gói hạt, không hỏng, chỉ để gieo
+export const KINDS = { cafe: { spoils: true }, gift: { spoils: false }, flower: { spoils: true }, seed: { spoils: false } };
 export const GIFTS = ["wreath"];
-export const kindOf = (id) => (MENU[id] ? "cafe" : GIFTS.includes(id) ? "gift" : null);
+export const kindOf = (id) => (MENU[id] ? "cafe" : GIFTS.includes(id) ? "gift" : isFlower(id) ? "flower" : isSeed(id) ? "seed" : null);
 export const known = (id) => !!kindOf(id);
 
 export const defaultBag = () => ({ v: 1, open: false, items: [] });

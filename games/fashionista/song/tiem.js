@@ -461,6 +461,7 @@ export const HS_WALK = [26, HSW - 140];
 export const HS_IN = 40;
 export const HS_SPOTS = {
   hexit:   { x0: 0,   x1: 48,  y0: B - 120, go: HS_IN },
+  seeds:   { x0: 460, x1: 504, y0: B - 112, go: 482 },   // L.7: giá xoay hạt giống (vẽ ở song/ve-vuon.js seedRack)
   swatch:  { x0: 506, x1: 616, y0: 40, go: 560 },
   hcounter:{ x0: 640, x1: 800, y0: 60, go: 664 },
 };

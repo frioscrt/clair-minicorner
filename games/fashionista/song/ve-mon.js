@@ -4,6 +4,8 @@
 // foodIcon(g, id, x, y) vẽ một món; foodCanvas(id, k) trả canvas phóng to k lần (ô thực đơn, ô túi); bagIconURL() icon túi giấy 16 × 16.
 import { drinkIcon } from "../../lumis-cafe/ve-mon.js";
 import { R, P, E, ramp, box, ball, put } from "./ve.js";
+import { flowerIcon } from "./ve-vuon.js";   // L.7: hoa, gói hạt trong túi
+import { flowerOf } from "./vuon.js";
 
 export const FW = 24, FH = 28;
 const OLD = ["espresso", "latte", "iced", "choco", "milktea", "croissant", "cake"];
@@ -162,7 +164,7 @@ const DRAW = {
 
 export function foodIcon(g, id, x, y, now = 0) {
   if (OLD.includes(id)) { drinkIcon(g, id, x, y, now); return; }
-  const fn = DRAW[id]; if (!fn) return;
+  const fn = DRAW[id] || (flowerOf(id) && ((t) => flowerIcon(t, id))); if (!fn) return;
   at(g, x, y, () => put(g, FW, FH, fn, { M: 4 }));
 }
 // canvas một món phóng k lần (ô thực đơn, ô túi), giữ nét pixel
