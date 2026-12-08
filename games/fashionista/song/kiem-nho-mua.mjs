@@ -13,7 +13,7 @@ function eq(name, got, want) { if (same(got, want)) { ok++; return true; } bad++
 const ALL = ["mira", "rose", "kai", "hazel", "wren", "willow", "coral", "audrey", "roxy"];
 
 // người nhờ: chỉ người có trong danh bạ tin nhắn
-eq("người nhờ có số điện thoại, không có Wren", [ASKERS.includes("mira"), ASKERS.includes("wren")], [true, false]);
+eq("người nhờ có số điện thoại (cả Coral), không có Wren", [ASKERS.includes("mira"), ASKERS.includes("coral"), ASKERS.includes("wren")], [true, true, false]);
 // không nhờ đồ tiệm mình
 eq("Mira không nhờ đồ quán, Coral không nhờ đồ quầy", [itemsFor("mira", true).every((it) => barOf(it) === "juice"), itemsFor("coral", true).every((it) => barOf(it) === "cafe")], [true, true]);
 eq("chưa mở quầy nước ép thì không nhờ đồ quầy", itemsFor("rose", false).some((it) => JUICE_IDS.includes(it)), false);
