@@ -12,7 +12,7 @@
 // Vẽ theo thiet-ke/luat-ve-chung.md: viền theo màu vật (put), trời tô từng dải, không chuyển màu mượt, không toả mờ.
 import { R, P, E, ramp, box, put, ball } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
-import { drawGlass, GOW, TAILOR_KEEPER } from "./pho-5.js";
+import { drawGlass, GOW, IVY_LOOK } from "./pho-5.js";
 import { B } from "./phong.js";
 import { npcById, npcLook } from "./npc.js";
 import { ZONE_RIVALS } from "./thi.js";
@@ -80,7 +80,7 @@ const WAVE_HAND = [17, 34], CUP_HAND = [33, 62];
 
 // cô Ivy (tờ 55): khoảng 60 tuổi, tóc bạc búi thấp, kính nửa gọng, khuyên ngọc trai, vest navy, chân váy bút chì navy,
 // thước dây vàng vắt cổ (vẽ chồng, tủ đồ chưa có). Ivy trong game (pho-5.js) vẫn dáng cũ: C4.3 chuyển look này sang.
-export const IVY_LOOK = { ...TAILOR_KEEPER, hair: { id: "lowBunMed", color: "#c8c8d8" }, top: { id: "blazer", colors: [NAVY] }, skirt: { id: "pencil", colors: [NAVY] } };
+export { IVY_LOOK };   // C4.3: dời sang pho-5.js (cô Ivy đứng quầy Crisp & Co. cùng một dáng)
 function tape(g, buf) {   // thước dây: hai dải vàng từ hai bên cổ thả xuống ngực, vạch đậm cách 3 điểm
   const at = (x, y) => buf[(y * PW + x) * 4 + 3] > 0, t = ramp(TAPE);
   for (const x of [31, 40]) for (let y = 58; y < 84; y++) { if (!at(x, y)) continue; P(g, x, y, y % 3 ? t.b : t.d); P(g, x + 1, y, y % 3 ? t.l : t.d); }
@@ -130,24 +130,9 @@ function morningGlint(g, W, t, cam) {
   }
 }
 
-// ---------- phố Glass Office (1:1 như trong game), bảng tên đổi sang tên mới ----------
+// ---------- phố Glass Office (1:1 như trong game). C4.3 (08/12): phố trong game đã mang tên mới CRISP & CO. / GLASSWAY nên vẽ thẳng ----------
 let STREET = null;
-function street() {
-  if (STREET) return STREET;
-  const c = drawGlass("spring"), g = c.getContext("2d");
-  const pick = (x, y) => { const d = g.getImageData(x, y, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
-  // THE TAILORED → CRISP & CO. (bảng navy viền vàng, giữa ở x 820, cao 22 từ y 52)
-  const s = "CRISP & CO.", sw = txtWidth(s, 2), w = sw + 30, x = Math.round(820 - w / 2), ow = pixWidth("THE TAILORED", 2) + 30, ox = Math.round(820 - ow / 2);
-  const wall = pick(ox - 6, 64); R(g, ox - 3, 50, ow + 8, 27, wall);
-  const gd = ramp(GOLD), nv = ramp(NAVY);
-  g.save(); g.translate(x, 52);
-  put(g, w, 22, (t) => { box(t, 0, 0, w, 22, gd); box(t, 2, 2, w - 4, 18, nv); R(t, 4, 4, w - 8, 1, nv.l); for (const a of [5, w - 7]) R(t, a, 10, 2, 2, gd.b); txt(t, s, 15, 7, "#fff6ea", 2); }, { M: 2, drop: true });
-  g.restore();
-  // LUMI TOWER → GLASSWAY (chữ navy trên băng đá trắng, y 42)
-  const stone = pick(1140, 48); R(g, 1138, 38, 168, 16, stone);
-  const gw = "GLASSWAY"; pixText(g, gw, Math.round(1222 - pixWidth(gw, 2) / 2), 42, NAVY, 2);
-  return (STREET = c);
-}
+function street() { return STREET || (STREET = drawGlass("spring")); }
 function streetAt(g, W, t, cam) { dawnSky(g, W, t); g.drawImage(street(), -Math.round(cam), 0); morningGlint(g, W, t, cam); }
 const camFor = (cx, W) => Math.round(Math.max(0, Math.min(GOW - W, cx - W / 2)));
 

@@ -268,6 +268,30 @@ eq("Chapter 3 Đoạn 7: Sienna nhắn cùng lúc với Willow; nhánh B nhắn 
 const E0 = play3end(0, { shiftFlag: false });
 eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không kẹt", E0.choiceCur, "c3Glow");
 
+// ---------- C4.3 phần 1 (08/12): Đoạn 1–3 Chapter 4 ----------
+{
+  const c4 = Q.MAIN.filter((m) => m.lv === 4).map((m) => m.id);
+  eq("C4.3: thứ tự việc Chapter 4 phần 1, chỗ giữ cho phần 2 ở cuối", c4, ["c4Hi", "c4Fubuki", "c4Ivy", "c4Linea", "c4Wip"]);
+  const allMsg = ["c4Hi", "c4Linea"].every((id) => S.CONVOS[id].lines.every(([, m]) => S.msgNo(m) >= 0));
+  eq("C4.3: tin nhắn Fubuki đều có mã (thêm ở cuối, mã cũ không đổi)", [allMsg, S.msgNo("fav2") < S.msgNo("c4h1")], [true, true]);
+  const ctx = (o) => ({ ...base({ lv: 4 }), ...o });
+  const tHi = S.TRIGGERS.find((t) => t.id === "c4Hi"), tL = S.TRIGGERS.find((t) => t.id === "c4Linea");
+  eq("C4.3: Fubuki nhắn khi Lina đã nghĩ ra việc c4Hi, chưa thì không", [S.check(tHi.when, ctx({ doing: (x) => x === "c4Hi" })), S.check(tHi.when, ctx({ doing: () => false }))], [true, false]);
+  eq("C4.3: lời nhờ Linea tới khi đã mua ở Crisp & Co.", [S.check(tL.when, ctx({ done: (x) => x === "c4Ivy" })), S.check(tL.when, ctx({}))], [true, false]);
+  // chạy lớp tính: việc kế tiếp chờ đúng cờ; chỗ giữ c4Wip không bao giờ nhận
+  let q = { ...Q.defaultQuests(), done: Q.MAIN.filter((m) => m.lv < 4).map((m) => m.id) };
+  const ok4 = (flags) => (w) => S.check(w, ctx({ story: { ...S.defaultStory(), g: flags } }));
+  eq("C4.3: chưa chiếu cảnh mở đầu (op4) thì chưa có việc", Q.nextMain(q, 4, ok4({}))?.id ?? null, null);
+  eq("C4.3: có op4 thì nghĩ ra c4Hi", Q.nextMain(q, 4, ok4({ op4: 1 }))?.id, "c4Hi");
+  q = { ...q, done: [...q.done, "c4Hi", "c4Fubuki", "c4Ivy"] };
+  eq("C4.3: lời nhờ Linea chờ tin Fubuki", [Q.nextMain(q, 4, ok4({}))?.id ?? null, Q.nextMain(q, 4, ok4({ convo_c4Linea: 1 }))?.id], [null, "c4Linea"]);
+  let r = Q.report({ ...q, cur: { id: "c4Linea", step: 0, n: 0 } }, { type: "brand", b: 2 }, 5);
+  eq("C4.3: bài đạt lời nhờ nhãn khác không tính", r.moved, false);
+  r = Q.report(r.q, { type: "brand", b: 0 }, 5); r = Q.report(r.q, { type: "box" }, 6);
+  eq("C4.3: đăng đạt Linea rồi mở hộp thì xong, cảnh Lina nghĩ", [r.q.done.includes("c4Linea"), r.scenes], [true, ["c4Box"]]);
+  eq("C4.3: chỗ giữ c4Wip không nhận được, Chapter 4 chưa xong", [Q.nextMain(r.q, 4, ok4({ op4: 1 }))?.id ?? null, Q.mainsDone(r.q, 4)], [null, false]);
+  eq("C4.3: ván đã qua cấp 4 thì Chapter 4 tự xong", Q.mainsDone(Q.catchUp(q, 5), 4), true);
+}
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);
 if (bad || !caught) process.exitCode = 1;

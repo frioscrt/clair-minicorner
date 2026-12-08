@@ -205,7 +205,7 @@ function tailored(g, season) {
   box(g, 694, 40, 328, 8, ramp(WHITE)); if (winter) snowCap(g, 694, 40, 328);
   for (const px of [700, 930, 1004]) { box(g, px, 48, 12, 112, st); R(g, px + 3, 52, 2, 104, st.h); }
   // bảng tên navy viền vàng
-  const s = "THE TAILORED", sw = pixWidth(s, 2), w = sw + 30, x = Math.round(820 - w / 2);
+  const s = "CRISP & CO.", sw = pixWidth(s, 2), w = sw + 30, x = Math.round(820 - w / 2);
   at(g, x, 52, w, 22, (t) => { box(t, 0, 0, w, 22, gd); box(t, 2, 2, w - 4, 18, nv); R(t, 4, 4, w - 8, 1, nv.l); for (const [a, b] of [[5, 10], [w - 7, 10]]) { R(t, a, b, 2, 2, gd.b); } pixText(t, s, 15, 7, CREAM, 2); }, { M: 2, drop: true });
   // mái hiên sọc kem–nâu nhạt, mép lượn
   at(g, 714, 80, 212, 16, (t) => {
@@ -272,7 +272,7 @@ function lobby(g, season) {
   const winter = season === "winter", st = ramp(STONE), m = ramp(SILVER);
   box(g, 1132, 30, 180, 130, st);
   box(g, 1126, 26, 192, 8, ramp(WHITE)); if (winter) snowCap(g, 1126, 26, 192);
-  pixText(g, "LUMI TOWER", Math.round(1222 - pixWidth("LUMI TOWER", 1)), 42, NAVY, 2);
+  pixText(g, "GLASSWAY", Math.round(1222 - pixWidth("GLASSWAY", 1)), 42, NAVY, 2);
   R(g, 1140, 58, 164, 2, st.d);
   // khung cửa sảnh: trần sáng có hai đèn
   at(g, 1146, 70, 100, 90, (t) => {
