@@ -8,7 +8,7 @@
 import { W, mask, ellipse, poly, stroke, flipX, clip, paint, get, union } from "../dang.js";
 import { XF, paintHair } from "../hd.js";
 import { tag } from "../the.js";
-import { pxHair, KAI } from "./toc-px.js";
+import { pxHair, KAI, pxHead, KAI_HEAD, KAI_FEAT, KAI_PAL } from "./toc-px.js";
 
 // ---------- hình học ----------
 const MX = (p) => [71 - p[0], p[1]];
@@ -571,6 +571,7 @@ function groove(cv, ids, pts, r = 0.6, tone = 1) {
 const npcHair = (name, o) => ({ name, npc: true, tags: tag("common", ["casual"], []), ties: [[20, 32], [52, 32]], ...o });
 export const hairNpc = {
   pxKai: npcHair("Kai (pixel)", { back: () => {}, front: (cv, c, ids) => pxHair(cv, c, ids, KAI) }),
+  pxKaiHead: npcHair("Kai (đầu theo tờ 53)", { back: () => {}, front: (cv, c, ids, lk) => pxHead(cv, ids, KAI_HEAD, KAI_FEAT, KAI_PAL, lk.skin, lk.ex) }),
   mNone: npcHair("No hair", { back: () => {}, front: () => {} }),   // đầu trọn để chấm tóc điểm ảnh lên (toc-nam-px.js)
   mSpiky: npcHair("Messy Spiky", {
     back: (cv, c) => mass(cv, c, { base: [36, 25.5, 21.5, 20.5], strands: false, cut: (x, y) => y < 46 - Math.abs(x - 36) * 0.5, L: [...ring(4, 50, 115, 19, 18, 26, 5.2, 0.6, 7), ...ring(2, 12, 32, 19, 18, 26, 4.6, 0.6, 5), [[[21, 30], [15, 35], [14, 40]], 4.6, 0.6]] }),

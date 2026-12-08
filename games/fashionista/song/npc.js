@@ -51,7 +51,7 @@ export const NPCS = [
   },
   {
     id: "kai", name: "Kai", likes: ["street", "sporty"],
-    base: { tall: "hi", build: "m", skin: "#f0c09a", eye: "#9a6236", hair: { id: "pxKai", color: "#4a3442" }, marks: ["bandage"], necklace: { id: "camera" }, bag: { id: "crossbody", colors: ["#9a6a40", "#ffd36b"] } },   // 08/12 theo tờ 19 + 53: da sáng, tóc nâu tím, băng cá nhân, máy ảnh, túi nâu
+    base: { tall: "hi", build: "m", skin: "#f6cdb2", eye: "#9a6236", hair: { id: "pxKaiHead", color: "#4a3442" }, necklace: { id: "camera" }, bag: { id: "crossbody", colors: ["#9a6a40", "#ffd36b"] } },   // 08/12 theo tờ 19 + 53: da sáng, tóc nâu tím, băng cá nhân, máy ảnh, túi nâu
     looks: {
       spring: { top: { id: "oversizedhoodie", colors: ["#3aa3b0"] }, bottom: { id: "cargoPants", colors: ["#c9b07a"] }, shoes: { id: "chunky", colors: ["#3a4a6a"] }, hat: { id: "capBack" } },
       summer: { top: { id: "tee", colors: ["#fff6ea"] }, bottom: { id: "cargoShorts", colors: ["#6a6a5a"] }, socks: { id: "crew" }, shoes: { id: "highTop" }, hat: { id: "bucket", colors: ["#3aa3b0"] } },

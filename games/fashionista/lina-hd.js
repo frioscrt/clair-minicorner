@@ -216,7 +216,7 @@ function drawRaw(look) {
   const gl = worn("glasses"), glTop = gl && gl[0].overHair;                 // kính bảo hộ đội trán: vẽ sau tóc mái
   if (gl && !glTop) wear("glasses");
   const hIds = [];
-  hair.front(cv, hc, hIds);
+  hair.front(cv, hc, hIds, { skin: lk.skin, ex: EXPR });
   for (const id of hIds) castShadow(cv, id, { dx: 1, dy: 2, onto: [ids.head] });
   hairShine(cv, hIds);
   ctx.hairMask = union(...cv.pieces.filter((p) => p.group === "hair").map((p) => p.m));
