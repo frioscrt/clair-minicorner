@@ -1,0 +1,135 @@
+{
+ "dir": "/tmp/af/",
+ "items": [
+  {
+   "id": "autumnCable",
+   "parts": [
+    {
+     "src": "top",
+     "at": [
+      18,
+      56
+     ],
+     "mirror": true,
+     "group": "top",
+     "sleeve": [
+      9,
+      3
+     ]
+    },
+    {
+     "rows": [
+      "            ZJGZ",
+      "          ZJGZ",
+      "          ZJjGZ",
+      "         ZJjjGZ",
+      "         ZJjjGGZ",
+      "         ZJjGjGZ",
+      "         ZJGjjGZ",
+      "        ZJGjjjjGZ",
+      "        ZJjjjjGGZ",
+      "        ZJjjjGjGZ",
+      "       ZJjjjGjGZ",
+      "       ZJjjGjjGZ",
+      "       ZJjGjjjGZ",
+      "       ZJGjjjGZ",
+      "      ZJGjjjjGZ",
+      "      ZJjjjjGGZ",
+      "      ZJjjjGjGZ",
+      "      ZJjjGjGZ",
+      "      ZJjGjjGZ",
+      "     ZJjGjjjGZ",
+      "     ZJGjjjGZ",
+      "     ZJjjjjGZ",
+      "     ZJjjjGGZ",
+      "     ZJjjGjGZ",
+      "    ZJjjGjGZ",
+      "    ZJjGjjGZ",
+      "    ZJGjjjGZ",
+      "    ZJjjjjGZ",
+      "    ZJjjjGGZ",
+      "   ZJjjjGjGZ",
+      "   KnCCmCmK",
+      "   KnCmCCmK",
+      "   KnmCCCmK",
+      "   KnCCCCmK",
+      "   KnmmmmmK"
+     ],
+     "at": [
+      14,
+      59
+     ],
+     "mode": "arm"
+    }
+   ]
+  },
+  {
+   "id": "autumnPinafore",
+   "parts": [
+    {
+     "src": "skirt",
+     "at": [
+      19,
+      62
+     ],
+     "mirror": true,
+     "group": "skirt"
+    }
+   ]
+  },
+  {
+   "id": "autumnPlaid",
+   "parts": [
+    {
+     "src": "dress",
+     "at": [
+      16,
+      55
+     ],
+     "mirror": true,
+     "group": "dress",
+     "sleeve": [
+      9,
+      4
+     ],
+     "swap": [
+      [
+       [
+        "cream",
+        0
+       ],
+       [
+        "brown",
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "src": "dress",
+     "at": [
+      16,
+      55
+     ],
+     "mode": "arm",
+     "sleeve": [
+      9,
+      4
+     ],
+     "swap": [
+      [
+       [
+        "cream",
+        0
+       ],
+       [
+        "brown",
+        2
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 import sys, json, re
 # Bước 5 (nửa máy) cho set giới hạn Fashionista: lấy kết quả ep-mau.py, đặt lên khung Lina, tách tay áo, soi gương, thay parts của món trong do/set/<set>.js.
 #   python3 dua-vao-set.py games/fashionista/do/set/<set>.js spec.json
-# spec.json: {"dir": "thư mục chứa <src>.json", "items": [{"id": "mãMón", "recolor"?: [...], "parts": [{"src", "at": [x,y], "mode"?: "body|arm", "group"?, "mirror"?, "sleeve"?: [cột tối đa, hàng tối thiểu], "swap"?: [[[họ,sắc],[họ,sắc]]], "dots"?: [[x,y,họ,sắc]], "min"?: 6}]}]}
+# spec.json: {"dir": "thư mục chứa <src>.json", "items": [{"id": "mãMón", "recolor"?: [...], "parts": [{"src", "at": [x,y], "mode"?: "body|arm", "group"?, "mirror"?, "sleeve"?: [cột tối đa, hàng tối thiểu], "swap"?: [[[họ,sắc],[họ,sắc]]], "dots"?: [[x,y,họ,sắc]], "min"?: 6} | {"rows": [...vẽ tay, ký tự KEY...], "at", "mode"?}]}]}
 # Ví dụ: thu-mermaid/spec.json. Viết 08/12 (Mermaid Lagoon). Riêng Mini Corner, không chép sang repo tools.
 from collections import Counter
 D=''
@@ -77,6 +77,7 @@ KEY=dict(re.findall(r'(\S): "(\w+\d)"', s[s.index('const KEY'):s.index('};',s.in
 parts_px=[]
 for it in spec['items']:
     for p in it['parts']:
+        if 'rows' in p: continue   # phần vẽ tay sẵn: rows dùng thẳng ký tự KEY của file
         g=clean(load(p['src']), p.get('min',6))
         for a,b in p.get('swap',[]):
             for r in g:
@@ -93,13 +94,13 @@ for it in spec['items']:
         p['px']=px; parts_px.append(px)
 rev,extra=keymap(set(v for px in parts_px for v in px.values()),KEY)
 def js(p):
-    at,rows=rows_of(p['px'],rev)
+    at,rows=(p['at'],p['rows']) if 'rows' in p else rows_of(p['px'],rev)
     g='{ at: [%d, %d]%s, rows: [\n%s\n    ] }'%(at[0],at[1],', mirror: true' if p.get('mirror') else '','\n'.join('      "%s",'%r for r in rows))
     extra_attr=''.join(', %s: %s'%(k,json.dumps(p[k])) for k in ('when','side','group') if k in p)
     return '    { mode: "%s"%s, grid: %s },'%(p.get('mode','body'),extra_attr,g)
 for it in spec['items']:
-    a=s.index('  %s: item('%it['id']); pa=s.index('parts: [',a)+len('parts: [')
-    b=s.index('\n  ] }),',pa)
+    a=s.index('  %s: '%it['id']); pa=s.index('parts: [',a)+len('parts: [')
+    b=pa+re.search(r'\n *\] \}\)', s[pa:]).start()
     s=s[:pa]+'\n'+'\n'.join(js(p) for p in it['parts'])+s[b:]
     if 'recolor' in it:
         seg=s[a:pa]; seg2=re.sub(r'recolor: \[[^\]]*\]','recolor: '+json.dumps(it['recolor']).replace('","','", "'),seg); s=s[:a]+seg2+s[pa:]
