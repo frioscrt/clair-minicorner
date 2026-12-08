@@ -34,7 +34,7 @@ export const FANS_BASE = 5, FANS_LV = 3;
 export const openJobs = (linaLv) => JOBS.filter((j) => j.ready && linaLv >= j.lv);
 
 // ---------- ván ----------
-// work = { jobs: { [id]: { n: số ca đã làm, served: tổng khách, xp: điểm cấp việc, late: số ca đi muộn, miss: số ca bỏ } }, shift: null | { job, day, asked } }
+// work = { jobs: { [id]: { n: số ca đã làm, served: tổng khách, xp: điểm cấp việc, late: số ca đi muộn, miss: số ca bỏ, shells: vỏ sò nhặt ở quầy nước ép } }, shift: null | { job, day, asked } }
 // xp: Lumi Boutique, Lumi Curl = tổng sao khách cho; Lumi Sparkle = số màn quảng cáo xong; quán cà phê không dùng (cấp theo khách)
 export const defaultWork = () => ({ jobs: {}, shift: null });
 const n0 = (x) => Math.max(0, Math.floor(+x || 0));
@@ -43,7 +43,7 @@ export function cleanWork(w) {
   if (!w || typeof w !== "object") return out;
   if (w.jobs && typeof w.jobs === "object") for (const j of JOBS) {
     const s = w.jobs[j.id]; if (!s || typeof s !== "object") continue;
-    out.jobs[j.id] = { n: n0(s.n), served: n0(s.served), xp: n0(s.xp), late: n0(s.late), miss: n0(s.miss) };
+    out.jobs[j.id] = { n: n0(s.n), served: n0(s.served), xp: n0(s.xp), late: n0(s.late), miss: n0(s.miss), ...(n0(s.shells) ? { shells: n0(s.shells) } : {}) };
   }
   const sh = w.shift;
   if (sh && jobById(sh.job) && Number.isFinite(+sh.day) && +sh.day >= 1) out.shift = { job: sh.job, day: Math.floor(+sh.day), asked: n0(sh.asked) };
@@ -113,7 +113,7 @@ export function payFor(work, id, res, lateMin) {
 // extra = ca thêm của buff Ca đôi (song/buff.js): không đụng ca đang hẹn
 export function finishShift(work, id, res, lateMin, extra = false) {
   const before = jobLevel(work, id).level, s = statOf(work, id);
-  const jobs = { ...work.jobs, [id]: { ...s, n: s.n + 1, served: s.served + n0(res.served), xp: s.xp + n0(res.xp), late: s.late + (latePct(lateMin) ? 1 : 0) } };
+  const jobs = { ...work.jobs, [id]: { ...s, n: s.n + 1, served: s.served + n0(res.served), xp: s.xp + n0(res.xp), late: s.late + (latePct(lateMin) ? 1 : 0), ...((s.shells || 0) + n0(res.shells) ? { shells: (s.shells || 0) + n0(res.shells) } : {}) } };   // vỏ sò: quầy nước ép gói B (08/12), dùng vào việc gì chốt sau
   const w2 = { ...work, jobs, shift: extra ? work.shift : null }, after = jobLevel(w2, id).level;
   return { work: w2, up: after > before ? after : 0 };
 }

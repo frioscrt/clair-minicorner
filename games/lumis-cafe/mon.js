@@ -3,7 +3,7 @@
 // Thứ tự cho vào ly không quan trọng, chỉ cần đủ và không thừa.
 // Bánh (plate) lấy thẳng từ tủ kính: chạm tủ là có ngay đĩa bánh, không pha gì thêm.
 
-export const PARTS = ["shot", "milk", "ice", "tea", "cocoa", "mango", "melon"];
+export const PARTS = ["shot", "milk", "ice", "tea", "cocoa", "mango", "melon", "passion"];
 export const PASTRIES = ["croissant", "cake"];
 export const DRINKS = {
   espresso: { cup: "hot", parts: ["shot"], price: 8 },
@@ -19,9 +19,13 @@ export const DRINKS = {
   mango: { cup: "glass", parts: ["mango", "ice"], price: 14 },
   melon: { cup: "glass", parts: ["melon"], price: 12 },
   coconut: { cup: "nut", parts: ["coconut"], price: 12 },
+  // gói B (08/12): mở theo cấp việc ở quầy (nuoc-ep.js juiceMenuAt). pine = dứa nguyên trái, chặt 3 nhát như dừa. Giá TẠM.
+  passion: { cup: "glass", parts: ["passion", "ice"], price: 13 },
+  sunset: { cup: "glass", parts: ["mango", "melon"], price: 16 },
+  pine: { cup: "pine", parts: ["pine"], price: 16 },
 };
 // đồ đựng không pha thêm gì được (lấy ra là xong món)
-export const READY = ["plate", "nut"];
+export const READY = ["plate", "nut", "pine"];
 export const DRINK_IDS = Object.keys(DRINKS);
 export const BASE_MENU = ["espresso", "latte", "iced"];
 // món mở bằng xu (Mốc 2). Mở ở bảng "Mở món mới" trước giờ mở cửa.

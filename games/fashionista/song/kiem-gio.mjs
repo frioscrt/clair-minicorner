@@ -643,6 +643,10 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("làm thêm: muộn 40 phút trừ 10% cả lương lẫn tip", payFor(b.work, "cafe", res, 40).total, 65);
   const f = finishShift(b.work, "cafe", res, 40);
   eq("làm thêm: xong ca ghi số ca, khách, lần muộn, bỏ ca đang giữ", [f.work.jobs.cafe, f.work.shift], [{ n: 1, served: 6, xp: 0, late: 1, miss: 0 }, null]);
+  { // quầy nước ép gói B (08/12): vỏ sò nhặt lúc vắng cộng dồn vào ván, ván cũ / tiệm khác không có trường này
+    const w1 = finishShift(defaultWork(), "juice", { served: 4, shells: 3 }, 0).work, w2 = finishShift(w1, "juice", { served: 5, shells: 2 }, 0).work;
+    eq("làm thêm: vỏ sò quầy nước ép cộng dồn, qua dọn ván vẫn còn", [w2.jobs.juice.shells, cleanWork(JSON.parse(JSON.stringify(w2))).jobs.juice.shells, "shells" in f.work.jobs.cafe], [5, 5, false]);
+  }
   eq("làm thêm: cấp việc quán theo bậc Lumis Café (20 khách lên cấp 2)", [jobLevel({ jobs: { cafe: { served: 19 } } }, "cafe").level, finishShift({ jobs: { cafe: { n: 3, served: 18 } }, shift: null }, "cafe", res, 0).up], [1, 2]);
   eq("làm thêm: cấp 2 lương 75", payFor({ jobs: { cafe: { served: 20 } } }, "cafe", { tips: 0 }, 0).wage, 75);
   eq("làm thêm: tan ca đồng hồ nhảy tới 13:00 (vào sớm hay muộn đều vậy)", [afterShift({ day: 6, min: 500 }, JOBS[0]), afterShift({ day: 6, min: 620 }, JOBS[0])], [{ day: 6, min: 780 }, { day: 6, min: 780 }]);

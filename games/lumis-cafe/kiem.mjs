@@ -7,7 +7,7 @@ import { CORNER, pourMs, waitedWith, tipWith, withBonus } from "./goc.js";
 import { checkCatalog, cornerOf, effects, buy as cbuy, EMPTY } from "../chung/goc-tiem.js";
 import { tr, setLang } from "./chu.js";
 import { BASE_DECOR } from "./quan.js";
-import { levelOf as jLevel, PACE, TIP_STEPS as J_TIPS, JUICE_MENU, fisherOrder, fisherTalk } from "./nuoc-ep.js";
+import { levelOf as jLevel, PACE, TIP_STEPS as J_TIPS, JUICE_MENU, fisherOrder, fisherTalk, juiceMenuAt, blendZone, blendAt, BLEND_MS, tipAfterBlend, pickDeco, decoOk, sunPhase, clockOf, pickJuice, waveAt, pickShell, RARE_SHELLS } from "./nuoc-ep.js";
 
 let pass = 0, fail = 0;
 function eq(name, got, want, expectFail = false) {
@@ -125,6 +125,23 @@ eq("khách quầy chịu chờ lâu hơn quán (25 giây vẫn đủ 3 tim, quá
   eq("quầy nước ép: cùng số khách mà ca dài hơn quán, hàng tối đa 2", [j.t > c.t * 1.3, j.mx <= 2], [true, true]);
 }
 eq("ông Fisher: ca đầu gọi sinh tố xoài, chuyện xoay vòng theo ca", [fisherOrder(0), fisherOrder(1), fisherTalk(0, 4), fisherTalk(5, 4)], ["mango", "melon", 0, 1]);
+// ---------- quầy nước ép gói B (08/12): máy xay, món theo cấp, đồ trang trí, nắng về trưa, sóng đẹp, vỏ sò ----------
+eq("món quầy theo cấp việc: 3 → 4 → 5 → 6 → 6", [1, 2, 3, 4, 5].map((l) => juiceMenuAt(l).length), [3, 4, 5, 6, 6]);
+eq("món mới: chanh dây = ly cao + chanh dây + đá · Hoàng hôn = xoài + dưa hấu · dứa chặt xong là món", [drinkOf(make("glass", "ice", "passion")), drinkOf(make("glass", "melon", "mango")), drinkOf({ cup: "pine", parts: ["pine"] }), drinkOf({ cup: "pine", parts: [] })], ["passion", "sunset", "pine", null]);
+eq("dừa / dứa chưa chặt xong chưa ra món, không cho gì thêm vào được", [drinkOf({ cup: "nut", parts: [] }), addPart({ cup: "pine", parts: [] }, "ice").why], [null, "plate"]);
+eq("món mới không lọt vào thực đơn quán Mira", menuOf(["choco", "milktea", "case"]).some((id) => ["passion", "sunset", "pine"].includes(id)), false);
+eq("máy xay: thả sớm = chưa xay, rồi lợn cợn / mịn / loãng; giữ quá lâu vẫn là loãng", [0.05, 0.2, 0.5, 0.9].map(blendZone).concat(blendZone(blendAt(BLEND_MS * 3))), [null, "chunky", "smooth", "runny", "runny"]);
+eq("xay chưa mịn chỉ bớt 1 tim, không âm", [tipAfterBlend(3, 0), tipAfterBlend(3, 2), tipAfterBlend(0, 1)], [3, 2, 0]);
+{ const r = rng(5), n1 = Array.from({ length: 200 }, () => pickDeco(r, 1)).filter(Boolean).length, r2 = rng(5), d = Array.from({ length: 400 }, () => pickDeco(r2, 2)), k = d.filter(Boolean).length;
+  eq("đồ trang trí: cấp 1 không ai đòi; cấp 2 khoảng 40% khách đòi", [n1, k > 120 && k < 200], [0, true]); }
+eq("đồ trang trí: khách không đòi thì ly có hay không đều nhận; khách đòi thì phải đúng thứ", [decoOk(null, "lime"), decoOk("mint", "mint"), decoOk("mint", null), decoOk("mint", "lime")], [true, true, false, false]);
+eq("nắng: 6 khách chia 3 khúc, giờ chạy 9:00 → 12:00", [[0, 1, 2, 3, 4, 5, 6].map((a) => sunPhase(a, 6)), clockOf(0, 6), clockOf(3, 6), clockOf(6, 6)], [[0, 0, 1, 1, 2, 2, 2], 540, 630, 720]);
+{ const cnt = (ph) => { const r = rng(9); let n = 0; for (let i = 0; i < 3000; i++) if (["mango", "passion"].includes(pickJuice(r, juiceMenuAt(4), ph))) n++; return n / 3000; };
+  eq("về trưa khách gọi món có đá nhiều hơn (khoảng 1/3 → 1/2)", [cnt(0) < 0.4, cnt(2) > 0.45], [true, true]); }
+eq("đợt sóng đẹp ở giữa ca", [waveAt(4), waveAt(7), waveAt(2)], [2, 4, 2]);
+{ const r = rng(11), all = Array.from({ length: 800 }, () => pickShell(r)), rare = all.filter((k) => RARE_SHELLS.includes(k)).length;
+  eq("vỏ sò: khoảng 1/8 là vỏ hiếm", rare > 60 && rare < 140, true); }
+eq("CA CỐ Ý SAI: Hoàng hôn thiếu dưa hấu mà vẫn ra món", drinkOf(make("glass", "mango")), "sunset", true);
 // ca cố ý sai: latte mà thiếu sữa thì KHÔNG được ra latte
 eq("CA CỐ Ý SAI", drinkOf(make("hot", "shot")), "latte", true);
 

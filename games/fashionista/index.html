@@ -3585,7 +3585,7 @@ function endShift(res) {
   const nl = fin.up ? jobLevel(work, id) : null;
   const K = (k) => (tr(k + "K") || {})[id] || tr(k);   // dòng riêng của tiệm (Sparkle: quảng cáo, thưởng) hoặc dòng chung
   sheet(`<div class="ttl px">${tr("payT")}</div><h3>${tr("payH", { shop: shopN(id) })}</h3>${extraEnd ? `<p>${ic("bshift")} ${tr("payExtra")}</p>` : ""}
-    <div class="pay"><span>${K("payServed")}</span><b>${res.served | 0}</b>${res.stars != null ? `<span>${tr("payStars")}</span><b>${res.stars | 0} ★</b>` : ""}<span>${tr("payWage", { l: lv0 })}</span><b>${pay.wage}</b><span>${K("payTips")}</span><b>${pay.tips}</b>
+    <div class="pay"><span>${K("payServed")}</span><b>${res.served | 0}</b>${res.shells ? `<span>${tr("payShells")}</span><b>${res.shells | 0}</b>` : ""}${res.stars != null ? `<span>${tr("payStars")}</span><b>${res.stars | 0} ★</b>` : ""}<span>${tr("payWage", { l: lv0 })}</span><b>${pay.wage}</b><span>${K("payTips")}</span><b>${pay.tips}</b>
     ${pay.pct ? `<span class="cut">${tr("payLate", { p: pay.pct })}</span><b class="cut">−${pay.cut}</b>` : ""}
     <span class="tot">${tr("payTotal")}</span><b class="tot"><span class="coin-i"></span> ${pay.total}</b></div>
     <p>${tr("payFans", { n: fans })}${nl ? `<br>▲ ${K("payUp").replace("{l}", nl.level).replace("{n}", nl.guests ?? nl.pairs).replace("{w}", wageOf(job, nl.level))}` : ""}</p>

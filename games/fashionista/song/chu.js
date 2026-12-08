@@ -358,7 +358,7 @@ const en = {
   shiftGrace: "{m} min late, still inside the 15-minute grace.", shiftLate: "{m} min late: {p}% off this shift's coins.",
   shiftGo: "Start shift", shiftLater: "Later", shiftEarly: "The shift starts at {t}. Way too early, let's walk around first.",
   shiftTime: "Clock jumps to {t} after the shift.",
-  payT: "Clock out", payH: "Shift done at {shop}!", payServed: "Customers served", payWage: "Wage (job level {l})", payTips: "Tips", payLate: "Late −{p}%",
+  payT: "Clock out", payH: "Shift done at {shop}!", payServed: "Customers served", payShells: "Shells picked up", payWage: "Wage (job level {l})", payTips: "Tips", payLate: "Late −{p}%",
   payTotal: "You get", payFans: "+{n} followers", payUp: "Job level {l}! {n} customers a shift, {w} coins wage.",
   // phiên 3.3c PR 3: dòng riêng từng tiệm trên tấm Tan ca (không có thì dùng dòng chung ở trên)
   payServedK: { sparkle: "Ads shot" }, payTipsK: { sparkle: "Ad bonus" }, payStars: "Stars from customers",
@@ -722,7 +722,7 @@ const vi = {
   shiftGrace: "Muộn {m} phút, vẫn trong 15 phút cho phép.", shiftLate: "Muộn {m} phút: trừ {p}% xu của ca này.",
   shiftGo: "Vào ca", shiftLater: "Để sau", shiftEarly: "Ca bắt đầu lúc {t}. Còn sớm quá, đi dạo chút đã.",
   shiftTime: "Xong ca đồng hồ nhảy tới {t}.",
-  payT: "Tan ca", payH: "Xong ca ở {shop}!", payServed: "Khách đã phục vụ", payWage: "Lương ca (cấp việc {l})", payTips: "Tip", payLate: "Đi muộn −{p}%",
+  payT: "Tan ca", payH: "Xong ca ở {shop}!", payServed: "Khách đã phục vụ", payShells: "Vỏ sò nhặt được", payWage: "Lương ca (cấp việc {l})", payTips: "Tip", payLate: "Đi muộn −{p}%",
   payTotal: "Nhận về", payFans: "+{n} follower", payUp: "Lên cấp việc {l}! Mỗi ca {n} khách, lương {w} xu.",
   payServedK: { sparkle: "Quảng cáo đã chụp" }, payTipsK: { sparkle: "Thưởng quảng cáo" }, payStars: "Sao khách cho",
   payUpK: { sparkle: "Lên cấp việc {l}! Mỗi màn quảng cáo {n} cặp thẻ, lương {w} xu." },
