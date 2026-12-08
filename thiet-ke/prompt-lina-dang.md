@@ -8,7 +8,7 @@ Hai tờ, mỗi tờ một tin nhắn, gửi cùng một cuộc trò chuyện đ
 
 Nhận ảnh về thì soát nhanh: viền có đen không, có chỗ mờ/chuyển màu mịn không, mặt có giữ giống Lina không, có lỡ vẽ Lina quay nghiêng hay quay lưng không, tay chân có thừa thiếu ngón/chân không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project.
 
-**Khi vẽ lại:** ảnh AI không đưa thẳng vào game. Tớ vẽ lại bằng code: đi bộ trước, pose sau, mỗi phần một phiên, có ảnh động để cậu duyệt.
+**Khi vẽ lại:** tớ vẽ lại bằng code: đi bộ trước, pose sau, mỗi phần một phiên, có ảnh động để cậu duyệt.
 
 ---
 

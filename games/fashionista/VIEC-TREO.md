@@ -203,7 +203,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ### Kho đồ (chốt 05/12)
 
-- **Vẽ hết khoảng 500 món** theo 9 tấm hình tham khảo Clair nhờ ChatGPT vẽ (lưu ở `tham-khao/`, bản gốc cỡ lớn ở thư mục dự án `fashionista/tham-khao/`). Claude nhìn hình rồi **tự vẽ lại bằng code** theo nét của Lina. Hình AI không đưa thẳng vào game.
+- **Vẽ hết khoảng 500 món** theo 9 tấm hình tham khảo Clair nhờ ChatGPT vẽ (lưu ở `tham-khao/`, bản gốc cỡ lớn ở thư mục dự án `fashionista/tham-khao/`). Claude nhìn hình rồi **tự vẽ lại bằng code** theo nét của Lina.
 - Mỗi món có: mã, tên tiếng Anh, nhóm, ô mặc, độ hiếm (thường / hiếm / rất hiếm), style (vintage, y2k, công sở, boho, dễ thương, sang trọng, theo chủ đề…), và hợp đề nào. Ghi đủ để sau gắn vào cơ chế nào cũng lấy ra dùng ngay, không phải vẽ lại.
 - Món quá nhỏ (khuyên tai, nhẫn, vòng tay) thì **vẽ to hẳn lên**, không bỏ.
 - Họa tiết nhỏ (ren, chấm bi nhỏ, lưới) sẽ thành mảng trơn hoặc chấm thưa; sọc to, caro to thì giữ.
@@ -479,7 +479,6 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Dáng chibi hẳn (~2,4 đầu) và giữ dáng cũ chỉ đổi mặt: Clair chọn nửa chibi.
 - 05/12 · Cách nhận đồ số 4 "bán lại đồ không cần lấy tiền" và số 11 "đổi đồ với NPC": Clair không chọn.
 - 05/12 · Chỉ vẽ 40–50 món cơ bản (cách A) hoặc chỉ vẽ món Clair khoanh (cách B): Clair chọn vẽ hết để lưu sẵn.
-- 05/12 · Nhờ AI vẽ hình rồi đưa thẳng vào game: không làm. AI chỉ vẽ hình tham khảo.
 
 ## Đã xong
 - [x] 07/12 · Mã quà: app "Quà" trên điện thoại + nút Mã quà trong Menu. Mỗi mã một lần mỗi ván, hạn theo ngày thật. Danh mục mã ở `song/ma-qua.js` (chỉ lưu băm), tạo dòng mới bằng `games/chung/tao-ma-qua.html`. 2 mã mẫu CHAOLINA, NOEL2026 (quà tạm, chờ Clair). Món đã có thì bù 100 xu (tạm).

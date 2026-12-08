@@ -2,7 +2,7 @@
 
 Thay emoji trên xe đẩy và khay (Gội, Cắt, Uốn/Duỗi, Nhuộm, Sấy, Búi/Tết, Kẹp nơ, Gỡ ra, hai chai dầu gội, ổ khoá). Một tờ, dán cả khung vào ChatGPT. Luật vẽ chung đã ghép sẵn ở cuối.
 
-Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, icon nhỏ còn nhìn ra là gì không. Lỗi thì nhắn ChatGPT sửa đúng icon đó. Ảnh đạt thì gửi tớ, tớ vẽ lại bằng code (ảnh AI không đưa thẳng vào game).
+Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, icon nhỏ còn nhìn ra là gì không. Lỗi thì nhắn ChatGPT sửa đúng icon đó. Ảnh đạt thì gửi tớ, tớ vẽ lại bằng code.
 
 ```
 Draw one reference sheet titled "Lumi Curl — Salon Tool Icons (Pixel)". These are small icons for the tool buttons of a cute hair-salon game. Each icon is a single object, front or 3/4 view, centered on a transparent-looking light card, designed for a 16 x 16 pixel sprite (show each one large, with clearly visible square pixels, plus a tiny actual-size copy under it). All icons share the same visual weight so they look like one set.

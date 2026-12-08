@@ -4,7 +4,7 @@ Innex, Đăng bài (máy ảnh) và Tin nhắn lấy luôn ô icon pixel đã v�
 
 Dán cả khung vào ChatGPT, đính kèm ảnh `your-idol/tham-khao/2-icon-app.png` (hoặc ảnh chụp điện thoại Your Idol) để ChatGPT vẽ cùng kiểu ô kẹo.
 
-Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, thu nhỏ còn nhìn ra là gì không. Lỗi thì nhắn ChatGPT sửa đúng ô đó. Đạt thì gửi tớ, tớ vẽ lại bằng code (ảnh AI không đưa thẳng vào game).
+Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, thu nhỏ còn nhìn ra là gì không. Lỗi thì nhắn ChatGPT sửa đúng ô đó. Đạt thì gửi tớ, tớ vẽ lại bằng code.
 
 ```
 Draw one reference sheet titled "Fashionista — Phone App Icons (Pixel)". These are app icons on the home screen of a cute pastel smartphone in a fashion life-sim game. Match the attached icon sheet exactly in style: each icon is a rounded-square "candy" tile (light top lip, body color, darker bottom lip, colored outline, a small highlight at the top-left), with a simple cream-white symbol inside taking about 70% of the tile. Design for a 30 x 30 pixel tile with a 20 x 20 symbol. Show each tile large with clearly visible square pixels, plus a tiny actual-size copy under it.

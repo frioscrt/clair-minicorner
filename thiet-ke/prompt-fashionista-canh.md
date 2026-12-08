@@ -8,7 +8,7 @@ Thứ tự nên làm: Tờ 4 → 5 (căn hộ là cảnh cậu nhìn nhiều nh�
 
 Nhận ảnh về thì soát nhanh: viền có đen không, có chỗ mờ/chuyển màu mịn không, chữ trên bảng hiệu có sai không (LUMI BOUTIQUE, LUMIS CAFE, LUMI HOME, LUMI RUNWAY, MAPLE HOUSE), có lỡ vẽ người không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project.
 
-**Khi vẽ lại:** ảnh AI không đưa thẳng vào game. Tớ vẽ lại bằng code, mỗi phiên một tờ. Bản cũ giữ nguyên, không xoá; mỗi cảnh có ảnh trước / sau đặt cạnh nhau để cậu chọn giữ bản nào cho từng cảnh.
+**Khi vẽ lại:** tớ vẽ lại bằng code, mỗi phiên một tờ. Bản cũ giữ nguyên, không xoá; mỗi cảnh có ảnh trước / sau đặt cạnh nhau để cậu chọn giữ bản nào cho từng cảnh.
 
 ---
 

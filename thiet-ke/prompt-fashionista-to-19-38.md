@@ -6,7 +6,7 @@ Viết 07/12/2026, theo `games/fashionista/LO-TRINH.md` (Đợt 4–9 + phần c
 
 **Tờ nhân vật (19–25) phải đính kèm ảnh Lina** (`lina-hien-tai.png`, nằm cùng thư mục với file này). Mọi NPC trong game đều mặc được 514 món đồ của Lina, nên NPC phải giữ đúng thân hình và tỉ lệ của Lina; cái làm họ khác Lina là mặt (mắt, mày, mi, nốt ruồi, tàn nhang), kiểu tóc, màu da, và món đồ "ruột" luôn đeo. Prompt đã dặn sẵn điều này.
 
-**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ có sai không, NPC có lỡ to/nhỏ hơn Lina hay quay nghiêng không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project. Ảnh AI không đưa thẳng vào game: tớ vẽ lại bằng code, mỗi tờ một phiên, giữ bản cũ để cậu chọn.
+**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ có sai không, NPC có lỡ to/nhỏ hơn Lina hay quay nghiêng không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong project. Tớ vẽ lại bằng code, mỗi tờ một phiên, giữ bản cũ để cậu chọn.
 
 **Tên trong prompt:** nhiều tên còn là tên tạm tớ đặt (Sienna, Celeste, Nova, Roxy, Momo, Odette, Marisol, Kiki, Ivy, Yena, Daizy, Audrey, Willow…). Tên chỉ là nhãn dưới hình, đổi tên sau không cần vẽ lại.
 

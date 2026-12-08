@@ -2,7 +2,7 @@
 
 Thay emoji 👥 📱 và đồng xu tròn tô màu ở thanh trên cùng (và mọi chỗ có đồng xu, số follower). Hàng 2 là các emoji khác còn trong game (giỏ, quà, máy ảnh, nói chuyện, ổ khoá); cậu chưa muốn đổi thì xoá hàng 2 trước khi gửi. Một tờ, dán cả khung vào ChatGPT, đính kèm ảnh chụp thanh trên cậu vừa gửi tớ để ChatGPT thấy cỡ nút.
 
-Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, icon nhỏ còn nhìn ra là gì không. Lỗi thì nhắn ChatGPT sửa đúng icon đó. Ảnh đạt thì gửi tớ, tớ vẽ lại bằng code thành icon 16 × 16 (ảnh AI không đưa thẳng vào game).
+Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, icon nhỏ còn nhìn ra là gì không. Lỗi thì nhắn ChatGPT sửa đúng icon đó. Ảnh đạt thì gửi tớ, tớ vẽ lại bằng code thành icon 16 × 16.
 
 ```
 Draw one reference sheet titled "Fashionista — Top Bar Icons (Pixel)". These are small icons for the top bar of a cute fashion life-sim game (the attached screenshot shows the current bar: a coin counter, a follower counter with level, and a phone button). Each icon is a single object, front or 3/4 view, centered on a light card, designed for a 16 x 16 pixel sprite (show each one large, with clearly visible square pixels, plus a tiny actual-size copy under it). All icons share the same visual weight so they look like one set.

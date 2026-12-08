@@ -33,7 +33,7 @@ Coral (tờ 45), quầy nước ép ngoài phố + cảnh nhìn gần (tờ 46),
 - Tờ 51 có 6 khách nữ (thân hình Lina) và 3 khách nam (thân hình nam). Thân hình nam đang làm ở thread riêng, nên gửi tờ 51 sau khi có tờ thân nam và đính kèm nó. Chưa có thì xoá hàng "Male customers" rồi gửi phần nữ trước.
 - Món mới, tên món là tạm tớ đặt: Passion Fruit Cooler (chanh dây), Sunset Smoothie (xoài + dưa hấu hai lớp), Pineapple Boat (dứa nguyên trái). Cậu muốn món khác thì sửa dòng món trước khi gửi.
 
-**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ có sai không, đồ có lỡ to quá so với ly không, tờ 49, 50, 52 có lỡ vẽ người không (trừ Coral ở tờ 52). Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong thread. Ảnh AI không đưa thẳng vào game: tớ vẽ lại bằng code.
+**Soát khi nhận ảnh:** viền có đen không, có chỗ mờ hay chuyển màu mịn không, chữ có sai không, đồ có lỡ to quá so với ly không, tờ 49, 50, 52 có lỡ vẽ người không (trừ Coral ở tờ 52). Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong thread. Tớ vẽ lại bằng code.
 
 ---
 

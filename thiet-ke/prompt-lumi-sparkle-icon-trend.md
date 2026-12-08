@@ -2,7 +2,7 @@
 
 Thay emoji trên bảng trend, trên nhãn món ở kệ quiz, tim lượt sai và dấu đúng/sai. Tất cả 21 icon, chia **hai tờ** cho ChatGPT khỏi vẽ ẩu: tờ 1 là 9 nhãn style, tờ 2 là 9 nhãn dịp + 3 icon phụ. Dán từng khung vào ChatGPT (mỗi tờ một lượt). Luật vẽ chung đã ghép sẵn trong khung.
 
-Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, icon nhỏ còn nhìn ra là gì không, hai icon nào giống nhau quá không (vd Cute và Concert cùng là nơ). Lỗi thì nhắn ChatGPT sửa đúng icon đó. Ảnh đạt thì gửi tớ, tớ vẽ lại bằng code 16 × 16 (ảnh AI không đưa thẳng vào game).
+Nhận ảnh về thì soát: viền có đen không, có chỗ mờ/chuyển màu không, icon nhỏ còn nhìn ra là gì không, hai icon nào giống nhau quá không (vd Cute và Concert cùng là nơ). Lỗi thì nhắn ChatGPT sửa đúng icon đó. Ảnh đạt thì gửi tớ, tớ vẽ lại bằng code 16 × 16.
 
 ## Tờ 1: 9 nhãn style
 
