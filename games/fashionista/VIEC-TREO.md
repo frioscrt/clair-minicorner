@@ -6,10 +6,10 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
-- [ ] **Set Comfy Move: Lina đi góc nghiêng (Clair đưa ra 09/12).** Set mặc định nằm sẵn đầu tab My closet, mô tả "Mặc để di chuyển thoải mái hơn", chỉ chọn theo cả bộ: mặc đúng cả bộ thì Lina đi bằng hình riêng (góc thẳng, ngang phải, ngang trái), mặc đồ khác vẫn đi như cũ. Bộ: tóc mặc định (dài thẳng + băng đô xanh), áo raglan trắng tay hồng, short thể thao navy, tất trắng, giày chạy xanh nhạt.
-  - **09/12 đã dựng:** `bo-di-chuyen.js` (bộ đồ, `isMoveSet`, `wearMoveSet`, chỗ cắm hình `MOVE_ART`), thẻ set trong My closet, `di-bo.js` tự dùng hình của set khi có.
-  - **Clair chốt:** không tự vẽ góc nghiêng bằng code, lấy ref ChatGPT. Prompt 3 tờ ở `thiet-ke/prompt-lina-bo-di-chuyen.md`, ảnh gửi kèm `thiet-ke/bo-di-chuyen/lina-bo-di-chuyen-mat-truoc.png`.
-  - **Chờ:** Clair gửi tờ ref → Claude đưa qua `thiet-ke/pixel-hoa/`, điền `MOVE_ART` (8 khung đi, 6 khung chạy, trái soi gương hoặc vẽ riêng).
+- [ ] **Set Comfy Move: Lina đi góc nghiêng (Clair đưa ra 09/12).** Set mặc định để sẵn đầu tab My closet, mô tả "Mặc để di chuyển thoải mái hơn", chỉ chọn theo cả bộ: mặc đúng cả bộ thì Lina đi bằng hình riêng (góc thẳng, ngang phải, ngang trái), mặc đồ khác vẫn đi như cũ.
+  - **Clair chốt 09/12:** tóc mặc định (dài thẳng + băng đô xanh); đồ do ChatGPT tự thiết kế, Y2K hoặc casual để đi làm, đi phiêu lưu (không lấy món có sẵn trong kho, đồng phục không hợp tình huống); không tự vẽ góc nghiêng bằng code mà lấy ref.
+  - **09/12 đã dựng đường đi:** `bo-di-chuyen.js` (bộ đồ, `isMoveSet`, `wearMoveSet`, chỗ cắm hình `MOVE_ART`, `MOVE_READY`), thẻ set trong My closet (ẩn tới khi `MOVE_READY`), `di-bo.js` tự dùng hình của set khi có. `MOVE_SET.parts` đang để tạm món có sẵn.
+  - **Chờ Clair:** gửi ChatGPT theo `thiet-ke/prompt-lina-bo-di-chuyen.md` (Tờ 0 thiết kế 4 bộ → chọn 1 → Tờ 1–3), kèm `thiet-ke/bo-di-chuyen/lina-mac-dinh.png`. Có ref thì Claude làm theo mục "Sau khi có ref" trong file prompt.
 
 - [ ] **Vẽ lại cả 48 biểu cảm Lina bằng dây chuyền ảnh → pixel (Clair chốt 09/12).** Bộ cũ (05/12, `bieu-cam.js`) Claude tự ghép từ mảnh nhìn bảng nhỏ `tham-khao/bieu-cam.png`, mỗi mặt chỉ vài ô nên không giống. Cách làm:
   - **Bước 0, Clair:** gửi ChatGPT 4 tờ (12 mặt/tờ, theo 4 nhóm Basic / Positive / Negative / Situational), prompt ở `thiet-ke/prompt-lina-bieu-cam-moi.md`, kèm ảnh mặt Lina hiện tại `thiet-ke/bieu-cam-moi/mat-lina-hien-tai.png` (52 × 62 ô, phóng 10 lần; vùng x 10–61, y 4–65 trên khung 72 × 144). Tờ đạt lưu ở `tham-khao/bieu-cam-moi/`.

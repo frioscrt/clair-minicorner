@@ -2,11 +2,17 @@
 // Chỉ chọn theo cả bộ: mặc đúng cả bộ (đúng món, đúng màu) thì Lina dùng hình đi riêng (góc thẳng, ngang phải, ngang trái);
 // đổi bất kỳ món nào hay màu món nào thì về cách đi bộ thường (di-bo.js).
 // Màu da, màu mắt, màu tóc vẫn theo người chơi; tóc là tóc mặc định của Lina (dài thẳng + băng đô xanh, Clair dặn 09/12).
+// Đồ do ChatGPT thiết kế (Y2K / casual để đi làm, đi phiêu lưu), không lấy món có sẵn trong kho (Clair chốt 09/12).
 //
-// Hình góc nghiêng KHÔNG tự vẽ bằng code (Clair chốt 09/12): lấy tờ ref ChatGPT theo prompt
-// thiet-ke/prompt-lina-bo-di-chuyen.md, đưa qua dây chuyền thiet-ke/pixel-hoa/, rồi điền vào MOVE_ART bên dưới.
-// Khi MOVE_ART còn trống, mặc bộ này vẫn đi như cũ.
+// Hình KHÔNG tự vẽ bằng code (Clair chốt 09/12): lấy tờ ref ChatGPT theo prompt
+// thiet-ke/prompt-lina-bo-di-chuyen.md, đưa qua dây chuyền thiet-ke/pixel-hoa/:
+//  - góc thẳng: các món của bộ thành món mới của set, điền vào MOVE_SET.parts (đứng yên, chụp ảnh, chấm điểm vẫn vẽ bằng drawLina);
+//  - góc nghiêng: khung đi / chạy điền vào MOVE_ART.
+// Chưa có hình thì MOVE_READY = false: thẻ set không hiện trong tủ.
 
+export const MOVE_READY = false;
+
+// parts: TẠM bằng món có sẵn để dựng đường đi; thay bằng món của bộ ChatGPT thiết kế khi có ref
 export const MOVE_SET = {
   id: "comfyMove",
   parts: {

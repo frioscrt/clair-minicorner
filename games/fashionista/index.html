@@ -707,7 +707,7 @@ import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
 import { drawLina, drawItem, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
-import { isMoveSet, wearMoveSet } from "./bo-di-chuyen.js";
+import { isMoveSet, wearMoveSet, MOVE_READY } from "./bo-di-chuyen.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
@@ -3265,11 +3265,11 @@ function renderCloset() {
   if (tab !== "closet" || $("dress").hidden) return;
   const box = $("colors"); box.classList.add("looks");
   // set Comfy Move (bo-di-chuyen.js) luôn nằm đầu tủ, không xoá được; chỉ mặc theo cả bộ
-  const kit = `<button class="look kit" data-kit="move" aria-pressed="${isMoveSet(look)}" aria-label="${tr("moveSet")}"><canvas></canvas><b>${tr("moveSet")}</b><small>${tr("moveSetNote")}</small></button>`;
-  if (!closet.length) { box.innerHTML = kit + `<p class="empty">${tr("closetEmpty")}</p>`; paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet"); return; }
+  const kit = !MOVE_READY ? "" : `<button class="look kit" data-kit="move" aria-pressed="${isMoveSet(look)}" aria-label="${tr("moveSet")}"><canvas></canvas><b>${tr("moveSet")}</b><small>${tr("moveSetNote")}</small></button>`;
+  if (!closet.length) { box.innerHTML = kit + `<p class="empty">${tr("closetEmpty")}</p>`; if (kit) paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet"); return; }
   box.innerHTML = kit + closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="${tr("wearLook", { n: i + 1 })}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="${tr("delLook", { n: i + 1 })}">×</span></button>`).join("");
   dropJobs("closet");
-  paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet");
+  if (kit) paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet");
   box.querySelectorAll(".look[data-l]").forEach((b, i) => paintLater(b.querySelector("canvas"), closet[i], [6, 0, 60, 144], "closet"));
 }
 $("save").addEventListener("click", () => {
