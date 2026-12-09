@@ -56,6 +56,30 @@ function cover(g, img, week) {
   }, { M: 3, drop: true }));
 }
 
+// C6.2 phiên B (09/12): bìa LUMI số "SIGNATURE" cho cảnh kết Chapter 6 (song/ket-6.js), cùng khuôn bìa trên (nền hồng, chữ LUMI to,
+// Lina giữa bìa) theo tờ 70 khung 3: vòm oải hương sau lưng, hải đăng nhỏ bên trái, dải chữ SIGNATURE to ngang chân bìa.
+// img: hình Lina 72×144 (mặc đầm Hải Đăng). Bìa 160 × 186, vẽ ở (x, y) có bóng đổ.
+export const SIG_W = 160, SIG_H = 186;
+export function drawSignatureCover(g, x, y, img) {
+  at(g, x, y, () => put(g, SIG_W, SIG_H, (t) => {
+    box(t, 0, 0, SIG_W, SIG_H, ramp("#ff9fb8")); box(t, 4, 4, SIG_W - 8, SIG_H - 8, ramp(PINK));
+    for (let yy = 40; yy < 176; yy += 12) for (let xx = 10 + (yy % 24 ? 6 : 0); xx < 150; xx += 12) P(t, xx, yy, "#ffd6e2");
+    const w = pixWidth("LUMI", 6); pixText(t, "LUMI", 81 - (w >> 1), 10, ramp(HOT).dd, 6); pixText(t, "LUMI", 80 - (w >> 1), 9, CREAM, 6);
+    // vòm oải hương sau lưng Lina
+    E(t, 80, 76, 36, 24, "#f4eaff"); R(t, 44, 76, 72, 70, "#f4eaff"); E(t, 80, 76, 33, 21, "#ece0ff"); R(t, 47, 76, 66, 70, "#ece0ff");
+    // hải đăng nhỏ bên trái vòm: thân sọc trắng đỏ, đèn vàng, tia nêm sáng đặc
+    const lx = 26; for (let j = 0; j < 40; j++) { const ww = 6 + Math.round(j / 40 * 4); R(t, lx - (ww >> 1), 74 + j, ww, 1, Math.floor(j / 8) % 2 ? "#e8706a" : "#fdfaff"); }
+    R(t, lx - 4, 68, 8, 6, "#fff1a8"); R(t, lx - 5, 66, 10, 2, "#a04a6a"); P(t, lx, 64, "#a04a6a");
+    for (let i = 0; i < 12; i += 2) R(t, lx + 5 + i, 70 - (i >> 2), 2, 2 + (i >> 1), "#fff6c8");
+    if (img) t.drawImage(img, 80 - 36, 178 - 144);   // như bìa cũ: chân Lina khuất sau dải chữ
+    for (const [sx, sy, s, c] of [[22, 50, 3, CREAM], [138, 52, 3, GOLD], [140, 96, 2, CREAM], [122, 126, 2, GOLD]]) { R(t, sx, sy - s, 1, 2 * s + 1, c); R(t, sx - s, sy, 2 * s + 1, 1, c); P(t, sx, sy, "#ffffff"); }
+    // dải chữ SIGNATURE ngang chân bìa
+    box(t, 6, 150, SIG_W - 12, 30, ramp(HOT));
+    const sw = pixWidth("SIGNATURE", 3); pixText(t, "SIGNATURE", 81 - (sw >> 1), 159, ramp(HOT).dd, 3); pixText(t, "SIGNATURE", 80 - (sw >> 1), 158, CREAM, 3);
+    heart(t, 136, 136, 3, HOT, CREAM);
+  }, { M: 3, drop: true }));
+}
+
 // vẽ một khung hình của cảnh; img: hình Lina 72×144; t: mili giây từ lúc mở cảnh
 // ver: "new" = bản vẽ lại theo tờ 18 (song/bia-tap-chi-moi.js), "old" = bản cũ bên dưới (chọn ở Menu > Hình cảnh)
 export function drawCoverScene(g, img, week, t, ver = artOf("fw")) {

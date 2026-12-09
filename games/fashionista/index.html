@@ -764,6 +764,8 @@ import "./song/chu-mo-dau-5.js";   // 09/12 C5.2: chữ cảnh mở đầu Chapt
 import { drawOpening5, lineAt as lineAt5, T_TITLE as T_TITLE5, T_STOP as T_STOP5, warmOpening5 } from "./song/mo-dau-5.js";   // 09/12 C5.2
 import "./song/chu-mo-dau-6.js";   // 09/12 C6.2: chữ cảnh mở đầu Chapter 6
 import { drawOpening6, lineAt as lineAt6, T_TITLE as T_TITLE6, T_STOP as T_STOP6, warmOpening6 } from "./song/mo-dau-6.js";   // 09/12 C6.2
+import "./song/chu-ket-6.js";   // 09/12 C6.2 phiên B: chữ cảnh kết Chapter 6
+import { drawEnding6, lineAt as endLineAt6, T_END as T_END6, warmEnding6 } from "./song/ket-6.js";   // 09/12 C6.2 phiên B (chưa nối vào chuỗi, Đoạn 9 thuộc C6.3)
 import { drawOpening2, lineAt as lineAt2, T_TITLE as T_TITLE2, T_STOP as T_STOP2, warmOpening2 } from "./song/mo-dau-2.js";
 import { drawOpening3, lineAt as lineAt3, T_TITLE as T_TITLE3, T_STOP as T_STOP3, warmOpening3, juiceBack, juiceFront, coralApron } from "./song/mo-dau-3.js";   // 08/12 C3.2   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
 import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily } from "./song/nhiem-vu.js";
@@ -5825,6 +5827,42 @@ function playIntro(done, fresh = false, n = 1) {
     if (me.titled && performance.now() - me.t0 > O.T_TITLE * 1000 + 800) { sfx("tap"); endIntro(); }
   };
 }
+// C6.2 phiên B: cảnh kết Chapter 6 (song/ket-6.js), ~34 giây, 3 dòng kể, không có tấm bảng (tấm "Hết Chapter 6" là playEndCard sau thoại Đoạn 9).
+// Chưa nối vào chuỗi: Đoạn 9 thuộc C6.3. Chạy thử: window.__fashionista.playEnding6() trong bảng điều khiển trình duyệt.
+// Nhạc tạm "dem" (đêm), chờ Clair chọn.
+function playEnding6(done) {
+  const el = $("intro"), cv = $("introCv"), g = cv.getContext("2d");
+  const size = () => {
+    const r = el.getBoundingClientRect(), W = Math.max(260, Math.min(460, Math.round(INTRO_H * (r.width || innerWidth) / (r.height || innerHeight || 1))));
+    if (cv.width !== W) { cv.width = W; cv.height = INTRO_H; }
+  };
+  el.hidden = false; clock.hold("intro"); $("hint").hidden = true;
+  $("introSkip").textContent = tr("introSkip"); $("introSkip").hidden = false;
+  const ttl = $("introTitle"), ln = $("introLine"), tap = $("introTap"), lines = tr("end6Lines");
+  ttl.classList.remove("on"); ln.classList.remove("on"); ln.textContent = ""; for (const k of ["c2", "c3", "c4", "c5"]) el.classList.remove(k); el.classList.add("c6");
+  const me = { t0: null, shown: -1, done, fresh: false, song: "dem" };
+  warmEnding6(look);
+  intro = me;
+  const wait = !(navigator.userActivation && navigator.userActivation.hasBeenActive);
+  tap.hidden = !wait; tap.textContent = tr("introStart");
+  if (!wait) me.t0 = performance.now();
+  size();
+  const step = (now) => {
+    if (intro !== me) return;
+    size();
+    const t = me.t0 == null ? 0 : (now - me.t0) / 1000;
+    drawEnding6(g, cv.width, t);
+    const i = me.t0 == null ? -1 : endLineAt6(t);
+    if (i !== me.shown) { me.shown = i; if (i >= 0) { ln.textContent = lines[i]; ln.classList.add("on"); } else ln.classList.remove("on"); }
+    if (t >= T_END6) { endIntro(); return; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  el.onclick = (e) => {
+    if (e.target.id === "introSkip") { sfx("tap"); endIntro(); return; }
+    if (me.t0 == null) { me.t0 = performance.now(); tap.hidden = true; }
+  };
+}
 function endIntro(silent) {
   const me = intro; if (!me) return;
   intro = null; $("intro").hidden = true; clock.release("intro"); $("hint").hidden = false;
@@ -5933,7 +5971,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
