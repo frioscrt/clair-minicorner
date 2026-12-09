@@ -39,6 +39,7 @@ export function vexStreak(buf, w, put) {
 //   · "c4meet": đang làm Đoạn 2 Chapter 4 · "ch3fubuki": đã xong Chapter 3 và đã quen Fubuki.
 //   · "c4shoot": đang chờ chụp cho Maison Pearl (Chapter 4 Đoạn 6), Kai đứng ở đài phun nước Glass Office 19:00–21:00.
 //   · "c4launch" / "c4night": đang làm Đoạn 8 (đêm ra mắt, Fubuki ở sảnh Glassway) / Đoạn 9 (Fubuki ở đài phun nước).
+//   C6.3: "c6lookS" = đang chờ chụp lookbook Chương 6 mà chưa có Maple House (có nhà thì index.html tự vẽ Kai trong vườn).
 // Sau Chapter 3, mỗi thứ Bảy Mira với Willow ngồi quầy nước ép của Coral (giờ TẠM 16:00–18:00, lúc Coral còn đứng quầy).
 // at "bar": đứng cạnh ghế đẩu trước quầy (index.html vẽ sau mặt quầy, không bị quầy che). Đặt đầu bảng giờ để thắng các dòng thường.
 let world = {};
@@ -54,6 +55,7 @@ const BAR_DAYS = {
 // days: 0 = thứ Hai … 6 = Chủ nhật. Mira + Willow đã có thứ Bảy ở quầy nước ép (BAR_DAYS).
 export const SPECIAL = {
   kai: [{ need: "c4shoot", from: 19 * 60, to: 21 * 60, at: "fountain", x: 1334, street: "goffice" },             // C4.3 Đoạn 6: chờ Lina chụp cho Maison Pearl
+    { need: "c6lookS", from: 17 * 60, to: 19 * 60, at: "shopFront", x: 640 },                                  // C6.3 Đoạn 5: chưa có Maple House, chờ chụp lookbook trước Lumi Boutique
     { need: "ch3", days: [6], from: 8 * 60, to: 12 * 60, at: "bsea", x: 760, street: "bbeach" }],          // CN sáng ra Boho chụp bình minh
   rose: [{ need: "ch3", days: [6], from: 8 * 60, to: 11 * 60, at: "sea", x: 1100 }],                          // CN sáng đi dạo biển, tiệm vẫn mở trưa
   hazel: [{ need: "ch3", days: [0], from: 9 * 60, to: 12 * 60, at: "cafe", x: 840 }],                         // thứ Hai sạp nghỉ: ghé quán Mira

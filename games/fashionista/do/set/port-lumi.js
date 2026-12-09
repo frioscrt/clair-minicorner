@@ -28,7 +28,7 @@ const PAL = {
   aqua: ["#1a6a7a", "#2a9aa8", "#4cc4cc", "#7fe3ef", "#b4f2f8", "#eaffff"],
 };
 const KEY = { "A": "gold1", "B": "rib4", "C": "rib3", "D": "rib2", "E": "rib5", "F": "rib1", "G": "gold3", "H": "rib0", "I": "lace0", "J": "lace4", "K": "lace3", "L": "lace5", "M": "lace2", "N": "lace1", "O": "cream2", "P": "cream0", "Q": "cream3", "R": "cream4", "S": "pearl4", "T": "pearl1", "U": "cream5", "V": "sand0", "W": "sand3", "X": "sand1", "Y": "sand4", "Z": "sand2", "a": "aqua4", "b": "aqua3", "c": "butter3", "d": "butter4", "e": "green2", "f": "green3", "g": "lav4", "h": "lav3", "i": "green4", "j": "navy0", "k": "navy4", "l": "navy3", "m": "gold4", "n": "navy2", "o": "navy1", "p": "npink0", "q": "npink4", "r": "npink3", "s": "boot0", "t": "boot3", "u": "boot4", "v": "boot2", "w": "ncyan0", "x": "ncyan4", "y": "ncyan3", "z": "boot1", "0": "seaL0", "1": "seaL4", "2": "seaL3", "3": "seaM1", "4": "seaM0", "5": "seaM4", "6": "seaM3", "7": "seaM2", "8": "seaD0", "9": "seaD3", "!": "seaD2", "#": "seaD4", "$": "foam4", "%": "foam3", "&": "foam2", "*": "foam0", "+": "beam5", "-": "beam3", "/": "beam4", ":": "silver0", ";": "silver3", "<": "silver5", "=": "silver1" };
-// hidden: tạm chưa vào tủ, tiệm, gacha, rương (CATALOG bỏ qua) cho tới khi C6.3 nối phòng may; khi đó bỏ hidden và chặn sewOnly khỏi mọi nguồn khác.
+// hidden: không vào CATALOG (tiệm, gacha, rương, quà… không bốc trúng); sewOnly: Fashionista tra qua SEW_ONLY (kho.js), chỉ may từ bản vẽ C6.3 mới có.
 const SET = { set: "portLumi", sewOnly: true, hidden: true };
 const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: tag(rarity, styles, themes), ...pixelItem({ pal: PAL, key: KEY, ...def }) });
 

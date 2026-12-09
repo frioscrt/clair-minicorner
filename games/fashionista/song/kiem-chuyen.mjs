@@ -552,7 +552,7 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
 // ---------- C6.3 phần 1 (09/12): Đoạn 1–3 Chapter 6 ----------
 {
   const c6 = Q.MAIN.filter((m) => m.lv === 6).map((m) => m.id);
-  eq("C6.3: thứ tự việc Chapter 6 phần 1, chỗ giữ cho phần 2 ở cuối", c6, ["c6Letter", "c6Square", "c6Board", "c6Wip"]);
+  eq("C6.3: thứ tự việc Chapter 6 phần 1–2, chỗ giữ cho phần 3 ở cuối", c6, ["c6Letter", "c6Square", "c6Board", "c6PcMira", "c6PcHazel", "c6PcWillow", "c6PcIvy", "c6PcMomo", "c6Look", "c6Sign", "c6Sixth", "c6Wip"]);
   eq("C6.3: tin Mira có mã (thêm ở cuối, mã cũ không đổi), Lina đáp một câu ở khung chat Mira",
     [S.CONVOS.c6Mira.lines.every(([, m]) => S.msgNo(m) > S.msgNo("c5x1")), S.CONVOS.c6Mira.with, S.CONVOS.c6Mira.lines.filter(([w]) => w === "me").length], [true, "mira", 1]);
   const ctx = (o) => ({ ...base({ lv: 6 }), ...o });
@@ -583,6 +583,63 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("(cố ý sai) C6.3: chạm bảng ghim là xong luôn, không cần vào phòng may", Q.report(q, { type: "pinboard" }, 20).q.done.includes("c6Board"), true, true);
   eq("C6.3: chỗ giữ c6Wip không nhận được, Chapter 6 chưa xong", [Q.nextMain(r.q, 6, ok6({ op6: 1 }))?.id ?? null, Q.mainsDone(r.q, 6)], [null, false]);
   eq("C6.3: Vivi / Bella đứng trong giờ quảng trường (9:00–20:00)", [Q.C6_SQ_FROM, Q.C6_SQ_TO], [9 * 60, 20 * 60]);
+  // ---------- C6.3 phần 2 (09/12): Đoạn 4–6 ----------
+  const okD6 = (flags, done) => (w) => S.check(w, ctx({ story: st(flags), done: (id) => done.includes(id) }));
+  let p = r.q;
+  const sides = Q.nextSide(p, 6, okD6({ op6: 1 }, p.done)).map((m) => m.id);
+  eq("C6.3 p2: xong bảng ghim thì cùng lúc có năm việc phụ (thứ tự nào cũng được)", sides, Q.PL_QUESTS);
+  eq("C6.3 p2: chưa xong bảng ghim thì chưa có việc phụ nào", Q.nextSide(q, 6, okD6({ op6: 1 }, q.done)).length, 0);
+  p = Q.accept(p, 6, 20, okD6({ op6: 1 }, p.done)).q;
+  eq("C6.3 p2: nhận năm việc phụ, việc chính chưa có (chờ Kai nhắn)", [p.side.map((x) => x.id), p.cur], [Q.PL_QUESTS, null]);
+  eq("C6.3 p2: may nơ khi chưa gặp Mira không tính", Q.report(p, { type: "sew", code: "bow/plBow" }, 20).moved, false);
+  r = Q.report(p, { type: "talk", npc: "hazel" }, 20);
+  eq("C6.3 p2: gặp Hazel thì cảnh c6PcHazel, việc Hazel sang bước may", [r.scenes, r.q.side.find((x) => x.id === "c6PcHazel").step], [["c6PcHazel"], 1]);
+  r = Q.report(r.q, { type: "owner", place: "gclothes" }, 20);
+  eq("C6.3 p2: chạm quầy Crisp & Co. thì cảnh cô Ivy (việc phụ cũng nghe bước owner)", r.scenes, ["c6PcIvy"]);
+  r = Q.report(r.q, { type: "sew", code: "top/plBlouse" }, 20);
+  eq("C6.3 p2: may blouse xong thì xong việc Hazel, Lina nghĩ (c6Sewn)", [r.q.done.includes("c6PcHazel"), r.scenes], [true, ["c6Sewn"]]);
+  eq("C6.3 p2: may món khác (áo khoác) cho việc Ivy không làm xong việc Willow", Q.report(r.q, { type: "sew", code: "other/plJacket" }, 20).q.done.includes("c6PcWillow"), false);
+  for (const [ev, code] of [[{ type: "talk", npc: "mira" }, "bow/plBow"], [{ type: "talk", npc: "willow" }, "skirt/plSkirt"], [null, "other/plJacket"], [{ type: "owner", place: "nclothes" }, "shoes/plBoots"]]) {
+    if (ev) r = Q.report(r.q, ev, 21);
+    r = Q.report(r.q, { type: "sew", code }, 21);
+  }
+  eq("C6.3 p2: đủ năm món thì năm việc phụ xong, còn chờ Kai nhắn", [Q.PL_QUESTS.every((id) => r.q.done.includes(id)), r.q.side.length, Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id ?? null], [true, 0, null]);
+  eq("C6.3 p2: Kai nhắn khi xong năm việc phụ, một lần; chưa đủ thì chưa", [due({ done: (id) => r.q.done.includes(id) }), due({ done: (id) => r.q.done.includes(id), story: st({ t_c6Kai: 21 }) }), due({ done: (id) => id !== "c6PcMomo" && r.q.done.includes(id) })], [["c6Kai"], [], []]);
+  eq("C6.3 p2: tin Fubuki theo cờ bản vẽ áo khoác (c6p_3), Roxy theo bốt (c6p_4), đêm may (c6Late) rồi Lina nghĩ",
+    [due({ story: st({ c6p_3: 20 }) }), due({ story: st({ c6p_4: 20 }) }), due({ story: st({ c6Late: 20 }) }), due({ story: st({ c6Late: 20, t_c6Night: 20, convo_c6Night: 20 }) })], [["c6Fubuki"], ["c6Roxy"], ["c6Night"], ["c6Crois"]]);
+  eq("C6.3 p2: tin mới có mã, thêm ở cuối", ["c6f1", "c6f2", "c6x1", "c6n1", "c6k1", "c6k2", "c6k3"].every((m) => S.msgNo(m) > S.msgNo("c6m4")), true);
+  {
+    const { STRINGS } = await import("./chu.js"); await import("./chu-chapter-6.js");
+    eq("C6.3 p2: tin Kai bản chưa có nhà (c6k3s) có mã sau c6k3, đủ chữ hai thứ tiếng, không nhắc vườn",
+      [S.msgNo("c6k3s") > S.msgNo("c6k3"), ["en", "vi"].map((L) => /garden|vườn/i.test(STRINGS[L].storyMsg.c6k3s || "garden"))], [true, [false, false]]);
+  }
+  eq("C6.3 p2: Kai nhắn xong thì nghĩ ra việc lookbook", Q.nextMain(r.q, 6, okD6({ op6: 1, convo_c6Kai: 21 }, r.q.done))?.id, "c6Look");
+  q = { ...r.q, cur: { id: "c6Look", step: 0, n: 0 } };
+  r = Q.report(q, { type: "look6" }, 22);
+  eq("C6.3 p2: chụp lookbook xong thì sang hỏi Rose về chữ ký", [r.q.done.includes("c6Look"), Q.nextMain(r.q, 6, okD6({ op6: 1, convo_c6Kai: 21 }, r.q.done))?.id], [true, "c6Sign"]);
+  q = { ...r.q, cur: { id: "c6Sign", step: 0, n: 0 } };
+  eq("C6.3 p2: Rose có dấu \"!\" (bước talk, quiet) trong lúc hỏi chữ ký", [Q.talkStep(q, "rose")?.quest, Q.talkStep(q, "rose")?.step.quiet], ["c6Sign", true]);
+  r = Q.report(q, { type: "talk", npc: "rose" }, 22);
+  eq("C6.3 p2: chạm Rose thì cảnh c6Sign, rồi tới món thứ sáu", [r.scenes, Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id], [["c6Sign"], "c6Sixth"]);
+  q = { ...r.q, cur: { id: "c6Sixth", step: 0, n: 0 } };
+  r = Q.report(q, { type: "sixth" }, 23);
+  eq("C6.3 p2: may món thứ sáu xong thì chỉ còn chỗ giữ c6Wip, Chapter 6 chưa xong", [r.q.done.includes("c6Sixth"), Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id ?? null, Q.mainsDone(r.q, 6)], [true, null, false]);
+  eq("(cố ý sai) C6.3 p2: chưa nói chuyện với Mira mà may được nơ", Q.report(p, { type: "sew", code: "bow/plBow" }, 20).moved, true, true);
+  eq("C6.3 p2: ô bảng ghim theo thứ tự khu, món thứ sáu là đầm Hải Đăng", Q.PL_CODES, ["bow/plBow", "top/plBlouse", "skirt/plSkirt", "other/plJacket", "shoes/plBoots", "dress/plLighthouse"]);
+}
+// ---------- C6.3 phần 2: phòng may nhận món Port Lumi (song/may.js) ----------
+{
+  const { CATALOG, SEW_ONLY } = await import("../kho.js");
+  const M = await import("./may.js");
+  const ALL = [...CATALOG, ...SEW_ONLY], own = new Set(), rich = { ...M.defaultSew(), fabric: { cotton: 20, denim: 20, lace: 20, silk: 20, wool: 20, tulle: 20 } };
+  eq("C6.3 p2: món Port Lumi không nằm trong CATALOG (tiệm, gacha, rương… không bốc trúng), có đủ 6 món trong SEW_ONLY", [CATALOG.some((c) => c.sewOnly || Q.PL_CODES.includes(c.code)), SEW_ONLY.map((c) => c.code).sort()], [false, [...Q.PL_CODES].sort()]);
+  eq("C6.3 p2: chưa có bản vẽ thì sổ mẫu không có món Port Lumi", M.patterns(ALL, own, null, rich).some((c) => c.sewOnly), false);
+  const withPlan = M.givePlan(rich, "bow/plBow");
+  eq("C6.3 p2: có bản vẽ nơ thì sổ mẫu có nơ (ô bow), không có món Port Lumi khác", M.patterns(ALL, own, null, withPlan).filter((c) => c.sewOnly).map((c) => c.code), ["bow/plBow"]);
+  eq("C6.3 p2: may nơ khi chưa có bản vẽ thì báo thiếu bản vẽ", M.sewItem(rich, "bow/plBow", own, ALL, { day: 20, min: 600 }).why, "plan");
+  const sw = M.sewItem(withPlan, "bow/plBow", own, ALL, { day: 20, min: 600 });
+  eq("C6.3 p2: có bản vẽ thì may được nơ, tốn vải như món hiếm, bỏ bản vẽ", [sw.ok, sw.owned.has("bow/plBow"), sw.sew.plans.includes("bow/plBow"), sw.hours], [true, true, false, 2]);
+  eq("C6.3 p2: bảng ghim / thắng Runway / Wren không bao giờ đưa bản vẽ Port Lumi", Array.from({ length: 60 }, (_, d) => [M.planFor(d, rich, own, ALL), M.winPlan(d, rich, own, ALL)]).flat().some((c) => Q.PL_CODES.includes(c)), false);
 }
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);

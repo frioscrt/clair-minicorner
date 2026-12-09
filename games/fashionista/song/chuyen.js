@@ -168,6 +168,9 @@ export const STORY_MSGS = [
   "c5p1", "c5p2", "c5p3", "c5p4", "c5n1", "c5n2", "c5u1", "c5u2", "c5x1",
   // Chapter 6 Đoạn 1 (đọc thư dấu vàng xong thì Mira nhắn)
   "c6m1", "c6m2", "c6mMe", "c6m3", "c6m4",
+  // Chapter 6 Đoạn 4 (Fubuki nhắn sau cảnh cô Ivy · Roxy nhắn sau cảnh Momo · đêm may Mira nhắn) · Đoạn 5 (Kai nhắn khi đủ năm món)
+  "c6f1", "c6f2", "c6x1", "c6n1", "c6k1", "c6k2", "c6k3",
+  "c6k3s",   // C6.3 Đoạn 5: bản chưa có Maple House của c6k3 (index.html msgAlt)
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -226,6 +229,11 @@ export const CONVOS = {
   c5VexC: { with: "vex", lines: [["vex", "c5x1"]] },
   // C6.3 phần 1. Chapter 6 Đoạn 1: đọc thư dấu vàng xong thì Mira nhắn (TRIGGERS c6Mira); Lina đáp xong thì Mira tới cửa (cảnh c6MiraDoor)
   c6Mira: { with: "mira", lines: [["mira", "c6m1"], ["mira", "c6m2"], ["me", "c6mMe"], ["mira", "c6m3"], ["mira", "c6m4"]] },
+  // C6.3 phần 2. Đoạn 4: Fubuki nhắn sau cảnh cô Ivy, Roxy nhắn sau cảnh Momo, Mira nhắn đêm may · Đoạn 5: Kai nhắn khi may đủ năm món
+  c6Fubuki: { with: "audrey", lines: [["audrey", "c6f1"], ["audrey", "c6f2"]] },
+  c6Roxy: { with: "roxy", lines: [["roxy", "c6x1"]] },
+  c6Night: { with: "mira", lines: [["mira", "c6n1"]] },
+  c6Kai: { with: "kai", lines: [["kai", "c6k1"], ["kai", "c6k2"], ["kai", "c6k3"]] },
 };
 // L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
 Object.assign(CONVOS, LIFE_CONVOS);
@@ -321,6 +329,12 @@ export const TRIGGERS = [
   { id: "c5Prep", when: { done: "c5Sound", notChapter: 5 }, convo: "c5Prep" },
   // Chapter 6 Đoạn 1: Lina đọc thư dấu vàng xong (cờ c6Read, index.html letterDone) thì Mira nhắn
   { id: "c6Mira", when: { flag: "c6Read", notChapter: 6 }, convo: "c6Mira" },
+  // C6.3 phần 2: cờ c6p_3 / c6p_4 = ngày có bản vẽ áo khoác (cô Ivy) / bốt (Momo) (index.html plSync) · c6Late = may xong món thứ ba trở lên quá 22:00
+  { id: "c6Fubuki", when: { flag: "c6p_3", notChapter: 6 }, convo: "c6Fubuki" },
+  { id: "c6Roxy", when: { flag: "c6p_4", notChapter: 6 }, convo: "c6Roxy" },
+  { id: "c6Night", when: { flag: "c6Late", notChapter: 6 }, convo: "c6Night" },
+  { id: "c6Crois", when: { flag: "convo_c6Night", notChapter: 6 }, think: "c6Crois" },
+  { id: "c6Kai", when: { done: ["c6PcMira", "c6PcHazel", "c6PcWillow", "c6PcIvy", "c6PcMomo"], notChapter: 6 }, convo: "c6Kai" },
   { id: "c5NovaEve", when: { done: "c5Sound", dayAfter: "convo_c5Prep", after: 19 * 60, notDone: "c5Battle", notChapter: 5 }, convo: "c5NovaEve" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));

@@ -185,7 +185,7 @@ export function rivalLook(rival, lv, catalog) {
   const liked = lv >= 5 ? JUDGES.flatMap((id) => npcById(id).likes) : [];
   // quần áo chính và tóc phải đúng style đối thủ (giữ dáng nhân vật); phụ kiện thì đúng đề hoặc hợp gu cũng được
   const MAIN = ["hair", "top", "bottom", "skirt", "dress", "shoes"];
-  const fit = (c) => !isLimited(c) && RANK[c.rarity] <= cap && (c.styles.includes(rival.style) || (!MAIN.includes(c.slot) && (c.themes.includes(rival.theme) || c.styles.some((s) => liked.includes(s)))));
+  const fit = (c) => !isLimited(c) && !c.sewOnly && RANK[c.rarity] <= cap && (c.styles.includes(rival.style) || (!MAIN.includes(c.slot) && (c.themes.includes(rival.theme) || c.styles.some((s) => liked.includes(s)))));
   const pool = catalog.filter(fit);
   const rate = (l) => { const j = judgeLook(l, rival.theme, catalog, rival.stat); return { t: j.total, raw: piecesOf(l, catalog, true).reduce((a, p) => a + ((p.stats && p.stats[rival.stat]) || 0), 0) }; };
   const target = judgeLook(rival.look, rival.theme, catalog, rival.stat).total + STEP_GAIN * (lv - 1);
@@ -236,7 +236,7 @@ function rng(seed) {
 // món giới hạn tặng khi thắng lần đầu: đúng loại của đối thủ trước, hết thì loại giới hạn bất kỳ; cố định theo ngày + đối thủ
 const kindOf = (c, k) => k === "halloween" ? (c.themes || []).includes("halloween") : (c.styles || []).includes(k);
 export function prizeFor(rival, day, owned, catalog) {
-  const all = catalog.filter((c) => isLimited(c) && c.slot !== "hair" && !owned.has(c.code));
+  const all = catalog.filter((c) => isLimited(c) && !c.sewOnly && c.slot !== "hair" && !owned.has(c.code));
   if (!all.length) return null;
   const mine = all.filter((c) => kindOf(c, rival.prize)), from = mine.length ? mine : all;
   const r = rng(day * 7919 + ALL_RIVALS.indexOf(rival) * 104729 + 31);

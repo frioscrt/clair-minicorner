@@ -105,7 +105,7 @@ function rng(seed) {
 }
 // món quà 3 sao: món hợp đề chưa có, không phải đồ giới hạn; cố định theo ngày + buổi. Hết món thì null.
 export function giftForShoot(shoot, day, owned, catalog) {
-  const pool = catalog.filter((c) => c.themes.includes(shoot.theme) && !isLimited(c) && !owned.has(c.code) && c.slot !== "hair");
+  const pool = catalog.filter((c) => c.themes.includes(shoot.theme) && !isLimited(c) && !c.sewOnly && !owned.has(c.code) && c.slot !== "hair");
   if (!pool.length) return null;
   const idx = SHOOTS.indexOf(shoot), r = rng(day * 40503 + idx * 9973 + 17);
   const common = pool.filter((c) => c.rarity !== "super"), from = common.length ? common : pool;

@@ -91,7 +91,7 @@ setWorld({});
 eq("trước Chapter 3: CN 9:00 Kai không ở Boho", whereIs(npcById("kai"), { day: sunday, min: 540 }), null);
 setWorld({ ch3: true });
 eq("sau Chapter 3: CN 9:00 Kai ở biển Boho", whereIs(npcById("kai"), { day: sunday, min: 540 })?.street, "bbeach");
-eq("lịch riêng nào cũng cần Chapter 3 (Fubuki: cần thêm đã quen; dòng c4meet, c4shoot, c4launch, c4night là cảnh Chapter 4)", Object.values(SPECIAL).flat().every((x) => ["ch3", "ch3fubuki", "c4meet", "c4shoot", "c4launch", "c4night"].includes(x.need)), true);
+eq("lịch riêng nào cũng cần Chapter 3 (Fubuki: cần thêm đã quen; dòng c4meet, c4shoot, c4launch, c4night là cảnh Chapter 4, c6lookS cảnh Chapter 6)", Object.values(SPECIAL).flat().every((x) => ["ch3", "ch3fubuki", "c4meet", "c4shoot", "c4launch", "c4night", "c6lookS"].includes(x.need)), true);
 setWorld({ c4shoot: true });
 eq("C4.3 Đoạn 6: chờ chụp Maison Pearl thì 19:30 Kai ở đài phun nước Glass Office, 18:30 thì chưa", [whereIs(npcById("kai"), { day: sunday, min: 19.5 * 60 })?.street, whereIs(npcById("kai"), { day: sunday, min: 18.5 * 60 })?.at === "fountain"], ["goffice", false]);
 setWorld({});
