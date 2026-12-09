@@ -2,6 +2,8 @@
 
 Viết 09/12/2026 cho việc C6.2 (cảnh mở đầu và cảnh kết "Signature"), theo truyện đã chốt `games/fashionista/cot-truyen/nhap-chapter-6.md` (mục "Cảnh mở đầu" và "Đoạn 9 · cảnh kết"). Cách làm giống Chương 4, 5: có tờ ChatGPT rồi mới vẽ. Đánh số tiếp sau tờ 66.
 
+**Ảnh ChatGPT trả về (09/12, đạt):** `games/fashionista/tham-khao/chapter-6/67-mo-dau-khung-chinh.png`, `68-mo-dau-8-khoanh-khac.png`, `69-ket-khung-chinh.png`, `70-ket-8-khoanh-khac.png`. Claude soát: chữ đúng hết, người đúng tờ gốc (Vivi, Bella, Rose, Mira, Kai bản nam, Hazel, Willow, Coral, Fubuki, Roxy, Nova). Lệch nhỏ, sửa lúc vẽ code: bìa LUMI ở khung 3 tờ 70 chỉ thấy áo thuỷ thủ, vẽ code thì mặc đầm Hải Đăng theo thẻ đầm; Kai ngồi chưa cao hơn Lina rõ, vẽ code giữ thân nam.
+
 ## Đã có, không cần vẽ thêm
 
 Quảng trường Fashion Week ngoài và trong (tờ 18: thảm hồng, cột dây, PHOTO WALL, đèn rọi, bàn giám khảo, hải đăng xa), phố chính + Lumi Boutique (tờ 2), căn hộ (tờ 4), Maple House (tờ 6), phòng may (tờ 7), Mira + Rose (tờ 19), Kai bản nam (tờ 53), Hazel + Willow + Fubuki (dáng Audrey) + Roxy (tờ 20), Vivi + Bella (tờ 23), Nova (tờ 24), Coral (tờ 45), Vintage Market (tờ 14), Boho Beach (tờ 15), Glass Office (tờ 16), Neon Y2K (tờ 17), bìa tạp chí LUMI (cảnh có sẵn `bia-tap-chi.js`), khung mở đầu Chương 5 (tờ 65, 66) để giữ cùng kiểu khung.
