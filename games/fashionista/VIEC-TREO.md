@@ -6,6 +6,16 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+- [ ] **Vẽ lại cả 48 biểu cảm Lina bằng dây chuyền ảnh → pixel (Clair chốt 09/12).** Bộ cũ (05/12, `bieu-cam.js`) Claude tự ghép từ mảnh nhìn bảng nhỏ `tham-khao/bieu-cam.png`, mỗi mặt chỉ vài ô nên không giống. Cách làm:
+  - **Bước 0, Clair:** gửi ChatGPT 4 tờ (12 mặt/tờ, theo 4 nhóm Basic / Positive / Negative / Situational), prompt ở `thiet-ke/prompt-lina-bieu-cam-moi.md`, kèm ảnh mặt Lina hiện tại `thiet-ke/bieu-cam-moi/mat-lina-hien-tai.png` (52 × 62 ô, phóng 10 lần; vùng x 10–61, y 4–65 trên khung 72 × 144). Tờ đạt lưu ở `tham-khao/bieu-cam-moi/`.
+  - **Bước 1–3:** dây chuyền `thiet-ke/pixel-hoa/` (dọn → ép màu → xuất), cắt từng ô mặt, chọn cỡ bằng tay (`--vat 52` theo bề ngang đầu), ép màu về màu da/mắt/tóc của Lina (mắt phải đổi theo `look.eye`, da theo `SKINS`, nên lưu mắt theo vai màu như mẫu chữ trong `bieu-cam.js`: g mi, D con ngươi, S sáng… chứ không lưu màu cứng).
+  - **Bước 4:** chỉ lấy **mắt, mày, miệng, má, dấu hiệu trên đầu** từ ảnh; tóc, băng đô, khung mặt, thân vẫn vẽ bằng `drawLina`. Mắt hai bên lấy riêng từng bên (ảnh vẽ mắt không đối xứng hoàn toàn, nháy mắt, liếc ngang).
+  - **Bước 5:** chỉnh tay theo luật vẽ (viền không đen, hai chấm sáng, má hồng).
+  - **Giữ nguyên cách gọi:** vẫn `drawLina({ ...look, expr: "happy" })`, 48 tên cũ giữ nguyên để ảnh chụp đã lưu (`best[id].expr`), cảnh truyện các chương, `PHOTO_EXPR`, mặt NPC nam (`maleExpr`) và 4 tiệm không gãy. Mặt mặc định (không `expr`) giữ y cũ; muốn đổi luôn mặt mặc định thì hỏi Clair.
+  - **Kiểm:** bảng so cũ / mới / ảnh ChatGPT cho cả 48 mặt để Clair duyệt; chạy kiểm của Fashionista và 4 tiệm; một ca cố ý sai (đưa ảnh không phải mặt vào bước cắt) để chắc máy báo trượt. Mặt khi đi (`FACE_DX`) và trong 6 pose chụp ảnh cũng phải xem.
+  - **Tay (Clair chốt B, 09/12):** các biểu cảm bảng cũ có tay (Thinking chống cằm, Touched và Adorable chắp tay trước ngực, Embarrassed che má, Sick che miệng, Sleepy dụi mắt, Bored chống cằm hai tay) thêm tay **vẽ bằng code** theo khung tay của 6 pose (`POSES` trong `lina-hd.js`, tay vẽ đè tóc/mặt qua `front`/`repaint`), tay áo đi theo như pose. Dáng tay cụ thể lấy theo bảng cũ `tham-khao/bieu-cam.png`; vẽ xong đưa Clair duyệt. Tờ ChatGPT không có tay, chỉ dùng cho mặt.
+  - Nên chia 2 phiên: phiên 1 làm tờ 1 (Basic, 12 mặt) cho Clair duyệt cách làm; phiên 2 làm 36 mặt còn lại.
+
 - [ ] **Máy gacha đặc biệt ở Glass Office + set Lantern Tide Gala (Clair chốt 08/12).** Set gacha đặc biệt, khác 8 set thường niên. 9 món đã vẽ ở `do/set/lantern-tide-gala.js` (`kind: "special"` trong `do/set/index.js`), tờ ref `tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg`; kiểu tóc trên tờ chưa vẽ, banner + icon set để lúc làm máy. Cách mở đã chốt:
   - Một **máy gacha thứ hai đặt ở phố Glass Office**, riêng cho sự kiện gacha đặc biệt (máy thường quanh năm vẫn ở Neon Y2K, 8.1).
   - Thêm khái niệm **tháng** vào lịch (`song/lich.js`): 1 tháng = 14 ngày game (2 mùa), năm 28 ngày = 2 tháng. Máy **chỉ mở vào Chủ nhật đầu tiên của mỗi tháng**, tức mỗi 14 ngày một lần; ngày khác máy đóng (hiện ngày mở lần tới).
@@ -281,6 +291,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 09/12 · **Bàn xong cách vẽ lại 48 biểu cảm Lina, chưa vẽ gì (nhánh `claude/upbeat-pasteur-we4a7a`).** Phương án đủ để làm ở dòng đầu Đang treo. Đã soạn prompt 4 tờ (`thiet-ke/prompt-lina-bieu-cam-moi.md`) và xuất ảnh mặt Lina gửi kèm (`thiet-ke/bieu-cam-moi/mat-lina-hien-tai.png`), đã gửi Clair. **Đang chờ Clair** nhờ ChatGPT vẽ 4 tờ. Phiên sau: đọc dòng đó, lưu tờ vào `tham-khao/bieu-cam-moi/`, làm tờ 1 (Basic) trước cho Clair duyệt; biểu cảm có tay thì vẽ tay bằng code (Clair chốt B).
 - 09/12 · **C4.3 phần 3 (Đoạn 7–9, hết Chương 4), commit nhánh `claude/project-thread-dmx632`, chờ Clair duyệt ảnh rồi mới đẩy.** Chi tiết ở dòng C4.3 trong `LO-TRINH.md`. Kiểm: máy kiểm đạt hết trừ ca Dreamy 85 món có sẵn từ trước; Playwright tiếng Việt chạy trọn cả 3 nhánh A/B/C từ sáng hôm sau buổi chụp tới bảng Hết Chapter 4, lên cấp 5 và thẻ đời thường sáng hôm sau, không lỗi trang. Việc sau: cảnh ảnh bị sửa có muốn vẽ thật không (giờ là lời), máy chỉ đường lượt quay đầu.
 - 08/12 · **C4.3 phần 1 (đổi tên + Đoạn 1–3 Chapter 4), commit ở máy nhánh `claude/project-thread-u04mcu`, chưa đẩy, chờ Clair duyệt ảnh.** Chi tiết ở dòng C4.3 trong `LO-TRINH.md`. Kiểm: các máy kiểm đạt hết trừ ca Dreamy 85 món có sẵn từ trước; Playwright tiếng Việt chạy trọn Đoạn 1–3 (cả nhánh dép đi biển, ván cấp 5 tự xong Chapter 4) không lỗi trang. Phiên sau: phần 2 (Đoạn 4–6).
 - 08/12 · **Máy gacha đặc biệt Glass Office đã gộp** (Clair: "tạm ổn"). Chi tiết ở dòng máy gacha trong Đang treo. Kiểm: `song/kiem-gacha.mjs` 40 ca + ca cố ý sai; Playwright tiếng Việt + Anh không lỗi trang. Phiên sau: làm lại giao diện quay, **trước tiên đưa Clair prompt tờ 58+ và gửi file để Clair đi lấy ref** (xem dòng [ ] 08/12 trong mục máy gacha).
