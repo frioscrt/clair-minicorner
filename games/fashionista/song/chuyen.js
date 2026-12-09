@@ -170,6 +170,7 @@ export const STORY_MSGS = [
   "c6m1", "c6m2", "c6mMe", "c6m3", "c6m4",
   // Chapter 6 Đoạn 4 (Fubuki nhắn sau cảnh cô Ivy · Roxy nhắn sau cảnh Momo · đêm may Mira nhắn) · Đoạn 5 (Kai nhắn khi đủ năm món)
   "c6f1", "c6f2", "c6x1", "c6n1", "c6k1", "c6k2", "c6k3",
+  "c6k3s",   // C6.3 Đoạn 5: bản chưa có Maple House của c6k3 (index.html msgAlt)
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;

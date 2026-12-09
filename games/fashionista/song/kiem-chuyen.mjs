@@ -608,6 +608,11 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("C6.3 p2: tin Fubuki theo cờ bản vẽ áo khoác (c6p_3), Roxy theo bốt (c6p_4), đêm may (c6Late) rồi Lina nghĩ",
     [due({ story: st({ c6p_3: 20 }) }), due({ story: st({ c6p_4: 20 }) }), due({ story: st({ c6Late: 20 }) }), due({ story: st({ c6Late: 20, t_c6Night: 20, convo_c6Night: 20 }) })], [["c6Fubuki"], ["c6Roxy"], ["c6Night"], ["c6Crois"]]);
   eq("C6.3 p2: tin mới có mã, thêm ở cuối", ["c6f1", "c6f2", "c6x1", "c6n1", "c6k1", "c6k2", "c6k3"].every((m) => S.msgNo(m) > S.msgNo("c6m4")), true);
+  {
+    const { STRINGS } = await import("./chu.js"); await import("./chu-chapter-6.js");
+    eq("C6.3 p2: tin Kai bản chưa có nhà (c6k3s) có mã sau c6k3, đủ chữ hai thứ tiếng, không nhắc vườn",
+      [S.msgNo("c6k3s") > S.msgNo("c6k3"), ["en", "vi"].map((L) => /garden|vườn/i.test(STRINGS[L].storyMsg.c6k3s || "garden"))], [true, [false, false]]);
+  }
   eq("C6.3 p2: Kai nhắn xong thì nghĩ ra việc lookbook", Q.nextMain(r.q, 6, okD6({ op6: 1, convo_c6Kai: 21 }, r.q.done))?.id, "c6Look");
   q = { ...r.q, cur: { id: "c6Look", step: 0, n: 0 } };
   r = Q.report(q, { type: "look6" }, 22);

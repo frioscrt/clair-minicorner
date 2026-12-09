@@ -115,7 +115,7 @@ const en = {
     c6f1: "Ivy never gives out her pattern. NEVER.", c6f2: "What did you do.",
     c6x1: "Put it on something you can walk in. You'll need to walk fast. Trust me.",
     c6n1: "Open the door.",
-    c6k1: "Heard you're making a collection.", c6k2: "Every collection needs a lookbook. Every lookbook needs me.", c6k3: "Garden. Golden hour. Wear all five.",
+    c6k1: "Heard you're making a collection.", c6k2: "Every collection needs a lookbook. Every lookbook needs me.", c6k3: "Garden. Golden hour. Wear all five.", c6k3s: "Outside Lumi Boutique. Golden hour. Wear all five.",   // c6k3s: TẠM, chưa có Maple House
   },
   thinkLine: { c6Crois: ["Croissants at midnight. Mira's love language."] },
   // C6.3 phần 2 (TẠM: dòng báo, chữ tấm ảnh lookbook, nhắc giờ)
@@ -207,7 +207,7 @@ const vi = {
     c6f1: "Cô Ivy không bao giờ cho rập. KHÔNG BAO GIỜ.", c6f2: "Cậu làm gì vậy.",
     c6x1: "Gắn lên cái gì đi được ấy. Cậu sẽ phải đi nhanh. Tin tớ.",
     c6n1: "Mở cửa.",
-    c6k1: "Nghe nói cậu đang làm bộ sưu tập.", c6k2: "Bộ sưu tập nào cũng cần lookbook. Lookbook nào cũng cần tớ.", c6k3: "Ra vườn. Giờ vàng. Mặc đủ năm món.",
+    c6k1: "Nghe nói cậu đang làm bộ sưu tập.", c6k2: "Bộ sưu tập nào cũng cần lookbook. Lookbook nào cũng cần tớ.", c6k3: "Ra vườn. Giờ vàng. Mặc đủ năm món.", c6k3s: "Trước Lumi Boutique. Giờ vàng. Mặc đủ năm món.",   // c6k3s: TẠM
   },
   thinkLine: { c6Crois: ["Croissant lúc nửa đêm. Kiểu thương người của Mira."] },
   c6PlanT: "Bản vẽ mới: {name}", c6PlanLace: "Bản vẽ mới: {name} · Hazel cho thêm 1 tấm ren",

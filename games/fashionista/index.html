@@ -4206,8 +4206,11 @@ function checkChapterEnd() {
 }
 // tin nhắn theo truyện: người kia nhắn tới lượt Lina thì dừng (Lina chạm câu soạn sẵn ở khung chat để gửi)
 // L.2: tin của thẻ chuyện đời thường có kiểu riêng "life" (đánh số ở LIFE_MSGS), tin truyện chính kiểu "story"
-const convoTxt = (id) => tr("storyMsg")[id] ?? tr("lifeMsg")[id] ?? "";
+// C6.3 Đoạn 5: chưa có Maple House thì Kai hẹn trước Lumi Boutique thay vì "Ra vườn" (Clair chốt 09/12)
+const msgAlt = (id) => (id === "c6k3" && !house.bought ? "c6k3s" : id);
+const convoTxt = (id) => { id = msgAlt(id); return tr("storyMsg")[id] ?? tr("lifeMsg")[id] ?? ""; };
 function convoSend(cid, who, id, o = {}) {
+  id = msgAlt(id);
   if (CONVOS[cid]?.life) sendMsg(who, "life", { ...o, n: lifeNo(id) }); else sendMsg(who, "story", { ...o, n: msgNo(id) });
 }
 function convoWith() { return story.convo ? CONVOS[story.convo.id].with : null; }
