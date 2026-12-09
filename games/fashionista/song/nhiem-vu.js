@@ -31,6 +31,8 @@ export const MARG_X = 796;
 export const OWNER_GO = 740;
 export const MIRA_HOME_X = 96;   // chỗ Mira đứng trong căn hộ, cạnh cửa
 const MIRA_HOME = { npc: "mira", place: "home", x: MIRA_HOME_X };
+// C6.3 Chapter 6 Đoạn 2: chỗ đứng của Vivi (cạnh quầy vé) và Bella (trước tường PHOTO WALL) trên quảng trường Fashion Week, giờ có mặt
+export const C6_VIVI_X = 1012, C6_BELLA_X = 300, C6_SQ_FROM = 9 * 60, C6_SQ_TO = 20 * 60;
 export const MAIN = [
   // Đoạn 1: Mira gõ cửa → thay đồ (Mira đứng xem rồi nói một câu) → ăn sáng với Mira ở Lumis Café
   { id: "lv1Mira", kind: "main", lv: 1, reward: { coins: 50, fans: 20 },
@@ -412,6 +414,36 @@ export const MAIN = [
     steps: [
       { on: "truck", aim: { place: "neon", x: 1360 } },
     ] },
+  // ---------- C6.3 phần 1 (09/12): Đoạn 1–3 Chapter 6 "Signature" (cot-truyen/nhap-chapter-6.md) ----------
+  // Đoạn 1: sáng hôm sau cảnh mở đầu (cờ op6) Lina nghĩ "Cấp 6" → chạm phong thư dấu sáp vàng ở cửa (căn hộ, hoặc Maple House nếu có;
+  //   index.html openLetter: tấm thư hiện từng dòng, xong Lina nghĩ cảnh c6Letter, bật cờ c6Read) → Mira nhắn (TRIGGERS c6Mira),
+  //   Lina chạm "Của tớ." → Mira tới cửa, chỉ thoại (cảnh c6MiraDoor) → tới quảng trường Fashion Week, Lina nghĩ theo thứ trong tuần
+  //   (cảnh c6Square → c6Sq<thứ>, index.html SCENE_ALT; Chủ nhật không nghĩ câu này)
+  { id: "c6Letter", kind: "main", lv: 6, reward: { coins: 50, fans: 30 }, when: { flag: "op6" },
+    steps: [
+      { on: "letter", aim: { letter: true } },
+      { on: "msg", match: { id: "c6Mira" }, after: "c6MiraDoor" },
+      { on: "go", match: { place: "fweek" }, aim: { place: "fweek", x: 600 }, after: "c6Square" },
+    ] },
+  // Đoạn 2: Vivi đứng cạnh quầy vé, Bella ở tường PHOTO WALL, C6_SQ_FROM–C6_SQ_TO trong bước này (index.html drawSquare6).
+  //   Chạm Vivi (hoặc quầy vé) → cảnh c6Vivi; rồi chạm Bella (hoặc PHOTO WALL) → cảnh c6Bella, Lina nghĩ ở cuối cảnh
+  //   (index.html sq6Tap: cảnh diễn trước rồi mới báo xong bước, để Vivi / Bella còn đứng đó lúc nói).
+  { id: "c6Square", kind: "main", lv: 6, reward: { coins: 60, fans: 40 },
+    steps: [
+      { on: "vivi", aim: { place: "fweek", x: C6_VIVI_X - 28 } },
+      { on: "bella", aim: { place: "fweek", x: C6_BELLA_X + 28 } },
+    ] },
+  // Đoạn 3: vào phòng may. Có Maple House thì phòng may trong nhà; chưa có thì gặp Madame Rose (cảnh c6Rose), Rose cho mượn phòng may sau
+  //   Lumi Boutique tới hết chương (cờ c6Room; Clair chốt điểm 3a; index.html roseLends). Chạm bảng ghim: màn mờ, đồng hồ nhích 2 giờ,
+  //   Lina nghĩ (cảnh c6Board), rồi bảng ghim trống hiện năm ô tên khu + ô "?" (index.html openPinboard).
+  { id: "c6Board", kind: "main", lv: 6, reward: { coins: 60, fans: 40 },
+    steps: [
+      { on: "go", match: { place: "sewing" }, aim: { room6: true } },
+      { on: "pinboard", aim: { place: "sewing", x: 465 } },
+    ] },
+  // Chỗ giữ cho phần 2–3 (năm mảnh, Kai chụp, chữ ký Rose, Chủ nhật Fashion Week). Không bao giờ nhận được, nên Chapter 6 chưa xong;
+  // Lina vẫn ở cấp 6 (cấp cuối) nên không có chuyện ván tự tính xong. Phần 2 dời việc này xuống cuối.
+  { id: "c6Wip", kind: "main", lv: 6, reward: { coins: 0, fans: 0 }, when: { flag: "c6Part2" }, steps: [{ on: "never" }] },
 ];
 // bước đang làm (main hoặc việc phụ) chờ chạm NPC này: { quest, step } | null. Game dùng để vẽ "!" và bỏ câu chào thường (quiet).
 export function talkStep(q, npc) {
