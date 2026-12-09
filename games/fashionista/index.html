@@ -90,9 +90,9 @@ button:disabled{opacity:.45;cursor:default}
 .ga-c.c{bottom:6px;left:6px;border-right:0;border-top:0;border-radius:0 0 0 8px}.ga-c.d{bottom:6px;right:6px;border-left:0;border-top:0;border-radius:0 0 8px 0}
 .ga-x{position:absolute;top:4px;right:8px;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;--f:#ff8fab;color:#fff;font-size:24px;line-height:1;border-color:#a0506a;z-index:2}
 .ga-pix{image-rendering:pixelated}
-.ga2{display:flex;gap:18px;align-items:center;justify-content:center}
+.ga2{display:flex;gap:8px;align-items:center}
 .ga-m{display:block;height:min(300px,calc(100dvh - 120px));width:auto;image-rendering:pixelated}
-.ga-main{flex:0 1 540px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.ga-main{flex:0 0 auto;width:min(440px,62%);min-width:0;display:flex;flex-direction:column;gap:5px}
 .ga-stat{display:flex;align-self:center;align-items:center;gap:10px;background:#fff;border:3px solid #e8cf8a;border-radius:20px;padding:2px 14px;font:400 21px/1.1 var(--pxf);color:#3a4090}
 .ga-stat i{width:3px;height:18px;background:#e8cf8a}.ga-stat img{height:16px;vertical-align:-2px;margin-right:4px}
 .ga-tabs{display:flex;gap:6px;justify-content:center}
@@ -118,7 +118,7 @@ button:disabled{opacity:.45;cursor:default}
 .ga-sm button.lav{--f:#efe9ff;border-color:#a58cff;color:#4a3d86}
 .ga-sm .q{width:30px;padding:0;border-radius:50%}
 .ga-sm img{height:14px;vertical-align:-2px;margin-right:3px}
-.ga-note{margin:0!important;font-size:15px!important;text-align:center;line-height:1.15}
+.ga-note{margin:0 -70px!important;font-size:14px!important;text-align:center;line-height:1.1}
 .ga-pop{position:absolute;inset:34px 40px auto;background:#fff9ef;border:5px solid #3a4090;border-radius:14px;box-shadow:inset 0 0 0 2px #f2c444,0 6px 0 rgba(30,30,70,.35);padding:12px 16px 10px;z-index:3;text-align:center}
 .ga-pop h4{margin:0 0 6px;font:400 24px var(--pxf);color:#3a4090}
 .ga-odds{display:flex;justify-content:center;gap:4px}.ga-odds div{flex:1;font:400 18px/1.1 var(--pxf);color:#4a3d86;border-left:2px dotted #e8cf8a}.ga-odds div:first-child{border:0}
@@ -143,7 +143,7 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes gaFall{0%{top:-30%}}
 @keyframes gaPulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
 .ga-rem{position:absolute;top:0;height:100%;width:13%;object-fit:cover;object-position:left top;image-rendering:pixelated;pointer-events:none}.ga-rem.l{left:0}.ga-rem.r{right:0;transform:scaleX(-1)}
-.ga-mw{position:relative;flex:none}.ga-closed{position:absolute;left:-4px;top:58%;background:#fff6ea;border:2px solid #a0506a;color:#a0506a;font:400 15px/1 var(--pxf);padding:2px 5px;border-radius:3px;transform:rotate(-8deg);box-shadow:0 2px 0 rgba(30,30,70,.3)}
+.ga-mw{flex:1 1 0;min-width:0;display:flex;justify-content:center}.ga-mi{position:relative}.ga-closed{position:absolute;left:-4px;top:58%;background:#fff6ea;border:2px solid #a0506a;color:#a0506a;font:400 15px/1 var(--pxf);padding:2px 5px;border-radius:3px;transform:rotate(-8deg);box-shadow:0 2px 0 rgba(30,30,70,.3)}
 .ga-skip{position:absolute;right:10px;top:8px;min-height:28px;padding:0 12px;margin:0;font-size:17px;--f:#fff2c8;border-color:#c99a3a;border-radius:14px}
 .ga-top{display:flex;justify-content:flex-end;padding:6px 10px 0}
 .ga-top .ga-stat{align-self:auto;font-size:18px;padding:1px 12px}
@@ -4722,7 +4722,7 @@ function openGacha() {
   const spin = (n, cls, rib) => { const on = open && gacha.tickets >= n; return `<button class="ga-big ${cls}" data-spin="${n}" ${on ? "" : "disabled"}>${rib ? `<i class="rib">${tr("gaRibbon")}</i>` : ""}<span>${open ? "" : `<img class="lk ga-pix" src="${gaImg.lock()}" alt="">`}${tr("gaSpinBig")} ×${n}</span><small><img class="ga-pix" src="${gaImg.ticket()}" alt="">${n}</small></button>`; };
   sheet(`<div class="ttl px">${tr("gaTitle")}</div>${gaFrame()}
     <div class="ga2${open ? "" : " ga-shut"}">
-      <div class="ga-mw"><img class="ga-m ga-pix" src="${GA_UI}may.png" alt="">${open ? "" : `<span class="ga-closed">CLOSED</span>`}</div>
+      <div class="ga-mw"><div class="ga-mi"><img class="ga-m ga-pix" src="${GA_UI}may.png" alt="">${open ? "" : `<span class="ga-closed">CLOSED</span>`}</div></div>
       <div class="ga-main">
         ${gaStatBar(id)}
         ${gacha.unlocked.length > 1 ? `<div class="ga-tabs">${gacha.unlocked.map((b) => `<button data-b="${b}" aria-pressed="${b === id}"><img src="${gaBannerOf(b).icon}" alt="">${gaSetName(b)}</button>`).join("")}</div>` : ""}
