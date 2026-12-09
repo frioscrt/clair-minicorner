@@ -1,0 +1,1 @@
+{"dir": "/tmp/dp/", "items": [{"id": "sailor", "parts": [{"src": "top", "at": [17, 59], "mirror": true, "group": "top", "sleeve": [11, 3]}, {"src": "top", "at": [17, 59], "mode": "arm", "sleeve": [11, 3]}]}, {"id": "pleated", "parts": [{"src": "sk", "at": [20, 78], "mirror": true, "group": "bottom", "underArm": true}]}]}

@@ -2,6 +2,7 @@
 import { mask, ellipse, poly, flipX, paint, sym, L2, torsoMask, sleeves, stroke, union, ink, ARM, onForearm, offForearm } from "../dang.js";
 import { ramp, minus, XF, W, H } from "../hd.js";
 import { tag } from "../the.js";
+import { PX } from "./dong-phuc-px.js";
 
 // ---------- khuôn dựng áo (Phiên 3) ----------
 // Toạ độ gốc như mọi món: cổ x33–39, vai (27,51), eo x30.5 ở y66, cạp váy y71, nách tay ARM.
@@ -79,25 +80,7 @@ export function lapels(cv, c, c2, d = 64, wide = 1) {
 // tuck: true = áo đóng thùng được (quần váy phủ lên gấu áo) khi nút "Tuck in" bật (look.tuck, mặc định bật).
 // Không có = luôn mặc ngoài quần váy (áo khoác, hoodie, cardigan, măng tô, áo choàng...).
 export const top = {
-  sailor: {
-    name: "Sailor blouse", tuck: true, colors: ["#f4f1ec", "#33416e", "#e0485e"], tags: tag("common", ["cute"], ["school"], true),
-    draw(cv, [c, c2, c3]) {
-      const tl = [[36, 60, 2], [36, 66, 2], [36, 72, 2]];
-      for (let y = 56; y <= 74; y++) tl.push([37, y, 2]);
-      for (let x = 30; x <= 42; x++) tl.push([x, 74, 2]);
-      paint(cv, torsoMask(), c, { R: 6, group: "top", lines: tl });
-      sleeves(cv, c, 5.2, 4, 1, 1, [[24, 66, 2], [25, 67, 2], [23, 74, 2], [24, 75, 2]]);
-      const cuff = poly(mask(), onForearm([[16.8, 83], [25.3, 83], [25.5, 87], [16.5, 87]]));
-      paint(cv, cuff, c2, { R: 2, group: "cuffL" }); paint(cv, flipX(cuff), c2, { R: 2, group: "cuffR" });
-      const collar = sym(poly(mask(), [[26.5, 51], [33, 49.5], [36, 60], [31, 58], [27, 55]]));
-      const cl = []; for (let i = 0; i < 6; i++) cl.push([28 + i, 53 + Math.round(i * 0.6), 4]);
-      paint(cv, collar, c2, { R: 3, group: "collar", lines: L2(cl) });
-      const bow = poly(mask(), [[36, 59], [31, 56.5], [31, 62.5]]);
-      poly(bow, [[36, 59], [41, 56.5], [41, 62.5]]); ellipse(bow, 36, 59.5, 1.8, 1.8);
-      poly(bow, [[35, 60], [33, 67], [35, 66]]); poly(bow, [[37, 60], [39, 67], [37, 66]]);
-      paint(cv, bow, c3, { R: 2, group: "bow" });
-    },
-  },
+  sailor: { name: "Sailor blouse", tuck: true, tags: tag("common", ["cute"], ["school"], true), ...PX.sailor },   // vẽ lại bằng điểm ảnh 09/12 (do/dong-phuc-px.js)
   tee: {
     name: "T-shirt", tuck: true, colors: ["#ffffff", "#ff7aa0"], tags: tag("common", ["casual", "cute"], ["picnic", "beach"], true),
     draw(cv, [c, c2]) {
