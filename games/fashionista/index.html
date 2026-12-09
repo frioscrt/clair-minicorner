@@ -80,29 +80,125 @@ button:disabled{opacity:.45;cursor:default}
 #sheet[data-reason=cafe] .pill{color:#5a3a4a}
 .hud-l{display:flex;gap:6px;align-items:flex-start}
 .coin-i{display:inline-block;width:18px;height:18px;background:var(--i-coin) center/contain no-repeat;image-rendering:pixelated;vertical-align:-3px;margin-right:6px}
-/* máy gacha đặc biệt Glass Office */
-#sheet[data-reason=gacha] .ttl{--f:#3a4090;color:#ffe27a}
-.ga{display:flex;gap:12px;align-items:flex-start}
-.ga-m{width:66px;height:102px;image-rendering:pixelated;flex:none;margin-top:6px}
-.ga-r{flex:1;min-width:0}
-.ga-ban{display:block;max-width:100%;height:92px;border-radius:10px;border:3px solid #f2c444;box-shadow:0 3px 0 rgba(90,58,74,.25)}
-.ga-tabs{display:flex;gap:6px;margin:0 0 6px}
-.ga-tabs button{display:flex;align-items:center;gap:6px;min-height:34px;padding:2px 10px 2px 3px;font:400 16px var(--pxf)}
-.ga-tabs button[aria-pressed=true]{background:#3a4090;color:#ffe27a}
-.ga-tabs img{width:28px;height:28px}
-.ga-st{display:flex;flex-wrap:wrap;margin:4px -3px 0}.ga-st .pill{font-size:19px;align-items:center;padding:4px 12px}.ga-st small{font-size:16px}
-.ga-note{margin:3px 0!important;font-size:16px!important}
-.ga-btns{flex-wrap:wrap;gap:5px;margin-top:6px}.ga-btns .act{min-height:34px;font-size:16px;padding:0 9px}
-.pearl-i{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 25%,#f4ecff 26% 55%,#c9b6ff 56%);box-shadow:0 0 0 2px #b9782c;vertical-align:-2px}
-.ga-open{display:flex;justify-content:center;align-items:center;height:170px}
-.ga-pearl{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 18%,#f4ecff 19% 50%,#c9b6ff 51% 78%,#8058aa 79%);box-shadow:0 0 0 4px #f2c444,0 0 24px 6px #ffe27a;animation:gaShake .9s ease-in-out, gaGlow 1.5s ease-in-out}
-@keyframes gaShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
-@keyframes gaGlow{0%{filter:brightness(1)}80%{filter:brightness(1.1)}100%{filter:brightness(1.6);transform:scale(1.15)}}
-.ga-res canvas{width:auto;height:72px}
-.ga-res .fd{gap:3px}.ga-res .ga-gold{border-color:#f2c444;background:#fff6d0;box-shadow:0 0 0 2px #ffe27a}
-.ga-k{font-size:13px}.ga-k.set{color:#b9782c}.ga-k.rare{color:#3a7fd0}.ga-new{color:#c0508a}
-.ga-fab{display:block;width:44px;height:44px;margin:10px auto 14px;border:3px solid;border-radius:6px}
-.ga-coin{width:44px!important;height:44px!important;margin:12px auto 14px!important;display:block}
+/* máy gacha đặc biệt Glass Office: hộp trang sức nhung xanh đêm viền vàng (vẽ lại 08/12 theo tờ 59–62) */
+#sheet[data-reason=gacha] .card{max-width:800px;background:#fff9ef;border:6px solid #3a4090;border-radius:18px;padding:40px 14px 10px;
+  box-shadow:inset 0 0 0 2px #f2c444,inset 0 0 0 5px #fff9ef,inset 0 0 0 6px #e8cf8a,0 6px 0 rgba(30,30,70,.35)}
+#sheet[data-reason=gacha] .card::before{display:none}
+#sheet[data-reason=gacha] .ttl{--f:#3a4090;color:#ffe27a;left:50%;transform:translateX(-50%);top:-2px;font-size:24px;padding:6px 22px;border-color:#f2c444;white-space:nowrap}
+.ga-c{position:absolute;width:14px;height:14px;border:3px solid #f2c444;pointer-events:none}
+.ga-c.a{top:6px;left:6px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.ga-c.b{top:6px;right:6px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.ga-c.c{bottom:6px;left:6px;border-right:0;border-top:0;border-radius:0 0 0 8px}.ga-c.d{bottom:6px;right:6px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.ga-x{position:absolute;top:4px;right:8px;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;--f:#ff8fab;color:#fff;font-size:24px;line-height:1;border-color:#a0506a;z-index:2}
+.ga-pix{image-rendering:pixelated}
+.ga2{display:flex;gap:8px;align-items:center}
+.ga-m{display:block;height:min(300px,calc(100dvh - 120px));width:auto;image-rendering:pixelated}
+.ga-main{flex:0 0 auto;width:min(440px,62%);min-width:0;display:flex;flex-direction:column;gap:5px}
+.ga-stat{display:flex;align-self:center;align-items:center;gap:10px;background:#fff;border:3px solid #e8cf8a;border-radius:20px;padding:2px 14px;font:400 21px/1.1 var(--pxf);color:#3a4090}
+.ga-stat i{width:3px;height:18px;background:#e8cf8a}.ga-stat img{height:16px;vertical-align:-2px;margin-right:4px}
+.ga-tabs{display:flex;gap:6px;justify-content:center}
+.ga-tabs button{display:flex;align-items:center;gap:6px;min-height:30px;padding:1px 12px 1px 3px;margin:0;font:400 18px var(--pxf);--f:#efe9ff;border-color:#a58cff;color:#4a3d86}
+.ga-tabs button[aria-pressed=true]{--f:#fff2c8;border-color:#e0a820;color:#5a3a4a}
+.ga-tabs img{width:24px;height:24px}
+.ga-banw{position:relative;align-self:center;max-width:100%}
+.ga-ban{display:block;max-width:100%;height:96px;object-fit:cover;border-radius:8px;border:4px solid #f2c444;box-shadow:0 0 0 2px #b9782c,0 4px 0 rgba(30,30,70,.3)}
+.ga-shut .ga-ban{filter:saturate(.55) brightness(.8)}
+.ga-plaq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff2c8;border:3px solid #b9782c;box-shadow:inset 0 0 0 2px #f2c444,0 3px 0 rgba(30,30,70,.35);border-radius:8px;padding:4px 14px;font:400 21px/1 var(--pxf);color:#5a3a4a;white-space:nowrap}
+.ga-pity{display:flex;align-items:center;justify-content:center;gap:8px;font:400 18px/1 var(--pxf);color:#3a4090}
+.ga-pity b{font-weight:400;background:#fff;border:2px solid #e8cf8a;border-radius:12px;padding:2px 10px}
+.ga-pity span{display:flex;gap:2px}.ga-pity span img{width:16px;height:16px}
+.ga-spin{display:flex;gap:10px;justify-content:center}
+.ga-big{position:relative;min-width:150px;min-height:50px;margin:0;border-radius:24px;font:400 25px/1 var(--pxf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 18px}
+.ga-big small{font-size:18px;display:flex;align-items:center;gap:4px}.ga-big small img{height:12px}
+.ga-big.pearl{--f:#fff4f6;border-color:#c97a96;color:#5a3a4a}
+.ga-big.gold{--f:#ffe27a;border-color:#b9782c;color:#5a3a4a}
+.ga-big .rib{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:#ff8fab;border:2px solid #a0506a;color:#fff;font:400 14px/1 var(--pxf);padding:2px 8px;border-radius:4px;white-space:nowrap}
+.ga-big img.lk{height:14px;margin-right:2px}
+.ga-sm{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ga-sm button{min-height:30px;margin:0;padding:0 12px;font-size:18px;--f:#fff2c8;border-color:#c99a3a;border-radius:16px}
+.ga-sm button.lav{--f:#efe9ff;border-color:#a58cff;color:#4a3d86}
+.ga-sm .q{width:30px;padding:0;border-radius:50%}
+.ga-sm img{height:14px;vertical-align:-2px;margin-right:3px}
+.ga-note{margin:0 -70px!important;font-size:14px!important;text-align:center;line-height:1.1}
+.ga-pop{position:absolute;inset:34px 40px auto;background:#fff9ef;border:5px solid #3a4090;border-radius:14px;box-shadow:inset 0 0 0 2px #f2c444,0 6px 0 rgba(30,30,70,.35);padding:12px 16px 10px;z-index:3;text-align:center}
+.ga-pop h4{margin:0 0 6px;font:400 24px var(--pxf);color:#3a4090}
+.ga-odds{display:flex;justify-content:center;gap:4px}.ga-odds div{flex:1;font:400 18px/1.1 var(--pxf);color:#4a3d86;border-left:2px dotted #e8cf8a}.ga-odds div:first-child{border:0}
+.ga-odds img{display:block;margin:0 auto 2px;height:30px}
+.ga-pop ul{list-style:none;padding:6px 0 0;margin:6px 0 0;border-top:2px dotted #e8cf8a;text-align:left;font-size:16px;color:#5a3a4a}
+.ga-pop li::before{content:"✦ ";color:#e0a820}
+.ga-pop .ga-x{top:6px;right:6px}
+/* sân khấu nhung: màn quay, kết quả, xem set */
+.ga-stage{position:relative;border-radius:10px;border:3px solid #f2c444;box-shadow:0 0 0 2px #b9782c;background:#373379;overflow:hidden}
+.ga-stage>*:not(.ga-rem){position:relative}.ga-stage>.ga-skip{position:absolute}
+.ga-spinc{position:relative;width:100%;aspect-ratio:2/1;max-height:calc(100dvh - 110px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ga-fr{height:72%;max-width:96%;image-rendering:pixelated}.ga-fr.wide{height:auto;width:72%;max-height:none}
+.ga-fr.drop{animation:gaDrop .35s ease-in}.ga-fr.shake{animation:gaShake .6s ease-in-out 1}.ga-fr.pop{animation:gaPop .45s ease-out}.ga-fr.big{animation:gaPop .45s ease-out,gaFlash .9s steps(3) .45s}
+@keyframes gaDrop{0%{transform:translateY(-6%)}100%{transform:none}}
+@keyframes gaShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+@keyframes gaPop{0%{transform:scale(.8);opacity:.3}70%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+@keyframes gaFlash{0%,100%{filter:none}50%{filter:brightness(1.25)}}
+.ga-tray{position:relative;width:100%}.ga-tray>img:first-child{display:block;width:100%;image-rendering:pixelated}
+.ga-tp{position:absolute;width:5.8%;transform:translate(-50%,-50%);image-rendering:pixelated;animation:gaFall .3s ease-in backwards}
+.ga-tp.glow{filter:drop-shadow(0 0 0 #ffd86b) drop-shadow(2px 0 0 #ffd86b) drop-shadow(-2px 0 0 #ffd86b) drop-shadow(0 2px 0 #ffd86b) drop-shadow(0 -2px 0 #ffd86b);animation:gaPulse .5s steps(2) infinite}
+.ga-tp.glow.rare{filter:drop-shadow(2px 0 0 #c9b6ff) drop-shadow(-2px 0 0 #c9b6ff) drop-shadow(0 2px 0 #c9b6ff) drop-shadow(0 -2px 0 #c9b6ff)}
+@keyframes gaFall{0%{top:-30%}}
+@keyframes gaPulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.ga-rem{position:absolute;top:0;height:100%;width:13%;object-fit:cover;object-position:left top;image-rendering:pixelated;pointer-events:none}.ga-rem.l{left:0}.ga-rem.r{right:0;transform:scaleX(-1)}
+.ga-mw{flex:1 1 0;min-width:0;display:flex;justify-content:center}.ga-mi{position:relative}.ga-closed{position:absolute;left:-4px;top:58%;background:#fff6ea;border:2px solid #a0506a;color:#a0506a;font:400 15px/1 var(--pxf);padding:2px 5px;border-radius:3px;transform:rotate(-8deg);box-shadow:0 2px 0 rgba(30,30,70,.3)}
+.ga-skip{position:absolute;right:10px;top:8px;min-height:28px;padding:0 12px;margin:0;font-size:17px;--f:#fff2c8;border-color:#c99a3a;border-radius:14px}
+.ga-top{display:flex;justify-content:flex-end;padding:6px 10px 0}
+.ga-top .ga-stat{align-self:auto;font-size:18px;padding:1px 12px}
+.gcs{display:grid;grid-template-columns:repeat(5,1fr);gap:14px 6px;padding:16px 56px 2px}
+.gc{--rc:#d9b97a;--rc2:#fff2d8;position:relative;background:#fff9ef;border:3px solid var(--rc);border-radius:10px;box-shadow:inset 0 0 0 2px var(--rc2),0 3px 0 rgba(20,20,60,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px 5px;font:400 15px/1.05 var(--pxf);color:#5a3a4a;text-align:center;min-height:90px}
+.gc{border:13px solid transparent;border-image:url(icon/gacha/ui/khung-gift.png) 13 fill / 13px stretch;image-rendering:pixelated;background:none!important;box-shadow:none!important;border-radius:0}
+.gc.r-common{border-image-source:url(icon/gacha/ui/khung-common.png)}.gc.r-rare{border-image-source:url(icon/gacha/ui/khung-rare.png)}.gc.r-set{border-image-source:url(icon/gacha/ui/khung-set.png)}
+.gc>*{image-rendering:auto}.gc>canvas,.gc>img{image-rendering:pixelated}
+.gc canvas,.gc .gi{height:56px;width:auto;max-width:100%;image-rendering:pixelated}
+.gc .stud{position:absolute;top:-18px;left:50%;transform:translateX(-50%);height:18px}
+.gc .crown{position:absolute;top:-28px;left:50%;transform:translateX(-50%);height:26px}
+.gc .new{position:absolute;top:-16px;right:-16px;background:#ff6f9a;border:2px solid #a0406a;color:#fff;font:400 14px/1 var(--pxf);padding:1px 5px;border-radius:4px;transform:rotate(8deg)}
+.gc.dup canvas{opacity:.45}
+.gc .dupb{background:#f3edff;border:2px solid #a58cff;border-radius:10px;padding:0 5px;color:#4a3d86;font-size:14px;display:flex;align-items:center;gap:3px}.gc .dupb img{height:10px}
+.gc .kd{font-size:13px;color:#8a6476}
+.gc .coinbig{display:block;width:44px;height:44px!important;margin:6px 0;background:var(--i-coin) center/contain no-repeat;image-rendering:pixelated}
+.ga-one{display:flex;flex-direction:column;align-items:center;padding:16px 0 6px}
+.ga-one .gc{width:150px;min-height:150px;padding-top:12px}.ga-one .gc canvas,.ga-one .gc .gi{height:100px}
+.ga-one .gc .crown{height:26px;top:-22px}.ga-one .gc .nm{display:none}
+.ga-rib{margin-top:-10px;position:relative;background:#ffe27a;border:3px solid #b9782c;color:#5a3a4a;font:400 22px/1 var(--pxf);padding:5px 22px;border-radius:4px;box-shadow:0 3px 0 rgba(20,20,60,.35);max-width:90%}
+.ga-sub{margin-top:6px;background:#fff9ef;border:2px solid #e8cf8a;border-radius:12px;padding:2px 12px;font:400 17px/1.1 var(--pxf);color:#5a3a4a}
+.ga-acts{display:flex;justify-content:center;gap:12px;padding:6px 0 10px}
+.ga-acts button{margin:0;min-height:38px;min-width:150px;border-radius:20px;font-size:21px}
+.ga-acts .gold{--f:#ffe27a;border-color:#b9782c}.ga-acts .lav{--f:#d9ccff;border-color:#6a58b0;color:#3a2d76}
+/* xem set */
+.gs{display:flex;gap:10px;align-items:stretch}
+.gs-l{flex:0 0 30%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 4px 8px;position:relative}
+.gs-l canvas.lina{height:min(216px,calc(100dvh - 170px));image-rendering:pixelated}
+.gs{min-height:min(250px,calc(100dvh - 120px))}
+.gs-ped{width:70%;height:14px;margin-top:-8px;background:#f2c444;border:2px solid #b9782c;border-radius:50%;box-shadow:inset 0 -4px 0 #e0a820}
+.gs-rose{position:absolute!important;right:2px;top:34%;width:108px;transform:rotate(-8deg)}.gs-rose img{display:block;width:108px;image-rendering:pixelated}.gs-rose b{position:absolute;left:14%;right:14%;top:20%;text-align:center;font:400 14px/1 var(--pxf);color:#7a4a1a}
+.gs-r{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.gs-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.gs-name{background:#ffe27a;border:3px solid #b9782c;border-radius:4px;padding:3px 14px;font:400 22px/1 var(--pxf);color:#5a3a4a}
+.gs-prog{display:flex;align-items:center;gap:2px;font:400 18px var(--pxf);color:#3a4090}.gs-prog img{width:14px;height:14px}
+.gs-grid{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px 4px;padding-top:6px}
+.gs-grid .gc{min-height:0;padding:5px 3px 4px;gap:1px}.gs-grid .gc canvas{height:40px}.gs-grid .gc span{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-grid .gc .ok{position:absolute;top:-14px;right:-12px;height:18px}
+.gs-grid .miss{border:3px dashed #a58cff;border-image:none;background:#f6f2ff!important;border-radius:10px;margin:6px}
+.gs-grid .miss b{position:absolute;top:4px;right:8px;font:400 20px var(--pxf);color:#6a58b0}
+.gs-grid button{min-height:24px;margin:2px 0 0;padding:0 8px;font-size:15px;border-radius:12px;--f:#ffe27a;border-color:#b9782c}
+.gs-grid button:disabled{--f:#e9e6f2;border-color:#b5b0cc}
+.gs-grid button img{height:10px;margin-right:3px}
+@media (max-height:400px){
+  #sheet[data-reason=gacha] .card{padding:36px 10px 6px}
+  .ga-m{height:calc(100dvh - 100px)}.ga-main{gap:3px}.ga-ban{height:66px}.ga-tabs button{min-height:26px;font-size:16px}.ga-tabs img{width:20px;height:20px}
+  .ga-big{min-height:40px;min-width:130px;font-size:21px}.ga-big small{font-size:15px}.ga-sm button{min-height:26px;font-size:16px}.ga-stat{font-size:18px;padding:0 12px}.ga-note{font-size:13px!important}
+  .gcs{gap:6px;padding:4px 10px 2px}.gc{min-height:78px;padding:6px 3px 3px;font-size:14px}.gc canvas,.gc .gi{height:40px}.gc .kd{font-size:12px}
+  .ga-acts{padding:3px 0 4px}.ga-acts button{min-height:30px;font-size:18px}.ga-top{padding:3px 8px 0}.ga-top .ga-stat{font-size:15px}.gc{min-height:68px}.gc canvas,.gc .gi{height:36px}
+  .ga-one{padding-top:12px}.ga-one .gc{width:120px;min-height:120px}.ga-one .gc canvas,.ga-one .gc .gi{height:76px}
+  .gs-grid{gap:4px}.gs-grid .gc{padding:3px 2px 3px}.gs-grid .gc canvas{height:30px}.gs-grid .gc span{font-size:12px}.gs-grid button{min-height:20px;font-size:13px}
+  .gs-name{font-size:18px}.gs{min-height:0}
+}
+.gs-ask{display:flex;gap:18px;align-items:center;justify-content:center;padding:8px 0}.gs-ask .gc{width:110px;min-height:110px}.gs-ask .gc canvas{height:70px}.gs-ask h4{font-size:26px}
 .ic{display:inline-block;width:1.1em;height:1.1em;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:-.18em;font-style:normal}
 .ic-coin{background-image:var(--i-coin)}.ic-fans{background-image:var(--i-fans)}.ic-phone{background-image:var(--i-phone)}.ic-basket{background-image:var(--i-basket)}.ic-gift{background-image:var(--i-gift)}.ic-camera{background-image:var(--i-camera)}.ic-chat{background-image:var(--i-chat)}.ic-lock{background-image:var(--i-lock)}
 #coins{font-size:23px;align-items:center}
@@ -540,7 +636,7 @@ import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, box
 import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
-import { drawLina, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
+import { drawLina, drawItem, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
@@ -604,7 +700,7 @@ import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song
 import "./song/chu-gacha.js";
 import "./song/chu-doi-thuong.js";   // L.2: chữ chuyện đời thường (nạp sau chu-chuyen)   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
 import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
-import { paintMachine, drawMachineStreet } from "./song/gacha-ve.js";
+import { UI as GA_UI, drawMachineStreet, playSpin, lockSprite, fabricSprite, spriteURL } from "./song/gacha-ve.js";
 import { FLOWER, BIRTHDAY, isBirthday, birthdaysOn, BIRTHDAY_X, relMention } from "./song/doi-song-npc.js";   // L.6 NPC có đời sống riêng
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
 import { defaultBag, cleanBag, addItem, stacks, useItem, tossSpoiled, lastDay, count, kindOf } from "./song/tui.js";   // L.3 túi đồ chung
@@ -4577,41 +4673,84 @@ function gaStatusText() {
   const d = gaNextOpen(gacha, day + 1), n = d - day;
   return n === 1 ? tr("gaClosedTomorrow", { d: dateText(d) }) : tr("gaClosed", { d: dateText(d), n });
 }
-function gaItemPaint(root) {
-  dropJobs("gacha");
-  root.querySelectorAll("canvas[data-c]").forEach((cv) => { const it = itemOf(cv.dataset.c), l = lookWith(it.slot, it.id, look); paintLater(cv, l, cropFor(it.slot, l), "gacha"); });
+// icon nguyên món (vẽ riêng món, không người), cắt sát khung có màu; ghost: tô bóng tím nhạt cho món chưa có
+const gaIcons = new Map();
+function gaIcon(code, ghost = false) {
+  const key = code + (ghost ? "~" : "") + (code.startsWith("hair/") ? look.hair.color : "");
+  if (gaIcons.has(key)) return gaIcons.get(key);
+  const [slot, id] = code.split("/"), buf = drawItem(slot, id, look);
+  const c = document.createElement("canvas");
+  if (!buf) { c.width = c.height = 1; gaIcons.set(key, c); return c; }
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (buf[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) { c.width = c.height = 1; gaIcons.set(key, c); return c; }
+  const w = x1 - x0 + 3, h = y1 - y0 + 3, img = new ImageData(w, h);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const s = (y * W + x) * 4, d = ((y - y0 + 1) * w + x - x0 + 1) * 4; if (buf[s + 3] <= 40) continue;
+    if (ghost) { img.data[d] = 221; img.data[d + 1] = 208; img.data[d + 2] = 255; img.data[d + 3] = 255; }
+    else { img.data[d] = buf[s]; img.data[d + 1] = buf[s + 1]; img.data[d + 2] = buf[s + 2]; img.data[d + 3] = 255; }
+  }
+  if (ghost) {   // viền nét tím đậm hơn quanh bóng
+    const o = new Uint8ClampedArray(img.data);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (o[i + 3]) continue;
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const X = x + dx, Y = y + dy; return X >= 0 && Y >= 0 && X < w && Y < h && o[(Y * w + X) * 4 + 3]; })) { img.data[i] = 165; img.data[i + 1] = 140; img.data[i + 2] = 255; img.data[i + 3] = 255; } }
+  }
+  c.width = w; c.height = h; c.getContext("2d").putImageData(img, 0, 0); gaIcons.set(key, c); return c;
+}
+// phóng to theo số nguyên (giữ ô vuông), món nhỏ (nhẫn, khuyên) tối đa ×4 để khỏi thành khối to
+const gaPut = (root) => root.querySelectorAll("canvas[data-ic]").forEach((cv) => {
+  const s = gaIcon(cv.dataset.ic, "ghost" in cv.dataset), bh = cv.clientHeight || 56, bw = (cv.parentElement.clientWidth || 90) - 8;
+  cv.width = s.width; cv.height = s.height; cv.getContext("2d").drawImage(s, 0, 0);
+  const k = Math.max(1, Math.min(4, Math.floor(bh / s.height), Math.floor(bw / s.width))), fit = Math.min(bh / s.height, bw / s.width);
+  const z = Math.floor(bh / s.height) >= 1 && Math.floor(bw / s.width) >= 1 ? k : fit;
+  cv.style.height = Math.round(s.height * z) + "px"; cv.style.width = Math.round(s.width * z) + "px"; cv.style.margin = Math.max(0, Math.round((bh - s.height * z) / 2)) + "px 0";
+});
+const gaImg = { pearl: (k) => GA_UI + "ngoc-" + (k === "blank" ? "trang" : k) + ".png", crown: () => GA_UI + "vm-the.png", ticket: () => GA_UI + "ve.png", shard: () => GA_UI + "manh.png", lock: () => spriteURL("lock", lockSprite), check: () => GA_UI + "tich.png" };
+const gaCurtains = () => `<img class="ga-rem l ga-pix" src="${GA_UI}rem.png" alt=""><img class="ga-rem r ga-pix" src="${GA_UI}rem.png" alt="">`;
+const gaFrame = () => `<i class="ga-c a"></i><i class="ga-c b"></i><i class="ga-c c"></i><i class="ga-c d"></i><button class="ga-x" data-close aria-label="${tr("gaLeave")}">×</button>`;
+const gaStatBar = (id) => `<div class="ga-stat"><span><img class="ga-pix" src="${gaImg.ticket()}" alt="">× ${gacha.tickets}</span><i></i><span><span class="coin-i"></span>${coins}</span><i></i><span><img class="ga-pix" src="${gaImg.shard()}" alt="">${gaShards(gacha, id)}/${GA_SHARD_COST}</span></div>`;
+function gaPlaque() {
+  const st = gaStatus(gacha, clock.t);
+  if (st === "hours" && clock.t.min < GA_OPEN) return tr("gaOpensOn", { d: timeText(GA_OPEN) });
+  return tr("gaOpensOn", { d: dateText(gaNextOpen(gacha, clock.t.day + 1)).toUpperCase() });
 }
 function openGacha() {
   const id = gaPick(); if (!id) return;
   const B = gaBannerOf(id), st = gaStatus(gacha, clock.t), open = st === "open", day = clock.t.day;
-  const left = gaPityLeft(gacha, id), sh = gaShards(gacha, id), canB = gaCanBuy(gacha, day), nB = Math.min(canB, GA_MAX_DAY);
-  const btn = (attr, label, on, cls = "pink") => `<button class="act ${on ? cls : ""}" ${attr} ${on ? "" : "disabled"}>${label}</button>`;
-  sheet(`<div class="ttl px">${tr("gaT")}</div>
-    <div class="ga">
-      <canvas class="ga-m" width="66" height="102"></canvas>
-      <div class="ga-r">
+  const left = gaPityLeft(gacha, id), canB = gaCanBuy(gacha, day), nB = Math.min(canB, GA_MAX_DAY), fill = Math.max(0, Math.min(10, Math.round((GA_PITY - left) / GA_PITY * 10)));
+  const spin = (n, cls, rib) => { const on = open && gacha.tickets >= n; return `<button class="ga-big ${cls}" data-spin="${n}" ${on ? "" : "disabled"}>${rib ? `<i class="rib">${tr("gaRibbon")}</i>` : ""}<span>${open ? "" : `<img class="lk ga-pix" src="${gaImg.lock()}" alt="">`}${tr("gaSpinBig")} ×${n}</span><small><img class="ga-pix" src="${gaImg.ticket()}" alt="">${n}</small></button>`; };
+  sheet(`<div class="ttl px">${tr("gaTitle")}</div>${gaFrame()}
+    <div class="ga2${open ? "" : " ga-shut"}">
+      <div class="ga-mw"><div class="ga-mi"><img class="ga-m ga-pix" src="${GA_UI}may.png" alt="">${open ? "" : `<span class="ga-closed">CLOSED</span>`}</div></div>
+      <div class="ga-main">
+        ${gaStatBar(id)}
         ${gacha.unlocked.length > 1 ? `<div class="ga-tabs">${gacha.unlocked.map((b) => `<button data-b="${b}" aria-pressed="${b === id}"><img src="${gaBannerOf(b).icon}" alt="">${gaSetName(b)}</button>`).join("")}</div>` : ""}
-        <img class="ga-ban" src="${B.banner}" alt="${gaSetName(id)}">
-        <div class="ga-st"><span class="pill px"><span class="pearl-i"></span><b>${tr("gaTickets", { n: gacha.tickets })}</b></span><span class="pill px"><span class="coin-i"></span><b>${coins}</b></span><span class="pill px"><small>${tr("gaShards", { n: sh, c: GA_SHARD_COST })}</small></span></div>
-        <p class="ga-note">${gaStatusText()} ${left <= 1 ? tr("gaPitySure") : tr("gaPity", { n: left })}.</p>
+        <div class="ga-banw"><img class="ga-ban" src="${B.banner}" alt="${gaSetName(id)}">${open ? "" : `<div class="ga-plaq">${gaPlaque()}</div>`}</div>
+        <div class="ga-pity"><b>${left <= 1 ? tr("gaPityNow") : tr("gaPityN", { n: left })}</b><span>${Array.from({ length: 10 }, (_, i) => `<img class="ga-pix" src="${gaImg.pearl(i < fill ? "set" : "blank", 9)}" alt="">`).join("")}</span></div>
+        <div class="ga-spin">${spin(1, "pearl")}${spin(10, "gold", true)}</div>
+        <div class="ga-sm">
+          <button data-buy="1" ${open && canB >= 1 && coins >= GA_PRICE ? "" : "disabled"}>${tr("gaBuy", { p: GA_PRICE })}</button>
+          ${nB > 1 ? `<button data-buy="${nB}" ${open && coins >= nB * GA_PRICE ? "" : "disabled"}>${tr("gaBuy10", { n: nB, p: nB * GA_PRICE })}</button>` : ""}
+          <button class="lav" data-setv><img class="ga-pix" src="${gaImg.shard()}" alt="">${tr("gaSetShards")}</button>
+          <button class="q" data-rules aria-label="${tr("gaRules")}">?</button>
+        </div>
+        <p class="ga-note">${gaStatusText()}${open ? " · " + tr("gaBought", { n: gaBoughtToday(gacha, day), m: GA_MAX_DAY }) : ""}</p>
       </div>
     </div>
-    <div class="row ga-btns">
-      ${btn("data-spin=\"1\"", tr("gaSpin1"), open && gacha.tickets >= 1)}
-      ${btn("data-spin=\"10\"", tr("gaSpin10"), open && gacha.tickets >= 10)}
-      ${btn("data-buy=\"1\"", tr("gaBuy", { p: GA_PRICE }), open && canB >= 1 && coins >= GA_PRICE, "sea")}
-      ${nB > 1 ? btn(`data-buy="${nB}"`, tr("gaBuy10", { n: nB, p: nB * GA_PRICE }), open && coins >= nB * GA_PRICE, "sea") : ""}
-      <button class="act" data-setv>${tr("gaSet")}</button>
-      <button class="act" data-close>${tr("gaLeave")}</button>
-    </div>
-    <p class="rule">${open ? tr("gaBought", { n: gaBoughtToday(gacha, day), m: GA_MAX_DAY }) + " · " : ""}${tr("gaHow")}</p>
-    <p class="rule">${tr("gaOdds", { s: GA_ODDS.set, r: GA_ODDS.rare, c: GA_ODDS.common, g: GA_ODDS.gift, p: GA_PITY, d: GA_DUP, m: GA_MISS, k: GA_SHARD_COST })}</p>`, "gacha");
+    <div class="ga-pop" hidden>
+      <button class="ga-x" data-pclose aria-label="${tr("gaBack2")}">×</button>
+      <h4>${tr("gaRules")}</h4>
+      <div class="ga-odds">${[["set", GA_ODDS.set], ["rare", GA_ODDS.rare], ["common", GA_ODDS.common], ["gift", GA_ODDS.gift]].map(([k, v]) => `<div><img class="ga-pix" src="${gaImg.pearl(k, 14)}" alt="">${tr("gaKind")[k]}<br>${v}%</div>`).join("")}</div>
+      <ul><li>${tr("gaPityLine", { p: GA_PITY })}</li><li>${tr("gaDupLine", { d: GA_DUP, m: GA_MISS })}</li><li>${tr("gaTradeLine", { k: GA_SHARD_COST })}</li><li>${tr("gaHow")}</li></ul>
+    </div>`, "gacha");
   const c = $("sheetCard");
-  paintMachine(c.querySelector(".ga-m"), false, open, 3);
   c.querySelectorAll("[data-b]").forEach((b) => b.onclick = () => { gaBanner = b.dataset.b; sfx("tap"); openGacha(); });
   c.querySelectorAll("[data-spin]").forEach((b) => b.onclick = () => gachaSpin(+b.dataset.spin));
   c.querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => gachaBuy(+b.dataset.buy));
   c.querySelector("[data-setv]").onclick = () => openGachaSet();
+  const pop = c.querySelector(".ga-pop");
+  c.querySelector("[data-rules]").onclick = () => { pop.hidden = false; sfx("tap"); };
+  c.querySelector("[data-pclose]").onclick = () => { pop.hidden = true; };
   c.querySelector("[data-close]").onclick = closeSheet;
 }
 function gachaBuy(n) {
@@ -4620,7 +4759,10 @@ function gachaBuy(n) {
   gacha = r.g; coins = r.coins; showCoins(); persist(); sfx("coin"); toast(tr("gaBuyT", { n })); react("happy");
   openGacha();
 }
-// quay n lượt (hết vé thì dừng); xong thì hiện viên ngọc mở rồi bảng kết quả
+// độ hiếm để tô khung + màu viên ngọc: món set / hiếm / thường / quà nhỏ (vải, xu; hết món thì xu bù theo độ hiếm cũ)
+const gaRar = (l) => (l.kind === "set" ? "set" : l.kind === "item" ? l.rarity : l.kind === "coins" && l.from ? l.from : "gift");
+// quay n lượt (hết vé thì dừng); xong thì chiếu màn viên ngọc (song/gacha-ve.js playSpin) rồi bảng kết quả. Chạm Bỏ qua để xem ngay.
+let gaStop = null;
 function gachaSpin(n, rnd = Math.random) {
   if (gaBusy) return;
   const id = gaPick(), got = [];
@@ -4632,53 +4774,93 @@ function gachaSpin(n, rnd = Math.random) {
   }
   showCoins(); persist();
   qEvent({ type: "gacha", banner: id, n: got.length, set: got.filter((l) => l.kind === "set" && !l.dup).length });
-  gaBusy = true; sfx("open"); toast(tr("gaToast"));
-  sheet(`<div class="ttl px">${tr("gaT")}</div><div class="ga-open"><div class="ga-pearl"></div></div>`, "gacha");
-  const best = got.some((l) => l.kind === "set");
-  setTimeout(() => {
-    gaBusy = false; if ($("sheet").dataset.reason !== "gacha") return;
+  gaBusy = true; sfx("open");
+  sheet(`<div class="ttl px">${tr("gaTitle")}</div><div class="ga-stage ga-spinbox"><div class="ga-spinc"></div><button class="ga-skip" data-skip>${tr("gaSkip")} ▸▸</button></div>`, "gacha");
+  const best = got.some((l) => l.kind === "set"), c = $("sheetCard");
+  let shown = false;
+  const finish = () => {
+    if (shown) return; shown = true; gaBusy = false; gaStop = null;
+    if ($("sheet").dataset.reason !== "gacha") return;
     sfx(best ? "win" : "sparkle"); react(best ? "excited" : "happy", 2600);
-    const s = got.find((l) => l.kind === "set" && !l.dup); if (s) toast(tr("gaGotSet", { set: gaSetName(id), name: itemOf(s.code).name }));
     showGachaResult(got);
-  }, best ? 1500 : 1100);
+  };
+  setTimeout(() => { if (!shown) sfx("sparkle"); }, got.length === 1 ? 1800 : 1500);
+  gaStop = playSpin(c.querySelector(".ga-spinc"), got.map(gaRar), finish);
+  c.querySelector("[data-skip]").onclick = () => gaStop && gaStop();
 }
-function gaLootCard(l) {
+function gaCard(l) {
+  const k = gaRar(l), deco = `<img class="${k === "set" ? "crown" : "stud"} ga-pix" src="${GA_UI}${{ set: "vm-the", rare: "sao-rare", common: "dinh-common", gift: "dinh-gift" }[k]}.png" alt="">`;
   if (l.kind === "set" || l.kind === "item") {
-    const it = itemOf(l.code), tag = l.kind === "set" ? `<small class="ga-k set">${tr("gaKind").set}</small>${l.dup ? `<small>${tr("gaDup", { n: l.shards })}</small>` : `<small class="ga-new">${tr("gaNew")}</small>`}${l.pity ? `<small class="ga-new">${tr("gaPityHit")}</small>` : ""}`
-      : `<small class="ga-k ${l.rarity}">${tr("gaKind")[l.rarity]}</small><small class="ga-new">${tr("gaNew")}</small>`;
-    return `<div class="fd ${l.kind === "set" ? "ga-gold" : ""}"><canvas data-c="${l.code}"></canvas>${it.name}${tag}</div>`;
+    const it = itemOf(l.code), isNew = !(l.kind === "set" && l.dup);
+    return `<div class="gc r-${k}${isNew ? "" : " dup"}">${deco}${isNew ? `<i class="new">${tr("gaNew")}!</i>` : ""}<canvas data-ic="${l.code}"></canvas><span class="nm">${it.name}</span>
+      ${isNew ? `<span class="kd">${l.pity ? tr("gaPityHit") : tr("gaKind")[k]}</span>` : `<span class="dupb"><img class="ga-pix" src="${gaImg.shard()}" alt="">${tr("gaDupShort", { n: l.shards })}</span>`}</div>`;
   }
-  if (l.kind === "fabric") { const [a, b] = FAB_COL[l.fab] || ["#fff", "#ccc"]; return `<div class="fd"><span class="ga-fab" style="background:${a};border-color:${b}"></span>${tr("gaFabric", { f: (tr("fabricName")[l.fab] || l.fab).toLowerCase() })}<small class="ga-k">${tr("gaKind").gift}</small></div>`; }
-  return `<div class="fd"><span class="coin-i ga-coin"></span>${tr("gaCoins", { n: l.n })}<small class="ga-k">${l.from ? tr("gaFallback", { n: l.n }) : tr("gaKind").gift}</small></div>`;
+  if (l.kind === "fabric") { const [a, b] = FAB_COL[l.fab] || ["#fff", "#ccc"]; return `<div class="gc r-${k}">${deco}<img class="gi ga-pix" src="${spriteURL("fab" + a, () => fabricSprite(a, b))}" alt=""><span class="nm">${tr("gaFabric", { f: (tr("fabricName")[l.fab] || l.fab).toLowerCase() })}</span><span class="kd">${tr("gaKind").gift}</span></div>`; }
+  return `<div class="gc r-${k}">${deco}<span class="gi coinbig"></span><span class="nm">${tr("gaCoins", { n: l.n })}</span><span class="kd">${l.from ? tr("gaFallback", { n: l.n }) : tr("gaKind").gift}</span></div>`;
 }
 function showGachaResult(got) {
-  const order = { set: 0, item: 1, fabric: 2, coins: 3 }, list = [...got].sort((a, b) => order[a.kind] - order[b.kind] || (a.rarity === "rare" ? -1 : 0) + (b.rarity === "rare" ? 1 : 0));
-  const id = gaPick(), open = gaStatus(gacha, clock.t) === "open", again = Math.min(got.length, gacha.tickets);
-  sheet(`<div class="ttl px">${tr("gaT")}</div>
-    <div class="fhead"><p>${gaSetName(id)} · ${tr("gaTickets", { n: gacha.tickets })} · ${tr("gaShards", { n: gaShards(gacha, id), c: GA_SHARD_COST })}</p></div>
-    <div class="food ga-res">${list.map(gaLootCard).join("")}</div>
-    <div class="row">${open && again ? `<button class="pink" data-again>${tr("gaAgain")} ×${again}</button>` : ""}<button class="sea" data-back>${tr("gaBack")}</button></div>`, "gacha");
-  const c = $("sheetCard"); gaItemPaint(c);
+  const order = { set: 0, rare: 1, common: 2, gift: 3 }, list = [...got].sort((a, b) => order[gaRar(a)] - order[gaRar(b)]);
+  const id = gaPick(), open = gaStatus(gacha, clock.t) === "open", again = Math.min(got.length, gacha.tickets), one = got.length === 1, l0 = list[0];
+  const body = one ? `<div class="ga-one">${gaCard(l0)}<div class="ga-rib">${l0.code ? itemOf(l0.code).name : tr("gaKind")[gaRar(l0)]}</div><div class="ga-sub">✦ ${gaSetName(id)} · ${tr("gaKind")[gaRar(l0)]} ✦</div></div>`
+    : `<div class="gcs">${list.map(gaCard).join("")}</div>`;
+  sheet(`<div class="ttl px">${tr("gaTitle")}</div>
+    <div class="ga-stage">${gaCurtains()}
+      <div class="ga-top">${gaStatBar(id)}</div>
+      ${body}
+      <div class="ga-acts">${open && again ? `<button class="gold" data-again>${again === 1 ? tr("gaAgain") : tr("gaAgainBig", { n: again })}</button>` : ""}<button class="lav" data-back>${tr("gaBack2")}</button></div>
+    </div>`, "gacha");
+  const c = $("sheetCard"); gaPut(c);
   c.querySelector("[data-again]")?.addEventListener("click", () => gachaSpin(again));
   c.querySelector("[data-back]").onclick = () => openGacha();
 }
-// món trong set của banner đang chọn: đã có hay chưa, đổi mảnh lấy món chưa có
+// Lina mặc cả set của banner; món chưa có hiện thành bóng tím nhạt
+function gaSetLina(codes) {
+  let all = look, mine = look;
+  for (const code of codes) { const [k, id] = code.split("/"); all = lookWith(k, id, all); if (owned.has(code)) mine = lookWith(k, id, mine); }
+  const A = drawLina(all), Bf = drawLina(mine), img = new ImageData(W, H);
+  for (let i = 0; i < W * H; i++) {
+    const d = i * 4, diff = A[d + 3] && (A[d] !== Bf[d] || A[d + 1] !== Bf[d + 1] || A[d + 2] !== Bf[d + 2] || A[d + 3] !== Bf[d + 3]);
+    if (diff) { img.data[d] = 221; img.data[d + 1] = 208; img.data[d + 2] = 255; img.data[d + 3] = 235; }
+    else { img.data[d] = A[d]; img.data[d + 1] = A[d + 1]; img.data[d + 2] = A[d + 2]; img.data[d + 3] = A[d + 3]; }
+  }
+  const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").putImageData(img, 0, 0); return c;
+}
+// món trong set của banner đang chọn: đã có hay chưa, đổi mảnh lấy món chưa có (hỏi lại trước khi đổi)
 function openGachaSet() {
-  const id = gaPick(), sh = gaShards(gacha, id), codes = gaSetCodes(id, CATALOG);
-  sheet(`<div class="ttl px">${tr("gaSet")}</div>
-    <div class="fhead"><p>${gaSetName(id)} · ${tr("gaShards", { n: sh, c: GA_SHARD_COST })}</p></div>
-    <div class="food ga-res">${codes.map((code) => { const mine = owned.has(code); return `<div class="fd ${mine ? "" : "bad"}"><canvas data-c="${code}"></canvas>${itemOf(code).name}
-      ${mine ? `<small class="ga-new">✓ ${tr("gaMine")}</small>` : sh >= GA_SHARD_COST ? `<button class="act pink" data-trade="${code}">${tr("gaTrade", { c: GA_SHARD_COST })}</button>` : `<small>${tr("gaNeedShards", { n: GA_SHARD_COST - sh })}</small>`}</div>`; }).join("")}</div>
-    <div class="row"><button class="sea" data-back>${tr("gaBack")}</button></div>`, "gacha");
-  const c = $("sheetCard"); gaItemPaint(c);
+  const id = gaPick(), sh = gaShards(gacha, id), codes = gaSetCodes(id, CATALOG), have = codes.filter((c) => owned.has(c)).length, done = have === codes.length;
+  const cols = codes.length > 12 ? 5 : codes.length > 9 ? 5 : codes.length > 6 ? 3 : 3;
+  sheet(`<div class="ttl px">${tr("gaTitle")}</div>${gaFrame()}
+    <div class="gs">
+      <div class="gs-l ga-stage">${gaCurtains()}<canvas class="lina"></canvas><div class="gs-ped"></div>${done ? `<div class="gs-rose"><img class="ga-pix" src="${GA_UI}huy-hieu.png" alt=""><b>${tr("gaComplete")}</b></div>` : ""}</div>
+      <div class="gs-r">
+        <div class="gs-h"><span class="gs-name">${gaSetName(id)}</span><span class="gs-prog">${codes.map((c) => `<img class="ga-pix" src="${gaImg.pearl(owned.has(c) ? "set" : "blank", 9)}" alt="">`).join("")}&nbsp;${have}/${codes.length}</span>
+          <span class="ga-stat" style="font-size:18px"><span><img class="ga-pix" src="${gaImg.shard()}" alt="">${sh}/${GA_SHARD_COST}</span></span></div>
+        <div class="gs-grid" style="--n:${cols}">${codes.map((code) => { const mine = owned.has(code), nm = itemOf(code).name;
+          return mine ? `<div class="gc r-set"><img class="ok ga-pix" src="${gaImg.check()}" alt=""><canvas data-ic="${code}"></canvas><span>${nm}</span></div>`
+            : `<div class="gc miss"><b>?</b><canvas data-ic="${code}" data-ghost></canvas><span>${nm}</span><button data-trade="${code}" ${sh >= GA_SHARD_COST ? "" : "disabled"} aria-label="${tr("gaTradeBtn", { c: GA_SHARD_COST })}"><img class="ga-pix" src="${gaImg.shard()}" alt="">${GA_SHARD_COST}</button></div>`; }).join("")}</div>
+        <div class="ga-acts" style="padding:2px 0 0"><button class="lav" data-back>${tr("gaBack2")}</button></div>
+      </div>
+    </div>
+    <div class="ga-pop" hidden></div>`, "gacha");
+  const c = $("sheetCard"); gaPut(c);
+  const lc = c.querySelector("canvas.lina"), L = gaSetLina(codes); lc.width = W; lc.height = H; lc.getContext("2d").drawImage(L, 0, 0);
+  const pop = c.querySelector(".ga-pop");
   c.querySelectorAll("[data-trade]").forEach((b) => b.onclick = () => {
-    const r = gaTrade(gacha, id, b.dataset.trade, owned, CATALOG);
-    if (!r.ok) { react("disappointed"); return; }
-    gacha = r.g; owned = r.owned; persist(); sfx("win"); react("excited");
-    toast(tr("gaTraded", { name: itemOf(b.dataset.trade).name, c: GA_SHARD_COST })); qEvent({ type: "gachaTrade", banner: id });
-    openGachaSet();
+    const code = b.dataset.trade; sfx("tap");
+    pop.innerHTML = `<button class="ga-x" data-pclose aria-label="${tr("gaCancel")}">×</button><div class="gs-ask"><div class="gc r-set"><img class="crown ga-pix" src="${gaImg.crown()}" alt=""><canvas data-ic="${code}"></canvas><span>${itemOf(code).name}</span></div>
+      <div><h4>${tr("gaTradeQ", { c: GA_SHARD_COST })}</h4><div class="ga-acts"><button class="gold" data-yes>${tr("gaTradeBtn", { c: GA_SHARD_COST })}</button><button class="lav" data-no>${tr("gaCancel")}</button></div></div></div>`;
+    pop.hidden = false; gaPut(pop);
+    pop.querySelector("[data-pclose]").onclick = pop.querySelector("[data-no]").onclick = () => { pop.hidden = true; };
+    pop.querySelector("[data-yes]").onclick = () => {
+      const r = gaTrade(gacha, id, code, owned, CATALOG);
+      if (!r.ok) { react("disappointed"); pop.hidden = true; return; }
+      gacha = r.g; owned = r.owned; persist(); sfx("win"); react("excited");
+      toast(tr("gaTraded", { name: itemOf(code).name, c: GA_SHARD_COST })); qEvent({ type: "gachaTrade", banner: id });
+      openGachaSet();
+    };
   });
   c.querySelector("[data-back]").onclick = () => openGacha();
+  c.querySelector("[data-close]").onclick = closeSheet;
 }
 // ---- móc cho truyện (Chapter 4 đêm ra mắt, Chapter 5 Virtual Realm, quà vé) ----
 // gachaLaunch(): mở banner Lantern Tide Gala + máy mở riêng hôm nay (tới 22:00) + Fubuki tặng 1 Vé Ngọc Trai. Gọi lại không tặng thêm vé.
