@@ -2,6 +2,8 @@
 
 Viết 09/12/2026 cho việc C6.3 bước 1, theo truyện đã chốt `games/fashionista/cot-truyen/nhap-chapter-6.md` (Đoạn 3, 4, 5, 6, 8). Cách viết như tờ set 29–40 (ma-nơ-canh dáng Lina, khối FIT TO LINA), đánh số tiếp sau tờ 70. Có tờ rồi mới vẽ code.
 
+**Ảnh ChatGPT trả về (09/12, đạt):** `games/fashionista/tham-khao/lo-trinh/71-set-port-lumi.png`. Claude soát: chữ đúng hết; đủ 6 món, hai bộ Five Streets và Signature; đầu ma-nơ-canh to gần đúng dáng Lina; cổ ren lộ ra khi mặc áo khoác; áo khoác không cổ, hai hàng ba khuy vàng; bốt viền hồng ở cổ, xanh neon ở đế; đầm có ghim sao ở ngực, dải sáng bắt đầu từ ghim, ba dải xanh đậm dần, gấu sóng trắng. Lệch nhỏ, sửa lúc vẽ code: (1) viền ma-nơ-canh màu đen (không sao, chỉ lấy đồ); (2) món trên thẻ riêng vẽ to hơn và hơi khác dáng so với trên ma-nơ-canh, nên **lấy dáng và cỡ theo hai thẻ Full set**, thẻ riêng chỉ để xem chi tiết; (3) dải sáng trên đầm chạy dọc sườn nhiều hơn là chéo qua thân, vẽ code cho chéo rõ hơn từ ghim xuống hông; (4) hoa xanh ngọc trên chân váy gần như không thấy, vẽ code thêm 3–4 bông.
+
 **Clair đã chốt:** set mới "Port Lumi", 6 món, **chỉ may mới có** (bản vẽ xin từ năm khu + món thứ sáu Lina tự vẽ). **Đầm Hải Đăng làm lại theo tờ này**: bản trong `song/ket-6.js` (mượn dáng `sundress`) và thẻ đầm ở tờ 70 chỉ là TẠM. Tờ này giữ đúng ba ý đã có trong truyện và cảnh kết (xanh biển, một dải sáng chạy chéo từ vai, ghim sao bạc của Rose ở ngực) để cảnh kết, bìa SIGNATURE không lệch truyện.
 
 ## Sáu món (tên tiếng Anh trong game là TẠM, Clair sửa chữ trong ô trước khi gửi nếu muốn)
