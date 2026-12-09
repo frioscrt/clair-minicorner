@@ -1,0 +1,55 @@
+{
+ "_": "Chỉnh tay tờ 2 (cách như tay-to-1.json). sym: false = bỏ dấu hiệu máy; extras = dấu hiệu vẽ bằng code (tên trong EXTRAS). cu: true = Clair chọn giữ bản cũ, không dùng ảnh.",
+ "excited": {
+  "cu": true,
+  "eyes": "lapLanh",
+  "mouth": "ha"
+ },
+ "proud": {
+  "mouth": "cuoi"
+ },
+ "confident": {
+  "cu": true,
+  "eyes": "limDim",
+  "mouth": "nhech"
+ },
+ "cheerful": {
+  "mouth": "ha"
+ },
+ "grateful": {
+  "mouth": "cuoi"
+ },
+ "relieved": {
+  "mouth": "cuoi",
+  "extras": [
+   "puff"
+  ]
+ },
+ "touched": {
+  "cu": true,
+  "eyes": "rungRung",
+  "mouth": "run",
+  "extras": [
+   "tearDrop"
+  ]
+ },
+ "inLove": {
+  "eyes": "tim",
+  "mouth": "ha"
+ },
+ "adorable": {
+  "eyes": "lapLanh",
+  "mouth": "meoW"
+ },
+ "pleased": {
+  "mouth": "cuoi"
+ },
+ "motivated": {
+  "eyes": "quyetTam",
+  "mouth": "ha"
+ },
+ "idea": {
+  "eyes": "to",
+  "mouth": "ha"
+ }
+}

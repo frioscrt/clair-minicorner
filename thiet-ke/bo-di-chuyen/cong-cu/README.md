@@ -1,0 +1,12 @@
+# Dụng cụ set Comfy Move (09/12)
+
+Biến 3 tờ ref ChatGPT (`games/fashionista/tham-khao/bo-di-chuyen/`) thành hình trong game. Đường dẫn trong script đang cứng (`/tmp/cm/`, ảnh gốc ở `/mnt/user-data/uploads/…`): sửa lại trước khi chạy ở máy khác. Ảnh gốc PNG tốt hơn bản JPEG trong repo.
+
+| Bước | File | Làm gì |
+|---|---|---|
+| 1 | `step1.py` (+ `cut.py`) | Cắt người khỏi từng thẻ (nền + bóng hồng dưới chân loang từ mép), lưu ảnh + mặt nạ. |
+| 2 | `step2.py` (+ `role.py`) | Phân vai từng điểm: tóc / da / mắt (theo màu, da tách khỏi quần be theo từng mảng liền), còn lại gom 26 màu chung (kmeans). Chấm lưới: tờ đi + chạy 3,74 điểm ảnh / ô (người cao 133 ô như Lina đứng), tờ 1 ô Front 4,84. Sắc tóc / da / mắt theo ngưỡng độ sáng `TH`. |
+| 3 | `step3.py` | Đặt khung: chân chạm y 139 (đất chung cả tờ), mép mặt ở x 66 trên khung rộng 96; xoá bóng, mảnh lẻ; ô màu nâu giữa tóc đổi thành vai tóc. |
+| 4 | `export.py` | Ghi `games/fashionista/bo-di-chuyen-hinh.js`. |
+| 5 | `items.py` → `mkset.py` | Cắt áo / tay áo / quần / giày / túi + dây từ ô Front theo vùng, đặt theo mốc Lina (áo dời xuống 4 cho cằm khớp, quần/giày lên 1), ghi `games/fashionista/do/set/comfy-move.js`. |
+| Kiểm | `chk.mjs`, `pw.mjs` | Ảnh đứng / đi / chạy (cả màu da tóc khác); Playwright: tủ → thẻ set → đi phải, trái, chạy. |
