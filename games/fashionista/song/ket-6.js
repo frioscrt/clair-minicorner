@@ -7,8 +7,7 @@
 // · 6 Willow với Coral ngồi trên khúc gỗ trôi ở Boho Beach, điện thoại mở bài của Lina · 7 Fubuki tắt màn Style Chart, mở ảnh Lina
 // · 8 Roxy chiếu chữ LINA lên màn LED sân khấu TONIGHT, Nova lướt patin bên dưới chỉ lên · 9 Lina, Mira, Kai ngồi bậc thềm
 // quảng trường (khung tờ 69), hộp croissant, pháo hoa, hải đăng quét đèn. Mờ dần.
-// Đầm Hải Đăng là món TẠM (tờ 70, chưa có trong kho): mượn dáng váy sundress màu xanh biển, vẽ thêm dải sáng chéo từ vai xuống hông
-// và ghim sao bạc của Rose lên hình người (dressify). Khi có tờ bộ sưu tập "Port Lumi" (C6.3) thì thay bằng món thật.
+// Lina mặc bộ "Signature" của bộ sưu tập Port Lumi (tờ 71, do/set/port-lumi.js): đầm Hải Đăng + nơ ruy băng hộp bánh + bốt viền neon.
 // Dáng ngồi: drawLina chưa có dáng ngồi, nên cắt đùi khỏi hình đứng (seated): giữ thân tới hông + một dải lòng 5 hàng, cẳng chân
 // nối ngay dưới, thả xuống trước mặt bậc. Người vẽ bằng drawLina (Kai thân nam có sẵn: tall "hi", build "m").
 // Lời kể là chữ HTML (index.html), file này chỉ vẽ. Cao cố định CH = 200, rộng W theo màn hình (260–460). Chưa nối vào chuỗi
@@ -37,7 +36,7 @@ export function lineAt(t) { for (let i = 0; i < LINES.length; i++) if (t >= LINE
 // bảng màu đêm hội (prompt tờ 69–70)
 const NAVY = "#2a2a5e", INDIGO = "#3e3f80", NBLUE = "#5a6aa8", STONE = "#8a86b0", STONEL = "#a8a4c8", CARPET = "#e88aae",
   FPINK = "#ff8fc8", FGOLD = "#ffd86b", FCYAN = "#7fe3ef", LILAC = "#c9b6ff", CROIS = "#e9b45a", CREAM = "#fff6ea", WARM = "#ffe7b0",
-  SEA = "#3f7fc0", SILVER = "#d8dcea", PLUM = "#5a3a4a", HOT = "#f27aa6", PINK = "#ffc2d1", BEAM = "rgba(255,240,168,.36)";
+  SEA = "#3f7fc0", PLUM = "#5a3a4a", HOT = "#f27aa6", PINK = "#ffc2d1", BEAM = "rgba(255,240,168,.36)";
 const ease = (k) => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
 const step = (k, n) => Math.floor(Math.max(0, Math.min(1, k)) * n) / n;   // chuyển động theo bậc cho ra chất điểm ảnh
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -101,32 +100,15 @@ const BLANK = { top: null, bottom: null, skirt: null, dress: null, socks: null, 
 const npc = (id) => ({ ...npcLook(npcById(id), 0) });   // đồ mùa xuân, như các cảnh mở đầu
 const rival = (id) => ({ ...rivalById(id).look });
 
-// ---------- đầm Hải Đăng (món TẠM, thẻ đầm tờ 70) ----------
-// Lina giữ da, mắt, tóc, băng đô của người chơi; đầm xanh biển dáng sundress (dây mảnh, chữ A tới gối), giày búp bê bạc.
+// ---------- bộ "Signature" (tờ 71) ----------
+// Lina giữ da, mắt, tóc, băng đô của người chơi; mặc đầm Hải Đăng, nơ ruy băng hộp bánh, bốt viền neon (món thật, do/set/port-lumi.js).
 let LOOK = null;
 const linaDress = (extra = {}) => {
   const lk = LOOK || {};
   return { ...BLANK, skin: lk.skin || "#ffe1cf", eye: lk.eye || "#4f8fd8", hair: lk.hair || { id: "long", color: "#b9805a" },
     headband: lk.headband === undefined ? { id: "plain" } : lk.headband,
-    dress: { id: "sundress", colors: [SEA, SEA] }, shoes: { id: "maryjane", colors: [SILVER] }, ...extra };
+    dress: { id: "plLighthouse" }, bow: { id: "plBow" }, shoes: { id: "plBoots" }, ...extra };
 };
-// vẽ thêm lên hình người: dải sáng vàng nhạt chạy chéo từ vai trái màn hình xuống hông phải, ghim sao bạc trên ngực
-function dressify(buf) {
-  const ax = 29, ay = 60, bx = 45, by = 89, dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
-  const at = (x, y) => (y * PW + x) * 4;
-  for (let y = 56; y < 112; y++) for (let x = 0; x < PW; x++) {
-    const i = at(x, y), r = buf[i], gg = buf[i + 1], b = buf[i + 2];
-    if (!buf[i + 3] || !(b > r + 40 && b >= gg)) continue;                     // chỉ phần vải xanh của đầm
-    const d = Math.abs((x - ax) * dy - (y - ay) * dx) / len, u = ((x - ax) * dx + (y - ay) * dy) / (len * len);
-    if (d > 2.1 || u < -0.05 || u > 1.08) continue;
-    const L = 0.3 * r + 0.59 * gg + 0.11 * b;
-    const c = L > 132 ? [255, 251, 224] : L > 102 ? [255, 240, 168] : L > 70 ? [232, 212, 122] : null;   // viền ngoài giữ màu xanh đậm
-    if (c) { buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; }
-  }
-  const sx = 40, sy = 64, set = (x, y, c) => { const i = at(x, y); buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255; };
-  for (const [x, y] of [[0, -2], [0, -1], [-2, 0], [-1, 0], [1, 0], [2, 0], [0, 1], [0, 2]]) set(sx + x, sy + y, Math.abs(x) + Math.abs(y) === 2 ? [168, 172, 192] : [216, 220, 234]);
-  set(sx, sy, [255, 255, 255]);
-}
 
 // ---------- chữ ----------
 function txtC(g, s, cx, y, col, k = 1, shadow = null) { const w = pixWidth(s, k), x = Math.round(cx - w / 2); if (shadow) pixText(g, s, x + k, y + k, shadow, k); pixText(g, s, x, y, col, k); }
@@ -298,7 +280,7 @@ let COVER = null;   // bìa SIGNATURE dựng sẵn (Lina trong đầm Hải Đă
 function coverImg() {
   if (COVER) return COVER;
   const M = 6, c = document.createElement("canvas"); c.width = SIG_W + 2 * M; c.height = SIG_H + 2 * M;
-  const lp = person("linaCover", linaDress({ pose: "hip", expr: "smile" }), dressify);
+  const lp = person("linaCover", linaDress({ pose: "hip", expr: "smile" }));
   drawSignatureCover(c.getContext("2d"), M, M, lp.c); COVER = { c, M }; return COVER;
 }
 function shotIssue(g, W, t) {
@@ -602,7 +584,7 @@ function shotSteps(g, W, t) {
   // Kai phải (thân nam, cao hơn Lina), ngước nhìn pháo hoa
   sit(g, seated("kaiSit", { ...kai, expr: { eyes: "up", mouth: "smile", brows: "normal", extras: [] } }), cx + 40, FOOT_Y);
   // Lina giữa, đầm Hải Đăng, hộp croissant mở trên lòng
-  const ls = seated("linaSit", linaDress({ expr: { eyes: "up", mouth: "open", brows: "normal", extras: ["blush"] } }), dressify);
+  const ls = seated("linaSit", linaDress({ expr: { eyes: "up", mouth: "open", brows: "normal", extras: ["blush"] } }));
   const [lx2, ly2] = sit(g, ls, cx, FOOT_Y);
   blit(g, pastryBox(), lx2 + 36 - 15, ly2 + ls.seat - 14);
   if (Math.floor(t * 2) % 4 === 1) spark(g, lx2 + 46, ly2 + ls.seat - 18, "#fff6c8");
