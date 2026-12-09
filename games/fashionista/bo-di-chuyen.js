@@ -16,6 +16,12 @@ export const MOVE_READY = true;   // 09/12: có tờ đồng phục đi bộ; t�
 const { skin, eye, ...UNIFORM } = DEFAULT_LOOK;
 export const MOVE_SET = { id: "uniform", parts: UNIFORM };
 
+// mặc lại đồng phục (nút #moveKit trên thanh trên): giữ da, mắt, màu tóc của người chơi
+export function wearMoveSet(look) {
+  const l = JSON.parse(JSON.stringify(UNIFORM));
+  l.hair.color = look?.hair?.color || l.hair.color;
+  return { skin: look?.skin, eye: look?.eye, ...l };
+}
 // ván cũ: món của set Comfy Move đã bỏ → mặc lại đồng phục, giữ da, mắt, màu tóc
 export function noComfy(look) {
   if (!look || !Object.values(look).some((p) => p && typeof p.id === "string" && p.id.startsWith("comfy"))) return look;
