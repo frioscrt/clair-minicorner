@@ -102,6 +102,35 @@ export const EYES_ANH = {
   len: { vi: "Nhìn lên", rows: [
     "..gggg..", ".gggggg.", "gDDDDDDg", "UDWWDDDU", "UDWDDDDU", "BkkkkkkB",
     "BSSSSSSB", "BSSSSSSB", "BLLSSLLB", "BLLLLLLB", ".BLLLLB.", "..BBBB.."] },
+  // tờ 2 (09/12). y vàng kem: sao trong mắt; p/P tim hồng nhạt (FP)
+  lapLanh: { vi: "Lấp lánh (sao trong mắt)", rows: [
+    "..gggg..", ".gggggg.", "gUUyUUUg", "UDDyDDDU", "UyyWyyDU", "BDDyDDDB",
+    "BkkykkkB", "BkkkkkkB", "BSSSSSSB", "BWSSSLSB", ".BLLLLB.", "..BBBB.."] },
+  to: { vi: "Mở to (chấm sáng lớn)", rows: [
+    "..gggg..", ".gggggg.", "gDDWWWDg", "UDDWWWDU", "UDDWWWDU", "BDDWWDDB",
+    "BkkkkkkB", "BSSSSSSB", "BSSSSSSB", "BWSSSLSB", ".BLLLLB.", "..BBBB.."] },
+  quyetTam: { vi: "Quyết tâm (mí dày)", rows: [
+    "........", "........", "gggggggg", "gDDWWWDg", "UDDWWWDU", "BDDDDDDB",
+    "BkkDDkkB", "BSSSSSSB", "BSSSSSSB", "BWSSSLSB", ".BLLLLB.", "..BBBB.."] },
+  limDim: { vi: "Lim dim (tự tin)", rows: [
+    "........", "........", "........", "........", "........", "gggggggg",
+    "UDDWWDDU", "BDDWWDDB", "BkSSSSkB", "BSSSSLSB", ".BBBBBB.", "........"] },
+  rungRung: { vi: "Rưng rưng", rows: [
+    "..gggg..", ".gggggg.", "gWWWWDDg", "UWWWWDDU", "UWWWWDDU", "BDDDDDDB",
+    "BDDDDDDB", "BkkkkkkB", "BSSSSWSB", "tSWSSSSt", ".tTTTTt.", "..tttt.."] },
+  tim: { vi: "Mắt tim", rows: [
+    "..........", "..........", ".PPPP.PPP.", "PppppPpppP", "PpWppppppP", "PWWppppppP",
+    "PppppppppP", ".PppppppP.", "..PppppP..", "...PppP...", "....PP...."] },
+  // tờ 3 (09/12)
+  buon: { vi: "Buồn (mí xệ)", rows: ["........", "........", "........", "........", "........", ".ggggggg", "ggDWWDDU", "gDDWWDDB", "BkSSSSkB", "BSSSSLSB", ".BBBBBB.", "........"] },
+  gian: { vi: "Giận (mí xếch)", rows: ["........", "........", "........", "gg......", "ggggg...", "gWDDgggg", "UWDDDDDU", "BWDDDDDB", "BkSSSSkB", "BSSSSLSB", ".BBBBBB.", "........"] },
+  liec: { vi: "Liếc ngang", same: true, rows: ["........", "........", "........", "........", "........", "gggggggg", "WWUDDWDg", "WWDDDDDB", "WWkSSSkB", ".WBBBBB.", "........", "........"] },
+  tron: { vi: "Tròn trắng (hoảng)", rows: ["........", "........", "........", "........", "..gggg..", ".gggggg.", "gDWWWWDg", "DWWWWWWD", "DWWWWWWD", "BDWWWWDB", ".BDDDDB.", "..BBBB.."] },
+  // tờ 4 (09/12)
+  chamTrang: { vi: "Trắng dã (chấm nhỏ)", rows: ["........", "........", "........", "..gggg..", ".gggggg.", "gWWWWWWg", "DWWWWWWD", "DWWDDWWD", "DWWDDWWD", "BWWWWWWB", ".BWWWWB.", "..BBBB.."] },
+  nhamTit: { vi: "Nhắm tịt (> <)", dx: -1, rows: ["..........", "..........", "..........", "..........", "gg........", "gggg......", ".ggggg....", "....gggggg", ".ggggg....", "gggg......", "gg........"] },
+  chamDen: { vi: "Chấm đen (cạn lời)", rows: ["........", "........", "........", "........", "........", "........", "........", "..ggg...", "..ggg...", "..ggg...", "........", "........"] },
+  nhamKhoc: { vi: "Nhắm khóc (∩)", dx: -1, rows: ["..........", "..........", "..........", "..........", "..........", "..gggggg..", ".gggggggg.", "gg......gg", "g........g"] },
 };
 // miệng: n nét mảnh · l viền miệng há · o trong miệng · q lưỡi. y: hàng trên cùng trên khung 72 × 144, giữa x = 35.5
 export const MOUTH_ANH = {
@@ -113,6 +142,15 @@ export const MOUTH_ANH = {
   o: { y: 49, rows: [".n.", "n.n", ".n."] },
   meo: { y: 49, rows: [".nn.", "n..n"] },
   song: { y: 49, rows: [".n..n.", "n.nn.n"] },
+  nhech: { y: 49, dx: 1, rows: ["....n", "n..n.", ".nn.."] },
+  run: { y: 49, rows: [".n.n.", "n.n.n"] },
+  meoW: { y: 49, rows: ["n..n..n", ".nn.nn."] },
+  khoc: { y: 47, rows: [".llllll.", "looooool", "looooool", "loqqqqol", ".llllll."] },
+  cham1: { y: 50, rows: ["n"] },
+  chu: { y: 49, dx: 1, rows: ["..n", "nn.", "..n"] },
+  chayDai: { y: 48, rows: ["llllll.", "looool.", "loqqol.", ".lqqlt.", "..ll.tt", ".....tt"] },
+  phang: { y: 50, rows: ["nnnn"] },
+  hoNho: { y: 49, rows: [".ll.", "lqql", ".ll."] },
 };
 
 const pick = (o, k, d) => o[k] || o[d];
@@ -340,7 +378,10 @@ export function drawFace(cv, { eye, skin, hair }, expr) {
   const anh = typeof expr === "string" ? ANH[expr] : null;
   // vẽ theo ảnh: dấu hiệu trên đầu đã có trong ảnh, chỉ giữ màu mặt (under) và má đậm
   const KEEP = ["blush", "noBlush"];
-  const extras = (ex.extras || []).filter((k) => !anh || KEEP.includes(k) || (EXTRAS[k] && EXTRAS[k].under)).map((k) => EXTRAS[k]).filter(Boolean);
+  // anh.extras: dấu hiệu máy không lấy được (nằm thấp, lẫn nền) thì vẽ bằng code
+  // anh.bo: màu mặt game mà ảnh không có (vd sọc tối trên trán) thì bỏ
+  const names = [...new Set([...(ex.extras || []), ...((anh && anh.extras) || [])])].filter((k) => !(anh && anh.bo || []).includes(k));
+  const extras = names.filter((k) => !anh || KEEP.includes(k) || (anh.extras || []).includes(k) || (EXTRAS[k] && EXTRAS[k].under)).map((k) => EXTRAS[k]).filter(Boolean);
   // màu mặt (đỏ, tái, sọc tối) nằm dưới mắt
   for (const x of extras) if (x.under) x.draw(cv, A);
   // má hồng nhẹ như mặt mặc định
@@ -351,15 +392,16 @@ export function drawFace(cv, { eye, skin, hair }, expr) {
   // mũi
   dot(cv, Math.round(XF.fwd(36.4, 39.7)[0]), Math.round(XF.fwd(36.4, 39.7)[1]), shade(sk, 0.82));
   if (anh) {
-    const FP = { ...EP, n: [122, 58, 68], l: [176, 70, 84], o: [214, 92, 104], q: [244, 150, 156], w: MP.w };
+    const FP = { ...EP, n: [122, 58, 68], l: [176, 70, 84], o: [214, 92, 104], q: [244, 150, 156], w: MP.w, y: [255, 236, 160], p: [250, 165, 190], P: [170, 45, 85] };
     stamp(cv, anh.face.rows, anh.face.x, anh.face.y, FP, false);
     const brw = pick(BROWS, ex.brows, "normal");
     for (const s of [false, true]) stamp(cv, brw.rows, A.eyeX + 2, A.browY, { b: shade(hc, 0.6) }, s);
     const eL = EYES_ANH[anh.eyes || anh.eyesL], eR = EYES_ANH[anh.eyes || anh.eyesR];
-    if (eL) stamp(cv, eL.rows, A.eyeX, A.eyeY, FP, false);
-    if (eR) stamp(cv, eR.rows, A.eyeX, A.eyeY, FP, true);
+    if (eL) stamp(cv, eL.rows, A.eyeX + (eL.dx || 0), A.eyeY, FP, false);
+    if (eR && eR.same) stamp(cv, eR.rows, AX - A.eyeX - (eR.dx || 0) - eR.rows[0].length + 1, A.eyeY, FP, false);   // liếc: hai mắt cùng hướng
+    else if (eR) stamp(cv, eR.rows, A.eyeX + (eR.dx || 0), A.eyeY, FP, true);
     const mo = MOUTH_ANH[anh.mouth];
-    if (mo) stamp(cv, mo.rows, Math.round(35.5 - (mo.rows[0].length - 1) / 2), mo.y, FP, false);
+    if (mo) stamp(cv, mo.rows, Math.round(35.5 - (mo.rows[0].length - 1) / 2) + (mo.dx || 0), mo.y, FP, false);
     if (anh.sym) { const P = Object.fromEntries(Object.entries(anh.sym.pal).map(([k, v]) => [k, hex(v)])); anh.sym.rows.forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) over(cv, anh.sym.x + i, anh.sym.y + j, P[ch]); })); }
     for (const x of extras) if (!x.under) x.draw(cv, A);
     return;

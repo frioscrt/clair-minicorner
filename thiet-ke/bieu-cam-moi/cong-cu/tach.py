@@ -127,6 +127,18 @@ def symbols(sheet, f, box, sil, k=4):
         if len(comp) >= 4 and max(xs_) > min(xs_) and min(ys_) < 30: keep |= set(comp)
     pts = [p for p in pts if (p[0], p[1]) in keep]
     if not pts: return None
+    # lấp ruột: điểm bị nét dấu hiệu bao kín (ruột tim hồng nhạt bị lọc lẫn với viền thẻ) thì lấy lại màu ảnh
+    xs_, ys_ = [p[0] for p in pts], [p[1] for p in pts]
+    bx0, bx1, by0, by1 = min(xs_) - 1, max(xs_) + 1, min(ys_) - 1, max(ys_) + 1
+    out, st = set(), [(bx0, by0)]
+    while st:
+        q = st.pop()
+        if q in out or q in keep or not (bx0 <= q[0] <= bx1 and by0 <= q[1] <= by1): continue
+        out.add(q); st += [(q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1)]
+    for y in range(by0, by1 + 1):
+        for x in range(bx0, bx1 + 1):
+            if (x, y) not in out and (x, y) not in keep and 0 <= y < H and 0 <= x < W and not sil[y][x]:
+                pts.append((x, y, tuple(int(v) for v in G[y][x])))
     C = np.array([c for _, _, c in pts], float)
     k = min(k, len(C)); cen = C[np.linspace(0, len(C) - 1, k).astype(int)]
     for _ in range(20):

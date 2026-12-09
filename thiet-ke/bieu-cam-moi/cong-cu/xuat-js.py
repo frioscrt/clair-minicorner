@@ -19,6 +19,7 @@ for n, k in enumerate(ten.split(",")):
     def clear(b):
         for y in range(b[2], b[3] + 1):
             for x in range(b[0], b[1] + 1): R[y][x] = "."
+    if t.get("face") is False: clear((0, len(R[0]) - 1, 0, len(R) - 1))   # nét máy hỏng cả mặt (mặt tô màu): bỏ hết
     if t.get("eyes") or t.get("eyesL"): clear(EYE_L)
     if t.get("eyes") or t.get("eyesR"): clear(EYE_R)
     if t.get("mouth"): clear(MOUTH)
@@ -32,6 +33,7 @@ for n, k in enumerate(ten.split(",")):
     else: face = dict(x=0, y=0, rows=[])      # cả mặt dùng mẫu vẽ tay
     c, r = CX[n % 4], CY[n // 4]
     sym = T.symbols(sheet, F[n], (c[0], r[0], c[1], r[1]), sil)
-    out[k] = dict(face=face, sym=sym, **{a: b for a, b in t.items() if a in ("eyes", "eyesL", "eyesR", "mouth")})
+    if t.get("sym") is False: sym = None     # dấu hiệu máy lấy hỏng: bỏ, dùng "extras" vẽ bằng code
+    out[k] = dict(face=face, sym=sym, **{a: b for a, b in t.items() if a in ("eyes", "eyesL", "eyesR", "mouth", "extras", "bo")})
 json.dump(out, open(ra, "w"), indent=0, ensure_ascii=False)
 print("đã ghi", len(out), "biểu cảm")

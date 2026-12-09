@@ -7,7 +7,8 @@ GAME = np.asarray(Image.open(f"{HERE}/../mat-lina-hien-tai.png").convert("RGB"))
 
 def hair_mask(a):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    return (r > 120) & (r < 215) & (g > 70) & (g < 160) & (b > 40) & (b < 120) & (r - b > 60)
+    # tờ 3, 4 tóc sáng hơn tờ 1 (đỏ ~189): trần nới lên 235 / 175 / 135, ảnh game không đổi
+    return (r > 120) & (r < 235) & (g > 70) & (g < 175) & (b > 40) & (b < 135) & (r - b > 60)
 
 GH = hair_mask(GAME)
 
