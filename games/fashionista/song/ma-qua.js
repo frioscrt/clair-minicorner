@@ -26,6 +26,7 @@ export const CODES = [
   { note: "mã test", h: "64fb88476daa081bd77ca155f4e814246769a87a1b7b768fafa2924fc60d52e0", gift: {coins: 2000, fans: 2000, items: ["dress/fantasyDress","shoes/fantasy","hat/veilLong"]}, until: "2026-12-08" },
   { note: "mã test", h: "984aa37f5ec0d09e9c9dcd9b435ec9f0b48297acd02ce7636425e5141a792b45", gift: {fans: 10000}, until: "2026-12-08" },
   { note: "Mã test để Clair tự test game", h: "e01980cd2900ebcd9be0f374bb8aa33177619cef79f5be04e5974e3d71ab4eb1", gift: {"coins":4500,"fans":10000,"pearl":50,"capsule":50,"shards":{"gala":9,"virtual":9}}, from: "2026-12-09", until: "2026-12-12" },
+    { note: "support", h: "cbac975eed926956271b8af9c25b1a6ea29b67391d33d5f992fd499db8c999c7", gift: {"coins":10000} },
 ];
 
 export { cleanUsed };
