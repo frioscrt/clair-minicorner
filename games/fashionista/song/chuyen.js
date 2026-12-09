@@ -171,6 +171,8 @@ export const STORY_MSGS = [
   // Chapter 6 Đoạn 4 (Fubuki nhắn sau cảnh cô Ivy · Roxy nhắn sau cảnh Momo · đêm may Mira nhắn) · Đoạn 5 (Kai nhắn khi đủ năm món)
   "c6f1", "c6f2", "c6x1", "c6n1", "c6k1", "c6k2", "c6k3",
   "c6k3s",   // C6.3 Đoạn 5: bản chưa có Maple House của c6k3 (index.html msgAlt)
+  // Chapter 6 Đoạn 7 (sáng Chủ nhật diễn cả bọn nhắn · thua vòng truyện thì Vivi nhắn)
+  "c6s1", "c6s2", "c6s3", "c6s4", "c6s5", "c6v1",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -234,6 +236,9 @@ export const CONVOS = {
   c6Roxy: { with: "roxy", lines: [["roxy", "c6x1"]] },
   c6Night: { with: "mira", lines: [["mira", "c6n1"]] },
   c6Kai: { with: "kai", lines: [["kai", "c6k1"], ["kai", "c6k2"], ["kai", "c6k3"]] },
+  // C6.3 phần 3. Đoạn 7: sáng Chủ nhật diễn, mỗi người một tin vào khung chat của mình (cross) · thua vòng truyện thì Vivi nhắn (cờ c6Lost, index.html lost6)
+  c6Sun: { with: "mira", cross: true, lines: [["mira", "c6s1"], ["hazel", "c6s2"], ["willow", "c6s3"], ["audrey", "c6s4"], ["suri", "c6s5"]] },
+  c6Vivi: { with: "vivi", lines: [["vivi", "c6v1"]] },
 };
 // L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
 Object.assign(CONVOS, LIFE_CONVOS);
@@ -267,6 +272,16 @@ export const C5_PICK = {
   c5C: { coins: 0, fans: 250, hearts: { roxy: 1 } },
 };
 export const C5_PICKS = Object.keys(C5_PICK);
+// Chapter 6 Đoạn 8, số TẠM theo bản nháp: A khâu váy cho Bella · B để Bella tự xoay · C đưa Bella áo cổ ren.
+// bella: điểm cộng thêm cho Bella ở vòng cuối tuần chọn (C: Lina mất một món hợp đề, tính bằng +4 cho Bella).
+// hearts: tim NPC (Bella chưa phải NPC có tim: ghi bằng cờ c6A/c6B/c6C) · fans: được ngay lúc chọn (C: dù thắng hay thua)
+// winFans: thêm khi thắng vòng cuối (A: bài LUMI của Vivi) · half: thắng thì follower giải vô địch chỉ còn một nửa (B)
+export const C6_PICK = {
+  c6A: { bella: 4, hearts: { rose: 1 }, fans: 0, winFans: 300 },
+  c6B: { bella: -6, hearts: {}, fans: 0, winFans: 0, half: true },
+  c6C: { bella: 4, hearts: { hazel: 1 }, fans: 600, winFans: 0 },
+};
+export const C6_PICKS = Object.keys(C6_PICK);
 export const C5_BATTLE_FROM = 20 * 60, C5_BATTLE_TO = 23 * 60, C5_TRUCK_TO = 24 * 60;   // đêm đối đầu 20–23h · xe đồ ăn sau đêm đó, tới nửa đêm
 export function convoChoose(s, i) {
   const c = s.convo; if (!c) return null;
@@ -335,6 +350,9 @@ export const TRIGGERS = [
   { id: "c6Night", when: { flag: "c6Late", notChapter: 6 }, convo: "c6Night" },
   { id: "c6Crois", when: { flag: "convo_c6Night", notChapter: 6 }, think: "c6Crois" },
   { id: "c6Kai", when: { done: ["c6PcMira", "c6PcHazel", "c6PcWillow", "c6PcIvy", "c6PcMomo"], notChapter: 6 }, convo: "c6Kai" },
+  // C6.3 phần 3, Đoạn 7: Chủ nhật diễn đầu tiên (đang làm việc c6Fw) cả bọn nhắn, một lần
+  { id: "c6Sun", when: { doing: "c6Fw", weekday: [6], notChapter: 6 }, convo: "c6Sun" },
+  { id: "c6Vivi", when: { flag: "c6Lost", notChapter: 6 }, convo: "c6Vivi" },   // thua vòng truyện lần đầu: Vivi nhắn "Luật cũ."
   { id: "c5NovaEve", when: { done: "c5Sound", dayAfter: "convo_c5Prep", after: 19 * 60, notDone: "c5Battle", notChapter: 5 }, convo: "c5NovaEve" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
@@ -352,5 +370,7 @@ export const CHAPTERS = [
   { n: 4, need: { flag: "beat_celeste", done: "c4Fountain" } },
   // Chapter 5: thua Nova cũng vậy (c5Rematch). Xong khi có Đoạn 9 (c5Truck, phần 3).
   { n: 5, need: { flag: "beat_nova", done: "c5Truck" } },
+  // Chapter 6: thắng vòng cuối Bella ở tuần truyện (cờ c6Win, Đoạn 9). Thua thì Chủ nhật sau đấu lại.
+  { n: 6, need: { flag: "c6Win", done: "c6Fw" } },
 ];
 export const chapterOf = (n) => CHAPTERS.find((c) => c.n === n) || { n };

@@ -552,7 +552,7 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
 // ---------- C6.3 phần 1 (09/12): Đoạn 1–3 Chapter 6 ----------
 {
   const c6 = Q.MAIN.filter((m) => m.lv === 6).map((m) => m.id);
-  eq("C6.3: thứ tự việc Chapter 6 phần 1–2, chỗ giữ cho phần 3 ở cuối", c6, ["c6Letter", "c6Square", "c6Board", "c6PcMira", "c6PcHazel", "c6PcWillow", "c6PcIvy", "c6PcMomo", "c6Look", "c6Sign", "c6Sixth", "c6Wip"]);
+  eq("C6.3: thứ tự việc Chapter 6 (phần 3: c6Fw đứng cuối, bỏ chỗ giữ c6Wip)", c6, ["c6Letter", "c6Square", "c6Board", "c6PcMira", "c6PcHazel", "c6PcWillow", "c6PcIvy", "c6PcMomo", "c6Look", "c6Sign", "c6Sixth", "c6Fw"]);
   eq("C6.3: tin Mira có mã (thêm ở cuối, mã cũ không đổi), Lina đáp một câu ở khung chat Mira",
     [S.CONVOS.c6Mira.lines.every(([, m]) => S.msgNo(m) > S.msgNo("c5x1")), S.CONVOS.c6Mira.with, S.CONVOS.c6Mira.lines.filter(([w]) => w === "me").length], [true, "mira", 1]);
   const ctx = (o) => ({ ...base({ lv: 6 }), ...o });
@@ -581,7 +581,7 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   r = Q.report(Q.report(q, { type: "go", place: "sewing" }, 20).q, { type: "pinboard" }, 20);
   eq("C6.3: vào phòng may, ngồi trước bảng ghim thì xong Đoạn 3", r.q.done.includes("c6Board"), true);
   eq("(cố ý sai) C6.3: chạm bảng ghim là xong luôn, không cần vào phòng may", Q.report(q, { type: "pinboard" }, 20).q.done.includes("c6Board"), true, true);
-  eq("C6.3: chỗ giữ c6Wip không nhận được, Chapter 6 chưa xong", [Q.nextMain(r.q, 6, ok6({ op6: 1 }))?.id ?? null, Q.mainsDone(r.q, 6)], [null, false]);
+  eq("C6.3: xong Đoạn 3 mà chưa có năm món thì chưa có việc chính, Chapter 6 chưa xong", [Q.nextMain(r.q, 6, ok6({ op6: 1 }))?.id ?? null, Q.mainsDone(r.q, 6)], [null, false]);
   eq("C6.3: Vivi / Bella đứng trong giờ quảng trường (9:00–20:00)", [Q.C6_SQ_FROM, Q.C6_SQ_TO], [9 * 60, 20 * 60]);
   // ---------- C6.3 phần 2 (09/12): Đoạn 4–6 ----------
   const okD6 = (flags, done) => (w) => S.check(w, ctx({ story: st(flags), done: (id) => done.includes(id) }));
@@ -623,9 +623,51 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("C6.3 p2: chạm Rose thì cảnh c6Sign, rồi tới món thứ sáu", [r.scenes, Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id], [["c6Sign"], "c6Sixth"]);
   q = { ...r.q, cur: { id: "c6Sixth", step: 0, n: 0 } };
   r = Q.report(q, { type: "sixth" }, 23);
-  eq("C6.3 p2: may món thứ sáu xong thì chỉ còn chỗ giữ c6Wip, Chapter 6 chưa xong", [r.q.done.includes("c6Sixth"), Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id ?? null, Q.mainsDone(r.q, 6)], [true, null, false]);
+  eq("C6.3 p3: may món thứ sáu xong thì nghĩ ra việc Chủ nhật Fashion Week, Chapter 6 chưa xong", [r.q.done.includes("c6Sixth"), Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id ?? null, Q.mainsDone(r.q, 6)], [true, "c6Fw", false]);
+  // ---------- C6.3 phần 3 (09/12): Đoạn 7–9 ----------
+  q = { ...r.q, cur: { id: "c6Fw", step: 0, n: 0 } };
+  eq("C6.3 p3: báo thua (sự kiện khác) không làm xong việc", Q.report(q, { type: "duel", rival: "bella", win: false }, 28).moved, false);
+  r = Q.report(q, { type: "fw6" }, 28);
+  eq("C6.3 p3: xong Đoạn 9 (fw6) thì mọi việc Chapter 6 xong", [r.q.done.includes("c6Fw"), Q.mainsDone(r.q, 6)], [true, true]);
+  const ch6 = S.chapterOf(6).need;
+  eq("C6.3 p3: Chapter 6 xong cần cờ c6Win (thắng vòng cuối) + xong c6Fw", [ch6.flag, ch6.done], ["c6Win", "c6Fw"]);
+  eq("C6.3 p3: chưa thắng Bella (chưa có c6Win) thì Chapter 6 chưa xong dù xong việc", S.check(ch6, ctx({ story: st({}), done: (id) => r.q.done.includes(id) })), false);
+  eq("C6.3 p3: tin sáng Chủ nhật chỉ khi đang làm c6Fw và đúng Chủ nhật, một lần",
+    [due({ doing: (id) => id === "c6Fw", weekday: 6 }), due({ doing: (id) => id === "c6Fw", weekday: 5 }), due({ doing: (id) => id === "c6Fw", weekday: 6, story: st({ t_c6Sun: 28 }) })], [["c6Sun"], [], []]);
+  eq("C6.3 p3: thua vòng truyện (cờ c6Lost) thì Vivi nhắn, một lần", [due({ story: st({ c6Lost: 28 }) }), due({ story: st({ c6Lost: 28, t_c6Vivi: 28 }) })], [["c6Vivi"], []]);
+  eq("C6.3 p3: tin sáng Chủ nhật mỗi người vào khung chat của mình (cross), tin Vivi có mã mới ở cuối",
+    [S.CONVOS.c6Sun.cross, S.CONVOS.c6Sun.lines.map(([w]) => w), ["c6s1", "c6s2", "c6s3", "c6s4", "c6s5", "c6v1"].every((m) => S.msgNo(m) > S.msgNo("c6k3s")), PEOPLE.includes("vivi")],
+    [true, ["mira", "hazel", "willow", "audrey", "suri"], true, true]);
+  eq("C6.3 p3: được/mất (số tạm): A Bella +4, B Bella −6 và giải nửa follower, C +600 follower ngay + Hazel thân; A thắng thêm 300",
+    [S.C6_PICK.c6A.bella, S.C6_PICK.c6B.bella, S.C6_PICK.c6B.half, S.C6_PICK.c6C.fans, S.C6_PICK.c6C.hearts.hazel, S.C6_PICK.c6A.winFans, S.C6_PICK.c6A.hearts.rose], [4, -6, true, 600, 1, 300, 1]);
+
   eq("(cố ý sai) C6.3 p2: chưa nói chuyện với Mira mà may được nơ", Q.report(p, { type: "sew", code: "bow/plBow" }, 20).moved, true, true);
   eq("C6.3 p2: ô bảng ghim theo thứ tự khu, món thứ sáu là đầm Hải Đăng", Q.PL_CODES, ["bow/plBow", "top/plBlouse", "skirt/plSkirt", "other/plJacket", "shoes/plBoots", "dress/plLighthouse"]);
+}
+// ---------- C6.3 phần 3: luật Fashion Week tuần truyện (song/tuan-le.js) ----------
+{
+  const FW = await import("./tuan-le.js");
+  const { CATALOG, SEW_ONLY } = await import("../kho.js");
+  const ALL = [...CATALOG, ...SEW_ONLY];
+  const sun = 28, t = (min) => ({ day: sun, min }), fw0 = FW.defaultFw(), story = { rivals: FW.STORY6, final: 0 };
+  eq("C6.3 p3: ngày 28 là Chủ nhật", FW.isFwDay(sun), true);
+  eq("C6.3 p3: sảnh chỉ xem (lock) thì không đấu được, lý do story", FW.fwStatus(fw0, t(13 * 60), 6, CATALOG, { lock: true }).why, "story");
+  const st = FW.fwStatus(fw0, t(13 * 60), 6, CATALOG, story);
+  eq("C6.3 p3: tuần truyện ba vòng cố định Sienna → Shika → Bella, vòng tới là Sienna", [st.rivals.map((r) => r.id), st.rival.id, st.why], [["sienna", "celeste", "bella"], "sienna", null]);
+  eq("C6.3 p3: luật thường (không truyện) vẫn xoay đối thủ như cũ", FW.fwStatus(fw0, t(13 * 60), 6, CATALOG).rivals.map((r) => r.id), FW.weekRivals(FW.weekOf(sun), CATALOG).map((r) => r.id));
+  const five = { hair: { id: "long" }, bow: { id: "plBow" }, top: { id: "plBlouse" }, skirt: { id: "plSkirt" }, other: { id: "plJacket" }, shoes: { id: "plBoots" } };
+  const two = { hair: { id: "long" }, bow: { id: "plBow" }, shoes: { id: "plBoots" } };
+  const fin = { hair: { id: "long" }, bow: { id: "plBow" }, dress: { id: "plLighthouse" }, other: { id: "plJacket" }, shoes: { id: "plBoots" } };
+  eq("C6.3 p3: đếm món bộ sưu tập đang mặc", [FW.plWorn(five, ALL), FW.plWorn(two, ALL), FW.plWorn(fin, ALL)], [5, 2, 4]);
+  eq("C6.3 p3: luật mặc: 2 món thì chưa đủ; vòng cuối phải có đầm Hải Đăng", [FW.storyLookWhy(two, ALL, 0), FW.storyLookWhy(five, ALL, 0), FW.storyLookWhy(five, ALL, 2), FW.storyLookWhy(fin, ALL, 2)], ["pl", null, "dress", null]);
+  const a = FW.finishRound(fw0, t(13 * 60), five, ALL, 0, 6, story), b = FW.finishRound(fw0, t(13 * 60), five, ALL, 0, 6, null);
+  eq("C6.3 p3: món bộ sưu tập tính hợp đề \"Made in Port Lumi\" (5 món → 5 lượt hợp đề, nhiều hơn luật thường)", [a.me.hits, a.me.hits > b.me.hits || b.rival.id !== "sienna"], [5, true]);
+  // vòng cuối: Bella cộng điểm theo lựa chọn
+  const at2 = { ...fw0, week: FW.weekOf(sun), won: 2 };
+  const r0 = FW.finishRound(at2, t(15 * 60), fin, ALL, 0, 6, story), rA = FW.finishRound(at2, t(15 * 60), fin, ALL, 0, 6, { ...story, final: 4 }), rB = FW.finishRound(at2, t(15 * 60), fin, ALL, 0, 6, { ...story, final: -6 });
+  eq("C6.3 p3: vòng cuối gặp Bella; A Bella +4, B Bella −6", [r0.rival.id, rA.them.total - r0.them.total, rB.them.total - r0.them.total], ["bella", 4, -6]);
+  eq("C6.3 p3: điểm cộng cho Bella chỉ ở vòng cuối, vòng một không đổi", FW.finishRound(fw0, t(13 * 60), five, ALL, 0, 6, { ...story, final: 4 }).them.total, a.them.total);
+  eq("(cố ý sai) C6.3 p3: vòng cuối mặc năm món không cần đầm Hải Đăng", FW.storyLookWhy(five, ALL, 2), null, true);
 }
 // ---------- C6.3 phần 2: phòng may nhận món Port Lumi (song/may.js) ----------
 {

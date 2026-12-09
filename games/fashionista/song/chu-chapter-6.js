@@ -282,7 +282,141 @@ const qVi = {
   c6Sixth: { name: "Món thứ sáu", think: ["Món cuối. Của riêng mình. Tối nay."], steps: ["Tối, ngồi trước bảng ghim phòng may"], done: "" },
 };
 
-for (const [L, add, q] of [["en", en, qEn], ["vi", vi, qVi]]) {
+// ---------- C6.3 phần 3: Đoạn 7–9 (nguyên văn bản chốt; câu "TẠM" là Claude viết thêm, chờ Clair duyệt) ----------
+const en3 = {
+  scene: {
+    // Đoạn 7: chị Suri làm tóc trước vòng một · câu đối thủ trước vòng (Sienna theo lựa chọn Chương 3: A, C lên sân khấu với Sienna → S2)
+    c6Suri: [["suri", "Twin waves again? No. Today's your face, not Ne.On's."]],
+    c6PreS: [["sienna", "Lina! Last time you picked the beach over my stage. Today you're ON the stage. Ha."]],
+    c6PreS2: [["sienna", "Lina! We're on the same stage again. Different sides this time."]],
+    c6PreK: [["celeste", "I flew back early for this. My suitcase is in the front row."]],
+    // Đoạn 8: cánh gà (sau màn mờ c6TearLines) · ba nhánh
+    c6Tear: [["bella", "…"], ["bella", "It's fine. It's fine. I've walked in worse."], ["bella", "(quieter) I haven't. I've never walked in worse."],
+      ["lina", "I have a needle. I have thread. I have ten minutes."],
+      ["lina", "And the only spare lace in this room is in my collection."]],
+    c6A: [["lina", "Hold still. Ten minutes is enough."], ["lina", "(Lina sews. Bella looks down and says nothing.)"],
+      ["bella", "…why?"], ["lina", "Because I want to beat you. Not your dress."]],
+    c6B: [["lina", "…I'm sorry. I have to get ready."], ["bella", "(Bella gathers the train and pins it up with a hair clip.)"]],
+    c6C: [["lina", "Here. My lace collar. Hazel's lace. Wear it over the tear."], ["bella", "You'll walk the final without it."],
+      ["lina", "I'll walk the final in the other five."]],
+    // thua vòng cuối: Bella nói theo nhánh
+    c6BellaWonA: [["bella", "You fixed my dress and still almost beat me. Next Sunday, don't fix anything."]],
+    c6BellaWonB: [["bella", "I won in a pinned dress. Don't let that happen again."]],
+    c6BellaWonC: [["bella", "I'm keeping the collar. You're coming back for it."]],
+    // Đoạn 9: trên sàn diễn (giám khảo Mira, Rose, Kai) → cảnh kết → bậc thềm → thư phà
+    c6StageAC: [["bella", "First time I've lost. It's quieter than I thought."], ["bella", "Good. I was getting bored of winning."],
+      ["rose", "That's the dress, darling."]],
+    c6StageB: [["bella", "First time I've lost. It's quieter than I thought."], ["bella", "Enjoy it. I'll be back next Sunday, with a dress that holds."],
+      ["rose", "That's the dress, darling."]],
+    c6Steps: [["mira", "Three years I told you to move here."], ["mira", "I want it on record that I was right."],
+      ["kai", "Noted. Photographed, actually."],
+      ["lina", "I came here with a degree and a truck full of other people's clothes."],
+      ["lina", "Now there's one look in Port Lumi that only I could make."]],
+    c6KaiLetter: [["kai", "(Kai holds out an envelope) Someone left this at the ticket booth. For you."]],   // TẠM (bản nháp chỉ kể)
+    c6Ferry: [["mira", "…Lina. You JUST got here."], ["lina", "I'm not going anywhere yet."], ["lina", "(Lina looks out toward the lighthouse.)"]],
+  },
+  c6TearLines: ["Backstage. Ten minutes to the final.", "A sound like paper tearing.",
+    "Bella stands very still. The lace train of her dress is ripped open, from the hip down."],
+  c6SpotLines: ["The spotlight hits the neon trim. The silver pin catches it.", "In the front row, someone stands up first. Then the whole row."],
+  c6FerryLines: ["Dear Lina.", "We watched the showcase from across the sea.", "Port Lumi is lovely. The world is bigger.",
+    "A ferry leaves on the first of next month. Your seat is booked."],
+  // câu đối thủ trên bảng kết quả khi Lina thắng vòng đó
+  c6SienLose: "Okay, the embroidered skirt? I'm stealing that idea. Kidding. Mostly.",
+  c6ShikaLose: "That jacket's got Ivy's lines. And something else. …Skill issue. Mine, this time.",
+  c6BellaLose: "…",
+  // TẠM: luật vòng, bảng chọn, dòng báo
+  c6Theme: "Made in Port Lumi",
+  c6Rule: "Made in Port Lumi: wear at least {n} pieces of your collection.",
+  c6RuleFinal: "Final: the Lighthouse dress, and at least {n} pieces of your collection.",
+  c6NeedPl: "Made in Port Lumi: put on at least {n} pieces of your collection first.",
+  c6NeedDress: "The final is the Lighthouse dress. Put it on first.",
+  c6HairNote: "Suri does your hair. Pick a style. Any style works.",
+  c6LoseNote: "The story isn't over. Next Sunday: the same three rounds, your collection again.",
+  c6PickTtl: "Backstage", c6PickQ: "Ten minutes. What does Lina do?",
+  c6PickBtn: { c6A: "A. Sew Bella's dress", c6B: "B. Let Bella handle it", c6C: "C. Give Bella the lace collar" },
+  c6PickT: { c6A: "Bella walks in a mended dress. The final just got harder.", c6B: "Bella walks in a pinned dress. The final got easier.",
+    c6C: "The whole hall sees two girls in Lina's work. +600 followers. The lace blouse stays with Bella (you still have the sketch)." },
+  c6LumiT: "LUMI: \"the designer who sewed her rival's dress\" · +{n} followers",
+  c6LumiPost: "Port Lumi Fashion Week: the new designer won. And before the final, she sewed her rival's dress.",
+  c6PinTag: "Front row", c6PinPost: "Won against a pinned-up dress?",
+  fwWhy: { story: "Lina isn't on the program yet. Her round comes with the collection." },
+  ch6Title: "Signature", ch6End: "End of Chapter 6",
+  ch6EndLine: "A gold letter, six pieces, one silver pin, and a whole town in the front row. Across the sea, a ferry is waiting.",
+  storyMsg: {
+    c6s1: "Front row. Croissants in my bag. Don't tell security.",
+    c6s2: "The whole market closed early!! We're coming!!",
+    c6s3: "Shoes off backstage. It helps. Trust me.",
+    c6s4: "My boss asked if Maison Pearl can \"sponsor your look\". I said no. You're welcome.",
+    c6s5: "Hair at 11. Backstage. Don't touch your curls.",
+    c6v1: "Same rules. Your collection, again.",
+  },
+};
+const vi3 = {
+  scene: {
+    c6Suri: [["suri", "Lại hai bím hả? Không. Hôm nay là mặt em, không phải của Ne.On."]],
+    c6PreS: [["sienna", "Lina! Lần trước cậu chọn bãi biển chứ không chọn sân khấu tớ. Hôm nay cậu ĐỨNG TRÊN sân khấu. Ha."]],
+    c6PreS2: [["sienna", "Lina! Lại chung sân khấu. Lần này khác phe nha."]],
+    c6PreK: [["celeste", "Tớ bay về sớm vì vụ này. Vali tớ ngồi hàng đầu đó."]],
+    c6Tear: [["bella", "…"], ["bella", "Không sao. Không sao. Tôi từng diễn với thứ tệ hơn."], ["bella", "(nhỏ hơn) Chưa. Chưa bao giờ tệ hơn vầy."],
+      ["lina", "Mình có kim. Có chỉ. Có mười phút."],
+      ["lina", "Mà mảnh ren dư duy nhất trong phòng này nằm trong bộ sưu tập của mình."]],
+    c6A: [["lina", "Đứng yên. Mười phút là đủ."], ["lina", "(Lina khâu, Bella nhìn xuống, không nói gì)"],
+      ["bella", "…sao lại giúp?"], ["lina", "Vì tớ muốn thắng cô. Không phải thắng cái váy."]],
+    c6B: [["lina", "…Xin lỗi. Tớ phải chuẩn bị."], ["bella", "(Bella gom đuôi váy, gài tạm bằng kẹp tóc)"]],
+    c6C: [["lina", "Nè. Cổ áo ren của tớ. Ren của Hazel. Che chỗ rách đi."], ["bella", "Cô sẽ diễn vòng cuối mà thiếu nó."],
+      ["lina", "Tớ diễn vòng cuối bằng năm món còn lại."]],
+    c6BellaWonA: [["bella", "Cô sửa váy cho tôi mà suýt nữa vẫn thắng. Chủ nhật sau đừng sửa gì hết."]],
+    c6BellaWonB: [["bella", "Tôi thắng trong một cái váy gài kẹp. Đừng để chuyện đó lặp lại."]],
+    c6BellaWonC: [["bella", "Tôi giữ cái cổ áo. Cô sẽ phải quay lại lấy."]],
+    c6StageAC: [["bella", "Lần đầu tôi thua. Yên hơn tôi tưởng."], ["bella", "Tốt. Tôi bắt đầu chán thắng rồi."],
+      ["rose", "Đó mới là cái váy, cưng."]],
+    c6StageB: [["bella", "Lần đầu tôi thua. Yên hơn tôi tưởng."], ["bella", "Tận hưởng đi. Chủ nhật sau tôi quay lại, với một cái váy chịu nổi."],
+      ["rose", "Đó mới là cái váy, cưng."]],
+    c6Steps: [["mira", "Ba năm trời tớ rủ cậu chuyển tới đây."], ["mira", "Tớ muốn ghi lại là tớ nói đúng."],
+      ["kai", "Ghi rồi. Chụp lại luôn rồi."],
+      ["lina", "Mình tới đây với tấm bằng và một xe tải đồ của người khác."],
+      ["lina", "Giờ ở Port Lumi có một bộ chỉ mình làm ra được."]],
+    c6KaiLetter: [["kai", "(Kai đưa Lina một phong thư) Ai đó gửi lại ở quầy vé. Cho cậu."]],   // TẠM
+    c6Ferry: [["mira", "…Lina. Cậu MỚI tới đây mà."], ["lina", "Tớ chưa đi đâu hết."], ["lina", "(Lina nhìn ra phía hải đăng)"]],
+  },
+  c6TearLines: ["Cánh gà. Còn mười phút tới vòng cuối.", "Một tiếng như xé giấy.",
+    "Bella đứng im phăng phắc. Đuôi ren của váy rách toạc, từ hông trở xuống."],
+  c6SpotLines: ["Đèn rọi chạm vào viền neon. Cây ghim bạc bắt lấy ánh sáng.", "Ở hàng đầu, có người đứng dậy trước. Rồi cả hàng."],
+  c6FerryLines: ["Gửi Lina.", "Tụi tôi đã xem buổi diễn từ bên kia biển.", "Port Lumi rất đẹp. Thế giới thì lớn hơn.",
+    "Đầu tháng sau có một chuyến phà. Ghế của cô đã được giữ."],
+  c6SienLose: "Rồi, cái chân váy thêu đó hả? Tớ chôm ý tưởng nha. Giỡn. Phần lớn là giỡn.",
+  c6ShikaLose: "Áo khoác đó có đường cắt của cô Ivy. Với cái gì đó khác nữa. …Skill issue. Lần này là của tớ.",
+  c6BellaLose: "…",
+  c6Theme: "Made in Port Lumi",
+  c6Rule: "Made in Port Lumi: mặc ít nhất {n} món bộ sưu tập.",
+  c6RuleFinal: "Vòng cuối: đầm Hải Đăng, và ít nhất {n} món bộ sưu tập.",
+  c6NeedPl: "Made in Port Lumi: mặc ít nhất {n} món bộ sưu tập đã.",
+  c6NeedDress: "Vòng cuối là đầm Hải Đăng. Mặc vào đã.",
+  c6HairNote: "Chị Suri làm tóc. Chọn một kiểu. Kiểu nào cũng được.",
+  c6LoseNote: "Chuyện chưa hết. Chủ nhật sau: lại ba vòng đó, lại bộ sưu tập của cậu.",
+  c6PickTtl: "Cánh gà", c6PickQ: "Mười phút. Lina làm gì?",
+  c6PickBtn: { c6A: "A. Khâu váy cho Bella", c6B: "B. Để Bella tự xoay xở", c6C: "C. Đưa Bella cổ áo ren" },
+  c6PickT: { c6A: "Bella diễn với cái váy đã khâu lại. Vòng cuối khó hơn hẳn.", c6B: "Bella diễn với cái váy gài kẹp. Vòng cuối dễ hơn.",
+    c6C: "Cả hội trường thấy hai người mặc đồ của Lina. +600 follower. Áo blouse cổ ren ở lại với Bella (bản vẽ vẫn còn)." },
+  c6LumiT: "LUMI: \"nhà thiết kế khâu váy cho đối thủ\" · +{n} follower",
+  c6LumiPost: "Port Lumi Fashion Week: nhà thiết kế mới đã thắng. Và trước vòng cuối, cô ấy khâu váy cho đối thủ.",
+  c6PinTag: "Hàng ghế đầu", c6PinPost: "Thắng một cái váy gài kẹp à?",
+  fwWhy: { story: "Chưa tới lượt Lina lên sàn. Vòng của Lina đi cùng bộ sưu tập." },
+  ch6Title: "Signature", ch6End: "Hết Chapter 6",
+  ch6EndLine: "Một lá thư vàng, sáu món đồ, một cây ghim bạc, và cả thị trấn ngồi hàng đầu. Bên kia biển, một chuyến phà đang chờ.",
+  storyMsg: {
+    c6s1: "Hàng đầu. Croissant trong túi. Đừng nói bảo vệ.",
+    c6s2: "Cả chợ đóng sạp sớm!! Tụi tớ tới!!",
+    c6s3: "Vô cánh gà thì cởi giày. Đỡ lắm. Tin tớ.",
+    c6s4: "Sếp tớ hỏi Maison Pearl \"tài trợ cho bộ của cậu\" được không. Tớ nói không. Khỏi cảm ơn.",
+    c6s5: "11 giờ làm tóc. Cánh gà. Đừng đụng vô lọn xoăn.",
+    c6v1: "Luật cũ. Lại bộ sưu tập của cô.",
+  },
+};
+const qEn3 = { c6Fw: { name: "Fashion Week Sunday", think: ["Sunday. Three rounds. My collection."], steps: ["Walk three rounds at Fashion Week (Sunday 12:00–22:00)"], done: "" } };   // TẠM
+const qVi3 = { c6Fw: { name: "Chủ nhật Fashion Week", think: ["Chủ nhật. Ba vòng. Bộ sưu tập của mình."], steps: ["Diễn ba vòng Fashion Week (Chủ nhật 12:00–22:00)"], done: "" } };   // TẠM
+
+for (const [L, add, q] of [["en", en, qEn], ["vi", vi, qVi], ["en", en3, qEn3], ["vi", vi3, qVi3]]) {
   const S = STRINGS[L];
   for (const [k, v] of Object.entries(add)) S[k] = v && typeof v === "object" && !Array.isArray(v) && S[k] ? { ...S[k], ...v } : v;
   S.qText = { ...S.qText, ...q };
