@@ -116,7 +116,7 @@ Hợp đồng nhãn hàng đầu tiên: Fubuki (đổi tên từ Audrey) mời L
 
 Gặp Roxy, vào Pixel Pop + Lumi Curl, xem đêm diễn theo chủ đề, áp phích Nova; Suri nhận Lina làm ca ở Lumi Curl; lần quay gacha đầu tiên.
 
-- [ ] C5.1 Viết nháp Chapter 5
+- [x] C5.1 Viết nháp Chapter 5 (Clair duyệt hết 09/12): tên "Center Stage". Ne.On muốn lấy sân khấu TONIGHT làm nơi trình diễn Virtual Realm; cao trào Gala đấu Virtual Realm trên bảng xếp hạng, đêm đối đầu cả phố bình chọn, Lina chọn ai đứng giữa (A Lina / B nhường Nova / C kéo Roxy ra, cách nào cũng mất). Lookbook Virtual Realm dẫn Lina tới Lumi Curl học làm tóc. Người Ne.On: Vex. Bản đã chốt: `cot-truyen/nhap-chapter-5.md` (cuối file có chỗ cần sửa cho C5.3; cần 8.1 máy thường trước).
 - [ ] C5.2 Cảnh mở đầu Chapter 5
 - [ ] C5.3 Dựng chuỗi main quest Chapter 5
 - [ ] L.9 Thẻ chuyện đời thường nhóm **Innex**: tin đồn quanh Nova / Roxy, lựa chọn "đứng về phía ai" lớn đầu tiên (lên tiếng, im lặng, đính chính). Claude nháp, Clair duyệt.

@@ -1,12 +1,12 @@
-# Fashionista · Chapter 5 · NHÁP (chờ Clair duyệt)
+# Fashionista · Chapter 5 · ĐÃ CHỐT (Clair duyệt 09/12)
 
-Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Mọi số tiền, số follower, số tim đều là số tạm. Tên mới (Vex) và tên cũ còn tạm (Roxy, Momo, Nova, Pixel Pop) chờ Clair chốt ở cuối file.
+Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Mọi số tiền, số follower, số tim đều là số tạm. Tên Roxy, Momo, Nova, Pixel Pop, Vex: Clair giữ (09/12).
 
 Clair chốt hướng ngày 09/12:
 1. Sợi chính: **giữ sân khấu đêm của phố Neon** (hướng A). Ne.On muốn lấy sân khấu TONIGHT; Lina, Roxy, Nova phải cùng làm một đêm diễn lớn.
 2. **Cao trào: Lantern Tide Gala đấu Virtual Realm.** Hai bộ đang hot nhất, đẹp nhất Port Lumi lúc này, giành nhau từng bậc trên bảng xếp hạng và bình chọn. Ne.On muốn lấy sân khấu phố Neon Y2K làm nơi trình diễn bộ của họ để có thêm tương tác, phủ sóng rộng.
 
-## Tên Chapter (chờ Clair chọn)
+## Tên Chapter (Clair chốt: Center Stage)
 
 1. **Center Stage** *(tớ nghiêng về cái này)*. "Giữa sân khấu": đúng chuyện giữ sân khấu và đúng lựa chọn cuối chương (ai đứng giữa). Ngắn, dễ hiểu.
 2. **Neon Never Sleeps**. Lấy câu Ne.On khiêu khích ở cuối Chương 4, quay lại thành câu của cả phố. Hơi dài.
@@ -397,20 +397,20 @@ Tấm bảng cuối: **End of Chapter 5** / **Hết Chapter 5**, kèm một dòn
 
 (Chapter 6 mở khi Lina lên cấp 6: xong Chapter 5 + đủ follower.)
 
-## Các điểm cần Clair chốt
+## Các điểm Clair đã chốt (09/12)
 
-1. **Tên chapter**: Center Stage (tớ nghiêng) / Neon Never Sleeps / Encore.
-2. **Tên còn tạm từ trước**: Roxy, Momo, Pixel Pop, Nova. Chương 4 cậu đổi khá nhiều tên; chương này cậu muốn giữ hay đổi? Kèm tên mới **Vex** (giám đốc sáng tạo Ne.On).
-3. **Chuyện cũ Roxy–Nova** từng là một cặp diễn, tách vì Nova ký với Ne.On. Giữ, hay để hai người chỉ là đối thủ phố?
-4. **Bảng Style Chart** trên Innex: chỉ là cảnh truyện (Đoạn 1, đêm đối đầu), hay thành tính năng thật (bảng tuần, bài Lina đăng góp phiếu cho bộ đang mặc)? Tớ nghiêng **chỉ là cảnh truyện**, làm tính năng để sau sự kiện (7.1).
-5. **Lựa chọn Đoạn 8**: ba nhánh và số được/mất như trên. Nhánh C bỏ Ne.On khỏi lời nhờ nhãn hàng (giống nhánh C Chương 4 bỏ Maison Pearl) có nặng quá không?
-6. **Máy gacha thường** (Đoạn 3) cần 8.1 dựng xong trước khi dựng C5.3. Máy viên nang để trung tính hay là máy của Ne.On (vỏ có logo)? Tớ nghiêng trung tính, máy của phố.
-7. **Banner Virtual Realm vào máy Maison Pearl** vì "Ne.On thuê chỗ" (Đoạn 7): khớp lộ trình cũ (giới thiệu ở Neon, qua Glass Office quay thử). Ổn không?
-8. **Xe đồ ăn Neon**: ai đứng xe (NPC mới hay để không ai, chạm xe là gọi món)? Thực đơn 2–3 món (tớ gợi ý khoai chiên, bánh waffle cầu vồng, soda neon), buff chốt lúc làm.
-9. **Móc Chương 6**: tin Innex từ Fashion Week ở cuối chương. Giữ, hay để móc nằm ở cảnh mở đầu Chương 6?
-10. Lóng dùng: "Chưa đủ wow" (Vex), "Bốc trúng secret" (Lina, lúc quay viên nang). Giữ hay đổi?
-11. ~~Tóc Virtual Realm~~ **ĐÃ CHỐT 09/12: có**, đã viết vào Đoạn 8. Ý gốc (Clair thêm 09/12): Lina thấy kiểu tóc hai bím trên lookbook Ne.On (Đoạn 2) nên tự tìm tới Lumi Curl học tạo mẫu tóc (Đoạn 3–4). Muốn thêm một chỗ trả công không: tới đêm đối đầu (Đoạn 8) **Lina tự làm tóc cho mình** hợp bộ Gala bằng cái học ở salon (thêm một bước nhỏ trước khi lên sân khấu, có câu chị Suri nhắn "lọn xoăn hết nghiêng trái rồi đó")? Tớ nghiêng **có**, nhẹ, không thêm luật mới.
-12. **L.9 thẻ Innex** (tin đồn quanh Nova / Roxy) không gộp vào truyện chính; để thẻ đời thường mở sau Chương 5, nhắc cờ `c5A/B/C`.
+1. Tên chapter **Center Stage**.
+2. Giữ tên **Roxy, Momo, Pixel Pop, Nova**; người của Ne.On tên **Vex**.
+3. Giữ chuyện cũ **Roxy–Nova từng là cặp diễn**, tách vì Nova ký với Ne.On; nhánh B làm lành.
+4. **Style Chart chỉ là cảnh truyện** (số phiếu cố định). Làm thành tính năng thì để sau, cùng sự kiện 7.1.
+5. Lựa chọn Đoạn 8 giữ ba nhánh và số tạm như trên; **nhánh C bỏ Ne.On khỏi lời nhờ nhãn hàng**.
+6. **Máy viên nang là máy của phố**, trung tính, không logo nhãn nào.
+7. **Banner Virtual Realm nằm ở máy Maison Pearl** (Ne.On thuê chỗ), Lina qua Glass Office quay thử.
+8. **Xe đồ ăn Neon không ai đứng**: chạm xe là hiện thực đơn (gợi ý khoai chiên, waffle cầu vồng, soda neon; giá, buff chốt lúc làm).
+9. **Móc Chương 6 ở cuối Chương 5**: tin Innex của Fashion Week sau đêm đối đầu.
+10. Giữ hai câu lóng: "Chưa đủ wow" (Vex), "Bốc trúng secret" (Lina).
+11. **Tóc Virtual Realm** (Clair thêm 09/12): lookbook trên màn LED ở Đoạn 2 → Lina hỏi Momo → tự tìm tới Lumi Curl học tạo mẫu tóc; Đoạn 8 Lina tự làm tóc trước giờ diễn.
+12. **L.9 thẻ Innex** (tin đồn Nova / Roxy) là thẻ đời thường riêng, mở sau Chương 5, nhắc cờ `c5A/B/C`.
 
 ## Chỗ cần sửa lúc dựng (C5.3, cho phiên làm code)
 
@@ -426,6 +426,6 @@ Tấm bảng cuối: **End of Chapter 5** / **Hết Chapter 5**, kèm một dòn
 - **Đêm đối đầu:** chạy trên sân khấu đêm diễn có sẵn (`song/dem-dien.js`), đêm đó là đêm riêng, không theo lịch thứ Tư/Sáu/Bảy; màn mờ + dòng kể như đêm sóng Chương 3; bảng chọn như Đoạn 7 Chương 4. Cờ `c5A/B/C`, số ở một bảng như `C4_PICK`.
 - **Banner trên sân khấu:** nhánh A treo Gala, B treo Virtual Realm, C giữ TONIGHT, trong một thời gian (TẠM 4 đêm diễn). Cần hình banner nhỏ cắt từ tờ 39/40.
 - **Ne.On một đêm mỗi tuần:** sau Chương 5, một trong ba đêm diễn mỗi tuần thành "đêm Ne.On" (chủ đề cố định, bảng tên Ne.On). Chốt đêm nào lúc làm.
-- **Xe đồ ăn (5.5 phần Neon):** chạm xe gọi món, mở từ Đoạn 9.
+- **Xe đồ ăn (5.5 phần Neon):** không ai đứng xe; chạm xe hiện thực đơn, mở từ Đoạn 9.
 - **Tin Fashion Week:** tài khoản nhãn có huy hiệu, không phải NPC.
 - Thêm Chapter 5 vào `CHAPTERS` (cần thắng Nova).
