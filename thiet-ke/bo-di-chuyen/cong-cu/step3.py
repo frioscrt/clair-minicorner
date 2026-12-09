@@ -13,7 +13,7 @@ def place(k, ground_px, faceX):
     for j,row in enumerate(G):
         for i,v in enumerate(row):
             if not v: continue
-            Y=139-int(np.floor((ground_px-(oy+j*s+s/2))/s)); X=faceX+(i-front)
+            Y=139-int(np.floor((ground_px-(oy+j*s+s/2))/s+1e-6)); X=faceX+(i-front)   # +1e-6: sai số số thực làm floor tụt 1, khung bị trùng/thủng hàng (sọc ngang)
             out[(X,Y)]=v
     return hairfix(clean(out))
 def hairfix(px):
