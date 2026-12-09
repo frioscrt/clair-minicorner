@@ -1187,6 +1187,7 @@ function startTalk(id, noGift = false) {
   if (talkStep(quests, id)?.step.quiet) { qEvent({ type: "talk", npc: id, place }); return; }   // 09/12: chạm người có chuyện thì vào thẳng cảnh (cảnh after của bước)
   if (!noGift && lifeTalk(id)) return;   // L.2: thẻ chuyện đời thường hiện khi chạm người này
   if (!noGift && favorHere(id)) { offerFavor(id); return; }   // 5.4: đang cầm món người ta nhờ mua
+  if (!noGift && favorOpen(favor, clock.t.day) && favor.ask.from === id) { favorRemind(id); return; }   // 09/12 (Clair): người đang nhờ mua thì chỉ nhắc, chưa nói chuyện thường ngày
   const gv = !noGift && giveDue(id); if (gv) { offerGive(id, gv); return; }   // C3.3 Đoạn 8: đang cầm món để tặng
   if (npcBusy(id)) return;   // 09/12 (Clair): đang có việc với người này thì không nói câu chuyện phiếm, làm xong việc mới nói
   if (gu?.npc === id) guestStay = gu;
@@ -2199,6 +2200,14 @@ function offerFavor(id) {
     <div class="row"><button class="pink" data-yes>${tr("favYes")}</button><button data-no>${tr("favNo")}</button></div>`, "favor");
   $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); deliverFavor(id); };
   $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); startTalk(id, true); };
+}
+// 09/12 (Clair): chạm người đang nhờ mua mà chưa giao xong: một câu nhắc thay cho thoại thường ngày (không cộng tim, không tính "nói chuyện")
+function favorRemind(id) {
+  const a = favor.ask, R = tr(a.to !== a.from && favorHave() ? "favRemindTo" : "favRemind");
+  talkLines = [[id, favFill(R[id] || R._, a)]]; talkIdx = 0; talkId = id; talkScene = null; talkWho = null;
+  $("talkHearts").textContent = heartRow(friends[id]); $("talkUp").textContent = "";
+  $("talkGift").textContent = tr("fGiftBtn"); $("talkGift").hidden = !canGiftNow(id);
+  showTalkLine(); $("talk").hidden = false; clock.hold("talk"); $("hint").hidden = true; react("curious", 3000);
 }
 function deliverFavor(id) {
   const day = clock.t.day, a = favor.ask, r = deliver(favor, day, id, favorHave()); if (!r) return false;

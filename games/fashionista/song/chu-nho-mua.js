@@ -36,6 +36,10 @@ const en = {
   favLine: "Favour", favApp: "{from} asked: buy a {item} at {bar}", favAppTo: "{from} asked: buy a {item} at {bar} for {to}",
   favDue: { today: "until tonight", tmrw: "until tomorrow" }, favHave: "Got it! Bring it to {to}.",
   favStepBuy: "Buy a {item} at {bar}", favStepGive: "Bring the {item} to {to}",
+  favRemind: { _: "Did you get the {item} yet?", mira: "Lina, where's my {item}? I'm craving it so bad 🥺", rose: "Did you buy the thing I asked for, dear?",
+    kai: "Hey, how's my {item} coming? My brain's still frozen.", hazel: "Lina! Any luck with the {item}? I'm still sorting buttons.",
+    willow: "My {item}~ I'm still waiting ♡", audrey: "Did you get the {item} for me? Still in meetings.", coral: "Lina! The {item}? I'm running on empty 🏄", roxy: "LINA. MY {item}. 😭" },
+  favRemindTo: { _: "Don't forget to bring the {item} to {to}!", rose: "Don't forget to bring the {item} to {to}, dear.", audrey: "Remember to give the {item} to {to} for me." },
 };
 const vi = {
   favBar: { cafe: "quán Mira", juice: "quầy nước ép của Coral" },
@@ -69,6 +73,10 @@ const vi = {
   favLine: "Nhờ vả", favApp: "{from} nhờ: mua {item} ở {bar}", favAppTo: "{from} nhờ: mua {item} ở {bar} mang cho {to}",
   favDue: { today: "hạn tới tối nay", tmrw: "hạn tới mai" }, favHave: "Có rồi! Mang cho {to} thôi.",
   favStepBuy: "Mua {item} ở {bar}", favStepGive: "Đưa {item} cho {to}",
+  favRemind: { _: "Cậu mua giùm tớ {item} chưa?", mira: "Lina, {item} tớ nhờ đâu rồi? Tớ thèm lắm luôn đó 🥺", rose: "Cháu đã mua giúp ta món đồ ta dặn chưa?",
+    kai: "Ê, {item} của tớ sao rồi? Não tớ vẫn đơ nè.", hazel: "Lina ơi, {item} tớ nhờ sao rồi? Tớ vẫn chưa lựa xong đống cúc.",
+    willow: "{item} của tớ đâu rồi~ Tớ vẫn chờ nè ♡", audrey: "Em mua giùm chị {item} chưa? Chị vẫn đang họp.", coral: "Lina! {item} tớ nhờ sao rồi? Tớ sắp đuối rồi nè 🏄", roxy: "LINA, {item} CỦA TỚ ĐÂU 😭" },
+  favRemindTo: { _: "Nhớ mang {item} cho {to} giùm tớ nha!", rose: "Cháu nhớ mang {item} cho {to} giùm ta nhé.", audrey: "Nhớ đưa {item} cho {to} giùm chị nha em." },
 };
 Object.assign(STRINGS.en, en);
 Object.assign(STRINGS.vi, vi);
