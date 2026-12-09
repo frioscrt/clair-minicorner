@@ -130,7 +130,7 @@ export function paint(cv, m, hex, opts = {}) {
 export function repaint(cv, id, friends) { return shadePiece(cv, id, friends); }
 function shadePiece(cv, id, friends = null) {
   if (cv.pieces[id].px) { for (const [i, t] of cv.pieces[id].px) { cv.owner[i] = id; cv.tone[i] = t; cv.fixed.delete(i); } return id; }   // đồ vẽ tay (do/pixel.js): giữ nguyên sắc
-  const { m, opts } = cv.pieces[id], R = opts.R || 5;
+  const { m, opts = {} } = cv.pieces[id], R = opts.R || 5;   // 09/12: mảnh tô lại bằng tint (không có opts) cũng vẽ lại được khi giơ tay
   const d = dist(m);
   const hgt = (x, y) => { if (!get(m, x, y)) return 0; const t = Math.min(d[y * W + x] / R, 1); return Math.sqrt(1 - (1 - t) * (1 - t)); };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

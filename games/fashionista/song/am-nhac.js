@@ -92,6 +92,20 @@ registerSongs({
       "G5 . B5 . E6 - D6 B5", "F#5 . A5 . D6 - . .", "E5 . G5 . C6 - B5 A5", "F#5 - A5 - D6 . . .",
       "B5 . G5 . E5 . G5 B5", "C6 . A5 . E5 - . .", "G5 . B5 . E6 . D6 .", "F#5 - - - A5 . . ."],
   },
+  // 09/12: cảnh mở đầu Chapter 5 (đêm ở phố Neon Y2K): pop Y2K về đêm, chuông rồi piano điện, đàn gảy nảy kiểu synth,
+  // trống đều tay + vỗ tay như sân khấu thử âm; hợp âm thứ maj7 lấp lánh như neon, vẫn dễ thương, không 8-bit
+  dem: {
+    bpm: 120, swing: 0.06, lead: "bell", leadB: "epiano", double: "kalimba", comp: { inst: "pluck", pat: "x.xx.x.x" }, bass: "1.1.8.1.",
+    drums: { kick: "x...x...", clap: "..x...x.", shaker: "x.xxx.xx" }, vol: { lead: 0.1, comp: 0.04, drums: 0.1 },
+    chords: [["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "F4"], ["E3", "G3", "B3", "D4"], ["A3", "C4", "E4", "G4"],
+      ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "F4"], ["A3", "C4", "E4", "G4"], ["A3", "C#4", "E4", "G4"],
+      ["D4", "F4", "A4", "C5"], ["G3", "B3", "D4", "F4"], ["C4", "E4", "G4", "B4"], ["A3", "C4", "E4", "G4"],
+      ["F3", "A3", "C4", "E4"], ["G3", "B3", "D4", "F4"], ["E3", "G#3", "B3", "D4"], ["A3", "C4", "E4", "G4"]],
+    melody: ["A5 . C6 . E6 - C6 A5", "B5 . D6 . G5 - . .", "G5 . B5 . E6 - D6 B5", "C6 - - - A5 . . .",
+      "A5 . C6 . E6 - G6 E6", "D6 . B5 . G5 - . .", "C6 . E6 . A6 - G6 E6", "E6 - - - C#6 . . .",
+      "D6 . F6 . A6 - G6 F6", "D6 . B5 . G5 - . .", "E6 . G6 . B6 - A6 G6", "E6 - C6 - A5 . . .",
+      "C6 . A5 . F5 . A5 C6", "B5 . D6 . G6 - . .", "G#5 . B5 . E6 - D6 B5", "A5 - - - . . . ."],
+  },
   // 07/12: cảnh mở đầu Chapter 1 (xe tải chạy đường biển): ukulele gảy rộn, kalimba rồi huýt sáo, vỗ tay nhẹ, kiểu đi chơi xa vui vẻ
   duong: {
     bpm: 128, swing: 0.14, lead: "kalimba", leadB: "whistle", double: "bell", comp: { inst: "pluck", pat: "x.xxx.x." }, bass: "1.3.8.3.",
