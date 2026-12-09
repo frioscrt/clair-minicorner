@@ -129,7 +129,7 @@ Gặp Roxy, vào Pixel Pop + Lumi Curl, xem đêm diễn theo chủ đề, áp p
 
 Dẫn vào Port Lumi Fashion Week (đã có, PR #133): trận cuối với 5 người mạnh nhất, cảnh kết, rồi chơi tiếp mãi (Phần 5, cày dài). **Chapter 6 không phải hết game:** khép một chặng (cả Port Lumi biết tên Lina) và kết mở, có một "móc" (lời mời từ ngoài Port Lumi hoặc hé lộ khu mới) để Chapter 7 nối tiếp.
 
-- [ ] C6.1 Viết nháp Chapter 6
+- [x] C6.1 Viết nháp Chapter 6 (Clair duyệt hết 09/12): tên "Signature". Suất nhà thiết kế mới ở Fashion Week, Lina diễn bằng set mới "Port Lumi" 6 món chỉ may mới có (bản vẽ xin từ năm khu + đầm Hải Đăng; cần tờ ChatGPT + phiên vẽ tay), Rose là người bảo lãnh, vòng truyện Sienna → Shika → Bella, váy Bella rách (A khâu / B mặc kệ / C đưa cổ ren), móc Chương 7 thư bên kia biển + vé phà. Bản đã chốt: `cot-truyen/nhap-chapter-6.md`.
 - [ ] C6.2 Cảnh mở đầu + cảnh kết Chapter 6
 - [ ] C6.3 Dựng chuỗi main quest Chapter 6
 
