@@ -13,7 +13,7 @@ const en = {
   col0: "Main colour", col1: "Second colour", col2: "Details",
   tuckIn: "Tuck in", untuck: "Untuck",   // dành cho nút đóng thùng (luồng việc khác làm phần lớp áo)
   closetEmpty: "Saved looks show up here. Tap \"Save look\" to keep the outfit Lina is wearing.",
-  closetFull: "Closet is full: delete a look first", savedLook: "Saved to My closet", removedLook: "Look removed", wearing: "Wearing this look",
+  moveSet: "Comfy Move set", moveBack: "Comfy Move", moveBackDone: "Back in the Comfy Move set", moveSetNote: "Made for moving around comfortably", closetFull: "Closet is full: delete a look first", savedLook: "Saved to My closet", removedLook: "Look removed", wearing: "Wearing this look",
   wearLook: "Wear look {n}", delLook: "Delete look {n}",
   bedtime: "Bedtime", sleepQ: "Go to sleep?", sleepP: "It's {t}. Lina will wake up at {w}{tmr}.", tomorrow: " tomorrow",
   sleep: "Sleep", notYet: "Not yet", morning: "Good morning!", morningDay: "Good morning! Day {n} in Port Lumi",
@@ -382,7 +382,7 @@ const vi = {
   col0: "Màu chính", col1: "Màu phụ", col2: "Chi tiết",
   tuckIn: "Đóng thùng", untuck: "Thả áo",
   closetEmpty: "Bộ đồ đã lưu sẽ hiện ở đây. Bấm \"Lưu bộ này\" để giữ bộ Lina đang mặc.",
-  closetFull: "Tủ đầy rồi, xoá bớt một bộ trước nhé", savedLook: "Đã lưu bộ này", removedLook: "Đã xoá bộ đồ", wearing: "Đã mặc bộ này",
+  moveSet: "Bộ Comfy Move", moveBack: "Bộ di chuyển", moveBackDone: "Đã mặc lại bộ di chuyển", moveSetNote: "Mặc để di chuyển thoải mái hơn", closetFull: "Tủ đầy rồi, xoá bớt một bộ trước nhé", savedLook: "Đã lưu bộ này", removedLook: "Đã xoá bộ đồ", wearing: "Đã mặc bộ này",
   wearLook: "Mặc bộ {n}", delLook: "Xoá bộ {n}",
   bedtime: "Giờ ngủ", sleepQ: "Đi ngủ nhé?", sleepP: "Bây giờ là {t}. Lina sẽ dậy lúc {w}{tmr}.", tomorrow: " sáng mai",
   sleep: "Ngủ thôi", notYet: "Chưa", morning: "Chào buổi sáng!", morningDay: "Chào buổi sáng! Ngày {n} ở Port Lumi",
