@@ -44,6 +44,8 @@ const en = {
   giftTitle: "Morning gift", giftCoins: "+{n} coins", giftItem: "A new item for your wardrobe!",
   giftNext: "Sunday's gift is a new item.", giftAll: "You already own every item, so here are coins!", yay: "Yay!",
   moreItems: "More items come in the Sunday gift 🎁",
+  sfLabel: "Sort by", sfOn: "Highest {s} first · tap again to clear", sfDreamy: "Dreamy items only, highest total first · tap again to clear",
+  sfNone: "No item in this slot has this stat yet.",
   winSeason: { spring: "Cherry blossoms everywhere!", summer: "So sunny and warm!", autumn: "The leaves are turning gold.", winter: "Snow is falling outside." },
   // Mốc 3: ra phố, cửa hàng
   hint: "Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep · tap the door to go out",
@@ -413,6 +415,8 @@ const vi = {
   giftTitle: "Quà buổi sáng", giftCoins: "+{n} xu", giftItem: "Món mới cho tủ đồ!",
   giftNext: "Quà Chủ nhật là một món đồ mới.", giftAll: "Lina có đủ đồ rồi, nên quà là xu nhé!", yay: "Yay!",
   moreItems: "Đồ mới sẽ đến trong quà Chủ nhật 🎁",
+  sfLabel: "Lọc", sfOn: "{s} cao nhất lên đầu · bấm lại để bỏ lọc", sfDreamy: "Chỉ đồ Dreamy, tổng điểm cao lên đầu · bấm lại để bỏ lọc",
+  sfNone: "Ô này chưa có món nào có chỉ số này.",
   winSeason: { spring: "Hoa anh đào nở khắp nơi!", summer: "Nắng ấm quá!", autumn: "Lá vàng hết rồi.", winter: "Ngoài trời có tuyết rơi." },
   // Mốc 3: ra phố, cửa hàng
   hint: "Chạm sàn để đi · chạm tủ để thay đồ · chạm giường để ngủ · chạm cửa để ra phố",

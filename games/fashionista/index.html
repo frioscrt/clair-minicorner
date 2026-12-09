@@ -559,6 +559,9 @@ h2::before{content:"✦ ";color:var(--pink)}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait){#rotate{display:grid}}
 .toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--ink);color:#fff6ea;padding:10px 16px;font:400 20px var(--pxf);box-shadow:0 0 0 3px #fff6ea;opacity:0;transition:opacity .25s;pointer-events:none;z-index:8}
+#statf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font:400 18px var(--pxf);color:var(--ink2)}#statf:empty{display:none}
+#statf button{min-height:34px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;font-size:18px;--f:var(--cream)}
+#statf button[aria-pressed=true]{--f:var(--butter);color:var(--ink)}#statf .sti{width:18px;height:18px}#statf small{flex-basis:100%;font-size:16px}
 .tuck{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:400 21px var(--pxf);cursor:pointer;width:max-content}
 .tuck input{width:22px;height:22px;accent-color:var(--pink);margin:0}
 .tuck.off{opacity:.45;cursor:default}
@@ -693,6 +696,7 @@ h2::before{content:"✦ ";color:var(--pink)}
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="tabs sub" role="tablist" id="subtabs"></div>
     <div class="panel px">
+      <div id="statf"></div>
       <div id="opts"></div>
       <div class="grid" id="items"></div>
       <div id="colors"></div>
@@ -767,7 +771,7 @@ import { galaLook, drawGalaBack } from "./song/chup-pearl.js";   // C4.3 phần 
 import { fitBgNew, shopBgNew, runwayBgNew } from "./song/phong-nho-moi.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV, THEME_PT, THEME_CAP } from "./song/thi.js";
-import { STATS } from "./chi-so.js";
+import { STATS, statSum } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
 import { drawAppTile } from "./song/icon-app.js";
@@ -3656,14 +3660,19 @@ function renderItems() {
   $("colors").classList.remove("looks");
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
   // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá)
-  const s = SLOT[tab], ids = Object.keys(s.set).filter((id) => has(tab, id));
+  const s = SLOT[tab];
+  let ids = Object.keys(s.set).filter((id) => has(tab, id));
   const fitTheme = job ? shootById(job).theme : duel ? rivalById(duel).theme : null, needStat = duel ? rivalById(duel).stat : null;
+  // 09/12 (Clair): bộ lọc chỉ số. Đang lọc thì chỉ còn món có chỉ số đó, xếp cao → thấp (Dreamy: chỉ đồ Dreamy, xếp theo tổng điểm)
+  const sf = renderStatFilter(), owned0 = ids.length;
+  if (sf) ids = sortByStat(ids, sf);
   if (!s.need) ids.unshift("");
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
     const fit = fitTheme && id && (s.set[id].tags?.themes || []).includes(fitTheme);
     return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(itemOf(`${tab}/${id}`), needStat) : ""}</button>`;
-  }).join("") + (ids.filter(Boolean).length >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
+  }).join("") + (sf && !ids.filter(Boolean).length && owned0 ? `<p class="more">${tr("sfNone")}</p>` : "")
+    + (sf || owned0 >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
     const l = lookWith(tab, b.dataset.i);
@@ -3671,6 +3680,29 @@ function renderItems() {
   });
   renderColors();
 }
+// bộ lọc chỉ số (Sweet · Chic · Cool · Dreamy) trên lưới đồ; giữ nguyên khi đổi ô / nhóm, bấm lại icon đang chọn để bỏ.
+// Không hiện ở tab Tóc (tóc không cộng chỉ số bộ), Mặt, My closet.
+let statFilter = null;
+const SF_KEYS = [...STATS, "dreamy"];
+const statFilterOn = () => statFilter && tab !== "hair" && tab !== "face" && tab !== "closet" ? statFilter : null;
+function renderStatFilter() {
+  const box = $("statf"), sf = statFilterOn();
+  if (tab === "hair" || tab === "face" || tab === "closet" || !SLOT[tab]) { box.innerHTML = ""; return null; }
+  const name = (k) => k === "dreamy" ? "Dreamy" : tr("statName")[k];
+  box.innerHTML = `<span>${tr("sfLabel")}</span>` + SF_KEYS.map((k) =>
+    `<button data-sf="${k}" aria-pressed="${k === sf}" aria-label="${name(k)}">${statIcon(k)}${name(k)}</button>`).join("")
+    + (sf ? `<small>${sf === "dreamy" ? tr("sfDreamy") : tr("sfOn", { s: name(sf) })}</small>` : "");
+  return sf;
+}
+function sortByStat(ids, k) {
+  const val = (id) => { const it = itemOf(`${tab}/${id}`); return !it ? 0 : k === "dreamy" ? (it.dreamy ? statSum(it.stats) : 0) : (it.stats?.[k] || 0); };
+  // giữ thứ tự cũ khi bằng điểm (sort ổn định)
+  return ids.filter((id) => val(id) > 0).sort((a, b) => val(b) - val(a));
+}
+$("statf").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sf]"); if (!b) return;
+  statFilter = statFilter === b.dataset.sf ? null : b.dataset.sf; sfx("tap"); renderItems();
+});
 const swatches = (list, val, attr) => `<div class="sw">${list.map((c) => `<button style="background:${c}" aria-label="colour ${c}" aria-pressed="${c === val}" data-${attr}="${c}"></button>`).join("")}</div>`;
 function renderColors() {
   const box = $("colors");
