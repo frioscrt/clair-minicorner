@@ -2306,17 +2306,21 @@ function shopLight(min) {
   const d = skyAt(min).dark * 0.35;
   if (d > 0.01) { rg.fillStyle = `rgba(40,30,80,${d})`; rg.fillRect(0, 0, RW, RH); }
 }
-// bong bóng lục giá: chấm đầy dần + đồ bay lên
+// bong bóng lục giá (09/12, Clair chọn): đám mây trên đầu, trong có Lina chibi lục đồ; cắt thẳng từ tờ ref 72 (song/cong-cu-luc-do.py)
+const DIG_PIC = {};
+for (const kind of ["ao", "giay"]) DIG_PIC[kind] = ["reach", "push", "peek", "found"].map((n) => { const i = new Image(); i.src = `icon/luc-do/${kind}-${n}.png`; return i; });
+const DIG_SHOES = new Set(["shoeshop", "vshoes", "bshoes"]);
 function drawDig(now) {
   if (!digging) return;
-  const k = Math.min(1, (now - digging.t0) / (digging.ms || DIG_MS)), x = Math.round(lina.x - cam), y = B - 168;
-  rg.fillStyle = "#5a3a4a"; rg.fillRect(x - 21, y - 1, 42, 14); rg.fillStyle = "#fff6ea"; rg.fillRect(x - 20, y, 40, 12);
-  rg.fillStyle = "#5a3a4a"; rg.fillRect(x - 2, y + 12, 4, 3);
-  for (let i = 0; i < 5; i++) { rg.fillStyle = i < Math.floor(k * 5 + 0.2) ? "#ff8fab" : "#efd6de"; rg.fillRect(x - 16 + i * 7, y + 4, 5, 4); }
-  for (let i = 0; i < 3; i++) {
-    const p = ((now - digging.t0) / 700 + i / 3) % 1, px = x + (i - 1) * 16 + Math.round(Math.sin(p * 6 + i) * 4), py = B - 100 - Math.round(p * 40);
-    rg.globalAlpha = 1 - p; rg.fillStyle = ["#ff9fb8", "#bfe8ff", "#ffd86b"][i]; rg.fillRect(px, py, 6, 5); rg.fillRect(px - 2, py + 1, 2, 2); rg.fillRect(px + 6, py + 1, 2, 2); rg.globalAlpha = 1;
-  }
+  const k = Math.min(1, (now - digging.t0) / (digging.ms || DIG_MS));
+  // nhịp: với tay / gạt móc xen kẽ (lục), rồi ló nhìn (!), cuối cùng giơ món tìm được
+  const f = k < 0.6 ? Math.floor((now - digging.t0) / 260) % 2 : k < 0.82 ? 2 : 3;
+  const pic = DIG_PIC[DIG_SHOES.has(place) ? "giay" : "ao"][f];
+  if (!pic.complete || !pic.naturalWidth) return;
+  // đặt cạnh đầu (trên đầu không đủ chỗ, thanh giờ/xu che); sát mép phải thì lật sang trái
+  const w = pic.naturalWidth, lx = Math.round(lina.x - cam), y = Math.max(2, B + 2 - lina.foot - 6);
+  if (lx + 24 + w <= RW - 2) rg.drawImage(pic, lx + 24, y);
+  else { rg.save(); rg.translate(lx - 24, y); rg.scale(-1, 1); rg.drawImage(pic, 0, 0); rg.restore(); }
 }
 function drawBoutiqueView() {
   const now = performance.now(), L = boutiqueLayers();
