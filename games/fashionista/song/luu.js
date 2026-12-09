@@ -166,7 +166,7 @@ export function readSave(d) {
   withGarden(out, d.v >= 12 ? d.garden : null);
   withGacha(out, d.v >= 12 ? d.gacha : null);
   withCapsule(out, d.v >= 12 ? d.capsule : null);
-  out.moveKit = d.moveKit === true;
+  if (d.moveKit === true) out.moveKit = true;   // chỉ ghi khi có, để ván cũ đọc ra y như trước (kiem-gio.mjs)
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
