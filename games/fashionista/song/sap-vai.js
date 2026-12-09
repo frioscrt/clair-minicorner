@@ -15,7 +15,7 @@ import { RH, B } from "./phong.js";
 import { R, P, E, ramp, box, inset, ball, put } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
 import { at } from "./tiem.js";
-import { FABRICS, isSewable, needsPlan, planFor } from "./may.js";
+import { FABRICS, isSewable, planFor } from "./may.js";
 import { DYES, dyeCloth, dyeBolt, dyeStack } from "./pho-3.js";
 
 // ---------- hàng bán ----------
@@ -50,7 +50,7 @@ export function buyWren(sew, kind, coins, day, price = WREN_PRICE) {   // price:
 /** Bản vẽ của Wren hôm `day`: món rất hiếm may được, Lina chưa có, chưa có bản vẽ, khác bản trên bảng ghim hôm đó. null nếu hết. */
 export function wrenPlan(day, sew, owned, catalog) {
   const board = planFor(day, sew, owned, catalog);
-  const pool = catalog.filter((c) => isSewable(c) && needsPlan(c) && !owned.has(c.code) && !sew.plans.includes(c.code));
+  const pool = catalog.filter((c) => isSewable(c) && c.rarity === "super" && !owned.has(c.code) && !sew.plans.includes(c.code));
   const rest = pool.length > 1 ? pool.filter((c) => c.code !== board) : pool;
   if (!rest.length) return null;
   return rest[Math.floor(rng(day * 2246822519 + 97)() * rest.length)].code;

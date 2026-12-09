@@ -5,13 +5,13 @@
 //   items: ["ô/tên", ...] trang phục trong kho.js, kể cả đồ giới hạn (món đã có thì bù ITEM_OWNED_COINS xu)
 //   pearl: vé máy đặc biệt Maison Pearl · capsule: vé máy thường Lumi Capsule
 //   shards: { gala: 10 } mảnh của set trên máy đặc biệt (id banner trong song/gacha.js)
-//   plans: ["ô/tên", ...] bản vẽ món rất hiếm để may (món đã có / đã có bản vẽ thì bù xu)
+//   plans: ["ô/tên", ...] bản vẽ món may được (09/12: mọi bậc; món đã có / đã có bản vẽ thì bù xu)
 //   fabric: { lace: 3 } vải phòng may (cotton, denim, lace, silk, wool, tulle)
 //   bag: { sd_rose: 5 } món vào túi: hạt "sd_<hoa>", hoa "fl_<hoa>", món quán (latte...), quà tặng (wreath)
 // Thêm code mới: mở games/chung/tao-ma-qua.html, gõ code + chọn quà, chép dòng nó in ra vào danh sách dưới (hướng dẫn: games/chung/HUONG-DAN-MA-QUA.md).
 // Ghi chú cho người làm (không phải code): "note" chỉ để nhớ code này phát cho dịp nào.
 import { checkCode, cleanUsed } from "../../chung/ma-qua.js";
-import { FABRICS, isSewable, needsPlan, addFabric, givePlan } from "./may.js";
+import { FABRICS, isSewable, addFabric, givePlan } from "./may.js";
 import { known, addItem } from "./tui.js";
 import { bannerOf, giveTickets as givePearl } from "./gacha.js";
 import { giveTickets as giveCapsule } from "./gacha-thuong.js";
@@ -46,7 +46,7 @@ export function giftResult(gift, st, catalog) {
   }
   for (const code of gift.plans || []) {
     const c = byCode.get(code);
-    if (c && isSewable(c) && needsPlan(c) && !own.has(code) && !sew.plans.includes(code)) { sew = givePlan(sew, code); plans.push(code); }
+    if (c && isSewable(c) && !own.has(code) && !sew.plans.includes(code)) { sew = givePlan(sew, code); plans.push(code); }
     else { coins += ITEM_OWNED_COINS; swapped++; }
   }
   const fabric = Object.fromEntries(pairs(gift.fabric).filter(([k]) => FABRICS.includes(k)));
