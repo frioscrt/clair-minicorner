@@ -166,7 +166,7 @@ const vi = {
   giveQ: "Tặng món này cho {name} nha?", giveYes: "Tặng", giveNo: "Nói chuyện thôi", giveT: "{name} thân với Lina hơn (+{n} ♥)",
   giveHow: "Chạm vào người cậu muốn tặng.", bagGive: "Tặng",
   giveLina: "Tặng cậu nè. Tuần này nhờ cậu mà dễ chịu hơn chút.",
-  wreathThanks: { mira: "Cho tớ hả?! Tớ treo lên máy pha cà phê luôn.", rose: "Vòng hoa à? Dễ thương quá cháu. Cô treo ở cửa sổ, cạnh mấy chậu hồng.",
+  wreathThanks: { mira: "Cho tớ hả?! Tớ treo lên máy pha cà phê luôn.", rose: "Vòng hoa à? Dễ thương quá cháu. Ta treo ở cửa sổ, cạnh mấy chậu hồng.",
     kai: "Cho tớ á? …Đứng yên đó. Phải chụp cái này mới được.", hazel: "Hoa dại! Phơi khô lên đẹp lắm. Tớ giữ luôn.",
     coral: "Ui! Treo lên quầy liền. Khách mê cho coi.", wren: "Oải hương biển… Màu này nhuộm được nguyên một cây vải. Cảm ơn cậu.", _: "Cảm ơn cậu! Đẹp ghê." },
   duskT: "Không ai đăng bài. Không ai xem giờ. Mặt trời lặn chậm như chưa muốn về.",

@@ -46,7 +46,7 @@ const vi = {
   favAsk: {
     self: {
       mira: "Lina ơi, tớ kẹt sau quầy cả ngày, thèm {item} ở {bar} quá. Mua giùm tớ một phần nha, tớ gửi lại tiền 🙏",
-      rose: "Cháu à, cháu mua giùm cô một {item} ở {bar} được không? Hôm nay cô không rời tiệm được.",
+      rose: "Cháu à, cháu mua giùm ta một {item} ở {bar} được không? Hôm nay ta không rời tiệm được.",
       kai: "Ê Lina, tớ chỉnh ảnh cả ngày, não đơ rồi. Mua giùm tớ một {item} ở {bar} nha, cứu tớ với.",
       hazel: "Lina ơi! Tớ mới thấy nguyên hộp cúc áo cũ, ngồi lựa không dứt ra được. Mua giùm tớ {item} ở {bar} nha?",
       willow: "Lina ơi~ biển êm, tớ cũng êm, mà tớ thèm {item} ở {bar}. Cậu đi ngang thì mua giùm tớ nha ♡",
