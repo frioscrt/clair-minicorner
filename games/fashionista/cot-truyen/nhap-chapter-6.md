@@ -162,7 +162,7 @@ Bảng ghim hiện năm ô trống có tên khu: MAIN STREET · VINTAGE MARKET �
 
 Năm bước, **làm thứ tự nào cũng được** (cùng hiện trong app Nhiệm vụ, như ba việc chuẩn bị ở Chương 5). Mỗi bước: tới đúng người trong giờ có sẵn của họ → nói chuyện → nhận **một bản vẽ** món của bộ sưu tập (và có khi một tấm vải) → về phòng may **may món đó** (dùng sổ mẫu có sẵn; vải tính như luật cũ). Món may xong ghim lên bảng.
 
-*(Tên và hình từng món là TẠM, chờ chốt bộ sưu tập ở điểm cần chốt 2.)*
+*(Bộ sưu tập là set mới "Port Lumi" 6 món, chỉ may mới có (Clair chốt 09/12). Tên và hình từng món là TẠM, chờ tờ ChatGPT.)*
 
 **Main Street · Mira** (Lumis Café, giờ quán):
 - Mira: You need something from me? I make coffee, Lina. I don't make clothes.
@@ -449,7 +449,7 @@ Sau bảng: game chạy tiếp mãi (Phần 5, cày dài). Fashion Week từ tu�
 ## Các điểm cần Clair chốt
 
 1. **Tên chương**: Signature *(tớ nghiêng)* / Made by Lina / Stitch by Stitch.
-2. **Bộ sưu tập là gì**:
+2. **Bộ sưu tập là gì** — **Clair chốt 09/12: (a) set mới "Port Lumi", 6 món, chỉ may mới có.**
    - (a) *(tớ nghiêng)* **Set mới "Port Lumi"**, 6 món, chỉ may mới có (bản vẽ xin từ năm khu + món thứ sáu). Cần một tờ ChatGPT + một phiên vẽ tay như 7.3. Đẹp nhất, đúng "của Lina", tốn công nhất.
    - (b) Đồ Lina tự may bất kỳ từ sổ mẫu có sẵn (phải đánh dấu món nào là đồ may). Không cần vẽ mới, nhưng "bộ sưu tập" chỉ là đồ có sẵn trong kho, kém riêng.
    - (c) Lấy 1 trong 8 set giới hạn đã vẽ làm set chỉ may mới có (dòng 7.3 có nhắc). Nhẹ nhất, nhưng set đó không mang dấu năm khu.
