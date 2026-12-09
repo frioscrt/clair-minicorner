@@ -17,22 +17,36 @@ const grp = (id) => Q.questById(id).group;
 // bốc việc
 const a = Q.pickDaily(10, 1), b = Q.pickDaily(10, 1);
 eq("cùng ngày bốc cùng việc", a, b);
-eq("bốc đúng 2 việc", a.length, Q.DAILY_N);
-eq("hai việc khác nhóm", grp(a[0]) !== grp(a[1]), true);
+eq("bốc đúng DAILY_N việc", a.length, Q.DAILY_N);
+eq("các việc khác nhóm", new Set(a.map(grp)).size, a.length);
 let allOk = true, talks = 0;
 for (let d = 1; d <= 300; d++) {
   const ids = Q.pickDaily(d, 1);
-  if (ids.length !== 2 || grp(ids[0]) === grp(ids[1])) allOk = false;
+  if (ids.length !== Q.DAILY_N || new Set(ids.map(grp)).size !== ids.length) allOk = false;
+  if (ids.includes("dBuy")) allOk = false;   // việc cũ đã nghỉ
   if (ids.some((id) => Q.questById(id).lv > 1)) allOk = false;
   talks += ids.filter((id) => grp(id) === "talk").length;
 }
-eq("300 ngày ở cấp 1: luôn 2 việc khác nhóm, không có việc cấp cao", allOk, true);
+eq("300 ngày ở cấp 1: luôn DAILY_N việc khác nhóm, không có việc cấp cao", allOk, true);
 eq("có ngày có việc nói chuyện", talks > 0, true);
 eq("điều kiện game chặn việc", Q.pickDaily(5, 5, (d) => d.id === "dDig"), ["dDig"]);
 eq("không còn việc nào làm được thì rỗng", Q.pickDaily(5, 5, () => false), []);
 const prev = Q.pickDaily(7, 1), nx = Q.pickDaily(8, 1, () => true, prev);
-eq("tránh lặp việc hôm qua", nx.some((id) => prev.includes(id)), false);
+eq("tránh lặp việc hôm qua (trừ việc prio)", nx.some((id) => prev.includes(id) && !Q.questById(id).prio), false);
 eq("ít việc quá thì lặp vẫn được", Q.pickDaily(8, 1, (d) => ["dDig", "dShoot"].includes(d.id), ["dDig", "dShoot"]).sort(), ["dDig", "dShoot"]);
+
+// 09/12: việc chạm mọi cơ chế
+eq("cấp 4 chưa có gacha viên nang (khoá tới cấp 5)", (() => { for (let d = 1; d <= 400; d++) if (Q.pickDaily(d, 4).includes("dCapsule")) return true; return false; })(), false);
+eq("cấp 5 có ngày ra gacha viên nang", (() => { for (let d = 1; d <= 400; d++) if (Q.pickDaily(d, 5, (x) => x.id !== "dGacha").includes("dCapsule")) return true; return false; })(), true);
+eq("cấp 1 không có tiệm của khu chưa mở", (() => { for (let d = 1; d <= 400; d++) if (Q.pickDaily(d, 1).some((id) => id.startsWith("dBuy_") && id !== "dBuy_boutique")) return true; return false; })(), false);
+eq("ca làm hôm nay luôn được chọn (prio)", Q.pickDaily(9, 3, (d) => d.id !== "dBook").includes("dShift"), true);
+eq("chưa có ca thì không ra việc đi làm", Q.pickDaily(9, 3, (d) => d.id !== "dShift").includes("dShift"), false);
+eq("ngày máy đặc biệt mở thì có việc gacha", Q.pickDaily(9, 4, (d) => d.id !== "dCapsule").includes("dGacha"), true);
+{ const seen = new Set(); for (let d = 1; d <= 400; d++) for (const id of Q.pickDaily(d, 6)) seen.add(Q.questById(id).group);
+  eq("400 ngày ở cấp 6: nhóm nào cũng có ngày được chọn", [...new Set(Q.DAILY.filter((x) => !x.retired && !x.prio).map((x) => x.group))].filter((g) => !seen.has(g)), []); }
+eq("mua ở Velvet Attic thì xong, mua ở tiệm khác thì không", (() => { let x = Q.accept(Q.startDay(Q.defaultQuests(), 1, ["dBuy_vclothes"]), 2, 1).q;
+  const r1 = Q.report(x, { type: "buy", place: "boutique" }, 1); const r2 = Q.report(r1.q, { type: "buy", place: "vclothes" }, 1); return [r1.finished.length, r2.finished.length]; })(), [0, 1]);
+eq("việc cũ dBuy vẫn đọc được trong ván dở", Q.cleanQuests({ done: [], daily: { day: 3, seen: true, list: [{ id: "dBuy", step: 0, n: 0 }] } }).daily.list.length, 1);
 
 // chữ đủ cho mọi việc, hai thứ tiếng
 const T = (l) => STRINGS[l].qText;

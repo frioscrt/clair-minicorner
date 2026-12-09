@@ -527,11 +527,24 @@ export function guestAt(q, place) {
 // need: điều kiện để việc vào kho bốc, game tự kiểm (index.html dailyOk):
 //   npc (đã quen + khu của NPC đã mở), house (đã mua Maple House), chest (bãi Boho đã mở, hôm nay chưa đào),
 //   duel (còn đối thủ để đấu, hôm nay chưa đấu), post (hôm nay chưa đăng), garden (có Maple House + luống đang lớn chưa tưới, L.7).
+//   09/12 (Clair: việc ngày chạm mọi cơ chế, để ngày nào cũng có việc, không quên chỗ nào trên bản đồ):
+//   shift (hôm nay có ca đã nhận) · book (chưa có ca, còn chỗ nhận ca) · auction (Vintage Market mở, hôm nay chưa đấu giá, có món)
+//   · capsule (máy gacha thường mở, từ cấp 5) · gacha (máy đặc biệt có banner và hôm nay là ngày mở) · show (tối nay có đêm diễn Neon)
+//   · gift (có quà trong túi tặng được ai đó) · eat (túi có món quán) · plant (có luống trống) · pick (có luống đã nở) · wren (sạp vải Wren đã mở).
 // group: mỗi ngày tối đa một việc mỗi nhóm (không bao giờ hai việc "nói chuyện" cùng ngày).
+//   Bốc theo nhóm trước rồi mới bốc việc trong nhóm, để nhóm nhiều việc (nói chuyện, mua ở từng tiệm) không lấn các nhóm khác.
+// prio: có trong kho hôm đó thì luôn được chọn (ca làm đã nhận, ngày máy gacha đặc biệt mở).
+// retired: việc cũ không bốc nữa, chỉ giữ để ván đang dở hôm nay vẫn đọc được.
 // Thưởng là số tạm, chờ Clair duyệt. items: món quán cà phê vào túi đồ (L.3, 08/12; Clair chốt "thỉnh thoảng thêm một món của quán").
-export const DAILY_N = 2;
+export const DAILY_N = 4;   // 09/12: 2 → 4 việc mỗi ngày (số tạm)
 const talkD = (npc, lv = 1) => ({ id: "dTalk_" + npc, kind: "daily", group: "talk", lv, need: { npc }, reward: { coins: 30, fans: 15 },
   steps: [{ on: "talk", match: { npc }, aim: { npc } }] });
+// mua một món ở đúng tiệm; lv = cấp mở khu của tiệm. Mọi tiệm đứng trước quầy ở x 740 (OWNER_GO)
+const buyD = (place, lv, fabric) => ({ id: "dBuy_" + place, kind: "daily", group: "shop", lv, reward: { coins: 30 + 10 * lv, fans: 20 + 5 * lv, fabric: { [fabric]: 1 } },
+  steps: [{ on: "buy", match: { place }, aim: { place, x: OWNER_GO } }] });
+// chỗ đi làm theo việc (giống bước ca đầu trong main quest)
+export const SHIFT_AIM = { cafe: { place: "street", x: 856 }, boutique: { place: "boutique", x: 122 }, juice: { place: "bbeach", x: 1440 },
+  sparkle: { place: "shoeshop", x: OWNER_GO }, curl: { place: "salon", x: OWNER_GO } };
 export const DAILY = [
   { id: "dPost", kind: "daily", group: "post", lv: 1, need: { post: true }, reward: { coins: 60, fans: 40 },
     steps: [{ on: "post", match: { hit: true } }] },
@@ -541,33 +554,71 @@ export const DAILY = [
     steps: [{ on: "duel", match: { win: true }, aim: { place: "runway", x: 230 } }] },
   { id: "dDig", kind: "daily", group: "shop", lv: 1, reward: { coins: 40, fans: 20, items: { latte: 1 } },
     steps: [{ on: "dig", aim: { place: "boutique", x: 122 } }] },
-  { id: "dBuy", kind: "daily", group: "shop", lv: 1, reward: { coins: 30, fans: 30, fabric: { cotton: 1 } },
+  { id: "dBuy", kind: "daily", group: "shop", lv: 1, retired: true, reward: { coins: 30, fans: 30, fabric: { cotton: 1 } },
     steps: [{ on: "buy" }] },
+  buyD("boutique", 1, "cotton"), buyD("vclothes", 2, "cotton"), buyD("vshoes", 2, "cotton"), buyD("bclothes", 3, "lace"), buyD("bshoes", 3, "lace"),
+  buyD("gclothes", 4, "silk"), buyD("shoeshop", 4, "silk"), buyD("nclothes", 5, "tulle"), buyD("salon", 5, "tulle"),
   { id: "dSew", kind: "daily", group: "sew", lv: 1, need: { house: true }, reward: { coins: 60, fans: 30, fabric: { lace: 1 } },
     steps: [{ on: "sew", aim: { place: "sewing" } }] },
+  // 09/12: mua vải hoặc bản vẽ ở sạp Wren (Vintage Market), cùng nhóm may vá
+  { id: "dWren", kind: "daily", group: "sew", lv: 2, need: { wren: true }, reward: { coins: 40, fans: 20 },
+    steps: [{ on: "wren", aim: { place: "vmarket", x: 402 } }] },
   { id: "dChest", kind: "daily", group: "chest", lv: 3, need: { chest: true }, reward: { coins: 30, fans: 20, fabric: { tulle: 1 } },
     steps: [{ on: "chest", aim: { chest: true } }] },
   // 08/12 (5.1): gọi một món ở quầy Lumis Café, mở từ cấp 2 (Chapter 2 giới thiệu quầy)
   { id: "dCafe", kind: "daily", group: "cafe", lv: 2, reward: { coins: 20, fans: 20 },
     steps: [{ on: "order", match: { bar: "cafe" }, aim: { place: "street", x: 900 } }] },
+  // 09/12: quầy nước ép của Coral (cấp 4 = đã xong Chapter 3, quầy đã giới thiệu) · ăn/uống một món trong túi cho có buff
+  { id: "dJuice", kind: "daily", group: "cafe", lv: 4, reward: { coins: 30, fans: 20 },
+    steps: [{ on: "order", match: { bar: "juice" }, aim: { place: "bbeach", x: 1460 } }] },
+  { id: "dEat", kind: "daily", group: "cafe", lv: 2, need: { eat: true }, reward: { coins: 20, fans: 15 },
+    steps: [{ on: "eat" }] },
   // 08/12 (L.7): tưới một luống ở vườn Maple House; chỉ bốc khi sáng đó có luống đang lớn chưa tưới (need.garden)
   { id: "dWater", kind: "daily", group: "garden", lv: 1, need: { garden: true }, reward: { coins: 30, fans: 15 },
     steps: [{ on: "water", aim: { place: "house", x: 906 } }] },
+  // 09/12: gieo hạt vào luống trống (hạt bán ở Lumi Home) · hái hoa đã nở
+  { id: "dPlant", kind: "daily", group: "garden", lv: 1, need: { plant: true }, reward: { coins: 30, fans: 15 },
+    steps: [{ on: "plant", aim: { place: "house", x: 906 } }] },
+  { id: "dPick", kind: "daily", group: "garden", lv: 1, need: { pick: true }, reward: { coins: 30, fans: 15 },
+    steps: [{ on: "pick", aim: { place: "house", x: 906 } }] },
+  // 09/12: đi làm (ca đã nhận hôm nay, aim theo việc: game đổi { shift: true } ra chỗ làm) · chưa có ca thì nhận một ca cho ngày mai
+  { id: "dShift", kind: "daily", group: "work", lv: 1, prio: true, need: { shift: true }, reward: { coins: 30, fans: 30 },
+    steps: [{ on: "shift", aim: { shift: true } }] },
+  { id: "dBook", kind: "daily", group: "work", lv: 1, need: { book: true }, reward: { coins: 20, fans: 15 },
+    steps: [{ on: "book" }] },
+  // 09/12: tham gia phiên đấu giá ở Vintage Market (thắng hay thua đều tính)
+  { id: "dAuction", kind: "daily", group: "auction", lv: 2, need: { auction: true }, reward: { coins: 40, fans: 30 },
+    steps: [{ on: "auction", aim: { auction: true } }] },
+  // 09/12: gacha. Máy thường ở Neon Y2K (khoá trước cấp 5, mỗi ngày có 1 lượt miễn phí) · máy đặc biệt ở Glass Office (chỉ ngày mở)
+  { id: "dCapsule", kind: "daily", group: "gacha", lv: 5, need: { capsule: true }, reward: { coins: 30, fans: 20 },
+    steps: [{ on: "capsule", aim: { place: "neon", x: 252 } }] },
+  { id: "dGacha", kind: "daily", group: "gacha", lv: 4, prio: true, need: { gacha: true }, reward: { coins: 60, fans: 40 },
+    steps: [{ on: "gacha", aim: { place: "goffice", x: 1156 } }] },
+  // 09/12: lên sân khấu đêm diễn ở Neon Y2K (tối thứ Tư, Sáu, Bảy)
+  { id: "dShow", kind: "daily", group: "show", lv: 5, need: { show: true }, reward: { coins: 50, fans: 40 },
+    steps: [{ on: "show", aim: { place: "neon", x: 1212 } }] },
+  // 09/12: tặng một món trong túi cho người đã quen
+  { id: "dGift", kind: "daily", group: "gift", lv: 1, need: { gift: true }, reward: { coins: 20, fans: 20 },
+    steps: [{ on: "gift", aim: { npc: "any" } }] },
   talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("coral", 3), talkD("audrey", 4), talkD("roxy", 5),
 ];
 // số ngẫu nhiên cố định theo ngày (cùng ngày thì cùng kết quả, tải lại trang không đổi việc)
 function dayRng(day) { let a = (day * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // Bốc việc của ngày: đúng cấp, ok(def) đúng, mỗi nhóm một việc, tránh lặp việc hôm qua (prev) nếu còn đủ việc khác.
+// Việc prio luôn vào trước; còn lại bốc nhóm (đều nhau) rồi bốc một việc trong nhóm.
 export function pickDaily(day, lv, ok = () => true, prev = [], n = DAILY_N) {
-  const pool = DAILY.filter((d) => d.lv <= lv && ok(d));
-  const fresh = pool.filter((d) => !prev.includes(d.id));
+  const pool = DAILY.filter((d) => !d.retired && d.lv <= lv && ok(d));
   const R = dayRng(day), out = [], groups = new Set();
+  const take = (d) => { out.push(d.id); groups.add(d.group); };
+  for (const d of pool) if (d.prio && out.length < n && !groups.has(d.group)) take(d);
+  const fresh = pool.filter((d) => !prev.includes(d.id));
   for (const src of [fresh, pool]) {
-    const bag = src.filter((d) => !out.includes(d.id) && !groups.has(d.group));
-    while (out.length < n && bag.length) {
-      const d = bag.splice(Math.floor(R() * bag.length), 1)[0];
-      if (groups.has(d.group)) continue;
-      out.push(d.id); groups.add(d.group);
+    while (out.length < n) {
+      const left = src.filter((d) => !groups.has(d.group));
+      if (!left.length) break;
+      const gs = [...new Set(left.map((d) => d.group))], g = gs[Math.floor(R() * gs.length)];
+      const inG = left.filter((d) => d.group === g);
+      take(inG[Math.floor(R() * inG.length)]);
     }
   }
   return out;
