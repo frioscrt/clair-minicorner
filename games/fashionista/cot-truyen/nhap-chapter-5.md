@@ -306,6 +306,18 @@ Tối trước đêm đối đầu, Nova nhắn (lần đầu; Nova vào danh b�
 
 Bước: **Tới đêm đối đầu ở sân khấu Neon** (đêm thứ hai sau Đoạn 6, 20:00–23:00; lỡ thì đêm sau vẫn diễn). Lina tự thay bộ Gala mượn khi bước lên sân khấu, xong đêm trả lại đồ cũ.
 
+**Trước giờ diễn, Lina tự làm tóc** (Clair chốt 09/12). Cánh gà sân khấu có một cái gương và ghế xoay mượn của salon. Bước: **Chạm gương để làm tóc** → chọn một kiểu tóc trong tủ cho hợp bộ Gala (kiểu nào cũng được, không chấm điểm; chọn kiểu có tag elegant/fantasy thì Lina nói câu khen mình). Không thêm luật mới, chỉ là màn thay đồ chỉ mở ô tóc.
+
+Lina nghĩ (ngồi trước gương):
+- Start from the hair. Suri would be proud. Or she'd fix my left curl.
+  Bắt đầu từ cái tóc. Chị Suri chắc sẽ tự hào. Hoặc sửa lọn bên trái của mình.
+
+Làm xong, chị Suri nhắn (tách tin):
+- Suri: Saw your hair on Roxy's stream.
+  Suri: Chị thấy tóc em trên livestream của Roxy rồi.
+- Suri: Curls aren't leaning left anymore. Go get them.
+  Suri: Lọn xoăn hết nghiêng trái rồi đó. Lên đi em.
+
 Cảnh (màn mờ + dòng kể, như đêm sóng Chương 3):
 - The street is packed. Phones up, the chart glowing on the big screen.
   Phố chật kín. Điện thoại giơ cao, bảng xếp hạng sáng trên màn lớn.
@@ -397,7 +409,7 @@ Tấm bảng cuối: **End of Chapter 5** / **Hết Chapter 5**, kèm một dòn
 8. **Xe đồ ăn Neon**: ai đứng xe (NPC mới hay để không ai, chạm xe là gọi món)? Thực đơn 2–3 món (tớ gợi ý khoai chiên, bánh waffle cầu vồng, soda neon), buff chốt lúc làm.
 9. **Móc Chương 6**: tin Innex từ Fashion Week ở cuối chương. Giữ, hay để móc nằm ở cảnh mở đầu Chương 6?
 10. Lóng dùng: "Chưa đủ wow" (Vex), "Bốc trúng secret" (Lina, lúc quay viên nang). Giữ hay đổi?
-11. **Tóc Virtual Realm** (Clair thêm 09/12): Lina thấy kiểu tóc hai bím trên lookbook Ne.On (Đoạn 2) nên tự tìm tới Lumi Curl học tạo mẫu tóc (Đoạn 3–4). Muốn thêm một chỗ trả công không: tới đêm đối đầu (Đoạn 8) **Lina tự làm tóc cho mình** hợp bộ Gala bằng cái học ở salon (thêm một bước nhỏ trước khi lên sân khấu, có câu chị Suri nhắn "lọn xoăn hết nghiêng trái rồi đó")? Tớ nghiêng **có**, nhẹ, không thêm luật mới.
+11. ~~Tóc Virtual Realm~~ **ĐÃ CHỐT 09/12: có**, đã viết vào Đoạn 8. Ý gốc (Clair thêm 09/12): Lina thấy kiểu tóc hai bím trên lookbook Ne.On (Đoạn 2) nên tự tìm tới Lumi Curl học tạo mẫu tóc (Đoạn 3–4). Muốn thêm một chỗ trả công không: tới đêm đối đầu (Đoạn 8) **Lina tự làm tóc cho mình** hợp bộ Gala bằng cái học ở salon (thêm một bước nhỏ trước khi lên sân khấu, có câu chị Suri nhắn "lọn xoăn hết nghiêng trái rồi đó")? Tớ nghiêng **có**, nhẹ, không thêm luật mới.
 12. **L.9 thẻ Innex** (tin đồn quanh Nova / Roxy) không gộp vào truyện chính; để thẻ đời thường mở sau Chương 5, nhắc cờ `c5A/B/C`.
 
 ## Chỗ cần sửa lúc dựng (C5.3, cho phiên làm code)
