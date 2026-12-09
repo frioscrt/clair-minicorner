@@ -9,14 +9,18 @@ import { cleanInbox } from "./dien-thoai.js";
 // ---------- cấp ----------
 // zone: khu mở trên bản đồ (id trong ZONES của ban-do.js); "week" = Port Lumi Fashion Week (cấp 6, chưa làm)
 // from: ai nhắn chúc mừng lúc lên cấp
+// 09/12 (Clair: cấp 1–3 dễ quá, cấp 4–5 khó quá) cân lại mốc: 500/2000/6000/15000/40000 → 800/3000/7000/14000/30000.
+// Đầu game follower cố định (nhiệm vụ, nhiệm vụ ngày, chụp Kai) chiếm phần lớn nên mốc thấp qua quá nhanh; về sau chỉ còn
+// đăng bài kéo, khoảng cách 9000 và 25000 quá dài. Mô phỏng ở kiem-gio.mjs: mỗi cấp khoảng 3–4 ngày (đồ yếu 3–6).
 export const LEVELS = [
   { n: 1, id: "newbie", name: "Newbie", min: 0 },
-  { n: 2, id: "rising", name: "Rising", min: 500, zone: "vintage", from: "rose" },
-  { n: 3, id: "trendsetter", name: "Trendsetter", min: 2000, zone: "boho", from: "kai" },
-  { n: 4, id: "influencer", name: "Influencer", min: 6000, zone: "glass", from: "rose" },
-  { n: 5, id: "star", name: "Style Star", min: 15000, zone: "neon", from: "kai" },
-  { n: 6, id: "icon", name: "Port Lumi Icon", min: 40000, zone: "week", from: "rose" },
+  { n: 2, id: "rising", name: "Rising", min: 800, zone: "vintage", from: "rose" },
+  { n: 3, id: "trendsetter", name: "Trendsetter", min: 3000, zone: "boho", from: "kai" },
+  { n: 4, id: "influencer", name: "Influencer", min: 7000, zone: "glass", from: "rose" },
+  { n: 5, id: "star", name: "Style Star", min: 14000, zone: "neon", from: "kai" },
+  { n: 6, id: "icon", name: "Port Lumi Icon", min: 30000, zone: "week", from: "rose" },
 ];
+const OLD_MIN = [0, 500, 2000, 6000, 15000, 40000];   // mốc trước 09/12, chỉ để đỡ ván cũ (cleanSocial)
 export const levelOf = (f) => { let lv = 1; for (const L of LEVELS) if ((f || 0) >= L.min) lv = L.n; return lv; };
 export const levelInfo = (n) => LEVELS[Math.max(1, Math.min(LEVELS.length, n)) - 1];
 // tiến độ tới cấp sau: { lv, next (null nếu cấp cuối), pct 0..1 }
@@ -42,7 +46,10 @@ export const defaultSocial = () => ({ followers: 0, postDay: 0, seenLv: 1, posts
 export function cleanSocial(s) {
   const d = defaultSocial();
   if (!s || typeof s !== "object") return d;
-  const f = Math.max(0, Math.floor(+s.followers || 0));
+  // ván lên cấp theo mốc cũ (trước 09/12) thì không tụt cấp: follower nâng lên mốc mới của cấp đã chúc mừng.
+  // Chỉ khi follower đủ mốc cũ của cấp đó (ván hỏng có seenLv quá cao thì vẫn hạ seenLv như trước).
+  const seen = Math.max(1, Math.min(LEVELS.length, Math.floor(+s.seenLv || 1))), f0 = Math.max(0, Math.floor(+s.followers || 0));
+  const f = f0 >= OLD_MIN[seen - 1] ? Math.max(f0, levelInfo(seen).min) : f0;
   const last = {};
   if (s.last && typeof s.last === "object") for (const k in s.last) if (Number.isFinite(+s.last[k])) last[k] = Math.floor(+s.last[k]);
   const posts = Array.isArray(s.posts) ? s.posts.filter((p) => p && Number.isFinite(+p.day)).slice(0, POSTS_KEPT) : [];

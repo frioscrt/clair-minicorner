@@ -452,18 +452,20 @@ eq("bản đồ: chạm đường, biển thì không vào khu nào", [zoneAt(72
 eq("bản đồ: ghim theo chỗ đứng", [zoneOf("street")?.id, zoneOf("lane")?.id, zoneOf("house")], ["main", "maple", null]);
 
 // ---- Đợt 3 phiên 3.1: follower, cấp, trend, Đăng bài ----
-eq("cấp: mốc follower", [0, 499, 500, 1999, 2000, 6000, 14999, 15000, 40000, 1e9].map(levelOf), [1, 1, 2, 2, 3, 4, 4, 5, 6, 6]);
+eq("cấp: mốc follower", [0, 799, 800, 2999, 3000, 7000, 13999, 14000, 30000, 1e9].map(levelOf), [1, 1, 2, 2, 3, 4, 4, 5, 6, 6]);
+eq("ván cũ lên cấp 2 ở 600 follower (mốc cũ 500): không tụt cấp, follower nâng lên 800", (({ followers, seenLv }) => [followers, seenLv, levelOf(followers)])(cleanSocial({ followers: 600, seenLv: 2 })), [800, 2, 2]);
+eq("ván cũ đủ mốc mới thì giữ nguyên follower", cleanSocial({ followers: 9000, seenLv: 4 }).followers, 9000);
 eq("cấp 2–5 mở lần lượt Vintage, Boho, Glass, Neon", ZONE_LEVEL, { vintage: 2, boho: 3, glass: 4, neon: 5, week: 6 });
 eq("bản đồ: khu mở theo cấp", [1, 2, 3, 4, 5, 6].map((lv) => ZONES.filter((z) => zoneOpen(z, lv)).map((z) => z.id).join(",")),
   ["main,maple", "main,maple,vintage", "main,maple,vintage,boho", "main,maple,vintage,glass,boho,sparkle", "main,maple,vintage,neon,glass,boho,sparkle,curl", "main,maple,vintage,neon,glass,boho,sparkle,curl,week"]);
 eq("bản đồ: số cấp ở ZONES khớp mang.js", ZONES.filter((z) => z.lv && !z.shop).every((z) => ZONE_LEVEL[z.id] === z.lv), true);
 // 3.3b (Clair 06/12): tiệm giày mở cùng Glass Office (cấp 4), salon cùng Neon Y2K (cấp 5)
 eq("3.3b: tiệm giày mở cấp 4, salon cấp 5, đúng khu bên cạnh", ["sparkle", "curl"].map((id) => ZONES.find((z) => z.id === id)).map((z) => [z.place, z.lv]), [["shoeshop", ZONE_LEVEL.glass], ["salon", ZONE_LEVEL.neon]]);
-eq("tiến độ: 1250 follower = nửa đường lên cấp 3", (({ lv, pct }) => [lv, pct])(progress(1250)), [2, 0.5]);
+eq("tiến độ: 1900 follower = nửa đường lên cấp 3", (({ lv, pct }) => [lv, pct])(progress(1900)), [2, 0.5]);
 eq("tiến độ cấp cuối: không có cấp sau", progress(50000).next, null);
-let so = defaultSocial(), a1 = addFollowers(so, 520);
-eq("cộng follower qua 500 thì báo lên cấp 2", [a1.social.followers, a1.up], [520, 2]);
-eq("cộng số âm: không bao giờ trừ", addFollowers(a1.social, -300).social.followers, 520);
+let so = defaultSocial(), a1 = addFollowers(so, 820);
+eq("cộng follower qua 800 thì báo lên cấp 2", [a1.social.followers, a1.up], [820, 2]);
+eq("cộng số âm: không bao giờ trừ", addFollowers(a1.social, -300).social.followers, 820);
 eq("trend: mỗi ngày 2–3 trend, không trùng, độ nóng 1–5", Array.from({ length: 60 }, (_, i) => trendsFor(i + 1)).every((l) => l.length >= 2 && l.length <= 3 && new Set(l.map((t) => t.key)).size === l.length && l.every((t) => t.heat >= 1 && t.heat <= 5)), true);
 eq("trend: cố định theo ngày", JSON.stringify(trendsFor(17)) === JSON.stringify(trendsFor(17)), true);
 eq("trend: sống 2–4 ngày", (() => { const seen = {}; for (let d = 1; d <= 80; d++) for (const t of trendsFor(d)) { const k = t.key + "@" + (d - t.age); seen[k] = (seen[k] || 0) + 1; } return Object.values(seen).every((n) => n >= 1 && n <= 4); })(), true);
@@ -505,7 +507,7 @@ eq("follower từ việc cũ", [GAIN.shoot, GAIN.duelWin[0], GAIN.duelWin[4], GA
 const s12 = makeSave(null, [], { day: 4, min: 600 }, { social: p1.social });
 eq("ván v12 giữ follower, bài đăng", [s12.v, readSave(JSON.parse(JSON.stringify(s12))).social.followers, readSave(JSON.parse(JSON.stringify(s12))).social.posts.length], [12, p1.social.followers, 1]);
 eq("ván v11 cũ: follower 0", readSave({ v: 11, look: null, closet: [] }).social, defaultSocial());
-eq("ván hỏng: seenLv không vượt cấp thật", cleanSocial({ followers: 600, seenLv: 9 }).seenLv, 2);
+eq("ván hỏng: seenLv không vượt cấp thật", cleanSocial({ followers: 900, seenLv: 9 }).seenLv, 2);
 
 // ---- Đợt 3 phiên 3.2: chỉ số đồ, Dreamy, Sức hút, đối thủ lên cấp ----
 const RNG = { common: [2, 4], rare: [5, 7], super: [8, 10] }, sumS = (st) => st.sweet + st.chic + st.cool;
