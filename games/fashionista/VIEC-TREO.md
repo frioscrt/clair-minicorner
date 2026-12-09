@@ -6,6 +6,11 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+- [ ] **Set Comfy Move: Lina đi góc nghiêng (Clair đưa ra 09/12).** Set mặc định nằm sẵn đầu tab My closet, mô tả "Mặc để di chuyển thoải mái hơn", chỉ chọn theo cả bộ: mặc đúng cả bộ thì Lina đi bằng hình riêng (góc thẳng, ngang phải, ngang trái), mặc đồ khác vẫn đi như cũ. Bộ: tóc mặc định (dài thẳng + băng đô xanh), áo raglan trắng tay hồng, short thể thao navy, tất trắng, giày chạy xanh nhạt.
+  - **09/12 đã dựng:** `bo-di-chuyen.js` (bộ đồ, `isMoveSet`, `wearMoveSet`, chỗ cắm hình `MOVE_ART`), thẻ set trong My closet, `di-bo.js` tự dùng hình của set khi có.
+  - **Clair chốt:** không tự vẽ góc nghiêng bằng code, lấy ref ChatGPT. Prompt 3 tờ ở `thiet-ke/prompt-lina-bo-di-chuyen.md`, ảnh gửi kèm `thiet-ke/bo-di-chuyen/lina-bo-di-chuyen-mat-truoc.png`.
+  - **Chờ:** Clair gửi tờ ref → Claude đưa qua `thiet-ke/pixel-hoa/`, điền `MOVE_ART` (8 khung đi, 6 khung chạy, trái soi gương hoặc vẽ riêng).
+
 - [ ] **Vẽ lại cả 48 biểu cảm Lina bằng dây chuyền ảnh → pixel (Clair chốt 09/12).** Bộ cũ (05/12, `bieu-cam.js`) Claude tự ghép từ mảnh nhìn bảng nhỏ `tham-khao/bieu-cam.png`, mỗi mặt chỉ vài ô nên không giống. Cách làm:
   - **Bước 0, Clair:** gửi ChatGPT 4 tờ (12 mặt/tờ, theo 4 nhóm Basic / Positive / Negative / Situational), prompt ở `thiet-ke/prompt-lina-bieu-cam-moi.md`, kèm ảnh mặt Lina hiện tại `thiet-ke/bieu-cam-moi/mat-lina-hien-tai.png` (52 × 62 ô, phóng 10 lần; vùng x 10–61, y 4–65 trên khung 72 × 144). Tờ đạt lưu ở `tham-khao/bieu-cam-moi/`.
   - **Bước 1–3:** dây chuyền `thiet-ke/pixel-hoa/` (dọn → ép màu → xuất), cắt từng ô mặt, chọn cỡ bằng tay (`--vat 52` theo bề ngang đầu), ép màu về màu da/mắt/tóc của Lina (mắt phải đổi theo `look.eye`, da theo `SKINS`, nên lưu mắt theo vai màu như mẫu chữ trong `bieu-cam.js`: g mi, D con ngươi, S sáng… chứ không lưu màu cứng).

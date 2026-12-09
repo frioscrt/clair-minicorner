@@ -396,6 +396,9 @@ h2::before{content:"✦ ";color:var(--pink)}
 .slot{font:400 18px var(--pxf);color:var(--ink2);margin:10px 0 2px}
 .looks{display:flex;flex-wrap:wrap;gap:12px}
 .look{--f:var(--cream);position:relative;padding:6px;height:auto}
+.look.kit{width:132px;display:flex;flex-direction:column;align-items:center;gap:4px;--f:var(--sky,#bfe8ff)}
+.look.kit[aria-pressed=true]{outline:3px solid var(--pink);outline-offset:2px}
+.look.kit b{font-size:13px}.look.kit small{font-size:11px;line-height:1.25;text-align:center;white-space:normal}
 .look canvas{width:60px;height:120px;image-rendering:pixelated;display:block;background:#fff;border-radius:6px}
 .look .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;display:grid;place-items:center;font:400 18px var(--pxf);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:50%}
 .empty{color:var(--ink2);font:400 18px var(--pxf);margin:4px 0}
@@ -704,6 +707,7 @@ import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
 import { drawLina, drawItem, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
+import { isMoveSet, wearMoveSet } from "./bo-di-chuyen.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
@@ -3223,6 +3227,7 @@ $("items").addEventListener("click", (e) => {
 $("colors").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (del) { closet.splice(+del.dataset.del, 1); renderCloset(); persist(); toast(tr("removedLook")); return; }
+  if (e.target.closest("[data-kit]")) { change(() => { look = wearMoveSet(look); }); toast(tr("wearing")); return; }
   const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = clone(closet[+lk.dataset.l]); }); toast(tr("wearing")); return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   change(() => {
@@ -3259,10 +3264,13 @@ $("rand").addEventListener("click", () => change(() => {
 function renderCloset() {
   if (tab !== "closet" || $("dress").hidden) return;
   const box = $("colors"); box.classList.add("looks");
-  if (!closet.length) { box.innerHTML = `<p class="empty">${tr("closetEmpty")}</p>`; return; }
-  box.innerHTML = closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="${tr("wearLook", { n: i + 1 })}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="${tr("delLook", { n: i + 1 })}">×</span></button>`).join("");
+  // set Comfy Move (bo-di-chuyen.js) luôn nằm đầu tủ, không xoá được; chỉ mặc theo cả bộ
+  const kit = `<button class="look kit" data-kit="move" aria-pressed="${isMoveSet(look)}" aria-label="${tr("moveSet")}"><canvas></canvas><b>${tr("moveSet")}</b><small>${tr("moveSetNote")}</small></button>`;
+  if (!closet.length) { box.innerHTML = kit + `<p class="empty">${tr("closetEmpty")}</p>`; paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet"); return; }
+  box.innerHTML = kit + closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="${tr("wearLook", { n: i + 1 })}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="${tr("delLook", { n: i + 1 })}">×</span></button>`).join("");
   dropJobs("closet");
-  box.querySelectorAll(".look").forEach((b, i) => paintLater(b.querySelector("canvas"), closet[i], [6, 0, 60, 144], "closet"));
+  paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet");
+  box.querySelectorAll(".look[data-l]").forEach((b, i) => paintLater(b.querySelector("canvas"), closet[i], [6, 0, 60, 144], "closet"));
 }
 $("save").addEventListener("click", () => {
   if (closet.length >= 24) { toast(tr("closetFull")); return; }
