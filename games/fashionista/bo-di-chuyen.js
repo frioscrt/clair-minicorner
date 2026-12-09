@@ -11,7 +11,7 @@ import { ramp, H } from "./hd.js";
 import { DEFAULT_LOOK } from "./lina-hd.js";
 import { FW, PAL, KEY, WALK, RUN } from "./bo-di-chuyen-hinh.js";
 
-export const MOVE_READY = false;   // 09/12: chờ tờ ref đồng phục (bo-di-chuyen-hinh.js đang là hình Comfy Move cũ)
+export const MOVE_READY = true;   // 09/12: có tờ đồng phục đi bộ; tờ chạy chưa có thì chạy kiểu cũ
 
 const { skin, eye, ...UNIFORM } = DEFAULT_LOOK;
 export const MOVE_SET = { id: "uniform", parts: UNIFORM };
@@ -56,11 +56,13 @@ function frame(f) {
 }
 export const MOVE_ART = { walk: WALK.map(frame), run: RUN.map(frame) };
 
+// đang mặc đồng phục và có hình riêng cho kiểu đi này (run = chạy)
+export const ownFrames = (look, run = false) => MOVE_READY && isMoveSet(look) && (run ? RUN : WALK).length > 0;
 // khung đi của bộ cho một hướng (1 phải, -1 trái); null = chưa có hình, dùng cách đi thường
 export function moveWalk(look, dir = 1, run = false) {
   if (!MOVE_READY || !MOVE_ART || !isMoveSet(look)) return null;
   const side = dir === -1 && MOVE_ART.left ? MOVE_ART.left : MOVE_ART, list = run ? side.run : side.walk;
-  if (!list) return null;
+  if (!list || !list.length) return null;
   const bufs = list.map((f) => f(look));
   return dir === -1 && !MOVE_ART.left ? bufs.map(flip) : bufs;
 }

@@ -11,3 +11,7 @@ Biến 3 tờ ref ChatGPT (`games/fashionista/tham-khao/bo-di-chuyen/`) thành h
 | 4 | `export.py` | Ghi `games/fashionista/bo-di-chuyen-hinh.js`. |
 | 5 | `items.py` → `mkset.py` | Cắt áo / tay áo / quần / giày / túi + dây từ ô Front theo vùng, đặt theo mốc Lina (áo dời xuống 4 cho cằm khớp, quần/giày lên 1), ghi `games/fashionista/do/set/comfy-move.js`. |
 | Kiểm | `chk.mjs`, `pw.mjs` | Ảnh đứng / đi / chạy (cả màu da tóc khác); Playwright: tủ → thẻ set → đi phải, trái, chạy. |
+
+## Đồng phục (09/12, thay set Comfy Move)
+
+Tờ `games/fashionista/tham-khao/bo-di-chuyen/dong-phuc-di.jpg` (prompt `thiet-ke/prompt-lina-di-dong-phuc.md`). Chạy: `step1-dong-phuc.py 36` → `step2.py` + `step2b.py` + `step3.py` (sửa danh sách khung chỉ còn `walk`, thêm `run` khi có tờ chạy) → `S2PKL=/tmp/cm/step2b.pkl python3 export-dong-phuc.py games/fashionista/bo-di-chuyen-hinh.js`. Khác bản cũ: thẻ cắt theo mép thẻ, **mỗi khung tự chạm đất** (khung Up trên tờ nhấc cả người lên ~7 ô, đặt chung đường đất thì Lina nhảy cóc). Tờ chạy chưa có: `RUN = []`, chạy kiểu cũ.

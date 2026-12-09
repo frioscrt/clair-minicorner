@@ -734,7 +734,7 @@ import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
 import { drawLina, drawItem, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
-import { isMoveSet, noComfy, MOVE_READY } from "./bo-di-chuyen.js";
+import { ownFrames, noComfy } from "./bo-di-chuyen.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
@@ -1034,7 +1034,7 @@ function linaPose() {
   bakeWalk(lina.key);
   if (!(lina.walk > 0)) return [sp, 0];
   const d = lina.to >= lina.x ? 1 : -1, e = linaPics.get(lina.key), rp = lina.run && e?.run[d];
-  const own = MOVE_READY && isMoveSet(look);   // set Comfy Move: nhún đã vẽ sẵn trong khung
+  const own = ownFrames(look, !!rp);   // đồng phục đi nghiêng (bo-di-chuyen.js): nhún đã vẽ sẵn trong khung
   if (rp) { const r = Math.floor(lina.walk / RUN_MS) % RUN_FRAMES; return [rp[r], own ? 0 : RUN_BOB[r]]; }
   const f = Math.floor(lina.walk / WALK_MS) % WALK_FRAMES;
   const pic = e?.walk[d]?.[f];
