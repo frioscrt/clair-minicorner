@@ -1,10 +1,37 @@
-// Chữ Chapter 4 "Fine Print" (C4.3 phần 1: Đoạn 1–3, phần 2: Đoạn 4–6). Nạp SAU chu-chapter-3.js: trộn vào các bảng chữ đã có.
+// Chữ Chapter 4 "Fine Print" (C4.3 phần 1: Đoạn 1–3, phần 2: Đoạn 4–6, phần 3: Đoạn 7–9). Nạp SAU chu-chapter-3.js: trộn vào các bảng chữ đã có.
 // Thoại lấy nguyên văn bản Clair đã chốt 08/12 (cot-truyen/nhap-chapter-4.md).
 // Câu ghi "TẠM" là Claude viết thêm cho chỗ bản nháp chưa có chữ (tên việc, từng bước, câu Lina nghĩ lúc nhận việc…), chờ Clair duyệt.
 // Người nói "audrey" = Fubuki (giữ id cũ để ván không lệch), "ivy" = cô Ivy chủ Crisp & Co. Cô Ivy không nói lóng.
 // Phần 2: "juno" = chị Juno chủ Lumi Sparkle (xưng chị, gọi em), "celeste" = Shika (giữ id đối thủ cũ). Câu thắng/thua có sẵn của Shika
 // (thi.js) đã hiện ở bảng kết quả trận nên cảnh sau trận chỉ có câu mới.
 import { STRINGS } from "./chu.js";
+
+// Đoạn 8: phần chung của lời Fubuki đêm ra mắt (câu kể vải rơi là TẠM)
+const LAUNCH_EN = [["lina", "(The cloth slides off: a machine as tall as a person, pearl shell, tiny lanterns all around)"],   // TẠM
+  ["audrey", "Special Limited. You can't buy these pieces in any shop. Only here."],
+  ["audrey", "Pick a banner, use a ticket, and the machine picks for you."],
+  ["audrey", "Tonight it's open just for the launch. After this, only on the first Sunday of each month."],
+  ["audrey", "Here. Your first Pearl Ticket, from me. This machine only takes these."]];
+const LAUNCH_VI = [["lina", "(Tấm vải phủ trượt xuống: một máy gacha cao bằng người, vỏ ngọc trai, đèn lồng nhỏ treo quanh)"],
+  ["audrey", "Special Limited. Mấy món này không tiệm nào bán. Chỉ có ở đây."],
+  ["audrey", "Chọn banner, bỏ vé vào, rồi máy chọn giùm cậu."],
+  ["audrey", "Tối nay máy mở riêng cho buổi ra mắt. Sau này chỉ mở Chủ nhật đầu tiên mỗi tháng thôi."],
+  ["audrey", "Nè. Vé Ngọc Trai đầu tiên, tớ tặng. Máy này chỉ nhận loại vé này thôi."]];
+// Đoạn 9: Fubuki ở đài phun nước. Câu đầu theo lựa chọn Đoạn 7 (talk_c4A…), rồi chung cả ba nhánh, cuối là Lina nghĩ.
+const FT_EN = ["Can I tell you something? I used to want to be the girl on the banner.", "Now I write the captions for her.",
+  ["lina", "Do you like it?"], "Some days. Tonight, yes.",
+  ["lina", "Ivy said a jacket is armor. Juno said an ad is the truth, dressed up."],
+  ["lina", "I think a name is the one thing nobody else gets to edit."]];
+const FT_VI = ["Kể cậu nghe cái này nha. Hồi trước tớ cũng muốn làm cô gái trên banner.", "Giờ tớ ngồi viết chú thích cho cô ấy.",
+  ["lina", "Cậu có thích không?"], "Có hôm thích. Tối nay thì có.",
+  ["lina", "Cô Ivy nói áo khoác là áo giáp. Chị Juno nói quảng cáo là sự thật được trang điểm."],
+  ["lina", "Chắc cái tên mới là thứ duy nhất không ai được sửa thay mình."]];
+const FT_A_EN = "You did what the contract said. Nobody can blame you for that.";
+const FT_B_EN = "You said no to Maison Pearl. Do you know how many people in that tower wish they could?";
+const FT_C_EN = "\"Edited.\" One word. My boss almost fainted. I almost cheered.";
+const FT_A_VI = "Cậu làm đúng hợp đồng. Không ai trách cậu được.";
+const FT_B_VI = "Cậu dám từ chối Maison Pearl. Cậu biết trong toà đó bao nhiêu người ước được như vậy không?";
+const FT_C_VI = "\"Ảnh có chỉnh.\" Mấy chữ thôi. Sếp tớ suýt xỉu. Tớ suýt vỗ tay.";
 
 const en = {
   scene: {
@@ -37,7 +64,30 @@ const en = {
     // Đoạn 6: chụp xong ở đài phun nước
     c4KaiShot: [["kai", "Lina. Look at this one."], ["kai", "Lanterns, water, and you. That's my best photo this year."],
       ["lina", "(Lina looks at the camera screen longer than usual)"], ["lina", "That's me. That's really me. In Maison Pearl."]],
+    // Đoạn 8: đêm ra mắt ở sảnh Glassway (câu thứ hai theo lựa chọn Đoạn 7, câu kể vải rơi là TẠM)
+    c4LaunchAC: [["audrey", "You came! Okay, this is the real reason Maison Pearl built a machine in my lobby."], ["audrey", "Your photo is running on every screen in the building."], ...LAUNCH_EN],
+    c4LaunchB: [["audrey", "You came! Okay, this is the real reason Maison Pearl built a machine in my lobby."], ["audrey", "Their model looks great. She's just not you."], ...LAUNCH_EN],
+    c4Shards: [["audrey", "Duplicates turn into shards. Collect enough, and you pick any piece you want."],
+      ["audrey", "And every thirty spins, the machine promises one piece of the set. Promise."]],
+    c4NeOn: [["lina", "(Every phone in the lobby buzzes at once. A new Innex post.)"],   // TẠM
+      ["neon", "Pearls? Lanterns? Cute."], ["neon", "Glass is boring. Neon never sleeps."], ["neon", "Coming soon: VIRTUAL REALM."],
+      ["audrey", "Ugh. Ne.On. They own every wall in Neon Y2K, and they hate Maison Pearl."], ["audrey", "Don't worry about them. Yet."]],
   },
+  // Đoạn 7: một dòng báo được/mất sau khi chọn (TẠM, số theo C4_PICK)
+  c4PickT: { c4A: "Contract paid: +600 coins · +400 followers · Kai −1 ♥", c4B: "Shoot fee only: +100 coins · Kai +1 ♥ · Fubuki −1 ♥",
+    c4C: "Contract paid: +600 coins · +100 followers · Maison Pearl won't send you requests anymore" },
+  // Đoạn 8 (TẠM)
+  c4LaunchWait: "The launch starts at 7 PM. The machine is still under its cloth…",
+  c4LaunchLate: "The launch party is over. Fubuki said come back tomorrow evening.",
+  c4TicketT: "Fubuki gave you 1 Pearl Ticket!",
+  c4NeOnPost: "Pearls? Lanterns? Cute. Glass is boring. Neon never sleeps. Coming soon: VIRTUAL REALM.",
+  c4HonestTag: "Stranger",
+  c4HonestPost: "Saw Lina's Maison Pearl post. \"Edited\" right there in the caption. Respect for being honest.",   // câu cuối theo bản nháp, câu đầu TẠM
+  // bảng Hết Chapter 4
+  ch4Title: "Fine Print", ch4End: "End of Chapter 4",
+  ch4EndLine: "A sharp jacket, a first contract, a photo that wasn't quite her, and a pearl machine glowing in the lobby. Somewhere across town, the neon is getting brighter.",
+  // Đoạn 7: lần tới gặp (nói chuyện thường)
+  sayIf: { c4KaiA: "I still have the real one. If you ever want it.", c4FubukiB: "My boss yelled for an hour. …I'd have said no too, honestly." },
   // Đoạn 6: chữ quanh buổi chụp (TẠM)
   c4PearlWait: "Kai said seven o'clock, at the fountain. A little longer…",
   c4PearlNoKai: "Kai's not here yet. He said seven.",
@@ -55,6 +105,14 @@ const en = {
     c4p1: "LINA.", c4p2: "Maison Pearl said yes.",
     c4p3: "Shoot tonight at the fountain, 7 PM. They're lending you the whole Gala set.", c4p4: "Bring a photographer you trust.",
     c4kMe: "Kai. Are you free tonight? It's for Maison Pearl.", c4k1: "MAISON PEARL?? I'll bring every lens I own.",
+    c4e1: "The final campaign photo is here!", c4e2: "Maison Pearl wants you to post it today. Launch is tomorrow night.",
+    c4e3: "[Photo] Smaller waist, longer legs, skin smooth as plastic, bigger eyes. The lanterns behind her are exactly the same.",   // TẠM: ảnh kể bằng lời
+    c4eMe: "…is that me?",
+    c4ek1: "Lina. Did you see?", c4ek2: "That's my photo. They changed your face.",
+    c4f1: "I know. I'm sorry. This is how big brands work.", c4f2: "The contract says \"post the final photo\". That's the fine print.",
+    c4A1: "Okay. I'll post it.", c4A2: "…okay. It's your face, your call.",
+    c4B1: "I can't post this. That's not me.", c4B2: "…I understand. I'll tell them. They won't be happy.",
+    c4C1: "I'll post it. But I'm writing \"edited\" in the caption.", c4C2: "…that's bold. Maison Pearl won't love it.", c4C3: "Ha. That's my girl.",
   },
 };
 const vi = {
@@ -82,7 +140,25 @@ const vi = {
     c4ShikaLose: [["celeste", "Thua tại đề hả? Skill issue."], ["lina", "Mai mình \"xếp vali\" kỹ hơn."]],
     c4KaiShot: [["kai", "Lina. Coi tấm này nè."], ["kai", "Đèn lồng, nước, và cậu. Tấm đẹp nhất năm nay của tớ đó."],
       ["lina", "(Lina nhìn màn hình máy ảnh lâu hơn bình thường)"], ["lina", "Là mình. Đúng là mình. Trong đồ Maison Pearl."]],
+    c4LaunchAC: [["audrey", "Tới rồi! Rồi, đây mới là lý do Maison Pearl dựng máy ngay sảnh toà tớ."], ["audrey", "Ảnh cậu đang chạy khắp toà kìa."], ...LAUNCH_VI],
+    c4LaunchB: [["audrey", "Tới rồi! Rồi, đây mới là lý do Maison Pearl dựng máy ngay sảnh toà tớ."], ["audrey", "Người mẫu của họ đẹp, mà không phải cậu."], ...LAUNCH_VI],
+    c4Shards: [["audrey", "Ra trùng thì thành mảnh. Gom đủ mảnh thì tự chọn món mình thích."],
+      ["audrey", "Mà cứ ba mươi lượt là máy hứa chắc một món trong bộ. Hứa đó."]],
+    c4NeOn: [["lina", "(Điện thoại mọi người trong sảnh cùng rung. Có bài mới trên Innex.)"],
+      ["neon", "Ngọc trai? Đèn lồng? Dễ thương ghê."], ["neon", "Kính thì chán. Neon không bao giờ ngủ."], ["neon", "Sắp ra mắt: VIRTUAL REALM."],
+      ["audrey", "Trời. Ne.On. Cả Neon Y2K tường nào cũng dán quảng cáo của họ, mà họ ghét Maison Pearl lắm."], ["audrey", "Kệ họ đi. Tạm thời."]],
   },
+  c4PickT: { c4A: "Tiền hợp đồng: +600 xu · +400 follower · Kai −1 ♥", c4B: "Chỉ có phí chụp: +100 xu · Kai +1 ♥ · Fubuki −1 ♥",
+    c4C: "Tiền hợp đồng: +600 xu · +100 follower · Maison Pearl không gửi lời nhờ cho cậu nữa" },
+  c4LaunchWait: "7 giờ tối mới ra mắt. Cái máy vẫn còn phủ vải…",
+  c4LaunchLate: "Buổi ra mắt tan rồi. Fubuki dặn tối mai quay lại.",
+  c4TicketT: "Fubuki tặng 1 Vé Ngọc Trai!",
+  c4NeOnPost: "Ngọc trai? Đèn lồng? Dễ thương ghê. Kính thì chán. Neon không bao giờ ngủ. Sắp ra mắt: VIRTUAL REALM.",
+  c4HonestTag: "Người lạ",
+  c4HonestPost: "Thấy bài Maison Pearl của Lina. Ghi hẳn \"ảnh có chỉnh\" ở dưới. Tôn trọng vì dám nói thật.",
+  ch4Title: "Fine Print", ch4End: "Hết Chapter 4",
+  ch4EndLine: "Một chiếc áo khoác gọn, hợp đồng đầu tiên, một tấm ảnh không hẳn là mình, và cái máy ngọc trai sáng đèn giữa sảnh. Ở đầu kia thị trấn, đèn neon đang sáng dần lên.",
+  sayIf: { c4KaiA: "Tớ vẫn giữ tấm thật. Khi nào cậu muốn thì lấy.", c4FubukiB: "Sếp tớ la cả tiếng đồng hồ. …nói thật, tớ mà là cậu chắc cũng từ chối." },
   c4PearlWait: "Kai hẹn 7 giờ tối ở đài phun nước. Chờ thêm chút nữa…",
   c4PearlNoKai: "Kai chưa tới. Kai hẹn 7 giờ mà.",
   c4PhotoT: "Maison Pearl",
@@ -99,6 +175,14 @@ const vi = {
     c4p1: "LINA.", c4p2: "Maison Pearl gật rồi.",
     c4p3: "Tối nay chụp ở đài phun nước, 7 giờ. Họ cho mượn nguyên bộ Gala.", c4p4: "Dẫn theo một thợ chụp cậu tin nha.",
     c4kMe: "Kai. Tối nay rảnh không? Chụp cho Maison Pearl đó.", c4k1: "MAISON PEARL?? Tớ mang hết ống kính trong nhà theo.",
+    c4e1: "Ảnh chiến dịch bản cuối về rồi nè!", c4e2: "Maison Pearl muốn cậu đăng hôm nay. Tối mai ra mắt rồi.",
+    c4e3: "[Ảnh] Eo nhỏ lại, chân dài ra, da trơn như nhựa, mắt to hơn. Đèn lồng sau lưng vẫn y nguyên.",
+    c4eMe: "…đây là tớ hả?",
+    c4ek1: "Lina. Cậu thấy chưa?", c4ek2: "Đó là ảnh tớ chụp. Họ đổi mặt cậu luôn rồi.",
+    c4f1: "Tớ biết. Tớ xin lỗi. Nhãn lớn làm vậy đó.", c4f2: "Hợp đồng ghi \"đăng ảnh bản cuối\". Chữ nhỏ là vậy đó.",
+    c4A1: "Ừ. Tớ đăng.", c4A2: "…ừ. Mặt cậu, cậu quyết.",
+    c4B1: "Tớ không đăng được. Đó đâu phải tớ.", c4B2: "…tớ hiểu. Để tớ báo họ. Họ sẽ không vui đâu.",
+    c4C1: "Tớ đăng. Mà tớ ghi \"ảnh có chỉnh\" ở dưới.", c4C2: "…gan ghê. Maison Pearl không thích đâu.", c4C3: "Ha. Đúng là Lina.",
   },
 };
 
@@ -178,6 +262,25 @@ const qEn = {
     steps: ["Message Kai", "Shoot at the Glass Office fountain (19:00–21:00)"],
     done: "",
   },
+  c4Edit: {
+    name: "The fine print",   // TẠM
+    think: ["Fubuki sent the final photo. But… who is that girl?"],   // TẠM
+    steps: ["Reply to Fubuki"],   // TẠM
+    done: "",
+  },
+  c4Launch: {
+    name: "Launch night",   // TẠM
+    think: ["Maison Pearl launches tonight in the Glassway lobby. That machine under the cloth… finally!"],   // TẠM
+    steps: ["Go to the Glassway lobby (19:00–22:00)", "Spin once at the special machine"],   // TẠM
+    done: "",
+  },
+  c4Fountain: {
+    name: "A name",   // TẠM
+    think: ["Fubuki went to sit by the fountain. I'll go join her."],   // TẠM
+    steps: ["Meet Fubuki at the fountain"],   // TẠM
+    talk: { 0: FT_EN }, talk_c4A: { 0: [FT_A_EN, ...FT_EN] }, talk_c4B: { 0: [FT_B_EN, ...FT_EN] }, talk_c4C: { 0: [FT_C_EN, ...FT_EN] },
+    done: "",
+  },
 };
 const qVi = {
   c4Hi: {
@@ -242,10 +345,37 @@ const qVi = {
     steps: ["Nhắn Kai", "Chụp ở đài phun nước Glass Office (19:00–21:00)"],
     done: "",
   },
+  c4Edit: {
+    name: "Chữ nhỏ",   // TẠM
+    think: ["Fubuki gửi ảnh bản cuối rồi. Mà… cô gái trong ảnh là ai vậy?"],   // TẠM
+    steps: ["Trả lời Fubuki"],
+    done: "",
+  },
+  c4Launch: {
+    name: "Đêm ra mắt",   // TẠM
+    think: ["Tối nay Maison Pearl ra mắt ở sảnh Glassway. Cái máy phủ vải đó cuối cùng cũng lộ mặt!"],   // TẠM
+    steps: ["Tới sảnh Glassway (19:00–22:00)", "Quay một lượt ở máy đặc biệt"],
+    done: "",
+  },
+  c4Fountain: {
+    name: "Cái tên",   // TẠM
+    think: ["Fubuki ra ngồi ở đài phun nước rồi. Mình ra đó với Fubuki."],   // TẠM
+    steps: ["Ra đài phun nước gặp Fubuki"],
+    talk: { 0: FT_VI }, talk_c4A: { 0: [FT_A_VI, ...FT_VI] }, talk_c4B: { 0: [FT_B_VI, ...FT_VI] }, talk_c4C: { 0: [FT_C_VI, ...FT_VI] },
+    done: "",
+  },
 };
 
 for (const [L, add, q] of [["en", en, qEn], ["vi", vi, qVi]]) {
   const S = STRINGS[L];
   for (const [k, v] of Object.entries(add)) S[k] = v && typeof v === "object" && !Array.isArray(v) && S[k] ? { ...S[k], ...v } : v;
   S.qText = { ...S.qText, ...q };
+}
+// Đoạn 8: Fubuki đứng ở sảnh Glassway đêm ra mắt (dòng giờ "c4launch"): tên chỗ + câu Innex (trộn sâu, giữ câu cũ của Fubuki)
+const LOBBY = { en: { place: "in the Glassway lobby", cap: ["Launch night. The pearl machine is finally awake.", "Lobby full of lanterns tonight."] },
+  vi: { place: "ở sảnh Glassway", cap: ["Đêm ra mắt. Máy ngọc trai cuối cùng cũng thức dậy.", "Tối nay sảnh toàn đèn lồng."] } };   // TẠM
+for (const L of ["en", "vi"]) {
+  const S = STRINGS[L];
+  S.places = { ...S.places, lobby: LOBBY[L].place };
+  S.feedCap = { ...S.feedCap, audrey: { ...(S.feedCap?.audrey || {}), lobby: LOBBY[L].cap } };
 }

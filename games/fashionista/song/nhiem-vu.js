@@ -293,9 +293,27 @@ export const MAIN = [
       { on: "msg", match: { id: "c4Kai" } },
       { on: "pearl", aim: { place: "goffice", x: 1360 } },   // cảnh c4KaiShot do index.html pearlDone diễn trước khi báo xong (để Lina còn mặc bộ Gala lúc Kai nói)
     ] },
-  // Chỗ giữ cho phần 3 (ảnh bị sửa, đêm ra mắt, đài phun nước). Chưa bao giờ nhận được (cờ không ai bật),
-  // nên Chapter 4 chưa xong và Lina dừng ở cấp 4 sau Đoạn 6; ván đã lên cấp 5 thì lúc nạp tự tính xong (catchUp). Phần 3 thay việc này.
-  { id: "c4Wip", kind: "main", lv: 4, reward: { coins: 0, fans: 0 }, when: { flag: "c4Part3" }, steps: [{ on: "never" }] },
+  // ---------- C4.3 phần 3 (09/12): Đoạn 7–9 ----------
+  // Đoạn 7: sáng hôm sau buổi chụp, Fubuki gửi ảnh đã sửa, Kai nhắn, Lina chọn (TRIGGERS c4Edit, cuộc nhắn c4Edit ở chuyen.js).
+  //   Được/mất theo nhánh ở C4_PICK (chuyen.js, index.html c4Choice); cờ c4A / c4B / c4C bật ngày chọn.
+  { id: "c4Edit", kind: "main", lv: 4, reward: { coins: 0, fans: 20 }, when: { flag: "t_c4Edit" },
+    steps: [
+      { on: "msg", match: { id: ["c4A", "c4B", "c4C"] } },
+    ] },
+  // Đoạn 8: tối hôm sau (19:00–22:00; lỡ thì tối nào cũng được) Fubuki đứng ở sảnh Glassway (dòng giờ "c4launch" ở npc.js)
+  //   → chạm sảnh hoặc Fubuki: Fubuki nói (lời theo nhánh), máy gỡ vải, tặng 1 Vé Ngọc Trai (index.html launchTap → gachaLaunch)
+  //   → quay một lượt banner Gala → Fubuki nói về mảnh + bảo hiểm (c4Shards), rồi bài Innex của Ne.On (cảnh c4NeOn, index.html SCENE_THEN)
+  { id: "c4Launch", kind: "main", lv: 4, reward: { coins: 50, fans: 50 }, when: { any: [{ dayAfter: "c4A" }, { dayAfter: "c4B" }, { dayAfter: "c4C" }] },
+    steps: [
+      { on: "launch", aim: { place: "goffice", x: 1220 } },
+      { on: "gacha", match: { banner: "gala" }, aim: { place: "goffice", x: 1220 }, after: "c4Shards" },
+    ] },
+  // Đoạn 9: cùng tối, Fubuki ngồi trên thành đài phun nước (dòng giờ "c4night", 19:00–24:00, lỡ thì tối sau) → nói chuyện (lời theo nhánh: talkBy)
+  //   → Lina nghĩ → bảng "Hết Chapter 4" (CHAPTERS ở chuyen.js). Sáng hôm sau thẻ chuyện đời thường đầu tiên (L.2).
+  { id: "c4Fountain", kind: "main", lv: 4, reward: { coins: 100, fans: 80 }, talkBy: ["c4A", "c4B", "c4C"],
+    steps: [
+      { on: "talk", match: { npc: "audrey" }, aim: { npc: "audrey" } },
+    ] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {
