@@ -1,4 +1,4 @@
-# Fashionista · Chapter 6 · NHÁP (chờ Clair duyệt)
+# Fashionista · Chapter 6 · ĐÃ CHỐT (Clair duyệt 09/12)
 
 Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Rose, cô Ivy không nói lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Mọi số tiền, số follower, số tim đều là số tạm. Chỗ nào còn phải chốt thì gom ở cuối file.
 
@@ -446,7 +446,9 @@ Tấm bảng cuối: **End of Chapter 6** / **Hết Chapter 6**, kèm một dòn
 
 Sau bảng: game chạy tiếp mãi (Phần 5, cày dài). Fashion Week từ tuần sau chạy theo luật thường (đối thủ xoay, mặc gì cũng được). Bộ sưu tập Port Lumi ở lại trong tủ. Chapter 6 **không phải hết game**.
 
-## Các điểm cần Clair chốt
+## Các điểm Clair đã chốt (09/12)
+
+Điểm 3, 4, 7, 8, 9, 10: Clair "ok" theo cách Claude nghiêng (Rose cho mượn phòng may; luật vòng truyện bản chặt; giữ chuyện Rose; Bella có tim; sảnh Fashion Week chỉ xem tới vòng truyện; giữ câu lóng).
 
 1. **Tên chương** — **Clair chốt 09/12: Signature.**
 2. **Bộ sưu tập là gì** — **Clair chốt 09/12: (a) set mới "Port Lumi", 6 món, chỉ may mới có.**
