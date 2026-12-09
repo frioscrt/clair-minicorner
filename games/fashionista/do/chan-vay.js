@@ -6,6 +6,7 @@ import { minus, ramp, dot, W, H } from "../hd.js";
 import { area, and, tint, hl, vl } from "./ao.js";
 import { WAIST, rect, btns, belt, cargo, patch } from "./quan.js";
 import { PX } from "./tu-do-px.js";
+import { PX as PXD } from "./dong-phuc-px.js";
 import { tag } from "../the.js";
 
 // ---------- khuôn dựng chân váy ----------
@@ -82,19 +83,7 @@ export function veil(cv, m, hex, a = 0.5, tone = 4) {
 export const dots = (m, fn) => and(m, area(fn));
 
 export const skirts = {
-  pleated: {
-    name: "Pleated skirt", colors: ["#3d4f86"], tags: tag("common", ["cute"], ["school"], true),
-    draw(cv, [c]) {
-      const m = poly(mask(), [[29, 71], [43, 71], [51, 98], [21, 98]]);
-      const sk = [];
-      for (let k = -3; k <= 3; k++) for (let y = 74; y <= 97; y++) {
-        const x = Math.round(36 + k * (2.2 + ((y - 72) / 26) * 2));
-        sk.push([x, y, 1], k % 2 === 0 ? [x + 1, y, 2] : [x - 1, y, 4]);
-      }
-      for (let x = 29; x <= 43; x++) sk.push([x, 73, 2]);
-      paint(cv, m, c, { R: 4, group: "bottom", lines: sk });
-    },
-  },
+  pleated: { name: "Pleated skirt", tags: tag("common", ["cute"], ["school"], true), ...PXD.pleated },   // vẽ lại bằng điểm ảnh 09/12 (do/dong-phuc-px.js)
   // ===== Cơ bản =====
   mini: {
     name: "Mini skirt", colors: ["#4a4e6a", "#3a2a24", "#d9b45a"], tags: tag("common", ["casual", "y2k"], ["party", "concert", "date"]),
