@@ -251,7 +251,8 @@ export function prizeFor(rival, day, owned, catalog) {
 // mỗi trận thắng lại có PLAN_ODDS = 15% ra bản vẽ rất hiếm (cố định theo ngày + đối thủ, mở lại ván không đổi).
 export const LV_COINS = 40, FANS_LV = 0.5, PLAN_ODDS = 0.15;
 export const planRoll = (day, id) => rng(day * 2654435761 + ALL_RIVALS.findIndex((r) => r.id === id) * 97 + 5)() < PLAN_ODDS;
-export function finishDuel(duels, id, t, look, catalog, coins, owned, linaLv = 1) {
+// ev (7.1 sự kiện theo lịch, song/su-kien.js): { theme: đề thay cho đề của đối thủ, gate(result): luật thêm (thiếu món Dreamy thì thua) }
+export function finishDuel(duels, id, t, look, catalog, coins, owned, linaLv = 1, ev = null) {
   const rival = rivalById(id);
   const base = { duels, me: null, them: null, result: null, coins, earned: 0, prize: null, bonus: 0, owned, first: false, lv: 1, newLv: false, plan: false };
   if (!rival) return { ok: false, why: "gone", ...base };
@@ -259,8 +260,8 @@ export function finishDuel(duels, id, t, look, catalog, coins, owned, linaLv = 1
   if (!isRivalOpen(duels, id, linaLv)) return { ok: false, why: "locked", ...base };
   if (!isOpenRW(t.min)) return { ok: false, why: "closed", ...base };
   const lv = rivalLevel(t.day, linaLv);
-  const me = judgeLook(look, rival.theme, catalog, rival.stat), them = rivalScore(rival, catalog, lv);
-  const result = me.total > them.total ? "win" : me.total === them.total ? "draw" : "lose";
+  const me = judgeLook(look, (ev && ev.theme) || rival.theme, catalog, rival.stat), them = rivalScore(rival, catalog, lv);
+  const raw = me.total > them.total ? "win" : me.total === them.total ? "draw" : "lose", result = ev && ev.gate ? ev.gate(raw) : raw;
   const first = result === "win" && !duels.wins[id];
   const newLv = result === "win" && !first && lv > (duels.lv[id] || 0);
   const wins = { ...duels.wins }, best = { ...duels.best }, lvs = { ...duels.lv };

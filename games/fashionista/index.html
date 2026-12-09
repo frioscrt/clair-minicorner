@@ -147,6 +147,39 @@ button:disabled{opacity:.45;cursor:default}
 .cp-pop .ga-x{top:4px;right:6px}
 .cp-odds{display:flex;justify-content:center}.cp-odds div{flex:1;font:400 18px/1.15 var(--pxf);color:#5a3a4a}.cp-odds b{font-weight:400;font-size:21px}
 .cp-odds img{display:block;margin:0 auto 3px;height:40px}
+/* 7.1 sự kiện theo lịch: nút banner trên máy Lumi Capsule, banner set lễ, bảng sự kiện, ô lịch */
+.cp-odds canvas{display:block;margin:0 auto 3px;height:40px}
+.cp-mw.fe{flex-direction:column;align-items:center;gap:6px}
+.cp-bns{display:flex;gap:4px;width:100%}
+.cp-bns button{flex:1;min-height:30px;margin:0;padding:0 8px;font-size:17px;--f:#fff;border-color:#c2407e;color:#a0306a;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.cp-bns button.fe{border-color:#5f48b0;color:#4e3a7e}.cp-bns button img{height:20px}
+.cp-bns button[aria-pressed=true]{--f:#ff6fae;color:#fff}.cp-bns button.fe[aria-pressed=true]{--f:#7a62b0;color:#fff}
+.cp-mw.fe .cp-m{height:min(250px,calc(100dvh - 170px))}
+.cp-febn{display:block;width:100%;height:auto;border:3px solid #7a62b0;border-radius:10px}
+.cp-feset{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.cp-feset span{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:#eeeaf4;border-radius:6px}.cp-feset canvas{height:30px;filter:grayscale(1) opacity(.4)}
+.cp-feset span.have{background:#f3ecff;box-shadow:inset 0 0 0 2px #9c86d4}.cp-feset span.have canvas{filter:none}
+.cp-pity.fe{display:flex;align-items:center;justify-content:space-between;gap:6px;font:400 18px/1.1 var(--pxf);color:#4e3a7e}
+.cp-pity.fe .pill2{font:400 15px/1 var(--pxf);color:#4e3a7e;background:#f3ecff;border:2px solid #9c86d4;border-radius:10px;padding:5px 10px;white-space:nowrap}
+.cc.fe{box-shadow:0 0 0 3px #9c86d4}
+#sheet[data-reason=fest] .card{max-width:900px;background:#f6f0ff}
+.fe-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}.fe-g p{margin:4px 0}
+@media (max-width:700px){.fe-g{grid-template-columns:1fr}}
+.fe-bn{display:block;width:100%;height:auto;border-radius:10px;border:3px solid #7a62b0;margin:4px 0 6px}
+.fe-days{display:flex;align-items:center;gap:6px;font:400 19px var(--pxf);color:#4e3a7e}
+.fe-days span{width:28px;height:28px;border-radius:50%;background:#e4dcf4;display:flex;align-items:center;justify-content:center;color:#7a62b0}
+.fe-days span.past{opacity:.5}.fe-days span.now{background:#7a62b0;color:#fff;box-shadow:0 0 0 2px #ffd84a}
+.fe-days span img{width:24px;height:24px}
+.fe-h{margin:6px 0 2px;font:400 21px var(--pxf);color:#4e3a7e}
+.fe-q{list-style:none;padding:0;margin:0}
+.fe-q li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 6px;border-bottom:2px dotted #c9bdea}
+.fe-q li b{flex:0 0 auto;font-weight:400;white-space:nowrap;display:flex;align-items:center;gap:3px;color:#a0306a}.fe-q li b img{height:14px}
+.fe-q li.done span{text-decoration:line-through;opacity:.6}.fe-q li.done b{color:#3f9a6a}
+.fe-w{display:flex;align-items:center;gap:6px;font-size:15px;margin:6px 0 0}.fe-w img{height:18px;flex:0 0 auto}
+.fe-got{margin:8px 0 0}
+.fe-rw{display:flex;align-items:center;gap:6px;background:#f3ecff;border:2px solid #9c86d4;border-radius:8px;padding:4px 8px}.fe-rw img{height:24px}
+.fe-cal{margin:4px 0 0;min-height:30px;padding:0 10px;font-size:17px;--f:#f3ecff;border-color:#7a62b0;color:#4e3a7e;display:inline-flex;align-items:center;gap:5px}.fe-cal img{height:20px}
+.cal span.fe{box-shadow:0 0 0 2px var(--ink),inset 0 -5px 0 #9c86d4}
 .cp-pop ul{list-style:none;padding:6px 0 0;margin:6px 0 0;border-top:2px dotted #f0b8cf;text-align:left;font-size:16px;color:#5a3a4a}
 .cp-pop li::before{content:"★ ";color:#f2b820}
 /* màn quay + kết quả: phố đêm tối tím, hồng neon */
@@ -814,11 +847,13 @@ import "./song/chu-chapter-6.js";   // C6.3: chữ Chapter 6 "Signature" (nạp 
 import "./song/chu-doi-song.js";   // L.6: sinh nhật, quan hệ NPC, tên chỗ đứng (nạp sau chu-chapter-3)
 import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song)
 import "./song/chu-gacha.js";
+import "./song/chu-su-kien.js";   // 7.1 chữ sự kiện theo lịch (nạp sau chu-gacha)
 import "./song/chu-doi-thuong.js";   // L.2: chữ chuyện đời thường (nạp sau chu-chuyen)   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
 import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
 import { CUI, drawCapsuleStreet, playCapsuleSpin } from "./song/gacha-thuong-ve.js";
-import { defaultCapsule, cleanCapsule, isOpen as capOpen, freeLeft as capFree, spinsLeft as capSpins, canBuy as capCanBuy, boughtToday as capBought, buyTickets as capBuy, pull as capPull, pityLeft as capPityLeft, giveTickets as capGive, TICKET_PRICE as CAP_PRICE, TICKET_MAX_DAY as CAP_MAX_DAY, PITY as CAP_PITY, ODDS as CAP_ODDS } from "./song/gacha-thuong.js";   // 8.1 máy gacha thường Neon Y2K
+import { defaultCapsule, cleanCapsule, isOpen as capOpen, freeLeft as capFree, spinsLeft as capSpins, canBuy as capCanBuy, boughtToday as capBought, buyTickets as capBuy, pull as capPull, pityLeft as capPityLeft, giveTickets as capGive, CAPSULE_LV as CAP_LV, TICKET_PRICE as CAP_PRICE, TICKET_MAX_DAY as CAP_MAX_DAY, PITY as CAP_PITY, ODDS as CAP_ODDS } from "./song/gacha-thuong.js";   // 8.1 máy gacha thường Neon Y2K
 import { CAPSULE_T as CAP_SND_T } from "./song/am-gacha.js";
+import { festOn, festNow, nextFest, defaultFest, cleanFest, festReport, forKey as festForKey, festById, maxTickets as festMax, wearCount as festWear, wearLeft as festWearLeft, duelTheme, dreamyCount, dreamyGate, festPull, setCodes as festSetCodes, topPityLeft, FEST_DAYS, WEAR_NEED, WEAR_MAX_DAY, BANNER_ODDS, TOP_PITY } from "./song/su-kien.js";   // 7.1 sự kiện theo lịch + banner set lễ
 import { UI as GA_UI, drawMachineStreet, playSpin, lockSprite, fabricSprite, spriteURL } from "./song/gacha-ve.js";
 import { FLOWER, BIRTHDAY, isBirthday, birthdaysOn, BIRTHDAY_X, relMention } from "./song/doi-song-npc.js";   // L.6 NPC có đời sống riêng
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
@@ -887,6 +922,7 @@ let sew = defaultSew();
 let bag = defaultBag();   // L.3 (08/12): túi đồ chung (song/tui.js)
 let favor = defaultFavor();   // 5.4 (08/12): NPC nhờ mua giùm (song/nho-mua.js)
 let garden = defaultGarden();   // L.7 (08/12): vườn hoa Maple House (song/vuon.js)
+let fest = defaultFest();   // 7.1 sự kiện theo lịch (song/su-kien.js)
 let capsule = defaultCapsule();   // 8.1 máy gacha thường Lumi Capsule trên phố Neon Y2K (song/gacha-thuong.js)
 let gacha = defaultGacha();     // máy gacha đặc biệt sảnh toà kính Glass Office (song/gacha.js)
 let buffs = defaultBuffs();   // 5.2 (08/12): buff trong ngày (song/buff.js)
@@ -3637,6 +3673,7 @@ function wakeUp(fresh) {
 // lời chào buổi sáng: ngày lễ > mùa mới > chào thường
 function morningNews(fresh) {
   const day = clock.t.day, ev = eventOn(day), d = dateOf(day);
+  festMorning();   // 7.1
   if (ev) toast(tr("evGreet")[ev.id]);
   else if (fresh && d.date === 1 && day > 1) toast(tr("newSeason", { s: tr("seasons")[d.season] }));
   else toast(fresh ? tr("morningDay", { n: day }) : tr("morning"));
@@ -3666,18 +3703,22 @@ function openCalendar() {
   const day = clock.t.day, d = dateOf(day), first = day - d.date + 1, lead = dateOf(first).weekday;
   let cells = tr("wd").map((w) => `<b>${w}</b>`).join("") + "<i></i>".repeat(lead);
   for (let k = 0; k < SEASON_DAYS; k++) {
-    const dd = first + k, ev = eventOn(dd);
+    const dd = first + k, ev = eventOn(dd), fd = festOn(dd);
     const jb = work.shift && work.shift.day === dd;
-    cells += `<span class="${dd === day ? "now" : ""}${ev ? " ev" : ""}${jb ? " job" : ""}"${ev ? ` title="${tr("ev")[ev.id]}"` : ""}>${k + 1}${ev ? "<em>★</em>" : ""}${jb ? "<i></i>" : ""}</span>`;
+    cells += `<span class="${dd === day ? "now" : ""}${ev ? " ev" : ""}${fd ? " fe" : ""}${jb ? " job" : ""}"${ev ? ` title="${tr("ev")[ev.id]}"` : ""}>${k + 1}${ev ? "<em>★</em>" : ""}${jb ? "<i></i>" : ""}</span>`;
   }
   const nx = nextEvent(day), evLine = !nx ? "" : nx.inDays === 0 ? tr("evToday", { e: tr("ev")[nx.event.id] })
     : nx.inDays === 1 ? tr("evTomorrow", { e: tr("ev")[nx.event.id] }) : tr("evIn", { e: tr("ev")[nx.event.id], n: nx.inDays });
+  const fe = festToday(), nf = !fe && nextFest(day);   // 7.1: sự kiện đang chạy → nút mở bảng sự kiện; sắp tới (≤ 7 ngày) → một dòng báo
+  const feLine = fe ? `<br><button class="fe-cal" data-fest><img src="${fe.fest.icon}" alt="">${feName(fe.fest)} · ${tr("feDay", { n: fe.idx + 1, m: FEST_DAYS })}</button>`
+    : nf && nf.inDays <= 7 ? `<br>${tr("feSoon", { e: feShortName(nf.fest), n: nf.inDays })}` : "";
   sheet(`<div class="ttl px">${tr("calendar")}</div>
     <h3 class="cal-h s-${seasonOf(day)}">${tr("yearSeason", { s: tr("seasons")[d.season], y: d.year })}</h3>
     <div class="cal">${cells}</div>
-    <p class="cal-p"><span class="tag">${tr("today")}: ${dateText(day, true)}</span><br>${evLine}${work.shift ? `<br>${shiftLine()}` : ""}</p>
+    <p class="cal-p"><span class="tag">${tr("today")}: ${dateText(day, true)}</span><br>${evLine}${feLine}${work.shift ? `<br>${shiftLine()}` : ""}</p>
     <div class="row"><button class="pink" data-no>${tr("back")}</button></div>`, "calendar");
   $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+  $("sheetCard").querySelector("[data-fest]")?.addEventListener("click", openFest);
 }
 $("clock").addEventListener("click", () => { if (!clock.reasons.some((k) => k !== "hidden")) openCalendar(); });
 
@@ -3796,7 +3837,7 @@ function renderItems() {
   // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá)
   const s = SLOT[tab];
   let ids = Object.keys(s.set).filter((id) => has(tab, id));
-  const fitTheme = job ? shootById(job).theme : duel ? rivalById(duel).theme : null, needStat = duel ? rivalById(duel).stat : null;
+  const fitTheme = job ? shootById(job).theme : duel ? duelTheme(fwMode ? null : festToday(), rivalById(duel)) : null, needStat = duel ? rivalById(duel).stat : null;
   // 09/12 (Clair): bộ lọc chỉ số. Đang lọc thì chỉ còn món có chỉ số đó, xếp cao → thấp (Dreamy: chỉ đồ Dreamy, xếp theo tổng điểm)
   const sf = renderStatFilter(), owned0 = ids.length;
   if (sf) ids = sortByStat(ids, sf);
@@ -4127,7 +4168,8 @@ function chapterDone(n) { return !!flag(story, "ch" + n) || (mainsDone(quests, n
 function storyCtx() {
   const t = clock.t;
   return { story, get lv() { return myLv(); }, day: t.day, min: t.min, weekday: dateOf(t.day).weekday, season: seasonOf(t.day),
-    done: (id) => quests.done.includes(id), doing: (id) => quests.cur?.id === id, chapterDone, hearts: (id) => heartsOf(friends[id]), met: (id) => !!friends[id]?.met, place };
+    done: (id) => quests.done.includes(id), doing: (id) => quests.cur?.id === id, chapterDone, hearts: (id) => heartsOf(friends[id]), met: (id) => !!friends[id]?.met, place,
+    get fest() { const r = festOn(t.day); return r ? r.fest.id : null; } };   // 7.1: thẻ đời thường / câu thoại hỏi được { fest: "halloween" }
 }
 const okWhen = (w) => check(w, storyCtx());
 const trendName = (t) => (t.kind === "style" ? tr("styleName")[t.key] : tr("theme")[t.key]) || t.key;
@@ -4245,7 +4287,7 @@ const phone = makePhone({
   celebrate: (r) => react(r.best ? "excited" : "happy", 4000),
   badge: () => showPhoneBadge(),
   // phiên 3.3c PR 2: việc làm thêm
-  jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost, fwPost: () => storyPost() || fwPost(),
+  jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost, fwPost: () => storyPost() || fwPost(), festPost, openFest,
   redeem: redeemGift,
   questView: () => questAppView(questInfo(), tr, (k) => FN()[k] || k, itemHTML), questThink: () => startThink(),
   questBadge: () => { const p = pending(quests, questLv(), clock.t.day, okWhen); return p.main || p.daily; },
@@ -4284,6 +4326,7 @@ const hasPending = () => { const p = pending(quests, questLv(), clock.t.day, okW
 const runQueueSoon = () => {};   // hàng cảnh tự chạy tiếp ở nhịp game (frame)
 // game báo một việc vừa xảy ra; bước "tới chỗ" mà Lina đã đứng sẵn thì tự xong luôn
 function qEvent(ev) {
+  festEvent(ev);   // 7.1: nhiệm vụ sự kiện + vé mặc đồ hợp đề
   friendEvent(ev);   // 5.3: mua ở tiệm / làm ca / chụp ảnh → điểm thân
   let moved = false;
   const s0 = story; story = noteEvent(story, ev, clock.t.day);   // L.1: việc vừa làm → cờ (thắng Runway, bài hot, ngủ…)
@@ -5744,9 +5787,61 @@ function openGachaSet() {
   c.querySelector("[data-back]").onclick = () => openGacha();
   c.querySelector("[data-close]").onclick = closeSheet;
 }
+// ---- 7.1 Sự kiện theo lịch (luật song/su-kien.js, chữ song/chu-su-kien.js, banner icon/su-kien/ cắt bằng song/cong-cu-su-kien.py) ----
+// Phiên đầu chỉ có Halloween: 3 ngày quanh lễ, nhiệm vụ riêng, vé mặc đồ hợp đề, Runway đề hoá trang, banner trên Innex + máy Lumi Capsule.
+function festToday() { return festNow(clock.t.day, check, storyCtx()); }
+function feName(f) { return tr("feName")[f.id] || f.id; }
+function feShortName(f) { return tr("feShort")[f.id] || f.id; }
+// game báo một việc (qEvent): xong nhiệm vụ sự kiện / mặc đồ hợp đề → tặng Vé Viên Nang
+function festEvent(ev) {
+  const now = festToday(); if (!now) return;
+  const k0 = fest.key, r = festReport(fest, now, ev, { day: clock.t.day, min: clock.t.min, place, pieces: wornItems(look, CAT_ALL) });
+  fest = r.s;
+  if (!r.tickets) { if (fest.key !== k0) persist(); return; }
+  capsule = capGive(capsule, r.tickets); persist();
+  const f = now.fest, q = r.quests[0];
+  toast(q ? tr("feGetT", { q: tr("feQ")[f.id][q], n: r.tickets }) : tr("feWearGet")); sfx("coin");
+}
+// sáng ngày đầu sự kiện (hoặc lần đầu thấy sự kiện): báo một câu
+function festMorning() {
+  const now = festToday(); if (!now || fest.seen === now.key) return;
+  fest = { ...festForKey(fest, now.key), seen: now.key }; persist();
+  setTimeout(() => toast(tr("feStart", { e: feShortName(now.fest) })), 3200);
+}
+// bảng sự kiện: banner, 3 ngày, nhiệm vụ + vé, luật Runway, chỗ dùng vé
+function openFest() {
+  const now = festToday();
+  if (!now) { toast(tr("feEnded")); return; }
+  sfx("page");
+  const f = now.fest, s = festForKey(fest, now.key), day = clock.t.day, lvOk = capOpen(myLv());
+  const tix = `<img class="ga-pix" src="${cpImg("ve")}" alt="">`;
+  const qs = f.quests.map((q) => { const ok = s.done.includes(q.id); return `<li class="${ok ? "done" : ""}"><span>${tr("feQ")[f.id][q.id]}</span><b>${ok ? "✓ " + tr("feDone") : tix + tr("feTix", { n: q.tickets })}</b></li>`; }).join("");
+  const days = Array.from({ length: FEST_DAYS }, (_, i) => `<span class="${i < now.idx ? "past" : i === now.idx ? "now" : ""}">${i === 1 ? `<img src="${f.icon}" alt="">` : i + 1}</span>`).join("");
+  sheet(`<div class="ttl px">${feShortName(f)}</div>
+    <div class="fe-g"><div>
+    <img class="fe-bn" src="${f.banner}" alt="${feName(f)}">
+    <div class="fe-days">${days}<b>${tr("feDay", { n: now.idx + 1, m: FEST_DAYS })} · ${now.eve ? tr("feEve") : now.left === 1 ? tr("feLast") : tr("feLeftN", { n: now.left })}</b></div>
+    <p>${tr("feBlurb")[f.id]}</p>
+    <p class="fe-w"><img src="${f.icon}" alt="">${tr("feRunway", { n: f.dreamy })}</p></div><div>
+    <h4 class="fe-h">${tr("feQuestsT")}</h4><ul class="fe-q">${f.quests.length ? qs : ""}</ul>
+    <p class="fe-w">${tix}${tr("feWearLine", { n: WEAR_NEED, k: WEAR_MAX_DAY - festWearLeft(s, day), m: WEAR_MAX_DAY })}</p>
+    <p class="fe-got"><b>${tr("feGotT", { n: s.got, m: festMax(f) })}</b><br>${lvOk ? tr("feMachine") : tr("feMachineLock", { n: CAP_LV })}</p></div></div>
+    <div class="row"><button class="pink" data-no>${tr("yay")}</button></div>`, "fest");
+  $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+}
+// tin ghim trên bảng tin Innex trong mấy ngày sự kiện
+function festPost() {
+  const now = festToday(); if (!now) return null;
+  const f = now.fest;
+  return { img: f.banner, tag: tr("feTag"), title: feName(f), text: tr("feBlurb")[f.id], btn: tr("feOpen"),
+    meta: tr("feDay", { n: now.idx + 1, m: FEST_DAYS }) + " · " + (now.eve ? tr("feEve") : now.left === 1 ? tr("feLast") : tr("feLeftN", { n: now.left })) };
+}
+
 // ---- 8.1 Máy gacha thường Lumi Capsule trên phố Neon Y2K (luật song/gacha-thuong.js, hình song/gacha-thuong-ve.js theo tờ 37 + 63, chữ song/chu-gacha.js) ----
 // Chạm máy ngoài phố: mở bảng máy (lượt miễn phí mỗi ngày, mua vé, quay ×1 / ×10, luật). Số là số TẠM chờ Clair chốt.
-let capBusy = false, capStop = null;
+let capBusy = false, capStop = null, capBn = "";   // capBn: "" = máy thường, id lễ = banner set lễ (7.1, chỉ trong mấy ngày sự kiện)
+// banner set lễ đang chọn (null = máy thường); hết sự kiện thì tự về máy thường
+function capFest() { const fe = festToday(); if (!fe || fe.fest.id !== capBn) capBn = ""; return capBn ? fe.fest : null; }
 function capsuleTap() { openCapsule(); }
 const cpImg = (f) => CUI + f + ".png";
 const cpStat = () => `<div class="cp-stat"><span><img class="ga-pix" src="${cpImg("ve")}" alt="">× ${capsule.tickets}</span><b>·</b><span><span class="coin-i"></span>${coins}</span></div>`;
@@ -5754,26 +5849,37 @@ function openCapsule() {
   const lv = myLv(), day = clock.t.day, open = capOpen(lv), free = capFree(capsule, day, lv) > 0, left = capSpins(capsule, day, lv);
   const pl = capPityLeft(capsule), fill = CAP_PITY - pl, canB = capCanBuy(capsule, day);
   const spin1 = `<button class="cp-big pink" data-spin="1" ${left >= 1 ? "" : "disabled"}><span>${free ? `<img class="ga-pix" src="${cpImg("mat-troi")}" alt="">` : ""}${tr("capSpin")} ×1</span><small>${free ? tr("capFree") : `<img class="ga-pix" src="${cpImg("ve")}" alt="">1`}</small></button>`;
+  const fe = festToday(), fb = capFest();
+  const fCodes = fb ? festSetCodes(fb, CATALOG) : [], fOwn = fCodes.filter((c) => owned.has(c)).length, fTop = fb && itemOf(fb.top)?.name, fLeft = fb ? topPityLeft(fest, fb) : 0;
+  const bnTabs = fe ? `<div class="cp-bns"><button data-bn="" aria-pressed="${!fb}">${tr("feBnNormal")}</button><button class="fe" data-bn="${fe.fest.id}" aria-pressed="${!!fb}"><img src="${fe.fest.icon}" alt="">${feShortName(fe.fest)}</button></div>` : "";
+  const left1 = fb ? `<img class="cp-febn" src="${fb.banner}" alt="${feName(fb)}"><div class="cp-feset">${fCodes.map((c) => `<span class="${owned.has(c) ? "have" : ""}" title="${itemOf(c)?.name || ""}"><canvas data-ic="${c}"></canvas></span>`).join("")}</div>` : `<img class="cp-m ga-pix" src="${cpImg("may")}" alt="">`;
+  const pityRow = fb ? `<div class="cp-pity fe"><b>${owned.has(fb.top) ? tr("feTopHave", { item: fTop }) : fLeft <= 1 ? tr("feTopNow", { item: fTop }) : tr("feTopIn", { item: fTop, n: fLeft })}</b><span class="pill2">${tr("feSetHave", { n: fOwn, m: fCodes.length })}</span></div>`
+    : `<div class="cp-pity"><span>${Array.from({ length: CAP_PITY }, (_, i) => `<img class="ga-pix" src="${cpImg(i < fill ? "sao-day" : "sao-rong")}" alt="">`).join("")}</span><b>${pl <= 1 ? tr("capPityNow") : tr("capPityN", { n: pl })}</b></div>`;
+  const odds = fb ? `<h4>${tr("feOddsT", { s: feShortName(fb) })}</h4>
+      <div class="cp-odds"><div><canvas data-ic="${fb.top}"></canvas>${tr("feOddsTop", { item: fTop })}<br><b>${BANNER_ODDS.top}%</b></div><div><img class="ga-pix" src="${cpImg("vien-rare")}" alt="">${tr("feOddsSet")}<br><b>${BANNER_ODDS.set}%</b></div><div><img class="ga-pix" src="${cpImg("vien-common")}" alt="">${tr("feOddsElse")}<br><b>${100 - BANNER_ODDS.top - BANNER_ODDS.set}%</b></div></div>
+      <ul><li>${tr("fePityLine", { p: TOP_PITY, item: fTop })}</li><li>${tr("capNewLine")}</li><li>${tr("feOnlyLine")}</li></ul>`
+    : `<h4>${tr("capOddsT")}</h4>
+      <div class="cp-odds">${["super", "rare", "common"].map((k) => `<div><img class="ga-pix" src="${cpImg("vien-" + k)}" alt="">${tr("capKind")[k]}<br><b>${CAP_ODDS[k]}%</b></div>`).join("")}</div>
+      <ul><li>${tr("capPityLine", { p: CAP_PITY })}</li><li>${tr("capNewLine")}</li><li>${tr("capFreeLine")}</li></ul>`;
   const spin10 = `<button class="cp-big lav" data-spin="10" ${left >= 10 ? "" : "disabled"}><span>${tr("capSpin")} ×10</span><small><img class="ga-pix" src="${cpImg("ve")}" alt="">10</small></button>`;
   sheet(`<div class="ttl px">♥ LUMI CAPSULE ♥</div><button class="ga-x" data-close aria-label="${tr("gaLeave")}">×</button>
     <div class="cp2">
-      <div class="cp-mw"><img class="cp-m ga-pix" src="${cpImg("may")}" alt=""></div>
+      <div class="cp-mw ${fe ? "fe" : ""}">${bnTabs}${left1}</div>
       <div class="cp-main">
         <div class="cp-today"><span class="d"><img class="ga-pix" src="${cpImg(free ? "mat-troi" : "trang")}" alt="">${tr("capToday")}</span><i></i><span class="f">${!open ? tr("capLocked") : free ? `<b>${tr("capFreeX")}</b><small>${tr("capEveryMorning")}</small>` : tr("capTomorrow")}</span></div>
-        <div class="cp-pity"><span>${Array.from({ length: CAP_PITY }, (_, i) => `<img class="ga-pix" src="${cpImg(i < fill ? "sao-day" : "sao-rong")}" alt="">`).join("")}</span><b>${pl <= 1 ? tr("capPityNow") : tr("capPityN", { n: pl })}</b></div>
+        ${pityRow}
         ${cpStat()}
         <div class="cp-spin">${spin1}${spin10}</div>
         <div class="cp-sm"><button data-buy="1" ${open && canB >= 1 && coins >= CAP_PRICE ? "" : "disabled"}>${tr("capBuy", { p: CAP_PRICE })}</button><span class="pill2">${tr("capBought", { n: capBought(capsule, day), m: CAP_MAX_DAY })}</span><button class="q" data-rules aria-label="${tr("gaRules")}">?</button></div>
       </div>
     </div>
-    <div class="cp-pop" hidden><button class="ga-x" data-pclose aria-label="${tr("gaBack2")}">×</button><h4>${tr("capOddsT")}</h4>
-      <div class="cp-odds">${["super", "rare", "common"].map((k) => `<div><img class="ga-pix" src="${cpImg("vien-" + k)}" alt="">${tr("capKind")[k]}<br><b>${CAP_ODDS[k]}%</b></div>`).join("")}</div>
-      <ul><li>${tr("capPityLine", { p: CAP_PITY })}</li><li>${tr("capNewLine")}</li><li>${tr("capFreeLine")}</li></ul></div>`, "capsule");
-  const c = $("sheetCard");
+    <div class="cp-pop" hidden><button class="ga-x" data-pclose aria-label="${tr("gaBack2")}">×</button>${odds}</div>`, "capsule");
+  const c = $("sheetCard"); if (fb) gaPut(c);
+  c.querySelectorAll("[data-bn]").forEach((b) => b.onclick = () => { capBn = b.dataset.bn; sfx("tap"); openCapsule(); });
   c.querySelectorAll("[data-spin]").forEach((b) => b.onclick = () => capsuleSpin(+b.dataset.spin));
   c.querySelector("[data-buy]").onclick = () => capsuleBuy(1);
   const pop = c.querySelector(".cp-pop");
-  c.querySelector("[data-rules]").onclick = () => { pop.hidden = false; sfx("tap"); };
+  c.querySelector("[data-rules]").onclick = () => { pop.hidden = false; sfx("tap"); if (fb) gaPut(pop); };
   c.querySelector("[data-pclose]").onclick = () => { pop.hidden = true; };
   c.querySelector("[data-close]").onclick = closeSheet;
 }
@@ -5786,11 +5892,13 @@ function capsuleBuy(n) {
 // quay n lượt (hết lượt thì dừng); chiếu màn viên nang (playCapsuleSpin) rồi bảng kết quả. Bấm Bỏ qua để xem ngay.
 function capsuleSpin(n, rnd = Math.random) {
   if (capBusy) return;
-  const got = [], lv = myLv();
+  const got = [], lv = myLv(), fb = capFest();   // 7.1: đang chọn banner set lễ thì quay theo luật banner (song/su-kien.js festPull)
+  if (fb) fest = festForKey(fest, festToday().key);
   for (let i = 0; i < n; i++) {
-    const r = capPull(capsule, clock.t, lv, owned, coins, CATALOG, rnd);
+    const r = fb ? festPull(capsule, fest, fb, clock.t, lv, owned, coins, CATALOG, capPull, rnd) : capPull(capsule, clock.t, lv, owned, coins, CATALOG, rnd);
     if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "capNoSpin" : "capLocked")); react("disappointed"); return; } break; }
-    capsule = r.g; owned = r.owned; coins = r.coins; got.push(r.loot);
+    if (fb) { capsule = r.cap; fest = r.s; } else capsule = r.g;
+    owned = r.owned; coins = r.coins; got.push(r.loot);
   }
   showCoins(); persist();
   qEvent({ type: "capsule", n: got.length, win: got.some((l) => l.rarity !== "common") });   // C5.3 Đoạn 3: win = có viên hiếm / rất hiếm (Lina nghĩ "Bốc trúng secret")
@@ -5810,13 +5918,13 @@ function capsuleSpin(n, rnd = Math.random) {
   c.querySelector("[data-skip]").onclick = () => capStop && capStop();
 }
 function capCard(l) {
-  if (l.code) return `<div class="cc r-${l.rarity}"><i class="new">${tr("gaNew")}!</i><canvas data-ic="${l.code}"></canvas><span class="nm">${itemOf(l.code).name}</span></div>`;
+  if (l.code) return `<div class="cc r-${l.rarity}${l.set ? " fe" : ""}"><i class="new">${l.top ? tr("feTopHit") : tr("gaNew") + "!"}</i><canvas data-ic="${l.code}"></canvas><span class="nm">${itemOf(l.code).name}</span></div>`;
   return `<div class="cc r-${l.rarity}"><img class="gi ga-pix" src="${cpImg("xu")}" alt=""><span class="nm">${tr("capCoins", { n: l.coins })}</span></div>`;
 }
 function showCapsuleResult(got) {
   const order = { super: 0, rare: 1, common: 2 }, list = [...got].sort((a, b) => order[a.rarity] - order[b.rarity]);
   const left = capSpins(capsule, clock.t.day, myLv()), again = Math.min(got.length, left), one = got.length === 1, l0 = list[0];
-  const body = one ? `<div class="cp-one">${capCard(l0)}<div class="cp-rib r-${l0.rarity}">${l0.code ? itemOf(l0.code).name : tr("capCoins", { n: l0.coins })}</div><div class="ga-sub">${l0.code ? (l0.pity ? tr("gaPityHit") : tr("capKind")[l0.rarity]) : tr("capFallback", { k: tr("capKind")[l0.rarity] })}</div></div>`
+  const body = one ? `<div class="cp-one">${capCard(l0)}<div class="cp-rib r-${l0.rarity}">${l0.code ? itemOf(l0.code).name : tr("capCoins", { n: l0.coins })}</div><div class="ga-sub">${l0.code ? (l0.tpity || l0.pity ? tr("gaPityHit") : l0.top ? tr("feTopHit") : l0.set ? tr("feSetHit") : tr("capKind")[l0.rarity]) : tr("capFallback", { k: tr("capKind")[l0.rarity] })}</div></div>`
     : `<div class="ccs">${list.map(capCard).join("")}</div>`;
   sheet(`<div class="ttl px">♥ LUMI CAPSULE ♥</div>
     <div class="cp-stage res"><div class="cp-top">${cpStat()}</div>${body}
@@ -5997,7 +6105,7 @@ function drawRunwayView() {
 }
 // bảng chọn đối thủ: here = đang đứng ở Lumi Runway trong giờ mở cửa (mới có nút thi)
 function openRunway(here, pick) {
-  const n = unlockedRivals(duels), today = duelToday(duels, clock.t);
+  const n = unlockedRivals(duels), today = duelToday(duels, clock.t), fe = festToday();   // 7.1: đang sự kiện thì mọi trận ra đề lễ
   const my = myLv(), sel = rivalById(pick) && isRivalOpen(duels, pick, my) ? rivalById(pick) : (nextRival(duels) || RIVALS[n - 1]);
   const lv = rivalLv(), mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
   const statName = (k) => `${statIcon(k, "m")} ${tr("statName")[k]}`, beatLv = duels.lv[sel.id] || 0;
@@ -6007,15 +6115,16 @@ function openRunway(here, pick) {
     <p>${tr("runwayP")}</p>
     <div class="rw-vs"><span>VS</span></div>
     <div class="rivals">${ALL_RIVALS.map((r, i) => isRivalOpen(duels, r.id, my)
-      ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(r.theme)} · ${statIcon(r.stat, "m")}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
+      ? `<button class="rival" data-r="${r.id}" aria-pressed="${r.id === sel.id}"><canvas data-rv="${r.id}"></canvas><b>${r.name}</b><span>${themeOf(duelTheme(fe, r))} · ${statIcon(r.stat, "m")}</span>${duels.wins[r.id] ? `<span class="won">✓ ×${duels.wins[r.id]}</span>` : `<span class="gain">${tr("rivalNew")}</span>`}</button>`
       : `<div class="rival lock"><canvas data-rv="${r.id}" class="hide"></canvas><b>???</b><span>${r.zone ? tr("rivalLockedLv", { n: r.lv }) : tr("rivalLocked")}</span></div>`).join("")}</div>
     <div class="rv-pick frame px"><div>
-      <h3>${sel.name} <span class="tag">${tr("rivalLv", { n: lv })}</span> <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(sel.theme) })}</span></h3>
+      <h3>${sel.name} <span class="tag">${tr("rivalLv", { n: lv })}</span> <span class="tag">${tr("rivalStyle", { s: styleT(sel.style) })} · ${tr("jobTheme", { th: themeOf(duelTheme(fe, sel)) })}</span></h3>
       <p>${LL(sel.tag)}</p>
       <p>${tr("needStat", { s: statName(sel.stat) })}</p>
       <p><b>${tr("rivalScoreT", { n: "???" })}</b>${mine ? ` · ${tr("myBestT", { n: mine })}` : ""}${wins ? ` · ${tr("rivalWins", { n: wins })}` : ` · <span class="gain">${tr("rivalPrize")}</span>`}${wins && lv > beatLv ? ` · <span class="gain">${tr("rivalNewLv", { n: lv })}</span>` : ""}</p></div></div>
     <div class="judges">${judges}</div>
     <p class="rule">${tr("judgeRule", { p: THEME_PT, c: THEME_CAP })}</p>
+    ${fe ? `<p class="fe-rw"><img src="${fe.fest.icon}" alt="">${tr("feRunway", { n: fe.fest.dreamy })}</p>` : ""}
     ${note ? `<p><b>${note}</b></p>` : ""}
     <div class="row">${here && !today ? `<button class="pink" data-yes>${tr("duelGo")}</button>` : ""}<button data-no>${tr(here && !today ? "duelLater" : "back")}</button></div>`, "runway");
   const c = $("sheetCard");
@@ -6040,9 +6149,10 @@ function startDuel(id) {
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
 function showDuelBar() {
-  const r = rivalById(duel), me = judgeLook(look, r.theme, CAT_ALL, r.stat);
-  $("jobName").innerHTML = (fwMode ? `<b>${LL(ROUND_NAMES[fwNow().round ?? 0])}</b> · ` : "") + tr("duelBar", { name: r.name, th: themeOf(r.theme), s: statIcon(r.stat, "m") });
-  $("jobFit").innerHTML = tr("duelPts", { n: me.total, t: me.theme, c: me.charm, s: statIcon(r.stat, "m") });
+  const fe = fwMode ? null : festToday(), r = rivalById(duel), th = duelTheme(fe, r), me = judgeLook(look, th, CAT_ALL, r.stat);
+  $("jobName").innerHTML = (fwMode ? `<b>${LL(ROUND_NAMES[fwNow().round ?? 0])}</b> · ` : "") + tr("duelBar", { name: r.name, th: themeOf(th), s: statIcon(r.stat, "m") });
+  $("jobFit").innerHTML = tr("duelPts", { n: me.total, t: me.theme, c: me.charm, s: statIcon(r.stat, "m") })
+    + (fe ? ` · <b class="${dreamyCount(wornItems(look, CAT_ALL)) >= fe.fest.dreamy ? "ok" : "no"}">${tr("feDreamyNeed", { n: fe.fest.dreamy, k: Math.min(fe.fest.dreamy, dreamyCount(wornItems(look, CAT_ALL))) })}</b>` : "");   // 7.1 đề hoá trang
   // Clair 07/12: giấu điểm đối thủ trước trận, chỉ lộ ở bảng kết quả
   $("jobStars").textContent = tr("duelVs", { name: r.name, n: "???" });
   $("jobFit").className = "fn"; $("jobStars").className = "st";
@@ -6051,7 +6161,9 @@ function showDuelBar() {
 function walkNow() {
   if (fwMode) { walkFw(); return; }
   const r = rivalById(duel);
-  const res = finishDuel(duels, duel, clock.t, look, CAT_ALL, coins, owned, myLv());
+  const fe = festToday(), worn0 = wornItems(look, CAT_ALL);   // 7.1: đề lễ + luật món Dreamy
+  const res = finishDuel(duels, duel, clock.t, look, CAT_ALL, coins, owned, myLv(), fe && { theme: fe.fest.theme, gate: (x) => dreamyGate(fe, x, worn0) });
+  if (fe) { res.themeName = themeOf(fe.fest.theme); if (res.ok && dreamyGate(fe, "win", worn0) === "lose") res.fwNote = tr("feDreamyLose"); }
   if (!res.ok) {
     duel = null; showJobBar(); renderItems();
     toast(res.why === "closed" ? tr("runwayClosed", { t: timeText(OPEN_RW) }) : tr("duelToday")); return;
@@ -6060,7 +6172,7 @@ function walkNow() {
   // thắng lại ở cấp mới: follower nhân thêm theo cấp đối thủ (phiên 3.2)
   const fan0 = r.fans || GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
   res.fans = gainFans(res.result === "win" ? Math.round(fan0 * (res.newLv ? 1 + FANS_LV * (res.lv - 1) : 1)) : GAIN.duelOther);
-  res.fabric = duelFabric(r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
+  res.fabric = duelFabric(fe ? fe.fest.theme : r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
   // bản vẽ món siêu hiếm (dùng ở phòng may): thắng lần đầu chắc chắn có; thắng lại 15% (phiên 3.2, Clair chốt 06/12)
   res.plan = res.plan ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);
   const worn = clone(look);
@@ -6149,7 +6261,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, moveKit });
+const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, fest, moveKit });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -6187,6 +6299,7 @@ function apply(d) {
   garden = cleanGarden(d.garden);
   gacha = cleanGacha(d.gacha); gaBusy = false;
   capsule = cleanCapsule(d.capsule); capBusy = false;
+  fest = cleanFest(d.fest); capBn = "";
   buffs = cleanBuffs(d.buffs); showBuffs();
   favor = cleanFavor(d.favor);
   social = d.social || defaultSocial(); ensureInbox();
@@ -6412,7 +6525,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

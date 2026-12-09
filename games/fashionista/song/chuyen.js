@@ -71,6 +71,7 @@ export function check(when, ctx) {
       case "notNpcFlag": ok = Object.entries(v).every(([id, x]) => !npcFlag(s, id, x)); break;
       case "weekday": ok = v.includes(ctx.weekday); break;
       case "season": ok = v.includes(ctx.season); break;
+      case "fest": ok = all(v).includes(ctx.fest); break;   // 7.1: đang có sự kiện lễ này (song/su-kien.js)
       default: ok = false;   // gõ sai tên khoá thì coi như không đúng, để máy kiểm bắt được
     }
     if (!ok) return false;
