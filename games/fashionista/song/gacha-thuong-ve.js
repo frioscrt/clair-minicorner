@@ -1,9 +1,9 @@
 // Hình máy gacha thường Lumi Capsule trên phố Neon Y2K (luật ở song/gacha-thuong.js).
 // Mọi hình cắt thẳng từ tờ ref 37 bằng song/cong-cu-gacha-thuong.py, lưu ở icon/gacha/thuong/. Bảng máy + kết quả chờ tờ 63.
 export const CUI = "icon/gacha/thuong/";
-export const CAP_X = 256, CAP_FOOT = 164;   // góc trái, chân máy trên phố Neon Y2K (chỗ chậu cây sau cổng, Phong chọn 09/12 TẠM)
+export const CAP_X = 240, CAP_FOOT = 164;   // góc trái, chân máy trên phố Neon Y2K (chỗ chậu cây sau cổng, Phong chọn 09/12 TẠM)
 const img = (f) => { if (typeof Image === "undefined") return null; const i = new Image(); i.src = CUI + f; return i; };
-const STREET = img("may.png");   // 52 × 74, cỡ gốc chấm từ tờ (bản thu nhỏ may-pho.png 42 × 60 nhìn bé quá cạnh Lina)
+const STREET = img("may-pho.png");   // 72 × 102 (09/12 làm lại cho nét: cao gần 3/4 Lina như máy gacha thật)
 
 // vẽ ngoài phố (cam: camera của phố), vẽ vào lớp người để đêm chỉ tối đi một nửa như người. Đêm thì sao trên biển máy lấp lánh.
 export function drawCapsuleStreet(g, cam, now, night) {
