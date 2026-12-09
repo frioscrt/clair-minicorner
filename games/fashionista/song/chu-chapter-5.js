@@ -1,4 +1,4 @@
-// Chữ Chapter 5 "Center Stage" (C5.3 phần 1: Đoạn 1–3, phần 2: Đoạn 4–6). Nạp SAU chu-chapter-4.js: trộn vào các bảng chữ đã có.
+// Chữ Chapter 5 "Center Stage" (C5.3 phần 1: Đoạn 1–3, phần 2: Đoạn 4–6, phần 3: Đoạn 7–9). Nạp SAU chu-chapter-4.js: trộn vào các bảng chữ đã có.
 // Thoại lấy nguyên văn bản Clair đã chốt 09/12 (cot-truyen/nhap-chapter-5.md).
 // Câu ghi "TẠM" là Claude viết thêm cho chỗ bản nháp chưa có chữ (tên việc, từng bước, chữ trên màn LED, bảng Style Chart…), chờ Clair duyệt.
 // Người nói "audrey" = Fubuki (giữ id cũ), "momo" = Momo chủ Pixel Pop, "suri" = chị Suri chủ Lumi Curl (xưng chị, gọi em),
@@ -31,6 +31,20 @@ const LOOK_VI = [["lina", "Khoan. Nhìn cái tóc kìa."],
 // Đoạn 3: sau khi quay máy viên nang, cả hai trường hợp
 const CURL_EN = ["lina", "Lumi Curl is right on this street. …I'm just going to look."];
 const CURL_VI = ["lina", "Lumi Curl nằm ngay phố này. …Mình ghé coi thôi."];
+
+// Đoạn 9: lời chung cả ba nhánh ở xe đồ ăn
+const TRUCK_EN = [["roxy", "Fries are on me. Stage is still ours. One night a week to Ne.On, whatever."],
+  ["audrey", "I hate that I had fun on this street."],
+  ["roxy", "I hate that you looked good doing it."],
+  ["lina", "(Fubuki and Roxy laugh at the same time, then both look away)"],
+  ["lina", "Suri said the customer is the star. Roxy holds the light for everyone."],
+  ["lina", "I think center stage only shines when someone's holding the light for you."]];
+const TRUCK_VI = [["roxy", "Khoai chiên tớ bao. Sân khấu vẫn là của tụi mình. Một đêm một tuần cho Ne.On, kệ."],
+  ["audrey", "Ghét cái là tớ thấy vui ở phố này."],
+  ["roxy", "Ghét cái là cậu vui mà nhìn cũng đẹp."],
+  ["lina", "(Fubuki với Roxy cùng cười, rồi cùng quay mặt đi)"],
+  ["lina", "Chị Suri nói khách là ngôi sao. Roxy thì cầm đèn cho tất cả mọi người."],
+  ["lina", "Chắc giữa sân khấu chỉ sáng khi có ai đó cầm đèn cho mình."]];
 
 const en = {
   scene: {
@@ -87,6 +101,27 @@ const en = {
       ["audrey", "…we need your stage. And your crowd."],
       ["roxy", "Ugh. Fine. For the street. Not for you."],
       ["lina", "A pearl brand, a neon brand, and two people who hate each other. What could go wrong."]],
+    // ---------- C5.3 phần 3: Đoạn 7–9 ----------
+    // Đoạn 7: quay xong banner Virtual Realm
+    c5Spun: [["lina", "Wings, headphones, a cat clip. …okay, it IS really cute."], ["lina", "That's the problem."]],
+    // Đoạn 8: gương ở cánh gà
+    c5Mirror: [["lina", "Start from the hair. Suri would be proud. Or she'd fix my left curl."]],
+    c5HairNice: [["lina", "Okay. Lanterns, pearls, and hair that finally matches. I look like the night market's main character."]],   // TẠM
+    c5HairDone: [["lina", "Hair done. Dress on. Breathe."]],   // TẠM
+    c5Last: [["roxy", "Last song! Votes close when it ends!"],
+      ["lina", "(The big screen: VIRTUAL REALM 50% · LANTERN TIDE GALA 50%)"],
+      ["roxy", "(Mic off, to Lina) One spotlight left. Center stage. Your call."]],
+    c5A: [["lina", "This one's mine."], ["lina", "(The spotlight falls on Lina. Nova stays at the edge of the stage)"]],
+    c5B: [["lina", "(Lina steps back and holds out a hand to Nova) Go. It's your street."],
+      ["lina", "(Roxy switches to their old skate song. Nova freezes for a second, then glides into the center)"]],
+    c5C: [["lina", "Roxy. Get out here."],
+      ["lina", "(Roxy leaves the DJ booth and runs out. Lina pulls Nova in. Three people, one spotlight, and the whole street sings along)"]],
+    // Đoạn 9: xe đồ ăn lúc nửa đêm (câu đầu theo nhánh, rồi chung)
+    c5TruckA: [["roxy", "You won it. Gala's hanging over my stage. Weird. Not bad."], ...TRUCK_EN],
+    c5TruckB: [["nova", "You gave me the light. Why?"], ["lina", "You looked like you needed your street back."], ...TRUCK_EN],
+    c5TruckC: [["audrey", "My boss will kill me. Ne.On's boss will kill Vex. Best night of my life."], ...TRUCK_EN],
+    c5Fw: [["lina", "(Lina's phone buzzes. A message on Innex from an account with a gold badge)"],
+      ["fwk", "We were in the crowd tonight. Expect a letter."]],
   },
   // Đoạn 1: bảng Style Chart ghim trên Innex (số phiếu cố định, không tính thật; Clair chốt mục 4)
   c5ChartTag: "Port Lumi Style Chart", c5ChartMeta: "@innex.chart · this week",   // TẠM
@@ -95,7 +130,29 @@ const en = {
   c5LookTop: "NE.ON PRESENTS", c5LookName: "VIRTUAL REALM", c5LookTap: "Tap to look away",
   // Đoạn 6: chạm sân khấu khi chưa tới giờ thử âm thanh (TẠM)
   c5SoundTmr: "Roxy said tomorrow night. Not tonight.", c5SoundTime: "The soundcheck is at night, 8 to 11 PM.",
+  // C5.3 phần 3 (câu TẠM trừ chỗ lấy từ bản nháp)
+  c5GalaBoxT: "A garment bag with a pearl tag: \"For the battle night. Return after. — F\"",
+  c5VrHours: "The pearl machine runs {a}–{b}. Come back in machine hours.", c5VrTicketT: "Fubuki left a Pearl Ticket at the machine: +1",
+  c5BattleWait: "Battle night starts at 8 PM.", c5BattleLate: "The show's over for tonight. The street will be back tomorrow night.",
+  c5HairT: "Backstage mirror", c5HairNote: "Pick a hairstyle for the Gala set. Any style works.",
+  c5CrowdT: ["The street is packed. Phones up, the chart glowing on the big screen.",
+    "Nova skates out in Virtual Realm. Wings open. The crowd screams.",
+    "Lina walks out in Lantern Tide Gala. Lanterns sway. The crowd screams louder. Maybe."],
+  c5PickTtl: "Center stage", c5PickQ: "One spotlight left. Who stands in the middle?",
+  c5PickBtn: { c5A: "Step into the center", c5B: "Give it to Nova", c5C: "Pull Roxy out, all three" },
+  c5PickT: { c5A: "Gala wins the week! +500 followers, Maison Pearl sends 300 coins.", c5B: "Virtual Realm wins. +100 followers. Nova and Roxy share the stage again.",
+    c5C: "A tie! Both sets share #1. +250 followers." },
+  c5GalaBack: "Lina returns the Gala set. The hair stays.",
+  c5TruckWait: "The snack truck after the battle night. From 8 PM.",
+  c5FwPost: "We were in the crowd tonight. Expect a letter.", c5ChokeTag: "Neon after dark", c5ChokePost: "Gala girl choked?",
+  ch5Title: "Center Stage", ch5End: "End of Chapter 5",
+  ch5EndLine: "A packed street, a borrowed spotlight, two brands at war, and fries at midnight. Somewhere in town, a letter with a gold seal is being written.",
   storyMsg: {
+    c5p1: "Battle night is in two days. Three things.", c5p2: "One. Maison Pearl is lending you the Gala set again. Pick it up at the lobby locker.",
+    c5p3: "Two. Post something. Get people to vote.", c5p4: "Three. Ne.On rented a banner in MY machine. Go spin it. Know your enemy.",
+    c5n1: "Roxy's still mad, right.", c5n2: "Don't tell her I asked.",
+    c5u1: "Saw your hair on Roxy's stream.", c5u2: "Curls aren't leaning left anymore. Go get them.",
+    c5x1: "Cute stunt. Ne.On doesn't do ties.",
     c5f1: "Lina. Did you see the chart.", c5f2: "Eighty-six votes. EIGHTY-SIX.",
     c5f3: "My boss has refreshed that page all night. I know because I have too.",
     c5fAC: "Your face is on our banner. Every vote is kind of for you.",
@@ -155,12 +212,51 @@ const vi = {
       ["audrey", "…tụi tớ cần sân khấu của cậu. Với đám đông của cậu."],
       ["roxy", "Trời. Thôi được. Vì cái phố. Không phải vì cậu."],
       ["lina", "Một nhãn ngọc trai, một nhãn neon, với hai người ghét nhau. Có gì mà sai được chứ."]],
+    // ---------- C5.3 phần 3: Đoạn 7–9 ----------
+    c5Spun: [["lina", "Cánh, tai nghe, kẹp mèo. …ừ, dễ thương thật."], ["lina", "Mới chết chứ."]],
+    c5Mirror: [["lina", "Bắt đầu từ cái tóc. Chị Suri chắc sẽ tự hào. Hoặc sửa lọn bên trái của mình."]],
+    c5HairNice: [["lina", "Được. Đèn lồng, ngọc trai, với cái tóc cuối cùng cũng hợp bộ. Nhìn mình như nữ chính của chợ đêm."]],   // TẠM
+    c5HairDone: [["lina", "Tóc xong. Mặc đồ xong. Thở."]],   // TẠM
+    c5Last: [["roxy", "Bài cuối! Hết bài là khoá phiếu!"],
+      ["lina", "(Màn lớn: VIRTUAL REALM 50% · LANTERN TIDE GALA 50%)"],
+      ["roxy", "(Tắt micro, nói nhỏ với Lina) Còn một đèn rọi. Giữa sân khấu. Cậu quyết."]],
+    c5A: [["lina", "Bài này của tớ."], ["lina", "(Đèn rọi xuống Lina. Nova đứng lại ở mép sân khấu)"]],
+    c5B: [["lina", "(Lina lùi lại, chìa tay về phía Nova) Đi đi. Phố của cậu mà."],
+      ["lina", "(Roxy đổi sang bài patin cũ của hai người. Nova đứng sững một giây, rồi lướt vào giữa)"]],
+    c5C: [["lina", "Roxy. Ra đây."],
+      ["lina", "(Roxy bỏ bàn DJ chạy ra. Lina kéo Nova vào. Ba người chung một đèn rọi, cả phố hát theo)"]],
+    c5TruckA: [["roxy", "Cậu thắng rồi. Gala treo trên sân khấu tớ. Lạ ghê. Mà không tệ."], ...TRUCK_VI],
+    c5TruckB: [["nova", "Cậu nhường đèn cho tớ. Sao vậy?"], ["lina", "Nhìn cậu như đang cần lại cái phố của mình."], ...TRUCK_VI],
+    c5TruckC: [["audrey", "Sếp tớ sẽ giết tớ. Sếp Ne.On sẽ giết Vex. Đêm vui nhất đời tớ."], ...TRUCK_VI],
+    c5Fw: [["lina", "(Điện thoại Lina rung. Một tin Innex từ tài khoản lạ có huy hiệu vàng)"],
+      ["fwk", "Tối nay tụi tôi có mặt trong đám đông. Chờ thư nhé."]],
   },
   c5ChartTag: "Port Lumi Style Chart", c5ChartMeta: "@innex.chart · tuần này",   // TẠM
   c5ChartRows: ["#1 VIRTUAL REALM · Ne.On", "#2 LANTERN TIDE GALA · Maison Pearl"], c5ChartGap: "cách nhau 86 phiếu",
   c5LookTop: "NE.ON PRESENTS", c5LookName: "VIRTUAL REALM", c5LookTap: "Chạm để rời mắt khỏi màn hình",   // TẠM
   c5SoundTmr: "Roxy nói tối mai mà. Không phải tối nay.", c5SoundTime: "Thử âm thanh buổi tối, 8 tới 11 giờ đêm.",   // TẠM
+  c5GalaBoxT: "Túi đựng váy gắn thẻ ngọc trai: \"Cho đêm đối đầu. Xong nhớ trả. — F\"",
+  c5VrHours: "Máy ngọc trai chạy {a}–{b}. Quay lại trong giờ máy mở nha.", c5VrTicketT: "Fubuki để sẵn một Vé Ngọc Trai ở máy: +1",
+  c5BattleWait: "Đêm đối đầu bắt đầu lúc 8 giờ tối.", c5BattleLate: "Tối nay diễn xong rồi. Tối mai cả phố lại tụ ở đây.",
+  c5HairT: "Gương cánh gà", c5HairNote: "Chọn một kiểu tóc cho bộ Gala. Kiểu nào cũng được.",
+  c5CrowdT: ["Phố chật kín. Điện thoại giơ cao, bảng xếp hạng sáng trên màn lớn.",
+    "Nova lướt ra trong bộ Virtual Realm. Cánh xoè. Đám đông hét lên.",
+    "Lina bước ra trong bộ Lantern Tide Gala. Đèn lồng đung đưa. Đám đông hét to hơn. Chắc vậy."],
+  c5PickTtl: "Giữa sân khấu", c5PickQ: "Còn một đèn rọi. Ai đứng giữa?",
+  c5PickBtn: { c5A: "Bước ra giữa", c5B: "Nhường Nova", c5C: "Kéo Roxy ra, cả ba cùng diễn" },
+  c5PickT: { c5A: "Gala thắng bảng tuần! +500 follower, Maison Pearl gửi 300 xu.", c5B: "Virtual Realm thắng. +100 follower. Nova với Roxy lại chung sân khấu.",
+    c5C: "Hoà! Hai bộ cùng hạng 1. +250 follower." },
+  c5GalaBack: "Lina trả lại bộ Gala. Kiểu tóc thì giữ.",
+  c5TruckWait: "Xe đồ ăn sau đêm đối đầu. Từ 8 giờ tối.",
+  c5FwPost: "Tối nay tụi tôi có mặt trong đám đông. Chờ thư nhé.", c5ChokeTag: "Neon về khuya", c5ChokePost: "Cô gái Gala chùn tay à?",
+  ch5Title: "Center Stage", ch5End: "Hết Chapter 5",
+  ch5EndLine: "Một con phố chật người, một ánh đèn mượn, hai nhãn hàng giành nhau, và khoai chiên lúc nửa đêm. Đâu đó trong thị trấn, một lá thư đóng dấu vàng đang được viết.",
   storyMsg: {
+    c5p1: "Hai ngày nữa đêm đối đầu. Ba việc nha.", c5p2: "Một. Maison Pearl cho cậu mượn lại bộ Gala. Lấy ở tủ gửi đồ sảnh nha.",
+    c5p3: "Hai. Đăng gì đó đi. Kéo người ta bình chọn.", c5p4: "Ba. Ne.On thuê một banner trong máy của TỚ. Qua quay thử đi. Biết người biết ta.",
+    c5n1: "Roxy vẫn còn giận đúng không.", c5n2: "Đừng nói với nó là tớ hỏi.",
+    c5u1: "Chị thấy tóc em trên livestream của Roxy rồi.", c5u2: "Lọn xoăn hết nghiêng trái rồi đó. Lên đi em.",
+    c5x1: "Màn diễn dễ thương. Ne.On không chơi hoà.",
     c5f1: "Lina. Cậu thấy bảng xếp hạng chưa.", c5f2: "Tám mươi sáu phiếu. TÁM MƯƠI SÁU.",
     c5f3: "Sếp tớ bấm tải lại trang đó cả đêm. Tớ biết vì tớ cũng vậy.",
     c5fAC: "Mặt cậu đang nằm trên banner của tụi tớ. Phiếu nào cũng có phần cho cậu.",
@@ -234,6 +330,36 @@ const qEn = {
     steps: ["Go to the Neon stage the next night (20:00–23:00)"],
     done: "",
   },
+  c5Gala: {
+    name: "Borrowed lanterns",   // TẠM
+    think: ["The Gala set again. Lobby locker at Glassway."],   // TẠM
+    steps: ["Pick up the Gala set at the Glassway lobby locker"],
+    done: "",
+  },
+  c5Vote: {
+    name: "Get out the vote",   // TẠM
+    think: ["Post something. #GalaNight. Every vote counts."],   // TẠM
+    steps: ["Post anything on Innex"],
+    done: "",
+  },
+  c5Spin: {
+    name: "Know your enemy",   // TẠM
+    think: ["Ne.On rented a banner in Fubuki's machine. Bold."],   // TẠM
+    steps: ["Spin the Virtual Realm banner once at Glass Office"],
+    done: "",
+  },
+  c5Battle: {
+    name: "Battle night",   // TẠM
+    think: ["Tonight. Gala versus Virtual Realm. On Roxy's stage."],   // TẠM
+    steps: ["Go to the Neon stage on battle night (20:00–23:00)"],
+    done: "",
+  },
+  c5Truck: {
+    name: "Fries at midnight",   // TẠM
+    think: ["Roxy said fries are on her. The snack truck."],   // TẠM
+    steps: ["Meet everyone at the snack truck (tonight, until midnight)"],
+    done: "",
+  },
 };
 const qVi = {
   c5Chart: {
@@ -295,6 +421,36 @@ const qVi = {
     name: "Thử âm thanh",   // TẠM
     think: ["Tối mai thử âm thanh. Người của Ne.On… mình muốn coi là ai."],   // TẠM
     steps: ["Tới sân khấu Neon tối hôm sau (20:00–23:00)"],
+    done: "",
+  },
+  c5Gala: {
+    name: "Đèn lồng đi mượn",   // TẠM
+    think: ["Lại bộ Gala. Tủ gửi đồ sảnh Glassway."],   // TẠM
+    steps: ["Lấy bộ Gala ở tủ gửi đồ sảnh Glassway"],
+    done: "",
+  },
+  c5Vote: {
+    name: "Kéo phiếu",   // TẠM
+    think: ["Đăng gì đó đi. #GalaNight. Phiếu nào cũng quý."],   // TẠM
+    steps: ["Đăng một bài bất kỳ trên Innex"],
+    done: "",
+  },
+  c5Spin: {
+    name: "Biết người biết ta",   // TẠM
+    think: ["Ne.On thuê banner trong máy của Fubuki. Gan ghê."],   // TẠM
+    steps: ["Quay một lượt banner Virtual Realm ở Glass Office"],
+    done: "",
+  },
+  c5Battle: {
+    name: "Đêm đối đầu",   // TẠM
+    think: ["Tối nay. Gala đấu Virtual Realm. Trên sân khấu của Roxy."],   // TẠM
+    steps: ["Tới sân khấu Neon đêm đối đầu (20:00–23:00)"],
+    done: "",
+  },
+  c5Truck: {
+    name: "Khoai chiên lúc nửa đêm",   // TẠM
+    think: ["Roxy nói khoai chiên Roxy bao. Ra xe đồ ăn thôi."],   // TẠM
+    steps: ["Ra xe đồ ăn với mọi người (tối nay, tới nửa đêm)"],
     done: "",
   },
 };
