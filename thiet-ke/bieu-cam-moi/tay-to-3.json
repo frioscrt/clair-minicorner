@@ -1,15 +1,89 @@
 {
- "_": "Chỉnh tay tờ 3. face: false = bỏ hết nét máy (mặt tô tím, máy đọc nhầm ra mắt); bo = bỏ màu mặt game mà ảnh không có.",
- "sad": {"eyes": "buon", "mouth": "meo"},
- "crying": {"face": false, "eyes": "nhamKhoc", "mouth": "khoc", "extras": ["tears"]},
- "aboutToCry": {"eyes": "rungRung", "mouth": "run", "extras": ["tearDrop"]},
- "disappointed": {"eyes": "limDim", "mouth": "meo", "bo": ["gloom"]},
- "hurt": {"eyes": "buon", "mouth": "run", "extras": ["tearDrop"]},
- "angry": {"eyes": "gian", "mouth": "ha"},
- "irritated": {"eyes": "liec", "mouth": "cham1", "extras": ["veinS"]},
- "jealous": {"eyes": "liec", "mouth": "chu", "bo": ["gloom"]},
- "embarrassed": {"eyes": "buon", "mouth": "run", "extras": ["sweat"]},
- "flustered": {"eyes": "tron", "mouth": "run"},
- "anxious": {"face": false, "eyes": "mo", "mouth": "hoNho", "extras": ["gloom", "sweat"]},
- "scared": {"face": false, "eyes": "tron", "mouth": "ha", "extras": ["sweats"]}
+ "_": "Chỉnh tay tờ 3. face: false = bỏ hết nét máy (mặt tô tím, máy đọc nhầm ra mắt); bo = bỏ màu mặt game mà ảnh không có. cu: true = Clair chọn giữ bản cũ, không dùng ảnh.",
+ "sad": {
+  "eyes": "buon",
+  "mouth": "meo"
+ },
+ "crying": {
+  "face": false,
+  "eyes": "nhamKhoc",
+  "mouth": "khoc",
+  "extras": [
+   "tears"
+  ]
+ },
+ "aboutToCry": {
+  "cu": true,
+  "eyes": "rungRung",
+  "mouth": "run",
+  "extras": [
+   "tearDrop"
+  ]
+ },
+ "disappointed": {
+  "cu": true,
+  "eyes": "limDim",
+  "mouth": "meo",
+  "bo": [
+   "gloom"
+  ]
+ },
+ "hurt": {
+  "cu": true,
+  "eyes": "buon",
+  "mouth": "run",
+  "extras": [
+   "tearDrop"
+  ]
+ },
+ "angry": {
+  "eyes": "gianXech",
+  "mouth": "quat",
+  "sym": false,
+  "extras": [
+   "vein"
+  ]
+ },
+ "irritated": {
+  "eyes": "liec",
+  "mouth": "cham1",
+  "extras": [
+   "veinS"
+  ]
+ },
+ "jealous": {
+  "eyes": "liec",
+  "mouth": "chu",
+  "bo": [
+   "gloom"
+  ]
+ },
+ "embarrassed": {
+  "eyes": "buon",
+  "mouth": "run",
+  "extras": [
+   "sweat"
+  ]
+ },
+ "flustered": {
+  "eyes": "tron",
+  "mouth": "run"
+ },
+ "anxious": {
+  "face": false,
+  "eyes": "mo",
+  "mouth": "hoNho",
+  "extras": [
+   "gloom",
+   "sweat"
+  ]
+ },
+ "scared": {
+  "face": false,
+  "eyes": "tron",
+  "mouth": "ha",
+  "extras": [
+   "sweats"
+  ]
+ }
 }

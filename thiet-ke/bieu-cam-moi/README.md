@@ -13,7 +13,7 @@ Công cụ (`cong-cu/`), chạy theo thứ tự:
 
 `xem-dang.mjs`: xem mặt mới trong 6 dáng chụp, lúc đi, với da/mắt/tóc khác.
 
-Khoá trong `tay-to-N.json` (thêm từ tờ 2): `eyes`/`eyesL`/`eyesR`, `mouth` (mẫu vẽ tay); `face: false` bỏ hết nét máy (mặt tô màu tím/trắng, máy đọc nhầm ra mắt); `extras` dấu hiệu vẽ bằng code (tên trong `EXTRAS`) khi máy không lấy được (nằm thấp, đè tóc); `bo` bỏ màu mặt game mà ảnh không có (vd `gloom`); `sym: false` bỏ dấu hiệu máy.
+Khoá trong `tay-to-N.json` (thêm từ tờ 2): `eyes`/`eyesL`/`eyesR`, `mouth` (mẫu vẽ tay); `face: false` bỏ hết nét máy (mặt tô màu tím/trắng, máy đọc nhầm ra mắt); `extras` dấu hiệu vẽ bằng code (tên trong `EXTRAS`) khi máy không lấy được (nằm thấp, đè tóc); `bo` bỏ màu mặt game mà ảnh không có (vd `gloom`); `sym: false` bỏ dấu hiệu máy; `cu: true` không dùng ảnh, giữ bản cũ vẽ bằng code (Clair chọn).
 
 Ghi chú 09/12 (phiên 2): tờ 3, 4 tóc sáng hơn tờ 1 nên `canh.py` nới trần màu tóc (tờ 1 giữ `canh-to-1.json` cũ đã duyệt, chạy lại vẫn ra y file game). `tach.py` lấp ruột dấu hiệu bị viền bao kín (ruột tim hồng nhạt).
 

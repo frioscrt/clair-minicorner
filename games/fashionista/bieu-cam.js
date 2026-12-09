@@ -126,6 +126,8 @@ export const EYES_ANH = {
   gian: { vi: "Giận (mí xếch)", rows: ["........", "........", "........", "gg......", "ggggg...", "gWDDgggg", "UWDDDDDU", "BWDDDDDB", "BkSSSSkB", "BSSSSLSB", ".BBBBBB.", "........"] },
   liec: { vi: "Liếc ngang", same: true, rows: ["........", "........", "........", "........", "........", "gggggggg", "WWUDDWDg", "WWDDDDDB", "WWkSSSkB", ".WBBBBB.", "........", "........"] },
   tron: { vi: "Tròn trắng (hoảng)", rows: ["........", "........", "........", "........", "..gggg..", ".gggggg.", "gDWWWWDg", "DWWWWWWD", "DWWWWWWD", "BDWWWWDB", ".BDDDDB.", "..BBBB.."] },
+  gianXech: { vi: "Giận (mí xếch rõ)", rows: ["........", "........", "gg......", "Uggg....", "UWWggg..", "UWWDDggg", "BWDDDDDg", "BkDDDDkB", "BSSSSSSB", "BSSSSLSB", ".BLLLLB.", "..BBBB.."] },
+  gianMay: { vi: "Giận (mày dày đè mí)", rows: ["gg......", ".gggg...", "...ggggg", "......gg", "gggg....", "UWWgggg.", "UWWDDDgg", "BWDDDDDB", "BkDDDDkB", "BSSSSLSB", ".BLLLLB.", "..BBBB.."] },
   // tờ 4 (09/12)
   chamTrang: { vi: "Trắng dã (chấm nhỏ)", rows: ["........", "........", "........", "..gggg..", ".gggggg.", "gWWWWWWg", "DWWWWWWD", "DWWDDWWD", "DWWDDWWD", "BWWWWWWB", ".BWWWWB.", "..BBBB.."] },
   nhamTit: { vi: "Nhắm tịt (> <)", dx: -1, rows: ["..........", "..........", "..........", "..........", "gg........", "gggg......", ".ggggg....", "....gggggg", ".ggggg....", "gggg......", "gg........"] },
@@ -149,6 +151,7 @@ export const MOUTH_ANH = {
   cham1: { y: 50, rows: ["n"] },
   chu: { y: 49, dx: 1, rows: ["..n", "nn.", "..n"] },
   chayDai: { y: 48, rows: ["llllll.", "looool.", "loqqol.", ".lqqlt.", "..ll.tt", ".....tt"] },
+  quat: { y: 47, rows: [".llll.", "looool", "looool", "loqqol", ".llll."] },
   phang: { y: 50, rows: ["nnnn"] },
   hoNho: { y: 49, rows: [".ll.", "lqql", ".ll."] },
 };

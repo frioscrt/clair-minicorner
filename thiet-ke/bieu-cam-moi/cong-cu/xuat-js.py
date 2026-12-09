@@ -16,6 +16,7 @@ A = T.sheet_roles(sheet, F, da, dax)
 out = json.load(open(ra)) if os.path.exists(ra) else {}
 for n, k in enumerate(ten.split(",")):
     R = A[n]; t = tay.get(k, {})
+    if t.get("cu"): out.pop(k, None); continue      # Clair chọn giữ bản cũ (vẽ bằng code)
     def clear(b):
         for y in range(b[2], b[3] + 1):
             for x in range(b[0], b[1] + 1): R[y][x] = "."
