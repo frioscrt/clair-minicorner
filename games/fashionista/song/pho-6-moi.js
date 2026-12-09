@@ -361,7 +361,7 @@ function front(g, season) {
   const winter = season === "winter";
   pavement(g, winter);
   mapSign(g);
-  planter(g, 250, season);
+  // 8.1: chỗ chậu cây sau cổng giờ là máy gacha thường (vẽ riêng ở song/gacha-thuong-ve.js)
   curl(g, season);
   planter(g, 524, season);
   pixelPop(g, season);

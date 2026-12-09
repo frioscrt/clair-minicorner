@@ -3,6 +3,12 @@
 import { STRINGS } from "./chu.js";
 
 const en = {
+  // 8.1 máy gacha thường Lumi Capsule (mọi câu TẠM)
+  capSpin: "SPIN", capFree: "FREE", capToday: "Today", capFreeX: "Free spin ×1", capEveryMorning: "every morning", capTomorrow: "Come back tomorrow",
+  capLocked: "The machine isn't working yet.", capPityN: "Rare in {n}", capPityNow: "Next: rare!", capBuy: "Buy 1 · {p}", capBought: "Bought today {n}/{m}",
+  capOddsT: "Capsule odds", capKind: { super: "Very rare", rare: "Rare", common: "Common" }, capPityLine: "{p} spins = 1 rare guaranteed",
+  capNewLine: "Only items you don't own yet", capFreeLine: "1 free spin every day", capBuyT: "Bought {n} Spin Ticket.", capNoSpin: "No spins left. Buy a ticket?",
+  capCoins: "+{n} coins", capFallback: "You have every {k} item · coins instead",
   gaTitle: "MAISON PEARL",
   gaPityN: "Set piece in {n}",
   gaPityNow: "Next spin: set piece!",
@@ -123,6 +129,11 @@ const vi = {
   gaGotSet: "Món của set {set}: {name}!",
   gaLeave: "Rời đi",
   gaBuyT: "Đã mua {n} Vé Ngọc Trai.",
+  capSpin: "QUAY", capFree: "MIỄN PHÍ", capToday: "Hôm nay", capFreeX: "1 lượt miễn phí", capEveryMorning: "mỗi sáng", capTomorrow: "Mai quay tiếp nhé",
+  capLocked: "Máy chưa chạy.", capPityN: "Còn {n} lượt ra hiếm", capPityNow: "Lượt tới: hiếm!", capBuy: "Mua 1 · {p}", capBought: "Hôm nay mua {n}/{m}",
+  capOddsT: "Tỉ lệ viên nang", capKind: { super: "Rất hiếm", rare: "Hiếm", common: "Thường" }, capPityLine: "{p} lượt chắc ra 1 món hiếm",
+  capNewLine: "Chỉ ra món cậu chưa có", capFreeLine: "Mỗi ngày 1 lượt miễn phí", capBuyT: "Đã mua {n} Vé Viên Nang.", capNoSpin: "Hết lượt rồi. Mua vé nhé?",
+  capCoins: "+{n} xu", capFallback: "Có hết món {k} rồi · đổi thành xu",
 };
 
 for (const [L, add] of [["en", en], ["vi", vi]]) {
