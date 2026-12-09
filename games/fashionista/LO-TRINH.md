@@ -155,11 +155,11 @@ Làm xen vào lúc nào cũng được sau Chapter 1. Banner gacha set đi cùng
 
 - [ ] 6.1 Tab Thành tựu trong Trang cá nhân, khoảng 40 thành tựu chia 5 nhóm: Sưu tập (đủ bộ, đủ style, đủ ô), Thời trang (thắng đối thủ, sao chụp ảnh, đêm diễn), Cuộc sống (Maple House, thử hết thực đơn, trang trí), Bạn bè (thân thiết NPC), Làm thêm (cấp việc từng tiệm).
 - [ ] 6.2 Thưởng + danh hiệu: chọn một danh hiệu hiện dưới tên Lina ở Trang cá nhân và trên bài Innex.
-- [ ] 7.1 Khung sự kiện theo lịch trong game: sự kiện kéo dài 3–4 ngày, banner trên Innex, nhiệm vụ sự kiện riêng. **Làm tiếp sau Chương 6 (Clair chọn 09/12).** Chốt: 4 sự kiện lễ, mỗi cái 3 ngày; banner set lễ trên máy Lumi Capsule; khoảng 25 vé mỗi sự kiện; phiên đầu làm khung + Halloween; banner cắt từ tờ ref set. Chi tiết ở `VIEC-TREO.md`, mục Phương án đã chốt.
-- [ ] 7.2 Sự kiện đầu tiên gắn vào một lễ đã có trên lịch (ví dụ Halloween: Runway đề hoá trang, đòi món Dreamy).
+- [ ] 7.1 **(09/12 đã dựng khung + Halloween, chờ Clair chơi thử; xem dòng đầu mục Đang treo ở `VIEC-TREO.md`)** Khung sự kiện theo lịch trong game: sự kiện kéo dài 3–4 ngày, banner trên Innex, nhiệm vụ sự kiện riêng. **Làm tiếp sau Chương 6 (Clair chọn 09/12).** Chốt: 4 sự kiện lễ, mỗi cái 3 ngày; banner set lễ trên máy Lumi Capsule; khoảng 25 vé mỗi sự kiện; phiên đầu làm khung + Halloween; banner cắt từ tờ ref set. Chi tiết ở `VIEC-TREO.md`, mục Phương án đã chốt.
+- [ ] 7.2 **(09/12 Halloween đã làm, chờ chơi thử)** Sự kiện đầu tiên gắn vào một lễ đã có trên lịch (ví dụ Halloween: Runway đề hoá trang, đòi món Dreamy).
 - [x] 7.3 Set giới hạn mới: mỗi set một tờ ChatGPT → Claude vẽ lại bằng code, mỗi set một phiên. (08/12, PR chờ Clair gộp) Cả 8 set vẽ tay từng điểm ảnh trong một PR: Lunar Blossom, Sunny Splash, Midnight Candy, Starry Holly, Fairy Garden, Mermaid Lagoon, Autumn Forest, Snow Princess (tờ 29–36), mỗi set 9 món, nằm cuối mỗi ô trong tủ, mỗi món có trường `set`. Cách vẽ: lưới chữ trên dáng Lina (`do/pixel.js`), tự giãn theo NPC cao thấp, đi bộ, tư thế; món cầm tay có dáng tay giơ lên ngực khi đứng yên. File: `do/set/<tên-set>.js`, danh sách ở `do/set/index.js`. Chưa làm: banner sự kiện + icon set trên tờ (để 8.2), hình món cho rương/đấu giá/gacha (`icon/hinh/<ô>/<mã>.png`), chưa gắn món vào sự kiện/cách nhận (7.1, 7.2, 8.2).
 - [ ] 7.4 Sự kiện quay lại năm sau, kèm vài món mới.
-- [ ] 8.2 Banner set sự kiện (Đợt 7) trên cùng máy, chỉ mở khi có sự kiện.
+- [ ] 8.2 Banner set sự kiện (Đợt 7) trên cùng máy, chỉ mở khi có sự kiện. **(09/12 banner Midnight Candy đã có trên máy Lumi Capsule; còn 3 lễ kia.)**
 - [ ] 8.3 Mảnh từ món trùng + bảng đổi mảnh.
 - [ ] 5.6 Gắn món vào thành tựu (Đợt 6, ví dụ "thử hết thực đơn").
 - [ ] L.10 **Kệ kỷ niệm trong phòng trưng bày** (sau 6.1): cúp mỗi đối thủ đã thắng, cúp vô địch Fashion Week, bìa LUMI khi Lina thắng, bảng thành tựu; 3 ma-nơ-canh chọn được look bất kỳ trong tủ look (thay vì 3 look đầu). Cần một tờ ChatGPT. Không kéo thả đồ.

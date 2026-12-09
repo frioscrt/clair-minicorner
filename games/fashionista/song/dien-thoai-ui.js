@@ -164,8 +164,10 @@ export function makePhone(api) {
     const auc = au ? `<article class="hire auc"><div class="ph"><img class="rava" src="${esc(au.img)}" alt=""><span class="who">${esc(au.meta)}</span><span class="tagj">${esc(au.tag)}</span></div><p>${esc(au.text)}</p></article>` : "";
     const fwp = api.fwPost && api.fwPost();   // phiên 3.8: tin quán quân Fashion Week tuần gần nhất
     const fwn = fwp ? `<article class="hire auc"><div class="ph"><img class="rava" src="${esc(fwp.img)}" alt=""><span class="who">${esc(fwp.meta)}</span><span class="tagj">${esc(fwp.tag)}</span></div><p>${esc(fwp.text)}</p></article>` : "";
+    const fe = api.festPost && api.festPost();   // 7.1: sự kiện theo lịch đang chạy, ghim trên cùng
+    const fen = fe ? `<article class="hire fe"><img class="febn" src="${esc(fe.img)}" alt=""><div class="ph"><span class="who">${esc(fe.title)}</span><span class="tagj">${esc(fe.tag)}</span></div><p>${esc(fe.text)}</p><p class="muted">${esc(fe.meta)}</p><button class="btn" data-act="fest">${esc(fe.btn)}</button></article>` : "";
     return `<div class="trbox"><div class="h">${esc(tr("trendsT"))}</div><div class="trs">${trs}</div></div>
-      ${fwn}${hire}${auc}${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
+      ${fen}${fwn}${hire}${auc}${all || `<div class="hint">${esc(tr("feedNone"))}</div>`}<div class="end muted c">${esc(tr("feedEnd"))}</div>`;
   }
   // tin tuyển part-time (phiên 3.3c PR 2): ghim đầu bảng tin, chạm nút là vào cuộc trò chuyện với chủ tiệm
   function hirePost(j) {
@@ -287,6 +289,7 @@ export function makePhone(api) {
       case "close": close(); break;
       case "redeem": redeem(); break;
       case "qthink": close(); api.questThink(); break;
+      case "fest": close(); api.openFest(); break;
       case "giftAgain": gift = { code: "", busy: false, err: "", got: null }; render(); break;
       case "home": result = null; route = { app: null, tab: "feed", with: null }; render(); break;
       case "open": open(v); break;

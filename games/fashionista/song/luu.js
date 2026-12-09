@@ -39,6 +39,7 @@ import { cleanFavor, favorUsed } from "./nho-mua.js";
 import { cleanGarden } from "./vuon.js";   // L.7 vườn hoa
 import { cleanGacha, gachaUsed } from "./gacha.js";   // máy gacha đặc biệt Glass Office
 import { cleanCapsule, capsuleUsed } from "./gacha-thuong.js";   // 8.1 máy gacha thường Neon Y2K
+import { cleanFest, festUsed } from "./su-kien.js";             // 7.1 sự kiện theo lịch
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -76,6 +77,8 @@ const withFavor = (out, f) => { const v = cleanFavor(f); if (favorUsed(v)) out.f
 const withGacha = (out, g) => { const v = cleanGacha(g); if (gachaUsed(v)) out.gacha = v; return out; };
 // 09/12 (vẫn v12): capsule = máy gacha thường Neon Y2K (8.1); chỉ ghi khi đã có vé hoặc đã quay.
 const withCapsule = (out, g) => { const v = cleanCapsule(g); if (capsuleUsed(v)) out.capsule = v; return out; };
+// 09/12 (vẫn v12): fest = sự kiện theo lịch (7.1: nhiệm vụ, vé đã nhận, bảo hiểm banner set lễ); chỉ ghi khi đã gặp một sự kiện.
+const withFest = (out, f) => { const v = cleanFest(f); if (festUsed(v)) out.fest = v; return out; };
 const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.brand = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
@@ -119,6 +122,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withGarden(out, extra.garden);
   withGacha(out, extra.gacha);
   withCapsule(out, extra.capsule);
+  withFest(out, extra.fest);
   if (extra.moveKit) out.moveKit = true;   // 09/12: người chơi đã chọn set Comfy Move (bo-di-chuyen.js) ít nhất một lần, hiện nút đổi lại
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;
@@ -166,6 +170,7 @@ export function readSave(d) {
   withGarden(out, d.v >= 12 ? d.garden : null);
   withGacha(out, d.v >= 12 ? d.gacha : null);
   withCapsule(out, d.v >= 12 ? d.capsule : null);
+  withFest(out, d.v >= 12 ? d.fest : null);
   if (d.moveKit === true) out.moveKit = true;   // chỉ ghi khi có, để ván cũ đọc ra y như trước (kiem-gio.mjs)
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;
