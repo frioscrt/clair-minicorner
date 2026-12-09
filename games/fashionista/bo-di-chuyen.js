@@ -1,31 +1,28 @@
-// Set "Comfy Move" (09/12, Clair): bộ đồ mặc định để sẵn trong tủ (tab My closet), mặc vào để Lina di chuyển thoải mái hơn.
-// Chỉ chọn theo cả bộ: mặc đúng cả bộ (đúng món, đúng màu) thì Lina dùng hình đi riêng (góc thẳng, ngang phải, ngang trái);
-// đổi bất kỳ món nào hay màu món nào thì về cách đi bộ thường (di-bo.js). Tính năng tuỳ chọn: thay đồ giữa chừng (mua đồ mặc luôn,
-// thay đồ đi chụp…) thì về hoạt ảnh cũ, nút #moveKit trong index.html mặc lại cả bộ.
-// Màu da, màu mắt, màu tóc vẫn theo người chơi; tóc là tóc mặc định của Lina (dài thẳng + băng đô xanh, Clair dặn 09/12).
-// Đồ do ChatGPT thiết kế (Y2K / casual để đi làm, đi phiêu lưu), không lấy món có sẵn trong kho (Clair chốt 09/12).
+// Bộ di chuyển (09/12, Clair đổi): Lina mặc ĐỒNG PHỤC mặc định (DEFAULT_LOOK) thì đi / chạy bằng hình góc nghiêng riêng;
+// mặc đồ khác (đổi món hay đổi màu món nào) thì đi kiểu cũ (di-bo.js). Clair chọn A: chỉ đồng phục đi nghiêng.
+// Set Comfy Move cũ (đồ ChatGPT thiết kế, không có trong kho) đã bỏ: thay đồ bị khựng, nhìn kì. Ván cũ đang mặc món của set đó
+// đổi về đồng phục (noComfy). Món do/set/comfy-move.js còn giữ để ván cũ đọc được, không hiện ở đâu.
+// Màu da, màu mắt, màu tóc vẫn theo người chơi; tóc phải là tóc mặc định (dài thẳng + băng đô).
 //
-// Hình KHÔNG tự vẽ bằng code (Clair chốt 09/12): lấy tờ ref ChatGPT theo prompt
-// thiet-ke/prompt-lina-bo-di-chuyen.md, đưa qua dây chuyền thiet-ke/pixel-hoa/:
-//  - góc thẳng: các món của bộ thành món mới của set, điền vào MOVE_SET.parts (đứng yên, chụp ảnh, chấm điểm vẫn vẽ bằng drawLina);
-//  - góc nghiêng: khung đi / chạy điền vào MOVE_ART.
-// Chưa có hình thì MOVE_READY = false: thẻ set không hiện trong tủ.
+// Hình KHÔNG tự vẽ bằng code: lấy tờ ref ChatGPT theo prompt thiet-ke/prompt-lina-di-dong-phuc.md,
+// cắt bằng dụng cụ thiet-ke/bo-di-chuyen/cong-cu/, ghi vào bo-di-chuyen-hinh.js.
+// Chưa có hình đồng phục thì MOVE_READY = false: ai cũng đi kiểu cũ.
 import { ramp, H } from "./hd.js";
+import { DEFAULT_LOOK } from "./lina-hd.js";
 import { FW, PAL, KEY, WALK, RUN } from "./bo-di-chuyen-hinh.js";
 
-export const MOVE_READY = true;   // 09/12: có đủ 3 tờ ref (tham-khao/bo-di-chuyen/)
+export const MOVE_READY = true;   // 09/12: có tờ đồng phục đi bộ; tờ chạy chưa có thì chạy kiểu cũ
 
-// món của bộ (do/set/comfy-move.js, cắt từ tờ 1 ô Front)
-export const MOVE_SET = {
-  id: "comfyMove",
-  parts: {
-    hair: { id: "long" },
-    top: { id: "comfyJacket" }, bottom: { id: "comfyCargo" },
-    skirt: null, dress: null, socks: null, shoes: { id: "comfySneaker" },
-    hat: null, headband: { id: "plain" }, clip: null, bow: null, tie: null,
-    earrings: null, necklace: null, bracelet: null, glasses: null, bag: { id: "comfyBag" }, other: null, back: null,
-  },
-};
+const { skin, eye, ...UNIFORM } = DEFAULT_LOOK;
+export const MOVE_SET = { id: "uniform", parts: UNIFORM };
+
+// ván cũ: món của set Comfy Move đã bỏ → mặc lại đồng phục, giữ da, mắt, màu tóc
+export function noComfy(look) {
+  if (!look || !Object.values(look).some((p) => p && typeof p.id === "string" && p.id.startsWith("comfy"))) return look;
+  const l = JSON.parse(JSON.stringify(UNIFORM));
+  l.hair.color = look.hair?.color || l.hair.color;
+  return { skin: look.skin, eye: look.eye, ...l };
+}
 
 const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 // đang mặc đúng cả bộ chưa (màu tóc không tính, tóc chỉ so kiểu)
@@ -39,15 +36,9 @@ export function isMoveSet(look) {
   }
   return true;
 }
-// mặc cả bộ: giữ da, mắt, màu tóc của người chơi
-export function wearMoveSet(look) {
-  const l = JSON.parse(JSON.stringify(MOVE_SET.parts));
-  l.hair.color = look?.hair?.color || "#b9805a";
-  return { skin: look?.skin, eye: look?.eye, ...l };
-}
 
 // Hình đi riêng của bộ (bo-di-chuyen-hinh.js, cắt từ tờ 2, 3): 8 khung đi, 6 khung chạy, nhìn sang phải; trái soi gương.
-// Khung rộng FW = 96 (tóc bay khi chạy), giữa khung trùng giữa người đứng; index.html canh theo bề rộng hình. Nhún đã có trong khung.
+// Khung rộng FW = 128 (tóc bay khi chạy), giữa khung trùng giữa người đứng; index.html canh theo bề rộng hình. Nhún đã có trong khung.
 // Da / tóc / mắt lưu theo vai màu, tô theo look của người chơi.
 const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const PALRGB = PAL.map(hexRgb);
@@ -65,11 +56,13 @@ function frame(f) {
 }
 export const MOVE_ART = { walk: WALK.map(frame), run: RUN.map(frame) };
 
+// đang mặc đồng phục và có hình riêng cho kiểu đi này (run = chạy)
+export const ownFrames = (look, run = false) => MOVE_READY && isMoveSet(look) && (run ? RUN : WALK).length > 0;
 // khung đi của bộ cho một hướng (1 phải, -1 trái); null = chưa có hình, dùng cách đi thường
 export function moveWalk(look, dir = 1, run = false) {
-  if (!MOVE_ART || !isMoveSet(look)) return null;
+  if (!MOVE_READY || !MOVE_ART || !isMoveSet(look)) return null;
   const side = dir === -1 && MOVE_ART.left ? MOVE_ART.left : MOVE_ART, list = run ? side.run : side.walk;
-  if (!list) return null;
+  if (!list || !list.length) return null;
   const bufs = list.map((f) => f(look));
   return dir === -1 && !MOVE_ART.left ? bufs.map(flip) : bufs;
 }
