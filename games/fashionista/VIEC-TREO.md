@@ -6,6 +6,16 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+- [ ] **Vẽ lại cả 48 biểu cảm Lina bằng dây chuyền ảnh → pixel (Clair chốt 09/12).** Bộ cũ (05/12, `bieu-cam.js`) Claude tự ghép từ mảnh nhìn bảng nhỏ `tham-khao/bieu-cam.png`, mỗi mặt chỉ vài ô nên không giống. Cách làm:
+  - **Bước 0, Clair:** gửi ChatGPT 4 tờ (12 mặt/tờ, theo 4 nhóm Basic / Positive / Negative / Situational), prompt ở `thiet-ke/prompt-lina-bieu-cam-moi.md`, kèm ảnh mặt Lina hiện tại `thiet-ke/bieu-cam-moi/mat-lina-hien-tai.png` (52 × 62 ô, phóng 10 lần; vùng x 10–61, y 4–65 trên khung 72 × 144). Tờ đạt lưu ở `tham-khao/bieu-cam-moi/`.
+  - **Bước 1–3:** dây chuyền `thiet-ke/pixel-hoa/` (dọn → ép màu → xuất), cắt từng ô mặt, chọn cỡ bằng tay (`--vat 52` theo bề ngang đầu), ép màu về màu da/mắt/tóc của Lina (mắt phải đổi theo `look.eye`, da theo `SKINS`, nên lưu mắt theo vai màu như mẫu chữ trong `bieu-cam.js`: g mi, D con ngươi, S sáng… chứ không lưu màu cứng).
+  - **Bước 4:** chỉ lấy **mắt, mày, miệng, má, dấu hiệu trên đầu** từ ảnh; tóc, băng đô, khung mặt, thân vẫn vẽ bằng `drawLina`. Mắt hai bên lấy riêng từng bên (ảnh vẽ mắt không đối xứng hoàn toàn, nháy mắt, liếc ngang).
+  - **Bước 5:** chỉnh tay theo luật vẽ (viền không đen, hai chấm sáng, má hồng).
+  - **Giữ nguyên cách gọi:** vẫn `drawLina({ ...look, expr: "happy" })`, 48 tên cũ giữ nguyên để ảnh chụp đã lưu (`best[id].expr`), cảnh truyện các chương, `PHOTO_EXPR`, mặt NPC nam (`maleExpr`) và 4 tiệm không gãy. Mặt mặc định (không `expr`) giữ y cũ; muốn đổi luôn mặt mặc định thì hỏi Clair.
+  - **Kiểm:** bảng so cũ / mới / ảnh ChatGPT cho cả 48 mặt để Clair duyệt; chạy kiểm của Fashionista và 4 tiệm; một ca cố ý sai (đưa ảnh không phải mặt vào bước cắt) để chắc máy báo trượt. Mặt khi đi (`FACE_DX`) và trong 6 pose chụp ảnh cũng phải xem.
+  - **Còn chờ Clair chốt:** mấy biểu cảm bảng cũ có tay (Thinking, Touched, Adorable, Embarrassed, Sick, Sleepy, Bored): (A) chỉ mặt như bây giờ, (B) thêm tay vẽ bằng code theo khung tay của pose. Prompt đã dặn ChatGPT không vẽ tay nên chọn A hay B đều dùng được tờ.
+  - Nên chia 2 phiên: phiên 1 làm tờ 1 (Basic, 12 mặt) cho Clair duyệt cách làm; phiên 2 làm 36 mặt còn lại.
+
 - [ ] **Máy gacha đặc biệt ở Glass Office + set Lantern Tide Gala (Clair chốt 08/12).** Set gacha đặc biệt, khác 8 set thường niên. 9 món đã vẽ ở `do/set/lantern-tide-gala.js` (`kind: "special"` trong `do/set/index.js`), tờ ref `tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg`; kiểu tóc trên tờ chưa vẽ, banner + icon set để lúc làm máy. Cách mở đã chốt:
   - Một **máy gacha thứ hai đặt ở phố Glass Office**, riêng cho sự kiện gacha đặc biệt (máy thường quanh năm vẫn ở Neon Y2K, 8.1).
   - Thêm khái niệm **tháng** vào lịch (`song/lich.js`): 1 tháng = 14 ngày game (2 mùa), năm 28 ngày = 2 tháng. Máy **chỉ mở vào Chủ nhật đầu tiên của mỗi tháng**, tức mỗi 14 ngày một lần; ngày khác máy đóng (hiện ngày mở lần tới).
