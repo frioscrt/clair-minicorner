@@ -22,6 +22,13 @@
 // when: điều kiện để Lina nghĩ ra việc này (song/chuyen.js, check). side: việc phụ chạy song song với việc chính
 //   (Chapter 1: đấu lại Coco khi thua). after / afterWin / afterLose: cảnh thoại diễn ra ngay khi xong bước (chữ ở chu-chuyen.js: scene).
 // Thưởng là số tạm, chờ Clair duyệt.
+// 09/12 (Clair): NPC không tự nói khi Lina vừa tới khu. Cảnh có NPC chờ Lina chạm người đó (game vẽ dấu "!" trên đầu):
+//   quiet: bước "talk" mà chạm người đó thì chỉ diễn cảnh after, không nói câu chào thường trước.
+//   pre: cảnh diễn ngay trước khi việc của bước bắt đầu (bấm Đấu ở Runway, vào phiên đấu giá), một lần (game ghi cờ "pre_<cảnh>").
+//   Margaret (Chapter 2 Đoạn 4) đứng ở MARG_X trên phố Vintage Market trong lúc làm bước đó, chạm cô ấy = use "margaret".
+export const MARG_X = 796;
+//   owner: chủ tiệm nhỏ nói lần đầu khi Lina chạm quầy / chủ tiệm (không còn nói ngay lúc bước vào). OWNER_GO = chỗ đứng trước quầy.
+export const OWNER_GO = 740;
 export const MIRA_HOME_X = 96;   // chỗ Mira đứng trong căn hộ, cạnh cửa
 const MIRA_HOME = { npc: "mira", place: "home", x: MIRA_HOME_X };
 export const MAIN = [
@@ -52,8 +59,8 @@ export const MAIN = [
   // Đoạn 5: Lumi Runway. Thua cũng qua việc này (tối vẫn về ngủ), nhưng chapter chưa xong tới khi thắng (c1Rematch).
   { id: "c1Coco", kind: "main", lv: 1, reward: { coins: 50, fans: 30 }, when: { flag: "convo_coco1" },
     steps: [
-      { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 }, after: "c1Judges" },
-      { on: "duel", match: { rival: "coco" }, aim: { place: "runway", x: 230 }, afterWin: "c1CocoWin", afterLose: "c1CocoLose" },
+      { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 } },
+      { on: "duel", match: { rival: "coco" }, aim: { place: "runway", x: 230 }, pre: "c1Judges", afterWin: "c1CocoWin", afterLose: "c1CocoLose" },
     ] },
   // Đoạn 6: về nhà chạm giường ngủ
   { id: "c1Sleep", kind: "main", lv: 1, reward: { coins: 30, fans: 10 }, think2: { when: { flag: "lost_coco", notFlag: "beat_coco" }, key: "thinkLost" },
@@ -103,14 +110,14 @@ export const MAIN = [
     ] },
   { id: "c2Shops", kind: "main", lv: 2, reward: { coins: 80, fans: 40 },
     steps: [
-      { on: "go", match: { place: "vclothes" }, aim: { place: "vclothes" }, after: "c2Yena" },
-      { on: "go", match: { place: "vshoes" }, aim: { place: "vshoes" }, after: "c2Daizy" },
+      { on: "owner", match: { place: "vclothes" }, aim: { place: "vclothes", x: OWNER_GO }, after: "c2Yena" },
+      { on: "owner", match: { place: "vshoes" }, aim: { place: "vshoes", x: OWNER_GO }, after: "c2Daizy" },
       { on: "buy", match: { place: ["vclothes", "vshoes"] } },   // câu Lina nghĩ sau món đầu tiên = think của c2Margaret
     ] },
   // Đoạn 4: ra phố gặp Margaret (xong thì Margaret đăng Innex, Mira nhắn: TRIGGERS c2Marg) → Lumi Runway
   { id: "c2Margaret", kind: "main", lv: 2, reward: { coins: 30, fans: 20 },
     steps: [
-      { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 848 }, after: "c2Margaret" },
+      { on: "use", match: { spot: "margaret", place: "vmarket" }, aim: { place: "vmarket", x: MARG_X }, after: "c2Margaret" },
     ] },
   { id: "c2Duel", kind: "main", lv: 2, reward: { coins: 60, fans: 40 }, when: { flag: "convo_marg" },
     steps: [
@@ -126,8 +133,8 @@ export const MAIN = [
   // Đoạn 5: phiên đấu giá đầu tiên với Hazel (trả giá hay bỏ đều tính là xong)
   { id: "c2Auction", kind: "main", lv: 2, reward: { coins: 60, fans: 30 },
     steps: [
-      { on: "go", match: { place: "auction" }, aim: { place: "auction" }, after: "c2AuHall" },
-      { on: "auction", aim: { place: "auction" }, afterWin: "c2AuWin", afterLose: "c2AuLose" },
+      { on: "go", match: { place: "auction" }, aim: { place: "auction" } },
+      { on: "auction", aim: { place: "auction" }, pre: "c2AuHall", afterWin: "c2AuWin", afterLose: "c2AuLose" },
     ] },
   // Đoạn 6: Madame Rose nhận Lina làm ca chiều ở Lumi Boutique (nhận ca trong app Làm thêm / nhắn Rose)
   { id: "c2Rose", kind: "main", lv: 2, reward: { coins: 40, fans: 20 },
@@ -143,7 +150,7 @@ export const MAIN = [
   // Đoạn 9 (L.5, 08/12): lần tới sang Vintage Market, Hazel giới thiệu Wren ở sạp vải mới → ghé sạp (mua hay không tuỳ người chơi)
   { id: "c2Wren", kind: "main", lv: 2, reward: { coins: 50, fans: 30 }, when: { weekday: [1, 2, 3, 4, 5, 6] },
     steps: [
-      { on: "go", match: { place: "vmarket" }, aim: { place: "vmarket", x: 402 }, after: "c2WrenMeet" },
+      { on: "talk", match: { npc: "hazel" }, aim: { npc: "hazel" }, quiet: true, after: "c2WrenMeet" },
       { on: "go", match: { place: "wren" }, aim: { place: "vmarket", x: 402 }, after: "c2WrenIn" },
     ] },
   // ---------- Cấp 3 = Chapter 3 "Barefoot Days" (Clair duyệt thoại 08/12, bản chốt ở cot-truyen/nhap-chapter-3.md) ----------
@@ -165,8 +172,8 @@ export const MAIN = [
   // Đoạn 3: Driftwood (cô Marisol) → Sandy Toes (Kiki) → mua một món ở tiệm nào cũng được
   { id: "c3Shops", kind: "main", lv: 3, reward: { coins: 80, fans: 40 },
     steps: [
-      { on: "go", match: { place: "bclothes" }, aim: { place: "bclothes" }, after: "c3Marisol" },
-      { on: "go", match: { place: "bshoes" }, aim: { place: "bshoes" }, after: "c3Kiki" },
+      { on: "owner", match: { place: "bclothes" }, aim: { place: "bclothes", x: OWNER_GO }, after: "c3Marisol" },
+      { on: "owner", match: { place: "bshoes" }, aim: { place: "bshoes", x: OWNER_GO }, after: "c3Kiki" },
       { on: "buy", match: { place: ["bclothes", "bshoes"] }, after: "c3Bought" },
     ] },
   // Đoạn 4: quầy nước ép (Coral 9:00–18:00) → gọi một món → Coral rủ đứng quầy buổi sáng (cảnh) → nhận ca (phần 2, 08/12):
@@ -245,7 +252,7 @@ export const MAIN = [
   // Đoạn 3: Crisp & Co. (cô Ivy nói lần đầu bước vào) → mua một món (tiệm chỉ bán đồ office) → Fubuki nhắn lời nhờ Linea (TRIGGERS c4Linea)
   { id: "c4Ivy", kind: "main", lv: 4, reward: { coins: 60, fans: 30 },
     steps: [
-      { on: "go", match: { place: "gclothes" }, aim: { place: "gclothes" }, after: "c4Ivy" },
+      { on: "owner", match: { place: "gclothes" }, aim: { place: "gclothes", x: OWNER_GO }, after: "c4Ivy" },
       { on: "buy", match: { place: "gclothes" }, after: "c4Suit" },
     ] },
   // lời nhờ Linea chạy trên hộp quà nhãn hàng có sẵn (song/nhan-hang.js): đăng bài mặc ≥ 2 món office → sáng hôm sau mở tủ gửi đồ ở sảnh Glassway.
@@ -259,7 +266,7 @@ export const MAIN = [
   // Đoạn 4: vào Lumi Sparkle, chị Juno nói lần đầu (cảnh c4Juno) → nhắn chị Juno xin ca (tin tuyển Lumi Sparkle có sẵn từ cấp 4)
   { id: "c4Juno", kind: "main", lv: 4, reward: { coins: 40, fans: 20 },
     steps: [
-      { on: "go", match: { place: "shoeshop" }, aim: { place: "shoeshop" }, after: "c4Juno" },
+      { on: "owner", match: { place: "shoeshop" }, aim: { place: "shoeshop", x: OWNER_GO }, after: "c4Juno" },
       { on: "book", match: { job: "sparkle" } },
     ] },
   // ca đầu 13:00–17:00 (việc phụ, chạy song song với Shika). Đầu ca chị Juno nói luật quảng cáo (cảnh c4ShiftIn, index.html tryShift,
@@ -333,7 +340,7 @@ export const MAIN = [
   //   → Lina nghĩ theo độ hiếm viên tốt nhất (ev.win = hiếm / rất hiếm, index.html capsuleSpin)
   { id: "c5Momo", kind: "main", lv: 5, reward: { coins: 60, fans: 30 },
     steps: [
-      { on: "go", match: { place: "nclothes" }, aim: { place: "nclothes" }, after: "c5Momo" },
+      { on: "owner", match: { place: "nclothes" }, aim: { place: "nclothes", x: OWNER_GO }, after: "c5Momo" },
       { on: "buy", match: { place: "nclothes" }, after: "c5MomoBuy" },
     ] },
   { id: "c5Capsule", kind: "main", lv: 5, reward: { coins: 50, fans: 30 },
@@ -344,7 +351,7 @@ export const MAIN = [
   // Đoạn 4: vào Lumi Curl, chị Suri nói lần đầu (cảnh c5Suri) → nhắn chị Suri xin ca (tin tuyển Lumi Curl có sẵn từ cấp 5)
   { id: "c5Curl", kind: "main", lv: 5, reward: { coins: 40, fans: 20 },
     steps: [
-      { on: "go", match: { place: "salon" }, aim: { place: "salon" }, after: "c5Suri" },
+      { on: "owner", match: { place: "salon" }, aim: { place: "salon", x: OWNER_GO }, after: "c5Suri" },
       { on: "book", match: { job: "curl" } },
     ] },
   // ca đầu 14:00–18:00 (việc phụ, chạy song song với Nova). Đầu ca chị Suri nói luật (cảnh c5ShiftIn, index.html tryShift, một lần),
@@ -406,6 +413,22 @@ export const MAIN = [
       { on: "truck", aim: { place: "neon", x: 1360 } },
     ] },
 ];
+// bước đang làm (main hoặc việc phụ) chờ chạm NPC này: { quest, step } | null. Game dùng để vẽ "!" và bỏ câu chào thường (quiet).
+export function talkStep(q, npc) {
+  for (const p of [q.cur, ...(q.side || [])].filter(Boolean)) {
+    const st = questById(p.id)?.steps[p.step];
+    if (st && st.on === "talk" && st.match?.npc === npc) return { quest: p.id, step: st };
+  }
+  return null;
+}
+// cảnh pre của bước đang làm (main hoặc việc phụ) có on = type: id cảnh | null
+export function preScene(q, type) {
+  for (const p of [q.cur, ...(q.side || [])].filter(Boolean)) {
+    const st = questById(p.id)?.steps[p.step];
+    if (st && st.on === type && st.pre) return st.pre;
+  }
+  return null;
+}
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {
   if (!q || !q.cur) return null;

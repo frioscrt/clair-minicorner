@@ -231,7 +231,7 @@ const qEn = {
   c3Shops: {
     name: "Down the beach",   // TẠM
     think: ["Driftwood and Sandy Toes… Willow says I'll love them."],   // TẠM
-    steps: ["Visit Driftwood", "Visit Sandy Toes", "Buy something boho (either shop)"],
+    steps: ["Say hi at the Driftwood counter", "Say hi at the Sandy Toes counter", "Buy something boho (either shop)"],
     done: "",
   },
   c3Coral: {
@@ -317,7 +317,7 @@ const qVi = {
   c3Shops: {
     name: "Dưới bãi",
     think: ["Driftwood với Sandy Toes… Willow bảo mình sẽ mê."],
-    steps: ["Ghé Driftwood", "Ghé Sandy Toes", "Mua một món boho (tiệm nào cũng được)"],
+    steps: ["Chào chủ tiệm ở quầy Driftwood", "Chào chủ tiệm ở quầy Sandy Toes", "Mua một món boho (tiệm nào cũng được)"],
     done: "",
   },
   c3Coral: {

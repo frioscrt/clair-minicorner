@@ -66,7 +66,7 @@ function play(loseFirst) {
       if (Q.pending(q, 1, day, ok).main) q = Q.accept(q, 1, day, ok).q;
     }
   };
-  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const preSeen = new Set(), ev = (e) => { const pre = Q.preScene(q, e.type); if (pre && !preSeen.has(pre)) { preSeen.add(pre); scenes.push(pre); } s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };   // 09/12: cảnh pre diễn ngay trước việc (như prePlay trong game)
   const go = (e) => { ev(e); tick(); };
   tick();
   go({ type: "talk", npc: "mira" }); go({ type: "dress" }); go({ type: "talk", npc: "mira" });
@@ -106,7 +106,7 @@ function play2(loseFirst, pick, monday) {
   const ctx = () => ({ story: s, lv: 2, day, min, weekday, season: "spring", place, done: (id) => q.done.includes(id), doing: (id) => q.cur?.id === id, chapterDone: (n) => n === 1, hearts: () => 0 });
   const ok = (w) => S.check(w, ctx());
   const scenes = [], thinks = [];
-  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const preSeen = new Set(), ev = (e) => { const pre = Q.preScene(q, e.type); if (pre && !preSeen.has(pre)) { preSeen.add(pre); scenes.push(pre); } s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };   // 09/12: cảnh pre diễn ngay trước việc (như prePlay trong game)
   const tick = () => {
     for (let k = 0; k < 6; k++) {
       for (const t of S.dueTriggers(s, ctx())) {
@@ -138,9 +138,10 @@ function play2(loseFirst, pick, monday) {
   const mondayWait = monday ? !q.cur : null;
   if (monday) { weekday = 1; day++; tick(); }
   go({ type: "talk", npc: "hazel" });
-  go({ type: "go", place: "vclothes" }); go({ type: "buy", place: "vclothes" });   // mua ở Velvet Attic trước khi ghé Tick Tock: chưa tính
-  go({ type: "go", place: "vmarket" }); go({ type: "go", place: "vshoes" }); go({ type: "buy", place: "vshoes" });
-  go({ type: "go", place: "vmarket" });
+  go({ type: "go", place: "vclothes" }); go({ type: "owner", place: "vclothes" }); go({ type: "buy", place: "vclothes" });   // mua ở Velvet Attic trước khi ghé Tick Tock: chưa tính
+  go({ type: "go", place: "vmarket" }); go({ type: "go", place: "vshoes" }); go({ type: "owner", place: "vshoes" }); go({ type: "buy", place: "vshoes" });
+  go({ type: "go", place: "vmarket" }); const margWait = q.cur?.id === "c2Margaret" && q.cur.step === 0;   // 09/12: ra phố chưa tính, phải chạm Margaret
+  go({ type: "use", spot: "margaret", place: "vmarket" });
   go({ type: "go", place: "runway" }); go({ type: "duel", rival: "margaret", win: !loseFirst });
   if (loseFirst) { day++; tick(); go({ type: "duel", rival: "margaret", win: true }); }
   go({ type: "go", place: "auction" }); go({ type: "auction", won: true, win: true });
@@ -149,8 +150,20 @@ function play2(loseFirst, pick, monday) {
   go({ type: "shift", job: "boutique" });
   const beforeWren = Q.mainsDone(q, 2);   // L.5 Đoạn 9: chưa ghé sạp vải thì chưa hết chapter
   if (weekday === 0) { weekday = 1; day++; tick(); }
-  go({ type: "go", place: "vmarket" }); go({ type: "go", place: "wren" });
-  return { q, s, scenes, thinks, mondayWait, beforeWren, menuMsg, menuStreet, menuDone, done: Q.mainsDone(q, 2) && S.check(S.chapterOf(2).need, ctx()) };
+  go({ type: "go", place: "vmarket" }); const wrenWait = q.cur?.id === "c2Wren" && q.cur.step === 0;   // 09/12: tới chợ chưa tính, phải chạm Hazel
+  go({ type: "talk", npc: "hazel" }); go({ type: "go", place: "wren" });
+  return { q, s, scenes, thinks, mondayWait, beforeWren, margWait, wrenWait, menuMsg, menuStreet, menuDone, done: Q.mainsDone(q, 2) && S.check(S.chapterOf(2).need, ctx()) };
+}
+// ---------- 09/12 (Clair chọn A): cảnh NPC chờ Lina chạm, không tự nói khi vừa tới khu ----------
+{
+  const q0 = Q.defaultQuests();
+  eq("09/12: không bước nào còn cảnh có NPC nói ngay lúc vừa tới (go + after mà câu đầu không phải Lina)",
+    Q.MAIN.flatMap((m) => m.steps.filter((x) => x.on === "go" && x.after).map((x) => x.after)).sort(), ["c2Market", "c2WrenIn", "c4Glass", "c5Neon"]);
+  eq("09/12: giám khảo cổ vũ trước trận Coco, Hazel nói trước phiên đấu giá (pre)",
+    [Q.preScene({ ...q0, cur: { id: "c1Coco", step: 1, n: 0 } }, "duel"), Q.preScene({ ...q0, cur: { id: "c1Coco", step: 0, n: 0 } }, "duel"), Q.preScene({ ...q0, cur: { id: "c2Auction", step: 1, n: 0 } }, "auction")], ["c1Judges", null, "c2AuHall"]);
+  eq("09/12: Hazel có \"!\" ở bước gặp Wren (quiet), Rose ở bước Chapter 1; người khác thì không",
+    [Q.talkStep({ ...q0, cur: { id: "c2Wren", step: 0, n: 0 } }, "hazel")?.step.quiet, !!Q.talkStep({ ...q0, cur: { id: "lv1Rose", step: 0, n: 0 } }, "rose"), Q.talkStep({ ...q0, cur: { id: "lv1Rose", step: 0, n: 0 } }, "kai")], [true, true, null]);
+  eq("(cố ý sai) 09/12: vào Velvet Attic là cô Yena nói luôn", Q.report({ ...q0, cur: { id: "c2Shops", step: 0, n: 0 } }, { type: "go", place: "vclothes" }, 3).scenes, ["c2Yena"], true);
 }
 const C2 = play2(false, 1, false);
 eq("Chapter 2 thắng ngay: xong chapter", C2.done, true);
@@ -158,6 +171,7 @@ eq("Chapter 2 Đoạn 1: Mira nhắn ngay khi Lina nhận việc, đáp xong qua
 eq("Chapter 2 Đoạn 1: gặp Mira ngoài quán chưa tính", C2.menuStreet, 1);
 eq("Chapter 2 Đoạn 1: gọi món + ăn/uống xong thì xong việc", C2.menuDone, true);
 eq("Chapter 2: cảnh thoại đúng thứ tự", C2.scenes, ["c2Croissant", "c2Market", "c2Yena", "c2Daizy", "c2Margaret", "c2MargWin", "c2AuHall", "c2AuWin", "c2Paid", "c2WrenMeet", "c2WrenIn"]);
+eq("09/12: ra phố Vintage Market chưa tính, chạm Margaret / Hazel mới diễn cảnh", [C2.margWait, C2.wrenWait], [true, true]);
 eq("Chapter 2: xong ca đầu mà chưa ghé sạp vải Wren thì chưa hết chapter", C2.beforeWren, false);
 eq("Chapter 2: Margaret đăng bài + Mira nhắn xong", [!!S.flag(C2.s, "t_c2Marg"), !!S.flag(C2.s, "convo_marg")], [true, true]);
 eq("Chapter 2: sáng hôm ca đầu Hazel nhắn, chọn B → cờ c2B + pick", [!!S.flag(C2.s, "c2B"), S.flag(C2.s, "pick_sos"), !!S.flag(C2.s, "c2A")], [true, 2, false]);
@@ -173,7 +187,7 @@ function play3(loseFirst) {
   const ctx = () => ({ story: s, lv: 3, day, min, weekday: 2, season: "spring", place, done: (id) => q.done.includes(id), doing: (id) => q.cur?.id === id, chapterDone: (n) => n < 3, hearts: () => 0 });
   const ok = (w) => S.check(w, ctx());
   const scenes = [], msgs = [];
-  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const preSeen = new Set(), ev = (e) => { const pre = Q.preScene(q, e.type); if (pre && !preSeen.has(pre)) { preSeen.add(pre); scenes.push(pre); } s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };   // 09/12: cảnh pre diễn ngay trước việc (như prePlay trong game)
   const tick = () => {
     for (let k = 0; k < 6; k++) {
       for (const t of S.dueTriggers(s, ctx())) {
@@ -192,8 +206,9 @@ function play3(loseFirst) {
   min = 9 * 60; tick();
   go({ type: "go", place: "bbeach" });
   go({ type: "talk", npc: "willow" }); go({ type: "sit" }); go({ type: "chest" });
-  go({ type: "go", place: "bclothes" }); go({ type: "buy", place: "bclothes" });   // mua trước khi ghé Sandy Toes: chưa tính
-  go({ type: "go", place: "bbeach" }); go({ type: "go", place: "bshoes" }); go({ type: "buy", place: "bshoes" });
+  go({ type: "go", place: "bclothes" }); const ownerWait = q.cur?.id === "c3Shops" && q.cur.step === 0 && !scenes.includes("c3Marisol");   // 09/12: bước vào tiệm chưa tính
+  go({ type: "owner", place: "bclothes" }); go({ type: "buy", place: "bclothes" });   // mua trước khi ghé Sandy Toes: chưa tính
+  go({ type: "go", place: "bbeach" }); go({ type: "go", place: "bshoes" }); go({ type: "owner", place: "bshoes" }); go({ type: "buy", place: "bshoes" });
   go({ type: "go", place: "bbeach" }); go({ type: "talk", npc: "coral" });
   go({ type: "order", item: "latte", bar: "cafe" });   // gọi ở quán Mira: chưa tính
   go({ type: "order", item: "coconut", bar: "juice" });
@@ -204,12 +219,13 @@ function play3(loseFirst) {
   go({ type: "go", place: "runway" }); go({ type: "duel", rival: "sienna", win: !loseFirst });
   day++; min = 9 * 60; tick(); go({ type: "go", place: "bbeach" }); go({ type: "shift", job: "juice" });   // sáng hôm sau: ca đầu ở quầy (đang dở việc Sienna vẫn tính)
   if (loseFirst) { day++; tick(); go({ type: "duel", rival: "sienna", win: true }); }
-  return { q, s, scenes, msgs, beforeOp3, at7, shiftEarly, sideAfterBook, need: S.check(S.chapterOf(3).need, ctx()) };
+  return { q, s, scenes, msgs, beforeOp3, at7, ownerWait, shiftEarly, sideAfterBook, need: S.check(S.chapterOf(3).need, ctx()) };
 }
 const C3 = play3(false);
 eq("Chapter 3: chưa chiếu cảnh mở đầu thì chưa nghĩ việc; 7:00 nhận việc mà 9:00 mới có tin", [C3.beforeOp3, C3.at7], [null, ["c3Tired", false]]);
 eq("Chapter 3 Đoạn 1: tin đầu là Lina tự gửi, rồi Mira, Lina đáp một câu", C3.msgs, ["me!", "mira", "mira", "mira", "mira", "me", "mira", "mira", "mira"]);
 eq("Chapter 3 phần 1 + 2: cảnh thoại đúng thứ tự (ca đầu ở quầy sau khi thắng Sienna)", C3.scenes, ["c3Sat", "c3Dug", "c3Marisol", "c3Kiki", "c3Bought", "c3CoralJob", "c3Sienna", "c3SienWin", "c3Paid"]);
+eq("09/12: bước vào Driftwood chưa tính, chạm quầy cô Marisol mới nói", C3.ownerWait, true);
 eq("Chapter 3 phần 1 + 2: xong đủ 7 việc", ["c3Tired", "c3Willow", "c3Shops", "c3Coral", "c3Sienna", "c3Duel", "c3Shift"].every((id) => C3.q.done.includes(id)), true);
 eq("Chapter 3 phần 2: chưa nhận ca thì ca ở quầy chưa tính; nhận ca xong việc 'Buổi sáng ở quầy' chạy song song", [C3.shiftEarly, C3.sideAfterBook.includes("c3Shift")], [true, true]);
 eq("Chapter 3 chưa xong khi chưa có Đoạn 9 (phần 3), dù đã thắng Sienna", [!!S.flag(C3.s, "beat_sienna"), C3.need], [true, false]);
@@ -226,7 +242,7 @@ function play3end(pick, { shiftFlag = true } = {}) {
   const ctx = () => ({ story: s, lv: 3, day, min, weekday: 2, season: "spring", place, done: (id) => q.done.includes(id), doing: (id) => q.cur?.id === id, chapterDone: (n) => n < 3, hearts: () => 0 });
   const ok = (w) => S.check(w, ctx());
   const scenes = [], log = [];
-  const ev = (e) => { s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };
+  const preSeen = new Set(), ev = (e) => { const pre = Q.preScene(q, e.type); if (pre && !preSeen.has(pre)) { preSeen.add(pre); scenes.push(pre); } s = S.noteEvent(s, e, day); const r = Q.report(q, e, day); q = r.q; scenes.push(...r.scenes); };   // 09/12: cảnh pre diễn ngay trước việc (như prePlay trong game)
   const push = () => { while (s.convo) { const nx = S.convoNext(s); if (nx && nx.who === "me" && Array.isArray(nx.id)) return; const r = S.convoStep(s); s = r.story; if (r.msg) log.push(r.msg.who + ":" + r.msg.id); if (r.done) { s = S.setFlag(s, "convo_" + r.done, day); const C = S.CONVOS[r.done]; if (C.end) s = S.setFlag(s, C.end, day); ev({ type: "msg", id: r.done }); } } };
   const tick = () => { for (let k = 0; k < 6; k++) {
     for (const t of S.dueTriggers(s, ctx())) { if (t.convo && s.convo) continue; s = S.setFlag(s, "t_" + t.id, day); if (t.convo) { s = S.startConvo(s, t.convo); const pre = S.CONVOS[t.convo].pre; if (pre) log.push(...pre[1].map((x) => pre[0] + ":" + x)); push(); } }
@@ -303,7 +319,11 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   let r = Q.report({ ...q, cur: { id: "c4Juno", step: 0, n: 0 } }, { type: "go", place: "gclothes" }, 7);
   eq("C4.3 p2: vào tiệm khác không tính", r.moved, false);
   r = Q.report(r.q, { type: "go", place: "shoeshop" }, 7);
-  eq("C4.3 p2: vào Lumi Sparkle thì chị Juno nói (cảnh c4Juno)", r.scenes, ["c4Juno"]);
+  eq("09/12: vào Lumi Sparkle chưa tính, chị Juno chưa nói", [r.moved, r.scenes], [false, []]);
+  r = Q.report(r.q, { type: "owner", place: "gclothes" }, 7);
+  eq("09/12: chạm quầy tiệm khác không tính", r.moved, false);
+  r = Q.report(r.q, { type: "owner", place: "shoeshop" }, 7);
+  eq("C4.3 p2: chạm quầy Lumi Sparkle thì chị Juno nói (cảnh c4Juno)", r.scenes, ["c4Juno"]);
   r = Q.report(r.q, { type: "book", job: "boutique" }, 7);
   eq("C4.3 p2: nhận ca tiệm khác không tính", r.q.cur?.step, 1);
   r = Q.report(r.q, { type: "book", job: "sparkle" }, 7);
@@ -434,7 +454,7 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   q = { ...r.q, cur: { id: "c5Momo", step: 0, n: 0 } };
   r = Q.report(q, { type: "buy", place: "nclothes" }, 5);
   eq("C5.3: mua trước khi Momo nói lần đầu không tính", r.moved, false);
-  r = Q.report(q, { type: "go", place: "nclothes" }, 5); r = Q.report(r.q, { type: "buy", place: "boutique" }, 5);
+  r = Q.report(q, { type: "owner", place: "nclothes" }, 5); r = Q.report(r.q, { type: "buy", place: "boutique" }, 5);
   eq("C5.3: mua ở tiệm khác không tính", r.q.cur?.step, 1);
   r = Q.report(r.q, { type: "buy", place: "nclothes" }, 5);
   eq("C5.3: vào Pixel Pop, mua xong → hai cảnh Momo", [r.q.done.includes("c5Momo"), r.scenes], [true, ["c5MomoBuy"]]);
@@ -447,9 +467,10 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   const okD = (flags, done, day) => (w) => S.check(w, ctx({ story: st(flags), done: (id) => done.includes(id), ...(day ? { day } : {}) }));
   eq("C5.3 p2: quay viên nang xong thì nghĩ ra việc Lumi Curl", Q.nextMain(end, 5, okD({ op5: 1 }, end.done))?.id, "c5Curl");
   q = { ...end, cur: { id: "c5Curl", step: 0, n: 0 } };
-  r = Q.report(q, { type: "go", place: "nclothes" }, 6);
-  eq("C5.3 p2: vào tiệm khác không tính", r.moved, false);
-  r = Q.report(q, { type: "go", place: "salon" }, 6);
+  r = Q.report(q, { type: "owner", place: "nclothes" }, 6);
+  eq("C5.3 p2: chạm quầy tiệm khác không tính", r.moved, false);
+  eq("09/12: vào Lumi Curl chưa tính", Q.report(q, { type: "go", place: "salon" }, 6).moved, false);
+  r = Q.report(q, { type: "owner", place: "salon" }, 6);
   eq("C5.3 p2: vào Lumi Curl thì chị Suri nói (cảnh c5Suri)", r.scenes, ["c5Suri"]);
   r = Q.report(r.q, { type: "book", job: "sparkle" }, 6);
   eq("C5.3 p2: nhận ca tiệm khác không tính", r.q.cur?.step, 1);

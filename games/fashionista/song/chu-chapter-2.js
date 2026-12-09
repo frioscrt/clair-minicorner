@@ -139,13 +139,13 @@ const qEn = {
   c2Shops: {
     name: "Old shops, new friends",
     think: ["Velvet Attic and Tick Tock Shoes… Hazel says I have to meet them!"],   // TẠM
-    steps: ["Visit Velvet Attic", "Visit Tick Tock Shoes", "Buy one vintage piece (either shop)"],
+    steps: ["Say hi at the Velvet Attic counter", "Say hi at the Tick Tock Shoes counter", "Buy one vintage piece (either shop)"],
     done: "",
   },
   c2Margaret: {
     name: "A beret on the street",   // TẠM
     think: ["My first vintage piece! It already has a story… now I get to write what happens next."],
-    steps: ["Head back out to Vintage Market"],
+    steps: ["Meet the girl in the beret at Vintage Market"],
     done: "",
   },
   c2Duel: {
@@ -207,13 +207,13 @@ const qVi = {
   c2Shops: {
     name: "Tiệm cũ, bạn mới",
     think: ["Velvet Attic với Tick Tock Shoes… Hazel bảo nhất định phải ghé!"],
-    steps: ["Ghé Velvet Attic", "Ghé Tick Tock Shoes", "Mua một món vintage (tiệm nào cũng được)"],
+    steps: ["Chào chủ tiệm ở quầy Velvet Attic", "Chào chủ tiệm ở quầy Tick Tock Shoes", "Mua một món vintage (tiệm nào cũng được)"],
     done: "",
   },
   c2Margaret: {
     name: "Mũ nồi giữa phố",
     think: ["Món vintage đầu tiên! Nó có câu chuyện riêng rồi… giờ tới lượt mình viết tiếp."],
-    steps: ["Ra lại phố Vintage Market"],
+    steps: ["Gặp cô gái đội mũ nồi ở Vintage Market"],
     done: "",
   },
   c2Duel: {

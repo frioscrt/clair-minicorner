@@ -217,7 +217,7 @@ const qEn = {
   c4Ivy: {
     name: "Armor",   // TẠM
     think: ["Crisp & Co. Fubuki said to tell Ivy she sent me."],   // TẠM
-    steps: ["Visit Crisp & Co.", "Buy one office piece"],
+    steps: ["Say hi at the Crisp & Co. counter", "Buy one office piece"],
     done: "",
   },
   c4Linea: {
@@ -229,7 +229,7 @@ const qEn = {
   c4Juno: {
     name: "Truth, dressed up",   // TẠM
     think: ["Lumi Sparkle is Juno's shoe shop. Her job post said afternoons… let's drop by."],   // TẠM
-    steps: ["Visit Lumi Sparkle", "Message Juno for a shift"],
+    steps: ["Say hi at the Lumi Sparkle counter", "Message Juno for a shift"],
     done: "",
   },
   c4Shift: {
@@ -300,7 +300,7 @@ const qVi = {
   c4Ivy: {
     name: "Áo giáp",   // TẠM
     think: ["Crisp & Co. Fubuki dặn nói với cô Ivy là Fubuki giới thiệu."],   // TẠM
-    steps: ["Ghé Crisp & Co.", "Mua một món công sở"],
+    steps: ["Chào chủ tiệm ở quầy Crisp & Co.", "Mua một món công sở"],
     done: "",
   },
   c4Linea: {
@@ -312,7 +312,7 @@ const qVi = {
   c4Juno: {
     name: "Sự thật được trang điểm",   // TẠM
     think: ["Lumi Sparkle là tiệm giày của chị Juno. Tin tuyển ghi ca chiều… ghé thử coi."],   // TẠM
-    steps: ["Ghé Lumi Sparkle", "Nhắn chị Juno xin ca"],
+    steps: ["Chào chủ tiệm ở quầy Lumi Sparkle", "Nhắn chị Juno xin ca"],
     done: "",
   },
   c4Shift: {
