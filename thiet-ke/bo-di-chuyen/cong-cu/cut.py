@@ -3,7 +3,7 @@ import numpy as np
 from PIL import Image
 from collections import deque
 TB,TS=36,30
-def fgmask(c):
+def fgmask(c, hole=10):
     H,W,_=c.shape
     bg0=np.median(np.concatenate([c[:6].reshape(-1,3),c[-6:].reshape(-1,3)]),axis=0)
     # màu bóng dưới chân: điểm hồng nhạt nhiều nhất ở 1/8 dưới
@@ -26,7 +26,7 @@ def fgmask(c):
     fg=~bgr
     # bỏ lỗ nền kín (khe tay-người): vùng gần màu nền
     bg=np.median(c[bgr].reshape(-1,3),axis=0)
-    near=(np.abs(c-bg).sum(2)<10)&fg
+    near=(np.abs(c-bg).sum(2)<hole)&fg
     # thành phần liên thông của near, lớn > 30 px thì bỏ
     lab=np.zeros((H,W),int); n=0
     for y,x in zip(*np.nonzero(near)):
