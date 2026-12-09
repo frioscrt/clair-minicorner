@@ -1,6 +1,7 @@
 // Set "Comfy Move" (09/12, Clair): bộ đồ mặc định để sẵn trong tủ (tab My closet), mặc vào để Lina di chuyển thoải mái hơn.
 // Chỉ chọn theo cả bộ: mặc đúng cả bộ (đúng món, đúng màu) thì Lina dùng hình đi riêng (góc thẳng, ngang phải, ngang trái);
-// đổi bất kỳ món nào hay màu món nào thì về cách đi bộ thường (di-bo.js).
+// đổi bất kỳ món nào hay màu món nào thì về cách đi bộ thường (di-bo.js). Tính năng tuỳ chọn: thay đồ giữa chừng (mua đồ mặc luôn,
+// thay đồ đi chụp…) thì về hoạt ảnh cũ, nút #moveKit trong index.html mặc lại cả bộ.
 // Màu da, màu mắt, màu tóc vẫn theo người chơi; tóc là tóc mặc định của Lina (dài thẳng + băng đô xanh, Clair dặn 09/12).
 // Đồ do ChatGPT thiết kế (Y2K / casual để đi làm, đi phiêu lưu), không lấy món có sẵn trong kho (Clair chốt 09/12).
 //
