@@ -6,7 +6,7 @@ Clair chốt hướng ngày 09/12:
 1. Sợi chính: **Bộ sưu tập của Lina** (hướng A). Fashion Week có suất "nhà thiết kế mới": Lina phải diễn bằng đồ tự may, không mặc đồ nhãn nào. Mỗi khu phố góp một tay. Trận cuối là Bella. Kết mở, có móc sang Chương 7.
 2. Hai hướng còn lại không làm sợi chính, mà lồng vào làm lớp phụ: chuyện cũ của Madame Rose (Đoạn 6) và Bella chưa thua ai (Đoạn 2, Đoạn 8).
 
-## Tên Chapter
+## Tên Chapter (Clair chốt 09/12: Signature)
 
 1. **Signature** *(tớ nghiêng về cái này)*. "Chữ ký": lá thư cần chữ ký người bảo lãnh, bộ sưu tập là chữ ký của Lina, và nối với Chương 4 (cái tên không ai được sửa). Một chữ, dễ nhớ.
 2. **Made by Lina**. Nói thẳng chuyện chương: đồ do Lina làm. Rõ nhất, hơi giống nhãn dán.
@@ -448,7 +448,7 @@ Sau bảng: game chạy tiếp mãi (Phần 5, cày dài). Fashion Week từ tu�
 
 ## Các điểm cần Clair chốt
 
-1. **Tên chương**: Signature *(tớ nghiêng)* / Made by Lina / Stitch by Stitch.
+1. **Tên chương** — **Clair chốt 09/12: Signature.**
 2. **Bộ sưu tập là gì** — **Clair chốt 09/12: (a) set mới "Port Lumi", 6 món, chỉ may mới có.**
    - (a) *(tớ nghiêng)* **Set mới "Port Lumi"**, 6 món, chỉ may mới có (bản vẽ xin từ năm khu + món thứ sáu). Cần một tờ ChatGPT + một phiên vẽ tay như 7.3. Đẹp nhất, đúng "của Lina", tốn công nhất.
    - (b) Đồ Lina tự may bất kỳ từ sổ mẫu có sẵn (phải đánh dấu món nào là đồ may). Không cần vẽ mới, nhưng "bộ sưu tập" chỉ là đồ có sẵn trong kho, kém riêng.
