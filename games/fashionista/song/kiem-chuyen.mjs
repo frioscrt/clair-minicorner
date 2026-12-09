@@ -402,6 +402,48 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   const say = (k, npc) => { const st = S.setFlag(S.defaultStory(), k, 10); return S.sayIfFor(st, npc, ctx({ day: 11, story: st }))?.id ?? null; };
   eq("C4.3 p3: lần tới gặp: nhánh A Kai nhắc tấm thật, nhánh B Fubuki kể sếp la; nhánh khác thì không", [say("c4A", "kai"), say("c4B", "kai"), say("c4B", "audrey"), say("c4C", "audrey")], ["c4KaiA", null, "c4FubukiB", null]);
 }
+// ---------- C5.3 phần 1 (09/12): Đoạn 1–3 Chapter 5 ----------
+{
+  const c5 = Q.MAIN.filter((m) => m.lv === 5).map((m) => m.id);
+  eq("C5.3: thứ tự việc Chapter 5 phần 1, chỗ giữ cho phần 2 ở cuối", c5, ["c5Chart", "c5Roxy", "c5Momo", "c5Capsule", "c5Wip"]);
+  const ids = ["c5FubukiAC", "c5FubukiB", "c5Roxy"];
+  eq("C5.3: tin nhắn Fubuki, Roxy đều có mã (thêm ở cuối, mã cũ không đổi)", [ids.every((id) => S.CONVOS[id].lines.every(([, m]) => S.msgNo(m) >= 0)), S.msgNo("c4C3") < S.msgNo("c5f1")], [true, true]);
+  eq("C5.3: Lina đáp Roxy ở khung chat Roxy", [S.CONVOS.c5Roxy.with, S.CONVOS.c5Roxy.lines.filter(([w]) => w === "me").length], ["roxy", 1]);
+  const ctx = (o) => ({ ...base({ lv: 5 }), ...o });
+  const st = (g) => ({ ...S.defaultStory(), g });
+  const due = (o) => S.dueTriggers(o.story || S.defaultStory(), ctx(o)).map((t) => t.id).filter((id) => id.startsWith("c5"));
+  const doing = (x) => x === "c5Chart";
+  eq("C5.3: chưa nhận c5Chart thì Fubuki chưa nhắn", due({ doing: () => false }), []);
+  eq("C5.3: nhánh A Chương 4 → tin \"mặt cậu trên banner\"", due({ doing, story: st({ c4A: 3 }) }), ["c5ChartAC"]);
+  eq("C5.3: nhánh B Chương 4 → tin \"người mẫu khác\"", due({ doing, story: st({ c4B: 3 }) }), ["c5ChartB"]);
+  eq("C5.3: ván không có cờ Chương 4 → bản A/C", due({ doing }), ["c5ChartAC"]);
+  eq("C5.3: đã nhắn rồi thì không nhắn lại", due({ doing, story: st({ c4B: 3, t_c5ChartB: 5 }) }), []);
+  // chạy lớp tính
+  let q = { ...Q.defaultQuests(), done: Q.MAIN.filter((m) => m.lv < 5).map((m) => m.id) };
+  const ok5 = (flags) => (w) => S.check(w, ctx({ story: st(flags) }));
+  eq("C5.3: chưa chiếu cảnh mở đầu (op5) thì chưa có việc", Q.nextMain(q, 5, ok5({}))?.id ?? null, null);
+  eq("C5.3: có op5 thì nghĩ ra c5Chart", Q.nextMain(q, 5, ok5({ op5: 1 }))?.id, "c5Chart");
+  let r = Q.report({ ...q, cur: { id: "c5Chart", step: 0, n: 0 } }, { type: "msg", id: "c5FubukiAC" }, 5);
+  eq("C5.3: tin Fubuki xong chưa tính, phải đáp Roxy", r.moved, false);
+  r = Q.report(r.q, { type: "msg", id: "c5Roxy" }, 5); r = Q.report(r.q, { type: "go", place: "neon" }, 5);
+  eq("C5.3: đáp Roxy rồi tới Neon thì xong Đoạn 1, Lina nghĩ (c5Neon)", [r.q.done.includes("c5Chart"), r.scenes], [true, ["c5Neon"]]);
+  q = { ...r.q, cur: { id: "c5Roxy", step: 0, n: 0 } };
+  r = Q.report(q, { type: "talk", npc: "roxy", place: "neon" }, 5);
+  eq("C5.3: nói với Roxy thì màn LED + cảnh c5Look", [r.q.done.includes("c5Roxy"), r.scenes], [true, ["c5Look"]]);
+  q = { ...r.q, cur: { id: "c5Momo", step: 0, n: 0 } };
+  r = Q.report(q, { type: "buy", place: "nclothes" }, 5);
+  eq("C5.3: mua trước khi Momo nói lần đầu không tính", r.moved, false);
+  r = Q.report(q, { type: "go", place: "nclothes" }, 5); r = Q.report(r.q, { type: "buy", place: "boutique" }, 5);
+  eq("C5.3: mua ở tiệm khác không tính", r.q.cur?.step, 1);
+  r = Q.report(r.q, { type: "buy", place: "nclothes" }, 5);
+  eq("C5.3: vào Pixel Pop, mua xong → hai cảnh Momo", [r.q.done.includes("c5Momo"), r.scenes], [true, ["c5MomoBuy"]]);
+  const cap = (win) => Q.report({ ...r.q, cur: { id: "c5Capsule", step: 0, n: 0 } }, { type: "capsule", n: 1, win }, 5);
+  eq("C5.3: quay ra viên thường → \"Tất\", ra hiếm → \"Bốc trúng secret\"", [cap(false).scenes, cap(true).scenes], [["c5Socks"], ["c5Lucky"]]);
+  eq("(cố ý sai) C5.3: viên thường mà Lina nghĩ \"Bốc trúng secret\"", cap(false).scenes, ["c5Lucky"], true);
+  const end = cap(false).q;
+  eq("C5.3: chỗ giữ c5Wip không nhận được, Chapter 5 chưa xong", [Q.nextMain(end, 5, ok5({ op5: 1 }))?.id ?? null, Q.mainsDone(end, 5)], [null, false]);
+  eq("C5.3: ván đã qua cấp 5 thì Chapter 5 tự xong", Q.mainsDone(Q.catchUp(q, 6), 5), true);
+}
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);
 if (bad || !caught) process.exitCode = 1;

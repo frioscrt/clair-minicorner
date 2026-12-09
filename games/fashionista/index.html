@@ -84,6 +84,12 @@ button:disabled{opacity:.45;cursor:default}
 #sheet[data-reason=capsule] .card{max-width:800px;background:#fff0f6;border:6px solid #e0559a;border-radius:18px;padding:42px 14px 10px;
   box-shadow:inset 0 0 0 3px #ffc2d9,0 6px 0 rgba(90,30,70,.3)}
 #sheet[data-reason=capsule] .card::before{display:none}
+/* C5.3: màn LED lookbook Virtual Realm (Chapter 5 Đoạn 2) */
+#sheet[data-reason=lookbook] .card{max-width:620px;background:#1a1036;border:6px solid #ff6fae;border-radius:14px;padding:40px 12px 8px;cursor:pointer}
+#sheet[data-reason=lookbook] .card::before{display:none}
+#sheet[data-reason=lookbook] .ttl{--f:#ff6fae;color:#fff;left:50%;transform:translateX(-50%);top:-2px;white-space:nowrap}
+#sheet[data-reason=lookbook] canvas.lookbook{display:block;width:100%;height:auto;max-height:62dvh;object-fit:contain;image-rendering:pixelated;border-radius:6px}
+#sheet[data-reason=lookbook] .lb-tap{margin:6px 0 0;text-align:center;color:#c9b6ff;font-size:13px}
 #sheet[data-reason=capsule] .ttl{--f:#ff6fae;color:#fff;left:50%;transform:translateX(-50%);top:-2px;font-size:24px;padding:6px 24px;border-color:#a0306a;white-space:nowrap;box-shadow:inset 0 0 0 2px #ffc2d9}
 #sheet[data-reason=capsule] .ga-x{--f:#fff0f6;color:#a0306a;border-color:#a0306a}
 .cp2{display:flex;gap:10px;align-items:center}
@@ -732,6 +738,7 @@ import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HE
 import { PER_HEART, PTS, LIKES_AT, OFF_AT, GIFT_AT, MILE_FANS, TASTE, SHOP_OWNER, addPts, heartsOf, toNext, doneToday, tasteOf as giftTaste, giftPts, accepts, gift8, offAt, cut } from "./song/than.js";   // 5.3 độ thân kiểu mới
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
+import { paintLookbook, LW as LOOK_W, LH as LOOK_H } from "./song/lookbook-5.js";   // C5.3 phần 1: lookbook Virtual Realm trên màn LED sân khấu (Chapter 5 Đoạn 2)
 import { galaLook, drawGalaBack } from "./song/chup-pearl.js";   // C4.3 phần 2: buổi chụp Maison Pearl (Chapter 4 Đoạn 6)
 import { fitBgNew, shopBgNew, runwayBgNew } from "./song/phong-nho-moi.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
@@ -768,6 +775,7 @@ import "./song/chu-trong-quan.js";   // 5.1b: chữ bên trong Lumis Café
 import "./song/chu-chapter-3.js";   // C3.3: chữ Chapter 3 + quầy nước ép (nạp sau chu-mon-quan để trộn tên món)
 import "./song/chu-nho-mua.js";   // 5.4: chữ lời nhờ mua giùm
 import "./song/chu-chapter-4.js";   // C4.3: chữ Chapter 4 "Fine Print" (nạp sau chu-chapter-3)
+import "./song/chu-chapter-5.js";   // C5.3: chữ Chapter 5 "Center Stage" (nạp sau chu-chapter-4)
 import "./song/chu-doi-song.js";   // L.6: sinh nhật, quan hệ NPC, tên chỗ đứng (nạp sau chu-chapter-3)
 import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song)
 import "./song/chu-gacha.js";
@@ -1081,7 +1089,7 @@ function faceOf(npc, cv) {
 }
 const heartRow = (f) => `♥ ${heartsOf(f)}/${MAX_HEARTS}`;
 // mặt người nói trong hộp thoại: Lina, NPC, hoặc đối thủ Runway (Coco)
-const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes", ivy: "gclothes", juno: "shoes" };   // C4.3 phần 2: chị Juno (Lumi Sparkle) nói trong cảnh   // C4.3: cô Ivy, chủ Crisp & Co.   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
+const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes", ivy: "gclothes", juno: "shoes", momo: "nclothes" };   // C5.3: Momo, chủ Pixel Pop   // C4.3 phần 2: chị Juno (Lumi Sparkle) nói trong cảnh   // C4.3: cô Ivy, chủ Crisp & Co.   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
 function faceOfWho(who, cv) {
   if (who === "lina") { linaFace(cv); return; }
   if (who === "neon") { const g = cv.getContext("2d"), i = new Image(); g.clearRect(0, 0, cv.width, cv.height); i.onload = () => { g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = neonPostImg || (neonPostImg = badgeImg("#1a1030", "#ff4fd8", "N.O")); return; }   // C4.3: bài Innex của nhãn Ne.On
@@ -1117,7 +1125,7 @@ function startTalk(id, noGift = false) {
   if (!qs && !res.first && !res.again && isBirthday(id, clock.t.day)) talkLines.unshift(tr("bdLine")[id]);   // L.6: sinh nhật
   else if (!qs && !res.first && !res.again) { const m = relMention(id, NPCS.filter((n) => friends[n.id]?.met).map((n) => n.id)); const x = m && tr("relLine")[id]?.[m.other]; if (x) talkLines.push(x); }   // L.6: nhắc người quen
   qEvent({ type: "talk", npc: id, place });   // place: Chapter 2 Đoạn 1 chỉ tính lúc gặp Mira trong quán
-  if (res.first && (id === "hazel" || id === "willow" || id === "coral" || (id === "audrey" && !flag(story, "convo_c4Hi")) || id === "roxy")) sendMsg(id, "hi");   // C4.3: Fubuki đã nhắn trước (Đoạn 1) thì không gửi tin chào số   // phiên 3.4, 3.5a: gặp lần đầu thì bạn ở khu mới nhắn số điện thoại
+  if (res.first && (id === "hazel" || id === "willow" || id === "coral" || (id === "audrey" && !flag(story, "convo_c4Hi")) || (id === "roxy" && !flag(story, "convo_c5Roxy")))) sendMsg(id, "hi");   // C5.3: Roxy đã nhắn trước (Chapter 5 Đoạn 1) thì không gửi tin chào số   // C4.3: Fubuki đã nhắn trước (Đoạn 1) thì không gửi tin chào số   // phiên 3.4, 3.5a: gặp lần đầu thì bạn ở khu mới nhắn số điện thoại
   if (id === "kai" && !qs) { const k = kaiJobLine(); if (k) talkLines.push(k); }
   if (id === "hazel") hazelTrunkGift();
   $("talkHearts").textContent = heartRow(friends[id]);
@@ -1600,6 +1608,7 @@ function badgeImg(bg, fg, txt) {
 let margPostImg = null;
 let sienPostImg = null;
 let neonPostImg = null, honestPostImg = null;
+let chartPostImg = null;
 function storyPost() {
   const no = flag(story, "c4NeOn"), hc = flag(story, "c4C");   // C4.3: bài Ne.On đêm ra mắt (tối đó + hôm sau) · nhánh C: người lạ khen (hôm chọn + hôm sau)
   if (no && clock.t.day - no <= 1) {
@@ -1609,6 +1618,11 @@ function storyPost() {
   if (hc && clock.t.day - hc <= 1) {
     if (!honestPostImg) honestPostImg = badgeImg("#ffe7a8", "#8a5a3c", "♥");
     return { img: honestPostImg, tag: tr("c4HonestTag"), meta: "@just.a.reader", text: tr("c4HonestPost") };
+  }
+  // C5.3 Đoạn 1: bảng Style Chart ghim trên Innex từ sáng Fubuki nhắn tới khi hết Chapter 5 (số phiếu cố định, chỉ là cảnh truyện)
+  if ((flag(story, "t_c5ChartAC") || flag(story, "t_c5ChartB")) && !chapterDone(5)) {
+    if (!chartPostImg) chartPostImg = badgeImg("#2a1a4a", "#ffd878", "#1");
+    return { img: chartPostImg, tag: tr("c5ChartTag"), meta: tr("c5ChartMeta"), text: tr("c5ChartRows").join(" · ") + " · " + tr("c5ChartGap") };
   }
   const b = flag(story, "c3B") && flag(story, "c3Night");   // C3.3 Đoạn 7 nhánh B: bài Sienna ghim tối hôm đó và hôm sau
   if (b && clock.t.day - b <= 1) {
@@ -3327,7 +3341,8 @@ function sheet(html, reason) {
   $("sheetCard").innerHTML = html; $("sheetCard").scrollTop = 0; $("sheet").hidden = false; $("sheet").dataset.reason = reason;
   clock.hold("sheet");
 }
-function closeSheet() { if (!$("sheet").hidden) sfx("close"); $("sheet").hidden = true; clock.release("sheet"); if (pearlOpen) { pearlOpen = false; pearlDone(); } levelSoon(); }   // C4.3: đóng ảnh Maison Pearl (nút hay chạm ra ngoài) thì Kai nói rồi trả bộ Gala
+let lookThen = null;   // C5.3: đóng màn lookbook (chạm màn hay chạm ra ngoài) thì Lina nghĩ tiếp
+function closeSheet() { if (!$("sheet").hidden) sfx("close"); $("sheet").hidden = true; clock.release("sheet"); if (pearlOpen) { pearlOpen = false; pearlDone(); } if (lookThen) { const f = lookThen; lookThen = null; f(); } levelSoon(); }   // C4.3: đóng ảnh Maison Pearl (nút hay chạm ra ngoài) thì Kai nói rồi trả bộ Gala
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet") && $("sheet").dataset.reason !== "life") closeSheet(); });   // L.2: bảng lựa chọn chuyện đời thường phải chọn
 function openMenu() {
   let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
@@ -3636,7 +3651,8 @@ function qEvent(ev) {
     const r = report(quests, i ? { type: "go", place } : ev, clock.t.day);
     for (const sc of r.scenes || []) {   // cảnh thoại sau bước (Mira xem đồ, giám khảo, Coco…); khách trong nhà đứng lại tới hết cảnh
       if (g0 && !guestAt(r.q, place)) guestStay = g0;
-      qQueue.push(() => playScene(sc, SCENE_GIFT[sc] ? () => sceneGift(sc) : SCENE_THEN[sc]));
+      const sc2 = SCENE_ALT[sc]?.() || sc, run = () => playScene(sc2, SCENE_GIFT[sc2] ? () => sceneGift(sc2) : SCENE_THEN[sc2]);
+      qQueue.push(SCENE_PRE[sc] ? () => SCENE_PRE[sc](run) : run);
     }
     if (!r.moved) break;
     moved = true; quests = r.q;
@@ -3657,6 +3673,20 @@ function qEvent(ev) {
 const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2CroissantT" }, c3Paid: { items: { coconut: 1 }, toast: "c3CoconutT" }, c3WreathGift: { items: { wreath: 1 }, toast: "c3WreathT" } };
 // cảnh nối cảnh (C4.3 Đoạn 8: Fubuki nói về mảnh xong thì điện thoại cả sảnh rung, bài Ne.On)
 const SCENE_THEN = { c4Shards: () => c4NeOn() };
+// C5.3: cảnh đổi theo lúc diễn (Đoạn 2: Lina đang mặc ≥ 2 món y2k thì Roxy nói câu khác) · màn chiếu trước cảnh (màn LED lookbook)
+const y2kWorn = () => wornItems(look, CATALOG).filter((it) => it.slot !== "hair" && it.styles.includes("y2k")).length;
+const SCENE_ALT = { c5Look: () => (y2kWorn() >= 2 ? "c5LookY" : null) };
+const SCENE_PRE = { c5Look: (then) => playLookbook(then) };
+// Chapter 5 Đoạn 2: màn LED trên đầu sân khấu chiếu lookbook Virtual Realm (song/lookbook-5.js), chạm (sau 1,5 giây) để Lina rời mắt
+function playLookbook(then) {
+  sheet(`<div class="ttl px">${tr("c5LookName")}</div><canvas class="lookbook" width="${LOOK_W}" height="${LOOK_H}"></canvas><p class="lb-tap">${tr("c5LookTap")}</p>`, "lookbook");
+  const c = $("sheetCard"), cv = c.querySelector("canvas"), g = cv.getContext("2d"), t0 = performance.now(), txt = { top: tr("c5LookTop"), name: tr("c5LookName") };
+  let live = true;
+  const step = (now) => { if (!live || $("sheet").dataset.reason !== "lookbook") return; paintLookbook(g, now - t0, txt); requestAnimationFrame(step); };
+  requestAnimationFrame(step); react("surprised", 2500); sfx("notify");
+  lookThen = () => { live = false; then(); };
+  c.onclick = () => { if (performance.now() - t0 >= 1500) closeSheet(); };
+}
 function c4NeOn() {
   story = setFlag(story, "c4NeOn", clock.t.day); persist(); phone.refresh();
   sfx("notify"); react("surprised", 2500);
@@ -3752,7 +3782,8 @@ function convoEnd(id, who) {
   if (C2_HEARTS[C.end]) c2Choice(C.end);
   if (C4_PICK[C.end]) c4Choice(C.end);   // C4.3 Đoạn 7: được/mất theo lựa chọn
   if (id === "c4Linea") c4LineaAsk();   // C4.3 Đoạn 3: lời nhờ đầu tiên của nhãn hàng đến từ truyện
-  if (id === "c4Pearl" && !story.convo) { story = startConvo(story, "c4Kai"); phone.refresh(); }   // C4.3 Đoạn 6: Fubuki nhắn xong thì câu Lina rủ Kai chờ sẵn ở khung chat Kai
+  if (id === "c4Pearl" && !story.convo) { story = startConvo(story, "c4Kai"); phone.refresh(); }
+  if ((id === "c5FubukiAC" || id === "c5FubukiB") && !story.convo) story = startConvo(story, "c5Roxy");   // C5.3 Đoạn 1: Fubuki nhắn xong thì Roxy nhắn ngay (convoPush đẩy tiếp tin Roxy)   // C4.3 Đoạn 6: Fubuki nhắn xong thì câu Lina rủ Kai chờ sẵn ở khung chat Kai
   qEvent({ type: "msg", id, who });
   // Mira vừa chỉ cách tìm việc: câu nhận ca ở quán Mira chờ sẵn ngay trong khung chat (không đợi nhịp sau, kẻo nút xin ca thường hiện trước)
   if (id === "income" && !story.convo && !flag(story, "c1Booked")) { story = setFlag(startConvo(story, "book"), "t_c1Book", day); phone.refresh(); }
@@ -5074,7 +5105,7 @@ function capsuleSpin(n, rnd = Math.random) {
     capsule = r.g; owned = r.owned; coins = r.coins; got.push(r.loot);
   }
   showCoins(); persist();
-  qEvent({ type: "capsule", n: got.length });
+  qEvent({ type: "capsule", n: got.length, win: got.some((l) => l.rarity !== "common") });   // C5.3 Đoạn 3: win = có viên hiếm / rất hiếm (Lina nghĩ "Bốc trúng secret")
   capBusy = true;
   sheet(`<div class="ttl px">♥ LUMI CAPSULE ♥</div><div class="cp-stage"><div class="cp-spinc"></div><button class="ga-skip" data-skip>${tr("gaSkip")} ▸▸</button></div>`, "capsule");
   const kinds = got.map((l) => l.rarity), c = $("sheetCard"), t0 = performance.now();

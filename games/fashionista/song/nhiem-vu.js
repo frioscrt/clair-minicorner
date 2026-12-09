@@ -314,6 +314,35 @@ export const MAIN = [
     steps: [
       { on: "talk", match: { npc: "audrey" }, aim: { npc: "audrey" } },
     ] },
+  // ---------- C5.3 phần 1 (09/12): Đoạn 1–3 Chapter 5 "Center Stage" (cot-truyen/nhap-chapter-5.md) ----------
+  // Đoạn 1: sáng hôm sau cảnh mở đầu (cờ op5) Lina nghĩ "Cấp 5" → Innex ghim bảng Style Chart, Fubuki nhắn (TRIGGERS c5Chart),
+  //   rồi Roxy nhắn như người lạ (index.html convoEnd mở c5Roxy), Lina chạm "Còn là của cậu?" → tới Neon Y2K
+  { id: "c5Chart", kind: "main", lv: 5, reward: { coins: 30, fans: 20 }, when: { flag: "op5" },
+    steps: [
+      { on: "msg", match: { id: "c5Roxy" } },
+      { on: "go", match: { place: "neon" }, aim: { place: "neon", x: 1156 }, after: "c5Neon" },
+    ] },
+  // Đoạn 2: gặp Roxy ở chỗ lịch có sẵn (buồng chụp, xe đồ ăn, sân khấu); lời gặp lần đầu thay lời chào thường.
+  //   Nói xong: màn LED chiếu lookbook Virtual Realm (index.html SCENE_PRE), Lina nghĩ, Roxy bảo qua Pixel Pop
+  //   (đang mặc ≥ 2 món y2k thì câu cuối khác: SCENE_ALT)
+  { id: "c5Roxy", kind: "main", lv: 5, reward: { coins: 50, fans: 30 },
+    steps: [
+      { on: "talk", match: { npc: "roxy" }, aim: { npc: "roxy" }, after: "c5Look" },
+    ] },
+  // Đoạn 3: Pixel Pop (Momo nói lần đầu bước vào) → mua một món (Momo nhắc máy viên nang) → quay một lượt máy viên nang ngoài phố
+  //   → Lina nghĩ theo độ hiếm viên tốt nhất (ev.win = hiếm / rất hiếm, index.html capsuleSpin)
+  { id: "c5Momo", kind: "main", lv: 5, reward: { coins: 60, fans: 30 },
+    steps: [
+      { on: "go", match: { place: "nclothes" }, aim: { place: "nclothes" }, after: "c5Momo" },
+      { on: "buy", match: { place: "nclothes" }, after: "c5MomoBuy" },
+    ] },
+  { id: "c5Capsule", kind: "main", lv: 5, reward: { coins: 50, fans: 30 },
+    steps: [
+      { on: "capsule", aim: { place: "neon", x: 276 }, afterWin: "c5Lucky", afterLose: "c5Socks" },
+    ] },
+  // Chỗ giữ cho phần 2–3 (Lumi Curl, Nova, Vex, đêm đối đầu, xe đồ ăn). Không bao giờ nhận được, nên Chapter 5 chưa xong và
+  // Lina dừng ở cấp 5 sau Đoạn 3; ván đã lên cấp 6 thì lúc nạp tự tính xong (catchUp). Phần 2 dời việc này xuống cuối.
+  { id: "c5Wip", kind: "main", lv: 5, reward: { coins: 0, fans: 0 }, when: { flag: "c5Part2" }, steps: [{ on: "never" }] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {
