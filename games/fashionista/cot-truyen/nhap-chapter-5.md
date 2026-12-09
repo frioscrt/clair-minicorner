@@ -18,7 +18,7 @@ Bảng: **Chapter 5: Center Stage** (bản VI để nguyên tiếng Anh, không 
 
 Lina lên cấp 5, Style Star. Sáng đó bảng xếp hạng Innex "Style Chart" đứng đầu là hai bộ: **Virtual Realm** của Ne.On và **Lantern Tide Gala** của Maison Pearl, cách nhau chưa tới một trăm phiếu. Fubuki nhắn hoảng loạn. Một người lạ cũng nhắn: Roxy, DJ của phố Neon Y2K, rủ Lina qua xem phố "trước khi nó đổi chủ".
 
-Ở Neon Y2K, tường nào cũng dán quảng cáo Ne.On. Roxy kể Ne.On muốn lấy sân khấu TONIGHT, chỗ cả phố tụ tập mỗi đêm diễn, làm nơi trình diễn Virtual Realm mỗi tối cho bảng xếp hạng. Lina ghé Pixel Pop của Momo, quay thử máy viên nang ngoài phố, rồi nhận ca ở Lumi Curl với chị Suri, người dạy "thợ giỏi làm khách thành ngôi sao, không phải kiểu tóc". Nova, nữ hoàng patin và đối thủ khu, thách đấu đề Ngày hội thể thao. Thắng xong mới biết Nova là gương mặt của Virtual Realm, và hồi trước Nova với Roxy từng là một cặp trên chính sân khấu này.
+Ở Neon Y2K, tường nào cũng dán quảng cáo Ne.On. Roxy kể Ne.On muốn lấy sân khấu TONIGHT, chỗ cả phố tụ tập mỗi đêm diễn, làm nơi trình diễn Virtual Realm mỗi tối cho bảng xếp hạng. Trên màn LED của Ne.On, lookbook Virtual Realm chạy lặp, và Lina đứng sững trước kiểu tóc hai bím xoăn: bỏ tóc ra thì bộ đồ chỉ là cái áo có cánh, có tóc vào là cả một thế giới. Lần đầu Lina thấy mình toàn phối đồ "từ cổ trở xuống". Lina ghé Pixel Pop của Momo, quay thử máy viên nang ngoài phố, rồi tự tìm tới Lumi Curl xin làm ca với chị Suri để học tạo mẫu tóc. Chị Suri dạy "khách là ngôi sao, không phải kiểu tóc". Nova, nữ hoàng patin và đối thủ khu, thách đấu đề Ngày hội thể thao. Thắng xong mới biết Nova là gương mặt của Virtual Realm, và hồi trước Nova với Roxy từng là một cặp trên chính sân khấu này.
 
 Vex, giám đốc sáng tạo của Ne.On, xuất hiện ở buổi thử âm thanh với một đề nghị: một **đêm đối đầu** Gala với Virtual Realm trên sân khấu TONIGHT, khán giả bình chọn trực tiếp. Fubuki nhận lời thay Maison Pearl, buộc phải làm chung với Roxy, người cô vốn không ưa. Lina chuẩn bị: mượn lại bộ Gala, đăng bài kêu gọi bình chọn, và qua Glass Office quay thử banner Virtual Realm mà Ne.On vừa thuê chỗ trong máy của Fubuki. Đêm đối đầu, tới bài cuối, phiếu bằng nhau, và chỉ một người được đứng giữa ánh đèn: Lina chọn, cách nào cũng mất. Sáng hôm sau sân khấu vẫn là của phố. Cuối chương, cả bọn ăn khoai chiên ở xe đồ ăn lúc nửa đêm, và Lina hiểu sân khấu chỉ sáng khi có người cầm đèn cho nhau.
 
@@ -103,6 +103,19 @@ Roxy (thay lời gặp lần đầu):
   Roxy: Vì đám đông có sẵn ở đây rồi. Lượt xem miễn phí, phiếu bầu miễn phí.
 - Roxy: And because Maison Pearl got your face. They need a fight.
   Roxy: Mà còn vì Maison Pearl có mặt cậu. Họ cần một trận để đánh.
+Màn LED to trên đầu sân khấu đổi hình: **đoạn phim lookbook Virtual Realm** của Ne.On chạy lặp (vẽ từ tờ 40). Người mẫu đội kính che mắt, không thấy mặt *(là Nova, lộ ra ở Đoạn 5)*. Cánh xoè, tai nghe phát sáng, rồi máy quay đi chậm quanh **kiểu tóc hai bím xoăn**: hai lọn sóng dài, nơ, kẹp mèo, ánh tím chạy dọc từng lọn.
+
+Lina nghĩ (nhìn màn hình):
+- Wait. Look at that hair.
+  Khoan. Nhìn cái tóc kìa.
+- Take the hair away and it's a nice jacket with wings. With the hair, it's a whole other world.
+  Bỏ tóc ra thì chỉ là cái áo khoác có cánh. Có tóc vào là thành nguyên một thế giới khác.
+- I've been dressing from the neck down this whole time.
+  Từ trước tới giờ mình toàn phối đồ từ cổ trở xuống.
+
+Roxy (thấy Lina đứng nhìn):
+- Roxy: Yeah, yeah. It's gorgeous. That's the annoying part.
+  Roxy: Ừ, ừ. Đẹp. Bực ở chỗ đó đó.
 - Roxy: Anyway. You can't fight in office clothes. Go see Momo at Pixel Pop.
   Roxy: Thôi. Đồ công sở thì đánh đấm gì. Qua Pixel Pop gặp Momo đi.
 
@@ -117,6 +130,10 @@ Momo (lần đầu vào Pixel Pop, lời riêng thay câu quầy thường):
   Momo: Roxy gửi qua hả? Chào mừng tới năm 2000! *(gần câu có sẵn)*
 - Momo: Everyone wants the Virtual Realm twin waves this week. Half my customers bring the same photo.
   Momo: Tuần này ai cũng muốn kiểu tóc hai bím Virtual Realm. Nửa số khách mang cùng một tấm ảnh.
+- Lina: Me too, honestly. Who even does hair like that?
+  Lina: Nói thật tớ cũng muốn. Ai làm được cái tóc đó vậy?
+- Momo: Ne.On's stylist, behind three locked doors. But Suri at Lumi Curl gets pretty close.
+  Momo: Thợ của Ne.On, giấu sau ba lớp cửa. Mà chị Suri ở Lumi Curl làm cũng gần giống lắm.
 - Momo: I sell butterfly clips. Ne.On sells a dream. Hard to compete.
   Momo: Tớ bán kẹp bướm. Ne.On bán giấc mơ. Khó đua lắm.
 
@@ -136,15 +153,25 @@ Quay xong, Lina nghĩ (theo độ hiếm viên nang):
 
 *(Chỉ giữ câu lóng ở bản VI; bản EN dịch nghĩa.)*
 
+Rồi Lina nghĩ (cả hai trường hợp):
+- Lumi Curl is right on this street. …I'm just going to look.
+  Lumi Curl nằm ngay phố này. …Mình ghé coi thôi.
+
 ## Đoạn 4 · Lumi Curl (chị Suri)
 
-Tin tuyển của Lumi Curl ghim trên Innex từ cấp 5 *(có sẵn)*. Lina ghé salon.
+Lina tự tìm tới salon (bước: **Vào Lumi Curl gặp chị Suri**). Tin tuyển của Lumi Curl ghim trên Innex từ cấp 5 *(có sẵn)* giờ thành cái cớ.
 
 Chị Suri (ở quầy, lần đầu có lời riêng). Suri xưng chị, gọi em:
 - Suri: You're the Gala girl? Sit, sit. Your ends are dry, by the way.
   Suri: Em là cô gái Gala hả? Ngồi đi, ngồi đi. Mà ngọn tóc em khô quá nha.
-- Suri: I need hands in the afternoon. Everyone wants twin waves this week.
-  Suri: Chị cần thêm tay buổi chiều. Tuần này ai cũng đòi hai bím xoăn.
+- Lina: Suri, the twin waves on the Ne.On screen. Can you really do that?
+  Lina: Chị Suri, cái tóc hai bím trên màn hình Ne.On đó. Chị làm được thật hả?
+- Suri: Close enough. Twelve heads a day this week.
+  Suri: Gần giống. Tuần này ngày mười hai đầu.
+- Lina: I want to learn. Not just that one. How hair changes a whole look.
+  Lina: Em muốn học. Không chỉ kiểu đó. Học sao mà cái tóc đổi được cả bộ đồ.
+- Suri: Then don't sit in the chair. Stand behind it. I need hands in the afternoon.
+  Suri: Vậy đừng ngồi ghế. Đứng sau ghế. Chị đang cần thêm tay buổi chiều.
 
 Bước: **Nhắn chị Suri xin ca** → **Làm ca đầu ở Lumi Curl** (14:00–18:00, ca và cách chơi đang có: làm tóc giống ảnh khách mang tới).
 
@@ -156,9 +183,17 @@ Bước: **Nhắn chị Suri xin ca** → **Làm ca đầu ở Lumi Curl** (14:0
 - Suri: Especially then. Make the photo fit them, not them fit the photo.
   Suri: Càng phải vậy. Làm cho tấm ảnh hợp với họ, chứ không bắt họ thành tấm ảnh.
 
-Tan ca, Lina nghĩ:
+Tan ca, Suri:
+- Suri: Not bad for day one. Your curls lean left, though.
+  Suri: Ngày đầu vậy là được. Mà lọn xoăn của em toàn nghiêng bên trái.
+- Suri: Come back any afternoon. Hair takes a hundred heads, not one.
+  Suri: Chiều nào rảnh thì qua. Tóc phải làm cả trăm đầu mới lên tay, một đầu chưa đủ.
+
+Lina nghĩ:
 - Twelve twin waves today. And none of them looked the same. Good.
   Hôm nay mười hai cái đầu hai bím. Mà không cái nào giống cái nào. Tốt.
+- Next time I pick a look, I'm starting from the hair.
+  Lần sau phối đồ, mình bắt đầu từ cái tóc.
 
 ## Đoạn 5 · Nova
 
@@ -362,11 +397,13 @@ Tấm bảng cuối: **End of Chapter 5** / **Hết Chapter 5**, kèm một dòn
 8. **Xe đồ ăn Neon**: ai đứng xe (NPC mới hay để không ai, chạm xe là gọi món)? Thực đơn 2–3 món (tớ gợi ý khoai chiên, bánh waffle cầu vồng, soda neon), buff chốt lúc làm.
 9. **Móc Chương 6**: tin Innex từ Fashion Week ở cuối chương. Giữ, hay để móc nằm ở cảnh mở đầu Chương 6?
 10. Lóng dùng: "Chưa đủ wow" (Vex), "Bốc trúng secret" (Lina, lúc quay viên nang). Giữ hay đổi?
-11. **L.9 thẻ Innex** (tin đồn quanh Nova / Roxy) không gộp vào truyện chính; để thẻ đời thường mở sau Chương 5, nhắc cờ `c5A/B/C`.
+11. **Tóc Virtual Realm** (Clair thêm 09/12): Lina thấy kiểu tóc hai bím trên lookbook Ne.On (Đoạn 2) nên tự tìm tới Lumi Curl học tạo mẫu tóc (Đoạn 3–4). Muốn thêm một chỗ trả công không: tới đêm đối đầu (Đoạn 8) **Lina tự làm tóc cho mình** hợp bộ Gala bằng cái học ở salon (thêm một bước nhỏ trước khi lên sân khấu, có câu chị Suri nhắn "lọn xoăn hết nghiêng trái rồi đó")? Tớ nghiêng **có**, nhẹ, không thêm luật mới.
+12. **L.9 thẻ Innex** (tin đồn quanh Nova / Roxy) không gộp vào truyện chính; để thẻ đời thường mở sau Chương 5, nhắc cờ `c5A/B/C`.
 
 ## Chỗ cần sửa lúc dựng (C5.3, cho phiên làm code)
 
 - **Cần làm trước:** 8.1 máy gacha thường trên phố Neon (Đoạn 3); cảnh mở đầu C5.2 cần tờ ChatGPT mới (cảnh đêm Neon, Vex, bảng xếp hạng).
+- **Lookbook Virtual Realm trên màn LED sân khấu** (Đoạn 2): màn LED có sẵn trên đầu sân khấu chạy đoạn phim người mẫu đội kính che mắt mặc Virtual Realm, máy quay lượn quanh tóc `vrTwin`. Vẽ bằng dáng + đồ có sẵn (`do/set/virtual-realm.js`); sau Chương 5 màn LED vẫn chiếu lookbook (hoặc theo nhánh banner).
 - **Roxy:** tin Innex người lạ thay `msgHi.roxy`; lời gặp lần đầu nhường cho cảnh Đoạn 2. Trước Đoạn 2 Roxy vẫn đứng theo lịch (chỉ cần chạm được).
 - **Momo, Suri:** lời riêng lần đầu (Momo ở quầy Pixel Pop, Suri ở quầy + câu đầu ca đầu).
 - **Nova:** dạng khách `guest` ở sảnh Runway / quanh sân khấu tối có đêm diễn; thêm Nova vào danh bạ (`PEOPLE`) từ Đoạn 7; nhánh B thêm dòng lịch có điều kiện (lướt cạnh sân khấu tối có đêm diễn).
