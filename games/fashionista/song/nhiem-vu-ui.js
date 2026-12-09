@@ -199,7 +199,9 @@ export function questAppView(d, tr, fabricName, itemHTML = () => "") {
   const daily = d.daily.length ? `<div class="qsec">${esc(tr("qDaily"))}</div>${d.daily.map(card).join("")}` : "";
   const streak = d.streak.show ? `<div class="qsec">${esc(tr("qStreakT"))}</div><div class="qstreak">${Array.from({ length: d.streak.all }, (_, i) => qic(i < d.streak.cells ? "heart" : "heartO")).join("")}${qic("gift7")}</div><p class="muted">${esc(tr("qStreakP"))}</p>` : "";
   const fav = d.favor ? `<div class="qsec">${qic("heart")} ${esc(d.favor)}</div>` : "";   // 5.4: lời nhờ mua giùm đang mở
-  const none = !offer && !main && !daily && !fav ? `<div class="hint c">${esc(tr("qNone"))}</div>` : "";
+  // 09/12: giữa hai chapter (chapter mới chờ tới sáng mai, hoặc còn thiếu follower): nói rõ thay vì để trống
+  const next = !main && d.next ? `<div class="qcard qnext"><div class="qct">${qic("star")}<b>${esc(d.next.name)}</b></div><p class="muted">${esc(d.next.text)}</p></div>` : "";
+  const none = !offer && !main && !next && !daily && !fav ? `<div class="hint c">${esc(tr("qNone"))}</div>` : "";
   const save = d.save ? `<div class="qsec">${qic("bag")} ${esc(d.save)}</div>` : "";   // L.4: để dành mua nhà (Chapter 2)
-  return `<div class="ppad qapp">${offer}${main}${fav}${save}${daily}${none}${streak}</div>`;
+  return `<div class="ppad qapp">${offer}${main}${next}${fav}${save}${daily}${none}${streak}</div>`;
 }

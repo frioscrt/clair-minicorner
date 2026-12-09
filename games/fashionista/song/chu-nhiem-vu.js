@@ -15,6 +15,11 @@ const en = {
   qBonusThink: ["Port Lumi feels like home already.", "I've been to so many places here… I deserve a little treat!"],
   qDailyHi: ["A brand new day in Port Lumi! What should I do today…", "Good morning, Port Lumi! Let's see…"],
   qMapHere: "Quest", qGoMap: "Open the map", qOut: "Head outside", qNobody: "nobody around right now",
+  // 09/12: giữa hai chapter (không dịch chữ Chapter)
+  npcBusy: "{name} is waiting for you to: {step}",
+  gapName: "Chapter {n}", gapDay: "Chapter {n} starts tomorrow morning. Finish today's quests, then go home and sleep.",
+  gapDayLine: "Chapter {n} starts tomorrow · sleep when you're done", gapFans: "Chapter {n} unlocks at the next level: {f} more followers to go. Today's quests, posts and Runway wins all bring followers.",
+  gapFansLine: "{f} more followers to unlock Chapter {n}", lvChTomorrow: "Chapter {n} starts tomorrow morning. Go home and sleep when you're ready!",
   qText: {
     // Chapter 1 "Hello, Port Lumi" (Clair duyệt 07/12). talk: chuỗi = NPC nói; ["lina", "…"] = Lina nói (mặt Lina hiện trong hộp thoại).
     lv1Mira: {
@@ -114,6 +119,28 @@ const en = {
     dTalk_willow: { name: "Visit Willow", think: ["A chat with Willow by the sea sounds lovely."], steps: ["Chat with Willow"], done: "So calm by the sea with Willow." },
     dTalk_audrey: { name: "Visit Fubuki", think: ["Fubuki might have news from the brands."], steps: ["Chat with Fubuki"], done: "Fubuki is so busy… but she made time for me!" },
     dTalk_roxy: { name: "Visit Roxy", think: ["Roxy's neon street is calling!"], steps: ["Chat with Roxy"], done: "Roxy's energy is contagious." },
+    // ---- 09/12: việc ngày mới (chạm mọi cơ chế). Chữ TẠM ----
+    dBuy_boutique: { name: "Lumi Boutique haul", think: ["Madame Rose restocks all the time. Let's buy something at Lumi Boutique!"], steps: ["Buy something at Lumi Boutique"], done: "Lumi Boutique never lets me down." },
+    dBuy_vclothes: { name: "Velvet Attic find", think: ["Velvet Attic smells like old perfume and good luck. Time for a vintage piece."], steps: ["Buy something at Velvet Attic (Vintage Market)"], done: "A piece with a story!" },
+    dBuy_vshoes: { name: "Tick Tock shoes", think: ["My shoes need some company. Tick Tock Shoes, here I come."], steps: ["Buy something at Tick Tock Shoes (Vintage Market)"], done: "Tick, tock, cute shoes o'clock." },
+    dBuy_bclothes: { name: "Driftwood day", think: ["Something breezy from Driftwood would be perfect today."], steps: ["Buy something at Driftwood (Boho Beach)"], done: "Smells like sea salt and sunshine." },
+    dBuy_bshoes: { name: "Sandy Toes", think: ["Sandals! I need sandals. Off to Sandy Toes."], steps: ["Buy something at Sandy Toes (Boho Beach)"], done: "Happy feet!" },
+    dBuy_gclothes: { name: "Crisp & Co. fitting", think: ["A sharp blazer from Crisp & Co. and I'm ready for anything."], steps: ["Buy something at Crisp & Co. (Glass Office)"], done: "Crisp, clean, me." },
+    dBuy_shoeshop: { name: "Lumi Sparkle", think: ["Lumi Sparkle's window was glowing yesterday… let's go look."], steps: ["Buy something at Lumi Sparkle"], done: "Sparkly shoes, sparkly mood." },
+    dBuy_nclothes: { name: "Pixel Pop run", think: ["Pixel Pop has the loudest Y2K stuff. I want something loud today."], steps: ["Buy something at Pixel Pop (Neon Y2K)"], done: "Loud and proud!" },
+    dBuy_salon: { name: "Lumi Curl treat", think: ["A new hair clip from Lumi Curl would change my whole look."], steps: ["Buy something at Lumi Curl"], done: "New hair, new me." },
+    dWren: { name: "Wren's fabric stall", think: ["Wren might have new fabric or a pattern today."], steps: ["Buy fabric or a pattern at Wren's stall (Vintage Market)"], done: "More things to sew!" },
+    dJuice: { name: "Juice at sunset", think: ["Coral's juice bar sounds so good right now."], steps: ["Order a drink at Coral's juice bar (Boho Beach)"], done: "Fresh and fruity!" },
+    dEat: { name: "Snack time", think: ["There's something yummy in my bag. Time for a little boost!"], steps: ["Eat or drink something from your bag"], done: "Energy up!" },
+    dPlant: { name: "Plant a seed", think: ["There's an empty bed in my garden. Let's plant something!"], steps: ["Plant a seed in an empty garden bed (seeds at Lumi Home)"], done: "Grow, little one!" },
+    dPick: { name: "Flower picking", think: ["Some flowers in my garden must be blooming by now!"], steps: ["Pick flowers from a blooming bed"], done: "So pretty… who should I give these to?" },
+    dShift: { name: "Work day", think: ["I've got a shift today. Don't be late, Lina!"], steps: ["Go to your shift"], done: "Good work today!" },
+    dBook: { name: "Find a shift", think: ["A little extra money would be nice. I'll take a shift for tomorrow."], steps: ["Take a shift for tomorrow (phone · Messages)"], done: "Booked! See you tomorrow, boss." },
+    dAuction: { name: "Auction time", think: ["There's an auction at Vintage Market today. 3 PM, don't forget!"], steps: ["Join the auction at Vintage Market (15:00–17:00)"], done: "What a rush!" },
+    dCapsule: { name: "Capsule spin", think: ["My free capsule spin is waiting on Neon Y2K!"], steps: ["Spin the capsule machine on Neon Y2K"], done: "What did I get?!" },
+    dGacha: { name: "Maison Pearl is open!", think: ["The special gacha at Glass Office is only open today!"], steps: ["Spin the special gacha machine at Glass Office"], done: "Pearls, pearls, pearls!" },
+    dShow: { name: "Night show", think: ["There's a show on the Neon stage tonight. I should get on that stage!"], steps: ["Perform on the Neon Y2K stage (20:00–23:00)"], done: "The crowd loved it!" },
+    dGift: { name: "A little gift", think: ["I have something nice in my bag. Who would love it?"], steps: ["Give a gift from your bag to a friend"], done: "Their smile was worth it." },
   },
 };
 const vi = {
@@ -127,6 +154,11 @@ const vi = {
   qBonusThink: ["Port Lumi giờ quen như nhà mình rồi.", "Mình đi được bao nhiêu chỗ ở đây rồi… tự thưởng chút nào!"],
   qDailyHi: ["Ngày mới ở Port Lumi rồi! Hôm nay làm gì ta…", "Chào buổi sáng Port Lumi! Để xem nào…"],
   qMapHere: "Nhiệm vụ", qGoMap: "Mở bản đồ", qOut: "Ra ngoài", qNobody: "giờ chưa có ai",
+  npcBusy: "{name} đang chờ cậu: {step}",
+  // 09/12: giữa hai chapter (không dịch chữ Chapter)
+  gapName: "Chapter {n}", gapDay: "Sáng mai mới vào Chapter {n}. Làm nốt việc hôm nay rồi về nhà ngủ nhé.",
+  gapDayLine: "Sáng mai mới vào Chapter {n} · xong việc thì về ngủ", gapFans: "Lên cấp mới mở Chapter {n}: cần thêm {f} follower. Việc hôm nay, đăng bài, thắng Runway đều có follower.",
+  gapFansLine: "Cần thêm {f} follower để mở Chapter {n}", lvChTomorrow: "Sáng mai mới vào Chapter {n}. Xong việc thì về nhà ngủ nhé!",
   qText: {
     lv1Mira: {
       name: "Ngày đầu ở Port Lumi",
@@ -225,6 +257,28 @@ const vi = {
     dTalk_willow: { name: "Ghé Willow", think: ["Ra biển ngồi nói chuyện với Willow chắc dễ chịu lắm."], steps: ["Nói chuyện với Willow"], done: "Ngồi với Willow bên biển yên bình ghê." },
     dTalk_audrey: { name: "Ghé Fubuki", think: ["Chắc Fubuki có tin gì mới từ mấy nhãn hàng."], steps: ["Nói chuyện với Fubuki"], done: "Fubuki bận vậy mà vẫn dành thời gian cho mình!" },
     dTalk_roxy: { name: "Ghé Roxy", think: ["Phố neon của Roxy đang gọi!"], steps: ["Nói chuyện với Roxy"], done: "Năng lượng của Roxy lây sang mình luôn." },
+    // ---- 09/12: việc ngày mới (chạm mọi cơ chế). Chữ TẠM ----
+    dBuy_boutique: { name: "Sắm ở Lumi Boutique", think: ["Madame Rose hay bày đồ mới lắm. Ghé Lumi Boutique mua một món đi!"], steps: ["Mua một món ở Lumi Boutique"], done: "Lumi Boutique chưa bao giờ làm mình thất vọng." },
+    dBuy_vclothes: { name: "Săn đồ Velvet Attic", think: ["Velvet Attic thơm mùi nước hoa cũ với vận may. Kiếm một món vintage thôi."], steps: ["Mua một món ở Velvet Attic (Vintage Market)"], done: "Món này có cả một câu chuyện!" },
+    dBuy_vshoes: { name: "Giày Tick Tock", think: ["Giày của mình cần thêm bạn. Qua Tick Tock Shoes nào."], steps: ["Mua một món ở Tick Tock Shoes (Vintage Market)"], done: "Tích tắc, tới giờ giày xinh." },
+    dBuy_bclothes: { name: "Ghé Driftwood", think: ["Hôm nay mà có món gì mát mát ở Driftwood thì hợp ghê."], steps: ["Mua một món ở Driftwood (Boho Beach)"], done: "Thơm mùi muối biển với nắng." },
+    dBuy_bshoes: { name: "Sandy Toes", think: ["Dép! Mình cần dép. Đi Sandy Toes thôi."], steps: ["Mua một món ở Sandy Toes (Boho Beach)"], done: "Chân vui ghê!" },
+    dBuy_gclothes: { name: "Thử đồ ở Crisp & Co.", think: ["Thêm một cái blazer gọn gàng ở Crisp & Co. là đi đâu cũng tự tin."], steps: ["Mua một món ở Crisp & Co. (Glass Office)"], done: "Gọn, sạch, đúng chất mình." },
+    dBuy_shoeshop: { name: "Lumi Sparkle", think: ["Hôm qua tủ kính Lumi Sparkle sáng lấp lánh… qua xem thử."], steps: ["Mua một món ở Lumi Sparkle"], done: "Giày lấp lánh, tâm trạng cũng lấp lánh." },
+    dBuy_nclothes: { name: "Quẩy ở Pixel Pop", think: ["Đồ Y2K chói nhất là ở Pixel Pop. Hôm nay mình muốn chói."], steps: ["Mua một món ở Pixel Pop (Neon Y2K)"], done: "Chói mà chất!" },
+    dBuy_salon: { name: "Ghé Lumi Curl", think: ["Thêm cái kẹp tóc mới ở Lumi Curl là đổi cả cây đồ luôn."], steps: ["Mua một món ở Lumi Curl"], done: "Tóc mới, mình mới." },
+    dWren: { name: "Sạp vải của Wren", think: ["Biết đâu hôm nay Wren có vải mới hay bản vẽ mới."], steps: ["Mua vải hoặc bản vẽ ở sạp Wren (Vintage Market)"], done: "Lại có thêm thứ để may rồi!" },
+    dJuice: { name: "Nước ép hoàng hôn", think: ["Giờ mà có ly nước ép ở quầy Coral thì đã ghê."], steps: ["Gọi một ly ở quầy nước ép của Coral (Boho Beach)"], done: "Mát lạnh, thơm mùi trái cây!" },
+    dEat: { name: "Ăn vặt", think: ["Trong túi còn món ngon. Ăn chút cho có sức nào!"], steps: ["Ăn hoặc uống một món trong túi"], done: "Nạp năng lượng xong!" },
+    dPlant: { name: "Gieo hạt", think: ["Vườn còn luống trống. Trồng gì đó đi!"], steps: ["Gieo hạt vào một luống trống (hạt bán ở Lumi Home)"], done: "Lớn nhanh nha!" },
+    dPick: { name: "Hái hoa", think: ["Chắc vườn có hoa nở rồi đó!"], steps: ["Hái hoa ở một luống đã nở"], done: "Đẹp ghê… tặng ai bây giờ ta?" },
+    dShift: { name: "Ngày đi làm", think: ["Hôm nay có ca làm. Đừng đi muộn nha Lina!"], steps: ["Đi làm ca hôm nay"], done: "Hôm nay làm tốt lắm!" },
+    dBook: { name: "Nhận ca làm", think: ["Có thêm chút tiền cũng hay. Nhận một ca cho ngày mai thôi."], steps: ["Nhận một ca cho ngày mai (điện thoại · Tin nhắn)"], done: "Nhận ca rồi! Mai gặp nha sếp." },
+    dAuction: { name: "Đi đấu giá", think: ["Hôm nay Vintage Market có phiên đấu giá. 3 giờ chiều, nhớ nha!"], steps: ["Tham gia phiên đấu giá ở Vintage Market (15:00–17:00)"], done: "Hồi hộp muốn xỉu!" },
+    dCapsule: { name: "Quay viên nang", think: ["Lượt quay miễn phí ở Neon Y2K đang chờ mình!"], steps: ["Quay máy gacha viên nang ở Neon Y2K"], done: "Ra cái gì vậy nè?!" },
+    dGacha: { name: "Maison Pearl mở cửa!", think: ["Máy gacha đặc biệt ở Glass Office chỉ mở hôm nay thôi!"], steps: ["Quay máy gacha đặc biệt ở Glass Office"], done: "Ngọc trai, ngọc trai!" },
+    dShow: { name: "Đêm diễn", think: ["Tối nay sân khấu Neon có đêm diễn. Phải lên diễn mới được!"], steps: ["Lên diễn ở sân khấu Neon Y2K (20:00–23:00)"], done: "Khán giả mê luôn!" },
+    dGift: { name: "Món quà nhỏ", think: ["Trong túi có món xinh. Tặng ai thì người đó vui nhỉ?"], steps: ["Tặng một món trong túi cho một người bạn"], done: "Thấy bạn cười là đáng rồi." },
   },
 };
 Object.assign(STRINGS.en, en);

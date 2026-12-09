@@ -795,7 +795,7 @@ import "./song/chu-ket-6.js";   // 09/12 C6.2 phiên B: chữ cảnh kết Chapt
 import { drawEnding6, lineAt as endLineAt6, T_END as T_END6, warmEnding6 } from "./song/ket-6.js";   // 09/12 C6.2 phiên B (chưa nối vào chuỗi, Đoạn 9 thuộc C6.3)
 import { drawOpening2, lineAt as lineAt2, T_TITLE as T_TITLE2, T_STOP as T_STOP2, warmOpening2 } from "./song/mo-dau-2.js";
 import { drawOpening3, lineAt as lineAt3, T_TITLE as T_TITLE3, T_STOP as T_STOP3, warmOpening3, juiceBack, juiceFront, coralApron } from "./song/mo-dau-3.js";   // 08/12 C3.2   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
-import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily, C6_VIVI_X, C6_BELLA_X, C6_SQ_FROM, C6_SQ_TO, PL_CODES, PL_QUESTS, C6_LOOK_FROM, C6_LOOK_TO, PL_NIGHT } from "./song/nhiem-vu.js";
+import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily, SHIFT_AIM, C6_VIVI_X, C6_BELLA_X, C6_SQ_FROM, C6_SQ_TO, PL_CODES, PL_QUESTS, C6_LOOK_FROM, C6_LOOK_TO, PL_NIGHT } from "./song/nhiem-vu.js";
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
 import "./song/chu-sap-vai.js";   // L.5: chữ sạp vải Wren + Đoạn 9 (nạp sau chu-chapter-2)
@@ -1188,6 +1188,7 @@ function startTalk(id, noGift = false) {
   if (!noGift && lifeTalk(id)) return;   // L.2: thẻ chuyện đời thường hiện khi chạm người này
   if (!noGift && favorHere(id)) { offerFavor(id); return; }   // 5.4: đang cầm món người ta nhờ mua
   const gv = !noGift && giveDue(id); if (gv) { offerGive(id, gv); return; }   // C3.3 Đoạn 8: đang cầm món để tặng
+  if (npcBusy(id)) return;   // 09/12 (Clair): đang có việc với người này thì không nói câu chuyện phiếm, làm xong việc mới nói
   if (gu?.npc === id) guestStay = gu;
   const qs = questSay(id);   // phiên 4.2: bước main quest "nói chuyện với X" có lời riêng thì X nói lời đó
   const res = talk(friends, id, clock.t, look, CAT_ALL);
@@ -1208,6 +1209,18 @@ function startTalk(id, noGift = false) {
   $("talkGift").textContent = tr("fGiftBtn"); $("talkGift").hidden = !canGiftNow(id);   // 5.3: nút Tặng quà khi trong túi có món tặng được
   showTalkLine(); $("talk").hidden = false; clock.hold("talk"); $("hint").hidden = true;
   react(res.verdict === "love" ? "excited" : res.verdict === "meh" ? "embarrassed" : "happy", 4000);
+}
+// 09/12 (Clair): NPC đang dính tới bước nhiệm vụ (bước chỉ tới người đó hoặc người đó đứng chờ) mà bước không phải "nói chuyện"
+//   thì chạm vào không ra thoại thường ngày (dễ chen ngang, người chơi rối). Kai + bước chụp thì vào thẳng buổi chụp,
+//   còn lại nhắc bước đang làm. Việc ngày "nói chuyện với X" và "tặng quà" (người bất kỳ) không tính.
+function npcBusy(id) {
+  const day = clock.t.day, list = active(quests, day).filter((x) => x.stepDef && !x.done);
+  const hit = list.find((x) => { const st = x.stepDef; return st.on !== "talk" && (st.aim?.npc === id || st.guest?.npc === id); });
+  if (!hit) return false;
+  if (id === "kai" && hit.stepDef.on === "shoot" && !shotToday(shoots, clock.t) && nextShoot(shoots)) { offerJob(); return true; }
+  const T = qT(hit.quest.id), step = ((!house.bought && T.stepsNoHouse) || T.steps || [])[hit.step] || "";
+  toast(tr("npcBusy", { name: npcById(id).name, step })); react("curious"); sfx("tap");
+  return true;
 }
 function nextTalk() {
   if (++talkIdx < talkLines.length) { showTalkLine(); return; }
@@ -3975,6 +3988,17 @@ function chapterBegun(n) {
 }
 // cấp dùng cho chuỗi nhiệm vụ chính: chapter của cấp mới chưa bắt đầu thì Lina chưa nghĩ ra việc của nó
 const questLv = () => { const lv = myLv(); return lv >= 2 && !chapterBegun(lv) ? lv - 1 : lv; };
+// 09/12 (Clair): giữa hai chapter thì nói rõ cho người chơi. null | { n: chapter sắp tới, wait: "day" (sáng mai mới bắt đầu) | "fans" (còn thiếu follower), need }
+function chapterGap() {
+  const lv = myLv();
+  if (lv >= 2 && !chapterBegun(lv) && social.seenLv >= lv) return { n: lv, wait: "day" };
+  if (lv < 6 && chapterDone(lv) && levelOf(social.followers) <= lv) return { n: lv + 1, wait: "fans", need: Math.max(0, levelInfo(lv + 1).min - social.followers) };
+  return null;
+}
+function gapText(g) {
+  const n = (g.need || 0).toLocaleString(lang() === "vi" ? "vi-VN" : "en-US");
+  return { name: tr("gapName", { n: g.n }), text: tr(g.wait === "day" ? "gapDay" : "gapFans", { n: g.n, f: n }), line: tr(g.wait === "day" ? "gapDayLine" : "gapFansLine", { n: g.n, f: n }) };
+}
 function chapterCap() { for (let n = 1; n < 6; n++) if (!chapterDone(n)) return n; return 6; }
 // chapter n xong: đã ghi cờ ch<n>, hoặc mọi main quest cấp n (trừ việc phụ) xong + điều kiện của chapter (Chapter 1: thắng Coco)
 function chapterDone(n) { return !!flag(story, "ch" + n) || (mainsDone(quests, n) && check(chapterOf(n).need, storyCtx())); }
@@ -4013,7 +4037,7 @@ function showLevelUp() {
   const zl = L.zone === "week" ? tr("lvUpWeek") : zone ? tr(zone.place ? "lvUpZone" : "lvUpZoneSoon", { z: zone.name }) : "";
   sheet(`<div class="ttl px">${tr("lvUpT")}</div><h3>🎉 ${tr("lvUpH", { n, name: tr("lvName")[L.id] })}</h3>
     <div class="lvup"><canvas width="56" height="56" data-face="${from.id}"></canvas><p class="say px"><b>${from.name}:</b> ${tr("lvMsg")[L.from][n]}</p></div>
-    <p>🗺️ ${zl}</p>${ZONE_RIVALS.filter((z) => z.lv === n).map((z) => `<p>${ic("chat")} ${tr("lvUpRival", { name: z.name })}</p>`).join("")}
+    <p>🗺️ ${zl}</p>${!chapterBegun(n) ? `<p><b>${tr("lvChTomorrow", { n })}</b></p>` : ""}${ZONE_RIVALS.filter((z) => z.lv === n).map((z) => `<p>${ic("chat")} ${tr("lvUpRival", { name: z.name })}</p>`).join("")}
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "levelup");
   faceOf(from, $("sheetCard").querySelector("[data-face]"));
   // chuyện của chapter mới chờ tới hôm sau: Lina nghĩ một câu cho người chơi biết (Clair thêm 08/12)
@@ -4636,6 +4660,8 @@ function aimOf(st) {
     if (id === "mira" && w.at === "cafe" && place === "cafein") return { place: "cafein", x: MIRA_X };   // 5.1b: Lina trong quán thì chỉ Mira sau quầy
     return w.at === "shop" ? { place: "boutique", x: ROSE_X } : { place: w.street, x: w.x };
   }
+  if (a.shift) return work.shift ? SHIFT_AIM[work.shift.job] || null : null;   // 09/12 việc ngày "Đi làm": chỗ của ca đã nhận
+  if (a.auction) return { place: "vmarket", x: AUCTION_X };   // 09/12 việc ngày "Đấu giá"
   if (a.chest) return { place: "bbeach", x: chestX(clock.t.day) };   // 09/12: chỉ thẳng chỗ vùi rương hôm nay (trước chỉ x = 200, người chơi không thấy chỗ đào)
   if (a.letter) return place === "house" || (place !== "home" && house.bought) ? { place: "house", x: HOUSE_IN } : { place: "home", x: SPOTS.door.go };   // C6.3 Đoạn 1: cửa đang ở / cửa Maple House
   if (a.room6) return house.bought || flag(story, "c6Room") ? { place: "sewing", x: a.board ? SEW_SPOTS.board.go : SEW_IN } : aimOf({ aim: { npc: "rose" } });
@@ -4669,6 +4695,18 @@ function dailyOk(d) {
   if (nd.chest && (!chestOpen(myLv()) || dugToday(chest, day))) return false;
   if (nd.duel && duelToday(duels, clock.t)) return false;
   if (nd.post && postedToday(social, day)) return false;
+  // 09/12: việc ngày chạm mọi cơ chế. Chỉ bốc việc làm được hôm đó (khoá theo cấp nằm ở lv của việc)
+  if (nd.shift && !(work.shift && work.shift.day === day)) return false;
+  if (nd.book && (jobsLocked() || work.shift || !jobPosts(myLv()).some(jobShown))) return false;
+  if (nd.auction && (myLv() < 2 || auctionToday(auction, clock.t) || !todayLot())) return false;
+  if (nd.capsule && !capOpen(myLv())) return false;
+  if (nd.gacha && !(gaStatus(gacha, { day, min: GA_OPEN }) === "open" && (gacha.tickets > 0 || coins >= GA_PRICE))) return false;
+  if (nd.show && !(myLv() >= SHOW_LV && isShowDay(day) && !doneTonight(night, day))) return false;
+  if (nd.gift && !NPCS.some((n) => canGiftNow(n.id))) return false;
+  if (nd.eat && !bag.items.some((it) => kindOf(it.id) === "cafe")) return false;
+  if (nd.plant && !(house.bought && garden.plots.some((p) => !p))) return false;
+  if (nd.pick && !(house.bought && garden.plots.some((p) => gBloomed(p, day)))) return false;
+  if (nd.wren && !wrenOpen()) return false;
   return true;
 }
 let dailyTried = -1;
@@ -4693,7 +4731,10 @@ function questTick() {
     questUI.setLine({ mode: "step", icon: "heart", dir, small: tr("favLine") + " · " + personName(a.from), text: favFill(tr(favorHave() ? "favStepGive" : "favStepBuy"), a) });
     return;
   }
-  if (!sq) { questUI.setLine(null); return; }
+  if (!sq) {
+    const gp = chapterGap(), gt = gp && gapText(gp);   // 09/12: hết việc trong ngày mà đang giữa hai chapter thì nhắc chapter mới bắt đầu khi nào
+    questUI.setLine(gt ? { mode: "step", icon: "star", dir: null, small: gt.name, text: gt.line } : null); return;
+  }
   const T = qT(sq.quest.id), dx = qRoute && qRoute.x != null ? qRoute.x - lina.x : null;
   const dir = !qRoute ? null : qRoute.map ? "map" : Math.abs(dx) < 26 ? "here" : dx < 0 ? "L" : "R";
   questUI.setLine({ mode: "step", icon: sq.kind === "daily" ? "sun" : "star", dir: sq.stepDef.aim ? dir : null,
@@ -4710,7 +4751,7 @@ function questInfo() {
   return { offer: !!(p.main || p.daily), main: m ? qCard(m.quest, "main", m.step) : null,
     daily: list.filter((x) => x.kind === "daily").map((x) => qCard(x.quest, "daily", x.step, x.done)),
     streak: { show: quests.streak.n > 0 || list.some((x) => x.kind === "daily"), cells: streakCells(quests), all: STREAK },
-    favor: favorCard(),
+    favor: favorCard(), next: (() => { const gp = chapterGap(); return gp ? gapText(gp) : null; })(),
     save: quests.done.includes("c2Shift") && !house.bought ? tr("qSave", { n: Math.min(coins, HOUSE_PRICE).toLocaleString(lang() === "vi" ? "vi-VN" : "en-US"), of: HOUSE_PRICE.toLocaleString(lang() === "vi" ? "vi-VN" : "en-US") }) : "" };   // L.4: mục tiêu mua nhà, mua xong thì mất
 }
 const questUI = mountQuestUI({
