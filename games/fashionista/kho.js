@@ -52,7 +52,7 @@ export const SLOT = Object.fromEntries(SLOTS.map((s) => [s.k, s]));
 
 // mỗi món một dòng: mã "ô/tên" là duy nhất trong cả kho
 // stats { sweet, chic, cool } + dreamy (nhãn ✨): thêm ở phiên 3.2 (chi-so.js); các trường cũ giữ nguyên để game khác đọc được
-export const CATALOG = SLOTS.flatMap((s) => Object.entries(s.set).map(([id, it]) => ({
+export const CATALOG = SLOTS.flatMap((s) => Object.entries(s.set).filter(([, it]) => !it.hidden).map(([id, it]) => ({   // hidden: món chỉ mặc qua set Comfy Move
   code: `${s.k}/${id}`, slot: s.k, group: s.g, id, name: it.name, colors: it.colors || [], ...it.tags,
   stats: statsOf(`${s.k}/${id}`, it.tags), dreamy: isDreamy(it.tags.styles, it.tags.themes),
 })));

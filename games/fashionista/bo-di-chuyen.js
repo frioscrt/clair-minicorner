@@ -10,18 +10,20 @@
 //  - góc thẳng: các món của bộ thành món mới của set, điền vào MOVE_SET.parts (đứng yên, chụp ảnh, chấm điểm vẫn vẽ bằng drawLina);
 //  - góc nghiêng: khung đi / chạy điền vào MOVE_ART.
 // Chưa có hình thì MOVE_READY = false: thẻ set không hiện trong tủ.
+import { ramp, H } from "./hd.js";
+import { FW, PAL, KEY, WALK, RUN } from "./bo-di-chuyen-hinh.js";
 
-export const MOVE_READY = false;
+export const MOVE_READY = true;   // 09/12: có đủ 3 tờ ref (tham-khao/bo-di-chuyen/)
 
-// parts: TẠM bằng món có sẵn để dựng đường đi; thay bằng món của bộ ChatGPT thiết kế khi có ref
+// món của bộ (do/set/comfy-move.js, cắt từ tờ 1 ô Front)
 export const MOVE_SET = {
   id: "comfyMove",
   parts: {
     hair: { id: "long" },
-    top: { id: "raglan", colors: ["#ffffff", "#ff7aa0"] }, bottom: { id: "sportShorts", colors: ["#3d4f86", "#ffffff"] },
-    skirt: null, dress: null, socks: { id: "crew", colors: ["#f6f4f0"] }, shoes: { id: "running", colors: ["#a9c4ef", "#ffffff"] },
+    top: { id: "comfyJacket" }, bottom: { id: "comfyCargo" },
+    skirt: null, dress: null, socks: null, shoes: { id: "comfySneaker" },
     hat: null, headband: { id: "plain" }, clip: null, bow: null, tie: null,
-    earrings: null, necklace: null, bracelet: null, glasses: null, bag: null, other: null, back: null,
+    earrings: null, necklace: null, bracelet: null, glasses: null, bag: { id: "comfyBag" }, other: null, back: null,
   },
 };
 
@@ -44,10 +46,24 @@ export function wearMoveSet(look) {
   return { skin: look?.skin, eye: look?.eye, ...l };
 }
 
-// Hình đi riêng của bộ, điền sau khi có ref. Dạng dự kiến (mỗi khung 72 × 144, chân chạm mép dưới y ≈ 138 như drawLina):
-// { walk: [8 khung, nhìn sang phải], run: [6 khung, nhìn sang phải], left?: { walk, run } (không có thì soi gương khung phải) }
-// mỗi khung: hàm (look) => RGBA W×H (tô da / mắt / tóc theo look).
-export const MOVE_ART = null;
+// Hình đi riêng của bộ (bo-di-chuyen-hinh.js, cắt từ tờ 2, 3): 8 khung đi, 6 khung chạy, nhìn sang phải; trái soi gương.
+// Khung rộng FW = 96 (tóc bay khi chạy), giữa khung trùng giữa người đứng; index.html canh theo bề rộng hình. Nhún đã có trong khung.
+// Da / tóc / mắt lưu theo vai màu, tô theo look của người chơi.
+const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const PALRGB = PAL.map(hexRgb);
+function frame(f) {
+  return (look) => {
+    const R = { s: ramp(look?.skin || "#ffe1cf", "skin"), h: ramp(look?.hair?.color || "#b9805a", "hair"), e: ramp(look?.eye || "#4f8fd8") };
+    const buf = new Uint8ClampedArray(FW * H * 4);
+    f.rows.forEach((row, dy) => { for (let x = 0; x < row.length; x++) {
+      const k = KEY[row[x]]; if (!k) continue;
+      const c = k[0] === "c" ? PALRGB[k[1]] : R[k[0]][k[1]], i = ((f.y + dy) * FW + x) * 4;
+      buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; buf[i + 3] = 255;
+    } });
+    return buf;
+  };
+}
+export const MOVE_ART = { walk: WALK.map(frame), run: RUN.map(frame) };
 
 // khung đi của bộ cho một hướng (1 phải, -1 trái); null = chưa có hình, dùng cách đi thường
 export function moveWalk(look, dir = 1, run = false) {
@@ -58,7 +74,7 @@ export function moveWalk(look, dir = 1, run = false) {
   return dir === -1 && !MOVE_ART.left ? bufs.map(flip) : bufs;
 }
 function flip(buf) {
-  const W = 72, H = buf.length / 4 / W, o = new Uint8ClampedArray(buf.length);
+  const W = buf.length / 4 / H, o = new Uint8ClampedArray(buf.length);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) o.set(buf.subarray((y * W + x) * 4, (y * W + x) * 4 + 4), (y * W + W - 1 - x) * 4);
   return o;
 }
