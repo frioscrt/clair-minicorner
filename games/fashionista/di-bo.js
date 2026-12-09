@@ -8,6 +8,7 @@
 import { drawLina, longSkirt, DEFAULT_LOOK, W, H } from "./lina-hd.js";
 import { XF } from "./hd.js";
 import { LEG } from "./dang.js";
+import { moveWalk } from "./bo-di-chuyen.js";
 
 export const WALK_FRAMES = 8, WALK_MS = 75;          // 8 khung × 75 ms = một chu kỳ hai bước 600 ms (như cũ)
 // mỗi khung: hình gốc (mid = hai chân đứng, lift = chân phía gần nhấc lên), độ dời chân xa / chân gần (điểm ảnh, dương = về phía trước), nhún
@@ -82,6 +83,8 @@ function turn(src, dir) {
 // 8 khung đi bộ cho một hướng (dir = 1 sang phải, -1 sang trái). Trả mảng 8 ảnh RGBA W×H.
 // run = true: 6 khung chạy (tay co đánh mạnh, chân nhấc cao).
 export function drawWalk(look = DEFAULT_LOOK, dir = 1, run = false) {
+  const own = moveWalk(look, dir, run);   // set Comfy Move (bo-di-chuyen.js): có hình đi riêng thì dùng
+  if (own) return own;
   const lk = { ...DEFAULT_LOOK, ...look }, long = longSkirt(lk), nearLeft = dir === 1;
   LEAN = run ? 3 : 1;
   // drawLina: walk 0 nhấc chân bên phải màn hình, 2 nhấc chân bên trái, 1 hai chân chụm

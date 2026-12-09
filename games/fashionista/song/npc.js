@@ -17,6 +17,22 @@ const BASE = {
 };
 const L = (o) => ({ ...BASE, ...o });
 
+// Vex (C5.2 tờ 64, Clair chọn bản nữ 09/12; C5.3 phần 2 dời từ song/mo-dau-5.js): giám đốc sáng tạo Ne.On, chỉ xuất hiện trong cảnh
+// (Chapter 5 Đoạn 6 buổi thử âm thanh) + tin nhắn nhánh C, chưa có tim, lịch, không nằm trong NPCS.
+// Bob bạch kim cắt lệch, mắt xanh ngọc, kính một mắt xanh hiện số, áo khoác bạc cổ cao, quần lilac ôm, bốt đế cao trắng.
+export const VEX_LOOK = L({ skin: "#f1d6c8", eye: "#3fb8c8", hair: { id: "asym", color: "#e6e6f2" },
+  top: { id: "bomber", colors: ["#d8dcea", "#5a4a8a", "#7fe3ef"] }, bottom: { id: "slim", colors: ["#c9b6ff"] }, shoes: { id: "platformBoots", colors: ["#fdfdff", "#e6e6f2", "#7fe3ef"] },
+  glasses: { id: "monocle", colors: ["#7fe3ef"] }, earrings: { id: "stud", colors: ["#d8dcea"] } });
+// Lọn tóc xanh ngọc bên phải màn hình (tủ đồ chưa có tóc hai màu): tô lại điểm tóc bạch kim trong một dải chéo của hình drawLina(VEX_LOOK).
+// buf = điểm ảnh RGBA rộng w; put(x, y, màu) tô một điểm (cảnh phim tô lên canvas, game tô lên hình nhân vật).
+export function vexStreak(buf, w, put) {
+  for (let y = 14; y < 64; y++) for (let x = 40; x < 56; x++) {
+    const i = (y * w + x) * 4; if (!buf[i + 3]) continue;
+    const r = buf[i], gg = buf[i + 1], b = buf[i + 2], d = x - 44 - (y - 14) * 0.12;
+    if (d >= 0 && d < 2.2 && Math.abs(r - gg) < 24 && b > 150 && r > 150) put(x, y, r > 220 ? "#aef0f8" : "#7fe3ef");
+  }
+}
+
 // Dòng giờ có điều kiện (L.6 bản đầu, C3.3 phần 3): need = tên cờ thế giới game bật qua setWorld (index.html gọi mỗi nhịp).
 //   "sunset": đang làm Đoạn 9 Chapter 3 (Mira, Willow ngồi quầy nước ép từ 16:00) · "ch3": đã xong Chapter 3.
 //   C4.3: "fubuki" = Lina đã quen Fubuki hoặc đã qua Chapter 4 (trước đó Fubuki không đi lại ngoài phố, để lần gặp đầu là cảnh Đoạn 2)

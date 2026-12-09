@@ -314,6 +314,71 @@ export const MAIN = [
     steps: [
       { on: "talk", match: { npc: "audrey" }, aim: { npc: "audrey" } },
     ] },
+  // ---------- C5.3 phần 1 (09/12): Đoạn 1–3 Chapter 5 "Center Stage" (cot-truyen/nhap-chapter-5.md) ----------
+  // Đoạn 1: sáng hôm sau cảnh mở đầu (cờ op5) Lina nghĩ "Cấp 5" → Innex ghim bảng Style Chart, Fubuki nhắn (TRIGGERS c5Chart),
+  //   rồi Roxy nhắn như người lạ (index.html convoEnd mở c5Roxy), Lina chạm "Còn là của cậu?" → tới Neon Y2K
+  { id: "c5Chart", kind: "main", lv: 5, reward: { coins: 30, fans: 20 }, when: { flag: "op5" },
+    steps: [
+      { on: "msg", match: { id: "c5Roxy" } },
+      { on: "go", match: { place: "neon" }, aim: { place: "neon", x: 1156 }, after: "c5Neon" },
+    ] },
+  // Đoạn 2: gặp Roxy ở chỗ lịch có sẵn (buồng chụp, xe đồ ăn, sân khấu); lời gặp lần đầu thay lời chào thường.
+  //   Nói xong: màn LED chiếu lookbook Virtual Realm (index.html SCENE_PRE), Lina nghĩ, Roxy bảo qua Pixel Pop
+  //   (đang mặc ≥ 2 món y2k thì câu cuối khác: SCENE_ALT)
+  { id: "c5Roxy", kind: "main", lv: 5, reward: { coins: 50, fans: 30 },
+    steps: [
+      { on: "talk", match: { npc: "roxy" }, aim: { npc: "roxy" }, after: "c5Look" },
+    ] },
+  // Đoạn 3: Pixel Pop (Momo nói lần đầu bước vào) → mua một món (Momo nhắc máy viên nang) → quay một lượt máy viên nang ngoài phố
+  //   → Lina nghĩ theo độ hiếm viên tốt nhất (ev.win = hiếm / rất hiếm, index.html capsuleSpin)
+  { id: "c5Momo", kind: "main", lv: 5, reward: { coins: 60, fans: 30 },
+    steps: [
+      { on: "go", match: { place: "nclothes" }, aim: { place: "nclothes" }, after: "c5Momo" },
+      { on: "buy", match: { place: "nclothes" }, after: "c5MomoBuy" },
+    ] },
+  { id: "c5Capsule", kind: "main", lv: 5, reward: { coins: 50, fans: 30 },
+    steps: [
+      { on: "capsule", aim: { place: "neon", x: 276 }, afterWin: "c5Lucky", afterLose: "c5Socks" },
+    ] },
+  // ---------- C5.3 phần 2 (09/12): Đoạn 4–6 ----------
+  // Đoạn 4: vào Lumi Curl, chị Suri nói lần đầu (cảnh c5Suri) → nhắn chị Suri xin ca (tin tuyển Lumi Curl có sẵn từ cấp 5)
+  { id: "c5Curl", kind: "main", lv: 5, reward: { coins: 40, fans: 20 },
+    steps: [
+      { on: "go", match: { place: "salon" }, aim: { place: "salon" }, after: "c5Suri" },
+      { on: "book", match: { job: "curl" } },
+    ] },
+  // ca đầu 14:00–18:00 (việc phụ, chạy song song với Nova). Đầu ca chị Suri nói luật (cảnh c5ShiftIn, index.html tryShift, một lần),
+  // tan ca chị Suri nói + Lina nghĩ (cảnh c5SuriPaid). when done c5Curl (ván có thể đã nhận ca Lumi Curl trước truyện).
+  { id: "c5Shift", kind: "main", lv: 5, side: true, reward: { coins: 0, fans: 30 }, when: { done: "c5Curl" },
+    steps: [
+      { on: "shift", match: { job: "curl" }, aim: { place: "salon" }, after: "c5SuriPaid" },
+    ] },
+  // Đoạn 5: Nova đứng ở sảnh Lumi Runway cạnh áp phích của mình (giờ Runway mở), tối có đêm diễn (thứ Tư, Sáu, Bảy 20–23h) thì
+  // lướt patin cạnh sân khấu Neon (index.html drawNova; aim.nova chỉ đúng chỗ theo giờ). Chạm Nova: cảnh c5Nova diễn trước rồi mới báo xong.
+  { id: "c5Nova", kind: "main", lv: 5, reward: { coins: 30, fans: 20 },
+    steps: [
+      { on: "nova", aim: { nova: true } },
+    ] },
+  { id: "c5Duel", kind: "main", lv: 5, reward: { coins: 60, fans: 40 },
+    steps: [
+      { on: "go", match: { place: "runway" }, aim: { place: "runway", x: 230 } },
+      { on: "duel", match: { rival: "nova" }, aim: { place: "runway", x: 230 }, afterWin: "c5NovaWin", afterLose: "c5NovaLose" },
+    ] },
+  // thua Nova: hôm sau đấu lại tới khi thắng (như các đối thủ trước). done c5Nova: ván thua Nova trước khi vào truyện không nhận sớm.
+  { id: "c5Rematch", kind: "main", lv: 5, side: true, reward: { coins: 50, fans: 30 },
+    when: { flag: "lost_nova", notFlag: "beat_nova", dayAfter: "lost_nova", done: "c5Nova" },
+    steps: [
+      { on: "duel", match: { rival: "nova", win: true }, aim: { place: "runway", x: 230 }, afterWin: "c5NovaWin", afterLose: "c5NovaLose" },
+    ] },
+  // Đoạn 6: thắng Nova + xong ca đầu Lumi Curl thì Roxy nhắn (TRIGGERS c5Sound) → tối hôm sau 20:00–23:00 (lỡ thì tối nào cũng được)
+  //   Vex đứng giữa sân khấu Neon, Fubuki tới sau (index.html drawSoundcheck) → chạm sân khấu / Roxy: cảnh c5Vex diễn trước rồi mới báo xong.
+  { id: "c5Sound", kind: "main", lv: 5, reward: { coins: 60, fans: 40 }, when: { flag: "convo_c5Sound" },
+    steps: [
+      { on: "sound", aim: { place: "neon", x: 1156 } },
+    ] },
+  // Chỗ giữ cho phần 3 (ba việc chuẩn bị, đêm đối đầu, xe đồ ăn). Không bao giờ nhận được, nên Chapter 5 chưa xong và
+  // Lina dừng ở cấp 5 sau Đoạn 6; ván đã lên cấp 6 thì lúc nạp tự tính xong (catchUp). Phần 3 dời việc này xuống cuối (hoặc bỏ).
+  { id: "c5Wip", kind: "main", lv: 5, reward: { coins: 0, fans: 0 }, when: { flag: "c5Part2" }, steps: [{ on: "never" }] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {

@@ -119,6 +119,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withGarden(out, extra.garden);
   withGacha(out, extra.gacha);
   withCapsule(out, extra.capsule);
+  if (extra.moveKit) out.moveKit = true;   // 09/12: người chơi đã chọn set Comfy Move (bo-di-chuyen.js) ít nhất một lần, hiện nút đổi lại
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -165,6 +166,7 @@ export function readSave(d) {
   withGarden(out, d.v >= 12 ? d.garden : null);
   withGacha(out, d.v >= 12 ? d.gacha : null);
   withCapsule(out, d.v >= 12 ? d.capsule : null);
+  out.moveKit = d.moveKit === true;
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

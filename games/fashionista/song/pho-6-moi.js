@@ -386,8 +386,8 @@ export function drawNeonNew(season = "spring") {
 // tấm phố về đêm (giữ một bản cho mỗi mùa × mở/đóng cửa)
 const LIT = () => [[300, 100, 138, 56], [588, 104, 208, 50], [990, 81, 28, 48], [1340, 86, 86, 28], [POP_DOOR - 24, 103, 47, 56]];
 const nightCache = new Map();
-function nightLayer(season, open) {
-  const key = season + "|" + open;
+function nightLayer(season, open, on = true) {
+  const key = season + "|" + open + "|" + on;
   if (nightCache.has(key)) return nightCache.get(key);
   const c = document.createElement("canvas"); c.width = NYW; c.height = RH;
   const g = c.getContext("2d");
@@ -400,10 +400,12 @@ function nightLayer(season, open) {
   g.drawImage(f, 0, 0);
   // cửa kính sáng (mở cửa sáng hơn), máy bán nước luôn sáng
   LIT().forEach(([x, y, w, h], i) => { g.fillStyle = `rgba(255,222,240,${i === 2 ? 0.45 : open ? 0.45 : 0.14})`; g.fillRect(x, y, w, h); });
-  lights(g, true);
+  lights(g, on);
   nightCache.set(key, c);
   return c;
 }
+// C5.2 (09/12): cảnh mở đầu Chapter 5 dùng thẳng tấm phố đêm; on = false: ống neon chưa bật (chữ NEON Y2K bật từng chữ)
+export const neonNight = (season = "spring", open = true, on = true) => nightLayer(season, open, on);
 // ban đêm: hoà tấm phố về đêm lên phố ban ngày theo độ tối của trời
 export function drawNeonLightNew(g, cam, vw, min, season, open) {
   const d = skyAt(sunMin(min, season)).dark;
