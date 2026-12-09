@@ -45,6 +45,7 @@ export const brandUsed = (s) => !!(s && (s.ask || s.box || s.n));
 // nhãn của lời nhờ ngày `day`: cố định theo ngày, không trùng nhãn lời nhờ trước
 // skip: các nhãn không gửi lời nhờ nữa (C4.3 Đoạn 7 nhánh C: Maison Pearl, số 2)
 export const PEARL = BRANDS.findIndex((b) => b.id === "pearl");
+export const NEON_BRAND = BRANDS.findIndex((b) => b.id === "asphalt");   // Ne.On (id cũ asphalt): Chương 5 nhánh C thôi nhờ
 export function brandFor(day, prev = -1, skip = []) {
   const r = rng(day * 7349 + 113);
   const pool = BRANDS.map((_, i) => i).filter((i) => i !== prev && !skip.includes(i));

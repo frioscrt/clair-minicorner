@@ -164,6 +164,8 @@ export const STORY_MSGS = [
   "c5f1", "c5f2", "c5f3", "c5fAC", "c5fB", "c5r1", "c5r2", "c5r3", "c5rMe", "c5r4",
   // Chapter 5 Đoạn 5 (thắng Nova: Roxy kể chuyện cũ, rủ tối mai thử âm thanh)
   "c5s1", "c5s2", "c5s3", "c5s4",
+  // Chapter 5 Đoạn 7 (Fubuki nhắn ba việc · tối trước đêm đối đầu Nova nhắn) · Đoạn 8 (chị Suri nhắn sau khi Lina làm tóc · nhánh C Vex nhắn)
+  "c5p1", "c5p2", "c5p3", "c5p4", "c5n1", "c5n2", "c5u1", "c5u2", "c5x1",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -214,6 +216,12 @@ export const CONVOS = {
   c5Roxy: { with: "roxy", lines: [["roxy", "c5r1"], ["roxy", "c5r2"], ["roxy", "c5r3"], ["me", "c5rMe"], ["roxy", "c5r4"]] },
   // Chapter 5 Đoạn 5: thắng Nova (+ xong ca đầu Lumi Curl) thì Roxy nhắn 4 tin, Lina không cần đáp; tối hôm sau thử âm thanh (việc c5Sound)
   c5Sound: { with: "roxy", lines: [["roxy", "c5s1"], ["roxy", "c5s2"], ["roxy", "c5s3"], ["roxy", "c5s4"]] },
+  // C5.3 phần 3. Đoạn 7: thử âm thanh xong thì Fubuki nhắn ba việc (TRIGGERS c5Prep) · tối hôm sau Nova nhắn lần đầu (Nova vào danh bạ)
+  c5Prep: { with: "audrey", lines: [["audrey", "c5p1"], ["audrey", "c5p2"], ["audrey", "c5p3"], ["audrey", "c5p4"]] },
+  c5NovaEve: { with: "nova", lines: [["nova", "c5n1"], ["nova", "c5n2"]] },
+  // Đoạn 8: Lina làm tóc xong thì chị Suri nhắn (index.html battleHair) · nhánh C: Vex nhắn (index.html c5Choice)
+  c5SuriHair: { with: "suri", lines: [["suri", "c5u1"], ["suri", "c5u2"]] },
+  c5VexC: { with: "vex", lines: [["vex", "c5x1"]] },
 };
 // L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
 Object.assign(CONVOS, LIFE_CONVOS);
@@ -239,6 +247,15 @@ export const C4_PICK = {
   c4C: { coins: 600, fans: 100, hearts: {} },
 };
 export const C4_PICKS = Object.keys(C4_PICK);
+// Chapter 5 Đoạn 8, số TẠM theo bản nháp: A Lina đứng giữa (Gala thắng) · B nhường Nova (Virtual Realm thắng) · C kéo Roxy ra (hoà).
+// Nova là đối thủ, không có tim: thân/giận ghi bằng cờ c5A/c5B/c5C. C: Ne.On thôi gửi lời nhờ nhãn hàng (index.html brandMorning).
+export const C5_PICK = {
+  c5A: { coins: 300, fans: 500, hearts: { audrey: 1 } },
+  c5B: { coins: 0, fans: 100, hearts: { roxy: 1, audrey: -1 } },
+  c5C: { coins: 0, fans: 250, hearts: { roxy: 1 } },
+};
+export const C5_PICKS = Object.keys(C5_PICK);
+export const C5_BATTLE_FROM = 20 * 60, C5_BATTLE_TO = 23 * 60, C5_TRUCK_TO = 24 * 60;   // đêm đối đầu 20–23h · xe đồ ăn sau đêm đó, tới nửa đêm
 export function convoChoose(s, i) {
   const c = s.convo; if (!c) return null;
   const C = CONVOS[c.id], L = C.lines[c.at];
@@ -296,6 +313,9 @@ export const TRIGGERS = [
   { id: "c5ChartAC", when: { doing: "c5Chart", notFlag: ["c4B", "t_c5ChartB"], notChapter: 5 }, convo: "c5FubukiAC" },
   // Chapter 5 Đoạn 5: đã thắng Nova trong chuỗi (c5Duel xong, thắng ngay hay đấu lại) + xong ca đầu ở Lumi Curl thì Roxy nhắn
   { id: "c5Sound", when: { done: ["c5Duel", "c5Shift"], flag: "beat_nova", notChapter: 5 }, convo: "c5Sound" },
+  // Chapter 5 Đoạn 7: thử âm thanh xong (cùng tối) Fubuki nhắn ba việc · tối hôm sau (từ 19:00, trước đêm đối đầu) Nova nhắn
+  { id: "c5Prep", when: { done: "c5Sound", notChapter: 5 }, convo: "c5Prep" },
+  { id: "c5NovaEve", when: { done: "c5Sound", dayAfter: "convo_c5Prep", after: 19 * 60, notDone: "c5Battle", notChapter: 5 }, convo: "c5NovaEve" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 
@@ -310,5 +330,7 @@ export const CHAPTERS = [
   { n: 3, need: { flag: "beat_sienna", done: "c3Sunset" } },
   // Chapter 4: thua Shika cũng vậy (c4Rematch). Xong khi có Đoạn 9 (c4Fountain, phần 3).
   { n: 4, need: { flag: "beat_celeste", done: "c4Fountain" } },
+  // Chapter 5: thua Nova cũng vậy (c5Rematch). Xong khi có Đoạn 9 (c5Truck, phần 3).
+  { n: 5, need: { flag: "beat_nova", done: "c5Truck" } },
 ];
 export const chapterOf = (n) => CHAPTERS.find((c) => c.n === n) || { n };

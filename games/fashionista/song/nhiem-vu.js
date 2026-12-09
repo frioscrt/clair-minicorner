@@ -376,9 +376,35 @@ export const MAIN = [
     steps: [
       { on: "sound", aim: { place: "neon", x: 1156 } },
     ] },
-  // Chỗ giữ cho phần 3 (ba việc chuẩn bị, đêm đối đầu, xe đồ ăn). Không bao giờ nhận được, nên Chapter 5 chưa xong và
-  // Lina dừng ở cấp 5 sau Đoạn 6; ván đã lên cấp 6 thì lúc nạp tự tính xong (catchUp). Phần 3 dời việc này xuống cuối (hoặc bỏ).
-  { id: "c5Wip", kind: "main", lv: 5, reward: { coins: 0, fans: 0 }, when: { flag: "c5Part2" }, steps: [{ on: "never" }] },
+  // ---------- C5.3 phần 3 (09/12): Đoạn 7–9, hết Chapter 5 ----------
+  // Đoạn 7: thử âm thanh xong, Fubuki nhắn ba việc (TRIGGERS c5Prep). Ba việc phụ làm thứ tự nào cũng được:
+  //   lấy bộ Gala mượn ở tủ gửi đồ sảnh Glassway (index.html lockerTap) · đăng một bài bất kỳ · quay một lượt banner Virtual Realm ở máy
+  //   Maison Pearl (máy mở riêng hôm đó + Fubuki tặng 1 vé: index.html vrTap). Quay xong Lina nghĩ (cảnh c5Spun).
+  { id: "c5Gala", kind: "main", lv: 5, side: true, reward: { coins: 0, fans: 10 }, when: { flag: "convo_c5Prep" },
+    steps: [
+      { on: "locker5", aim: { place: "goffice", x: 1214 } },
+    ] },
+  { id: "c5Vote", kind: "main", lv: 5, side: true, reward: { coins: 0, fans: 20 }, when: { flag: "convo_c5Prep" },
+    steps: [
+      { on: "post" },
+    ] },
+  { id: "c5Spin", kind: "main", lv: 5, side: true, reward: { coins: 0, fans: 10 }, when: { flag: "convo_c5Prep" },
+    steps: [
+      { on: "gacha", match: { banner: "virtual" }, aim: { place: "goffice", x: 1220 }, after: "c5Spun" },
+    ] },
+  // Đoạn 8: xong ba việc + từ đêm thứ hai sau buổi thử âm thanh (cờ c5Eve = ngày thử âm thanh + 1; lỡ thì đêm sau vẫn diễn), 20:00–23:00
+  //   chạm sân khấu / Roxy: Lina ngồi trước gương ở cánh gà, chọn kiểu tóc, mặc bộ Gala mượn, đêm đối đầu, chọn A/B/C (index.html battle*).
+  //   Được/mất theo nhánh ở C5_PICK (chuyen.js, index.html c5Choice); cờ c5A / c5B / c5C bật đêm chọn.
+  { id: "c5Battle", kind: "main", lv: 5, reward: { coins: 80, fans: 60 }, when: { done: ["c5Gala", "c5Vote", "c5Spin"], dayAfter: "c5Eve" },
+    steps: [
+      { on: "battle", aim: { place: "neon", x: 1156 } },
+    ] },
+  // Đoạn 9: cùng đêm (tới 24:00; lỡ thì tối sau từ 20:00) cả bọn ngồi ở xe đồ ăn SNACKS → lời theo nhánh (index.html truckTap)
+  //   → tin Innex của Port Lumi Fashion Week → bảng "Hết Chapter 5" (CHAPTERS ở chuyen.js).
+  { id: "c5Truck", kind: "main", lv: 5, reward: { coins: 100, fans: 80 },
+    steps: [
+      { on: "truck", aim: { place: "neon", x: 1360 } },
+    ] },
 ];
 // main quest có NPC đứng tạm ở chỗ này (bước đang làm có guest): { npc, x } hoặc null
 export function guestAt(q, place) {
