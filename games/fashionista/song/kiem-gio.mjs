@@ -83,6 +83,9 @@ eq("nửa đêm tối", skyAt(0).dark > 0.5, true);
 // ván lưu
 const look = { skin: "#ffe1cf" }, closet = [look];
 const s3 = makeSave(look, closet, { day: 5, min: 123.456, lastMorning: 5 });
+// set Comfy Move: cờ moveKit giữ qua lưu / đọc; ván không có cờ thì đọc ra không có khoá moveKit (09/12)
+eq("moveKit giữ qua lưu", readSave(JSON.parse(JSON.stringify(makeSave(look, closet, { day: 5, min: 0, lastMorning: 5 }, { moveKit: true })))).moveKit, true);
+eq("ván không chọn set thì không có moveKit", "moveKit" in readSave(JSON.parse(JSON.stringify(s3))), false);
 eq("lưu rồi đọc lại", readSave(JSON.parse(JSON.stringify(s3))), { look, closet, life: { day: 5, min: 123.46, lastMorning: 5 }, coins: 0, owned: [], place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew(), social: defaultSocial() });
 eq("ván cũ v2 giữ look, giờ bắt đầu 8:00 ngày 1", readSave({ v: 2, look, closet }), { look, closet, life: { ...START, lastMorning: 0 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew(), social: defaultSocial() });
 eq("ván v3 (Mốc 1) đọc được, chưa có owned", readSave({ v: 3, look, closet, life: { day: 9, min: 60, lastMorning: 9 } }), { look, closet, life: { day: 9, min: 60, lastMorning: 9 }, coins: 0, owned: null, place: { where: "home", x: null }, shop: null, friends: {}, home: defaultHome(), jobs: defaultJobs(), house: defaultHouse(), duels: defaultDuels(), sew: defaultSew(), social: defaultSocial() });

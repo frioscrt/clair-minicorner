@@ -1,7 +1,7 @@
 import sys,pickle,json; sys.path.insert(0,'/tmp/cm/py'); sys.path.insert(0,'/home/user/clair-minicorner/thiet-ke/pixel-hoa')
 import numpy as np; from PIL import Image
 from mau import ramp, hex_rgb
-S=pickle.load(open('/tmp/cm/step2.pkl','rb')); D=pickle.load(open('/tmp/cm/step1.pkl','rb'))['data']
+import os; S=pickle.load(open(os.environ.get('S2PKL','/tmp/cm/step2.pkl'),'rb')); D=pickle.load(open('/tmp/cm/step1.pkl','rb'))['data']
 pal=[hex_rgb(h) for h in S['pal']]
 RAMP={'s':ramp('#ffe1cf','skin'),'h':ramp('#b9805a','hair'),'e':ramp('#4f8fd8')}
 def col(v): return pal[v[1]] if v[0]=='c' else hex_rgb(RAMP[v[0]][v[1]])
@@ -29,6 +29,7 @@ def hairfix(px):
         if no: continue
         if L<36 and nh>=3: ch[(X,Y)]=('h',0)
         elif warm and nh>=5: ch[(X,Y)]=('h',int(np.searchsorted([30,40,54,69,80],L)))
+        elif L>62 and nh>=3 and Y<40: ch[(X,Y)]=('h',4)   # vệt sáng trên đỉnh tóc
     px.update(ch); return px
 def clean(px, light=(16,6), y0=124):
     from collections import deque
@@ -56,7 +57,7 @@ def clean(px, light=(16,6), y0=124):
                 for b in(-1,0,1):
                     p=(X+a,Y+b)
                     if p in left: left.discard(p); st.append(p); comp.append(p)
-        if len(comp)<4:
+        if len(comp)<10:
             for p in comp: del px[p]
     return px
 def ground(ks):

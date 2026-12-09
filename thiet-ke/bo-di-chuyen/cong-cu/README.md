@@ -6,6 +6,7 @@ Biến 3 tờ ref ChatGPT (`games/fashionista/tham-khao/bo-di-chuyen/`) thành h
 |---|---|---|
 | 1 | `step1.py` (+ `cut.py`) | Cắt người khỏi từng thẻ (nền + bóng hồng dưới chân loang từ mép), lưu ảnh + mặt nạ. |
 | 2 | `step2.py` (+ `role.py`) | Phân vai từng điểm: tóc / da / mắt (theo màu, da tách khỏi quần be theo từng mảng liền), còn lại gom 26 màu chung (kmeans). Chấm lưới: tờ đi + chạy 3,74 điểm ảnh / ô (người cao 133 ô như Lina đứng), tờ 1 ô Front 4,84. Sắc tóc / da / mắt theo ngưỡng độ sáng `TH`. |
+| 2b | `step2b.py` | **Cách đang dùng (09/12, Clair chê chấm ô thô):** thu nhỏ mượt (trung bình ô) + làm nét nhẹ, ép màu theo vai, gọt mép nhô/khe 1 điểm, lọc hạt lẻ, tóc lấy sắc số đông 3×3, viền lại mép ngoài 1 điểm (tóc: sắc 0 tóc, còn lại màu mận). Xuất: `S2PKL=/tmp/cm/step2b.pkl python3 export.py …`. |
 | 3 | `step3.py` | Đặt khung: chân chạm y 139 (đất chung cả tờ), mép mặt ở x 66 trên khung rộng 96; xoá bóng, mảnh lẻ; ô màu nâu giữa tóc đổi thành vai tóc. |
 | 4 | `export.py` | Ghi `games/fashionista/bo-di-chuyen-hinh.js`. |
 | 5 | `items.py` → `mkset.py` | Cắt áo / tay áo / quần / giày / túi + dây từ ô Front theo vùng, đặt theo mốc Lina (áo dời xuống 4 cho cằm khớp, quần/giày lên 1), ghi `games/fashionista/do/set/comfy-move.js`. |
