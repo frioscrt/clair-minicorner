@@ -43,14 +43,16 @@ export function cleanBrand(s) {
 export const brandUsed = (s) => !!(s && (s.ask || s.box || s.n));
 
 // nhãn của lời nhờ ngày `day`: cố định theo ngày, không trùng nhãn lời nhờ trước
-export function brandFor(day, prev = -1) {
+// skip: các nhãn không gửi lời nhờ nữa (C4.3 Đoạn 7 nhánh C: Maison Pearl, số 2)
+export const PEARL = BRANDS.findIndex((b) => b.id === "pearl");
+export function brandFor(day, prev = -1, skip = []) {
   const r = rng(day * 7349 + 113);
-  const pool = BRANDS.map((_, i) => i).filter((i) => i !== prev);
+  const pool = BRANDS.map((_, i) => i).filter((i) => i !== prev && !skip.includes(i));
   return pool[Math.floor(r() * pool.length)];
 }
 // sáng nay có lời nhờ mới không: tới cấp 4, đã có số Fubuki, hộp trước đã mở, cách lời nhờ trước đủ ASK_EVERY ngày
 export const askDue = (s, day, lv, met) => lv >= BRAND_LV && !!met && !s.box && (!s.ask || day >= s.ask.day + ASK_EVERY);
-export function newAsk(s, day) { const b = brandFor(day, s.ask ? s.ask.b : -1); return { ...s, ask: { b, day, done: 0 } }; }
+export function newAsk(s, day, skip = []) { const b = brandFor(day, s.ask ? s.ask.b : -1, skip); return { ...s, ask: { b, day, done: 0 } }; }
 // lời nhờ còn hạn (chưa đạt, chưa quá ngày)
 export const askOpen = (s, day) => !!s.ask && !s.ask.done && day >= s.ask.day && day < s.ask.day + ASK_DAYS;
 // số món đang mặc hợp style nhãn (items: món đang mặc theo kho, bỏ tóc)

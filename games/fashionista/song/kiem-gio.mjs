@@ -882,6 +882,7 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.6b: lời nhờ mới cách 3 ngày, còn hạn hôm nhận và hôm sau", [NH.askDue(a1, 12, 4, true), NH.askDue(a1, 13, 4, true), NH.askOpen(a1, 10), NH.askOpen(a1, 11), NH.askOpen(a1, 12)], [false, true, true, true, false]);
   let noRepeat = true; for (let d = 1; d < 300; d++) { const x = NH.newAsk(NH.newAsk(B0, d), d + 3); if (x.ask.b === NH.newAsk(B0, d).ask.b) noRepeat = false; }
   eq("3.6b: hai lời nhờ liền nhau không cùng nhãn; 60 lời nhờ có đủ 5 nhãn", [noRepeat, new Set(Array.from({ length: 60 }, (_, i) => NH.brandFor(i + 1))).size], [true, 5]);
+  eq("C4.3 p3: nhánh C bỏ Maison Pearl: 200 lời nhờ không có Pearl, vẫn đủ 4 nhãn kia", (() => { const b = new Set(Array.from({ length: 200 }, (_, i) => NH.brandFor(i + 1, -1, [NH.PEARL]))); return [b.has(NH.PEARL), b.size]; })(), [false, 4]);
   const st = NH.BRANDS[a1.ask.b].style, two = CATALOG.filter((c) => c.slot !== "hair" && c.styles.includes(st)).reduce((o, c) => (o.some((x) => x.slot === c.slot) || o.length >= 2 ? o : [...o, c]), []);
   const one = two.slice(0, 1), other = CATALOG.filter((c) => c.slot !== "hair" && !c.styles.includes(st)).slice(0, 4);
   eq("3.6b: đăng bài mặc 1 món style nhãn thì chưa đạt", NH.afterPost(a1, 10, [...one, ...other]).ok, false);

@@ -632,7 +632,7 @@ import { chestX, chestOpen, dugToday, hitsChest, digChest, defaultChest, NEAR, C
 import { drawSparkle, drawChest, drawSandBurst, drawGlow, drawDugSpot, SAND_Y } from "./song/ruong-ve.js";
 import { CARDS as LIFE_CARDS, cardOf as lifeCard, lifeDue, optsFor as lifeOpts, canPick as lifeCan, effectOf as lifeEffect, overdue as lifeOverdue, itemFor as lifeItem, convoId as lifeConvo, lifeNo, lifeMsg } from "./song/doi-thuong.js";   // L.2 chuyện đời thường
 import { defaultFavor, cleanFavor, favorOpen, favorDue, favorMissed, newFavor, canDeliver, deliver, barOf, favorCode, favorDecode } from "./song/nho-mua.js";   // 5.4 NPC nhờ mua giùm
-import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, boxReady, openBox } from "./song/nhan-hang.js";
+import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, boxReady, openBox, PEARL } from "./song/nhan-hang.js";
 import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
@@ -707,7 +707,7 @@ import { defaultBag, cleanBag, addItem, stacks, useItem, tossSpoiled, lastDay, c
 import { foodCanvas, bagIconURL } from "./song/ve-mon.js";   // hình món theo tờ 27
 import { FLOWERS, defaultGarden, cleanGarden, seedsToday, seedItem, flowerItem, isSeed, isFlower, flowerOf, seedPrice, sellPrice, stageOf, wateredToday, plant as gPlant, water as gWater, harvest as gHarvest, clear as gClear, thirsty, dryingToday, dryOn, bloomed as gBloomed } from "./song/vuon.js";   // L.7 vườn hoa
 import { plotCanvas, PH as PLOT_H, seedRack, RACK_W, RACK_H } from "./song/ve-vuon.js";
-import { defaultStory, cleanStory, flag, setFlag, npcFlag, setNpcFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, convoChoose, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor, C2_STALL_UNTIL, C2_CAKE, C2_HEARTS, C3_NIGHT, C3_NIGHT_AT, GIFT_HEARTS } from "./song/chuyen.js";
+import { defaultStory, cleanStory, flag, setFlag, npcFlag, setNpcFlag, check, noteEvent, remarkFor, CONVOS, startConvo, convoNext, convoStep, convoChoose, msgNo, msgId, dueTriggers, chapterOf, CHAPTERS, sayIfFor, C2_STALL_UNTIL, C2_CAKE, C2_HEARTS, C3_NIGHT, C3_NIGHT_AT, GIFT_HEARTS, C4_PICK, C4_PICKS } from "./song/chuyen.js";
 import { mountQuestUI, questAppView } from "./song/nhiem-vu-ui.js";
 import { musicFor, floorOf, throughDoor } from "./song/am-nhac.js";
 import { spinSound as gaSpinSound, burstSound as gaBurstSound, bestOf as gaBestOf, PEARL_T as GA_SND_T } from "./song/am-gacha.js";   // tiếng quay gacha
@@ -1007,12 +1007,13 @@ const heartRow = (f) => `♥ ${heartsOf(f)}/${MAX_HEARTS}`;
 const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes", ivy: "gclothes", juno: "shoes" };   // C4.3 phần 2: chị Juno (Lumi Sparkle) nói trong cảnh   // C4.3: cô Ivy, chủ Crisp & Co.   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
 function faceOfWho(who, cv) {
   if (who === "lina") { linaFace(cv); return; }
+  if (who === "neon") { const g = cv.getContext("2d"), i = new Image(); g.clearRect(0, 0, cv.width, cv.height); i.onload = () => { g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = neonPostImg || (neonPostImg = badgeImg("#1a1030", "#ff4fd8", "N.O")); return; }   // C4.3: bài Innex của nhãn Ne.On
   if (OWNER_OF[who]) { const { c, dy } = ownerSprite(OWNER_OF[who]), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }
   const npc = npcById(who); if (npc) { faceOf(npc, cv); return; }
   const rv = rivalById(who); if (!rv) return;
   const c = rivalSprite(rv), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, headDy(rv.look), cv);
 }
-const whoName = (who) => (who === "lina" ? "Lina" : OWNER_OF[who] ? who[0].toUpperCase() + who.slice(1) : npcById(who)?.name || rivalById(who)?.name || who);
+const whoName = (who) => (who === "lina" ? "Lina" : who === "neon" ? "Ne.On" : OWNER_OF[who] ? who[0].toUpperCase() + who.slice(1) : npcById(who)?.name || rivalById(who)?.name || who);
 // một câu trong hộp thoại: chuỗi = người đang nói chuyện (talkId); [người, câu] = người khác nói (Chapter 1: Lina đáp)
 let talkWho = null;
 function showTalkLine() {
@@ -1290,6 +1291,20 @@ function pearlDone() {
     qEvent({ type: "pearl" });
   });
 }
+// ---- C4.3 phần 3, Chapter 4 Đoạn 8: đêm ra mắt ở sảnh Glassway (19:00–22:00; Fubuki đứng cạnh máy: dòng giờ "c4launch" ở song/npc.js) ----
+const LAUNCH_FROM = 19 * 60, LAUNCH_TO = 22 * 60;
+// bước 2 (quay một lượt) mà máy đã đóng (lỡ quay tới 22:00 đêm ra mắt) thì tối sau máy vẫn mở riêng cho Lina quay lượt đầu
+const launchStep = () => quests.cur?.id === "c4Launch" && (quests.cur.step === 0 || gaStatus(gacha, clock.t) !== "open");
+function launchTap() {
+  const m = clock.t.min;
+  if (m < LAUNCH_FROM || m >= LAUNCH_TO) { toast(tr(m < LAUNCH_FROM ? "c4LaunchWait" : "c4LaunchLate")); react("curious"); return; }
+  if (quests.cur.step > 0) { gacha = gaLaunch(gacha, clock.t.day, { banner: "gala", tickets: gacha.tickets ? 0 : 1 }); gaBanner = "gala"; persist(); openGacha(); return; }
+  playScene(flag(story, "c4B") ? "c4LaunchB" : "c4LaunchAC", () => {
+    gachaLaunch("gala"); sfx("sparkle"); toast(tr("c4TicketT"));
+    qEvent({ type: "launch" });
+    qQueue.push(() => openGacha());
+  });
+}
 // ---- phiên 3.6a: phố Glass Office (song/pho-5.js) ----
 let goLayer = null, goSeason = "";
 function drawGlassView() {
@@ -1495,10 +1510,26 @@ function fwPost() {
   if (!fwPostImg.has(key)) { const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d"); g.fillStyle = "#ffd6e2"; g.fillRect(0, 0, 40, 40); g.drawImage(c.img, 16, Math.max(0, 4 + c.dy), 40, 40, 0, 0, 40, 40); fwPostImg.set(key, cv.toDataURL()); }
   return { img: fwPostImg.get(key), tag: tr("fwNewsTag"), meta: tr("fwNewsMeta", { w: c.week }), text: tr(c.id === LINA ? "fwNewsLina" : "fwNewsNpc", { name: c.name, n: PRIZE_COINS }) };
 }
+// ô ảnh 40×40 cho tài khoản không phải người (nhãn Ne.On, người lạ): nền + chữ pixel
+function badgeImg(bg, fg, txt) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d");
+  g.fillStyle = bg; g.fillRect(0, 0, 40, 40); g.fillStyle = fg; g.font = "18px VT323, monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.shadowColor = fg; g.shadowBlur = 6; g.fillText(txt, 20, 21); return cv.toDataURL();
+}
 // Chapter 2: bài Margaret nhắc tên Lina, ghim đầu Innex hôm đăng và hôm sau
 let margPostImg = null;
 let sienPostImg = null;
+let neonPostImg = null, honestPostImg = null;
 function storyPost() {
+  const no = flag(story, "c4NeOn"), hc = flag(story, "c4C");   // C4.3: bài Ne.On đêm ra mắt (tối đó + hôm sau) · nhánh C: người lạ khen (hôm chọn + hôm sau)
+  if (no && clock.t.day - no <= 1) {
+    if (!neonPostImg) neonPostImg = badgeImg("#1a1030", "#ff4fd8", "N.O");
+    return { img: neonPostImg, tag: "Ne.On", meta: "@ne.on.official", text: tr("c4NeOnPost") };
+  }
+  if (hc && clock.t.day - hc <= 1) {
+    if (!honestPostImg) honestPostImg = badgeImg("#ffe7a8", "#8a5a3c", "♥");
+    return { img: honestPostImg, tag: tr("c4HonestTag"), meta: "@just.a.reader", text: tr("c4HonestPost") };
+  }
   const b = flag(story, "c3B") && flag(story, "c3Night");   // C3.3 Đoạn 7 nhánh B: bài Sienna ghim tối hôm đó và hôm sau
   if (b && clock.t.day - b <= 1) {
     if (!sienPostImg) { const r = rivalById("sienna"), c = rivalSprite(r), cv = document.createElement("canvas"); cv.width = cv.height = 40; const g = cv.getContext("2d"); g.fillStyle = "#ffd6e2"; g.fillRect(0, 0, 40, 40); g.drawImage(c, 16, 4, 40, 40, 0, 0, 40, 40); sienPostImg = cv.toDataURL(); }
@@ -1608,7 +1639,7 @@ function brandMorning() {
   let k = "";
   if (boxReady(brand, day) && brand.box.day === day && !(social.inbox || []).some((m) => m.from === "audrey" && m.k === "bBox" && m.day === day)) k = "bBox";
   else if (lineaWaiting() && !brand.box && !askOpen(brand, day)) { brand = { ...brand, ask: { b: 0, day, done: 0 } }; k = "bAsk"; }
-  else if (brandFree() && askDue(brand, day, myLv(), met)) { brand = newAsk(brand, day); k = "bAsk"; }
+  else if (brandFree() && askDue(brand, day, myLv(), met)) { brand = newAsk(brand, day, flag(story, "c4C") ? [PEARL] : []); k = "bAsk"; }   // C4.3 Đoạn 7 nhánh C: Maison Pearl thôi nhờ
   if (!k) return;
   sendMsg("audrey", k, { n: k === "bBox" ? brand.box.b : brand.ask.b }); persist();
   const m = social.inbox[social.inbox.length - 1];
@@ -2272,6 +2303,7 @@ function use(k) {
   if (sitDue() && (k === "hut" || k === "npc:willow")) { sitWithWillow(); return; }   // C3.3 Đoạn 2: ngồi nghe sóng với Willow
   if (sunsetStep() && (k === "juice" || k === "npc:mira" || k === "npc:willow" || k === "npc:coral")) { sunsetUse(); return; }   // C3.3 Đoạn 9
   if (pearlStep() && place === "goffice" && (k === "npc:kai" || k === "gfountain")) { pearlTap(); return; }   // C4.3 Đoạn 6: buổi chụp Maison Pearl
+  if (launchStep() && place === "goffice" && (k === "lobby" || k === "npc:audrey")) { launchTap(); return; }   // C4.3 Đoạn 8: đêm ra mắt máy gacha
   if (k === "bonfire" && siennaB()) { story = setNpcFlag(story, "sienna", "bigStage", clock.t.day); persist(); playScene("c3SienB"); return; }   // C3.3 Đoạn 7 nhánh B
   qEvent({ type: "use", spot: k, place });
   if (k.startsWith("fw")) fwUse(k);
@@ -3502,12 +3534,13 @@ function qEvent(ev) {
     const r = report(quests, i ? { type: "go", place } : ev, clock.t.day);
     for (const sc of r.scenes || []) {   // cảnh thoại sau bước (Mira xem đồ, giám khảo, Coco…); khách trong nhà đứng lại tới hết cảnh
       if (g0 && !guestAt(r.q, place)) guestStay = g0;
-      qQueue.push(() => playScene(sc, SCENE_GIFT[sc] ? () => sceneGift(sc) : undefined));
+      qQueue.push(() => playScene(sc, SCENE_GIFT[sc] ? () => sceneGift(sc) : SCENE_THEN[sc]));
     }
     if (!r.moved) break;
     moved = true; quests = r.q;
     for (const f of r.finished) {
-      if (f.quest.id === "c3Shift") story = setFlag(story, "c3ShiftDone", clock.t.day);   // C3.3 Đoạn 7 chờ ít nhất một hôm sau ca đầu ở quầy
+      if (f.quest.id === "c3Shift") story = setFlag(story, "c3ShiftDone", clock.t.day);
+      if (f.quest.id === "c4Pearl") story = setFlag(story, "c4Shot", clock.t.day);   // C4.3 Đoạn 7: ảnh bản cuối về sáng hôm sau buổi chụp   // C3.3 Đoạn 7 chờ ít nhất một hôm sau ca đầu ở quầy
       giveReward(f.reward); const c = qCard(f.quest, f.kind, f.quest.steps.length, true); qQueue.push(() => questUI.finish(c, runQueueSoon));
       // 4.2: xong một việc trong chuỗi main quest mà còn việc sau thì Lina nghĩ tiếp luôn (người mới chưa biết chạm dòng nhắc)
       if (f.kind === "main" && pending(quests, questLv(), clock.t.day, okWhen).main) qQueue.push(() => { if (hasPending()) startThink(); });
@@ -3520,6 +3553,13 @@ function qEvent(ev) {
 }
 // cảnh thoại có quà trao tay (Chapter 2 Đoạn 1: Mira đưa croissant): hết cảnh thì món vào túi + một dòng báo
 const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2CroissantT" }, c3Paid: { items: { coconut: 1 }, toast: "c3CoconutT" }, c3WreathGift: { items: { wreath: 1 }, toast: "c3WreathT" } };
+// cảnh nối cảnh (C4.3 Đoạn 8: Fubuki nói về mảnh xong thì điện thoại cả sảnh rung, bài Ne.On)
+const SCENE_THEN = { c4Shards: () => c4NeOn() };
+function c4NeOn() {
+  story = setFlag(story, "c4NeOn", clock.t.day); persist(); phone.refresh();
+  sfx("notify"); react("surprised", 2500);
+  setTimeout(() => playScene("c4NeOn"), 700);
+}
 function sceneGift(id) { const g = SCENE_GIFT[id]; giveReward({ items: g.items }); sfx("coin"); toast(tr(g.toast)); react("excited"); }
 // chạy cảnh chờ khi không có gì khác đang mở (hộp thoại, điện thoại, tủ đồ, màn mờ…)
 function runQueue() {
@@ -3553,7 +3593,8 @@ function qSync() {
     const ev = c.id === "c1Income" && booked ? (c.step === 0 ? { type: "hire" } : { type: "msg", id: "book", who: "mira" })
       : c.id === "c1Shift" && booked && flag(story, "shift_cafe") > booked ? { type: "shift", job: "cafe" }
       : c.id === "c3Glow" && c.step === 0 && glowPick() ? { type: "msg", id: "glow" + glowPick().slice(2), who: "willow" }
-      : c.id === "c4Pearl" && c.step === 0 && flag(story, "convo_c4Kai") ? { type: "msg", id: "c4Kai", who: "kai" } : null;   // C4.3 Đoạn 6: nhắn Kai trước khi Lina kịp nghĩ ra việc   // C3.3 Đoạn 7: chọn trước khi Lina kịp nghĩ ra việc
+      : c.id === "c4Pearl" && c.step === 0 && flag(story, "convo_c4Kai") ? { type: "msg", id: "c4Kai", who: "kai" }
+      : c.id === "c4Edit" && c.step === 0 && c4Pick() ? { type: "msg", id: c4Pick(), who: "audrey" } : null;   // C4.3 Đoạn 7: chọn trước khi Lina kịp nghĩ ra việc   // C4.3 Đoạn 6: nhắn Kai trước khi Lina kịp nghĩ ra việc   // C3.3 Đoạn 7: chọn trước khi Lina kịp nghĩ ra việc
     if (!ev) return;
     qEvent(ev);
     if (quests.cur === c) return;
@@ -3584,15 +3625,20 @@ function convoSend(cid, who, id, o = {}) {
 }
 function convoWith() { return story.convo ? CONVOS[story.convo.id].with : null; }
 function convoPush(ping = true) {
-  const who = convoWith(), cid = story.convo?.id; let last = null;
+  const who0 = convoWith(); let last = null, lastTo = null, other = null;
   while (story.convo) {
+    const who = convoWith(), cid = story.convo.id;
     const nx = convoNext(story); if (nx && nx.who === "me") break;
     const r = convoStep(story); story = r.story;
-    if (r.msg) { const mine = r.msg.who === "me!"; convoSend(cid, who, r.msg.id, { me: mine }); if (!mine) last = r.msg; }   // "me!": tin Lina tự gửi (Chapter 3 Đoạn 1)
+    if (r.msg) {
+      const mine = r.msg.who === "me!", to = CONVOS[cid].cross && !mine ? r.msg.who : who;   // C4.3 Đoạn 7: cross = tin người khác (Kai) vào khung chat của người đó
+      convoSend(cid, to, r.msg.id, { me: mine }); if (!mine) { last = r.msg; lastTo = to; if (to !== who0) other = { to, msg: r.msg }; }   // "me!": tin Lina tự gửi (Chapter 3 Đoạn 1)
+    }
     if (r.done) convoEnd(r.done, who);
   }
   persist(); phone.refresh();
-  if (last && ping) setTimeout(() => notify(who, convoTxt(last.id)), 700);
+  if (last && ping) setTimeout(() => notify(lastTo, convoTxt(last.id)), 700);
+  else if (other) setTimeout(() => notify(other.to, convoTxt(other.msg.id)), 700);   // đang mở chat người này mà người khác (Kai) nhắn chen thì vẫn báo
 }
 function convoEnd(id, who) {
   const C = CONVOS[id], day = clock.t.day;
@@ -3602,6 +3648,7 @@ function convoEnd(id, who) {
   if (C.also) convoSend(id, C.also[0], C.also[1], { me: true });   // Chapter 2 nhánh B: Lina nhắn Rose xin vào ca muộn
   if (C.life && C.pick) lifeApply(C.life, C.pick);   // L.2: Lina chọn xong trong tin nhắn
   if (C2_HEARTS[C.end]) c2Choice(C.end);
+  if (C4_PICK[C.end]) c4Choice(C.end);   // C4.3 Đoạn 7: được/mất theo lựa chọn
   if (id === "c4Linea") c4LineaAsk();   // C4.3 Đoạn 3: lời nhờ đầu tiên của nhãn hàng đến từ truyện
   if (id === "c4Pearl" && !story.convo) { story = startConvo(story, "c4Kai"); phone.refresh(); }   // C4.3 Đoạn 6: Fubuki nhắn xong thì câu Lina rủ Kai chờ sẵn ở khung chat Kai
   qEvent({ type: "msg", id, who });
@@ -3630,6 +3677,16 @@ function c2Choice(end) {
   });
   persist();
 }
+// Chapter 4 Đoạn 7: được/mất theo lựa chọn (số TẠM ở song/chuyen.js C4_PICK). Một dòng báo sau khi tin trả lời tới.
+function c4Choice(end) {
+  const P = C4_PICK[end];
+  if (P.coins) { coins += P.coins; showCoins(); }
+  if (P.fans) gainFans(P.fans);
+  addHearts(P.hearts);
+  persist();
+  setTimeout(() => { toast(tr("c4PickT")[end]); sfx("coin"); react(end === "c4A" ? "embarrassed" : end === "c4B" ? "confident" : "happy", 3000); }, 1800);
+}
+const c4Pick = () => C4_PICKS.find((k) => flag(story, k)) || null;
 // nhánh B: hôm sau Hazel tặng một món trong rương váy (một lần)
 function hazelTrunkGift() {
   if (!flag(story, "c2B") || flag(story, "c2B") >= clock.t.day || npcFlag(story, "hazel", "trunkGift")) return;
@@ -3646,7 +3703,8 @@ const jobsLocked = () => !flag(story, "jobsOpen") && !chapterDone(1);
 // C4.3: Fubuki chỉ đi lại ngoài phố khi Lina đã quen (lần gặp đầu là cảnh Chapter 4 Đoạn 2, Fubuki chờ ở quầy cà phê)
 function worldNow() {
   const fb = !!friends.audrey?.met || chapterDone(4), ch3 = !!flag(story, "ch3");
-  return { sunset: quests.cur?.id === "c3Sunset", ch3, fubuki: fb, ch3fubuki: ch3 && fb, c4meet: quests.cur?.id === "c4Fubuki", c4shoot: pearlStep() };
+  return { sunset: quests.cur?.id === "c3Sunset", ch3, fubuki: fb, ch3fubuki: ch3 && fb, c4meet: quests.cur?.id === "c4Fubuki", c4shoot: pearlStep(),
+    c4launch: quests.cur?.id === "c4Launch", c4night: quests.cur?.id === "c4Fountain" };
 }
 function syncWorld() { setWorld(worldNow()); }
 // ---- C3.3 phần 3, Đoạn 7: tối hôm Lina chọn (sân khấu Sienna / sóng Willow / cả hai) ----

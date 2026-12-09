@@ -22,6 +22,7 @@ const L = (o) => ({ ...BASE, ...o });
 //   C4.3: "fubuki" = Lina đã quen Fubuki hoặc đã qua Chapter 4 (trước đó Fubuki không đi lại ngoài phố, để lần gặp đầu là cảnh Đoạn 2)
 //   · "c4meet": đang làm Đoạn 2 Chapter 4 · "ch3fubuki": đã xong Chapter 3 và đã quen Fubuki.
 //   · "c4shoot": đang chờ chụp cho Maison Pearl (Chapter 4 Đoạn 6), Kai đứng ở đài phun nước Glass Office 19:00–21:00.
+//   · "c4launch" / "c4night": đang làm Đoạn 8 (đêm ra mắt, Fubuki ở sảnh Glassway) / Đoạn 9 (Fubuki ở đài phun nước).
 // Sau Chapter 3, mỗi thứ Bảy Mira với Willow ngồi quầy nước ép của Coral (giờ TẠM 16:00–18:00, lúc Coral còn đứng quầy).
 // at "bar": đứng cạnh ghế đẩu trước quầy (index.html vẽ sau mặt quầy, không bị quầy che). Đặt đầu bảng giờ để thắng các dòng thường.
 let world = {};
@@ -43,6 +44,8 @@ export const SPECIAL = {
   wren: [{ need: "ch3", days: [0], from: 15 * 60, to: 17 * 60, at: "hut", x: 260, street: "bbeach" }],        // thứ Hai sạp nghỉ: mua sợi ở chòi Willow
   coral: [{ need: "ch3", days: [4], from: 19 * 60, to: 21 * 60, at: "bonfire", x: 1240, street: "bbeach" }],  // tối thứ Sáu ngồi lửa trại với Willow
   audrey: [{ need: "c4meet", from: 7 * 60, to: 21 * 60, at: "kiosk", x: 1100, street: "goffice" },             // C4.3: Chapter 4 Đoạn 2, Fubuki chờ Lina ở quầy cà phê
+    { need: "c4launch", from: 19 * 60, to: 22 * 60, at: "lobby", x: 1176, street: "goffice" },                 // C4.3 Đoạn 8: đêm ra mắt, đứng cạnh máy gacha trong sảnh
+    { need: "c4night", from: 19 * 60, to: 24 * 60, at: "fountain", x: 1384, street: "goffice" },               // C4.3 Đoạn 9: ngồi thành đài phun nước sau buổi ra mắt
     { need: "ch3fubuki", days: [6], from: 9 * 60, to: 11 * 60, at: "shopFront", x: 690 }],                    // CN sáng ghé Lumi Boutique (khi đã quen Fubuki)
   roxy: [{ need: "ch3", days: [5], from: 10 * 60, to: 12 * 60, at: "fountain", x: 900, street: "vmarket" }],  // thứ Bảy săn đồ Y2K cũ ở chợ
 };

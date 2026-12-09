@@ -129,6 +129,9 @@ export const SAY_IF = [
   { id: "dtCoatC", npc: "wren", when: { dayAfter: "dt_hazelCoat_C" } },
   { id: "dtPupB", npc: "mira", when: { dayAfter: "dt_lostPup_B" } },
   { id: "dtPupA", npc: "coral", when: { dayAfter: "dt_lostPup_A" } },
+  // Chapter 4 Đoạn 7: lần tới gặp (nói chuyện thường) Kai nhắc nhánh A, Fubuki nhắc nhánh B
+  { id: "c4KaiA", npc: "kai", when: { flag: "c4A" } },
+  { id: "c4FubukiB", npc: "audrey", when: { flag: "c4B" } },
 ];
 export function sayIfFor(s, npc, ctx) {
   const x = SAY_IF.find((c) => c.npc === npc && !npcFlag(s, npc, "said_" + c.id) && check(c.when, ctx));
@@ -155,6 +158,8 @@ export const STORY_MSGS = [
   "c4h1", "c4h2", "c4h3", "c4h4", "c4hMe", "c4l1", "c4l2", "c4l3",
   // Chapter 4 Đoạn 6 (Fubuki báo Maison Pearl gật, Lina nhắn Kai)
   "c4p1", "c4p2", "c4p3", "c4p4", "c4kMe", "c4k1",
+  // Chapter 4 Đoạn 7 (ảnh bị sửa: Fubuki, Kai nhắn; Lina chọn đăng / từ chối / đăng kèm "ảnh có chỉnh")
+  "c4e1", "c4e2", "c4e3", "c4eMe", "c4ek1", "c4ek2", "c4f1", "c4f2", "c4A1", "c4A2", "c4B1", "c4B2", "c4C1", "c4C2", "c4C3",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -191,6 +196,13 @@ export const CONVOS = {
   // Chapter 4 Đoạn 6: Fubuki báo buổi chụp tối nay; xong thì Lina nhắn Kai (index.html convoEnd mở c4Kai, Lina mở lời)
   c4Pearl: { with: "audrey", lines: [["audrey", "c4p1"], ["audrey", "c4p2"], ["audrey", "c4p3"], ["audrey", "c4p4"]] },
   c4Kai: { with: "kai", start: "me", lines: [["me", "c4kMe"], ["kai", "c4k1"]] },
+  // Chapter 4 Đoạn 7: cross = tin của người khác "with" (Kai) vào đúng khung chat người đó, cùng một cuộc nhắn (index.html convoPush).
+  //   Fubuki gửi ảnh → Lina "…đây là tớ hả?" → Kai nhắn → Fubuki nhắn "chữ nhỏ" → Lina chọn A đăng / B từ chối / C đăng kèm "ảnh có chỉnh"
+  c4Edit: { with: "audrey", cross: true, lines: [["audrey", "c4e1"], ["audrey", "c4e2"], ["audrey", "c4e3"], ["me", "c4eMe"],
+    ["kai", "c4ek1"], ["kai", "c4ek2"], ["audrey", "c4f1"], ["audrey", "c4f2"], ["me", ["c4A1", "c4B1", "c4C1"]]], choice: ["c4A", "c4B", "c4C"] },
+  c4A: { with: "audrey", start: "me", cross: true, lines: [["me", "c4A1"], ["kai", "c4A2"]], end: "c4A" },
+  c4B: { with: "audrey", start: "me", lines: [["me", "c4B1"], ["audrey", "c4B2"]], end: "c4B" },
+  c4C: { with: "audrey", start: "me", cross: true, lines: [["me", "c4C1"], ["audrey", "c4C2"], ["kai", "c4C3"]], end: "c4C" },
 };
 // L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
 Object.assign(CONVOS, LIFE_CONVOS);
@@ -209,6 +221,13 @@ export const C3_NIGHT = {
 };
 // Chapter 3 Đoạn 8: tặng món làm người nhận thân thêm (bản nhỏ của 5.3 + 5.4, số TẠM)
 export const GIFT_HEARTS = 1;
+// Chapter 4 Đoạn 7, số TẠM theo bản nháp: A đăng ảnh đã sửa · B từ chối · C đăng kèm "ảnh có chỉnh" (C: Maison Pearl thôi gửi lời nhờ nhãn hàng)
+export const C4_PICK = {
+  c4A: { coins: 600, fans: 400, hearts: { kai: -1 } },
+  c4B: { coins: 100, fans: 0, hearts: { kai: 1, audrey: -1 } },
+  c4C: { coins: 600, fans: 100, hearts: {} },
+};
+export const C4_PICKS = Object.keys(C4_PICK);
 export function convoChoose(s, i) {
   const c = s.convo; if (!c) return null;
   const C = CONVOS[c.id], L = C.lines[c.at];
@@ -258,6 +277,8 @@ export const TRIGGERS = [
   { id: "c4Linea", when: { done: "c4Ivy", notChapter: 4 }, convo: "c4Linea" },
   // Chapter 4 Đoạn 6: đã đấu Shika (thắng hay thua) + xong ca đầu ở Lumi Sparkle, ban ngày (để "tối nay 7 giờ" còn kịp) thì Fubuki nhắn
   { id: "c4Pearl", when: { done: ["c4Duel", "c4Shift"], after: 8 * 60, before: 18 * 60, notChapter: 4 }, convo: "c4Pearl" },
+  // Chapter 4 Đoạn 7: sáng hôm sau buổi chụp (từ 8:00) Fubuki gửi ảnh bản cuối. Ván chụp xong trước khi có cờ c4Shot thì không chờ.
+  { id: "c4Edit", when: { done: "c4Pearl", any: [{ dayAfter: "c4Shot" }, { notFlag: "c4Shot" }], after: 8 * 60, notChapter: 4 }, convo: "c4Edit" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 
@@ -270,5 +291,7 @@ export const CHAPTERS = [
   // Chapter 3: thua Sienna cũng vậy. C3.3 dựng làm 3 phần: chapter chỉ xong khi có Đoạn 9 (việc c3Sunset, phần 3), để ván không lên cấp 4
   // rồi lỡ mất các đoạn dựng sau (lúc nạp ván, việc của cấp đã qua tự tính là xong).
   { n: 3, need: { flag: "beat_sienna", done: "c3Sunset" } },
+  // Chapter 4: thua Shika cũng vậy (c4Rematch). Xong khi có Đoạn 9 (c4Fountain, phần 3).
+  { n: 4, need: { flag: "beat_celeste", done: "c4Fountain" } },
 ];
 export const chapterOf = (n) => CHAPTERS.find((c) => c.n === n) || { n };
