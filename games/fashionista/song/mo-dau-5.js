@@ -4,6 +4,7 @@
 // · 66-mo-dau-8-khoanh-khac.jpg (8 khoảnh khắc).
 // 9 cảnh nối nhau: 1 chữ NEON Y2K trên cổng bật từng chữ, rồi cả phố sáng · 2 Roxy sau bàn DJ gõ micro thử âm
 // · 3 Momo đứng ghế treo dây kẹp bướm lên cửa kính Pixel Pop · 4 chị Suri xoay ghế làm tóc một vòng rồi tắt đèn Lumi Curl
+// (09/12 Clair thấy người lệch cỡ với nhà ngoài phố: cảnh 2–5 vẽ cận theo cỡ người, Suri ở phòng trong Lumi Curl của game)
 // · 5 Nova lướt patin ngang phố dưới quả cầu disco, xoay một vòng trước sân khấu · 6 máy viên nang nhả một viên, lăn lóc cóc
 // · 7 thợ dán áp phích Ne.On đè lên áp phích TONIGHT cũ · 8 Vex trên mái nhà, máy tính bảng hiện bảng Style Chart
 // · 9 xe buýt đêm dừng, Lina bước xuống, neon hắt hồng và xanh lên người.
@@ -13,12 +14,12 @@
 // Vẽ theo thiet-ke/luat-ve-chung.md: viền theo màu vật (put), trời tô từng dải, neon là điểm sáng đặc, không toả mờ.
 import { R, P, E, ramp, box, put, ball } from "./ve.js";
 import { pixText, pixWidth } from "./pho.js";
-import { NYW, POP_DOOR, STAGE_TOP } from "./pho-6.js";
-import { neonNight, drawShowProps } from "./pho-6-moi.js";
+import { NYW } from "./pho-6.js";
+import { neonNight } from "./pho-6-moi.js";
 import { drawCapsuleStreet, CAP_X, CAP_FOOT } from "./gacha-thuong-ve.js";
 import { npcById, npcLook } from "./npc.js";
 import { ZONE_RIVALS } from "./thi.js";
-import { SURI } from "./tiem-2.js";
+import { SURI, drawSalon, SLW } from "./tiem-2.js";
 import { POP_KEEPER } from "./pho-6.js";
 import { drawLina, W as PW, H as PH } from "../lina-hd.js";
 
@@ -219,35 +220,62 @@ function shotGate(g, W, t) {
 }
 
 // ================= 2 · Roxy sau bàn DJ trên sân khấu TONIGHT, gõ micro thử âm =================
-function micSpr() {   // micro cầm tay trên chân đế cong
-  return sprite("mic5", 12, 34, (t) => {
-    const m = ramp("#6a62a0"), s = ramp(SILVER);
-    R(t, 5, 8, 2, 24, m.b); R(t, 5, 8, 1, 24, m.l); box(t, 1, 31, 10, 3, m);
-    ball(t, 6, 4, 3.5, 4, s); for (let y = 2; y < 7; y += 2) R(t, 4, y, 5, 1, s.d);
+function soundMarks(g, x, y, t) { const k = Math.floor(t * 5) % 3; for (let i = 0; i <= k; i++) { const r = 4 + i * 4; for (let a = -2; a <= 2; a++) P(g, x - r, y + a * Math.round(r / 4), STAR); } }
+// 09/12 (Clair: Roxy trên sân khấu ngoài phố nhìn như người khổng lồ): vẽ cận sân khấu theo cỡ người, như sảnh Glassway Chương 4
+function stageClose(W) {   // phông tối có sao neon lớn, hai tháp giàn, vòm giàn, bảng TONIGHT, loa cao, bục hồng có đèn
+  return sprite("stg5-" + W, W, CH, (t) => {
+    R(t, 0, 0, W, CH, "#2e2a5e");
+    for (let i = 0; i < 26; i++) { const x = Math.round(hash(i + 3) * W), y = Math.round(30 + hash(i + 30) * 120); P(t, x, y, "#6a66b0"); if (i % 4 === 0) { P(t, x - 1, y, "#4a4690"); P(t, x + 1, y, "#4a4690"); P(t, x, y - 1, "#4a4690"); P(t, x, y + 1, "#4a4690"); } }
+    const m = ramp("#c8cce0");
+    for (const x of [4, W - 16]) { R(t, x, 0, 3, 176, m.b); R(t, x + 9, 0, 3, 176, m.d); for (let y = 0; y < 170; y += 10) { for (let k = 0; k < 10; k++) { P(t, x + 1 + k, y + k, m.l); P(t, x + 10 - k, y + k, m.d); } R(t, x, y, 12, 1, m.b); } }
+    R(t, 0, 4, W, 3, m.b); R(t, 0, 12, W, 2, m.d); for (let x = 0; x < W; x += 8) { R(t, x, 6, 1, 7, m.l); }
+    // bục: mặt trên lilac, mặt trước hồng có đèn tròn
+    const lv = ramp("#d8ccf6"), pk = ramp("#ffc2d1");
+    box(t, 0, 174, W, 8, lv); R(t, 0, 175, W, 1, lv.h); box(t, 0, 182, W, 18, pk); for (let x = 30; x < W; x += 44) R(t, x, 183, 1, 17, pk.d);
+    // hai loa cao trên bục
+    for (const x of [18, W - 52]) { box(t, x, 112, 34, 62, ramp("#3a335e")); ball(t, x + 17, 128, 8, 8, ramp("#6a62a0")); ball(t, x + 17, 154, 12, 12, ramp("#6a62a0")); P(t, x + 17, 154, CYAN); P(t, x + 17, 128, CYAN); }
+  }, 0);
+}
+function bigStar(g, cx, cy, r, c, w = 2) {   // ngôi sao năm cánh rỗng, nét ống neon
+  const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+  g.fillStyle = c;
+  for (let i = 0; i < 10; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % 10], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let j = 0; j <= n; j++) g.fillRect(Math.round(x0 + (x1 - x0) * j / n) - 1, Math.round(y0 + (y1 - y0) * j / n) - 1, w, w); }
+}
+function stageLights(g, W, t, star = true) {
+  if (star) { bigStar(g, Math.round(W * 0.5) + 1, 99, 50, ramp(STAR).dd, 3); bigStar(g, Math.round(W * 0.5), 98, 50, STAR, 3); bigStar(g, Math.round(W * 0.5), 98, 50, "#fff3c0", 1); }
+  // bảng TONIGHT khung hồng giữa vòm giàn
+  const sw = pixWidth("TONIGHT", 2), bx = Math.round(W / 2 - sw / 2) - 8;
+  box(g, bx, 16, sw + 16, 22, ramp(PINK)); R(g, bx + 3, 19, sw + 10, 16, "#2e2450");
+  pixText(g, "TONIGHT", bx + 9, 23, ramp("#fdfdff").dd, 2); pixText(g, "TONIGHT", bx + 8, 22, "#fdfdff", 2);
+  // dây bóng đèn võng giữa hai tháp, nháy theo nhịp
+  for (let i = 0; i <= 14; i++) { const k = i / 14, x = Math.round(12 + (W - 24) * k), y = Math.round(44 + Math.sin(k * Math.PI) * 10); R(g, x, y - 2, 1, 2, "#8a86a8"); ball(g, x, y + 1, 2.5, 2.5, ramp((i + Math.floor(t * 4)) % 3 ? "#ffe48a" : "#fff6d8"), false); }
+  for (let x = 30; x < W; x += 44) ball(g, x + 14, 190, 2.5, 2.5, ramp("#fff0c0"), false);
+}
+function djBig() {   // bàn DJ cỡ người: hai mâm đĩa, màn sóng nhạc, nút
+  return sprite("djB5", 96, 44, (t) => {
+    box(t, 0, 10, 96, 34, ramp("#4a4078")); box(t, 0, 0, 96, 11, ramp(LILAC)); R(t, 2, 1, 92, 1, "#e8deff");
+    for (const cx of [20, 76]) { E(t, cx, 5, 13, 4, "#2e2450"); E(t, cx, 5, 4, 1.5, "#5a4a8a"); }
+    box(t, 32, 16, 32, 18, ramp("#2e2450")); for (const x of [8, 14, 80, 86]) ball(t, x, 22, 2, 2, ramp(PINK), false);
+    R(t, 4, 38, 88, 1, "#6a5ea8");
   }, 2);
 }
-function djSpr() {   // bàn DJ mặt trước: hai mâm đĩa, cột đèn nháy (vẽ đè từ gối Roxy trở xuống)
-  return sprite("dj5", 52, 26, (t) => {
-    box(t, 0, 6, 52, 20, ramp("#4a4078")); box(t, 0, 0, 52, 7, ramp(LILAC)); R(t, 2, 1, 48, 1, "#e8deff");
-    for (const cx of [11, 41]) { E(t, cx, 3, 7, 2.5, "#2e2450"); P(t, cx, 3, "#ffffff"); }
-    R(t, 4, 10, 44, 1, "#6a5ea8"); box(t, 16, 13, 20, 9, ramp("#2e2450"));
-  }, 2);
-}
-function soundMarks(g, x, y, t) { const k = Math.floor(t * 5) % 3; for (let i = 0; i <= k; i++) { const r = 4 + i * 4; for (let a = -2; a <= 2; a++) P(g, x + r, y + a * Math.round(r / 4), STAR); } }
+function micStand() { return sprite("micS5", 14, 70, (t) => { const m = ramp("#6a62a0"), s = ramp(SILVER); R(t, 6, 10, 2, 58, m.b); R(t, 6, 10, 1, 58, m.l); box(t, 0, 66, 14, 4, m); ball(t, 7, 5, 4.5, 5.5, s); for (let y = 2; y < 9; y += 2) R(t, 4, y, 7, 1, s.d); }, 2); }
 function shotRoxy(g, W, t) {
-  const cam = camFor(1140 + t * 2, W);
-  streetAt(g, W, t, cam);
-  const tap = Math.floor(t * 3) % 2 === 1 && t < 3.2, rx = 1118;
+  const ox = Math.round(step(ease(t / 3.8), 8) * -6);
+  g.save(); g.translate(ox, 0);
+  blit(g, stageClose(W + 12), -6, 0);
+  stageLights(g, W, t);
+  const tap = Math.floor(t * 3) % 2 === 1 && t < 3.2, rx = Math.round(W * 0.5) + 6;
   const rp = person("roxy" + (t > 3.2 ? "W" : tap ? "T" : "N"), t > 3.2 ? { ...roxyLook(), pose: "peace", expr: "wink" } : { ...roxyLook(), pose: "wave", expr: tap ? { eyes: "closed", mouth: "open", brows: "up", extras: [] } : "smile" });
-  const [px, py] = stand(g, rp, rx - cam, STAGE_TOP + 2, false);
-  drawShowProps(g, cam, t * 1000, { show: true, live: true, done: false });
-  blit(g, djSpr(), rx - 26 - cam, STAGE_TOP - 26);
-  for (let i = 0; i < 5; i++) R(g, rx - 8 + i * 4 - cam, STAGE_TOP - 11 + ((Math.floor(t * 4) + i) % 3), 2, 6 - ((Math.floor(t * 4) + i) % 3), [HOT, CYAN, "#c8f07a"][i % 3]);
-  // micro trên chân đế bên trái Roxy, ngay chỗ tay giơ lên; ngón tay gõ vào đầu micro
-  const mx = rx - 40 - cam, my = STAGE_TOP - 36;
-  blit(g, micSpr(), mx, my);
-  if (t < 3.2) { const hx = px + WAVE_HAND[0], hy = py + WAVE_HAND[1]; void hx; void hy; if (tap) soundMarks(g, mx + 10, my + 4, t); }
-  else if (t < 3.6) sparkle(g, mx + 8, my - 6, "#fff6c8", true);
+  const [px, py] = stand(g, rp, rx, 176, false);
+  blit(g, djBig(), rx - 48, 176 - 44);
+  for (let i = 0; i < 7; i++) { const h = 3 + ((Math.floor(t * 6) + i * 2) % 5) * 2; R(g, rx - 14 + i * 4, 168 - h, 3, h, [HOT, CYAN, "#c8f07a"][i % 3]); }
+  // micro trên chân đế, đầu micro ngay chỗ tay Roxy giơ lên
+  const mx = px - 10, my = py + WAVE_HAND[1] + 4;
+  blit(g, micStand(), mx, my);
+  if (tap) soundMarks(g, mx - 2, my + 4, t);
+  if (t > 3.2 && t < 3.6) sparkle(g, mx + 6, my - 8, "#fff6c8", true);
+  g.restore();
 }
 
 // ================= 3 · Momo đứng ghế treo dây kẹp bướm lên cửa kính Pixel Pop =================
@@ -256,75 +284,126 @@ function clip(g, x, y, c) { const r = ramp(c); for (const s of [-1, 1]) { E(g, x
 function stoolSpr() {
   return sprite("stool5", 26, 18, (t) => { const s = ramp(PINK), m = ramp(SILVER); box(t, 0, 0, 26, 5, s); R(t, 1, 1, 24, 1, s.h); for (const x of [3, 20]) box(t, x, 5, 3, 13, m); R(t, 3, 11, 20, 2, m.d); }, 2);
 }
+// 09/12: cận mặt tiền Pixel Pop theo cỡ người (cửa kính cao hơn người một chút)
+function popFront(W) {
+  return sprite("pop5-" + W, W, CH, (t) => {
+    const wl = ramp("#ffd6e2");
+    R(t, 0, 0, W, CH, wl.b); for (let x = 0; x < W; x += 16) R(t, x, 40, 8, 146, "#ffcadb");
+    // băng tên + mái hiên sọc hồng / xanh / trắng
+    box(t, 0, 0, W, 22, ramp("#5a3a7a"));
+    const cols = [PINK, "#bfeffa", "#fdfdff"];
+    for (let x = -4, i = 0; x < W; x += 14, i++) { const c = ramp(cols[i % 3]); R(t, x, 22, 14, 14, c.b); R(t, x, 22, 14, 1, c.h); E(t, x + 7, 36, 7, 4, c.b); R(t, x + 13, 22, 1, 14, c.d); }
+    // cửa sổ trưng bày bên trái: kính sáng hồng, áo thun sao trên móc
+    const wx = 8, ww = Math.round(W * 0.42);
+    box(t, wx, 52, ww, 112, ramp(SILVER)); R(t, wx + 3, 55, ww - 6, 106, "#ffe8f4"); for (let i = 0; i < ww; i += 30) for (let k = 0; k < 60; k++) { const xx = wx + 8 + i + Math.round(k * 0.5); if (xx < wx + ww - 4) P(t, xx, 60 + k, "#fff6fb"); }
+    const cx = wx + Math.round(ww / 2); R(t, cx - 1, 62, 2, 8, SILVER); box(t, cx - 16, 70, 32, 30, ramp("#fdfdff")); box(t, cx - 24, 72, 10, 12, ramp("#fdfdff")); box(t, cx + 14, 72, 10, 12, ramp("#fdfdff"));
+    for (let i = 0; i < 5; i++) R(t, cx - i, 80 + Math.floor(i / 2), i * 2 + 1, 1, PINK);
+    box(t, wx, 160, ww, 6, ramp(LILAC));
+    // cửa kính đôi bên phải: khung crôm, kính xanh nhạt, hai tim neon
+    const dx = Math.round(W * 0.56), dw = Math.min(110, W - dx - 8);
+    box(t, dx, 46, dw, 140, ramp(SILVER)); R(t, dx + 4, 50, dw - 8, 132, "#d8ecff"); R(t, dx + Math.round(dw / 2) - 1, 50, 3, 132, ramp(SILVER).d);
+    for (let i = 0; i < 2; i++) for (let k = 0; k < 90; k++) { const xx = dx + 10 + i * Math.round(dw / 2) + Math.round(k * 0.3); P(t, xx, 56 + k, "#eef8ff"); }
+    for (const hx of [dx + Math.round(dw / 4), dx + Math.round(dw * 3 / 4)]) { E(t, hx - 4, 120, 5, 5, HOT); E(t, hx + 4, 120, 5, 5, HOT); for (let k = 0; k < 8; k++) R(t, hx - 8 + k, 122 + k, 17 - k * 2, 1, HOT); E(t, hx - 5, 119, 1.5, 1.5, "#ffd0e6"); }
+    R(t, dx + Math.round(dw / 2) - 8, 110, 2, 18, SILVER); R(t, dx + Math.round(dw / 2) + 7, 110, 2, 18, SILVER);
+    // vỉa hè
+    const tl = ramp("#e6ddf8"); R(t, 0, 186, W, 14, tl.b); R(t, 0, 186, W, 2, ramp(LILAC).d); for (let x = 0; x < W; x += 28) R(t, x, 188, 1, 12, tl.d);
+  }, 0);
+}
 function shotMomo(g, W, t) {
-  const cam = camFor(POP_DOOR + t * 2, W);
-  streetAt(g, W, t, cam);
-  const x0 = POP_DOOR - 24 - cam, x1 = POP_DOOR + 24 - cam, sag = (x) => Math.round(108 + Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 7);
+  blit(g, popFront(W), 0, 0);
+  pixText(g, "PIXEL POP", Math.round(W / 2 - pixWidth("PIXEL POP", 2) / 2) + 1, 7, ramp(HOT).dd, 2); pixText(g, "PIXEL POP", Math.round(W / 2 - pixWidth("PIXEL POP", 2) / 2), 6, HOT, 2);
+  const dx = Math.round(W * 0.56), dw = Math.min(110, W - dx - 8), x0 = dx + 4, x1 = dx + dw - 4;
+  const sag = (x) => Math.round(62 + Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 9);
   const n = Math.floor(clamp01((t - 0.3) / 2.6) * 8);
-  // dây vắt ngang cửa kính, kẹp gắn dần
-  for (let x = x0; x <= x0 + Math.round((x1 - x0) * Math.max(0.12, n / 7)); x++) P(g, x, sag(x), "#fff0f8");
-  for (let i = 0; i < n; i++) { const x = Math.round(lerp(x0 + 4, x1 - 4, i / 7)); clip(g, x, sag(x) + 3, CLIP_COL[i % 5]); }
-  // Momo trên ghế đẩu, tay giơ lên cầm một cái kẹp
-  const mx = POP_DOOR - 40, done = t > 3;
-  blit(g, stoolSpr(), mx - 13 - cam, 190 - 18);
+  // Momo đứng ghế đẩu sát cửa, tay giơ lên gắn kẹp vào dây
+  const mx = dx - 14, done = t > 3;
+  blit(g, stoolSpr(), mx - 13, 186 - 18);
   const mp = person("momo" + (done ? "H" : "W"), done ? { ...POP_KEEPER, pose: "peace", expr: "wink" } : { ...POP_KEEPER, pose: "wave", expr: "happy" });
-  const [px, py] = stand(g, mp, mx - cam, 172, false);
-  if (!done) clip(g, px + WAVE_HAND[0] + 1, py + WAVE_HAND[1] - 3, CLIP_COL[n % 5]);
-  else if (t < 3.4) for (let i = 0; i < 3; i++) sparkle(g, x0 + 8 + i * 16, 104 + (i % 2) * 6, "#fff6c8", i === 1);
+  const [px, py] = stand(g, mp, mx, 169, false);
+  // dây vắt ngang cửa kính, kẹp gắn dần từ trái sang phải
+  const hx = px + WAVE_HAND[0], hy = py + WAVE_HAND[1];
+  const reach = done ? x1 : Math.round(lerp(x0 + 12, x1, n / 8));
+  for (let x = x0; x <= reach; x++) P(g, x, sag(x), "#fff0f8");
+  if (!done) for (let i = 0; i < 8; i++) P(g, Math.round(lerp(hx, x0, i / 8)), Math.round(lerp(hy, sag(x0), i / 8)), "#fff0f8");
+  for (let i = 0; i < n; i++) { const x = Math.round(lerp(x0 + 8, x1 - 6, i / 7)); clip(g, x, sag(x) + 4, CLIP_COL[i % 5]); }
+  if (!done) clip(g, hx, hy - 3, CLIP_COL[n % 5]);
+  else if (t < 3.4) for (let i = 0; i < 3; i++) sparkle(g, x0 + 14 + i * 28, 70 + (i % 2) * 8, "#fff6c8", i === 1);
 }
 
-// ================= 4 · chị Suri xoay ghế làm tóc một vòng (thấy qua cửa kính Lumi Curl) rồi tắt đèn =================
-const CW = [300, 100, 138, 56];   // ô kính Lumi Curl (như LIT ở pho-6-moi.js)
-function chairSpr(f) {   // ghế làm tóc hồng: 0 mặt trước · 1 nghiêng · 2 lưng ghế
-  return sprite("chair5-" + f, 30, 40, (t) => {
+// ================= 4 · chị Suri xoay ghế làm tóc một vòng trong Lumi Curl rồi tắt đèn =================
+// 09/12 (Clair: Suri sau ô kính nhìn ngộ): vào hẳn phòng trong Lumi Curl của game (drawSalon ở tiem-2.js, cỡ như lúc làm ca)
+let SALON = null;
+const salon = () => SALON || (SALON = drawSalon({}, ""));
+function chairSpr(f) {   // ghế làm tóc hồng cỡ người: 0 mặt trước · 1 nghiêng · 2 lưng ghế
+  return sprite("chairB5-" + f, 44, 66, (t) => {
     const p = ramp("#ff9fc6"), m = ramp(SILVER);
-    R(t, 13, 26, 4, 10, m.b); box(t, 5, 36, 20, 4, m);
-    if (f === 0) { box(t, 4, 2, 22, 18, p); R(t, 7, 5, 16, 12, p.l); box(t, 2, 18, 26, 8, p); R(t, 4, 19, 22, 1, p.h); box(t, 0, 12, 4, 12, p); box(t, 26, 12, 4, 12, p); }
-    else if (f === 1) { box(t, 6, 2, 12, 20, p); R(t, 8, 4, 3, 16, p.l); box(t, 4, 18, 22, 8, p); box(t, 18, 12, 8, 4, p); }
-    else { box(t, 4, 2, 22, 24, p); for (let y = 6; y < 22; y += 4) R(t, 6, y, 18, 1, p.d); box(t, 2, 20, 26, 6, p); }
+    R(t, 20, 44, 5, 16, m.b); R(t, 20, 44, 1, 16, m.h); box(t, 8, 60, 28, 6, m);
+    if (f === 0) { box(t, 7, 2, 30, 28, p); R(t, 11, 6, 22, 20, p.l); box(t, 3, 28, 38, 14, p); R(t, 5, 29, 34, 1, p.h); box(t, 0, 18, 6, 18, p); box(t, 38, 18, 6, 18, p); }
+    else if (f === 1) { box(t, 8, 2, 16, 30, p); R(t, 10, 5, 4, 24, p.l); box(t, 6, 28, 32, 14, p); box(t, 26, 20, 12, 6, p); }
+    else { box(t, 6, 2, 32, 36, p); for (let y = 8; y < 34; y += 6) R(t, 9, y, 26, 1, p.d); box(t, 3, 30, 38, 10, p); }
   }, 2);
 }
 function shotSuri(g, W, t) {
-  const cam = camFor(370 + t * 1.5, W), [wx, wy, ww, wh] = CW;
-  streetAt(g, W, t, cam);
+  const S = salon(), cam = Math.round(Math.max(0, Math.min(SLW - W, 300 - W / 2 + t * 2)));
+  g.drawImage(S.back, -cam, 0);
   const off = t > 2.5;
-  g.save(); g.beginPath(); g.rect(wx - cam, wy, ww, wh); g.clip();
-  R(g, wx - cam, wy, ww, wh, "#ffe0ee"); for (let y = wy; y < wy + wh; y += 6) R(g, wx - cam, y, ww, 1, "#ffd0e4");   // tường salon trong
-  E(g, 420 - cam, wy + 22, 13, 15, ramp(GOLD).b); E(g, 420 - cam, wy + 22, 10, 12, "#e8f4ff"); for (let k = 0; k < 8; k++) P(g, 415 - cam + k, wy + 26 - k, "#ffffff");   // gương tròn viền vàng
-  const spin = t > 0.4 && t < 2.1 ? Math.floor((t - 0.4) * 7) % 3 : 0;
-  blit(g, chairSpr(spin), 388 - cam, wy + wh - 38);
-  if (spin && t < 2.1) { for (let i = 0; i < 4; i++) P(g, 384 - cam + i * 3, wy + wh - 40 - (i % 2), "#ffffff"); }
+  const spin = t > 0.4 && t < 2.1 ? Math.floor((t - 0.4) * 7) % 3 : 0, chx = 280;
+  blit(g, chairSpr(spin), chx - 22 - cam, 190 - 66);
+  if (spin) for (let i = 0; i < 6; i++) P(g, chx - 30 - cam + i * 3, 150 - (i % 2) * 2, "#ffffff");
   const sp = person("suri" + (off ? "O" : t > 1.6 ? "H" : "S"), off ? { ...SURI, expr: { eyes: "closed", mouth: "smile", brows: "normal", extras: ["blush"] } } : { ...SURI, pose: t > 1.6 ? "wave" : "hip", expr: "laugh" });
-  stand(g, sp, 352 - cam, wy + 118, false);
-  if (off) { g.fillStyle = "rgba(34,22,72,.82)"; g.fillRect(wx - cam, wy, ww, wh); for (let i = 0; i < 18; i++) P(g, wx - cam + 6 + i * 7, wy + 4 + (i % 3), "#6a5aa0"); }
-  g.restore();
-  // công tắc đèn cạnh cửa: tắt thì lóe một chấm
-  R(g, wx + ww + 4 - cam, wy + 18, 4, 6, SILVER); P(g, wx + ww + 5 - cam, wy + (off ? 22 : 19), off ? "#6a6a8a" : PINK);
-  if (t > 2.5 && t < 2.8) sparkle(g, wx + ww + 6 - cam, wy + 14, "#fff6c8", true);
+  stand(g, sp, chx + 58 - cam, 192);
+  g.drawImage(S.front, -cam, 0);
+  // công tắc đèn trên tường cạnh Suri: tắt thì cả phòng tối, chỉ còn vệt trăng qua cửa
+  const sx = chx + 92 - cam; box(g, sx, 92, 7, 11, ramp(SILVER)); R(g, sx + 2, off ? 98 : 94, 3, 4, off ? "#8a8aa8" : PINK);
+  if (off) {
+    g.fillStyle = "rgba(30,20,66,.78)"; g.fillRect(0, 0, W, CH);
+    for (let k = 0; k < 120; k++) { const x = 10 + Math.round(k * 0.6); if (k % 2 === 0) R(g, x, 40 + k, 18, 1, "rgba(190,200,255,.12)"); }
+    if (t < 2.8) sparkle(g, sx + 3, 88, "#fff6c8", true);
+  }
 }
 
 // ================= 5 · Nova lướt patin dưới quả cầu disco, xoay một vòng trước sân khấu =================
 function skates(g, x, gy) {   // hai chiếc giày patin pastel dưới chân: đế trắng, bánh xanh ngọc
   for (const s of [-1, 1]) { const cx = x + s * 5; R(g, cx - 4, gy - 3, 8, 2, "#fdfdff"); R(g, cx - 4, gy - 1, 8, 1, "#c8c8e0"); E(g, cx - 2, gy + 1, 1.5, 1.5, CYAN); E(g, cx + 2, gy + 1, 1.5, 1.5, CYAN); }
 }
-function discoDots(g, W, t, cam) {   // chấm sáng vuông từ quả cầu disco chạy trên mặt đường
-  for (let i = 0; i < 18; i++) {
-    const a = t * 0.8 + i * 0.7, x = Math.round(1156 - cam + Math.sin(a) * (40 + (i % 5) * 20)), y = Math.round(150 + ((i * 13) % 40) + Math.cos(a * 1.3) * 4);
-    if (x < 0 || x > W) continue; R(g, x, y, 2, 2, ["#ffffff", CYAN, PINK, STAR][i % 4]);
+// 09/12: cận trước sân khấu theo cỡ người: quả cầu disco to treo giữa, sàn ô hồng tím, chấm sáng chạy trên sàn và tường
+function discoBall(g, cx, cy, r, t) {
+  R(g, cx, 0, 1, cy - r, "#a8acc8");
+  ball(g, cx, cy, r, r, ramp("#d8dcf0"));
+  for (let y = cy - r + 2; y < cy + r - 1; y += 3) for (let x = cx - r + 2; x < cx + r - 1; x += 3) {
+    if ((x - cx) ** 2 + (y - cy) ** 2 > (r - 2) ** 2) continue;
+    const k = (Math.floor(t * 6) + x + y) % 5; R(g, x, y, 2, 2, k === 0 ? "#ffffff" : k === 1 ? CYAN : k === 2 ? PINK : "#c8cce8");
   }
 }
+function discoDots(g, W, t) {
+  for (let i = 0; i < 34; i++) {
+    const a = t * 0.9 + i * 0.61, x = Math.round(((hash(i) * W + Math.sin(a) * 60) % W + W) % W), y = Math.round(i % 3 ? 150 + ((i * 13) % 46) : 30 + ((i * 29) % 100));
+    R(g, x, y, 3, 2, ["#ffffff", CYAN, PINK, STAR][i % 4]);
+  }
+}
+function floorClose(W) {
+  return sprite("flr5-" + W, W, CH, (t) => {
+    R(t, 0, 0, W, 150, "#2e2a5e");
+    // bục sân khấu xa phía sau (thấp), mép đèn
+    box(t, 0, 116, W, 34, ramp("#ffc2d1")); box(t, 0, 110, W, 7, ramp("#d8ccf6"));
+    for (let x = 18; x < W; x += 36) ball(t, x, 132, 2.5, 2.5, ramp("#fff0c0"), false);
+    for (const x of [24, W - 58]) { box(t, x, 60, 34, 50, ramp("#3a335e")); ball(t, x + 17, 74, 7, 7, ramp("#6a62a0")); ball(t, x + 17, 96, 10, 10, ramp("#6a62a0")); }
+    // sàn ô hồng tím
+    for (let y = 150, row = 0; y < CH; y += 12, row++) for (let x = row % 2 ? -14 : 0, i = 0; x < W; x += 28, i++) { const c = ramp((i + row) % 2 ? "#e6ddf8" : "#f6cde6"); R(t, x, y, 28, 12, c.b); R(t, x, y, 28, 1, c.h); R(t, x + 27, y, 1, 12, c.d); }
+    R(t, 0, 150, W, 2, "#b8a8e0");
+  }, 0);
+}
 function shotNova(g, W, t) {
-  const nx = Math.round(lerp(1000, 1170, ease(Math.min(1, t / 2.6)))), cam = camFor(nx + 20, W);
-  streetAt(g, W, t, cam);
-  drawShowProps(g, cam, t * 1000, { show: true, live: true, done: false });
-  discoDots(g, W, t, cam);
-  const spinning = t > 2.6, f = spinning ? Math.floor((t - 2.6) * 8) % 4 : 1;
-  // vệt tốc độ sau lưng khi lướt
-  if (!spinning) for (let i = 0; i < 3; i++) R(g, nx - cam - 22 - i * 6, 150 + i * 12, 10 - i * 2, 1, "#ffffff");
+  blit(g, floorClose(W), 0, 0);
+  stageLights(g, W, t, false);
+  discoBall(g, Math.round(W * 0.74), 66, 16, t);
+  discoDots(g, W, t);
+  const nx = Math.round(lerp(-30, W * 0.4, ease(Math.min(1, t / 2.6)))), spinning = t > 2.6, f = spinning ? Math.floor((t - 2.6) * 8) % 4 : 1;
+  if (!spinning) for (let i = 0; i < 4; i++) R(g, nx - 30 - i * 8, 110 + i * 16, 14 - i * 2, 1, "#ffffff");
   const np = person("nova" + (spinning ? "S" : "G"), spinning ? { ...novaLook(), pose: "wave", expr: "laugh" } : { ...novaLook(), pose: "wave", walk: 1, dir: 1, expr: "happy" });
-  stand(g, np, nx - cam, 189, true, spinning && (f === 1 || f === 2));
-  skates(g, nx - cam, 190);
-  if (spinning) { const r = 18; for (let a = 0; a < 16; a++) { const ang = a / 16 * Math.PI * 2 + t * 6; if (a % 2) P(g, Math.round(nx - cam + Math.cos(ang) * r), Math.round(176 + Math.sin(ang) * 4), "#ffffff"); } }
+  stand(g, np, nx, 189, true, spinning && (f === 1 || f === 2));
+  skates(g, nx, 190);
+  if (spinning) { const r = 22; for (let a = 0; a < 18; a++) { const ang = a / 18 * Math.PI * 2 + t * 6; if (a % 2) P(g, Math.round(nx + Math.cos(ang) * r), Math.round(186 + Math.sin(ang) * 4), "#ffffff"); } }
 }
 
 // ================= 6 · máy viên nang nhả một viên, nảy rồi lăn lóc cóc =================
