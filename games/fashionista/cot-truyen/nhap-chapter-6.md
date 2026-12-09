@@ -455,7 +455,7 @@ Sau bảng: game chạy tiếp mãi (Phần 5, cày dài). Fashion Week từ tu�
    - (c) Lấy 1 trong 8 set giới hạn đã vẽ làm set chỉ may mới có (dòng 7.3 có nhắc). Nhẹ nhất, nhưng set đó không mang dấu năm khu.
 3. **Chưa có Maple House thì may ở đâu**: (a) *(tớ nghiêng)* Rose cho mượn phòng may sau Lumi Boutique tới hết chương (cũng là gợi ý trước chuyện chữ ký) / (b) bắt buộc có nhà mới vào được Chương 6.
 4. **Luật vòng truyện**: đề "Made in Port Lumi", mặc ≥ 3 món bộ sưu tập mỗi vòng, vòng cuối bắt buộc đầm Hải Đăng, cấm đồ tiệm/nhãn/gacha. Hay nhẹ hơn: chỉ cần ≥ 3 món bộ sưu tập, còn lại mặc gì cũng được.
-5. **Lựa chọn Đoạn 8** giữ ba nhánh và số tạm như trên (A Bella +4, B Bella −6, C Lina mất cổ ren).
+5. **Lựa chọn Đoạn 8** — **Clair chốt 09/12: giữ ba nhánh** và số tạm như trên (A Bella +4, B Bella −6, C Lina mất cổ ren).
 6. **Móc Chương 7** — **Clair chốt 09/12: thư từ bên kia biển kèm vé phà.**
 7. **Chuyện Rose** (lớp phụ B): Rose là người bảo lãnh, hai mươi năm trước thua vòng cuối "vì mặc thứ giám khảo muốn". Giữ?
 8. **Bella vào danh bạ, có tim** (nhánh A, C ngay; B khi gặp lại). Giữ?
