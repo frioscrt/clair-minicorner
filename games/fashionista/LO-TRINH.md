@@ -117,7 +117,7 @@ Hợp đồng nhãn hàng đầu tiên: Fubuki (đổi tên từ Audrey) mời L
 Gặp Roxy, vào Pixel Pop + Lumi Curl, xem đêm diễn theo chủ đề, áp phích Nova; Suri nhận Lina làm ca ở Lumi Curl; lần quay gacha đầu tiên.
 
 - [x] C5.1 Viết nháp Chapter 5 (Clair duyệt hết 09/12): tên "Center Stage". Ne.On muốn lấy sân khấu TONIGHT làm nơi trình diễn Virtual Realm; cao trào Gala đấu Virtual Realm trên bảng xếp hạng, đêm đối đầu cả phố bình chọn, Lina chọn ai đứng giữa (A Lina / B nhường Nova / C kéo Roxy ra, cách nào cũng mất). Lookbook Virtual Realm dẫn Lina tới Lumi Curl học làm tóc. Người Ne.On: Vex. Bản đã chốt: `cot-truyen/nhap-chapter-5.md` (cuối file có chỗ cần sửa cho C5.3; cần 8.1 máy thường trước).
-- [ ] C5.2 Cảnh mở đầu Chapter 5. 09/12: đã viết prompt ChatGPT tờ 64 (Vex, Clair chọn bản nữ/nam trước khi gửi), 65 (khung chính: đêm neon, Lina xuống xe buýt), 66 (8 khoảnh khắc + bảng tên) ở `thiet-ke/prompt-fashionista-to-64-66-chapter-5.md`. Chờ Clair gửi ảnh rồi vẽ.
+- [ ] C5.2 Cảnh mở đầu Chapter 5. 09/12: đã viết prompt ChatGPT tờ 64 (Vex, Clair chọn bản nữ 09/12), 65 (khung chính: đêm neon, Lina xuống xe buýt), 66 (8 khoảnh khắc + bảng tên) ở `thiet-ke/prompt-fashionista-to-64-66-chapter-5.md`. Chờ Clair gửi ảnh rồi vẽ.
 - [ ] C5.3 Dựng chuỗi main quest Chapter 5
 - [ ] L.9 Thẻ chuyện đời thường nhóm **Innex**: tin đồn quanh Nova / Roxy, lựa chọn "đứng về phía ai" lớn đầu tiên (lên tiếng, im lặng, đính chính). Claude nháp, Clair duyệt.
 - [x] 8.1 Máy gacha trên phố Neon Y2K: máy quay thường quanh năm, ra đồ trong kho 514 món theo tỉ lệ thường / hiếm / rất hiếm; hiệu ứng viên nang mở ra. **(09/12, PR 200 đã gộp; chi tiết ở `VIEC-TREO.md`. Clair chốt: máy thường sẽ có banner mùa của 4 set theo mùa.)**

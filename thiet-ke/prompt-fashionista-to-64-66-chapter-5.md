@@ -19,13 +19,10 @@ Phố Neon Y2K ban đêm (tờ 17: cổng NEON Y2K, Lumi Curl, Pixel Pop, quầy
 - Mỗi tờ một tin nhắn, chép nguyên khung chữ tiếng Anh trong ô. Khối STYLE RULES cuối ô là luật vẽ chung, đừng xoá.
 - Gửi trong cùng cuộc trò chuyện ChatGPT đã vẽ tờ 55–57 thì nét giống nhau nhất.
 - **Đính kèm** (đều nằm trong repo, thư mục `games/fashionista/tham-khao/`):
-  - Tờ 64: `dang/lina-hien-tai.png` + `npc/53-nam-kai-fisher-toc.jpg` (chỉ cần nếu chọn Vex nam) + `lo-trinh/40-set-virtual-realm.jpg` (màu Ne.On).
+  - Tờ 64: `dang/lina-hien-tai.png` + `lo-trinh/40-set-virtual-realm.jpg` (màu Ne.On).
   - Tờ 65: `canh-2/17-neon-y2k.png` + `chapter-4/56-mo-dau-khung-chinh.png` + `dang/lina-hien-tai.png`.
   - Tờ 66: `canh-2/17-neon-y2k.png` + `chapter-4/57-mo-dau-6-khoanh-khac.png` + `npc/20-hazel-willow-audrey-roxy.jpg` (Roxy) + `npc/21-chu-tiem-1.jpg` (Suri) + `npc/22-chu-tiem-2-odette.jpg` (Momo) + `npc/24-doi-thu-khu.jpg` (Nova) + `lo-trinh/63-bang-may-thuong.png` (máy viên nang) + `lo-trinh/40-set-virtual-realm.jpg` + tờ 64, 65 vừa nhận.
-- **Vex tớ tự nghĩ dáng.** Nháp chỉ ghi "áo khoác bạc, kính một mắt hiện số, nói nhanh". Tớ viết sẵn hai bản, **cậu chọn một rồi xoá bản kia trước khi gửi**:
-  - Bản A, nữ: tóc bob bạch kim cắt lệch, một lọn xanh ngọc, áo khoác bạc cổ cao.
-  - Bản B, nam: tóc undercut bạch kim, mái vuốt lệch có một lọn xanh ngọc, dùng thân nam như Kai (tờ 53).
-  - Tớ nghiêng A: đứng cạnh Roxy, Nova, Fubuki toàn nữ thì bóng dáng gọn hơn. Còn chọn B thì nhóm khác hẳn, nhìn là biết người ngoài. Cả hai đều dễ, game đã có thân nam.
+- **Vex: Clair chọn bản nữ (09/12).** Tóc bob bạch kim cắt lệch, một lọn xanh ngọc, kính một mắt xanh hiện số, áo khoác bạc cổ cao, máy tính bảng bạc.
 - Tên trên áp phích là **Ne.On** (chữ N và O hoa, có dấu chấm). ChatGPT viết sai thì nhắc sửa.
 
 **Soát khi nhận ảnh:** viền có đen không, có chỗ mờ, chỗ phát sáng (glow) hay chuyển màu mịn không (nhất là chữ neon, quả cầu disco, màn hình), chữ có sai không (NEON Y2K, TONIGHT, PIXEL POP, LUMI CURL, Ne.On, STYLE CHART, VIRTUAL REALM, LANTERN TIDE GALA, Chapter 5: Center Stage), người có lỡ to hay nhỏ hơn Lina không. Lỗi thì nhắn ChatGPT sửa đúng chỗ đó, đừng vẽ lại cả tờ. Ảnh đạt thì gửi tớ trong thread, tớ vẽ lại bằng code.
@@ -34,16 +31,12 @@ Phố Neon Y2K ban đêm (tờ 17: cổng NEON Y2K, Lumi Curl, Pixel Pop, quầy
 
 ## Tờ 64 · Vex, giám đốc sáng tạo Ne.On
 
-**Chọn một trong hai dòng "Row Vex" rồi xoá dòng kia.**
-
 ```
 Draw a reference sheet titled "Port Lumi Friends — Vex (Pixel)". Character design sheet for an NPC of a cute fashion life-sim game, same style as the earlier "Port Lumi Friends" and "Shopkeepers" sheets. Use the attached image of Lina as the exact base: the NPC has the SAME height and half-chibi proportions as Lina (big round head, about 2.9 heads tall, short limbs), the same front-facing stance, and the same face layout (big oval eyes with two shine dots, pink blush, small mouth), so outfits can be swapped. What makes Vex different: eye shape and color, brows, lashes, small face marks, hairstyle and hair color, skin tone, and one or two signature accessories. Do not draw Lina herself. No background scenery.
 
 One row, 4 cards: "Full body" (front view, standing, one hand in the jacket pocket, the other holding a tablet) · "Face: neutral" (head and shoulders, bigger, cool and unreadable) · "Face: pitch" (a quick confident smirk, one brow up, talking fast) · "Face: counting" (eyes narrowed, glancing at the numbers in the eyepiece, not impressed).
 
-Row Vex, VERSION A (woman) — creative director of Ne.On, a trendy virtual-fashion label, about 30, talks fast, sees everything as views and numbers: light cool skin (#f1d6c8), sharp cyan eyes (#3fb8c8) with long straight lashes, thin straight dark-silver brows, a tiny silver star stud under the left eye. Hair: a sleek platinum asymmetric bob (#e6e6f2 with #b8b8d0 shading), longer on the right side down to the chin, short on the left, with one thin cyan streak (#7fe3ef). Signature: a small transparent cyan smart eyepiece over the right eye showing tiny pixel numbers and an up arrow, and a slim silver tablet. Outfit: a cropped metallic silver jacket with a tall stand-up collar and oversized shoulders, a black-violet fitted top, slim lilac trousers, chunky white platform boots with cyan soles.
-
-Row Vex, VERSION B (man; use the attached male body from the "Kai, Fisher" sheet, same height as Lina's head line, slightly broader shoulders) — creative director of Ne.On, a trendy virtual-fashion label, about 30, talks fast, sees everything as views and numbers: light cool skin (#f1d6c8), sharp cyan eyes (#3fb8c8), thin straight dark-silver brows, a tiny silver star stud under the left eye. Hair: platinum undercut (#e6e6f2 with #b8b8d0 shading), the top swept to one side over the forehead, with one thin cyan streak (#7fe3ef). Signature: a small transparent cyan smart eyepiece over the right eye showing tiny pixel numbers and an up arrow, and a slim silver tablet. Outfit: a long metallic silver coat with a tall stand-up collar, a black-violet turtleneck, slim lilac trousers, chunky white platform sneakers with cyan soles.
+Row "Vex" (woman) — creative director of Ne.On, a trendy virtual-fashion label, about 30, talks fast, sees everything as views and numbers: light cool skin (#f1d6c8), sharp cyan eyes (#3fb8c8) with long straight lashes, thin straight dark-silver brows, a tiny silver star stud under the left eye. Hair: a sleek platinum asymmetric bob (#e6e6f2 with #b8b8d0 shading), longer on the right side down to the chin, short on the left, with one thin cyan streak (#7fe3ef). Signature: a small transparent cyan smart eyepiece over the right eye showing tiny pixel numbers and an up arrow, and a slim silver tablet. Outfit: a cropped metallic silver jacket with a tall stand-up collar and oversized shoulders, a black-violet fitted top, slim lilac trousers, chunky white platform boots with cyan soles.
 
 Second row "Vex extras" (small cards): Smart Eyepiece (close-up, tiny numbers and an up arrow) · Silver Tablet showing a "STYLE CHART" ranking (two lines: "#1 VIRTUAL REALM", "#2 LANTERN TIDE GALA") · Ne.On logo (the word "Ne.On" in a rounded cyan-and-violet pixel font with a small cat-ear shape on the "O") · Vex standing on a rooftop edge seen from the side, coat or jacket flapping a little, looking down at the street (full body, same scale as the full-body card)
 
