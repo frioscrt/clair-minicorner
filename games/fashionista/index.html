@@ -4439,12 +4439,26 @@ const questUI = mountQuestUI({
 async function redeemGift(code) {
   const c = await checkGift(code, gifts);
   if (!c.ok) { if (c.why !== "empty") sfx("err"); return c; }
-  const r = giftResult(c.entry.gift, owned, CATALOG);
-  gifts = [...gifts, c.key]; coins += r.coins; owned = r.owned; showCoins(); persist();
+  const r = giftResult(c.entry.gift, { owned, sew, bag, gacha, capsule, day: clock.t.day }, CATALOG), S = r.state;
+  gifts = [...gifts, c.key]; coins += r.coins; owned = S.owned; sew = S.sew; bag = S.bag; gacha = S.gacha; capsule = S.capsule;
+  showCoins(); showBag(); persist();
   if (r.fans) gainFans(r.fans);
   sfx("sparkle"); react("excited", 4000);
-  const items = r.items.map((code) => { const it = CATALOG.find((x) => x.code === code); return { name: it.name, img: `icon/hinh/${it.slot}/${it.id}.png` }; });
-  return { ok: true, got: { items, coins: r.coins, fans: r.fans, swapped: r.swapped } };
+  // 09/12: mỗi loại quà một dòng { img, text } để app Quà hiện (song/dien-thoai-ui.js)
+  const itImg = (code) => gaIcon(code).toDataURL();   // vẽ món bằng drawItem (nhiều món, nhất là đồ giới hạn, không có ảnh icon/hinh)
+  const n = (x) => x.toLocaleString(lang() === "vi" ? "vi-VN" : "en-US");
+  const rows = [
+    ...r.items.map((code) => ({ img: itImg(code), text: itemOf(code).name })),
+    ...r.plans.map((code) => ({ img: itImg(code), text: tr("giftPlan", { name: itemOf(code).name }) })),
+    r.pearl && { img: GA_UI + "ve.png", text: tr("giftPearl", { n: r.pearl }) },
+    r.capsule && { img: CUI + "ve.png", text: tr("giftCapsule", { n: r.capsule }) },
+    ...Object.entries(r.shards).map(([id, k]) => ({ img: GA_UI + "manh.png", text: tr("giftShards", { n: k, set: gaSetName(id) }) })),
+    ...Object.entries(r.fabric).map(([f, k]) => { const [x, y] = FAB_COL[f] || ["#fff", "#ccc"]; return { img: spriteURL("fab" + x, () => fabricSprite(x, y)), text: `${FN()[f] || f} ×${k}` }; }),
+    ...Object.entries(r.bag).map(([id, k]) => ({ img: foodCanvas(id, 2).toDataURL(), text: `${foodN(id)} ×${k}` })),
+    r.coins && { ic: "coin", text: "+" + n(r.coins) },
+    r.fans && { ic: "fans", text: `+${n(r.fans)} ${tr("fansS")}` },
+  ].filter(Boolean);
+  return { ok: true, got: { rows, swapped: r.swapped } };
 }
 function showPhoneBadge() { const n = unreadCount(social.inbox || []), b = $("phoneBadge"); if (!b) return; b.hidden = !n; b.textContent = n; }
 // tin nhắn: ván mới / ván cũ chưa có điện thoại mới thì ba người bạn nhắn chào, bù tin chúc mừng các cấp đã lên

@@ -3,7 +3,8 @@
 // mỗi code chỉ lưu ở dạng băm SHA-256 của "<game>:<CODE ĐÃ CHUẨN HOÁ>". Giới hạn: mỗi ván dùng mỗi code một lần
 // (xoá ván là nhập lại được), không chặn được "cả thế giới chỉ một người".
 //
-// Một dòng trong danh mục code của game: { h: "<băm 64 ký tự>", gift: { coins?, fans?, items?: [...] }, from?: "2026-12-07", until?: "2026-12-31" }
+// Một dòng trong danh mục code của game: { h: "<băm 64 ký tự>", gift: {...}, from?: "2026-12-07", until?: "2026-12-31" }
+//   gift tuỳ game (Fashionista: xem đầu games/fashionista/song/ma-qua.js).
 //   from / until: ngày thật trên máy (giờ máy), tính cả hai đầu. Bỏ trống = không giới hạn.
 // Tạo dòng mới: mở games/chung/tao-ma-qua.html, gõ code + quà, chép dòng nó in ra.
 

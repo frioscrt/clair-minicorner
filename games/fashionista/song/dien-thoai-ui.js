@@ -239,11 +239,8 @@ export function makePhone(api) {
   // ---------- Mã quà (07/12) ----------
   function giftView() {
     if (gift.got) {
-      const g = gift.got, rows = [
-        ...g.items.map((it) => `<div class="grow"><img src="${esc(it.img)}" alt=""><span>${esc(it.name)}</span></div>`),
-        g.coins ? `<div class="grow"><i class="ic ic-coin"></i><span>+${g.coins.toLocaleString()}</span></div>` : "",
-        g.fans ? `<div class="grow"><i class="ic ic-fans"></i><span>+${g.fans.toLocaleString()} ${esc(tr("fansS"))}</span></div>` : ""].join("");
-      return `<div class="ppad gift-got"><p class="pline h c">${esc(tr("giftGot"))}</p>${rows}
+      const g = gift.got, rows = g.rows.map((r) => `<div class="grow">${r.ic ? `<i class="ic ic-${r.ic}"></i>` : `<img src="${esc(r.img)}" alt="">`}<span>${esc(r.text)}</span></div>`).join("");
+      return `<div class="ppad gift-got"><p class="pline h c">${esc(tr("giftGot"))}</p><div class="grows${g.rows.length > 3 ? " two" : ""}">${rows}</div>
         ${g.swapped ? `<p class="pline muted">${esc(tr("giftSwap", { n: g.swapped }))}</p>` : ""}
         <button class="btn" data-act="close">${esc(tr("yay"))}</button><button class="btn alt" data-act="giftAgain">${esc(tr("giftAgain"))}</button></div>`;
     }

@@ -182,7 +182,9 @@
 #ph .gcode::placeholder{color:#d9b3c2;letter-spacing:1px}
 #ph .gerr{color:#d4486e}
 #ph .gift-got .grow{display:flex;align-items:center;gap:6px;margin:0 0 4px;padding:3px 5px;background:#fff0f5;clip-path:var(--c2)}
-#ph .gift-got .grow img{width:32px;height:32px;image-rendering:pixelated;flex:none}
+#ph .gift-got .grows.two{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+#ph .gift-got .grows.two .grow{font-size:.9em}
+#ph .gift-got .grow img{object-fit:contain;width:32px;height:32px;image-rendering:pixelated;flex:none}
 #ph .gift-got .grow .ic{width:14px;height:14px;flex:none;margin:0 9px}
 #ph .gift-got .btn{margin-top:6px}
 
