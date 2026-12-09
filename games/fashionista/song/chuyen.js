@@ -162,6 +162,8 @@ export const STORY_MSGS = [
   "c4e1", "c4e2", "c4e3", "c4eMe", "c4ek1", "c4ek2", "c4f1", "c4f2", "c4A1", "c4A2", "c4B1", "c4B2", "c4C1", "c4C2", "c4C3",
   // Chapter 5 Đoạn 1 (Fubuki hoảng vì bảng xếp hạng: câu thứ tư theo lựa chọn Chương 4; Roxy nhắn như người lạ)
   "c5f1", "c5f2", "c5f3", "c5fAC", "c5fB", "c5r1", "c5r2", "c5r3", "c5rMe", "c5r4",
+  // Chapter 5 Đoạn 5 (thắng Nova: Roxy kể chuyện cũ, rủ tối mai thử âm thanh)
+  "c5s1", "c5s2", "c5s3", "c5s4",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -210,6 +212,8 @@ export const CONVOS = {
   c5FubukiAC: { with: "audrey", lines: [["audrey", "c5f1"], ["audrey", "c5f2"], ["audrey", "c5f3"], ["audrey", "c5fAC"]] },
   c5FubukiB: { with: "audrey", lines: [["audrey", "c5f1"], ["audrey", "c5f2"], ["audrey", "c5f3"], ["audrey", "c5fB"]] },
   c5Roxy: { with: "roxy", lines: [["roxy", "c5r1"], ["roxy", "c5r2"], ["roxy", "c5r3"], ["me", "c5rMe"], ["roxy", "c5r4"]] },
+  // Chapter 5 Đoạn 5: thắng Nova (+ xong ca đầu Lumi Curl) thì Roxy nhắn 4 tin, Lina không cần đáp; tối hôm sau thử âm thanh (việc c5Sound)
+  c5Sound: { with: "roxy", lines: [["roxy", "c5s1"], ["roxy", "c5s2"], ["roxy", "c5s3"], ["roxy", "c5s4"]] },
 };
 // L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
 Object.assign(CONVOS, LIFE_CONVOS);
@@ -290,6 +294,8 @@ export const TRIGGERS = [
   //   Câu thứ tư theo lựa chọn Chương 4: B (từ chối ảnh) thì "người mẫu khác"; A, C và ván không có cờ thì "mặt cậu trên banner".
   { id: "c5ChartB", when: { doing: "c5Chart", flag: "c4B", notChapter: 5 }, convo: "c5FubukiB" },
   { id: "c5ChartAC", when: { doing: "c5Chart", notFlag: ["c4B", "t_c5ChartB"], notChapter: 5 }, convo: "c5FubukiAC" },
+  // Chapter 5 Đoạn 5: đã thắng Nova trong chuỗi (c5Duel xong, thắng ngay hay đấu lại) + xong ca đầu ở Lumi Curl thì Roxy nhắn
+  { id: "c5Sound", when: { done: ["c5Duel", "c5Shift"], flag: "beat_nova", notChapter: 5 }, convo: "c5Sound" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));
 

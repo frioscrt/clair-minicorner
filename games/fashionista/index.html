@@ -726,11 +726,11 @@ import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLa
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign, pixText, pixWidth } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
-import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, defaultNight, isShowDay, showTheme, nextShow, showLive, doneTonight, perform } from "./song/dem-dien.js";
+import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, SHOW_TO, defaultNight, isShowDay, showTheme, nextShow, showLive, doneTonight, perform } from "./song/dem-dien.js";
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { PLOT_X, PLOT_DX, plotAt, HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
-import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT } from "./song/npc.js";
+import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT, VEX_LOOK, vexStreak } from "./song/npc.js";
 import { PER_HEART, PTS, LIKES_AT, OFF_AT, GIFT_AT, MILE_FANS, TASTE, SHOP_OWNER, addPts, heartsOf, toNext, doneToday, tasteOf as giftTaste, giftPts, accepts, gift8, offAt, cut } from "./song/than.js";   // 5.3 độ thân kiểu mới
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
@@ -1085,16 +1085,17 @@ function faceOf(npc, cv) {
 }
 const heartRow = (f) => `♥ ${heartsOf(f)}/${MAX_HEARTS}`;
 // mặt người nói trong hộp thoại: Lina, NPC, hoặc đối thủ Runway (Coco)
-const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes", ivy: "gclothes", juno: "shoes", momo: "nclothes" };   // C5.3: Momo, chủ Pixel Pop   // C4.3 phần 2: chị Juno (Lumi Sparkle) nói trong cảnh   // C4.3: cô Ivy, chủ Crisp & Co.   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
+const OWNER_OF = { yena: "vclothes", daizy: "vshoes", marisol: "bclothes", kiki: "bshoes", ivy: "gclothes", juno: "shoes", momo: "nclothes", suri: "salon" };   // C5.3 phần 2: chị Suri (Lumi Curl) nói trong cảnh   // C5.3: Momo, chủ Pixel Pop   // C4.3 phần 2: chị Juno (Lumi Sparkle) nói trong cảnh   // C4.3: cô Ivy, chủ Crisp & Co.   // C3.3: chủ Driftwood, Sandy Toes   // Chapter 2: chủ Velvet Attic, Tick Tock Shoes nói trong cảnh thoại
 function faceOfWho(who, cv) {
   if (who === "lina") { linaFace(cv); return; }
   if (who === "neon") { const g = cv.getContext("2d"), i = new Image(); g.clearRect(0, 0, cv.width, cv.height); i.onload = () => { g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = neonPostImg || (neonPostImg = badgeImg("#1a1030", "#ff4fd8", "N.O")); return; }   // C4.3: bài Innex của nhãn Ne.On
   if (OWNER_OF[who]) { const { c, dy } = ownerSprite(OWNER_OF[who]), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }
+  if (who === "vex") { const { c, dy } = vexSprite(), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }   // C5.3 phần 2: Vex của Ne.On (Chapter 5 Đoạn 6)
   const npc = npcById(who); if (npc) { faceOf(npc, cv); return; }
   const rv = rivalById(who); if (!rv) return;
   const c = rivalSprite(rv), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, headDy(rv.look), cv);
 }
-const whoName = (who) => (who === "lina" ? "Lina" : who === "neon" ? "Ne.On" : OWNER_OF[who] ? who[0].toUpperCase() + who.slice(1) : npcById(who)?.name || rivalById(who)?.name || who);
+const whoName = (who) => (who === "lina" ? "Lina" : who === "neon" ? "Ne.On" : who === "vex" ? "Vex" : OWNER_OF[who] ? who[0].toUpperCase() + who.slice(1) : npcById(who)?.name || rivalById(who)?.name || who);
 // một câu trong hộp thoại: chuỗi = người đang nói chuyện (talkId); [người, câu] = người khác nói (Chapter 1: Lina đáp)
 let talkWho = null;
 function showTalkLine() {
@@ -1334,6 +1335,59 @@ function drawShikaPoster() {
   }
   rg.drawImage(shikaPosterImg, Math.round(px - cam), py);
 }
+// ---- C5.3 phần 2, Chapter 5 Đoạn 5: Nova (đối thủ khu Neon) trong lúc làm bước c5Nova, như Shika ----
+// Giờ Runway mở (9–20h) Nova đứng ở sảnh dưới áp phích của mình (khung STREET STARS thứ tư); tối có đêm diễn (thứ Tư, Sáu, Bảy 20–23h)
+// lướt patin qua lại trước máy bán nước cạnh sân khấu Neon. Chạm Nova: cảnh c5Nova rồi mới báo xong bước (Nova còn đứng đó lúc nói).
+const NOVA_LX = 676, NOVA_NY = [1000, 1060];
+const novaStep = () => quests.cur?.id === "c5Nova";
+const novaNight = () => showLive(clock.t.day, clock.t.min);
+const novaX = (now = performance.now()) => place === "runway" ? NOVA_LX : Math.round((NOVA_NY[0] + NOVA_NY[1]) / 2 + Math.sin(now / 1300) * (NOVA_NY[1] - NOVA_NY[0]) / 2);
+const novaHere = () => novaStep() && (place === "runway" ? isOpenRW(clock.t.min) && !novaNight() : place === "neon" && novaNight());
+const footCache = new WeakMap();
+function footOf(c) {   // hàng điểm ảnh thấp nhất có màu (chân), để đứng đúng mặt đất
+  if (footCache.has(c)) return footCache.get(c);
+  const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let foot = c.height - 1;
+  for (; foot > 0; foot--) { let any = false; for (let x = 0; x < c.width; x++) if (d[(foot * c.width + x) * 4 + 3]) { any = true; break; } if (any) break; }
+  footCache.set(c, foot); return foot;
+}
+function drawNova(g, now) {
+  if (!novaHere()) return;
+  const sx = novaX(now) - cam; if (sx < -50 || sx > RW + 50) return;
+  const c = rivalSprite(rivalById("nova")), skate = place === "neon", lift = skate ? 2 : Math.floor(now / 900) % 2;
+  g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(sx, B + 2, 14, 3, 0, 0, 7); g.fill();
+  g.drawImage(c, Math.round(sx - c.width / 2), B + 2 - footOf(c) - lift);
+  if (skate) { g.fillStyle = "#ffd86b"; for (const dx of [-7, -3, 2, 6]) g.fillRect(Math.round(sx + dx), B, 2, 2); }   // bánh patin dưới đế
+}
+function novaTap() { if (novaHere()) playScene("c5Nova", () => qEvent({ type: "nova" })); }
+// ---- C5.3 phần 2, Chapter 5 Đoạn 6: buổi thử âm thanh ở sân khấu Neon (từ tối hôm sau tin Roxy, 20:00–23:00; lỡ thì tối nào cũng được) ----
+// Vex đứng giữa sân khấu, Fubuki đứng dưới mé trái; Roxy ở bàn DJ theo lịch thường. Chạm sân khấu / Roxy: cảnh c5Vex rồi mới báo xong.
+const VEX_X = 1118, FUBUKI_X = 1074;   // Vex lệch trái giữa sân khấu để kim cương chỉ đường (x 1156) không che mặt
+const soundStep = () => quests.cur?.id === "c5Sound";
+const soundDay = () => { const f = flag(story, "convo_c5Sound"); return !!f && f < clock.t.day; };
+const soundLive = () => soundStep() && soundDay() && clock.t.min >= SHOW_FROM && clock.t.min < SHOW_TO;
+let vexPic = null;
+function vexSprite() {   // dáng VEX_LOOK (song/npc.js) + lọn tóc xanh ngọc
+  if (vexPic) return vexPic;
+  const buf = drawLina(VEX_LOOK), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const img = new ImageData(W, H); img.data.set(buf); const g = c.getContext("2d"); g.putImageData(img, 0, 0);
+  vexStreak(buf, W, (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); });
+  return vexPic = { c, foot: footOf(c), dy: headDy(VEX_LOOK) };
+}
+function drawSoundcheck(g, now) {
+  if (place !== "neon" || !soundLive()) return;
+  const v = vexSprite(), vx = VEX_X - cam, top = B + 2 - SHOW_LIFT;
+  if (vx > -50 && vx < RW + 50) {
+    g.fillStyle = "rgba(20,10,40,.3)"; g.beginPath(); g.ellipse(vx, top, 14, 3, 0, 0, 7); g.fill();
+    g.drawImage(v.c, Math.round(vx - W / 2), top - v.foot - (Math.floor(now / 1100) % 2));
+  }
+  const fb = npcById("audrey"), fx = FUBUKI_X - cam;
+  if (fb && fx > -50 && fx < RW + 50) {
+    const sp = npcSprite(fb);
+    g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(fx, B + 2, 14, 3, 0, 0, 7); g.fill();
+    g.drawImage(sp.c, Math.round(fx - W / 2), B + 2 - sp.foot);
+  }
+}
+function soundTap() { if (soundLive()) playScene("c5Vex", () => qEvent({ type: "sound" })); }
 // ---- C4.3 phần 2, Chapter 4 Đoạn 6: buổi chụp Maison Pearl ở đài phun nước (19:00–21:00, Kai chờ ở đó: dòng giờ "c4shoot" ở song/npc.js) ----
 // borrowed = bộ đồ của Lina trước khi mặc bộ Gala mượn (đang chụp); ván lưu lúc này ghi bộ cũ, tắt game giữa chừng thì bộ Gala không vào ván.
 let borrowed = null, pearlOpen = false;
@@ -1465,6 +1519,7 @@ function drawNeonView() {
   const cg = nyChars.getContext("2d"); cg.clearRect(0, 0, RW, RH);
   if (artOf("neon") === "new") drawCapsuleStreet(cg, cam, now, dark > 0.3);   // 8.1 máy gacha thường (bảng máy chờ tờ 63)
   drawNpcs(now, cg);
+  drawNova(cg, now); drawSoundcheck(cg, now);   // C5.3 phần 2: Nova lướt patin tối có đêm diễn · buổi thử âm thanh (Vex, Fubuki)
   const [sp, bob] = linaPose(), up = liftNow(now);
   cg.fillStyle = "rgba(60,30,20,.25)"; cg.beginPath(); cg.ellipse(lina.x - cam, B + 2 - (showFx ? SHOW_LIFT : 0), 15, 3, 0, 0, 7); cg.fill();
   cg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob - up); linaSX = lina.x - cam;
@@ -2210,6 +2265,7 @@ room.addEventListener("pointerdown", (e) => {
   }
   if (place === "runway") {   // sảnh Lumi Runway (phiên 3.3a)
     const wx = rx + cam, pi = posterAt(wx, ry);
+    if (novaHere() && Math.abs(wx - NOVA_LX) <= 16 && ry >= 70) { walkTo(NOVA_LX - 28, "nova"); return; }   // C5.3: chạm Nova (thân, dưới áp phích)
     if (pi >= 0) { walkTo(posterGo(pi), "poster:" + pi); return; }
     for (const [k, s] of Object.entries(RUN_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
@@ -2275,6 +2331,7 @@ room.addEventListener("pointerdown", (e) => {
   if (place === "neon") {   // phiên 3.7a: phố Neon Y2K
     if (showFx) return;
     const wx = rx + cam, who = npcAt(wx, ry);
+    if (novaHere() && Math.abs(wx - novaX()) <= 18 && ry >= 60) { walkTo(Math.max(NY_WALK[0], Math.min(NY_WALK[1], novaX() - 28)), "nova"); return; }   // C5.3: chạm Nova
     if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(NY_WALK[0], Math.min(NY_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
     for (const [k, s] of Object.entries(NY_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
@@ -2392,6 +2449,11 @@ function use(k) {
   if (sunsetStep() && (k === "juice" || k === "npc:mira" || k === "npc:willow" || k === "npc:coral")) { sunsetUse(); return; }   // C3.3 Đoạn 9
   if (pearlStep() && place === "goffice" && (k === "npc:kai" || k === "gfountain")) { pearlTap(); return; }   // C4.3 Đoạn 6: buổi chụp Maison Pearl
   if (launchStep() && place === "goffice" && (k === "lobby" || k === "npc:audrey")) { launchTap(); return; }   // C4.3 Đoạn 8: đêm ra mắt máy gacha
+  if (k === "nova") { novaTap(); return; }   // C5.3 Đoạn 5: Nova thách đấu
+  if (soundStep() && place === "neon" && (k === "stage" || k === "npc:roxy")) {   // C5.3 Đoạn 6: buổi thử âm thanh
+    if (soundLive()) { soundTap(); return; }
+    if (k === "stage") { toast(tr(soundDay() ? "c5SoundTime" : "c5SoundTmr")); react("curious"); return; }
+  }
   if (k === "bonfire" && siennaB()) { story = setNpcFlag(story, "sienna", "bigStage", clock.t.day); persist(); playScene("c3SienB"); return; }   // C3.3 Đoạn 7 nhánh B
   qEvent({ type: "use", spot: k, place });
   if (k.startsWith("fw")) fwUse(k);
@@ -4111,6 +4173,7 @@ function aimOf(st) {
     if (id === "mira" && w.at === "cafe" && place === "cafein") return { place: "cafein", x: MIRA_X };   // 5.1b: Lina trong quán thì chỉ Mira sau quầy
     return w.at === "shop" ? { place: "boutique", x: ROSE_X } : { place: w.street, x: w.x };
   }
+  if (a.nova) return novaNight() ? { place: "neon", x: novaX() } : { place: "runway", x: NOVA_LX };   // C5.3 Đoạn 5: Nova ở sảnh Runway / cạnh sân khấu tối có đêm diễn
   if (a.slot) { const s = slotById(a.slot); return { place: a.place, x: s ? goOf(s) : 200 }; }   // đồ đạc trong căn hộ (4.2: tủ đồ)
   return { place: a.place, x: a.x ?? 200 };
 }
@@ -4343,6 +4406,8 @@ function tryShift(id, later = null) {
     if (id === "juice" && !statOf(work, "juice").n) { playScene("c3ShiftIn", () => startShift(s)); return; }
     // C4.3 Đoạn 4: ca đầu của chuỗi Chapter 4 ở Lumi Sparkle, chị Juno nói luật quảng cáo (một lần)
     if (id === "sparkle" && (quests.side || []).some((p) => p.id === "c4Shift") && !npcFlag(story, "juno", "c4In")) { story = setNpcFlag(story, "juno", "c4In", clock.t.day); persist(); playScene("c4ShiftIn", () => startShift(s)); return; }
+    // C5.3 Đoạn 4: ca đầu của chuỗi Chapter 5 ở Lumi Curl, chị Suri nói luật "khách là ngôi sao" (một lần)
+    if (id === "curl" && (quests.side || []).some((p) => p.id === "c5Shift") && !npcFlag(story, "suri", "c5In")) { story = setNpcFlag(story, "suri", "c5In", clock.t.day); persist(); playScene("c5ShiftIn", () => startShift(s)); return; }
     startShift(s);
   };
   $("sheetCard").querySelector("[data-no]").onclick = () => { closeSheet(); if (later) { shiftSkip = true; try { later(); } finally { shiftSkip = false; } } };
@@ -5276,6 +5341,7 @@ function drawRunwayView() {
   cam = Math.round(Math.max(0, Math.min(RUNW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(layer, -cam, 0);
+  drawNova(rg, now);   // C5.3 phần 2: Nova đứng dưới áp phích của mình
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
@@ -5657,7 +5723,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

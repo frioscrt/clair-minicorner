@@ -1,7 +1,9 @@
-// Chữ Chapter 5 "Center Stage" (C5.3 phần 1: Đoạn 1–3). Nạp SAU chu-chapter-4.js: trộn vào các bảng chữ đã có.
+// Chữ Chapter 5 "Center Stage" (C5.3 phần 1: Đoạn 1–3, phần 2: Đoạn 4–6). Nạp SAU chu-chapter-4.js: trộn vào các bảng chữ đã có.
 // Thoại lấy nguyên văn bản Clair đã chốt 09/12 (cot-truyen/nhap-chapter-5.md).
 // Câu ghi "TẠM" là Claude viết thêm cho chỗ bản nháp chưa có chữ (tên việc, từng bước, chữ trên màn LED, bảng Style Chart…), chờ Clair duyệt.
-// Người nói "audrey" = Fubuki (giữ id cũ), "momo" = Momo chủ Pixel Pop. Câu lóng chỉ giữ ở bản VI ("Bốc trúng secret"), bản EN dịch nghĩa.
+// Người nói "audrey" = Fubuki (giữ id cũ), "momo" = Momo chủ Pixel Pop, "suri" = chị Suri chủ Lumi Curl (xưng chị, gọi em),
+// "nova" = Nova (đối thủ khu Neon), "vex" = Vex của Ne.On. Lời kể trong ngoặc (bản nháp in nghiêng) để Lina "nói" trong ngoặc như Chương 4.
+// Câu thắng/thua có sẵn của Nova (thi.js) đã hiện ở bảng kết quả trận nên cảnh sau trận chỉ có câu mới. Câu lóng chỉ giữ ở bản VI ("Bốc trúng secret"), bản EN dịch nghĩa.
 import { STRINGS } from "./chu.js";
 
 // Đoạn 2: Roxy gặp Lina lần đầu (thay lời chào thường)
@@ -46,12 +48,53 @@ const en = {
     // Đoạn 3: quay xong, theo viên hiếm nhất
     c5Socks: [["lina", "Socks. Momo was right."], CURL_EN],
     c5Lucky: [["lina", "Lucky pull."], CURL_EN],
+    // Đoạn 4: lần đầu vào Lumi Curl · đầu ca đầu · tan ca
+    c5Suri: [["suri", "You're the Gala girl? Sit, sit. Your ends are dry, by the way."],
+      ["lina", "Suri, the twin waves on the Ne.On screen. Can you really do that?"],
+      ["suri", "Close enough. Twelve heads a day this week."],
+      ["lina", "I want to learn. Not just that one. How hair changes a whole look."],
+      ["suri", "Then don't sit in the chair. Stand behind it. I need hands in the afternoon."]],
+    c5ShiftIn: [["suri", "One rule. The customer is the star. Not the haircut, not you."],
+      ["lina", "Even if they bring a photo of someone else?"],
+      ["suri", "Especially then. Make the photo fit them, not them fit the photo."]],
+    c5SuriPaid: [["suri", "Not bad for day one. Your curls lean left, though."],
+      ["suri", "Come back any afternoon. Hair takes a hundred heads, not one."],
+      ["lina", "Twelve twin waves today. And none of them looked the same. Good."],
+      ["lina", "Next time I pick a look, I'm starting from the hair."]],
+    // Đoạn 5: Nova thách đấu · thắng (sau câu thắng có sẵn) · thua
+    c5Nova: [["nova", "Gala girl. Everyone's talking about you on my street."],
+      ["nova", "I'm Nova. Fastest skates in Port Lumi."],
+      ["nova", "Pretty dresses don't win races. Lumi Runway. Theme: sports day."]],
+    c5NovaWin: [["nova", "…okay. You're fast too."],
+      ["nova", "Ne.On picked me because I win. Don't make me lose on my own street."],
+      ["lina", "Ne.On picked you? For what?"],
+      ["nova", "I'm the face of Virtual Realm. Didn't Roxy tell you?"],
+      ["lina", "(Nova skates off without waiting for an answer)"]],
+    c5NovaLose: [["nova", "Told you. Dresses don't race."], ["lina", "Tomorrow I wear sneakers. Mentally."]],
+    // Đoạn 6: buổi thử âm thanh
+    c5Vex: [["vex", "So this is Maison Pearl's girl. Cute. Very… lantern."],
+      ["vex", "Gala? Not wow enough."],
+      ["lina", "(Roxy rolls her eyes. Lina tries not to laugh)"],
+      ["vex", "Here's the deal. One night, this stage. Gala versus Virtual Realm. The street votes live on the chart."],
+      ["vex", "Winner's set hangs over this stage for a month. And Ne.On gets one launch night a week. Forever."],
+      ["roxy", "One night a week. Not every night."],
+      ["vex", "You're welcome."],
+      ["lina", "(Fubuki arrives, wobbling a little in heels on the neon street)"],   // TẠM: câu kể cho chỗ bản nháp ghi "Fubuki tới"
+      ["audrey", "Maison Pearl accepts."],
+      ["roxy", "Fubuki from the glass tower. On my street. In heels."],
+      ["audrey", "Roxy from the noise. Still loud, I see."],
+      ["lina", "(A beat of silence)"],
+      ["audrey", "…we need your stage. And your crowd."],
+      ["roxy", "Ugh. Fine. For the street. Not for you."],
+      ["lina", "A pearl brand, a neon brand, and two people who hate each other. What could go wrong."]],
   },
   // Đoạn 1: bảng Style Chart ghim trên Innex (số phiếu cố định, không tính thật; Clair chốt mục 4)
   c5ChartTag: "Port Lumi Style Chart", c5ChartMeta: "@innex.chart · this week",   // TẠM
   c5ChartRows: ["#1 VIRTUAL REALM · Ne.On", "#2 LANTERN TIDE GALA · Maison Pearl"], c5ChartGap: "86 votes apart",
   // Đoạn 2: chữ chạy trên màn LED (TẠM)
   c5LookTop: "NE.ON PRESENTS", c5LookName: "VIRTUAL REALM", c5LookTap: "Tap to look away",
+  // Đoạn 6: chạm sân khấu khi chưa tới giờ thử âm thanh (TẠM)
+  c5SoundTmr: "Roxy said tomorrow night. Not tonight.", c5SoundTime: "The soundcheck is at night, 8 to 11 PM.",
   storyMsg: {
     c5f1: "Lina. Did you see the chart.", c5f2: "Eighty-six votes. EIGHTY-SIX.",
     c5f3: "My boss has refreshed that page all night. I know because I have too.",
@@ -59,6 +102,8 @@ const en = {
     c5fB: "They used another model. People keep asking where the real Gala girl went.",
     c5r1: "Yo. Gala girl, right?", c5r2: "I'm Roxy. I DJ on the neon street.", c5r3: "Come see my street while it's still mine. Tonight's fine.",
     c5rMe: "Still yours? What does that mean?", c5r4: "Come and see.",
+    c5s1: "You met Nova.", c5s2: "Yeah. We used to do show nights together. My music, her skates.",
+    c5s3: "Then Ne.On called. She picked up. I didn't.", c5s4: "Soundcheck tomorrow night. Come. Someone from Ne.On will be there.",
   },
 };
 const vi = {
@@ -74,10 +119,47 @@ const vi = {
     c5MomoBuy: [["momo", "À! Cậu thử máy viên nang ngoài kia chưa? Lượt đầu mỗi ngày miễn phí đó."], ["momo", "Toàn ra tất. Thỉnh thoảng ra món dữ dằn."]],
     c5Socks: [["lina", "Tất. Momo nói đúng thiệt."], CURL_VI],
     c5Lucky: [["lina", "Bốc trúng secret."], CURL_VI],
+    c5Suri: [["suri", "Em là cô gái Gala hả? Ngồi đi, ngồi đi. Mà ngọn tóc em khô quá nha."],
+      ["lina", "Chị Suri, cái tóc hai bím trên màn hình Ne.On đó. Chị làm được thật hả?"],
+      ["suri", "Gần giống. Tuần này ngày mười hai đầu."],
+      ["lina", "Em muốn học. Không chỉ kiểu đó. Học sao mà cái tóc đổi được cả bộ đồ."],
+      ["suri", "Vậy đừng ngồi ghế. Đứng sau ghế. Chị đang cần thêm tay buổi chiều."]],
+    c5ShiftIn: [["suri", "Một luật thôi. Khách là ngôi sao. Không phải kiểu tóc, không phải em."],
+      ["lina", "Kể cả khi họ mang ảnh người khác tới hả chị?"],
+      ["suri", "Càng phải vậy. Làm cho tấm ảnh hợp với họ, chứ không bắt họ thành tấm ảnh."]],
+    c5SuriPaid: [["suri", "Ngày đầu vậy là được. Mà lọn xoăn của em toàn nghiêng bên trái."],
+      ["suri", "Chiều nào rảnh thì qua. Tóc phải làm cả trăm đầu mới lên tay, một đầu chưa đủ."],
+      ["lina", "Hôm nay mười hai cái đầu hai bím. Mà không cái nào giống cái nào. Tốt."],
+      ["lina", "Lần sau phối đồ, mình bắt đầu từ cái tóc."]],
+    c5Nova: [["nova", "Cô gái Gala. Cả phố tớ đang nói về cậu đó."],
+      ["nova", "Tớ Nova. Patin nhanh nhất Port Lumi."],
+      ["nova", "Váy đẹp không thắng được cuộc đua. Lumi Runway. Đề: ngày hội thể thao."]],
+    c5NovaWin: [["nova", "…được rồi. Cậu cũng nhanh đó."],
+      ["nova", "Ne.On chọn tớ vì tớ toàn thắng. Đừng làm tớ thua ngay trên phố của tớ."],
+      ["lina", "Ne.On chọn cậu? Để làm gì?"],
+      ["nova", "Tớ là gương mặt của Virtual Realm. Roxy không kể cậu hả?"],
+      ["lina", "(Nova lướt đi, không chờ Lina trả lời)"]],
+    c5NovaLose: [["nova", "Nói rồi mà. Váy không biết đua."], ["lina", "Mai mình mang giày thể thao. Trong đầu cũng được."]],
+    c5Vex: [["vex", "Vậy đây là cô gái của Maison Pearl. Dễ thương. Rất… đèn lồng."],
+      ["vex", "Gala hả? Chưa đủ wow."],
+      ["lina", "(Roxy đảo mắt; Lina nhịn cười)"],
+      ["vex", "Thế này. Một đêm, sân khấu này. Gala đấu Virtual Realm. Cả phố bình chọn trực tiếp trên bảng xếp hạng."],
+      ["vex", "Bộ thắng được treo trên sân khấu này một tháng. Còn Ne.On được một đêm ra mắt mỗi tuần. Mãi mãi."],
+      ["roxy", "Một đêm một tuần. Không phải đêm nào cũng vậy."],
+      ["vex", "Không cần cảm ơn."],
+      ["lina", "(Fubuki tới, đi giày cao gót trên phố neon, hơi lảo đảo)"],
+      ["audrey", "Maison Pearl nhận lời."],
+      ["roxy", "Fubuki trên toà kính. Ở phố tớ. Đi giày cao gót."],
+      ["audrey", "Roxy của tiếng ồn. Vẫn ồn như xưa ha."],
+      ["lina", "(im lặng một nhịp)"],
+      ["audrey", "…tụi tớ cần sân khấu của cậu. Với đám đông của cậu."],
+      ["roxy", "Trời. Thôi được. Vì cái phố. Không phải vì cậu."],
+      ["lina", "Một nhãn ngọc trai, một nhãn neon, với hai người ghét nhau. Có gì mà sai được chứ."]],
   },
   c5ChartTag: "Port Lumi Style Chart", c5ChartMeta: "@innex.chart · tuần này",   // TẠM
   c5ChartRows: ["#1 VIRTUAL REALM · Ne.On", "#2 LANTERN TIDE GALA · Maison Pearl"], c5ChartGap: "cách nhau 86 phiếu",
   c5LookTop: "NE.ON PRESENTS", c5LookName: "VIRTUAL REALM", c5LookTap: "Chạm để rời mắt khỏi màn hình",   // TẠM
+  c5SoundTmr: "Roxy nói tối mai mà. Không phải tối nay.", c5SoundTime: "Thử âm thanh buổi tối, 8 tới 11 giờ đêm.",   // TẠM
   storyMsg: {
     c5f1: "Lina. Cậu thấy bảng xếp hạng chưa.", c5f2: "Tám mươi sáu phiếu. TÁM MƯƠI SÁU.",
     c5f3: "Sếp tớ bấm tải lại trang đó cả đêm. Tớ biết vì tớ cũng vậy.",
@@ -85,6 +167,8 @@ const vi = {
     c5fB: "Họ dùng người mẫu khác. Mà người ta cứ hỏi cô gái Gala thật đi đâu rồi.",
     c5r1: "Ê. Cô gái Gala đúng không?", c5r2: "Tớ Roxy. Tớ làm DJ ở phố neon.", c5r3: "Qua xem phố tớ đi, lúc nó còn là của tớ. Tối nay cũng được.",
     c5rMe: "Còn là của cậu? Nghĩa là sao?", c5r4: "Qua rồi biết.",
+    c5s1: "Cậu gặp Nova rồi.", c5s2: "Ừ. Hồi trước tớ với nó làm đêm diễn chung. Nhạc của tớ, patin của nó.",
+    c5s3: "Rồi Ne.On gọi. Nó nghe máy. Tớ thì không.", c5s4: "Tối mai thử âm thanh. Qua nha. Có người của Ne.On tới.",
   },
 };
 
@@ -114,6 +198,42 @@ const qEn = {
     steps: ["Spin the capsule machine once"],   // TẠM
     done: "",
   },
+  c5Curl: {
+    name: "Behind the chair",   // TẠM
+    think: ["Lumi Curl is right here. Suri's job post is still pinned on Innex…"],   // TẠM
+    steps: ["Visit Lumi Curl", "Message Suri for a shift"],
+    done: "",
+  },
+  c5Shift: {
+    name: "Afternoon at Lumi Curl",   // TẠM
+    think: ["Tomorrow, 2 PM, Lumi Curl. I'm standing behind the chair!"],   // TẠM
+    steps: ["Work your shift at Lumi Curl (14:00–18:00)"],
+    done: "",
+  },
+  c5Nova: {
+    name: "Fastest skates",   // TẠM
+    think: ["That skater on the STREET STARS board… she's in the Runway lobby by day. Show nights, by the neon stage."],   // TẠM
+    steps: ["Find Nova (Runway lobby by day, by the stage on show nights)"],   // TẠM
+    done: "",
+  },
+  c5Duel: {
+    name: "Theme: sports day",   // TẠM
+    think: ["Sports day. Sneakers, track jacket, something that can run. Let's go!"],   // TẠM
+    steps: ["Go to Lumi Runway", "Duel Nova"],
+    done: "",
+  },
+  c5Rematch: {
+    name: "Nova, next lap",   // TẠM
+    think: ["Sneakers on. Mentally and for real. Round two."],   // TẠM
+    steps: ["Beat Nova at Lumi Runway"],
+    done: "",
+  },
+  c5Sound: {
+    name: "Soundcheck",   // TẠM
+    think: ["Soundcheck tomorrow night. Someone from Ne.On… I want to see who."],   // TẠM
+    steps: ["Go to the Neon stage the next night (20:00–23:00)"],
+    done: "",
+  },
 };
 const qVi = {
   c5Chart: {
@@ -139,6 +259,42 @@ const qVi = {
     name: "Toàn ra tất",   // TẠM
     think: ["Sáng nào cũng được quay miễn phí một lượt? Thử một lần coi."],   // TẠM
     steps: ["Quay một lượt máy viên nang"],   // TẠM
+    done: "",
+  },
+  c5Curl: {
+    name: "Đứng sau ghế",   // TẠM
+    think: ["Lumi Curl ngay đây rồi. Tin tuyển của chị Suri vẫn còn ghim trên Innex…"],   // TẠM
+    steps: ["Ghé Lumi Curl", "Nhắn chị Suri xin ca"],
+    done: "",
+  },
+  c5Shift: {
+    name: "Buổi chiều ở Lumi Curl",   // TẠM
+    think: ["Mai 2 giờ chiều, Lumi Curl. Mình đứng sau ghế đó!"],   // TẠM
+    steps: ["Làm ca ở Lumi Curl (14:00–18:00)"],
+    done: "",
+  },
+  c5Nova: {
+    name: "Patin nhanh nhất",   // TẠM
+    think: ["Cô trượt patin trên bảng STREET STARS… ban ngày ở sảnh Runway, tối có đêm diễn thì quanh sân khấu Neon."],   // TẠM
+    steps: ["Tìm Nova (ban ngày ở sảnh Runway, tối có đêm diễn cạnh sân khấu)"],   // TẠM
+    done: "",
+  },
+  c5Duel: {
+    name: "Đề: ngày hội thể thao",   // TẠM
+    think: ["Ngày hội thể thao. Giày thể thao, áo khoác thể thao, đồ chạy được. Đi thôi!"],   // TẠM
+    steps: ["Tới Lumi Runway", "Đấu với Nova"],
+    done: "",
+  },
+  c5Rematch: {
+    name: "Nova, vòng sau",   // TẠM
+    think: ["Mang giày thể thao rồi. Trong đầu lẫn ngoài đời. Hiệp hai."],   // TẠM
+    steps: ["Thắng Nova ở Lumi Runway"],
+    done: "",
+  },
+  c5Sound: {
+    name: "Thử âm thanh",   // TẠM
+    think: ["Tối mai thử âm thanh. Người của Ne.On… mình muốn coi là ai."],   // TẠM
+    steps: ["Tới sân khấu Neon tối hôm sau (20:00–23:00)"],
     done: "",
   },
 };

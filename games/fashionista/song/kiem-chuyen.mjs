@@ -405,7 +405,7 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
 // ---------- C5.3 phần 1 (09/12): Đoạn 1–3 Chapter 5 ----------
 {
   const c5 = Q.MAIN.filter((m) => m.lv === 5).map((m) => m.id);
-  eq("C5.3: thứ tự việc Chapter 5 phần 1, chỗ giữ cho phần 2 ở cuối", c5, ["c5Chart", "c5Roxy", "c5Momo", "c5Capsule", "c5Wip"]);
+  eq("C5.3: thứ tự việc Chapter 5 phần 1 + 2, chỗ giữ cho phần 3 ở cuối", c5, ["c5Chart", "c5Roxy", "c5Momo", "c5Capsule", "c5Curl", "c5Shift", "c5Nova", "c5Duel", "c5Rematch", "c5Sound", "c5Wip"]);
   const ids = ["c5FubukiAC", "c5FubukiB", "c5Roxy"];
   eq("C5.3: tin nhắn Fubuki, Roxy đều có mã (thêm ở cuối, mã cũ không đổi)", [ids.every((id) => S.CONVOS[id].lines.every(([, m]) => S.msgNo(m) >= 0)), S.msgNo("c4C3") < S.msgNo("c5f1")], [true, true]);
   eq("C5.3: Lina đáp Roxy ở khung chat Roxy", [S.CONVOS.c5Roxy.with, S.CONVOS.c5Roxy.lines.filter(([w]) => w === "me").length], ["roxy", 1]);
@@ -441,8 +441,60 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("C5.3: quay ra viên thường → \"Tất\", ra hiếm → \"Bốc trúng secret\"", [cap(false).scenes, cap(true).scenes], [["c5Socks"], ["c5Lucky"]]);
   eq("(cố ý sai) C5.3: viên thường mà Lina nghĩ \"Bốc trúng secret\"", cap(false).scenes, ["c5Lucky"], true);
   const end = cap(false).q;
-  eq("C5.3: chỗ giữ c5Wip không nhận được, Chapter 5 chưa xong", [Q.nextMain(end, 5, ok5({ op5: 1 }))?.id ?? null, Q.mainsDone(end, 5)], [null, false]);
   eq("C5.3: ván đã qua cấp 5 thì Chapter 5 tự xong", Q.mainsDone(Q.catchUp(q, 6), 5), true);
+  // ---------- C5.3 phần 2 (09/12): Đoạn 4–6 ----------
+  const okD = (flags, done) => (w) => S.check(w, ctx({ story: st(flags), done: (id) => done.includes(id) }));
+  eq("C5.3 p2: quay viên nang xong thì nghĩ ra việc Lumi Curl", Q.nextMain(end, 5, okD({ op5: 1 }, end.done))?.id, "c5Curl");
+  q = { ...end, cur: { id: "c5Curl", step: 0, n: 0 } };
+  r = Q.report(q, { type: "go", place: "nclothes" }, 6);
+  eq("C5.3 p2: vào tiệm khác không tính", r.moved, false);
+  r = Q.report(q, { type: "go", place: "salon" }, 6);
+  eq("C5.3 p2: vào Lumi Curl thì chị Suri nói (cảnh c5Suri)", r.scenes, ["c5Suri"]);
+  r = Q.report(r.q, { type: "book", job: "sparkle" }, 6);
+  eq("C5.3 p2: nhận ca tiệm khác không tính", r.q.cur?.step, 1);
+  r = Q.report(r.q, { type: "book", job: "curl" }, 6);
+  eq("C5.3 p2: nhắn chị Suri xin ca thì xong việc Lumi Curl", r.q.done.includes("c5Curl"), true);
+  q = r.q;
+  const d5 = [...q.done], pend5 = Q.pending(q, 5, 6, okD({}, d5));
+  eq("C5.3 p2: sau Lumi Curl: việc chính Nova + việc phụ ca đầu", [pend5.main?.id, pend5.side.map((x) => x.id)], ["c5Nova", ["c5Shift"]]);
+  const early5 = Q.nextSide({ ...Q.defaultQuests(), done: Q.MAIN.filter((m) => m.lv < 5).map((m) => m.id) }, 5, okD({ book_curl: 3 }, [])).map((x) => x.id);
+  eq("C5.3 p2: đã nhận ca Lumi Curl trước truyện thì ca đầu chưa nhận sớm", early5.includes("c5Shift"), false);
+  q = Q.accept(q, 5, 6, okD({}, d5)).q;
+  r = Q.report(q, { type: "talk", npc: "roxy", place: "neon" }, 6);
+  eq("C5.3 p2: nói với Roxy không phải gặp Nova", r.q.done.includes("c5Nova"), false);
+  r = Q.report(q, { type: "nova" }, 6);
+  eq("C5.3 p2: chạm Nova thì xong việc Nova (cảnh c5Nova do game diễn trước, bước không có cảnh sau)", [r.q.done.includes("c5Nova"), r.scenes], [true, []]);
+  r = Q.report(r.q, { type: "shift", job: "cafe" }, 7);
+  eq("C5.3 p2: ca ở quán Mira không tính ca đầu Lumi Curl", r.q.done.includes("c5Shift"), false);
+  r = Q.report(r.q, { type: "shift", job: "curl" }, 7);
+  eq("C5.3 p2: ca đầu Lumi Curl xong (việc phụ), chị Suri nói + Lina nghĩ (cảnh c5SuriPaid)", [r.q.done.includes("c5Shift"), r.scenes], [true, ["c5SuriPaid"]]);
+  q = { ...r.q, cur: { id: "c5Duel", step: 0, n: 0 } };
+  r = Q.report(q, { type: "go", place: "runway" }, 7);
+  r = Q.report(r.q, { type: "duel", rival: "celeste", win: true }, 7);
+  eq("C5.3 p2: đấu người khác không tính", r.q.done.includes("c5Duel"), false);
+  const nl = Q.report(r.q, { type: "duel", rival: "nova", win: false }, 7), nw = Q.report(r.q, { type: "duel", rival: "nova", win: true }, 7);
+  eq("C5.3 p2: thua Nova: vẫn qua việc, cảnh thua (\"giày thể thao trong đầu\")", [nl.q.done.includes("c5Duel"), nl.scenes], [true, ["c5NovaLose"]]);
+  eq("C5.3 p2: thắng Nova: cảnh thắng (gương mặt Virtual Realm)", [nw.q.done.includes("c5Duel"), nw.scenes], [true, ["c5NovaWin"]]);
+  const reW5 = Q.MAIN.find((m) => m.id === "c5Rematch").when, okR = (flags, day) => S.check(reW5, ctx({ day, story: st(flags), done: (id) => nl.q.done.includes(id) }));
+  eq("C5.3 p2: thua Nova: hôm đó chưa đấu lại, hôm sau mới đấu lại; thắng rồi thì thôi", [okR({ lost_nova: 7 }, 7), okR({ lost_nova: 7 }, 8), okR({ lost_nova: 7, beat_nova: 8 }, 9)], [false, true, false]);
+  const rm = Q.report({ ...nl.q, cur: null, side: [{ id: "c5Rematch", step: 0, n: 0 }] }, { type: "duel", rival: "nova", win: false }, 8);
+  eq("C5.3 p2: đấu lại thua thì chưa xong, cảnh thua", [rm.q.done.includes("c5Rematch"), rm.scenes], [false, ["c5NovaLose"]]);
+  // Roxy nhắn sau khi thắng Nova + xong ca đầu
+  const due5 = (flags, done) => S.dueTriggers(st(flags), ctx({ story: st(flags), done: (id) => done.includes(id) })).map((t) => t.id).filter((id) => id === "c5Sound");
+  eq("C5.3 p2: thua Nova thì Roxy chưa nhắn", due5({ lost_nova: 7 }, ["c5Duel", "c5Shift"]), []);
+  eq("C5.3 p2: thắng mà chưa làm ca đầu Lumi Curl thì Roxy chưa nhắn", due5({ beat_nova: 7 }, ["c5Duel"]), []);
+  eq("C5.3 p2: thắng Nova + xong ca đầu thì Roxy nhắn", due5({ beat_nova: 7 }, ["c5Duel", "c5Shift"]), ["c5Sound"]);
+  eq("C5.3 p2: đã nhắn rồi thì không nhắn lại", due5({ beat_nova: 7, t_c5Sound: 7 }, ["c5Duel", "c5Shift"]), []);
+  eq("(cố ý sai) C5.3 p2: thua Nova mà Roxy vẫn nhắn", due5({ lost_nova: 7 }, ["c5Duel", "c5Shift"]), ["c5Sound"], true);
+  eq("C5.3 p2: tin Roxy có mã (thêm ở cuối), Lina không phải đáp", [S.CONVOS.c5Sound.lines.every(([, m]) => S.msgNo(m) > S.msgNo("c5r4")), S.CONVOS.c5Sound.lines.some(([w]) => w === "me")], [true, false]);
+  // buổi thử âm thanh
+  const aft = { ...nw.q, done: [...nw.q.done, "c5Shift"] };
+  eq("C5.3 p2: chưa có tin Roxy thì chưa nghĩ ra việc thử âm thanh", Q.nextMain(aft, 5, okD({}, aft.done))?.id ?? null, null);
+  eq("C5.3 p2: có tin Roxy thì nghĩ ra c5Sound", Q.nextMain(aft, 5, okD({ convo_c5Sound: 7 }, aft.done))?.id, "c5Sound");
+  r = Q.report({ ...aft, cur: { id: "c5Sound", step: 0, n: 0 } }, { type: "sound" }, 8);
+  eq("C5.3 p2: thử âm thanh xong (cảnh c5Vex do game diễn trước)", r.q.done.includes("c5Sound"), true);
+  eq("C5.3 p2: chỗ giữ c5Wip không nhận được, Chapter 5 chưa xong", [Q.nextMain(r.q, 5, okD({ op5: 1, convo_c5Sound: 7 }, r.q.done))?.id ?? null, Q.mainsDone(r.q, 5)], [null, false]);
+  eq("C5.3 p2: ván đang dừng sau Đoạn 3 (bản phần 1) nạp lại thì đi tiếp Lumi Curl", Q.nextMain(Q.cleanQuests(end), 5, okD({ op5: 1 }, end.done))?.id, "c5Curl");
 }
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);

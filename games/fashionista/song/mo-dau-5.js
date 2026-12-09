@@ -17,7 +17,7 @@ import { pixText, pixWidth } from "./pho.js";
 import { NYW } from "./pho-6.js";
 import { neonNight } from "./pho-6-moi.js";
 import { drawCapsuleStreet, CAP_X, CAP_FOOT } from "./gacha-thuong-ve.js";
-import { npcById, npcLook } from "./npc.js";
+import { npcById, npcLook, VEX_LOOK, vexStreak } from "./npc.js";
 import { ZONE_RIVALS } from "./thi.js";
 import { SURI, drawSalon, SLW } from "./tiem-2.js";
 import { POP_KEEPER } from "./pho-6.js";
@@ -109,20 +109,12 @@ const roxyLook = () => ({ ...npcLook(npcById("roxy"), 0) });
 const novaLook = () => ({ ...ZONE_RIVALS.find((r) => r.id === "nova").look });
 // Vex (tờ 64, Clair chọn bản nữ 09/12): giám đốc sáng tạo Ne.On, bob bạch kim cắt lệch, mắt xanh ngọc, kính một mắt xanh hiện số,
 // áo khoác bạc cổ cao, quần lilac ôm, bốt đế cao trắng. Lọn tóc xanh ngọc tô chồng sau khi vẽ (tủ đồ chưa có tóc hai màu).
-export const VEX_LOOK = { ...BLANK, skin: "#f1d6c8", eye: "#3fb8c8", hair: { id: "asym", color: "#e6e6f2" },
-  top: { id: "bomber", colors: [SILVER, "#5a4a8a", CYAN] }, bottom: { id: "slim", colors: [LILAC] }, shoes: { id: "platformBoots", colors: ["#fdfdff", "#e6e6f2", CYAN] },
-  glasses: { id: "monocle", colors: [CYAN] }, earrings: { id: "stud", colors: [SILVER] } };
+// C5.3 phần 2: dáng VEX_LOOK + lọn tóc xanh (vexStreak) dời sang song/npc.js để game vẽ Vex trên sân khấu (Chapter 5 Đoạn 6)
 // người dán áp phích (vai phụ): mũ lưỡi trai xám, áo thun xám, quần yếm xám xanh
 const PASTER = { ...BLANK, skin: "#e8b896", eye: "#5a3a4a", hair: { id: "messyShort", color: "#6a4a3a" },
   top: { id: "tee", colors: ["#b8bcd0", "#8a8ea8"] }, dress: { id: "dungarees", colors: ["#7a80a8", "#c8c8d8"] }, shoes: { id: "boots", colors: ["#6a5a5a"] },
   hat: { id: "baseball", colors: ["#9a9eb8", "#7a7e98"] } };
-function streak(g, buf) {   // lọn tóc xanh ngọc bên phải màn hình của Vex: tô lại điểm tóc bạch kim trong một dải chéo
-  for (let y = 14; y < 64; y++) for (let x = 40; x < 56; x++) {
-    const i = (y * PW + x) * 4; if (!buf[i + 3]) continue;
-    const r = buf[i], gg = buf[i + 1], b = buf[i + 2], d = x - 44 - (y - 14) * 0.12;
-    if (d >= 0 && d < 2.2 && Math.abs(r - gg) < 24 && b > 150 && r > 150) P(g, x, y, r > 220 ? "#aef0f8" : CYAN);
-  }
-}
+const streak = (g, buf) => vexStreak(buf, PW, (x, y, c) => P(g, x, y, c));
 const vex = (key, extra) => person("vex" + key, { ...VEX_LOOK, ...extra }, streak);
 
 // ---------- trời đêm (tờ 65): tím đêm trên cao, xuống chàm, sát mái nhà ửng hồng tím; vài ngôi sao 4 cánh ----------
