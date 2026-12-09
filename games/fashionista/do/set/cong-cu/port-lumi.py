@@ -408,7 +408,7 @@ if __name__ == "__main__":
     head = js()
     keyline = "const KEY = { " + ", ".join(f'{json.dumps(c)}: "{k}"' for k, c in KEY.items()) + " };"
     lines = head + [keyline,
-        '// hidden: tạm chưa vào tủ, tiệm, gacha, rương (CATALOG bỏ qua) cho tới khi C6.3 nối phòng may; khi đó bỏ hidden và chặn sewOnly khỏi mọi nguồn khác.',
+        '// hidden: không vào CATALOG (tiệm, gacha, rương, quà… không bốc trúng); sewOnly: Fashionista tra qua SEW_ONLY (kho.js), chỉ may từ bản vẽ C6.3 mới có.',
         'const SET = { set: "portLumi", sewOnly: true, hidden: true };',
         'const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: tag(rarity, styles, themes), ...pixelItem({ pal: PAL, key: KEY, ...def }) });',
         ""]
