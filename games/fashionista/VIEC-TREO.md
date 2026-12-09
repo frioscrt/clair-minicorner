@@ -137,6 +137,17 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 
 ## Phương án đã chốt
 
+### 7.1–7.2 + 8.2 Sự kiện theo lịch + banner set lễ (Clair chốt 09/12: "1A 2A 3B 4A 5A")
+
+Thay cho chỗ "8 sự kiện mỗi năm" ở Đợt 7 trong `LO-TRINH.md`.
+
+- **1A · 4 sự kiện mỗi năm game**, chỉ quanh 4 lễ trên lịch (Tết, Beach Day, Halloween, Giáng sinh; `EVENTS` ở `song/lich.js`), mỗi sự kiện **3 ngày**. Đặt 3 ngày thế nào thì chọn lúc làm rồi báo Clair: ngày lễ ở giữa hay ở đầu; Halloween rơi vào ngày 7, ngày cuối mùa thu, nên có thể tràn sang mùa đông. 4 set theo mùa (Fairy Garden, Mermaid Lagoon, Autumn Forest, Snow Princess) **không phải sự kiện**: chúng là banner mùa, nằm suốt mùa trên máy thường (Clair đã chốt 09/12).
+- **2A · Banner set lễ đặt trên máy thường Lumi Capsule** ở phố Neon Y2K, cạnh banner mùa. Trước cấp 5 chưa quay được, nhưng sự kiện vẫn chạy (nhiệm vụ, đề Runway), vé kiếm được thì để dành.
+- **3B · Mỗi sự kiện được khoảng 25 vé** (số tạm, phiên 9.4 cân lại): vé từ nhiệm vụ sự kiện và từ việc mặc đồ hợp chủ đề hoặc đồ Dreamy khi đăng bài, đấu Runway, chụp ảnh. Chăm chơi được khoảng nửa set, muốn món đỉnh thì mua thêm vé; bảo hiểm 40 lượt chắc ra món đỉnh trên một banner (Đợt 8). Vé riêng cho banner sự kiện hay dùng chung vé máy thường: chọn lúc làm, báo Clair.
+- **4A · Phiên đầu dựng khung sự kiện + một mình Halloween** (set Midnight Candy; Runway ra đề hoá trang, đòi món Dreamy; banner trên Innex; nhiệm vụ sự kiện riêng). Clair chơi thử rồi phiên sau mới thêm Tết, Beach Day, Giáng sinh. Điều kiện hiện việc dùng chung bộ điều kiện với chuyện đời thường L.2 (`song/doi-thuong.js`), không viết hai lần.
+- **5A · Banner** trên Innex và trên máy cắt từ tờ ref của set có sẵn (`tham-khao/lo-trinh/29–32-set-*.jpg`), chưa cần tờ ChatGPT. Nhìn chưa đẹp thì làm tờ banner mới sau.
+- Để đợt sau: 8.3 mảnh từ món trùng, 7.4 sự kiện quay lại năm sau kèm món mới.
+
 ### L.7 Vườn hoa ở Maple House (Clair chốt 08/12: "A (a), B (b)")
 
 - Lumi Home có giá xoay gói hạt: mỗi ngày 3 loại hợp mùa, 20–40 xu/gói, một gói một luống. Chưa có nhà vẫn mua để dành (hạt vào túi, không hỏng).
@@ -314,6 +325,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 09/12 · **Chọn hướng sau Chương 6: Clair chọn B, sự kiện theo lịch + banner set lễ.** Phương án đã chốt ở mục "7.1–7.2 + 8.2" trong Phương án đã chốt. **Phiên sau:** dựng khung sự kiện + Halloween (4A), xong thì đưa Clair chơi thử. Hai hướng còn lại để sau: A thành tựu + danh hiệu (6.1, 6.2), C cân số chơi dài + Bella có tim + dọn Phần 2.
 - 09/12 · **C6.3 Phần 3 (Đoạn 7–9, hết Chương 6), Clair duyệt (luật vòng truyện bản nhẹ, câu TẠM ok hết), đã gộp vào `main`.** Chi tiết + chỗ lệch so với bản chốt (luật cấm đồ tiệm/nhãn/gacha chưa làm được, Bella chưa có tim/danh bạ) ở dòng C6.3 trong `LO-TRINH.md`. Kiểm: `kiem-chuyen` 253 đúng; các máy kiểm khác như `main`; Playwright chạy trọn ba nhánh A/B/C (thua rồi đấu lại, tới bảng Hết Chapter 6, giải sáng thứ Hai), không lỗi trang. Chưa thử máy thật. PR #232. Còn treo: Bella chưa có tim/danh bạ (dòng đầu Đang treo); nhạc mở đầu/cảnh kết Chương 6 (đang tạm "nha"/"dem"). **Phiên sau:** Chương 1–6 đã đủ chuỗi truyện; đọc `LO-TRINH.md` (Phần 2 còn dở, "Hệ thống chung" 6.1 thành tựu / 7.1 sự kiện…, Phần 5 cày dài) rồi đưa Clair 2–3 hướng làm tiếp để chọn.
 - 09/12 · **C6.3 Phần 2 (Đoạn 4–6 Chương 6), commit ở máy nhánh `claude/project-thread-w4x1mn`, chưa đẩy, chờ Clair duyệt ảnh** (thư mục dự án `fashionista/chapter-6-phan-2/`). Chi tiết + bàn giao Phần 3 ở dòng C6.3 trong `LO-TRINH.md`. Kiểm: `kiem-chuyen` 235 đúng; `kiem-gio` y như `main`; Playwright chạy trọn Đoạn 4–6 hai nhánh (Việt chưa có nhà, Anh có Maple House), không lỗi trang. Chưa thử máy thật. Phiên sau: Phần 3 (Đoạn 7–9).
 - 09/12 · **C6.3 bước 3 Phần 1 (Đoạn 1–3 Chương 6), nhánh `claude/c6-3-phan-1`, Clair duyệt, đã gộp vào `main`.** Chi tiết + bàn giao Phần 2 ở dòng C6.3 trong `LO-TRINH.md`. Kiểm: máy kiểm chuyện 211 đúng; `kiem-gio.mjs` y như `main` (ca Dreamy 85 món sai có sẵn); Playwright chạy trọn Đoạn 1–3 cả hai nhánh có / chưa có Maple House, không lỗi trang. Chưa thử máy thật. Phiên sau: Phần 2 (Đoạn 4–6).
