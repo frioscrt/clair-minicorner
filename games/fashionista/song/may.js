@@ -50,8 +50,10 @@ export const THEME_FAB = {
 };
 export const DUEL_FAB = { win: 3, draw: 1, lose: 1 };
 
-export const isSewable = (c) => !!c && SEW_SLOTS.includes(c.slot) && (!isLimited(c) || SEW_LIMITED.includes(c.code));
-export const needsPlan = (c) => c && c.rarity === "super";
+// C6.3 (09/12): món sewOnly (bộ sưu tập Port Lumi, CAT_ALL ở index.html) chỉ may được khi có bản vẽ truyện cho đúng món (sew.plans),
+//   kể cả ô ngoài SEW_SLOTS (nơ, khác, giày). isSewable bỏ qua chúng nên bảng ghim / Wren / thắng Runway không bao giờ đưa bản vẽ này.
+export const isSewable = (c) => !!c && !c.sewOnly && SEW_SLOTS.includes(c.slot) && (!isLimited(c) || SEW_LIMITED.includes(c.code));
+export const needsPlan = (c) => c && (c.rarity === "super" || !!c.sewOnly);
 export const hasPlan = (sew, c) => !needsPlan(c) || sew.plans.includes(c.code);
 // công thức: { loại: số tấm }
 export function recipeOf(c) {
@@ -68,7 +70,8 @@ export function missing(sew, c) {
 }
 export const canSew = (sew, c) => !Object.keys(missing(sew, c)).length;
 // món may được (chưa có, không phải đồ giới hạn) của một ô
-export const patterns = (catalog, owned, slot) => catalog.filter((c) => isSewable(c) && !owned.has(c.code) && (!slot || c.slot === slot));
+// sew: có thì thêm món sewOnly đã có bản vẽ (C6.3)
+export const patterns = (catalog, owned, slot, sew = null) => catalog.filter((c) => (isSewable(c) || (sew && c.sewOnly && sew.plans.includes(c.code))) && !owned.has(c.code) && (!slot || c.slot === slot));
 
 // ---------- ván ----------
 export const defaultSew = () => ({ fabric: Object.fromEntries(FABRICS.map((k) => [k, 0])), rackDay: 0, rackN: 0, made: 0, plans: [], planDay: 0, wDay: 0, wBuy: {}, wPlanDay: 0 });
@@ -146,9 +149,9 @@ export function buyPlan(sew, day, coins, owned, catalog) {
 // may: { ok, sew, owned, t (giờ sau khi may), hours, why: "none" | "owned" | "limited" | "plan" | "fabric" }
 export function sewItem(sew, code, owned, catalog, t) {
   const c = catalog.find((x) => x.code === code);
-  if (!c || !SEW_SLOTS.includes(c.slot)) return { ok: false, sew, owned, why: "none" };
+  if (!c || !(SEW_SLOTS.includes(c.slot) || c.sewOnly)) return { ok: false, sew, owned, why: "none" };
   if (owned.has(code)) return { ok: false, sew, owned, why: "owned" };
-  if (!isSewable(c)) return { ok: false, sew, owned, why: "limited" };
+  if (!isSewable(c) && !c.sewOnly) return { ok: false, sew, owned, why: "limited" };
   if (!hasPlan(sew, c)) return { ok: false, sew, owned, why: "plan" };
   if (!canSew(sew, c)) return { ok: false, sew, owned, why: "fabric" };
   const s = copy(sew), rec = recipeOf(c), hours = hoursOf(c);

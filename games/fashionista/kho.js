@@ -52,10 +52,14 @@ export const SLOT = Object.fromEntries(SLOTS.map((s) => [s.k, s]));
 
 // mỗi món một dòng: mã "ô/tên" là duy nhất trong cả kho
 // stats { sweet, chic, cool } + dreamy (nhãn ✨): thêm ở phiên 3.2 (chi-so.js); các trường cũ giữ nguyên để game khác đọc được
-export const CATALOG = SLOTS.flatMap((s) => Object.entries(s.set).filter(([, it]) => !it.hidden).map(([id, it]) => ({   // hidden: món chỉ mặc qua set Comfy Move
+const entries = (keep) => SLOTS.flatMap((s) => Object.entries(s.set).filter(([, it]) => keep(it)).map(([id, it]) => ({
   code: `${s.k}/${id}`, slot: s.k, group: s.g, id, name: it.name, colors: it.colors || [], ...it.tags,
-  stats: statsOf(`${s.k}/${id}`, it.tags), dreamy: isDreamy(it.tags.styles, it.tags.themes),
+  stats: statsOf(`${s.k}/${id}`, it.tags), dreamy: isDreamy(it.tags.styles, it.tags.themes), ...(it.sewOnly ? { sewOnly: true } : {}),
 })));
+export const CATALOG = entries((it) => !it.hidden);   // hidden: món chỉ mặc qua set Comfy Move, món chỉ may mới có (Port Lumi)
+// C6.3 (09/12): bộ sưu tập Port Lumi (sewOnly) không nằm trong CATALOG để tiệm, gacha, rương, quà, đấu giá, 4 tiệm nhỏ không bốc trúng.
+// Fashionista tra món Lina đang mặc / may bằng CAT_ALL = CATALOG + SEW_ONLY (index.html).
+export const SEW_ONLY = entries((it) => it.sewOnly);
 export const item = (slot, id) => SLOT[slot] && SLOT[slot].set[id];
 // khung cắt ghi theo toạ độ gốc, đổi sang điểm ảnh thật theo dáng hiện tại
 export function cropFor(slot, look) {
