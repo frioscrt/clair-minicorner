@@ -205,7 +205,7 @@ function play3(loseFirst) {
   const at7 = [q.cur?.id, !!S.flag(s, "t_c3Tired")];   // 7:00 nhận việc, chưa có tin nhắn
   min = 9 * 60; tick();
   go({ type: "go", place: "bbeach" });
-  go({ type: "talk", npc: "willow" }); go({ type: "sit" }); go({ type: "chest" });
+  go({ type: "talk", npc: "willow" }); go({ type: "sit" }); go({ type: "chest" }); go({ type: "talk", npc: "willow" });   // 09/12: đào xong quay lại chạm Willow
   go({ type: "go", place: "bclothes" }); const ownerWait = q.cur?.id === "c3Shops" && q.cur.step === 0 && !scenes.includes("c3Marisol");   // 09/12: bước vào tiệm chưa tính
   go({ type: "owner", place: "bclothes" }); go({ type: "buy", place: "bclothes" });   // mua trước khi ghé Sandy Toes: chưa tính
   go({ type: "go", place: "bbeach" }); go({ type: "go", place: "bshoes" }); go({ type: "owner", place: "bshoes" }); go({ type: "buy", place: "bshoes" });

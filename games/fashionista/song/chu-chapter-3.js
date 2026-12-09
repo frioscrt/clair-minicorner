@@ -222,7 +222,7 @@ const qEn = {
   c3Willow: {
     name: "Shoes off",   // TẠM
     think: ["The sea is so loud here… in a good way.", "Mira said the girl with the dreamcatchers. That must be her hut!"],
-    steps: ["Talk to Willow (hut 10:00–17:00)", "Sit with Willow and listen to the sea", "Dig up a chest on the beach"],
+    steps: ["Talk to Willow (hut 10:00–17:00)", "Sit with Willow and listen to the sea", "Dig up a chest on the beach", "Go back and tell Willow"],
     talk: { 0: ["Hey hey! New face on the beach? I'm Willow.", "Wait. You're Lina. Mira texted me. Twice. In capital letters.",
       "She said, and I quote, \"PLEASE MAKE HER SIT DOWN\".", ["lina", "I'm fine! I just… have a lot to do."],
       "Mm-hm. Beach rule number one: shoes off.", "Rule number two: sit. The sea talks if you let it."] },
@@ -308,7 +308,7 @@ const qVi = {
   c3Willow: {
     name: "Cởi giày ra",
     think: ["Biển ở đây ồn ghê… mà ồn dễ chịu.", "Mira bảo tìm cô gái làm dreamcatcher. Chắc chòi kia rồi!"],
-    steps: ["Nói chuyện với Willow (chòi mở 10:00–17:00)", "Ngồi nghe sóng với Willow", "Đào một rương trên bãi"],
+    steps: ["Nói chuyện với Willow (chòi mở 10:00–17:00)", "Ngồi nghe sóng với Willow", "Đào một rương trên bãi", "Quay lại kể Willow nghe"],
     talk: { 0: ["Ê ê! Mặt mới trên bãi hả? Tớ là Willow.", "Khoan. Cậu là Lina. Mira nhắn tớ rồi. Hai lần. Viết hoa hết.",
       "Nguyên văn là \"LÀM ƠN BẮT NÓ NGỒI XUỐNG\".", ["lina", "Tớ ổn mà! Chỉ là… tớ nhiều việc quá."],
       "Ừ hử. Luật số một của bãi biển: cởi giày ra.", "Luật số hai: ngồi xuống. Biển sẽ nói chuyện nếu cậu chịu nghe."] },
