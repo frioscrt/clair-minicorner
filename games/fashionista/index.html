@@ -945,9 +945,10 @@ function linaExpr() {
 // Hình Lina (06/12, sửa lag): vẽ ở luồng phụ (song/ve-nen.js) để luồng chính không khựng; nhớ hình của vài bộ đồ/biểu cảm gần nhất
 // nên đổi biểu cảm qua lại (react) không phải vẽ lại. Máy không chạy được luồng phụ thì vẽ dần như cũ.
 function picOf(buf) {
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
-  let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
+  const w = buf.length / 4 / H;   // hình đi của set Comfy Move rộng 96 (bo-di-chuyen.js), còn lại 72
+  const c = document.createElement("canvas"); c.width = w; c.height = H;
+  const img = new ImageData(w, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
+  let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < w; x++) if (buf[(foot * w + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
   return { c, foot };
 }
 let painter = null;
@@ -1007,10 +1008,11 @@ function linaPose() {
   bakeWalk(lina.key);
   if (!(lina.walk > 0)) return [sp, 0];
   const d = lina.to >= lina.x ? 1 : -1, e = linaPics.get(lina.key), rp = lina.run && e?.run[d];
-  if (rp) { const r = Math.floor(lina.walk / RUN_MS) % RUN_FRAMES; return [rp[r], RUN_BOB[r]]; }
+  const own = MOVE_READY && isMoveSet(look);   // set Comfy Move: nhún đã vẽ sẵn trong khung
+  if (rp) { const r = Math.floor(lina.walk / RUN_MS) % RUN_FRAMES; return [rp[r], own ? 0 : RUN_BOB[r]]; }
   const f = Math.floor(lina.walk / WALK_MS) % WALK_FRAMES;
   const pic = e?.walk[d]?.[f];
-  return pic ? [pic, WALK_BOB[f]] : [sp, (f >> 1) % 2];   // khung chưa vẽ xong thì tạm dùng hình đứng, nhún nhẹ
+  return pic ? [pic, own ? 0 : WALK_BOB[f]] : [sp, (f >> 1) % 2];   // khung chưa vẽ xong thì tạm dùng hình đứng, nhún nhẹ
 }
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
@@ -1026,7 +1028,7 @@ function drawStreetView() {
   drawNpcs(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawStreetLight(rg, cam, RW, min, se, isOpen(min));
 }
@@ -1181,9 +1183,9 @@ function drawRoom() {
   if (deco) { drawDecoMarks(performance.now()); drawLamp(rg, home, ox, drawLight(rg, RW, ox, min, se) || 0); return; }
   drawGuest(performance.now());
   const [sp, bob] = linaPose();
-  const lx = Math.round(ox + lina.x - W / 2), ly = B + 2 - lina.foot - bob;
+  const lx = Math.round(ox + lina.x - sp.width / 2), ly = B + 2 - lina.foot - bob;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, lx, ly); linaSX = lx + W / 2;
+  rg.drawImage(sp, lx, ly); linaSX = lx + sp.width / 2;
   drawLamp(rg, home, ox, drawLight(rg, RW, ox, min, se) || 0);
 }
 // chế độ trang trí: viền nhấp nháy quanh mọi món, món đang chọn viền hồng đậm
@@ -1208,7 +1210,7 @@ function drawLaneView() {
   drawShopSign(rg, cam, isOpenRW(min), RUNWAY_SIGN_X);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawLaneLight(rg, cam, RW, min, se, isOpen(min), !!house.bought, isOpenRW(min));
 }
@@ -1227,7 +1229,7 @@ function drawVintageView() {
   drawNpcs(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawVintageLight(rg, cam, RW, min, se, isOpen(min));
 }
@@ -1250,7 +1252,7 @@ function drawBeachView() {
   drawChestSpot(now);
   const [sp, bob] = linaPose(), shake = chestFx && now - chestFx.t0 < CHEST_DIG ? Math.round(Math.sin(now / 60)) : 0;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2) + shake, B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2) + shake, B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawChestLoot(now);
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawBeachLight(rg, cam, RW, min, se, isOpen(min), now);
@@ -1462,7 +1464,7 @@ function drawGlassView() {
   drawShika(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawGlassLight(rg, cam, RW, min, se, isOpen(min));
 }
@@ -1528,7 +1530,7 @@ function drawNeonView() {
   drawNova(cg, now); drawSoundcheck(cg, now);   // C5.3 phần 2: Nova lướt patin tối có đêm diễn · buổi thử âm thanh (Vex, Fubuki)
   const [sp, bob] = linaPose(), up = liftNow(now);
   cg.fillStyle = "rgba(60,30,20,.25)"; cg.beginPath(); cg.ellipse(lina.x - cam, B + 2 - (showFx ? SHOW_LIFT : 0), 15, 3, 0, 0, 7); cg.fill();
-  cg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob - up); linaSX = lina.x - cam;
+  cg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob - up); linaSX = lina.x - cam;
   if (dark > 0) { cg.globalCompositeOperation = "source-atop"; cg.fillStyle = `rgba(40,24,80,${dark * 0.45})`; cg.fillRect(0, 0, RW, RH); cg.globalCompositeOperation = "source-over"; }
   rg.drawImage(nyChars, 0, 0);
   drawShowFx(rg, now);
@@ -1914,7 +1916,7 @@ function drawHouseView() {
   else {
     const [sp, bob] = linaPose();
     rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-    rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+    rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   }
   drawLamp(rg, hh, FO - cam, drawHouseLight(rg, cam, RW, min, se));
 }
@@ -1938,7 +1940,7 @@ function drawGalleryView() {
   rg.drawImage(layer, -cam, 0);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawGalleryLight(rg, cam, RW, min, se, galEntries);
 }
 // chạm một khung: ảnh lớn, sao, ngày chụp, nút mặc lại bộ đó
@@ -2034,7 +2036,7 @@ function drawLinaHere() {
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   const shake = digging ? Math.round(Math.sin(performance.now() / 70)) : 0;   // lục giá: người lắc nhẹ
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2) + shake, B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2) + shake, B + 2 - lina.foot - bob); linaSX = lina.x - cam;
 }
 // ánh đèn tiệm: tối dần theo trời nhưng đèn trong tiệm giữ ấm
 function shopLight(min) {
@@ -2103,7 +2105,7 @@ function drawSewingView() {
   rg.drawImage(sewLayer, -cam, 0);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawSewingLight(rg, cam, RW, min, se);
 }
 const FN = () => tr("fabricName");
@@ -5366,7 +5368,7 @@ function drawRunwayView() {
   drawNova(rg, now);   // C5.3 phần 2: Nova đứng dưới áp phích của mình
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - W / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
   drawLobbyLight(rg, cam, RW, now);
 }
 // bảng chọn đối thủ: here = đang đứng ở Lumi Runway trong giờ mở cửa (mới có nút thi)

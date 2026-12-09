@@ -10,6 +10,7 @@ import * as autumn from "./autumn-forest.js";
 import * as snow from "./snow-princess.js";
 import * as gala from "./lantern-tide-gala.js";
 import * as virtual from "./virtual-realm.js";
+import * as comfyMove from "./comfy-move.js";
 
 export const SETS = [
   { id: "lunar", name: "Lunar Blossom", event: "tet", ref: "tham-khao/lo-trinh/29-set-lunar-blossom.jpg", mod: lunar },
@@ -27,3 +28,5 @@ export const SETS = [
 // { ô: { mã món: món } } của mọi set
 export const SET_ITEMS = {};
 for (const s of SETS) for (const [slot, items] of Object.entries(s.mod)) Object.assign((SET_ITEMS[slot] ||= {}), items);
+// set Comfy Move (bo-di-chuyen.js): không phải set sự kiện, không vào SETS; món có hidden nên không vào CATALOG (kho.js)
+for (const [slot, items] of Object.entries(comfyMove)) Object.assign((SET_ITEMS[slot] ||= {}), items);
