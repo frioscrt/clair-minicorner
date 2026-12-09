@@ -164,12 +164,13 @@ export const MAIN = [
       { on: "msg", match: { id: "tired" } },
       { on: "go", match: { place: "bbeach" }, aim: { place: "bbeach", x: 200 } },
     ] },
-  // Đoạn 2: Willow (chòi 10:00–17:00, Chủ nhật từ 12:00; nói ở chỗ khác cũng tính) → ngồi nghe sóng với Willow (màn mờ, đồng hồ +30 phút) → đào rương
+  // Đoạn 2: Willow (chòi 10:00–17:00, Chủ nhật từ 12:00; nói ở chỗ khác cũng tính) → ngồi nghe sóng với Willow (màn mờ, đồng hồ +30 phút) → đào rương → quay lại chạm Willow
   { id: "c3Willow", kind: "main", lv: 3, reward: { coins: 60, fans: 30 },
     steps: [
       { on: "talk", match: { npc: "willow" }, aim: { npc: "willow" } },
       { on: "sit", aim: { npc: "willow" }, after: "c3Sat" },
-      { on: "chest", aim: { chest: true }, after: "c3Dug" },
+      { on: "chest", aim: { chest: true } },
+      { on: "talk", match: { npc: "willow" }, aim: { npc: "willow" }, quiet: true, after: "c3Dug" },   // 09/12 (Cle): đào xong quay lại chạm Willow (có "!") mới ra thoại
     ] },
   // Đoạn 3: Driftwood (cô Marisol) → Sandy Toes (Kiki) → mua một món ở tiệm nào cũng được
   { id: "c3Shops", kind: "main", lv: 3, reward: { coins: 80, fans: 40 },
