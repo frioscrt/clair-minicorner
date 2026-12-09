@@ -61,5 +61,9 @@ if __name__ == "__main__":
     out = []
     for r in cy:
         for c in cx:
-            f = fit(sheet, (c[0], r[0], c[1], r[1])); out.append(f); print(f, file=sys.stderr)
+            f = fit(sheet, (c[0], r[0], c[1], r[1])); out.append(f)
+            f["dat"] = f["iou"] >= 0.6 and 3.6 <= f["sc"] <= 4.4     # tóc khớp dưới 60% hoặc cỡ lạ: không phải mặt Lina
+            print(("ĐẠT  " if f["dat"] else "TRƯỢT"), f, file=sys.stderr)
+    bad = sum(not f["dat"] for f in out)
+    print(f"{12 - bad}/12 ô canh được" + (f", {bad} ô TRƯỢT: đừng dùng tờ này" if bad else ""), file=sys.stderr)
     json.dump(out, open(sys.argv[2], "w"), indent=1)

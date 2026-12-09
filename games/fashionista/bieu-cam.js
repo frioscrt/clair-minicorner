@@ -6,6 +6,7 @@
 // Mắt, miệng, lông mày vẽ thẳng bằng điểm ảnh màn hình (mẫu chữ bên dưới), canh theo chỗ mắt và miệng của
 // mặt mặc định. Mẫu mắt và lông mày là mắt TRÁI (bên trái màn hình), mắt phải tự lật đối xứng.
 import { W, H, XF, dot, over } from "./hd.js";
+import { ANH } from "./bieu-cam-anh.js";   // nét mặt lấy từ tờ ChatGPT (09/12); tên nào có ở đây thì vẽ theo ảnh
 
 const shade = (c, k) => (k <= 1 ? c.map((v) => Math.round(v * k)) : c.map((v) => Math.round(v + (255 - v) * (k - 1))));
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -90,6 +91,28 @@ export const MOUTHS = {
   wavy: { vi: "Lượn sóng", up: 1, rows: ["........", "........", ".ll..ll.", "l..ll..l"] },
   drool: { vi: "Chảy nước miếng", up: 1, rows: ["........", ".l....l.", "..llll.t", "......tt"] },
   pant: { vi: "Thở hổn hển", up: 1, rows: ["........", "..llll..", "..loql..", "...qq..."] },
+};
+
+// ---------- mẫu vẽ tay theo tờ ChatGPT (09/12, Clair chốt cách A) ----------
+// mắt mở máy chấm ra lởm chởm nên vẽ tay theo ảnh; mẫu là mắt TRÁI 8 × 12, mắt phải soi gương. Vai màu như EYES.
+export const EYES_ANH = {
+  mo: { vi: "Mở (nhìn thẳng)", rows: [
+    "..gggg..", ".gggggg.", "gUUUUUUg", "UDDWWDDU", "UDDWWDDU", "BDDWWDDB",
+    "BkkDDkkB", "BkkkkkkB", "BSSSSSSB", "BWSSSLSB", ".BLLLLB.", "..BBBB.."] },
+  len: { vi: "Nhìn lên", rows: [
+    "..gggg..", ".gggggg.", "gDDDDDDg", "UDWWDDDU", "UDWDDDDU", "BkkkkkkB",
+    "BSSSSSSB", "BSSSSSSB", "BLLSSLLB", "BLLLLLLB", ".BLLLLB.", "..BBBB.."] },
+};
+// miệng: n nét mảnh · l viền miệng há · o trong miệng · q lưỡi. y: hàng trên cùng trên khung 72 × 144, giữa x = 35.5
+export const MOUTH_ANH = {
+  cham: { y: 50, rows: ["nn"] },
+  cuoi: { y: 49, rows: ["n...n", ".nnn."] },
+  ha: { y: 48, rows: ["llllll", "looool", "loqqol", ".lqql.", "..ll.."] },
+  haTo: { y: 47, rows: ["llllll", "looool", "looool", "loqqol", ".lqql.", "..ll.."] },
+  O: { y: 48, rows: [".ll.", "lool", "lool", ".ll."] },
+  o: { y: 49, rows: [".n.", "n.n", ".n."] },
+  meo: { y: 49, rows: [".nn.", "n..n"] },
+  song: { y: 49, rows: [".n..n.", "n.nn.n"] },
 };
 
 const pick = (o, k, d) => o[k] || o[d];
@@ -314,7 +337,10 @@ export function drawFace(cv, { eye, skin, hair }, expr) {
     p: [255, 110, 150], P: [190, 50, 95], t: [200, 235, 255], T: [120, 180, 240], s: shade(sk, 0.86),
   };
   const MP = { l: [176, 86, 96], o: [150, 60, 74], q: [236, 140, 146], w: [255, 252, 250], t: [150, 205, 255] };
-  const extras = (ex.extras || []).map((k) => EXTRAS[k]).filter(Boolean);
+  const anh = typeof expr === "string" ? ANH[expr] : null;
+  // vẽ theo ảnh: dấu hiệu trên đầu đã có trong ảnh, chỉ giữ màu mặt (under) và má đậm
+  const KEEP = ["blush", "noBlush"];
+  const extras = (ex.extras || []).filter((k) => !anh || KEEP.includes(k) || (EXTRAS[k] && EXTRAS[k].under)).map((k) => EXTRAS[k]).filter(Boolean);
   // màu mặt (đỏ, tái, sọc tối) nằm dưới mắt
   for (const x of extras) if (x.under) x.draw(cv, A);
   // má hồng nhẹ như mặt mặc định
@@ -324,6 +350,20 @@ export function drawFace(cv, { eye, skin, hair }, expr) {
   }
   // mũi
   dot(cv, Math.round(XF.fwd(36.4, 39.7)[0]), Math.round(XF.fwd(36.4, 39.7)[1]), shade(sk, 0.82));
+  if (anh) {
+    const FP = { ...EP, n: [122, 58, 68], l: [176, 70, 84], o: [214, 92, 104], q: [244, 150, 156], w: MP.w };
+    stamp(cv, anh.face.rows, anh.face.x, anh.face.y, FP, false);
+    const brw = pick(BROWS, ex.brows, "normal");
+    for (const s of [false, true]) stamp(cv, brw.rows, A.eyeX + 2, A.browY, { b: shade(hc, 0.6) }, s);
+    const eL = EYES_ANH[anh.eyes || anh.eyesL], eR = EYES_ANH[anh.eyes || anh.eyesR];
+    if (eL) stamp(cv, eL.rows, A.eyeX, A.eyeY, FP, false);
+    if (eR) stamp(cv, eR.rows, A.eyeX, A.eyeY, FP, true);
+    const mo = MOUTH_ANH[anh.mouth];
+    if (mo) stamp(cv, mo.rows, Math.round(35.5 - (mo.rows[0].length - 1) / 2), mo.y, FP, false);
+    if (anh.sym) { const P = Object.fromEntries(Object.entries(anh.sym.pal).map(([k, v]) => [k, hex(v)])); anh.sym.rows.forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) over(cv, anh.sym.x + i, anh.sym.y + j, P[ch]); })); }
+    for (const x of extras) if (!x.under) x.draw(cv, A);
+    return;
+  }
   // lông mày, mắt
   const br = pick(BROWS, ex.brows, "normal");
   for (const s of [false, true]) stamp(cv, br.rows, A.eyeX + 2, A.browY, { b: shade(hc, 0.6) }, s);
