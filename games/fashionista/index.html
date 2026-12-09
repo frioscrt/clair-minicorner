@@ -971,7 +971,7 @@ function linaExpr() {
 // Hình Lina (06/12, sửa lag): vẽ ở luồng phụ (song/ve-nen.js) để luồng chính không khựng; nhớ hình của vài bộ đồ/biểu cảm gần nhất
 // nên đổi biểu cảm qua lại (react) không phải vẽ lại. Máy không chạy được luồng phụ thì vẽ dần như cũ.
 function picOf(buf) {
-  const w = buf.length / 4 / H;   // hình đi của set Comfy Move rộng 96 (bo-di-chuyen.js), còn lại 72
+  const w = buf.length / 4 / H;   // hình đi nghiêng của đồng phục rộng 128 (bo-di-chuyen.js), còn lại 72
   const c = document.createElement("canvas"); c.width = w; c.height = H;
   const img = new ImageData(w, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
   let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < w; x++) if (buf[(foot * w + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }

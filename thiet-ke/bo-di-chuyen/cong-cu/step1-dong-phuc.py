@@ -5,11 +5,14 @@ S2='/tmp/dp/src/walk.png'
 F={}
 cards=[(10,240),(247,477),(485,715),(722,952),(960,1190),(1198,1428),(1436,1666),(1673,1903)]
 for i,(l,r) in enumerate(cards): F['walk%d'%i]=(S2,(l+8,125,r-8,690))
+S3='/tmp/dp/src/run.png'
+rcards=[(14,328),(332,640),(645,952),(957,1260),(1265,1572),(1577,1900)]
+for i,(l,r) in enumerate(rcards): F['run%d'%i]=(S3,(l+8,125,r-8,690))
 data={}
 allpx=[]
 for k,(f,b) in F.items():
     im=np.array(Image.open(f).convert('RGB')).astype(float)
-    c=im[b[1]:b[3],b[0]:b[2]]; m=fgmask(c)
+    c=im[b[1]:b[3],b[0]:b[2]]; m=fgmask(c, 4 if k.startswith('run') else 10)   # áo trắng tờ chạy sát màu nền thẻ
     data[k]=(c,m,b); allpx.append(c[m][::7])
 P=np.concatenate(allpx)
 # kmeans trong Lab-ish (dùng RGB đơn giản)

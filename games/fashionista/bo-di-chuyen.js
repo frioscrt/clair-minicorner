@@ -38,7 +38,7 @@ export function isMoveSet(look) {
 }
 
 // Hình đi riêng của bộ (bo-di-chuyen-hinh.js, cắt từ tờ 2, 3): 8 khung đi, 6 khung chạy, nhìn sang phải; trái soi gương.
-// Khung rộng FW = 96 (tóc bay khi chạy), giữa khung trùng giữa người đứng; index.html canh theo bề rộng hình. Nhún đã có trong khung.
+// Khung rộng FW = 128 (tóc bay khi chạy), giữa khung trùng giữa người đứng; index.html canh theo bề rộng hình. Nhún đã có trong khung.
 // Da / tóc / mắt lưu theo vai màu, tô theo look của người chơi.
 const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const PALRGB = PAL.map(hexRgb);
