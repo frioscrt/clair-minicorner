@@ -873,6 +873,7 @@ let story = defaultStory();   // L.1 (07/12): cờ nhớ chuyện (song/chuyen.j
 let quests = defaultQuests(), qQueue = [];   // Đợt 4 (4.1): nhiệm vụ (song/nhiem-vu.js) + hàng cảnh chờ hiện (xong việc, quà)
 let gifts = [];   // 07/12: code tặng quà đã dùng trong ván (song/ma-qua.js)
 let auction = defaultAuction(), bidding = null;
+const bidLive = () => !!bidding && !bidding.over;   // 09/12: phiên đã kết (over) vẫn giữ bidding để biển SOLD còn hiện, nhưng không được khoá đi lại
 let brand = defaultBrand(), boxFx = null;   // phiên 3.6b: lời nhờ đăng bài + hộp quà nhãn hàng; cảnh đang mở hộp { t0, loot, b, img }
 let chest = defaultChest(), chestFx = null;   // phiên 3.5b: rương ẩn trên bãi (ngày đã đào) + cảnh đang đào { t0, loot, x, img }   // phiên 3.4b: ván nhà đấu giá + phiên đang đấu
 // phòng may (song/may.js): vải đang có, kệ vải của ngày, số món đã may
@@ -2686,7 +2687,7 @@ room.addEventListener("pointerdown", (e) => {
     return;
   }
   if (place === "auction") {   // phiên 3.4b: trong nhà đấu giá
-    if (bidding) return;
+    if (bidLive()) return;
     const wx = rx + cam;
     for (const [k, s] of Object.entries(AU_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
@@ -2778,7 +2779,7 @@ function walkTo(x, then) {
 }
 // ---- nút ← → (giữ để đi, chạm nhanh thì bước một đoạn ngắn) và phím mũi tên ----
 const walkLim = () => place === "cafein" ? CF_WALK : place === "wren" ? WR_WALK : place === "fweek" ? FW_WALK : place === "fwhall" ? FWH_WALK : place === "auction" ? AU_WALK : place === "neon" ? NY_WALK : place === "nclothes" ? BT_WALK : place === "goffice" ? GO_WALK : place === "gclothes" ? BT_WALK : place === "bbeach" ? BB_WALK : place === "bclothes" ? BT_WALK : place === "bshoes" ? SP_WALK : place === "vmarket" ? VM_WALK : place === "vclothes" ? BT_WALK : place === "vshoes" ? SP_WALK : place === "shoeshop" ? SP_WALK : place === "salon" ? SL_WALK : place === "boutique" ? BT_WALK : place === "homeshop" ? HS_WALK : place === "street" ? WALK : place === "lane" ? LANE_WALK : place === "house" ? HOUSE_WALK : place === "gallery" ? GAL_WALK : place === "runway" ? RUN_WALK : [24 - ox, BASE_W - 24 + ox];
-const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!(showFx && place === "neon") || !!bidding || clock.reasons.some((k) => k !== "hidden");
+const walkBlocked = () => !!deco || !!digging || !!(chestFx && place === "bbeach") || !!(boxFx && place === "goffice") || !!(showFx && place === "neon") || bidLive() || clock.reasons.some((k) => k !== "hidden");
 let hold = 0, holdAt = 0;
 function holdWalk(dir) {
   if (walkBlocked()) return;
@@ -2961,6 +2962,7 @@ function moveTo(where, x, msg) {
   const door = throughDoor(place, where); if (door) sfx("door-open");
   const f = $("fade"); f.textContent = ""; f.classList.add("on"); clock.hold("move");
   setTimeout(() => {
+    if (where !== "auction") bidding = null;   // 09/12: rời nhà đấu giá thì bỏ phiên đã kết, khỏi kẹt sang chỗ khác / ngày sau
     place = where; lina.x = lina.to = x; lina.then = null; applyLang(); persist(); $("hint").hidden = false;
     if (door) sfx("door-close");
     f.classList.remove("on"); clock.release("move"); toast(msg); react("happy", 1800);
@@ -3776,7 +3778,7 @@ $("openDress").addEventListener("click", () => {
   else if (clothesRoom(place)) walkTo(BT_SPOTS.bexit.go, "bexit");
   else if (place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" || place === "fweek") goHome();
   else if (place === "fwhall") walkTo(FWH_SPOTS.fwexit.go, "fwexit");
-  else if (place === "auction") { if (!bidding) walkTo(AU_SPOTS.aexit.go, "aexit"); }
+  else if (place === "auction") { if (!bidLive()) walkTo(AU_SPOTS.aexit.go, "aexit"); }
   else if (place === "wren") walkTo(WR_SPOTS.wexit.go, "wexit");
   else if (place === "cafein") walkTo(CF_SPOTS.cexit.go, "cf:cexit");
   else if (place === "salon") walkTo(SL_SPOTS.lexit.go, "lexit");
@@ -5088,7 +5090,7 @@ function enterAuction() {
   moveTo("auction", AU_IN, tr("toAuction"));
 }
 function joinAuction() {
-  if (bidding) return;
+  if (bidLive()) return;
   const m = ((clock.t.min % 1440) + 1440) % 1440;
   if (auctionToday(auction, clock.t)) { toast(tr("auOver")); react("pleased"); return; }
   if (m < AU_START) { toast(tr("auNotYet", { t: timeText(AU_START) })); react("curious"); return; }
@@ -6191,7 +6193,7 @@ function frame(now) {
   // phiên 3.3: tiệm đóng cửa thì mời Lina ra phố
   if (INSIDE.includes(place) && !isOpen(clock.t.min) && !clock.reasons.includes("move") && !forcing) closingTime();
   if (place === "fwhall" && !isOpenFW(clock.t.min) && !fwMode && !clock.reasons.includes("move") && !forcing) moveTo("fweek", FW_DOOR, tr("closingFw"));
-  if (place === "auction" && !bidding && !isOpenAU(clock.t.min) && !clock.reasons.includes("move") && !forcing) moveTo("vmarket", AUCTION_X, tr("closingAu"));
+  if (place === "auction" && !bidLive() && !isOpenAU(clock.t.min) && !clock.reasons.includes("move") && !forcing) moveTo("vmarket", AUCTION_X, tr("closingAu"));
   if (place === "wren" && !wrenHere() && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { closeAllPanels(); moveTo("vmarket", WREN_DOOR, tr("closingWren")); }
   if (place === "cafein" && !isOpenCafeIn(clock.t.min) && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { closeAllPanels(); moveTo("street", STREET_SPOTS.cafe.go, tr("closingCafe")); }
   // Clair 06/12: ngày hết lúc 12 giờ đêm; Lina chưa đi ngủ thì game bắt về nhà ngủ
