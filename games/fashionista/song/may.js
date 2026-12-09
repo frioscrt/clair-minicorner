@@ -3,14 +3,18 @@
 // Clair chốt 06/12 (1A 2* 3A 4A):
 //   - 6 loại vải. Vải có từ: kệ vải trong phòng may (20 xu/tấm, mỗi ngày tối đa 6 tấm), thưởng sau buổi chụp
 //     với Kai (số tấm = số sao, loại theo đề) và sau mỗi trận ở Lumi Runway (thắng 3 tấm, thua/hoà 1 tấm).
-//   - May ra món CÓ SẴN trong kho mà Lina chưa có: áo, quần, chân váy, đồ liền, tất. Món thường, hiếm may thẳng;
-//     món rất hiếm phải có BẢN VẼ và tốn nhiều vải hơn. Bản vẽ có từ: mỗi trận thắng ở Lumi Runway tặng 1 bản,
-//     bảng ghim phòng may bán 1 bản/ngày giá cực đắt (1.000 xu), sau này thêm thành tựu.
+//   - May ra món CÓ SẴN trong kho mà Lina chưa có: áo, quần, chân váy, đồ liền, tất.
+//   - 09/12 (Clair): MỌI món đều cần BẢN VẼ (trước đây chỉ món rất hiếm), sổ mẫu chỉ hiện món đã có bản vẽ.
+//     Bản vẽ có từ: bộ khởi đầu 5 bản thường (mỗi ô 1, nhận lần đầu vào phòng may, cờ sew.kit; ván cũ cũng nhận);
+//     bảng ghim phòng may mỗi ngày bày 3 bản: thường 80 · hiếm 250 · rất hiếm 1.000 xu (mỗi bậc mua 1 bản/ngày);
+//     thắng Lumi Runway (bản rất hiếm, hết món rất hiếm thì sang hiếm rồi thường); lần đầu 3 sao buổi chụp Kai
+//     (1 bản thường/hiếm hợp đề); sạp Wren (rất hiếm); mã quà tặng.
 //     Đồ giới hạn: Clair quyết từng bộ sau; bộ nào cho may thì thêm mã vào SEW_LIMITED.
 //   - Công thức tự tính: loại vải theo style đầu tiên của món, số tấm theo độ hiếm (thường 2, hiếm 4, rất hiếm 8).
 //   - May tốn giờ trong game: thường 1 giờ, hiếm 2, rất hiếm 3.
 // Ván: sew = { fabric: { [loại]: số tấm }, rackDay, rackN (số tấm đã mua ở kệ hôm rackDay), made (số món đã may),
-//   plans: [mã món rất hiếm đã có bản vẽ, chưa may], planDay (ngày mua bản vẽ gần nhất),
+//   plans: [mã món đã có bản vẽ, chưa may], planDay / planDayC / planDayR (ngày mua bản rất hiếm / thường / hiếm ở bảng ghim),
+//   kit (1 = đã nhận bộ bản vẽ khởi đầu),
 //   wDay, wBuy { loại: số tấm }, wPlanDay (L.5: số tấm đã mua ở sạp vải Wren hôm wDay, ngày mua bản vẽ của Wren; song/sap-vai.js) }.
 import { norm } from "./dong-ho.js";
 import { isLimited } from "./cua-hang.js";
@@ -39,7 +43,11 @@ export const STYLE_FAB = {
 };
 export const PIECES = { common: 2, rare: 4, super: 8 };
 export const HOURS = { common: 1, rare: 2, super: 3 };
-export const FAB_PRICE = 20, RACK_MAX = 6, PLAN_PRICE = 1000;   // bản vẽ bán ở bảng ghim: Clair muốn giá cực đắt
+export const FAB_PRICE = 20, RACK_MAX = 6, PLAN_PRICE = 1000;   // bản vẽ rất hiếm ở bảng ghim: Clair muốn giá cực đắt
+export const PLAN_PRICES = { common: 80, rare: 250, super: PLAN_PRICE };   // số tạm (09/12)
+export const PLAN_TIERS = ["common", "rare", "super"];
+const DAY_KEY = { common: "planDayC", rare: "planDayR", super: "planDay" };
+export const KIT_N = 1;   // bộ khởi đầu: số bản thường mỗi ô
 // đồ giới hạn được phép may (Clair quyết từng bộ sau; hiện chưa có bộ nào)
 export const SEW_LIMITED = [];
 // vải thưởng theo đề buổi chụp / trận đấu
@@ -53,8 +61,8 @@ export const DUEL_FAB = { win: 3, draw: 1, lose: 1 };
 // C6.3 (09/12): món sewOnly (bộ sưu tập Port Lumi, CAT_ALL ở index.html) chỉ may được khi có bản vẽ truyện cho đúng món (sew.plans),
 //   kể cả ô ngoài SEW_SLOTS (nơ, khác, giày). isSewable bỏ qua chúng nên bảng ghim / Wren / thắng Runway không bao giờ đưa bản vẽ này.
 export const isSewable = (c) => !!c && !c.sewOnly && SEW_SLOTS.includes(c.slot) && (!isLimited(c) || SEW_LIMITED.includes(c.code));
-export const needsPlan = (c) => c && (c.rarity === "super" || !!c.sewOnly);
-export const hasPlan = (sew, c) => !needsPlan(c) || sew.plans.includes(c.code);
+export const needsPlan = (c) => !!c;   // 09/12: mọi món đều cần bản vẽ
+export const hasPlan = (sew, c) => !!c && sew.plans.includes(c.code);
 // công thức: { loại: số tấm }
 export function recipeOf(c) {
   const f = STYLE_FAB[(c.styles || [])[0]] || ["cotton"], n = PIECES[c.rarity] ?? PIECES.common;
@@ -70,11 +78,11 @@ export function missing(sew, c) {
 }
 export const canSew = (sew, c) => !Object.keys(missing(sew, c)).length;
 // món may được (chưa có, không phải đồ giới hạn) của một ô
-// sew: có thì thêm món sewOnly đã có bản vẽ (C6.3)
-export const patterns = (catalog, owned, slot, sew = null) => catalog.filter((c) => (isSewable(c) || (sew && c.sewOnly && sew.plans.includes(c.code))) && !owned.has(c.code) && (!slot || c.slot === slot));
+// sew: có thì chỉ lấy món đã có bản vẽ (09/12, kể cả món sewOnly C6.3); không có sew = mọi món may được (dùng cho kiểm)
+export const patterns = (catalog, owned, slot, sew = null) => catalog.filter((c) => (sew ? sew.plans.includes(c.code) && (isSewable(c) || c.sewOnly) : isSewable(c)) && !owned.has(c.code) && (!slot || c.slot === slot));
 
 // ---------- ván ----------
-export const defaultSew = () => ({ fabric: Object.fromEntries(FABRICS.map((k) => [k, 0])), rackDay: 0, rackN: 0, made: 0, plans: [], planDay: 0, wDay: 0, wBuy: {}, wPlanDay: 0 });
+export const defaultSew = () => ({ fabric: Object.fromEntries(FABRICS.map((k) => [k, 0])), rackDay: 0, rackN: 0, made: 0, plans: [], planDay: 0, planDayC: 0, planDayR: 0, kit: 0, wDay: 0, wBuy: {}, wPlanDay: 0 });
 export function cleanSew(s) {
   const d = defaultSew();
   if (!s || typeof s !== "object") return d;
@@ -84,6 +92,8 @@ export function cleanSew(s) {
   d.made = Math.max(0, Math.floor(+s.made || 0));
   d.plans = Array.isArray(s.plans) ? [...new Set(s.plans.filter((x) => typeof x === "string"))] : [];
   d.planDay = Math.max(0, Math.floor(+s.planDay || 0));
+  d.planDayC = Math.max(0, Math.floor(+s.planDayC || 0)); d.planDayR = Math.max(0, Math.floor(+s.planDayR || 0));
+  d.kit = s.kit ? 1 : 0;
   d.wDay = Math.max(0, Math.floor(+s.wDay || 0)); d.wPlanDay = Math.max(0, Math.floor(+s.wPlanDay || 0));
   for (const k of FABRICS) { const n = Math.floor(+(s.wBuy && s.wBuy[k]) || 0); if (n > 0) d.wBuy[k] = Math.min(9, n); }
   return d;
@@ -121,29 +131,54 @@ function rng(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-// bản vẽ của ngày: một món rất hiếm may được, Lina chưa có, chưa có bản vẽ (cố định theo ngày). null nếu hết.
-export function planFor(day, sew, owned, catalog) {
-  const pool = catalog.filter((c) => isSewable(c) && needsPlan(c) && !owned.has(c.code) && !sew.plans.includes(c.code));
+const freePool = (sew, owned, catalog, rar) => catalog.filter((c) => isSewable(c) && c.rarity === rar && !owned.has(c.code) && !sew.plans.includes(c.code));
+const SEED = { super: 13, common: 71, rare: 97 };
+// bản vẽ của ngày ở bảng ghim theo bậc (mặc định rất hiếm): một món may được, Lina chưa có, chưa có bản vẽ (cố định theo ngày). null nếu hết.
+export function planFor(day, sew, owned, catalog, rar = "super") {
+  const pool = freePool(sew, owned, catalog, rar);
   if (!pool.length) return null;
-  return pool[Math.floor(rng(day * 2246822519 + 13)() * pool.length)].code;
+  return pool[Math.floor(rng(day * 2246822519 + SEED[rar])() * pool.length)].code;
 }
-// bản vẽ thưởng khi thắng ở Lumi Runway: món khác với bản trên bảng ghim hôm đó (nếu còn); null nếu hết
+// bản vẽ thưởng khi thắng ở Lumi Runway: món rất hiếm khác với bản trên bảng ghim hôm đó (nếu còn);
+// 09/12: hết món rất hiếm thì sang hiếm, rồi thường; null nếu hết hẳn
 export function winPlan(day, sew, owned, catalog) {
-  const board = planFor(day, sew, owned, catalog);
-  const pool = catalog.filter((c) => isSewable(c) && needsPlan(c) && !owned.has(c.code) && !sew.plans.includes(c.code));
-  const rest = pool.length > 1 ? pool.filter((c) => c.code !== board) : pool;
-  if (!rest.length) return null;
-  return rest[Math.floor(rng(day * 3266489917 + 29)() * rest.length)].code;
+  for (const rar of ["super", "rare", "common"]) {
+    const board = planFor(day, sew, owned, catalog, rar), pool = freePool(sew, owned, catalog, rar);
+    const rest = pool.length > 1 ? pool.filter((c) => c.code !== board) : pool;
+    if (rest.length) return rest[Math.floor(rng(day * 3266489917 + 29)() * rest.length)].code;
+  }
+  return null;
+}
+// lần đầu 3 sao buổi chụp Kai: 1 bản thường/hiếm hợp đề (hết món hợp đề thì món bất kỳ), cố định theo ngày + đề; null nếu hết
+export function shootPlan(day, theme, sew, owned, catalog) {
+  const all = [...freePool(sew, owned, catalog, "common"), ...freePool(sew, owned, catalog, "rare")];
+  const fit = all.filter((c) => (c.themes || []).includes(theme)), pool = fit.length ? fit : all;
+  if (!pool.length) return null;
+  return pool[Math.floor(rng(day * 2654435761 + (theme || "").length * 7 + 5)() * pool.length)].code;
 }
 export const givePlan = (sew, code) => { const s = copy(sew); if (code && !s.plans.includes(code)) s.plans.push(code); return s; };
-// mua bản vẽ của ngày: { ok, sew, coins, code, why: "today" | "none" | "coins" }
-export function buyPlan(sew, day, coins, owned, catalog) {
-  if (sew.planDay === day) return { ok: false, sew, coins, why: "today" };
-  const code = planFor(day, sew, owned, catalog);
+export const boughtPlan = (sew, day, rar = "super") => sew[DAY_KEY[rar]] === day;
+// mua bản vẽ của ngày (theo bậc): { ok, sew, coins, code, why: "today" | "none" | "coins" }
+export function buyPlan(sew, day, coins, owned, catalog, rar = "super") {
+  if (!DAY_KEY[rar] || boughtPlan(sew, day, rar)) return { ok: false, sew, coins, why: "today" };
+  const code = planFor(day, sew, owned, catalog, rar);
   if (!code) return { ok: false, sew, coins, why: "none" };
-  if (coins < PLAN_PRICE) return { ok: false, sew, coins, why: "coins" };
-  const s = copy(sew); s.plans.push(code); s.planDay = day;
-  return { ok: true, sew: s, coins: coins - PLAN_PRICE, code };
+  if (coins < PLAN_PRICES[rar]) return { ok: false, sew, coins, why: "coins" };
+  const s = copy(sew); s.plans.push(code); s[DAY_KEY[rar]] = day;
+  return { ok: true, sew: s, coins: coins - PLAN_PRICES[rar], code };
+}
+// bộ bản vẽ khởi đầu (một lần): mỗi ô KIT_N món thường Lina chưa có (lấy theo thứ tự mã, cố định).
+// Ván cũ nhận y như ván mới; món đã có bản vẽ / đã có thì bỏ qua. { sew, codes }
+export function giveKit(sew, owned, catalog) {
+  if (sew.kit) return { sew, codes: [] };
+  const s = copy(sew), codes = [];
+  for (const slot of SEW_SLOTS) {
+    const pool = catalog.filter((c) => isSewable(c) && c.slot === slot && c.rarity === "common" && !owned.has(c.code) && !s.plans.includes(c.code))
+      .sort((a, b) => a.code.localeCompare(b.code));
+    for (const c of pool.slice(0, KIT_N)) { s.plans.push(c.code); codes.push(c.code); }
+  }
+  s.kit = 1;
+  return { sew: s, codes };
 }
 
 // may: { ok, sew, owned, t (giờ sau khi may), hours, why: "none" | "owned" | "limited" | "plan" | "fabric" }

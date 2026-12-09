@@ -59,7 +59,7 @@
 <div class="found" id="itemFound"></div>
 <div class="chips" id="itemChips"></div>
 
-<h2>Bản vẽ (món rất hiếm để may)</h2>
+<h2>Bản vẽ (món để may ở phòng may)</h2>
 <div class="row"><select id="planSel"></select><button class="alt" id="planAdd" type="button">Thêm</button></div>
 <div class="chips" id="planChips"></div>
 
@@ -88,7 +88,7 @@ import { hashCode, normCode } from "./ma-qua.js";
 import { CODES } from "../fashionista/song/ma-qua.js";
 import { CATALOG } from "../fashionista/kho.js";
 import { isLimited } from "../fashionista/song/cua-hang.js";
-import { FABRICS, isSewable, needsPlan } from "../fashionista/song/may.js";
+import { FABRICS, isSewable } from "../fashionista/song/may.js";
 import { BANNERS, setName } from "../fashionista/song/gacha.js";
 import { MENU_IDS } from "../fashionista/song/mon-quan.js";
 import { SEED_ITEMS, FLOWER_ITEMS } from "../fashionista/song/vuon.js";
@@ -117,8 +117,8 @@ $("itemQ").oninput = () => {
 };
 $("itemFound").onclick = (e) => { const b = e.target.closest("[data-add]"); if (!b) return; if (!picked.items.includes(b.dataset.add)) picked.items.push(b.dataset.add); chips(); };
 
-// bản vẽ: chỉ món rất hiếm may được
-const PLANS = CATALOG.filter((c) => isSewable(c) && needsPlan(c));
+// bản vẽ: mọi món may được (09/12)
+const PLANS = CATALOG.filter((c) => isSewable(c));
 $("planSel").innerHTML = PLANS.map((c) => `<option value="${esc(c.code)}">${esc(itemLabel(c))}</option>`).join("");
 $("planAdd").onclick = () => { const v = $("planSel").value; if (v && !picked.plans.includes(v)) picked.plans.push(v); chips(); };
 
