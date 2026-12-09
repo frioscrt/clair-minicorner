@@ -169,7 +169,7 @@ export const MAIN = [
     steps: [
       { on: "talk", match: { npc: "willow" }, aim: { npc: "willow" } },
       { on: "sit", aim: { npc: "willow" }, after: "c3Sat" },
-      { on: "chest", aim: { place: "bbeach" }, after: "c3Dug" },
+      { on: "chest", aim: { chest: true }, after: "c3Dug" },
     ] },
   // Đoạn 3: Driftwood (cô Marisol) → Sandy Toes (Kiki) → mua một món ở tiệm nào cũng được
   { id: "c3Shops", kind: "main", lv: 3, reward: { coins: 80, fans: 40 },
@@ -491,7 +491,7 @@ export const DAILY = [
   { id: "dSew", kind: "daily", group: "sew", lv: 1, need: { house: true }, reward: { coins: 60, fans: 30, fabric: { lace: 1 } },
     steps: [{ on: "sew", aim: { place: "sewing" } }] },
   { id: "dChest", kind: "daily", group: "chest", lv: 3, need: { chest: true }, reward: { coins: 30, fans: 20, fabric: { tulle: 1 } },
-    steps: [{ on: "chest", aim: { place: "bbeach" } }] },
+    steps: [{ on: "chest", aim: { chest: true } }] },
   // 08/12 (5.1): gọi một món ở quầy Lumis Café, mở từ cấp 2 (Chapter 2 giới thiệu quầy)
   { id: "dCafe", kind: "daily", group: "cafe", lv: 2, reward: { coins: 20, fans: 20 },
     steps: [{ on: "order", match: { bar: "cafe" }, aim: { place: "street", x: 900 } }] },

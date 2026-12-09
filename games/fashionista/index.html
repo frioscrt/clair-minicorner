@@ -1986,8 +1986,10 @@ function drawChestLoot(now) {
   if (chestFx.loot.kind === "coins") { const tx = Math.round(sx + 17), ty = y - 16, txt = "+" + chestFx.loot.n; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pixText(rg, txt, tx + a, ty + b, "#5a3018"); pixText(rg, txt, tx, ty, "#ffe27a"); }
 }
 // chạm bãi: trúng chỗ vùi thì Lina đi tới cạnh rồi đào; đã đào hôm nay thì chỉ nói một câu
+// 09/12: đang có bước "đào rương" ở dòng nhắc thì chạm từ thắt lưng Lina xuống (không chỉ dải cát mỏng) cũng tính
+const chestStepOn = () => shownQuest()?.stepDef?.on === "chest";
 function chestTap(wx, ry) {
-  if (!chestOpen(myLv()) || ry < SAND_Y - 40 || !hitsChest(wx, clock.t.day)) return false;
+  if (!chestOpen(myLv()) || ry < (chestStepOn() ? 110 : SAND_Y - 40) || !hitsChest(wx, clock.t.day)) return false;
   const x = chestX(clock.t.day), side = lina.x <= x ? -30 : 30;
   walkTo(Math.max(BB_WALK[0], Math.min(BB_WALK[1], x + side)), dugToday(chest, clock.t.day) ? "chestDug" : "chest");
   return true;
@@ -2783,7 +2785,7 @@ function use(k) {
   else if (k === "hammock") { toast(pick(tr("hammockT"))); react("pleased"); }
   else if (k === "bonfire") { const night = clock.t.min >= 19 * 60 || clock.t.min < 5 * 60; toast(pick(tr(night ? "bonfireNightT" : "bonfireT"))); react(night ? "happy" : "pleased"); }
   else if (k === "chest") digChestNow();
-  else if (k === "chestDug") { toast(pick(tr("chestDugT"))); react("pleased"); }
+  else if (k === "chestDug") { toast(pick(tr("chestDugT"))); react("pleased"); qEvent({ type: "chest" }); }   // 09/12: hôm nay đã đào (vd. nhiệm vụ ngày) thì bước "đào rương" của truyện vẫn xong, khỏi kẹt tới mai
   else if (k === "tower") { toast(pick(tr(myLv() >= 3 ? "posterT" : "towerT"))); react("curious"); }   // C3.3: áp phích Sienna trên ghế cứu hộ
   else if (k === "fountain") { toast(pick(tr("fountainT"))); react("pleased"); }
   else if (k === "auction") enterAuction();
@@ -4489,6 +4491,7 @@ function aimOf(st) {
     if (id === "mira" && w.at === "cafe" && place === "cafein") return { place: "cafein", x: MIRA_X };   // 5.1b: Lina trong quán thì chỉ Mira sau quầy
     return w.at === "shop" ? { place: "boutique", x: ROSE_X } : { place: w.street, x: w.x };
   }
+  if (a.chest) return { place: "bbeach", x: chestX(clock.t.day) };   // 09/12: chỉ thẳng chỗ vùi rương hôm nay (trước chỉ x = 200, người chơi không thấy chỗ đào)
   if (a.letter) return place === "house" || (place !== "home" && house.bought) ? { place: "house", x: HOUSE_IN } : { place: "home", x: SPOTS.door.go };   // C6.3 Đoạn 1: cửa đang ở / cửa Maple House
   if (a.room6) return house.bought || flag(story, "c6Room") ? { place: "sewing", x: SEW_IN } : aimOf({ aim: { npc: "rose" } });   // C6.3 Đoạn 3: phòng may, chưa có nhà thì đi gặp Rose
   if (a.nova) return novaNight() ? { place: "neon", x: novaX() } : { place: "runway", x: NOVA_LX };   // C5.3 Đoạn 5: Nova ở sảnh Runway / cạnh sân khấu tối có đêm diễn
