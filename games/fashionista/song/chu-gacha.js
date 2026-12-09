@@ -3,6 +3,7 @@
 import { STRINGS } from "./chu.js";
 
 const en = {
+  capSoon: "LUMI CAPSULE. The capsules rattle inside. (Coming soon)",   // TẠM, 8.1 chờ bảng máy
   gaTitle: "MAISON PEARL",
   gaPityN: "Set piece in {n}",
   gaPityNow: "Next spin: set piece!",
@@ -123,6 +124,7 @@ const vi = {
   gaGotSet: "Món của set {set}: {name}!",
   gaLeave: "Rời đi",
   gaBuyT: "Đã mua {n} Vé Ngọc Trai.",
+  capSoon: "LUMI CAPSULE. Viên nang lạch cạch bên trong. (Sắp mở)",   // TẠM
 };
 
 for (const [L, add] of [["en", en], ["vi", vi]]) {

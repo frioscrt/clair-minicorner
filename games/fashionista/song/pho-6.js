@@ -19,6 +19,7 @@ export const NY_IN = 76;                             // đi bản đồ sang th�
 export const CURL_DOOR = 470, POP_DOOR = 846;
 export const NY_SPOTS = {
   nmap:    { x0: 0,    x1: 46,   y0: 100, go: 40 },          // biển MAP: mở bản đồ
+  capsule: { x0: 256,  x1: 308,  y0: 90,  go: 282 },         // 8.1 máy gacha thường Lumi Capsule (song/gacha-thuong-ve.js), xét trước salon
   salon:   { x0: 284,  x1: 524,  y0: 0,   go: CURL_DOOR },   // LUMI CURL (vào salon của Suri)
   nclothes:{ x0: 566,  x1: 894,  y0: 0,   go: POP_DOOR },    // PIXEL POP
   booth:   { x0: 904,  x1: 976,  y0: 50,  go: 940 },         // buồng chụp ảnh

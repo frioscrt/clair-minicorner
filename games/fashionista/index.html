@@ -700,6 +700,7 @@ import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song
 import "./song/chu-gacha.js";
 import "./song/chu-doi-thuong.js";   // L.2: chữ chuyện đời thường (nạp sau chu-chuyen)   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
 import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
+import { drawCapsuleStreet } from "./song/gacha-thuong-ve.js";
 import { UI as GA_UI, drawMachineStreet, playSpin, lockSprite, fabricSprite, spriteURL } from "./song/gacha-ve.js";
 import { FLOWER, BIRTHDAY, isBirthday, birthdaysOn, BIRTHDAY_X, relMention } from "./song/doi-song-npc.js";   // L.6 NPC có đời sống riêng
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
@@ -1382,6 +1383,7 @@ function drawNeonView() {
   drawShowBoard(rg, now, dark);
   if (!nyChars || nyChars.width !== RW || nyChars.height !== RH) { nyChars = document.createElement("canvas"); nyChars.width = RW; nyChars.height = RH; }
   const cg = nyChars.getContext("2d"); cg.clearRect(0, 0, RW, RH);
+  if (artOf("neon") === "new") drawCapsuleStreet(cg, cam, now, dark > 0.3);   // 8.1 máy gacha thường (bảng máy chờ tờ 63)
   drawNpcs(now, cg);
   const [sp, bob] = linaPose(), up = liftNow(now);
   cg.fillStyle = "rgba(60,30,20,.25)"; cg.beginPath(); cg.ellipse(lina.x - cam, B + 2 - (showFx ? SHOW_LIFT : 0), 15, 3, 0, 0, 7); cg.fill();
@@ -2323,6 +2325,7 @@ function use(k) {
   else if (k === "vclothes" || k === "vshoes" || k === "bclothes" || k === "bshoes" || k === "gclothes" || (k === "shoeshop" && place === "goffice") || k === "nclothes" || (k === "salon" && place === "neon")) enterZoneShop(k);
   else if (k === "stage") stageTap();
   else if (k === "booth" || k === "truck") roxyTap(k);
+  else if (k === "capsule") { toast(tr("capSoon")); react("curious"); }   // 8.1: bảng máy dựng khi có tờ 63
   else if (k === "vending") { toast(pick(tr("vendingT"))); react("happy"); }
   else if (k === "kiosk" || k === "gbench" || k === "gfountain") audreyTap(k);
   else if (k === "locker") lockerTap();
