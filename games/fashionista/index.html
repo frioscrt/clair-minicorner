@@ -426,9 +426,6 @@ h2::before{content:"✦ ";color:var(--pink)}
 .slot{font:400 18px var(--pxf);color:var(--ink2);margin:10px 0 2px}
 .looks{display:flex;flex-wrap:wrap;gap:12px}
 .look{--f:var(--cream);position:relative;padding:6px;height:auto}
-.look.kit{width:132px;display:flex;flex-direction:column;align-items:center;gap:4px;--f:var(--sky,#bfe8ff)}
-.look.kit[aria-pressed=true]{outline:3px solid var(--pink);outline-offset:2px}
-.look.kit b{font-size:13px}.look.kit small{font-size:11px;line-height:1.25;text-align:center;white-space:normal}
 .look canvas{width:60px;height:120px;image-rendering:pixelated;display:block;background:#fff;border-radius:6px}
 .look .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;display:grid;place-items:center;font:400 18px var(--pxf);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:50%}
 .empty{color:var(--ink2);font:400 18px var(--pxf);margin:4px 0}
@@ -667,7 +664,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   <canvas id="room" aria-label="Lina's apartment. Tap the floor to walk, the wardrobe to dress up, the bed to sleep."></canvas>
   <div class="hud">
     <div class="hud-l"><div class="pill px" id="clock" role="timer" aria-live="off">8:00 AM <small>Day 1</small></div><div class="pill px" id="coins"><span class="coin-i"></span><b>0</b></div><div class="hud-c"><div class="pill px" id="fans" role="button" tabindex="0"><i class="ic ic-fans fi" aria-hidden="true"></i><b>0</b><small>Lv 1</small></div><div class="pill px" id="buffs" role="button" tabindex="0" hidden></div></div></div>
-    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="sea" id="moveKit" hidden>Comfy Move</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openBag" aria-label="Bag" hidden><i class="ic ic-tui" aria-hidden="true"></i></button><button class="butter" id="openPhone" aria-label="Phone" style="position:relative"><i class="ic ic-phone" style="width:26px;height:26px;vertical-align:-6px"></i><span id="phoneBadge" class="ph-badge" hidden></span></button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
+    <div class="hud-r"><button class="lav" id="openMap" data-t="map" hidden>Map</button><button class="sea" id="openDeco" data-t="decorate">Decorate</button><button class="pink" id="openDress" data-t="wardrobe">Wardrobe</button><button class="butter" id="openBag" aria-label="Bag" hidden><i class="ic ic-tui" aria-hidden="true"></i></button><button class="butter" id="openPhone" aria-label="Phone" style="position:relative"><i class="ic ic-phone" style="width:26px;height:26px;vertical-align:-6px"></i><span id="phoneBadge" class="ph-badge" hidden></span></button><button class="butter" id="openMenu" data-t="menu">Menu</button></div>
   </div>
   <button class="pad l" id="padL" aria-label="Walk left"></button><button class="pad r" id="padR" aria-label="Walk right"></button>
   <p id="hint" class="px" data-t="hint">Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep</p>
@@ -737,7 +734,7 @@ import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
 import { drawLina, drawItem, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
-import { isMoveSet, wearMoveSet, MOVE_READY } from "./bo-di-chuyen.js";
+import { isMoveSet, noComfy, MOVE_READY } from "./bo-di-chuyen.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
 import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG } from "./kho.js";
@@ -1651,7 +1648,7 @@ function truckTap() {
 // ---- C4.3 phần 2, Chapter 4 Đoạn 6: buổi chụp Maison Pearl ở đài phun nước (19:00–21:00, Kai chờ ở đó: dòng giờ "c4shoot" ở song/npc.js) ----
 // borrowed = bộ đồ của Lina trước khi mặc bộ Gala mượn (đang chụp); ván lưu lúc này ghi bộ cũ, tắt game giữa chừng thì bộ Gala không vào ván.
 let borrowed = null, pearlOpen = false;
-// set Comfy Move (bo-di-chuyen.js): tính năng tuỳ chọn. moveKit = đã chọn set trong tủ ít nhất một lần; thay đồ giữa chừng (mua đồ mặc luôn, thay đồ đi chụp…) thì về cách đi cũ, nút #moveKit đổi lại.
+// moveKit: cờ ván cũ của set Comfy Move (đã bỏ 09/12, giờ đi nghiêng bằng đồng phục), giữ để ván lưu không đổi
 let moveKit = false;
 const pearlStep = () => quests.cur?.id === "c4Pearl" && quests.cur.step === 1;
 function pearlTap() {
@@ -2706,19 +2703,7 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") stopWalk(); });
 let padShown = true;
-// nút đổi lại về set Comfy Move: chỉ hiện khi đã từng chọn set, đang mặc đồ khác, không đang thay đồ / chụp / đấu / mượn đồ
-let moveShown = false;
-function syncMoveKit() {
-  const show = MOVE_READY && moveKit && $("dress").hidden && $("shop").hidden && !job && !duel && !fwMode && !borrowed && !isMoveSet(look);
-  if (show !== moveShown) { moveShown = show; $("moveKit").hidden = !show; $("moveKit").textContent = tr("moveBack"); }
-}
-$("moveKit").addEventListener("click", () => {
-  if (!moveShown) return;
-  history.push(clone(look)); if (history.length > 30) history.shift(); $("undo").disabled = false;
-  look = wearMoveSet(look); persist(); sfx("cloth"); toast(tr("moveBackDone")); react("happy", 1600); syncMoveKit();
-});
 function syncPad() {
-  syncMoveKit();
   const show = !walkBlocked() && $("dress").hidden && $("shop").hidden;
   if (!show && hold) stopWalk();
   if (show !== padShown) { padShown = show; $("padL").hidden = $("padR").hidden = !show; }
@@ -3608,7 +3593,6 @@ $("items").addEventListener("click", (e) => {
 $("colors").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (del) { closet.splice(+del.dataset.del, 1); renderCloset(); persist(); toast(tr("removedLook")); return; }
-  if (e.target.closest("[data-kit]")) { moveKit = true; change(() => { look = wearMoveSet(look); }); toast(tr("wearing")); return; }
   const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = clone(closet[+lk.dataset.l]); }); toast(tr("wearing")); return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   change(() => {
@@ -3645,12 +3629,9 @@ $("rand").addEventListener("click", () => change(() => {
 function renderCloset() {
   if (tab !== "closet" || $("dress").hidden) return;
   const box = $("colors"); box.classList.add("looks");
-  // set Comfy Move (bo-di-chuyen.js) luôn nằm đầu tủ, không xoá được; chỉ mặc theo cả bộ
-  const kit = !MOVE_READY ? "" : `<button class="look kit" data-kit="move" aria-pressed="${isMoveSet(look)}" aria-label="${tr("moveSet")}"><canvas></canvas><b>${tr("moveSet")}</b><small>${tr("moveSetNote")}</small></button>`;
-  if (!closet.length) { box.innerHTML = kit + `<p class="empty">${tr("closetEmpty")}</p>`; if (kit) paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet"); return; }
-  box.innerHTML = kit + closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="${tr("wearLook", { n: i + 1 })}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="${tr("delLook", { n: i + 1 })}">×</span></button>`).join("");
+  if (!closet.length) { box.innerHTML = `<p class="empty">${tr("closetEmpty")}</p>`; return; }
+  box.innerHTML = closet.map((_, i) => `<button class="look" data-l="${i}" aria-label="${tr("wearLook", { n: i + 1 })}"><canvas></canvas><span class="x" data-del="${i}" role="button" aria-label="${tr("delLook", { n: i + 1 })}">×</span></button>`).join("");
   dropJobs("closet");
-  if (kit) paintLater(box.querySelector(".kit canvas"), wearMoveSet(look), [6, 0, 60, 144], "closet");
   box.querySelectorAll(".look[data-l]").forEach((b, i) => paintLater(b.querySelector("canvas"), closet[i], [6, 0, 60, 144], "closet"));
 }
 $("save").addEventListener("click", () => {
@@ -5852,8 +5833,8 @@ function persist() {
   saveTimer = setTimeout(() => { if (store) store.set(data).catch(() => {}); }, 600);
 }
 function apply(d) {
-  if (d.look) look = migrateLook(d.look);
-  closet = d.closet.map(migrateLook);
+  if (d.look) look = noComfy(migrateLook(d.look));
+  closet = d.closet.map((l) => noComfy(migrateLook(l)));
   moveKit = !!d.moveKit;
   clock.set(d.life); lastMorning = d.life.lastMorning;
   coins = d.coins || 0;
