@@ -33,6 +33,11 @@ export const MIRA_HOME_X = 96;   // chỗ Mira đứng trong căn hộ, cạnh c
 const MIRA_HOME = { npc: "mira", place: "home", x: MIRA_HOME_X };
 // C6.3 Chapter 6 Đoạn 2: chỗ đứng của Vivi (cạnh quầy vé) và Bella (trước tường PHOTO WALL) trên quảng trường Fashion Week, giờ có mặt
 export const C6_VIVI_X = 1012, C6_BELLA_X = 300, C6_SQ_FROM = 9 * 60, C6_SQ_TO = 20 * 60;
+// C6.3 phần 2: bộ sưu tập Port Lumi theo thứ tự ô trên bảng ghim (MAIN STREET · VINTAGE MARKET · BOHO BEACH · GLASS OFFICE · NEON Y2K · ?)
+//   và việc phụ cho bản vẽ từng món; giờ Kai chờ chụp lookbook; giờ "đêm" để vẽ món thứ sáu
+export const PL_CODES = ["bow/plBow", "top/plBlouse", "skirt/plSkirt", "other/plJacket", "shoes/plBoots", "dress/plLighthouse"];
+export const PL_QUESTS = ["c6PcMira", "c6PcHazel", "c6PcWillow", "c6PcIvy", "c6PcMomo"];
+export const C6_LOOK_FROM = 17 * 60, C6_LOOK_TO = 19 * 60, PL_NIGHT = 20 * 60;
 export const MAIN = [
   // Đoạn 1: Mira gõ cửa → thay đồ (Mira đứng xem rồi nói một câu) → ăn sáng với Mira ở Lumis Café
   { id: "lv1Mira", kind: "main", lv: 1, reward: { coins: 50, fans: 20 },
@@ -442,9 +447,58 @@ export const MAIN = [
       { on: "go", match: { place: "sewing" }, aim: { room6: true } },
       { on: "pinboard", aim: { place: "sewing", x: 465 } },
     ] },
-  // Chỗ giữ cho phần 2–3 (năm mảnh, Kai chụp, chữ ký Rose, Chủ nhật Fashion Week). Không bao giờ nhận được, nên Chapter 6 chưa xong;
-  // Lina vẫn ở cấp 6 (cấp cuối) nên không có chuyện ván tự tính xong. Phần 2 dời việc này xuống cuối.
-  { id: "c6Wip", kind: "main", lv: 6, reward: { coins: 0, fans: 0 }, when: { flag: "c6Part2" }, steps: [{ on: "never" }] },
+  // ---------- C6.3 phần 2 (09/12): Đoạn 4–6 ----------
+  // Đoạn 4: năm việc phụ, thứ tự nào cũng được (cùng hiện trong app Nhiệm vụ). Mỗi việc: chạm đúng người (có dấu "!") trong giờ có sẵn
+  //   của họ → cảnh → có bản vẽ món Port Lumi (index.html plSync đưa bản vẽ vào sew.plans ngay khi qua bước 1, Hazel kèm 1 tấm ren)
+  //   → về phòng may may món đó (sổ mẫu, vải như luật cũ) → Lina nghĩ một câu theo số món đã may (cảnh c6Sewn → c6Sewn1..5, SCENE_ALT).
+  //   Cô Ivy (Crisp & Co.) và Momo (Pixel Pop) là chủ tiệm: chạm quầy. Xong cảnh Ivy thì Fubuki nhắn, xong cảnh Momo thì Roxy nhắn (TRIGGERS).
+  //   Đêm may: lần đầu may xong món thứ ba trở lên mà đã quá 22:00 thì Mira nhắn "Mở cửa." rồi Lina nghĩ (TRIGGERS c6Night, c6Crois).
+  { id: "c6PcMira", kind: "main", lv: 6, side: true, reward: { coins: 40, fans: 30 }, when: { done: "c6Board" },
+    steps: [
+      { on: "talk", match: { npc: "mira" }, quiet: true, aim: { npc: "mira" }, after: "c6PcMira" },
+      { on: "sew", match: { code: "bow/plBow" }, aim: { room6: true }, after: "c6Sewn" },
+    ] },
+  { id: "c6PcHazel", kind: "main", lv: 6, side: true, reward: { coins: 40, fans: 30 }, when: { done: "c6Board" },
+    steps: [
+      { on: "talk", match: { npc: "hazel" }, quiet: true, aim: { npc: "hazel" }, after: "c6PcHazel" },
+      { on: "sew", match: { code: "top/plBlouse" }, aim: { room6: true }, after: "c6Sewn" },
+    ] },
+  { id: "c6PcWillow", kind: "main", lv: 6, side: true, reward: { coins: 40, fans: 30 }, when: { done: "c6Board" },
+    steps: [
+      { on: "talk", match: { npc: "willow" }, quiet: true, aim: { npc: "willow" }, after: "c6PcWillow" },
+      { on: "sew", match: { code: "skirt/plSkirt" }, aim: { room6: true }, after: "c6Sewn" },
+    ] },
+  { id: "c6PcIvy", kind: "main", lv: 6, side: true, reward: { coins: 40, fans: 30 }, when: { done: "c6Board" },
+    steps: [
+      { on: "owner", match: { place: "gclothes" }, aim: { place: "gclothes", x: OWNER_GO }, after: "c6PcIvy" },
+      { on: "sew", match: { code: "other/plJacket" }, aim: { room6: true }, after: "c6Sewn" },
+    ] },
+  { id: "c6PcMomo", kind: "main", lv: 6, side: true, reward: { coins: 40, fans: 30 }, when: { done: "c6Board" },
+    steps: [
+      { on: "owner", match: { place: "nclothes" }, aim: { place: "nclothes", x: OWNER_GO }, after: "c6PcMomo" },
+      { on: "sew", match: { code: "shoes/plBoots" }, aim: { room6: true }, after: "c6Sewn" },
+    ] },
+  // Đoạn 5: may đủ năm món thì Kai nhắn (TRIGGERS c6Kai). Kai chờ 17:00–19:00 ở vườn Maple House (chưa có nhà thì trước Lumi Boutique;
+  //   dòng giờ "c6lookH" / "c6lookS" ở npc.js). Chạm Kai khi mặc đủ năm món: tấm ảnh lookbook (chọn dáng, biểu cảm), đóng ảnh thì
+  //   Kai nói + Lina nghĩ (cảnh c6KaiShot, index.html look6Done) rồi mới báo xong bước.
+  { id: "c6Look", kind: "main", lv: 6, reward: { coins: 60, fans: 50 }, when: { flag: "convo_c6Kai" },
+    steps: [
+      { on: "look6", aim: { look6: true } },
+    ] },
+  // Đoạn 6: hỏi Madame Rose về chữ ký (Lumi Boutique, giờ tiệm; chạm Rose có dấu "!") → cảnh c6Sign, Rose đưa cây ghim sao bạc
+  //   → đêm nào cũng được (từ PL_NIGHT) chạm bảng ghim phòng may: màn mờ, Lina nghĩ từng dòng, đồng hồ nhích tới sáng, may xong đầm
+  //   Hải Đăng (vào tủ luôn, không tốn vải), ô "?" đổi thành LINA, Lina nghĩ (cảnh c6Dawn, sáng Chủ nhật thì c6DawnSun). index.html allNight.
+  { id: "c6Sign", kind: "main", lv: 6, reward: { coins: 50, fans: 40 }, when: { done: "c6Look" },
+    steps: [
+      { on: "talk", match: { npc: "rose" }, quiet: true, aim: { npc: "rose" }, after: "c6Sign" },
+    ] },
+  { id: "c6Sixth", kind: "main", lv: 6, reward: { coins: 80, fans: 60 },
+    steps: [
+      { on: "sixth", aim: { room6: true, board: true } },
+    ] },
+  // Chỗ giữ cho phần 3 (Chủ nhật Fashion Week, cảnh kết). Không bao giờ nhận được, nên Chapter 6 chưa xong;
+  // Lina vẫn ở cấp 6 (cấp cuối) nên không có chuyện ván tự tính xong. Phần 3 dời việc này xuống cuối.
+  { id: "c6Wip", kind: "main", lv: 6, reward: { coins: 0, fans: 0 }, when: { flag: "c6Part3" }, steps: [{ on: "never" }] },
 ];
 // bước đang làm (main hoặc việc phụ) chờ chạm NPC này: { quest, step } | null. Game dùng để vẽ "!" và bỏ câu chào thường (quiet).
 export function talkStep(q, npc) {
