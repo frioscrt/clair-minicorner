@@ -53,7 +53,7 @@ export function cleanGacha(x) {
   g.pity = perBanner(x.pity); g.shards = perBanner(x.shards); g.pulls = perBanner(x.pulls);
   return g;
 }
-export const gachaUsed = (g) => !!g && (g.unlocked.length > 0 || g.tickets > 0 || g.extra.length > 0);
+export const gachaUsed = (g) => !!g && (g.unlocked.length > 0 || g.tickets > 0 || g.extra.length > 0 || Object.keys(g.shards).length > 0);   // 09/12: mã quà tặng riêng mảnh cũng phải lưu
 
 // ---------- truyện gọi ----------
 // mở khoá một banner (Chapter 4: "gala", Chapter 5: "virtual")

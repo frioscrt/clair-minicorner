@@ -1,9 +1,20 @@
-// Danh mục code tặng quà của Fashionista (07/12/2026). Logic chung ở ../../chung/ma-qua.js.
+// Danh mục code tặng quà của Fashionista (07/12/2026, 09/12 mở rộng: tặng được mọi thứ). Logic chung ở ../../chung/ma-qua.js.
 // Mỗi dòng: h = băm của code (không ghi code thật ở đây), gift = quà, until/from = hạn dùng theo ngày thật (tính cả ngày đó).
-//   gift.coins: xu · gift.fans: người theo dõi · gift.items: mã món "ô/tên" trong kho.js (món đã có thì bù ITEM_OWNED_COINS xu).
-// Thêm code mới: mở games/chung/tao-ma-qua.html, gõ code + quà, chép dòng nó in ra vào danh sách dưới.
+// Quà (bỏ trống loại nào thì không tặng loại đó):
+//   coins: xu · fans: người theo dõi
+//   items: ["ô/tên", ...] trang phục trong kho.js, kể cả đồ giới hạn (món đã có thì bù ITEM_OWNED_COINS xu)
+//   pearl: vé máy đặc biệt Maison Pearl · capsule: vé máy thường Lumi Capsule
+//   shards: { gala: 10 } mảnh của set trên máy đặc biệt (id banner trong song/gacha.js)
+//   plans: ["ô/tên", ...] bản vẽ món rất hiếm để may (món đã có / đã có bản vẽ thì bù xu)
+//   fabric: { lace: 3 } vải phòng may (cotton, denim, lace, silk, wool, tulle)
+//   bag: { sd_rose: 5 } món vào túi: hạt "sd_<hoa>", hoa "fl_<hoa>", món quán (latte...), quà tặng (wreath)
+// Thêm code mới: mở games/chung/tao-ma-qua.html, gõ code + chọn quà, chép dòng nó in ra vào danh sách dưới (hướng dẫn: games/chung/HUONG-DAN-MA-QUA.md).
 // Ghi chú cho người làm (không phải code): "note" chỉ để nhớ code này phát cho dịp nào.
 import { checkCode, cleanUsed } from "../../chung/ma-qua.js";
+import { FABRICS, isSewable, needsPlan, addFabric, givePlan } from "./may.js";
+import { known, addItem } from "./tui.js";
+import { bannerOf, giveTickets as givePearl } from "./gacha.js";
+import { giveTickets as giveCapsule } from "./gacha-thuong.js";
 
 export const GAME = "fashionista";
 export const ITEM_OWNED_COINS = 100;   // tạm, chờ Clair
@@ -19,14 +30,33 @@ export const CODES = [
 export { cleanUsed };
 export const checkGift = (code, used, date) => checkCode(GAME, code, CODES, used, date);
 
-// Tính quà thật sự nhận: món chưa có thì vào tủ, món đã có (hoặc mã sai) thì đổi ra xu. Không sửa owned cũ.
-// Trả { coins, fans, items: [mã mới], swapped: số món đổi ra xu, owned: Set mới }
-export function giftResult(gift, owned, catalog) {
-  const real = new Set(catalog.map((c) => c.code)), own = new Set(owned), items = [];
-  let coins = Math.max(0, Math.floor(+gift.coins || 0)), swapped = 0;
+// Tính quà thật sự nhận. st = { owned, sew, bag, gacha, capsule, day } (ván hiện tại, không sửa tại chỗ).
+// Món/bản vẽ đã có (hoặc mã sai) thì đổi ra xu; loại vải, món túi, banner không có thì bỏ qua.
+// Trả { coins, fans, items: [mã mới], plans: [mã], pearl, capsule, shards: {banner: n}, fabric: {vải: n}, bag: {món: n},
+//       swapped: số món đổi ra xu, state: { owned, sew, bag, gacha, capsule } mới }
+const num = (v, max = 1e6) => (Number.isFinite(+v) ? Math.max(0, Math.min(max, Math.floor(+v))) : 0);
+const pairs = (o) => (o && typeof o === "object" && !Array.isArray(o) ? Object.entries(o).map(([k, v]) => [k, num(v, 999)]).filter(([, n]) => n > 0) : []);
+export function giftResult(gift, st, catalog) {
+  const byCode = new Map(catalog.map((c) => [c.code, c])), own = new Set(st.owned), items = [], plans = [];
+  let { sew, bag, gacha, capsule } = st, coins = num(gift.coins), swapped = 0;
   for (const code of gift.items || []) {
-    if (real.has(code) && !own.has(code)) { own.add(code); items.push(code); }
+    if (byCode.has(code) && !own.has(code)) { own.add(code); items.push(code); }
     else { coins += ITEM_OWNED_COINS; swapped++; }
   }
-  return { coins, fans: Math.max(0, Math.floor(+gift.fans || 0)), items, swapped, owned: own };
+  for (const code of gift.plans || []) {
+    const c = byCode.get(code);
+    if (c && isSewable(c) && needsPlan(c) && !own.has(code) && !sew.plans.includes(code)) { sew = givePlan(sew, code); plans.push(code); }
+    else { coins += ITEM_OWNED_COINS; swapped++; }
+  }
+  const fabric = Object.fromEntries(pairs(gift.fabric).filter(([k]) => FABRICS.includes(k)));
+  if (Object.keys(fabric).length) sew = addFabric(sew, fabric);
+  const bagGot = Object.fromEntries(pairs(gift.bag).filter(([k]) => known(k)));
+  for (const [id, n] of Object.entries(bagGot)) bag = addItem(bag, id, st.day, n);
+  const pearl = num(gift.pearl, 999), cap = num(gift.capsule, 999);
+  if (pearl) gacha = givePearl(gacha, pearl);
+  if (cap) capsule = giveCapsule(capsule, cap);
+  const shards = Object.fromEntries(pairs(gift.shards).filter(([k]) => bannerOf(k)));
+  if (Object.keys(shards).length) gacha = { ...gacha, shards: { ...gacha.shards, ...Object.fromEntries(Object.entries(shards).map(([k, n]) => [k, Math.min(9999, (gacha.shards[k] || 0) + n)])) } };
+  return { coins, fans: num(gift.fans), items, plans, pearl, capsule: cap, shards, fabric, bag: bagGot, swapped,
+    state: { owned: own, sew, bag, gacha, capsule } };
 }

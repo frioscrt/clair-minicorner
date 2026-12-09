@@ -557,6 +557,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Chỉ vẽ 40–50 món cơ bản (cách A) hoặc chỉ vẽ món Clair khoanh (cách B): Clair chọn vẽ hết để lưu sẵn.
 
 ## Đã xong
+- [x] 09/12 · Mã quà tặng được mọi thứ: xu, người theo dõi, vé Maison Pearl, vé Lumi Capsule, mảnh set, trang phục (cả đồ giới hạn), bản vẽ, vải, món túi (hạt, hoa, món quán, vòng hoa). Trang tạo mã `games/chung/tao-ma-qua.html` có ô tìm món, chọn bản vẽ/hạt, tóm tắt quà, báo mã trùng. Hướng dẫn: `games/chung/HUONG-DAN-MA-QUA.md`. Kiểm: `song/kiem-ma-qua.mjs`.
 - [x] 08/12 · Sửa ô đen đè chữ trong hộp thoại NPC: do chuyển cảnh (`moveTo`) gọi `toast()` không có chữ, hiện ô tối trống ~2 giây; chạm NPC lúc đó thì ô nằm trên `#talk`. Sửa: `toast()` bỏ qua chuỗi rỗng, và CSS giấu toast khi hộp thoại mở. Ảnh trước/sau ở thư mục dự án `fashionista/sua-o-den/`.
 - [x] 07/12 · Mã quà: app "Quà" trên điện thoại + nút Mã quà trong Menu. Mỗi mã một lần mỗi ván, hạn theo ngày thật. Danh mục mã ở `song/ma-qua.js` (chỉ lưu băm), tạo dòng mới bằng `games/chung/tao-ma-qua.html`. 2 mã mẫu CHAOLINA, NOEL2026 (quà tạm, chờ Clair). Món đã có thì bù 100 xu (tạm).
 - [x] 06/12 · Sửa lag khi đi bộ (vẽ hình Lina ở luồng phụ `song/ve-nen.js`, nhớ hình 6 bộ gần nhất) + ảnh đăng Innex hết mờ (lưu PNG 150×150 thay JPEG 96). Bài đăng cũ vẫn mờ vì ảnh đã lưu sẵn.

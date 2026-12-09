@@ -6,59 +6,183 @@
 <title>Tạo mã quà</title>
 <meta name="robots" content="noindex">
 <style>
-  body{font:16px/1.45 system-ui,sans-serif;background:#fff6fa;color:#4a3550;margin:0;padding:18px;max-width:560px}
+  body{font:16px/1.45 system-ui,sans-serif;background:#fff6fa;color:#4a3550;margin:0;padding:18px;max-width:600px}
   h1{font-size:22px;margin:0 0 4px}
-  p.s{margin:0 0 16px;color:#8a7090}
+  h2{font-size:17px;margin:22px 0 4px;padding-top:12px;border-top:2px dashed #f3c6d6}
+  p.s{margin:0 0 12px;color:#8a7090}
   label{display:block;margin:10px 0 3px;font-weight:600}
-  input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:2px solid #f3c6d6;border-radius:10px;background:#fff}
-  small{color:#8a7090}
-  button{margin-top:16px;font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:#f27aa6;color:#fff}
-  textarea{width:100%;box-sizing:border-box;height:120px;margin-top:12px;font:13px ui-monospace,monospace;padding:8px;border:2px solid #c9b5f0;border-radius:10px}
-  .ok{color:#2a8a6a}
+  input,select{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:2px solid #f3c6d6;border-radius:10px;background:#fff;color:inherit}
+  small{color:#8a7090;display:block}
+  button{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:10px;background:#f27aa6;color:#fff}
+  button.alt{background:#c9b5f0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .grid label{margin:0;font-weight:500;font-size:14px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row input[type=number]{width:80px;flex:none}
+  .found{max-height:220px;overflow:auto;margin-top:6px}
+  .found button{display:block;width:100%;text-align:left;margin:0 0 4px;padding:6px 10px;background:#fff;color:#4a3550;border:2px solid #f3c6d6;font-weight:500;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{background:#fde3ee;border-radius:14px;padding:4px 10px;font-size:14px}
+  .chip b{cursor:pointer;margin-left:6px;color:#c0507a}
+  .lim{color:#a0508a;font-size:12px}
+  textarea{width:100%;box-sizing:border-box;height:130px;margin-top:12px;font:13px ui-monospace,monospace;padding:8px;border:2px solid #c9b5f0;border-radius:10px}
+  #sum{background:#fff;border:2px solid #c9b5f0;border-radius:10px;padding:8px 12px;margin-top:12px}
+  #sum:empty{display:none}
+  .ok{color:#2a8a6a}.bad{color:#c0503a}
+  .go{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
-<h1>Tạo mã quà</h1>
-<p class="s">Gõ mã và quà, bấm Tạo dòng, rồi chép dòng in ra vào danh mục mã của game (Fashionista: <code>games/fashionista/song/ma-qua.js</code>, trong <code>CODES</code>). Trang này không lưu gì, mã thật không nằm trong file nào.</p>
+<h1>Tạo mã quà Fashionista</h1>
+<p class="s">Gõ mã, chọn quà, bấm <b>Tạo dòng</b>, rồi chép dòng in ra vào danh sách <code>CODES</code> trong <code>games/fashionista/song/ma-qua.js</code>. Trang này không lưu gì. Hướng dẫn đầy đủ: <code>games/chung/HUONG-DAN-MA-QUA.md</code>.</p>
 
-<label for="game">Game</label>
-<input id="game" value="fashionista">
-<label for="code">Mã (chữ hoa/thường, dấu cách, gạch nối đều như nhau)</label>
+<label for="code">Mã người chơi sẽ gõ</label>
 <input id="code" placeholder="VD: NOEL2026" autocapitalize="characters" autocomplete="off">
-<label for="note">Ghi chú (để nhớ mã này cho dịp nào, đừng ghi chính cái mã)</label>
+<small>Chữ hoa/thường, dấu cách, gạch nối như nhau ("noel-2026" = "NOEL 2026").</small>
+<label for="note">Ghi chú (để nhớ mã này phát dịp nào; đừng ghi chính cái mã)</label>
 <input id="note" placeholder="VD: quà Noel cho lớp">
-<label for="coins">Xu</label>
-<input id="coins" type="number" min="0" placeholder="0">
-<label for="fans">Người theo dõi</label>
-<input id="fans" type="number" min="0" placeholder="0">
-<label for="items">Món đồ (mã món, cách nhau bằng dấu phẩy)</label>
-<input id="items" placeholder="VD: dress/idolDress, shoes/ribbonHeels">
-<small>Mã món xem ở trang Tất cả món đồ của game (kho.html), dạng ô/tên.</small>
-<label for="from">Dùng từ ngày (bỏ trống = ngay)</label>
-<input id="from" type="date">
-<label for="until">Dùng tới hết ngày (bỏ trống = không hết hạn)</label>
-<input id="until" type="date">
-<button id="go">Tạo dòng</button>
+
+<h2>Xu, người theo dõi, vé</h2>
+<div class="grid">
+  <label>Xu<input id="coins" type="number" min="0" placeholder="0"></label>
+  <label>Người theo dõi<input id="fans" type="number" min="0" placeholder="0"></label>
+  <label>Vé máy đặc biệt (Maison Pearl)<input id="pearl" type="number" min="0" max="999" placeholder="0"></label>
+  <label>Vé máy thường (Lumi Capsule)<input id="capsule" type="number" min="0" max="999" placeholder="0"></label>
+</div>
+
+<h2>Mảnh (máy đặc biệt)</h2>
+<div class="grid" id="shards"></div>
+
+<h2>Trang phục</h2>
+<input id="itemQ" placeholder="Gõ tên hoặc mã món, VD: fairy, dress/idolDress" autocomplete="off">
+<small>Có cả đồ giới hạn. Món người chơi đã có thì game đổi ra 100 xu.</small>
+<div class="found" id="itemFound"></div>
+<div class="chips" id="itemChips"></div>
+
+<h2>Bản vẽ (món rất hiếm để may)</h2>
+<div class="row"><select id="planSel"></select><button class="alt" id="planAdd" type="button">Thêm</button></div>
+<div class="chips" id="planChips"></div>
+
+<h2>Vải</h2>
+<div class="grid" id="fabric"></div>
+
+<h2>Túi đồ (hạt giống, hoa, món quán, quà tặng)</h2>
+<div class="row"><select id="bagSel"></select><input id="bagN" type="number" min="1" max="99" value="1"><button class="alt" id="bagAdd" type="button">Thêm</button></div>
+<small>Hạt giống không hỏng; hoa và món quán để quá 3 ngày trong game thì hỏng.</small>
+<div class="chips" id="bagChips"></div>
+
+<h2>Hạn dùng (theo ngày thật)</h2>
+<div class="grid">
+  <label>Dùng từ ngày<input id="from" type="date"></label>
+  <label>Dùng tới hết ngày<input id="until" type="date"></label>
+</div>
+<small>Bỏ trống = dùng ngay / không hết hạn. Mỗi mã dùng được một lần trong mỗi ván.</small>
+
+<div class="go"><button id="go" type="button">Tạo dòng</button><button id="copy" class="alt" type="button" hidden>Chép dòng</button></div>
+<div id="sum"></div>
 <textarea id="out" readonly placeholder="Dòng để chép hiện ở đây"></textarea>
 <p id="msg" class="ok"></p>
 
 <script type="module">
 import { hashCode, normCode } from "./ma-qua.js";
-const $ = (id) => document.getElementById(id);
+import { CODES } from "../fashionista/song/ma-qua.js";
+import { CATALOG } from "../fashionista/kho.js";
+import { isLimited } from "../fashionista/song/cua-hang.js";
+import { FABRICS, isSewable, needsPlan } from "../fashionista/song/may.js";
+import { BANNERS, setName } from "../fashionista/song/gacha.js";
+import { MENU_IDS } from "../fashionista/song/mon-quan.js";
+import { SEED_ITEMS, FLOWER_ITEMS } from "../fashionista/song/vuon.js";
+import { GIFTS } from "../fashionista/song/tui.js";
+import { STRINGS } from "../fashionista/song/chu.js";
+import "../fashionista/song/chu-mon-quan.js";
+import "../fashionista/song/chu-vuon.js";
+import "../fashionista/song/chu-trong-quan.js";
+
+const $ = (id) => document.getElementById(id), GAME = "fashionista", VI = STRINGS.vi;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const byCode = new Map(CATALOG.map((c) => [c.code, c]));
+const itemLabel = (c) => `${c.name} · ${c.code}`;
+const bagName = (id) => (VI.foodN || {})[id] || (id === "wreath" ? "Vòng hoa dại" : id);
+const picked = { items: [], plans: [], bag: {} };
+
+// mảnh, vải: ô số
+$("shards").innerHTML = BANNERS.map((b) => `<label>Set ${esc(setName(b.id))}<input type="number" min="0" data-shard="${b.id}" placeholder="0"></label>`).join("");
+$("fabric").innerHTML = FABRICS.map((f) => `<label>${esc(VI.fabricName[f] || f)}<input type="number" min="0" max="999" data-fab="${f}" placeholder="0"></label>`).join("");
+
+// trang phục: tìm rồi chạm để thêm
+$("itemQ").oninput = () => {
+  const q = $("itemQ").value.trim().toLowerCase();
+  const hits = q.length < 2 ? [] : CATALOG.filter((c) => c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)).slice(0, 40);
+  $("itemFound").innerHTML = hits.map((c) => `<button type="button" data-add="${esc(c.code)}">${esc(itemLabel(c))}${isLimited(c) ? ' <span class="lim">giới hạn</span>' : ""}</button>`).join("") || (q.length >= 2 ? "<small>Không thấy món nào.</small>" : "");
+};
+$("itemFound").onclick = (e) => { const b = e.target.closest("[data-add]"); if (!b) return; if (!picked.items.includes(b.dataset.add)) picked.items.push(b.dataset.add); chips(); };
+
+// bản vẽ: chỉ món rất hiếm may được
+const PLANS = CATALOG.filter((c) => isSewable(c) && needsPlan(c));
+$("planSel").innerHTML = PLANS.map((c) => `<option value="${esc(c.code)}">${esc(itemLabel(c))}</option>`).join("");
+$("planAdd").onclick = () => { const v = $("planSel").value; if (v && !picked.plans.includes(v)) picked.plans.push(v); chips(); };
+
+// túi đồ
+const BAG = [["Hạt giống", SEED_ITEMS], ["Hoa", FLOWER_ITEMS], ["Món quán", MENU_IDS], ["Quà tặng", GIFTS]];
+$("bagSel").innerHTML = BAG.map(([g, ids]) => `<optgroup label="${g}">${ids.map((id) => `<option value="${id}">${esc(bagName(id))}</option>`).join("")}</optgroup>`).join("");
+$("bagAdd").onclick = () => { const id = $("bagSel").value, n = Math.max(1, Math.min(99, Math.floor(+$("bagN").value || 1))); picked.bag[id] = Math.min(99, (picked.bag[id] || 0) + n); chips(); };
+
+function chips() {
+  const chip = (txt, kind, v) => `<span class="chip">${esc(txt)}<b data-del="${kind}" data-v="${esc(v)}">✕</b></span>`;
+  $("itemChips").innerHTML = picked.items.map((c) => chip(itemLabel(byCode.get(c)), "items", c)).join("");
+  $("planChips").innerHTML = picked.plans.map((c) => chip("Bản vẽ " + itemLabel(byCode.get(c)), "plans", c)).join("");
+  $("bagChips").innerHTML = Object.entries(picked.bag).map(([id, n]) => chip(`${bagName(id)} ×${n}`, "bag", id)).join("");
+}
+document.body.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  const k = b.dataset.del, v = b.dataset.v;
+  if (k === "bag") delete picked.bag[v]; else picked[k] = picked[k].filter((x) => x !== v);
+  chips();
+});
+
+const n = (el, max = 1e7) => Math.max(0, Math.min(max, Math.floor(+el.value || 0)));
+const nums = (attr, max) => Object.fromEntries([...document.querySelectorAll(`[data-${attr}]`)].map((el) => [el.dataset[attr], n(el, max)]).filter(([, v]) => v > 0));
+
 $("go").onclick = async () => {
-  const code = normCode($("code").value), game = $("game").value.trim() || "fashionista";
-  if (!code) { $("msg").textContent = "Chưa gõ mã."; return; }
-  const gift = {}, n = (id) => Math.max(0, Math.floor(+$(id).value || 0));
-  if (n("coins")) gift.coins = n("coins");
-  if (n("fans")) gift.fans = n("fans");
-  const items = $("items").value.split(",").map((s) => s.trim()).filter(Boolean);
-  if (items.length) gift.items = items;
-  const e = { note: $("note").value.trim() || undefined, h: await hashCode(game, code), gift };
+  const code = normCode($("code").value);
+  if (!code) { $("msg").className = "bad"; $("msg").textContent = "Chưa gõ mã."; return; }
+  const gift = {};
+  if (n($("coins"))) gift.coins = n($("coins"));
+  if (n($("fans"))) gift.fans = n($("fans"));
+  if (picked.items.length) gift.items = [...picked.items];
+  if (n($("pearl"), 999)) gift.pearl = n($("pearl"), 999);
+  if (n($("capsule"), 999)) gift.capsule = n($("capsule"), 999);
+  const sh = nums("shard", 9999); if (Object.keys(sh).length) gift.shards = sh;
+  if (picked.plans.length) gift.plans = [...picked.plans];
+  const fb = nums("fab", 999); if (Object.keys(fb).length) gift.fabric = fb;
+  if (Object.keys(picked.bag).length) gift.bag = { ...picked.bag };
+  if (!Object.keys(gift).length) { $("msg").className = "bad"; $("msg").textContent = "Chưa chọn quà nào."; return; }
+  const h = await hashCode(GAME, code);
+  const e = { note: $("note").value.trim() || undefined, h, gift };
   if ($("from").value) e.from = $("from").value;
   if ($("until").value) e.until = $("until").value;
-  const line = "  { " + Object.entries(e).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${JSON.stringify(v).replace(/"(\w+)":/g, "$1: ").replace(/,(?=\w)/g, ", ")}`).join(", ") + " },";
-  $("out").value = line;
-  $("msg").textContent = `Mã người chơi gõ: ${code}. Chép dòng trên dán vào danh sách CODES.`;
+  if (e.from && e.until && e.from > e.until) { $("msg").className = "bad"; $("msg").textContent = "Ngày bắt đầu đang sau ngày hết hạn."; return; }
+  $("out").value = "  { " + Object.entries(e).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ") + " },";
+  $("copy").hidden = false;
+  // tóm tắt bằng lời để soát lại
+  const L = [];
+  if (gift.coins) L.push(`${gift.coins.toLocaleString("vi-VN")} xu`);
+  if (gift.fans) L.push(`${gift.fans.toLocaleString("vi-VN")} người theo dõi`);
+  if (gift.pearl) L.push(`${gift.pearl} vé Maison Pearl`);
+  if (gift.capsule) L.push(`${gift.capsule} vé Lumi Capsule`);
+  for (const [b, k] of Object.entries(gift.shards || {})) L.push(`${k} mảnh set ${setName(b)}`);
+  for (const c of gift.items || []) L.push(byCode.get(c).name);
+  for (const c of gift.plans || []) L.push("bản vẽ " + byCode.get(c).name);
+  for (const [f, k] of Object.entries(gift.fabric || {})) L.push(`${k} vải ${VI.fabricName[f]}`);
+  for (const [id, k] of Object.entries(gift.bag || {})) L.push(`${k} ${bagName(id)}`);
+  $("sum").innerHTML = `<b>Mã ${esc(code)}</b> tặng: ${esc(L.join(", "))}.` + (e.from || e.until ? `<br>Dùng ${[e.from && "từ " + e.from, e.until && "tới hết " + e.until].filter(Boolean).join(" ")}.` : "");
+  const dup = CODES.some((x) => x.h === h);
+  $("msg").className = dup ? "bad" : "ok";
+  $("msg").textContent = dup ? "Mã này đã có trong danh sách CODES rồi. Đổi mã khác, hoặc sửa dòng cũ." : "Chép dòng trên dán vào danh sách CODES (trước dấu ]).";
+};
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").value); $("msg").className = "ok"; $("msg").textContent = "Đã chép dòng."; }
+  catch (err) { $("out").select(); $("msg").textContent = "Máy không cho chép tự động: giữ tay vào ô dưới để chép."; }
 };
 </script>
 </body>
