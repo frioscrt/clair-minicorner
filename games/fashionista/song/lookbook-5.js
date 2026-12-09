@@ -1,32 +1,18 @@
 // C5.3 phần 1, Chapter 5 Đoạn 2: màn LED trên đầu sân khấu Neon chiếu đoạn phim lookbook Virtual Realm của Ne.On (chạy lặp).
-// Người mẫu đội kính che mắt, không thấy mặt (là Nova, lộ ra ở Đoạn 5: da + màu tóc của Nova). Mặc đủ set Virtual Realm
-// (do/set/virtual-realm.js) với tóc hai bím xoăn vrTwin. Phim: màn bật (nhiễu) → toàn thân, cánh nhún, tai nghe nhấp nháy
-// → máy quay đi chậm lại gần mái tóc, một vệt sáng tím chạy dọc từng lọn. Vẽ bằng code, khung LW×LH, phóng to bằng CSS.
-import { drawLina, W, H } from "../lina-hd.js";
+// Hình là ô "Full Set" cắt từ tờ ref 40 (tham-khao/lo-trinh/40-set-virtual-realm.jpg → icon/gacha/virtual-lookbook.jpg),
+// có cả nền thành phố ảo; Clair chốt 09/12: chỉ là minh hoạ, không cần giống Nova. Phim: màn bật (nhiễu) → toàn thân,
+// nhún nhẹ → máy quay đi chậm lại gần mái tóc, lượn trái phải, một vệt sáng tím chạy dọc. Khung LW×LH, phóng to bằng CSS.
 import { pixText, pixWidth } from "./pho.js";
 
 export const LW = 200, LH = 120;
 export const LOOK_T = { boot: 700, full: 3400, zoom: 2200, hold: 3600 };   // ms: bật màn · toàn thân · máy quay lại gần · lượn quanh tóc
 export const LOOK_LOOP = LOOK_T.boot + LOOK_T.full + LOOK_T.zoom + LOOK_T.hold;
 
-// Nova (song/thi.js) đội kính, mặc nguyên set Virtual Realm
-export const VR_MODEL = {
-  tall: "hi", skin: "#e8b896", eye: "#d85a9a", hair: { id: "vrTwin", color: "#ff9fc6" },
-  hat: { id: "vrCatPhones" }, top: { id: "vrJacket" }, skirt: { id: "vrSkirt" }, back: { id: "vrWings" },
-  necklace: { id: "vrChoker" }, earrings: { id: "vrCrystals" }, other: { id: "vrGloves" }, socks: { id: "vrWarmers" },
-  shoes: { id: "vrSneakers" }, bag: { id: "vrCatTV" }, glasses: { id: "sunClassic", colors: ["#2a1a4a"] },
-};
-let model = null;
-function modelCanvas() {
-  if (model) return model;
-  const buf = drawLina(VR_MODEL), c = document.createElement("canvas"); c.width = W; c.height = H;
-  const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
-  let top = 0; for (; top < H; top++) { let any = false; for (let x = 0; x < W; x++) if (buf[(top * W + x) * 4 + 3]) { any = true; break; } if (any) break; }
-  let foot = H - 1; for (; foot > 0; foot--) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; }
-  return (model = { c, top, foot });
-}
+// ảnh 1000×272; người mẫu đứng giữa x≈468, đầu y≈10, chân y≈270
+const SHOT = new Image(); SHOT.src = new URL("../icon/gacha/virtual-lookbook.jpg", import.meta.url).href;
+const CAM_FULL = { cx: 468, cy: 136, h: 272 };   // toàn thân, thấy cả phố ảo hai bên
+const CAM_HAIR = { cx: 468, cy: 100, h: 165 };   // ngang vai, thấy trọn hai bím
 const ease = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
-const fig = document.createElement("canvas"); fig.width = LW; fig.height = LH;
 
 // vẽ một khung phim lúc t (ms, đã tính lặp); txt = { top, name }
 export function paintLookbook(g, t, txt) {
@@ -46,26 +32,25 @@ export function paintLookbook(g, t, txt) {
     frameEdge(g, t);
     return;
   }
-  const m = modelCanvas(), t1 = t - LOOK_T.boot;
+  if (!SHOT.complete || !SHOT.naturalWidth) { frameEdge(g, t); return; }
+  const t1 = t - LOOK_T.boot;
   // máy quay: toàn thân → lại gần đầu → lượn trái phải quanh tóc
   const zk = ease((t1 - LOOK_T.full) / LOOK_T.zoom), inHair = t1 > LOOK_T.full + LOOK_T.zoom;
-  const s = 0.82 + zk * 0.78;                                     // cỡ người: vừa màn → gần mái tóc
-  const fy = m.top + (m.foot - m.top) * (0.5 - zk * 0.2);         // điểm nhìn: giữa người → ngang vai, thấy trọn hai bím
-  const pan = inHair ? Math.sin((t1 - LOOK_T.full - LOOK_T.zoom) / 900) * 26 : 0;
-  const bob = Math.round(Math.sin(t / 260) * 1.2);                // nhún nhẹ như đang bước tại chỗ
-  const f = fig.getContext("2d"); f.imageSmoothingEnabled = false; f.clearRect(0, 0, LW, LH);
-  f.save(); f.translate(Math.round(LW / 2 + pan), Math.round(LH * 0.52)); f.scale(s, s);
-  f.drawImage(m.c, -W / 2, -fy + bob);
-  f.restore();
-  // vệt sáng tím chạy dọc từ trên xuống (chỉ đè lên người mẫu)
-  f.save(); f.globalCompositeOperation = "source-atop";
-  const sy = ((t1 / 9) % (LH + 40)) - 20; f.globalAlpha = 0.4; f.fillStyle = "#e8d1fe"; f.fillRect(0, sy, LW, 5); f.globalAlpha = 0.22; f.fillStyle = "#c48cff"; f.fillRect(0, sy - 6, LW, 6);
-  // tai nghe phát sáng: cả người hơi loé hồng xanh theo nhịp
-  f.globalAlpha = 0.07 + 0.05 * Math.sin(t / 180); f.fillStyle = Math.floor(t / 520) % 2 ? "#7fe3ef" : "#ff8fd0"; f.fillRect(0, 0, LW, LH);
-  f.restore();
-  // bóng hắt tím quanh người mẫu
-  g.save(); g.globalAlpha = 0.35; g.filter = "blur(2px)"; g.drawImage(fig, 0, 0); g.restore();
-  g.drawImage(fig, 0, 0);
+  const h = CAM_FULL.h + (CAM_HAIR.h - CAM_FULL.h) * zk, w = h * LW / LH;
+  const pan = inHair ? Math.sin((t1 - LOOK_T.full - LOOK_T.zoom) / 900) * 28 : 0;
+  const bob = Math.sin(t / 260) * 1.5;                             // nhún nhẹ như đang bước tại chỗ
+  const cx = CAM_FULL.cx + pan, cy = CAM_FULL.cy + (CAM_HAIR.cy - CAM_FULL.cy) * zk;
+  const sy = Math.min(Math.max(cy - h / 2 + bob, 0), SHOT.naturalHeight - h);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(SHOT, cx - w / 2, sy, w, h, 0, 0, LW, LH);
+  g.imageSmoothingEnabled = false;
+  // vạch quét màn LED
+  g.fillStyle = "rgba(20,11,44,.1)"; for (let y = 0; y < LH; y += 2) g.fillRect(0, y, LW, 1);
+  // vệt sáng tím chạy dọc từ trên xuống
+  const ly = ((t1 / 9) % (LH + 40)) - 20; g.globalAlpha = 0.28; g.fillStyle = "#e8d1fe"; g.fillRect(0, ly, LW, 5); g.globalAlpha = 0.16; g.fillStyle = "#c48cff"; g.fillRect(0, ly - 6, LW, 6);
+  // tai nghe phát sáng: cả màn hơi loé hồng xanh theo nhịp
+  g.globalAlpha = 0.05 + 0.04 * Math.sin(t / 180); g.fillStyle = Math.floor(t / 520) % 2 ? "#7fe3ef" : "#ff8fd0"; g.fillRect(0, 0, LW, LH);
+  g.globalAlpha = 1;
   // chữ chạy: trên NE.ON PRESENTS, dưới VIRTUAL REALM (lúc lại gần tóc thì chữ trượt đi)
   const top = txt?.top || "NE.ON PRESENTS", name = txt?.name || "VIRTUAL REALM";
   const ty = Math.round(-zk * 14);
