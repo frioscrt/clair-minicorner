@@ -1,0 +1,70 @@
+{
+ "_": "Chỉnh tay tờ 4 (cách như tay-to-3.json). Dizzy giữ mắt xoáy của máy. Hungry: ảnh vẽ bánh hamburger (không phải nắm cơm), giữ theo ảnh. cu: true = Clair chọn giữ bản cũ, không dùng ảnh.",
+ "shocked": {
+  "face": false,
+  "eyes": "chamTrang",
+  "mouth": "khoc"
+ },
+ "confused": {
+  "cu": true,
+  "eyes": "mo",
+  "mouth": "song"
+ },
+ "dizzy": {
+  "mouth": "run"
+ },
+ "sick": {
+  "cu": true,
+  "eyes": "limDim",
+  "mouth": "run",
+  "extras": [
+   "sweats"
+  ]
+ },
+ "sleepy": {
+  "eyes": "limDim",
+  "mouth": "cuoi"
+ },
+ "tired": {
+  "eyes": "limDim",
+  "mouth": "cham",
+  "extras": [
+   "bags",
+   "puff"
+  ]
+ },
+ "hungry": {
+  "eyes": "to",
+  "mouth": "chayDai"
+ },
+ "full": {
+  "mouth": "meoW"
+ },
+ "cold": {
+  "face": false,
+  "eyes": "nhamTit",
+  "mouth": "run"
+ },
+ "hot": {
+  "cu": true,
+  "eyes": "limDim",
+  "mouth": "ha",
+  "extras": [
+   "sweat"
+  ]
+ },
+ "bored": {
+  "eyes": "limDim",
+  "mouth": "phang",
+  "extras": [
+   "puff"
+  ]
+ },
+ "speechless": {
+  "eyes": "chamDen",
+  "mouth": "phang",
+  "extras": [
+   "sweat"
+  ]
+ }
+}

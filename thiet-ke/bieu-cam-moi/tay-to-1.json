@@ -1,0 +1,15 @@
+{
+ "_": "Chỉnh tay tờ 1 (bước 5): eyes/eyesL/eyesR = mẫu mắt vẽ tay (EYES_ANH trong bieu-cam.js) thay mắt máy chấm; mouth = mẫu miệng vẽ tay (MOUTH_ANH). Mày luôn dùng mày vẽ tay của game. Bỏ trống thì giữ của máy.",
+ "neutral": {"eyes": "mo", "mouth": "cham"},
+ "smile": {"eyes": "mo", "mouth": "cuoi"},
+ "happy": {"eyes": "mo", "mouth": "ha"},
+ "laugh": {"mouth": "haTo"},
+ "closedSmile": {"mouth": "cuoi"},
+ "wink": {"eyesL": "mo", "mouth": "ha"},
+ "surprised": {"eyes": "mo", "mouth": "O"},
+ "curious": {"eyes": "len", "mouth": "o"},
+ "thinking": {"eyes": "len", "mouth": "meo"},
+ "nod": {"mouth": "cuoi"},
+ "shake": {"mouth": "song"},
+ "blink": {"mouth": "cham"}
+}
