@@ -431,7 +431,7 @@ Lina nghĩ:
 - Now there's one look in Port Lumi that only I could make.
   Giờ ở Port Lumi có một bộ chỉ mình làm ra được.
 
-**Móc sang Chương 7** (TẠM, xem điểm cần chốt 6). Kai đưa Lina một phong thư ai đó gửi lại ở quầy vé, giấy xanh biển, tem có hình con tàu:
+**Móc sang Chương 7** (Clair chốt 09/12: thư bên kia biển + vé phà). Kai đưa Lina một phong thư ai đó gửi lại ở quầy vé, giấy xanh biển, tem có hình con tàu:
 - *(Thư)* Dear Lina. We watched the showcase from across the sea. Port Lumi is lovely. The world is bigger. A ferry leaves on the first of next month. Your seat is booked.
   *(Thư)* Gửi Lina. Tụi tôi đã xem buổi diễn từ bên kia biển. Port Lumi rất đẹp. Thế giới thì lớn hơn. Đầu tháng sau có một chuyến phà. Ghế của cô đã được giữ.
 - Mira: …Lina. You JUST got here.
@@ -456,7 +456,7 @@ Sau bảng: game chạy tiếp mãi (Phần 5, cày dài). Fashion Week từ tu�
 3. **Chưa có Maple House thì may ở đâu**: (a) *(tớ nghiêng)* Rose cho mượn phòng may sau Lumi Boutique tới hết chương (cũng là gợi ý trước chuyện chữ ký) / (b) bắt buộc có nhà mới vào được Chương 6.
 4. **Luật vòng truyện**: đề "Made in Port Lumi", mặc ≥ 3 món bộ sưu tập mỗi vòng, vòng cuối bắt buộc đầm Hải Đăng, cấm đồ tiệm/nhãn/gacha. Hay nhẹ hơn: chỉ cần ≥ 3 món bộ sưu tập, còn lại mặc gì cũng được.
 5. **Lựa chọn Đoạn 8** giữ ba nhánh và số tạm như trên (A Bella +4, B Bella −6, C Lina mất cổ ren).
-6. **Móc Chương 7**: (a) *(tớ nghiêng)* thư từ bên kia biển kèm vé phà (vừa "lời mời ngoài Port Lumi" vừa hé khu mới, hải đăng có sẵn trên quảng trường) / (b) một nhà mốt lớn ở thành phố khác mời làm thực tập / (c) Bella rủ Lina đi cùng một show ở nơi khác.
+6. **Móc Chương 7** — **Clair chốt 09/12: thư từ bên kia biển kèm vé phà.**
 7. **Chuyện Rose** (lớp phụ B): Rose là người bảo lãnh, hai mươi năm trước thua vòng cuối "vì mặc thứ giám khảo muốn". Giữ?
 8. **Bella vào danh bạ, có tim** (nhánh A, C ngay; B khi gặp lại). Giữ?
 9. **Fashion Week trước khi xong chương**: Chủ nhật đầu ở cấp 6 nếu chưa chuẩn bị xong thì sảnh chỉ xem, chưa cho đấu vòng thường (để vòng đầu tiên của Lina là vòng truyện). Hay để đấu thường song song?
