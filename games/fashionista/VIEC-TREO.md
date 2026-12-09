@@ -6,6 +6,7 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+- [ ] **09/12 (C6.3 phần 3): Bella chưa có tim, chưa vào danh bạ.** Bản chốt Chương 6 điểm 8 cho Bella có tim (nhánh A, C vào danh bạ ngay; B khi gặp lại). Bella đang là đối thủ, cần dựng thành NPC có độ thân (chỗ đứng, lịch giờ, thoại thường). Cờ nhánh đã ghi sẵn: `c6A` / `c6B` / `c6C`. Chưa bàn.
 - [ ] **09/12 (Clair): việc ngày chạm mọi cơ chế + chuyển chapter rõ ràng + NPC không chen thoại.** Chờ Clair duyệt (ảnh ở thư mục dự án `fashionista/nhiem-vu-ngay-moi/`).
   - Việc ngày 2 → **4 việc/ngày** (`DAILY_N`, số tạm). Kho thêm: mua ở **từng tiệm** (9 tiệm, theo cấp mở khu), sạp Wren, quầy nước ép Coral (từ cấp 4), ăn/uống món trong túi, gieo hạt, hái hoa, đi làm ca hôm nay / nhận ca cho mai, đấu giá, gacha viên nang (từ cấp 5), gacha Maison Pearl (chỉ ngày mở), đêm diễn Neon, tặng quà. Chỉ bốc việc làm được hôm đó (`dailyOk` trong `index.html`). Bốc theo nhóm trước rồi mới bốc việc trong nhóm; ca làm hôm nay và ngày máy đặc biệt mở thì luôn có (`prio`). Việc cũ `dBuy` nghỉ (`retired`). Thưởng số tạm.
   - Chuyển chapter: chọn **"sang hôm sau mới bắt đầu"** (không ép Lina về ngủ). Việc chính chapter mới vốn đã chờ tới hôm sau từ 08/12; thêm: bảng Lên cấp ghi "Sáng mai mới vào Chapter n", dòng nhắc + app Nhiệm vụ có thẻ Chapter n (chờ sáng mai, hoặc còn thiếu bao nhiêu follower). Clair muốn đổi sang ép về ngủ thì nói.
@@ -313,6 +314,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 09/12 · **C6.3 Phần 3 (Đoạn 7–9, hết Chương 6), Clair duyệt (luật vòng truyện bản nhẹ, câu TẠM ok hết), đã gộp vào `main`.** Chi tiết + chỗ lệch so với bản chốt (luật cấm đồ tiệm/nhãn/gacha chưa làm được, Bella chưa có tim/danh bạ) ở dòng C6.3 trong `LO-TRINH.md`. Kiểm: `kiem-chuyen` 253 đúng; các máy kiểm khác như `main`; Playwright chạy trọn ba nhánh A/B/C (thua rồi đấu lại, tới bảng Hết Chapter 6, giải sáng thứ Hai), không lỗi trang. Chưa thử máy thật. Còn treo: Bella chưa có tim/danh bạ (cần dựng Bella thành NPC); nhạc mở đầu/cảnh kết Chương 6.
 - 09/12 · **C6.3 Phần 2 (Đoạn 4–6 Chương 6), commit ở máy nhánh `claude/project-thread-w4x1mn`, chưa đẩy, chờ Clair duyệt ảnh** (thư mục dự án `fashionista/chapter-6-phan-2/`). Chi tiết + bàn giao Phần 3 ở dòng C6.3 trong `LO-TRINH.md`. Kiểm: `kiem-chuyen` 235 đúng; `kiem-gio` y như `main`; Playwright chạy trọn Đoạn 4–6 hai nhánh (Việt chưa có nhà, Anh có Maple House), không lỗi trang. Chưa thử máy thật. Phiên sau: Phần 3 (Đoạn 7–9).
 - 09/12 · **C6.3 bước 3 Phần 1 (Đoạn 1–3 Chương 6), nhánh `claude/c6-3-phan-1`, Clair duyệt, đã gộp vào `main`.** Chi tiết + bàn giao Phần 2 ở dòng C6.3 trong `LO-TRINH.md`. Kiểm: máy kiểm chuyện 211 đúng; `kiem-gio.mjs` y như `main` (ca Dreamy 85 món sai có sẵn); Playwright chạy trọn Đoạn 1–3 cả hai nhánh có / chưa có Maple House, không lỗi trang. Chưa thử máy thật. Phiên sau: Phần 2 (Đoạn 4–6).
 - 09/12 · **Cân lại mốc follower lên cấp** (Clair: "lên cấp 2, 3 dễ quá, lên cấp 4, 5 khó quá"). Mốc 500 / 2.000 / 6.000 / 15.000 / 40.000 → **800 / 3.000 / 7.000 / 14.000 / 30.000** (`LEVELS` ở `song/mang.js`). Lý do: đầu game follower cố định (nhiệm vụ chính ~300/chapter, nhiệm vụ ngày, chụp Kai, thắng đối thủ) đã đủ vượt mốc thấp, còn về sau chỉ đăng bài kéo nên khoảng 9.000 và 25.000 quá dài. Mô phỏng (đăng bài mỗi ngày, bắt trend nửa số ngày, 2 nhiệm vụ ngày, chụp Kai 2 sao) chỉ tính follower, số ngày ở cấp 1→5: cũ 2 · 3 · 4 · 5 · 6 (đồ yếu 2 · 3 · 5 · 5 · 9), mới 3 · 3 · 4 · 4 · 4 (đồ yếu 3 · 4 · 4 · 4 · 6). Chapter vẫn chặn lên cấp như cũ. **Ván cũ không tụt cấp:** ván đã lên cấp theo mốc cũ thì lúc mở game follower được nâng lên mốc mới của cấp đó (ví dụ cấp 2 có 600 → 800). Số là Claude đặt, chờ Clair chơi thử; muốn chỉnh thì sửa 5 số trong `LEVELS`. Máy kiểm `kiem-gio.mjs` đạt hết trừ ca Dreamy 85 món có từ trước.
@@ -555,6 +557,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Đã bác
 
+- 09/12 · Ghi nguồn từng món (mua tiệm / nhãn / gacha) để cấm trong vòng truyện Chương 6: Clair chọn giữ luật nhẹ (chỉ ép ≥ 3 món bộ sưu tập + đầm Hải Đăng vòng cuối).
 - 07/12 · Nông trại trong Fashionista (lấy từ Sunny Farm, khu ngoại ô, việc làm thêm ở nông trại): Clair chọn vườn hoa ở nhà thay, bỏ nông trại.
 - 07/12 · Giữ giá Maple House 1.500 xu: Clair đổi 4.500 để mua nhà là mục tiêu dài hạn.
 - 07/12 · Vườn chờ Willow tặng hạt ở Chapter 3: Clair chọn hạt bán ở Lumi Home, có nhà là trồng được.

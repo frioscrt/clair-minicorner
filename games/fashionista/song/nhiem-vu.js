@@ -496,9 +496,16 @@ export const MAIN = [
     steps: [
       { on: "sixth", aim: { room6: true, board: true } },
     ] },
-  // Chỗ giữ cho phần 3 (Chủ nhật Fashion Week, cảnh kết). Không bao giờ nhận được, nên Chapter 6 chưa xong;
-  // Lina vẫn ở cấp 6 (cấp cuối) nên không có chuyện ván tự tính xong. Phần 3 dời việc này xuống cuối.
-  { id: "c6Wip", kind: "main", lv: 6, reward: { coins: 0, fans: 0 }, when: { flag: "c6Part3" }, steps: [{ on: "never" }] },
+  // ---------- C6.3 phần 3 (09/12): Đoạn 7–9, hết Chương 6 ----------
+  // Đoạn 7: Chủ nhật đầu tiên sau món thứ sáu (sáng đó cả bọn nhắn: TRIGGERS c6Sun). Vào sảnh Fashion Week, cửa BACKSTAGE (12:00–22:00):
+  //   ba vòng truyện cố định Sienna → Shika → Bella, đề "Made in Port Lumi" (song/tuan-le.js STORY6, storyLookWhy). Trước vòng một chị Suri
+  //   làm tóc (cảnh c6Suri + chọn kiểu tóc). Đoạn 8: thắng vòng hai thì cảnh cánh gà, Lina chọn A/B/C (index.html tear6*; cờ c6A/c6B/c6C,
+  //   được/mất ở chuyen.js C6_PICK). Thua vòng nào thì Chủ nhật sau đấu lại cả ba vòng (Vivi nhắn), lựa chọn không hỏi lại.
+  //   Đoạn 9: thắng vòng cuối → thoại trên sàn diễn → cảnh kết (playEnding6) → bậc thềm + thư phà → báo xong bước (cờ c6Win) → bảng Hết Chapter 6.
+  { id: "c6Fw", kind: "main", lv: 6, reward: { coins: 150, fans: 100 },
+    steps: [
+      { on: "fw6", aim: { place: "fwhall", x: 128 } },
+    ] },
 ];
 // bước đang làm (main hoặc việc phụ) chờ chạm NPC này: { quest, step } | null. Game dùng để vẽ "!" và bỏ câu chào thường (quiet).
 export function talkStep(q, npc) {
