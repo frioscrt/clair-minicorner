@@ -158,7 +158,7 @@ function play2(loseFirst, pick, monday) {
 {
   const q0 = Q.defaultQuests();
   eq("09/12: không bước nào còn cảnh có NPC nói ngay lúc vừa tới (go + after mà câu đầu không phải Lina)",
-    Q.MAIN.flatMap((m) => m.steps.filter((x) => x.on === "go" && x.after).map((x) => x.after)).sort(), ["c2Market", "c2WrenIn", "c4Glass", "c5Neon"]);
+    Q.MAIN.flatMap((m) => m.steps.filter((x) => x.on === "go" && x.after).map((x) => x.after)).sort(), ["c2Market", "c2WrenIn", "c4Glass", "c5Neon", "c6Square"]);   // c6Square: Lina nghĩ lúc tới quảng trường (C6.3)
   eq("09/12: giám khảo cổ vũ trước trận Coco, Hazel nói trước phiên đấu giá (pre)",
     [Q.preScene({ ...q0, cur: { id: "c1Coco", step: 1, n: 0 } }, "duel"), Q.preScene({ ...q0, cur: { id: "c1Coco", step: 0, n: 0 } }, "duel"), Q.preScene({ ...q0, cur: { id: "c2Auction", step: 1, n: 0 } }, "auction")], ["c1Judges", null, "c2AuHall"]);
   eq("09/12: Hazel có \"!\" ở bước gặp Wren (quiet), Rose ở bước Chapter 1; người khác thì không",
@@ -548,6 +548,41 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("C5.3 p3: được/mất (số tạm): A nhiều follower + xu, B ít follower không xu, Fubuki giận; C có follower, Roxy thân",
     [S.C5_PICK.c5A.fans > S.C5_PICK.c5C.fans && S.C5_PICK.c5C.fans > S.C5_PICK.c5B.fans, S.C5_PICK.c5B.coins, S.C5_PICK.c5B.hearts.audrey, S.C5_PICK.c5C.hearts.roxy], [true, 0, -1, 1]);
   eq("C5.3 p2: ván đang dừng sau Đoạn 3 (bản phần 1) nạp lại thì đi tiếp Lumi Curl", Q.nextMain(Q.cleanQuests(end), 5, okD({ op5: 1 }, end.done))?.id, "c5Curl");
+}
+// ---------- C6.3 phần 1 (09/12): Đoạn 1–3 Chapter 6 ----------
+{
+  const c6 = Q.MAIN.filter((m) => m.lv === 6).map((m) => m.id);
+  eq("C6.3: thứ tự việc Chapter 6 phần 1, chỗ giữ cho phần 2 ở cuối", c6, ["c6Letter", "c6Square", "c6Board", "c6Wip"]);
+  eq("C6.3: tin Mira có mã (thêm ở cuối, mã cũ không đổi), Lina đáp một câu ở khung chat Mira",
+    [S.CONVOS.c6Mira.lines.every(([, m]) => S.msgNo(m) > S.msgNo("c5x1")), S.CONVOS.c6Mira.with, S.CONVOS.c6Mira.lines.filter(([w]) => w === "me").length], [true, "mira", 1]);
+  const ctx = (o) => ({ ...base({ lv: 6 }), ...o });
+  const st = (g) => ({ ...S.defaultStory(), g });
+  const due = (o) => S.dueTriggers(o.story || S.defaultStory(), ctx(o)).map((t) => t.id).filter((id) => id.startsWith("c6"));
+  eq("C6.3: chưa đọc thư thì Mira chưa nhắn", due({}), []);
+  eq("C6.3: đọc thư xong (cờ c6Read) thì Mira nhắn, một lần", [due({ story: st({ c6Read: 20 }) }), due({ story: st({ c6Read: 20, t_c6Mira: 20 }) })], [["c6Mira"], []]);
+  let q = { ...Q.defaultQuests(), done: Q.MAIN.filter((m) => m.lv < 6).map((m) => m.id) };
+  const ok6 = (flags) => (w) => S.check(w, ctx({ story: st(flags) }));
+  eq("C6.3: chưa chiếu cảnh mở đầu (op6) thì chưa có việc", Q.nextMain(q, 6, ok6({}))?.id ?? null, null);
+  eq("C6.3: có op6 thì nghĩ ra c6Letter", Q.nextMain(q, 6, ok6({ op6: 1 }))?.id, "c6Letter");
+  let r = Q.report({ ...q, cur: { id: "c6Letter", step: 0, n: 0 } }, { type: "go", place: "fweek" }, 20);
+  eq("C6.3: chưa mở thư mà tới quảng trường thì chưa tính", r.moved, false);
+  r = Q.report(r.q, { type: "letter" }, 20);
+  eq("C6.3: mở thư xong thì chờ tin Mira", [r.moved, r.q.cur.step], [true, 1]);
+  r = Q.report(r.q, { type: "msg", id: "c6Mira" }, 20);
+  eq("C6.3: đáp Mira xong thì Mira tới cửa (cảnh c6MiraDoor)", r.scenes, ["c6MiraDoor"]);
+  r = Q.report(r.q, { type: "go", place: "fweek" }, 20);
+  eq("C6.3: tới quảng trường thì xong Đoạn 1, Lina nghĩ (cảnh c6Square)", [r.q.done.includes("c6Letter"), r.scenes], [true, ["c6Square"]]);
+  q = { ...r.q, cur: { id: "c6Square", step: 0, n: 0 } };
+  eq("C6.3: gặp Bella trước Vivi không tính", Q.report(q, { type: "bella" }, 20).moved, false);
+  r = Q.report(Q.report(q, { type: "vivi" }, 20).q, { type: "bella" }, 20);
+  eq("C6.3: Vivi rồi Bella thì xong Đoạn 2", [r.q.done.includes("c6Square"), Q.nextMain(r.q, 6, ok6({ op6: 1 }))?.id], [true, "c6Board"]);
+  q = { ...r.q, cur: { id: "c6Board", step: 0, n: 0 } };
+  eq("C6.3: chạm bảng ghim trước khi vào phòng may không tính", Q.report(q, { type: "pinboard" }, 20).moved, false);
+  r = Q.report(Q.report(q, { type: "go", place: "sewing" }, 20).q, { type: "pinboard" }, 20);
+  eq("C6.3: vào phòng may, ngồi trước bảng ghim thì xong Đoạn 3", r.q.done.includes("c6Board"), true);
+  eq("(cố ý sai) C6.3: chạm bảng ghim là xong luôn, không cần vào phòng may", Q.report(q, { type: "pinboard" }, 20).q.done.includes("c6Board"), true, true);
+  eq("C6.3: chỗ giữ c6Wip không nhận được, Chapter 6 chưa xong", [Q.nextMain(r.q, 6, ok6({ op6: 1 }))?.id ?? null, Q.mainsDone(r.q, 6)], [null, false]);
+  eq("C6.3: Vivi / Bella đứng trong giờ quảng trường (9:00–20:00)", [Q.C6_SQ_FROM, Q.C6_SQ_TO], [9 * 60, 20 * 60]);
 }
 eq("(cố ý sai) thua ngày 1 mà không cần đấu lại", L.q.done.includes("c1Rematch"), false, true);
 console.log(`\n${ok} ca đúng, ${bad} ca sai. ${caught ? "Ca cố ý sai bị bắt đúng." : "MÁY KIỂM HỎNG: không bắt được ca cố ý sai."}`);

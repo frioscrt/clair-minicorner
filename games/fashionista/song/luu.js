@@ -120,7 +120,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withGacha(out, extra.gacha);
   withCapsule(out, extra.capsule);
   if (extra.moveKit) out.moveKit = true;   // 09/12: người chơi đã chọn set Comfy Move (bo-di-chuyen.js) ít nhất một lần, hiện nút đổi lại
-  if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
+  if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;
 }
 
@@ -167,7 +167,7 @@ export function readSave(d) {
   withGacha(out, d.v >= 12 ? d.gacha : null);
   withCapsule(out, d.v >= 12 ? d.capsule : null);
   if (d.moveKit === true) out.moveKit = true;   // chỉ ghi khi có, để ván cũ đọc ra y như trước (kiem-gio.mjs)
-  if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
+  if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;
 }
 

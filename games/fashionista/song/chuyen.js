@@ -166,6 +166,8 @@ export const STORY_MSGS = [
   "c5s1", "c5s2", "c5s3", "c5s4",
   // Chapter 5 Đoạn 7 (Fubuki nhắn ba việc · tối trước đêm đối đầu Nova nhắn) · Đoạn 8 (chị Suri nhắn sau khi Lina làm tóc · nhánh C Vex nhắn)
   "c5p1", "c5p2", "c5p3", "c5p4", "c5n1", "c5n2", "c5u1", "c5u2", "c5x1",
+  // Chapter 6 Đoạn 1 (đọc thư dấu vàng xong thì Mira nhắn)
+  "c6m1", "c6m2", "c6mMe", "c6m3", "c6m4",
 ];
 export const msgNo = (id) => STORY_MSGS.indexOf(id);
 export const msgId = (n) => STORY_MSGS[n] || null;
@@ -222,6 +224,8 @@ export const CONVOS = {
   // Đoạn 8: Lina làm tóc xong thì chị Suri nhắn (index.html battleHair) · nhánh C: Vex nhắn (index.html c5Choice)
   c5SuriHair: { with: "suri", lines: [["suri", "c5u1"], ["suri", "c5u2"]] },
   c5VexC: { with: "vex", lines: [["vex", "c5x1"]] },
+  // C6.3 phần 1. Chapter 6 Đoạn 1: đọc thư dấu vàng xong thì Mira nhắn (TRIGGERS c6Mira); Lina đáp xong thì Mira tới cửa (cảnh c6MiraDoor)
+  c6Mira: { with: "mira", lines: [["mira", "c6m1"], ["mira", "c6m2"], ["me", "c6mMe"], ["mira", "c6m3"], ["mira", "c6m4"]] },
 };
 // L.2 chuyện đời thường: cuộc nhắn của thẻ tin nhắn (song/doi-thuong.js), tin kiểu "life" (không chiếm số thứ tự STORY_MSGS)
 Object.assign(CONVOS, LIFE_CONVOS);
@@ -315,6 +319,8 @@ export const TRIGGERS = [
   { id: "c5Sound", when: { done: ["c5Duel", "c5Shift"], flag: "beat_nova", notChapter: 5 }, convo: "c5Sound" },
   // Chapter 5 Đoạn 7: thử âm thanh xong (cùng tối) Fubuki nhắn ba việc · tối hôm sau (từ 19:00, trước đêm đối đầu) Nova nhắn
   { id: "c5Prep", when: { done: "c5Sound", notChapter: 5 }, convo: "c5Prep" },
+  // Chapter 6 Đoạn 1: Lina đọc thư dấu vàng xong (cờ c6Read, index.html letterDone) thì Mira nhắn
+  { id: "c6Mira", when: { flag: "c6Read", notChapter: 6 }, convo: "c6Mira" },
   { id: "c5NovaEve", when: { done: "c5Sound", dayAfter: "convo_c5Prep", after: 19 * 60, notDone: "c5Battle", notChapter: 5 }, convo: "c5NovaEve" },
 ];
 export const dueTriggers = (s, ctx) => TRIGGERS.filter((t) => !flag(s, "t_" + t.id) && check(t.when, ctx));

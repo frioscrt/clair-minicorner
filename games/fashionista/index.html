@@ -90,6 +90,29 @@ button:disabled{opacity:.45;cursor:default}
 #sheet[data-reason=lookbook] .ttl{--f:#ff6fae;color:#fff;left:50%;transform:translateX(-50%);top:-2px;white-space:nowrap}
 #sheet[data-reason=lookbook] canvas.lookbook{display:block;width:100%;height:auto;max-height:62dvh;object-fit:contain;image-rendering:pixelated;border-radius:6px}
 #sheet[data-reason=lookbook] .lb-tap{margin:6px 0 0;text-align:center;color:#c9b6ff;font-size:13px}
+/* C6.3: tấm thư dấu vàng (Chapter 6 Đoạn 1) · bảng ghim bộ sưu tập (Đoạn 3) */
+#sheet[data-reason=letter] .card{max-width:520px;background:transparent;border:0;box-shadow:none;padding:18px 8px 6px;cursor:pointer}
+#sheet[data-reason=letter] .card::before{display:none}
+.lt-paper{position:relative;background:#fff8e8;border:3px solid #d9b46a;border-radius:6px;padding:34px 22px 18px;box-shadow:inset 0 0 0 3px #fff8e8,inset 0 0 0 5px #f0dca8,0 6px 0 rgba(90,60,30,.3);color:#4a3a4a}
+.lt-seal{position:absolute;left:50%;top:-18px;transform:translateX(-50%);width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe08a,#e9b949 55%,#b8862e);border:2px solid #a0702a;color:#fff6d8;font-size:18px;line-height:34px;text-align:center;box-shadow:0 3px 0 rgba(90,60,30,.35)}
+.lt-h{margin:0 0 14px;text-align:center;color:#b8862e;font-size:16px;letter-spacing:.5px;font-weight:bold;border-bottom:2px dotted #e6cf98;padding-bottom:8px}
+.lt-l{margin:0 0 10px;font-size:15px;line-height:1.45;opacity:0;animation:ltIn .7s ease forwards}
+.lt-sign{display:flex;align-items:center;gap:8px;margin-top:14px;color:#7a6a7a}
+.lt-ink{width:90px;height:26px;filter:blur(1.1px);opacity:.85}
+@keyframes ltIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.lt-tap{margin:10px 0 0;text-align:center;color:#a08a9a;font-size:12px}
+#sheet[data-reason=pinboard] .card{max-width:640px;background:#c99a66;border:6px solid #8f5f3c;border-radius:10px;padding:44px 14px 10px;box-shadow:inset 0 0 0 3px #b8885a,0 6px 0 rgba(90,50,30,.35);cursor:pointer}
+#sheet[data-reason=pinboard] .card::before{display:none}
+#sheet[data-reason=pinboard] .ttl{left:50%;transform:translateX(-50%);top:-2px;white-space:nowrap}
+#sheet[data-reason=pinboard] .lt-tap{color:#fff6ea;text-shadow:0 1px 0 rgba(90,50,30,.5)}
+.pin-cork{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:repeating-radial-gradient(circle at 20% 30%,#d8aa74 0 2px,#cf9f68 2px 5px);border-radius:6px;padding:14px}
+.pin-card{position:relative;background:#fff8ec;border-radius:3px;padding:16px 6px 8px;text-align:center;transform:rotate(var(--r));box-shadow:0 3px 0 rgba(90,50,30,.3)}
+.pin-card b{display:block;font-size:12px;color:#8a5a6a;letter-spacing:.3px}
+.pin-sk{height:72px;margin-bottom:6px;border:2px dashed #e6c9d2;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#e0708f;font-weight:bold}
+.pin-card.q{background:#fff0f6}
+.pin-tack{position:absolute;left:50%;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#ff6f9e;box-shadow:inset -2px -2px 0 #c94a76}
+@media (max-width:520px){.pin-cork{grid-template-columns:repeat(2,1fr)}.pin-sk{height:52px}}
+@media (max-height:480px){.pin-sk{height:34px;font-size:26px}.pin-cork{gap:8px;padding:10px}#sheet[data-reason=pinboard] .card{padding-top:38px}.lt-paper{padding-top:26px}.lt-l{margin-bottom:6px}}
 #sheet[data-reason=capsule] .ttl{--f:#ff6fae;color:#fff;left:50%;transform:translateX(-50%);top:-2px;font-size:24px;padding:6px 24px;border-color:#a0306a;white-space:nowrap;box-shadow:inset 0 0 0 2px #ffc2d9}
 #sheet[data-reason=capsule] .ga-x{--f:#fff0f6;color:#a0306a;border-color:#a0306a}
 .cp2{display:flex;gap:10px;align-items:center}
@@ -768,7 +791,7 @@ import "./song/chu-ket-6.js";   // 09/12 C6.2 phiên B: chữ cảnh kết Chapt
 import { drawEnding6, lineAt as endLineAt6, T_END as T_END6, warmEnding6 } from "./song/ket-6.js";   // 09/12 C6.2 phiên B (chưa nối vào chuỗi, Đoạn 9 thuộc C6.3)
 import { drawOpening2, lineAt as lineAt2, T_TITLE as T_TITLE2, T_STOP as T_STOP2, warmOpening2 } from "./song/mo-dau-2.js";
 import { drawOpening3, lineAt as lineAt3, T_TITLE as T_TITLE3, T_STOP as T_STOP3, warmOpening3, juiceBack, juiceFront, coralApron } from "./song/mo-dau-3.js";   // 08/12 C3.2   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
-import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily } from "./song/nhiem-vu.js";
+import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily, C6_VIVI_X, C6_BELLA_X, C6_SQ_FROM, C6_SQ_TO } from "./song/nhiem-vu.js";
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
 import "./song/chu-sap-vai.js";   // L.5: chữ sạp vải Wren + Đoạn 9 (nạp sau chu-chapter-2)
@@ -781,6 +804,7 @@ import "./song/chu-chapter-3.js";   // C3.3: chữ Chapter 3 + quầy nước é
 import "./song/chu-nho-mua.js";   // 5.4: chữ lời nhờ mua giùm
 import "./song/chu-chapter-4.js";   // C4.3: chữ Chapter 4 "Fine Print" (nạp sau chu-chapter-3)
 import "./song/chu-chapter-5.js";   // C5.3: chữ Chapter 5 "Center Stage" (nạp sau chu-chapter-4)
+import "./song/chu-chapter-6.js";   // C6.3: chữ Chapter 6 "Signature" (nạp sau chu-chapter-5)
 import "./song/chu-doi-song.js";   // L.6: sinh nhật, quan hệ NPC, tên chỗ đứng (nạp sau chu-chapter-3)
 import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song)
 import "./song/chu-gacha.js";
@@ -1079,7 +1103,7 @@ function talkBubble(g, sx, y, now, bang) {
   g.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) g.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
 }
 // NPC này có bước truyện đang chờ Lina chạm (bước "talk" của việc chính / việc phụ)
-const storyWaits = (id) => !!talkStep(quests, id);
+const storyWaits = (id) => !!talkStep(quests, id) || (id === "rose" && roseLends());   // C6.3: Rose có chuyện (cho mượn phòng may)
 // ---- Chapter 2 Đoạn 4 (09/12): Margaret đứng chờ trên phố Vintage Market, chạm mới nói (trước đây vừa ra phố là nói luôn) ----
 const margHere = () => place === "vmarket" && quests.cur?.id === "c2Margaret";
 let margFoot = [null, 0];
@@ -1153,6 +1177,7 @@ function prePlay(type, then) {
 function startTalk(id, noGift = false) {
   const npc = npcById(id), w = whereIs(npc, clock.t), gu = guestAt(quests, place);
   if (!w && gu?.npc !== id) { toast(tr("npcGone", { name: npc.name })); return; }
+  if (id === "rose" && roseLends()) { roseLend(); return; }   // C6.3 Đoạn 3: Madame Rose cho mượn phòng may sau tiệm
   if (talkStep(quests, id)?.step.quiet) { qEvent({ type: "talk", npc: id, place }); return; }   // 09/12: chạm người có chuyện thì vào thẳng cảnh (cảnh after của bước)
   if (!noGift && lifeTalk(id)) return;   // L.2: thẻ chuyện đời thường hiện khi chạm người này
   if (!noGift && favorHere(id)) { offerFavor(id); return; }   // 5.4: đang cầm món người ta nhờ mua
@@ -1223,6 +1248,7 @@ function drawRoom() {
   drawLive(rg, home, ox, min);
   if (deco) { drawDecoMarks(performance.now()); drawLamp(rg, home, ox, drawLight(rg, RW, ox, min, se) || 0); return; }
   drawGuest(performance.now());
+  if (letterStep()) drawEnvelope(ox + SPOTS.door.x1 - 6, performance.now());   // C6.3 Đoạn 1: phong thư dấu vàng dưới khe cửa
   const [sp, bob] = linaPose();
   const lx = Math.round(ox + lina.x - sp.width / 2), ly = B + 2 - lina.foot - bob;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(ox + lina.x, B + 2, 15, 3, 0, 0, 7); rg.fill();
@@ -1405,6 +1431,93 @@ function drawNova(g, now) {
   if (skate) { g.fillStyle = "#ffd86b"; for (const dx of [-7, -3, 2, 6]) g.fillRect(Math.round(sx + dx), B, 2, 2); }   // bánh patin dưới đế
 }
 function novaTap() { if (novaHere()) playScene("c5Nova", () => qEvent({ type: "nova" })); }
+// ---- C6.3 phần 1, Chapter 6 Đoạn 1–3 (cot-truyen/nhap-chapter-6.md) ----
+const c6At = (id, step) => quests.cur?.id === id && quests.cur.step === step;
+// Đoạn 1: phong thư dấu sáp vàng nằm dưới khe cửa (căn hộ, hoặc Maple House) cho tới khi Lina mở
+const letterStep = () => c6At("c6Letter", 0);
+function drawEnvelope(x, now) {   // x = mép trái phong thư trên màn; nằm trên sàn, dấu sáp vàng nháy nhẹ
+  const y = B - 5, x0 = Math.round(x);
+  rg.fillStyle = "rgba(60,30,20,.22)"; rg.fillRect(x0 + 1, y + 6, 14, 2);
+  rg.fillStyle = "#8a6a4a"; rg.fillRect(x0 - 1, y - 1, 16, 9);
+  rg.fillStyle = "#fff6e0"; rg.fillRect(x0, y, 14, 7);
+  rg.fillStyle = "#e8d8b8"; rg.fillRect(x0 + 1, y + 1, 4, 1); rg.fillRect(x0 + 9, y + 1, 4, 1); rg.fillRect(x0 + 4, y + 2, 2, 1); rg.fillRect(x0 + 8, y + 2, 2, 1);
+  rg.fillStyle = Math.floor(now / 500) % 2 ? "#ffd86b" : "#e9b949"; rg.fillRect(x0 + 5, y + 2, 4, 4); rg.fillStyle = "#b8862e"; rg.fillRect(x0 + 6, y + 3, 2, 2);
+}
+// tấm thư: khung giấy kem, dấu sáp vàng, chữ hiện từng dòng; "Chủ nhật này" đổi thành "Chủ nhật tuần sau" khi hôm nay là thứ Bảy / Chủ nhật
+function letterLines(day) { const w = tr(dateOf(day).weekday >= 5 ? "c6NextSun" : "c6ThisSun"); return tr("c6LetterBody").map((x) => x.replace("{w}", w)); }
+function openLetter() {
+  const lines = letterLines(clock.t.day), d = (i) => `style="animation-delay:${(0.5 + i * 0.9).toFixed(1)}s"`;
+  const smudge = `<svg class="lt-ink" viewBox="0 0 90 26" aria-hidden="true"><path d="M6 19 C 12 2, 20 2, 18 14 C 16 22, 26 8, 34 12 C 40 15, 44 6, 52 10 C 58 13, 62 18, 70 9 C 74 5, 80 12, 86 8" fill="none" stroke="#3a2a4a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  sheet(`<div class="lt-paper"><div class="lt-seal" aria-hidden="true">✦</div><h3 class="lt-h">${tr("c6LetterHead")}</h3>
+    ${lines.map((x, i) => `<p class="lt-l" ${d(i)}>${x}</p>`).join("")}
+    <p class="lt-l lt-sign" ${d(lines.length)}>${tr("c6Sign")} ${smudge}</p><p class="lt-tap">${tr("c6LetterTap")}</p></div>`, "letter");
+  sfx("page"); react("surprised", 2500);
+  const t0 = performance.now();
+  lookThen = letterDone;
+  $("sheetCard").onclick = () => { if (performance.now() - t0 >= 1500) closeSheet(); };
+}
+// gấp thư: Lina nghĩ (cảnh c6Letter) rồi mới tính xong bước; cờ c6Read mở tin Mira (TRIGGERS c6Mira)
+function letterDone() { playScene("c6Letter", () => { story = setFlag(story, "c6Read", clock.t.day); persist(); qEvent({ type: "letter" }); }); }
+// Đoạn 2: Vivi cạnh quầy vé, Bella trước PHOTO WALL trong bước c6Square, C6_SQ_FROM–C6_SQ_TO. Chạm người: cảnh rồi mới báo xong bước
+const sqLive = () => place === "fweek" && quests.cur?.id === "c6Square" && clock.t.min >= C6_SQ_FROM && clock.t.min < C6_SQ_TO;
+function drawSquare6(now) {
+  if (!sqLive()) return;
+  const step = quests.cur.step;
+  for (const [id, x, k, bang] of [["bella", C6_BELLA_X, 700, step === 1], ["vivi", C6_VIVI_X, 0, step === 0]]) {
+    const sx = x - cam; if (sx < -50 || sx > RW + 50) continue;
+    const c = rivalSprite(rivalById(id)), foot = footOf(c), bob = Math.floor((now + k) / 900) % 2;
+    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(sx, B + 2, 14, 3, 0, 0, 7); rg.fill();
+    rg.drawImage(c, Math.round(sx - c.width / 2), B + 2 - foot - bob);
+    if (id === "vivi") {   // bảng kẹp ghi chép ôm trước ngực
+      const bx = Math.round(sx - 12), by = B + 2 - foot - bob + 40;
+      rg.fillStyle = "#8f5f3c"; rg.fillRect(bx, by, 9, 12); rg.fillStyle = "#fff6ea"; rg.fillRect(bx + 1, by + 2, 7, 9);
+      rg.fillStyle = "#b9a8c8"; rg.fillRect(bx + 2, by + 4, 5, 1); rg.fillRect(bx + 2, by + 6, 5, 1); rg.fillRect(bx + 2, by + 8, 3, 1);
+      rg.fillStyle = "#c9a43a"; rg.fillRect(bx + 3, by, 3, 2);
+    }
+    if (bang) talkBubble(rg, sx, B + 2 - foot, now, true);
+  }
+}
+function sq6Tap(k) {   // true = đã xử lý chạm này
+  const who = k === "vivi" || k === "fwtickets" ? "vivi" : k === "bella" || k === "fwphoto" ? "bella" : null;
+  if (!who || quests.cur?.id !== "c6Square") return false;
+  if (!sqLive()) { if (k === "vivi" || k === "bella") return true; toast(tr("c6SqAway")); react("curious"); return true; }
+  const step = quests.cur.step;
+  if (who === "vivi" && step === 0) { playScene("c6Vivi", () => qEvent({ type: "vivi" })); return true; }
+  if (who === "bella" && step === 1) { playScene("c6Bella", () => qEvent({ type: "bella" })); return true; }
+  if (who === "bella") { toast(tr("c6BellaWait")); react("curious"); return true; }
+  return k === "vivi";   // Vivi đã nói xong: chạm quầy vé thì như thường
+}
+// Đoạn 3: chưa có Maple House thì Madame Rose cho mượn phòng may sau Lumi Boutique tới hết chương (Clair chốt điểm 3a). Cửa rèm sau quầy.
+const roseLends = () => c6At("c6Board", 0) && !house.bought && !flag(story, "c6Room");
+const roomBorrowed = () => !house.bought && !!flag(story, "c6Room") && !chapterDone(6);
+const BACKROOM = [874, 898];   // cửa rèm phòng may, sát tường phải sau quầy Lumi Boutique (toạ độ trong tiệm)
+function roseLend() { playScene("c6Rose", () => { story = setFlag(story, "c6Room", clock.t.day); persist(); moveTo("sewing", SEW_IN, tr("c6RoomT")); }); }
+function drawBackroom(now) {
+  const x = BACKROOM[0] - cam, w = BACKROOM[1] - BACKROOM[0], top = B - 118; if (x > RW || x + w < 0) return;
+  rg.fillStyle = "#8f5f3c"; rg.fillRect(x - 2, top - 3, w + 4, B - top + 3);
+  rg.fillStyle = "#5a3a4a"; rg.fillRect(x, top, w, B - top);
+  rg.fillStyle = "#c9a43a"; rg.fillRect(x - 3, top - 2, w + 6, 2);
+  for (let i = 0; i < w; i += 4) { rg.fillStyle = i % 8 ? "#ff9fb8" : "#e0708f"; rg.fillRect(x + i, top, Math.min(4, w - i), B - top - 6 + (i % 8 ? 0 : 2)); }
+  rg.fillStyle = "#fff6ea"; rg.fillRect(x + 6, top + 18, w - 12, 9); rg.fillStyle = "#e0708f"; rg.fillRect(x + 9, top + 21, w - 18, 3);   // biển nhỏ: kéo may
+}
+// bảng ghim: năm ô tên khu + ô "?" (phần 2 ghim từng món vào ô)
+function openPinboard(then) {
+  const Z = tr("c6PinZones");
+  sheet(`<div class="ttl px">${tr("c6PinT")}</div><div class="pin-cork">${Z.map((z, i) => `<div class="pin-card${i === 5 ? " q" : ""}" style="--r:${[-2, 1.5, -1, 2, -1.5, 1][i]}deg"><i class="pin-tack"></i><div class="pin-sk">${i === 5 ? "?" : ""}</div><b class="px">${z}</b></div>`).join("")}</div><p class="lt-tap">${tr("c6PinNote")} · ${tr("c6PinTap")}</p>`, "pinboard");
+  sfx("page");
+  const t0 = performance.now();
+  lookThen = then || null;
+  $("sheetCard").onclick = () => { if (performance.now() - t0 >= 1200) closeSheet(); };
+}
+// ngồi trước bảng ghim: màn mờ, đồng hồ nhích 2 giờ, Lina nghĩ, rồi bảng ghim trống hiện ra
+function boardSit() {
+  const f = $("fade"); f.textContent = tr("c6Hours"); f.classList.add("on"); clock.hold("move");
+  setTimeout(() => {
+    clock.set({ day: clock.t.day, min: Math.min(clock.t.min + 120, 24 * 60 - 1) }); persist(); showClock(); tintWrap();
+    f.classList.remove("on"); clock.release("move"); react("curious", 3000);
+    playScene("c6Board", () => openPinboard(() => qEvent({ type: "pinboard" })));
+  }, 1600);
+}
 // ---- C5.3 phần 2, Chapter 5 Đoạn 6: buổi thử âm thanh ở sân khấu Neon (từ tối hôm sau tin Roxy, 20:00–23:00; lỡ thì tối nào cũng được) ----
 // Vex đứng giữa sân khấu, Fubuki đứng dưới mé trái; Roxy ở bàn DJ theo lịch thường. Chạm sân khấu / Roxy: cảnh c5Vex rồi mới báo xong.
 const VEX_X = 1118, FUBUKI_X = 1074;   // Vex lệch trái giữa sân khấu để kim cương chỉ đường (x 1156) không che mặt
@@ -1695,6 +1808,7 @@ function drawFweekView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(fwLayer, -cam, 0);
   drawFwChamp(rg, cam, champInfo());
+  drawSquare6(now);   // C6.3 Đoạn 2: Vivi, Bella
   drawLinaHere();
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawFweekLight(rg, cam, RW, min, se, isOpenFW(min));
@@ -2061,6 +2175,7 @@ function drawHouseView() {
   const hh = houseHome(home, house);
   drawLive(rg, hh, FO - cam, min);
   drawMannequins();
+  if (letterStep()) drawEnvelope(HOUSE_SPOTS.exit.x1 - 6 - cam, now);   // C6.3 Đoạn 1: phong thư dấu vàng dưới cửa Maple House
   if (deco) drawDecoMarks(now);
   else {
     const [sp, bob] = linaPose();
@@ -2209,8 +2324,9 @@ function drawBoutiqueView() {
   cam = Math.round(Math.max(0, Math.min(BTW - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(L.back, -cam, 0);
+  if (roomBorrowed()) drawBackroom(now);   // C6.3: cửa rèm phòng may Madame Rose cho mượn
   const rose = inShop(clock.t)[0];
-  if (rose) { const { c, foot } = npcSprite(rose); drawPerson(c, foot, ROSE_X, now, 300); }
+  if (rose) { const { c, foot } = npcSprite(rose); drawPerson(c, foot, ROSE_X, now, 300); if (roseLends()) talkBubble(rg, ROSE_X - cam, B - 4 - foot, now, true); }
   rg.drawImage(L.front, -cam, 0);
   if (basket.length) {   // số món trong giỏ trên quầy
     const bx = 752 - cam, by = B - 78;
@@ -2406,6 +2522,7 @@ room.addEventListener("pointerdown", (e) => {
   if (INSIDE.includes(place)) {
     if (digging) return;
     const wx = rx + cam, SP = { boutique: BT_SPOTS, homeshop: HS_SPOTS, shoeshop: SP_SPOTS, salon: SL_SPOTS, vclothes: BT_SPOTS, vshoes: SP_SPOTS, bclothes: BT_SPOTS, bshoes: SP_SPOTS, gclothes: BT_SPOTS, nclothes: BT_SPOTS }[place], lim = { boutique: BT_WALK, homeshop: HS_WALK, shoeshop: SP_WALK, salon: SL_WALK, vclothes: BT_WALK, vshoes: SP_WALK, bclothes: BT_WALK, bshoes: SP_WALK, gclothes: BT_WALK, nclothes: BT_WALK }[place];
+    if (place === "boutique" && roomBorrowed() && wx >= BACKROOM[0] - 2 && ry >= B - 120) { walkTo(lim[1], "backroom"); return; }   // C6.3: cửa rèm phòng may
     for (const [k, s] of Object.entries(SP)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(Math.min(lim[1], s.go), k); return; }
     }
@@ -2480,6 +2597,7 @@ room.addEventListener("pointerdown", (e) => {
   }
   if (place === "fweek" || place === "fwhall") {   // phiên 3.8: quảng trường + sảnh Fashion Week
     const wx = rx + cam, SP = place === "fweek" ? FW_SPOTS : FWH_SPOTS, lim = place === "fweek" ? FW_WALK : FWH_WALK;
+    if (sqLive() && ry >= 60) for (const [k, x, d] of [["vivi", C6_VIVI_X, -28], ["bella", C6_BELLA_X, 28]]) if (Math.abs(wx - x) <= 16) { walkTo(x + d, k); return; }   // C6.3: chạm Vivi / Bella
     for (const [k, s] of Object.entries(SP)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(Math.max(lim[0], Math.min(lim[1], s.go)), k); return; }
     }
@@ -2621,6 +2739,12 @@ function use(k) {
   if (pearlStep() && place === "goffice" && (k === "npc:kai" || k === "gfountain")) { pearlTap(); return; }   // C4.3 Đoạn 6: buổi chụp Maison Pearl
   if (launchStep() && place === "goffice" && (k === "lobby" || k === "npc:audrey")) { launchTap(); return; }   // C4.3 Đoạn 8: đêm ra mắt máy gacha
   if (k === "nova") { novaTap(); return; }   // C5.3 Đoạn 5: Nova thách đấu
+  if (letterStep() && ((k === "door" && place === "home") || (k === "exit" && place === "house"))) { openLetter(); return; }   // C6.3 Đoạn 1: phong thư dưới khe cửa
+  if (place === "fweek" && sq6Tap(k)) return;   // C6.3 Đoạn 2: Vivi, Bella trên quảng trường
+  if (place === "boutique" && roseLends() && k === "counter" && inShop(clock.t)[0]) { roseLend(); return; }   // C6.3 Đoạn 3: Rose cho mượn phòng may
+  if (k === "backroom") { moveTo("sewing", SEW_IN, tr("c6RoomT")); return; }   // C6.3: cửa rèm sau quầy Lumi Boutique
+  if (place === "sewing" && k === "board" && c6At("c6Board", 1)) { boardSit(); return; }   // C6.3 Đoạn 3: ngồi trước bảng ghim
+  if (place === "sewing" && k === "board" && quests.done.includes("c6Board") && !chapterDone(6)) { openPinboard(); return; }   // C6.3: bảng ghim bộ sưu tập tới hết chương
   if (battleStep() && place === "neon" && (k === "stage" || k === "npc:roxy")) { battleTap(); return; }   // C5.3 Đoạn 8: đêm đối đầu
   if (truckStep() && place === "neon" && (k === "truck" || k === "npc:roxy")) { truckTap(); return; }   // C5.3 Đoạn 9: xe đồ ăn lúc nửa đêm
   if (sideDoing("c5Gala") && place === "goffice" && k === "locker" && !boxReady(brand, clock.t.day)) { galaPickup(); return; }   // C5.3 Đoạn 7: lấy bộ Gala mượn
@@ -2685,7 +2809,7 @@ function use(k) {
   else if (k === "runway") enterRunway();
   else if (k === "rexit") moveTo("lane", LANE_SPOTS.runway.go, tr("leaveRunway"));
   else if (k === "stage") stageDoor();
-  else if (k === "board") openRunway(isOpenRW(clock.t.min));
+  else if (k === "board" && place === "runway") openRunway(isOpenRW(clock.t.min));   // 09/12: chỉ bảng trong sảnh Runway (trước đây bảng ghim phòng may cũng mở bảng Runway)
   else if (k.startsWith("poster:")) tapPoster(+k.slice(7));
   else if (k === "cabinet") { const n = RIVALS.filter((r) => duels.wins[r.id]).length; toast(n ? tr("cabinetT", { n, all: RIVALS.length }) : tr("cabinetNone")); react(n ? "excited" : "curious"); }
   else if (k === "desk") { toast(pick(tr("deskT"))); react("happy"); }
@@ -2694,6 +2818,7 @@ function use(k) {
   else if (k === "house") { if (house.bought) moveTo("house", HOUSE_IN, tr("welcomeHome")); else askHouse(); }
   else if (k === "exit") moveTo("lane", LANE_HOUSE.go, tr("leaveHouse"));
   else if (k === "sewing") moveTo("sewing", SEW_IN, tr("toSewing"));
+  else if (k === "sexit" && !house.bought) moveTo("boutique", BT_WALK[1], tr("c6RoomOut"));   // C6.3: phòng may mượn của Madame Rose
   else if (k === "sexit") moveTo("house", HOUSE_SPOTS.sewing.go, tr("leaveSewing"));
   else if (k === "rack") openRack();
   else if (k === "machine" || k === "table") openBook();
@@ -3863,10 +3988,10 @@ function giveReward(r) {
 }
 function qCard(def, kind, at, done = false) {
   const T = qT(def.id), say = Array.isArray(T.done) ? T.done.join(" ") : T.done || "";
-  return { name: T.name || def.id, kind: kind === "side" ? "main" : kind, steps: T.steps || def.steps.map((x) => x.on), at, reward: def.reward, done, say };
+  return { name: T.name || def.id, kind: kind === "side" ? "main" : kind, steps: (!house.bought && T.stepsNoHouse) || T.steps || def.steps.map((x) => x.on), at, reward: def.reward, done, say };   // C6.3: stepsNoHouse = chữ từng bước khi chưa có Maple House
 }
 // câu Lina nghĩ khi nhận việc (think2: câu thay thế khi điều kiện đúng, vd. thua Coco)
-const thinkOf = (def) => { const T = qT(def.id); return (def.think2 && okWhen(def.think2.when) && T[def.think2.key]) || T.think || []; };
+const thinkOf = (def) => { const T = qT(def.id); return (def.think2 && okWhen(def.think2.when) && T[def.think2.key]) || (!house.bought && T.thinkNoHouse) || T.think || []; };
 const hasPending = () => { const p = pending(quests, questLv(), clock.t.day, okWhen); return !!(p.main || p.daily); };
 const runQueueSoon = () => {};   // hàng cảnh tự chạy tiếp ở nhịp game (frame)
 // game báo một việc vừa xảy ra; bước "tới chỗ" mà Lina đã đứng sẵn thì tự xong luôn
@@ -3904,8 +4029,8 @@ const SCENE_GIFT = { c2Croissant: { items: { croissant: 1 }, toast: "c2Croissant
 const SCENE_THEN = { c4Shards: () => c4NeOn() };
 // C5.3: cảnh đổi theo lúc diễn (Đoạn 2: Lina đang mặc ≥ 2 món y2k thì Roxy nói câu khác) · màn chiếu trước cảnh (màn LED lookbook)
 const y2kWorn = () => wornItems(look, CATALOG).filter((it) => it.slot !== "hair" && it.styles.includes("y2k")).length;
-const SCENE_ALT = { c5Look: () => (y2kWorn() >= 2 ? "c5LookY" : null) };
-const SCENE_PRE = { c5Look: (then) => playLookbook(then) };
+const SCENE_ALT = { c5Look: () => (y2kWorn() >= 2 ? "c5LookY" : null), c6Square: () => "c6Sq" + dateOf(clock.t.day).weekday };   // C6.3 Đoạn 2: "Mới thứ Hai" theo ngày thật, Chủ nhật bỏ
+const SCENE_PRE = { c5Look: (then) => playLookbook(then), c6MiraDoor: (then) => { sfx("door-open"); setTimeout(then, 600); } };   // C6.3 Đoạn 1: Mira tới cửa
 // Chapter 5 Đoạn 2: màn LED trên đầu sân khấu chiếu lookbook Virtual Realm (song/lookbook-5.js), chạm (sau 1,5 giây) để Lina rời mắt
 function playLookbook(then) {
   sheet(`<div class="ttl px">${tr("c5LookName")}</div><canvas class="lookbook" width="${LOOK_W}" height="${LOOK_H}"></canvas><p class="lb-tap">${tr("c5LookTap")}</p>`, "lookbook");
@@ -4339,7 +4464,8 @@ function playEndCard(n = 1) {
 const UP = {
   home: ["street", SPOTS.door.go, STREET_SPOTS.home.go], boutique: ["street", BT_SPOTS.bexit.go, STREET_SPOTS.shop.go], lane: ["street", LANE_SPOTS.back.go, STREET_SPOTS.lane.go],
   runway: ["lane", RUN_SPOTS.rexit.go, LANE_SPOTS.runway.go], homeshop: ["lane", HS_SPOTS.hexit.go, LANE_SPOTS.furni.go], house: ["lane", HOUSE_SPOTS.exit.go, LANE_HOUSE.go],
-  gallery: ["house", GAL_SPOTS.gexit.go, HOUSE_SPOTS.gallery.go], sewing: ["house", SEW_SPOTS.sexit.go, HOUSE_SPOTS.sewing.go],
+  gallery: ["house", GAL_SPOTS.gexit.go, HOUSE_SPOTS.gallery.go],
+  get sewing() { return house.bought ? ["house", SEW_SPOTS.sexit.go, HOUSE_SPOTS.sewing.go] : ["boutique", SEW_SPOTS.sexit.go, BT_WALK[1]]; },   // C6.3: chưa có nhà thì phòng may mượn sau Lumi Boutique
   vclothes: ["vmarket", BT_SPOTS.bexit.go, CLOTHES_DOOR], vshoes: ["vmarket", SP_SPOTS.sexit.go, SHOES_DOOR], auction: ["vmarket", AU_SPOTS.aexit.go, AUCTION_X], wren: ["vmarket", WR_SPOTS.wexit.go, WREN_DOOR],
   cafein: ["street", CF_SPOTS.cexit.go, STREET_SPOTS.cafe.go],
   bclothes: ["bbeach", BT_SPOTS.bexit.go, DRIFT_DOOR], bshoes: ["bbeach", SP_SPOTS.sexit.go, SANDY_DOOR],
@@ -4363,6 +4489,8 @@ function aimOf(st) {
     if (id === "mira" && w.at === "cafe" && place === "cafein") return { place: "cafein", x: MIRA_X };   // 5.1b: Lina trong quán thì chỉ Mira sau quầy
     return w.at === "shop" ? { place: "boutique", x: ROSE_X } : { place: w.street, x: w.x };
   }
+  if (a.letter) return place === "house" || (place !== "home" && house.bought) ? { place: "house", x: HOUSE_IN } : { place: "home", x: SPOTS.door.go };   // C6.3 Đoạn 1: cửa đang ở / cửa Maple House
+  if (a.room6) return house.bought || flag(story, "c6Room") ? { place: "sewing", x: SEW_IN } : aimOf({ aim: { npc: "rose" } });   // C6.3 Đoạn 3: phòng may, chưa có nhà thì đi gặp Rose
   if (a.nova) return novaNight() ? { place: "neon", x: novaX() } : { place: "runway", x: NOVA_LX };   // C5.3 Đoạn 5: Nova ở sảnh Runway / cạnh sân khấu tối có đêm diễn
   if (a.slot) { const s = slotById(a.slot); return { place: a.place, x: s ? goOf(s) : 200 }; }   // đồ đạc trong căn hộ (4.2: tủ đồ)
   return { place: a.place, x: a.x ?? 200 };
@@ -4421,7 +4549,7 @@ function questTick() {
   const dir = !qRoute ? null : qRoute.map ? "map" : Math.abs(dx) < 26 ? "here" : dx < 0 ? "L" : "R";
   questUI.setLine({ mode: "step", icon: sq.kind === "daily" ? "sun" : "star", dir: sq.stepDef.aim ? dir : null,
     small: (T.name || "") + " · " + tr("qStep", { i: sq.step + 1, n: sq.quest.steps.length }),
-    text: (T.steps || [])[sq.step] || "" });
+    text: ((!house.bought && T.stepsNoHouse) || T.steps || [])[sq.step] || "" });   // C6.3: chưa có Maple House thì chữ bước khác
 }
 function drawQuestMarks(now) {
   if (!qRoute || qRoute.x == null || questUI.busy() || deco) return;
