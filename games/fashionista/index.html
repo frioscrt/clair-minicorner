@@ -80,6 +80,72 @@ button:disabled{opacity:.45;cursor:default}
 #sheet[data-reason=cafe] .pill{color:#5a3a4a}
 .hud-l{display:flex;gap:6px;align-items:flex-start}
 .coin-i{display:inline-block;width:18px;height:18px;background:var(--i-coin) center/contain no-repeat;image-rendering:pixelated;vertical-align:-3px;margin-right:6px}
+/* 8.1 máy gacha thường Lumi Capsule (theo tờ 63): hồng kẹo, viền hồng đậm, nút hồng / tím */
+#sheet[data-reason=capsule] .card{max-width:800px;background:#fff0f6;border:6px solid #e0559a;border-radius:18px;padding:42px 14px 10px;
+  box-shadow:inset 0 0 0 3px #ffc2d9,0 6px 0 rgba(90,30,70,.3)}
+#sheet[data-reason=capsule] .card::before{display:none}
+#sheet[data-reason=capsule] .ttl{--f:#ff6fae;color:#fff;left:50%;transform:translateX(-50%);top:-2px;font-size:24px;padding:6px 24px;border-color:#a0306a;white-space:nowrap;box-shadow:inset 0 0 0 2px #ffc2d9}
+#sheet[data-reason=capsule] .ga-x{--f:#fff0f6;color:#a0306a;border-color:#a0306a}
+.cp2{display:flex;gap:10px;align-items:center}
+.cp-mw{flex:1 1 0;min-width:0;display:flex;justify-content:center}
+.cp-m{display:block;height:min(280px,calc(100dvh - 120px));width:auto;image-rendering:pixelated}
+.cp-main{flex:0 0 auto;width:min(430px,62%);background:#fff9ef;border:3px solid #f0b8cf;border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 rgba(160,48,106,.18)}
+.cp-today{display:flex;align-items:center;gap:10px;font:400 19px/1.1 var(--pxf);color:#5a3a4a;border-bottom:2px dotted #f0b8cf;padding-bottom:5px}
+.cp-today .d{display:flex;align-items:center;gap:6px}.cp-today .d img{height:22px}
+.cp-today i{width:2px;align-self:stretch;background:#f0b8cf}
+.cp-today .f{flex:1;text-align:center;display:flex;flex-direction:column}.cp-today .f b{font-weight:400}.cp-today small{font-size:14px;color:#9a6a80}
+.cp-pity{display:flex;align-items:center;justify-content:center;gap:8px}
+.cp-pity span{display:flex;gap:2px}.cp-pity span img{width:18px;height:18px}
+.cp-pity b{font:400 16px/1 var(--pxf);color:#a0306a;background:#ffe3ee;border:2px solid #f0a0c4;border-radius:10px;padding:2px 8px}
+.cp-stat{display:flex;align-self:center;align-items:center;gap:10px;background:#fff;border:3px solid #f0b8cf;border-radius:20px;padding:2px 16px;font:400 20px/1.1 var(--pxf);color:#5a3a4a}
+.cp-stat b{font-weight:400;color:#d088a8}.cp-stat img{height:15px;vertical-align:-2px;margin-right:5px}
+.cp-spin{display:flex;gap:10px;justify-content:center}
+.cp-big{min-width:150px;min-height:52px;margin:0;border-radius:14px;font:400 24px/1 var(--pxf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff}
+.cp-big span{display:flex;align-items:center;gap:6px}.cp-big span img{height:20px}
+.cp-big small{font-size:17px;display:flex;align-items:center;gap:4px}.cp-big small img{height:12px}
+.cp-big.pink{--f:#ff6fae;border-color:#a0306a}.cp-big.lav{--f:#a58cff;border-color:#5f48b0}
+.cp-big:disabled{--f:#c9c4d4;border-color:#8a8498;color:#f4f2f8}
+.cp-sm{display:flex;gap:6px;justify-content:center;align-items:center}
+.cp-sm button{min-height:30px;margin:0;padding:0 12px;font-size:18px;--f:#ffe3ee;border-color:#c2407e;color:#a0306a;border-radius:10px}
+.cp-sm .q{width:30px;padding:0;border-radius:50%;--f:#fff;border-color:#a58cff;color:#5f48b0}
+.cp-sm .pill2{font:400 15px/1 var(--pxf);color:#7a7090;background:#eeeaf4;border:2px solid #c9c4d4;border-radius:10px;padding:5px 10px}
+.cp-pop{position:absolute;inset:40px 60px auto;background:#fff9ef;border:5px solid #e0559a;border-radius:14px;box-shadow:inset 0 0 0 2px #ffc2d9,0 6px 0 rgba(90,30,70,.3);padding:10px 16px;z-index:3;text-align:center}
+.cp-pop[hidden]{display:none}
+.cp-pop h4{margin:-10px -16px 8px;padding:6px;background:#ffc2d9;border-radius:8px 8px 0 0;font:400 24px var(--pxf);color:#5a3a4a}
+.cp-pop .ga-x{top:4px;right:6px}
+.cp-odds{display:flex;justify-content:center}.cp-odds div{flex:1;font:400 18px/1.15 var(--pxf);color:#5a3a4a}.cp-odds b{font-weight:400;font-size:21px}
+.cp-odds img{display:block;margin:0 auto 3px;height:40px}
+.cp-pop ul{list-style:none;padding:6px 0 0;margin:6px 0 0;border-top:2px dotted #f0b8cf;text-align:left;font-size:16px;color:#5a3a4a}
+.cp-pop li::before{content:"★ ";color:#f2b820}
+/* màn quay + kết quả: phố đêm tối tím, hồng neon */
+.cp-stage{position:relative;border-radius:10px;border:3px solid #ff6fae;box-shadow:0 0 0 2px #a0306a;background:#3b2c6b;overflow:hidden}
+.cp-stage>.ga-skip{position:absolute;--f:#ffe3ee;border-color:#c2407e;color:#a0306a}
+.cp-spinc{position:relative;width:100%;aspect-ratio:2/1;max-height:calc(100dvh - 110px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cp-fr{position:relative;height:74%;image-rendering:pixelated}.cp-fr.cap{height:46%}
+.cp-fr.crank{animation:cpCrank .35s steps(2) 2}.cp-fr.drop{animation:gaDrop .35s ease-in}.cp-fr.shake{animation:gaShake .4s ease-in-out 1}.cp-fr.pop{animation:gaPop .35s ease-out}
+@keyframes cpCrank{50%{transform:rotate(-3deg)}}
+.cp-rays{position:absolute;inset:-50%;background:repeating-conic-gradient(var(--rc) 0 9deg,transparent 9deg 22deg);animation:cpSpinR 6s linear infinite;opacity:.55}
+.cp-rays[hidden]{display:none}.cp-rays.common{--rc:#8fe3cf}.cp-rays.rare{--rc:#b8a2ff}.cp-rays.super{--rc:#ffd86b;opacity:.75}
+@keyframes cpSpinR{to{transform:rotate(360deg)}}
+.cp-tray{position:absolute;inset:0}
+.cp-tp{position:absolute;width:12%;transform:translate(-50%,-50%);image-rendering:pixelated;animation:cpFall .3s ease-in backwards}
+.cp-tp.open{animation:gaPop .35s ease-out}
+.cp-tp.glow.rare{filter:drop-shadow(2px 0 0 #c9b6ff) drop-shadow(-2px 0 0 #c9b6ff) drop-shadow(0 2px 0 #c9b6ff) drop-shadow(0 -2px 0 #c9b6ff)}
+.cp-tp.glow.super{filter:drop-shadow(2px 0 0 #ffd86b) drop-shadow(-2px 0 0 #ffd86b) drop-shadow(0 2px 0 #ffd86b) drop-shadow(0 -2px 0 #ffd86b);animation:cpPulse .5s steps(2) infinite}
+@keyframes cpFall{0%{top:-20%}}
+@keyframes cpPulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.cp-top{position:absolute!important;right:10px;top:6px;z-index:2}.cp-top .cp-stat{font-size:17px;padding:1px 12px}
+.ccs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 8px;padding:40px 40px 0}
+.cc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0;min-height:0;font:400 14px/1 var(--pxf);color:#5a3a4a;text-align:center;
+  border:24px solid transparent;border-image:url(icon/gacha/thuong/khung-common.png) 12 fill / 24px stretch;image-rendering:pixelated}
+.cc.r-rare{border-image-source:url(icon/gacha/thuong/khung-rare.png)}.cc.r-super{border-image-source:url(icon/gacha/thuong/khung-super.png)}
+.cc>*{image-rendering:auto}.cc canvas,.cc .gi{height:36px;width:auto;max-width:100%;image-rendering:pixelated}
+.cc .new{position:absolute;top:-30px;right:-30px;background:#ff4f9a;border:2px solid #a0306a;color:#fff;font:400 14px/1 var(--pxf);font-style:normal;padding:2px 5px;border-radius:6px;transform:rotate(6deg)}
+.cp-one{display:flex;flex-direction:column;align-items:center;padding:36px 0 6px}
+.cp-one .cc{width:150px;min-height:150px}.cp-one .cc canvas,.cp-one .cc .gi{height:100px}.cp-one .cc .nm{display:none}
+.cp-rib{margin-top:-8px;position:relative;background:#c9b6ff;border:3px solid #5f48b0;color:#3b2c6b;font:400 22px/1 var(--pxf);padding:5px 22px;border-radius:6px;box-shadow:0 3px 0 rgba(20,20,60,.35);max-width:90%}
+.cp-rib.r-common{background:#bff0e2;border-color:#3f9a86}.cp-rib.r-super{background:#ffe27a;border-color:#b9782c;color:#5a3a4a}
+.cp-stage .ga-acts .pink{--f:#ff6fae;border-color:#a0306a;color:#fff}
 /* máy gacha đặc biệt Glass Office: hộp trang sức nhung xanh đêm viền vàng (vẽ lại 08/12 theo tờ 59–62) */
 #sheet[data-reason=gacha] .card{max-width:800px;background:#fff9ef;border:6px solid #3a4090;border-radius:18px;padding:40px 14px 10px;
   box-shadow:inset 0 0 0 2px #f2c444,inset 0 0 0 5px #fff9ef,inset 0 0 0 6px #e8cf8a,0 6px 0 rgba(30,30,70,.35)}
@@ -700,7 +766,9 @@ import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song
 import "./song/chu-gacha.js";
 import "./song/chu-doi-thuong.js";   // L.2: chữ chuyện đời thường (nạp sau chu-chuyen)   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
 import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
-import { drawCapsuleStreet } from "./song/gacha-thuong-ve.js";
+import { CUI, drawCapsuleStreet, playCapsuleSpin } from "./song/gacha-thuong-ve.js";
+import { defaultCapsule, cleanCapsule, isOpen as capOpen, freeLeft as capFree, spinsLeft as capSpins, canBuy as capCanBuy, boughtToday as capBought, buyTickets as capBuy, pull as capPull, pityLeft as capPityLeft, giveTickets as capGive, TICKET_PRICE as CAP_PRICE, TICKET_MAX_DAY as CAP_MAX_DAY, PITY as CAP_PITY, ODDS as CAP_ODDS } from "./song/gacha-thuong.js";   // 8.1 máy gacha thường Neon Y2K
+import { CAPSULE_T as CAP_SND_T } from "./song/am-gacha.js";
 import { UI as GA_UI, drawMachineStreet, playSpin, lockSprite, fabricSprite, spriteURL } from "./song/gacha-ve.js";
 import { FLOWER, BIRTHDAY, isBirthday, birthdaysOn, BIRTHDAY_X, relMention } from "./song/doi-song-npc.js";   // L.6 NPC có đời sống riêng
 import { CFW, CF_WALK, CF_IN, CF_SPOTS, CF_ORDER, MIRA_X, MIRA_FOOT, CAFE_OPEN, CAFE_CLOSE, isOpenCafeIn, drawCafeRoom, cafeSigns, drawCafeLamps } from "./song/trong-quan.js";   // 5.1b bên trong Lumis Café
@@ -768,6 +836,7 @@ let sew = defaultSew();
 let bag = defaultBag();   // L.3 (08/12): túi đồ chung (song/tui.js)
 let favor = defaultFavor();   // 5.4 (08/12): NPC nhờ mua giùm (song/nho-mua.js)
 let garden = defaultGarden();   // L.7 (08/12): vườn hoa Maple House (song/vuon.js)
+let capsule = defaultCapsule();   // 8.1 máy gacha thường Lumi Capsule trên phố Neon Y2K (song/gacha-thuong.js)
 let gacha = defaultGacha();     // máy gacha đặc biệt sảnh toà kính Glass Office (song/gacha.js)
 let buffs = defaultBuffs();   // 5.2 (08/12): buff trong ngày (song/buff.js)
 // Đợt 3 phiên 3.1: follower, cấp, bài đăng (song/mang.js)
@@ -2325,7 +2394,7 @@ function use(k) {
   else if (k === "vclothes" || k === "vshoes" || k === "bclothes" || k === "bshoes" || k === "gclothes" || (k === "shoeshop" && place === "goffice") || k === "nclothes" || (k === "salon" && place === "neon")) enterZoneShop(k);
   else if (k === "stage") stageTap();
   else if (k === "booth" || k === "truck") roxyTap(k);
-  else if (k === "capsule") { toast(tr("capSoon")); react("curious"); }   // 8.1: bảng máy dựng khi có tờ 63
+  else if (k === "capsule") capsuleTap();   // 8.1 máy gacha thường
   else if (k === "vending") { toast(pick(tr("vendingT"))); react("happy"); }
   else if (k === "kiosk" || k === "gbench" || k === "gfountain") audreyTap(k);
   else if (k === "locker") lockerTap();
@@ -4926,6 +4995,90 @@ function openGachaSet() {
   c.querySelector("[data-back]").onclick = () => openGacha();
   c.querySelector("[data-close]").onclick = closeSheet;
 }
+// ---- 8.1 Máy gacha thường Lumi Capsule trên phố Neon Y2K (luật song/gacha-thuong.js, hình song/gacha-thuong-ve.js theo tờ 37 + 63, chữ song/chu-gacha.js) ----
+// Chạm máy ngoài phố: mở bảng máy (lượt miễn phí mỗi ngày, mua vé, quay ×1 / ×10, luật). Số là số TẠM chờ Clair chốt.
+let capBusy = false, capStop = null;
+function capsuleTap() { openCapsule(); }
+const cpImg = (f) => CUI + f + ".png";
+const cpStat = () => `<div class="cp-stat"><span><img class="ga-pix" src="${cpImg("ve")}" alt="">× ${capsule.tickets}</span><b>·</b><span><span class="coin-i"></span>${coins}</span></div>`;
+function openCapsule() {
+  const lv = myLv(), day = clock.t.day, open = capOpen(lv), free = capFree(capsule, day, lv) > 0, left = capSpins(capsule, day, lv);
+  const pl = capPityLeft(capsule), fill = CAP_PITY - pl, canB = capCanBuy(capsule, day);
+  const spin1 = `<button class="cp-big pink" data-spin="1" ${left >= 1 ? "" : "disabled"}><span>${free ? `<img class="ga-pix" src="${cpImg("mat-troi")}" alt="">` : ""}${tr("capSpin")} ×1</span><small>${free ? tr("capFree") : `<img class="ga-pix" src="${cpImg("ve")}" alt="">1`}</small></button>`;
+  const spin10 = `<button class="cp-big lav" data-spin="10" ${left >= 10 ? "" : "disabled"}><span>${tr("capSpin")} ×10</span><small><img class="ga-pix" src="${cpImg("ve")}" alt="">10</small></button>`;
+  sheet(`<div class="ttl px">♥ LUMI CAPSULE ♥</div><button class="ga-x" data-close aria-label="${tr("gaLeave")}">×</button>
+    <div class="cp2">
+      <div class="cp-mw"><img class="cp-m ga-pix" src="${cpImg("may")}" alt=""></div>
+      <div class="cp-main">
+        <div class="cp-today"><span class="d"><img class="ga-pix" src="${cpImg(free ? "mat-troi" : "trang")}" alt="">${tr("capToday")}</span><i></i><span class="f">${!open ? tr("capLocked") : free ? `<b>${tr("capFreeX")}</b><small>${tr("capEveryMorning")}</small>` : tr("capTomorrow")}</span></div>
+        <div class="cp-pity"><span>${Array.from({ length: CAP_PITY }, (_, i) => `<img class="ga-pix" src="${cpImg(i < fill ? "sao-day" : "sao-rong")}" alt="">`).join("")}</span><b>${pl <= 1 ? tr("capPityNow") : tr("capPityN", { n: pl })}</b></div>
+        ${cpStat()}
+        <div class="cp-spin">${spin1}${spin10}</div>
+        <div class="cp-sm"><button data-buy="1" ${open && canB >= 1 && coins >= CAP_PRICE ? "" : "disabled"}>${tr("capBuy", { p: CAP_PRICE })}</button><span class="pill2">${tr("capBought", { n: capBought(capsule, day), m: CAP_MAX_DAY })}</span><button class="q" data-rules aria-label="${tr("gaRules")}">?</button></div>
+      </div>
+    </div>
+    <div class="cp-pop" hidden><button class="ga-x" data-pclose aria-label="${tr("gaBack2")}">×</button><h4>${tr("capOddsT")}</h4>
+      <div class="cp-odds">${["super", "rare", "common"].map((k) => `<div><img class="ga-pix" src="${cpImg("vien-" + k)}" alt="">${tr("capKind")[k]}<br><b>${CAP_ODDS[k]}%</b></div>`).join("")}</div>
+      <ul><li>${tr("capPityLine", { p: CAP_PITY })}</li><li>${tr("capNewLine")}</li><li>${tr("capFreeLine")}</li></ul></div>`, "capsule");
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-spin]").forEach((b) => b.onclick = () => capsuleSpin(+b.dataset.spin));
+  c.querySelector("[data-buy]").onclick = () => capsuleBuy(1);
+  const pop = c.querySelector(".cp-pop");
+  c.querySelector("[data-rules]").onclick = () => { pop.hidden = false; sfx("tap"); };
+  c.querySelector("[data-pclose]").onclick = () => { pop.hidden = true; };
+  c.querySelector("[data-close]").onclick = closeSheet;
+}
+function capsuleBuy(n) {
+  const r = capBuy(capsule, clock.t.day, myLv(), n, coins);
+  if (!r.ok) { toast(tr(r.why === "coins" ? "gaNoCoins" : r.why === "limit" ? "gaLimit" : "capLocked", { m: CAP_MAX_DAY })); react("disappointed"); return; }
+  capsule = r.g; coins = r.coins; showCoins(); persist(); sfx("coin"); toast(tr("capBuyT", { n })); react("happy");
+  openCapsule();
+}
+// quay n lượt (hết lượt thì dừng); chiếu màn viên nang (playCapsuleSpin) rồi bảng kết quả. Bấm Bỏ qua để xem ngay.
+function capsuleSpin(n, rnd = Math.random) {
+  if (capBusy) return;
+  const got = [], lv = myLv();
+  for (let i = 0; i < n; i++) {
+    const r = capPull(capsule, clock.t, lv, owned, coins, CATALOG, rnd);
+    if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "capNoSpin" : "capLocked")); react("disappointed"); return; } break; }
+    capsule = r.g; owned = r.owned; coins = r.coins; got.push(r.loot);
+  }
+  showCoins(); persist();
+  qEvent({ type: "capsule", n: got.length });
+  capBusy = true;
+  sheet(`<div class="ttl px">♥ LUMI CAPSULE ♥</div><div class="cp-stage"><div class="cp-spinc"></div><button class="ga-skip" data-skip>${tr("gaSkip")} ▸▸</button></div>`, "capsule");
+  const kinds = got.map((l) => l.rarity), c = $("sheetCard"), t0 = performance.now();
+  sndAt = t0; const hush = gaSpinSound("capsule", kinds);
+  let shown = false;
+  const finish = () => {
+    if (shown) return; shown = true; capBusy = false; capStop = null;
+    if (performance.now() - t0 < (kinds.length === 1 ? CAP_SND_T.open : CAP_SND_T.reveal)) { hush(); gaBurstSound("capsule", gaBestOf(kinds)); }
+    if ($("sheet").dataset.reason !== "capsule") return;
+    react(kinds.includes("super") ? "excited" : "happy", 2600);
+    showCapsuleResult(got);
+  };
+  capStop = playCapsuleSpin(c.querySelector(".cp-spinc"), kinds, finish);
+  c.querySelector("[data-skip]").onclick = () => capStop && capStop();
+}
+function capCard(l) {
+  if (l.code) return `<div class="cc r-${l.rarity}"><i class="new">${tr("gaNew")}!</i><canvas data-ic="${l.code}"></canvas><span class="nm">${itemOf(l.code).name}</span></div>`;
+  return `<div class="cc r-${l.rarity}"><img class="gi ga-pix" src="${cpImg("xu")}" alt=""><span class="nm">${tr("capCoins", { n: l.coins })}</span></div>`;
+}
+function showCapsuleResult(got) {
+  const order = { super: 0, rare: 1, common: 2 }, list = [...got].sort((a, b) => order[a.rarity] - order[b.rarity]);
+  const left = capSpins(capsule, clock.t.day, myLv()), again = Math.min(got.length, left), one = got.length === 1, l0 = list[0];
+  const body = one ? `<div class="cp-one">${capCard(l0)}<div class="cp-rib r-${l0.rarity}">${l0.code ? itemOf(l0.code).name : tr("capCoins", { n: l0.coins })}</div><div class="ga-sub">${l0.code ? (l0.pity ? tr("gaPityHit") : tr("capKind")[l0.rarity]) : tr("capFallback", { k: tr("capKind")[l0.rarity] })}</div></div>`
+    : `<div class="ccs">${list.map(capCard).join("")}</div>`;
+  sheet(`<div class="ttl px">♥ LUMI CAPSULE ♥</div>
+    <div class="cp-stage res"><div class="cp-top">${cpStat()}</div>${body}
+      <div class="ga-acts">${again ? `<button class="pink" data-again>${again === 1 ? tr("gaAgain") : tr("gaAgainBig", { n: again })}</button>` : ""}<button class="lav" data-back>${tr("gaBack2")}</button></div>
+    </div>`, "capsule");
+  const c = $("sheetCard"); gaPut(c);
+  c.querySelector("[data-again]")?.addEventListener("click", () => capsuleSpin(again));
+  c.querySelector("[data-back]").onclick = () => openCapsule();
+}
+// vé quà (nhiệm vụ ngày, quà chuỗi 7 ngày, thành tựu, truyện Chương 5)
+function capsuleGive(n = 1) { capsule = capGive(capsule, n); persist(); return capsule; }
 // ---- móc cho truyện (Chapter 4 đêm ra mắt, Chapter 5 Virtual Realm, quà vé) ----
 // gachaLaunch(): mở banner Lantern Tide Gala + máy mở riêng hôm nay (tới 22:00) + Fubuki tặng 1 Vé Ngọc Trai. Gọi lại không tặng thêm vé.
 function gachaLaunch(banner = "gala") {
@@ -5242,7 +5395,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha });
+const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -5278,6 +5431,7 @@ function apply(d) {
   bag = cleanBag(d.bag); showBag();
   garden = cleanGarden(d.garden);
   gacha = cleanGacha(d.gacha); gaBusy = false;
+  capsule = cleanCapsule(d.capsule); capBusy = false;
   buffs = cleanBuffs(d.buffs); showBuffs();
   favor = cleanFavor(d.favor);
   social = d.social || defaultSocial(); ensureInbox();
@@ -5463,7 +5617,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

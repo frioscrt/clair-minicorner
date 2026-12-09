@@ -38,6 +38,7 @@ import { cleanBuffs, buffsUsed } from "./buff.js";
 import { cleanFavor, favorUsed } from "./nho-mua.js";
 import { cleanGarden } from "./vuon.js";   // L.7 vườn hoa
 import { cleanGacha, gachaUsed } from "./gacha.js";   // máy gacha đặc biệt Glass Office
+import { cleanCapsule, capsuleUsed } from "./gacha-thuong.js";   // 8.1 máy gacha thường Neon Y2K
 
 export const KEY = "fashionista";
 export const BACKUP_AT = "fashionista:backup-at";
@@ -73,6 +74,8 @@ const withBuffs = (out, b) => { const v = cleanBuffs(b); if (buffsUsed(v)) out.b
 // 08/12 (vẫn v12): favor = NPC nhờ mua giùm (5.4, song/nho-mua.js); chỉ ghi khi đã có lời nhờ đầu tiên.
 const withFavor = (out, f) => { const v = cleanFavor(f); if (favorUsed(v)) out.favor = v; return out; };
 const withGacha = (out, g) => { const v = cleanGacha(g); if (gachaUsed(v)) out.gacha = v; return out; };
+// 09/12 (vẫn v12): capsule = máy gacha thường Neon Y2K (8.1); chỉ ghi khi đã có vé hoặc đã quay.
+const withCapsule = (out, g) => { const v = cleanCapsule(g); if (capsuleUsed(v)) out.capsule = v; return out; };
 const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.brand = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
@@ -115,6 +118,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withFavor(out, extra.favor);
   withGarden(out, extra.garden);
   withGacha(out, extra.gacha);
+  withCapsule(out, extra.capsule);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }
@@ -160,6 +164,7 @@ export function readSave(d) {
   withFavor(out, d.v >= 12 ? d.favor : null);
   withGarden(out, d.v >= 12 ? d.garden : null);
   withGacha(out, d.v >= 12 ? d.gacha : null);
+  withCapsule(out, d.v >= 12 ? d.capsule : null);
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = { where: "lane", x: null };
   return out;
 }

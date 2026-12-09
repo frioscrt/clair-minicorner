@@ -63,3 +63,17 @@ for k, box in {"common": (246, 900, 408, 1048), "rare": (592, 890, 768, 1048), "
 for k, box in {"ve": (214, 1132, 304, 1200), "ve-free": (394, 1132, 474, 1200), "ve-event": (564, 1132, 658, 1200),
                "manh": (730, 1130, 786, 1202), "thuoc": (982, 1146, 1208, 1196)}.items():
     cut(box, k, tol=18, keep=8)
+
+# viên nang trắng (×10: rơi xuống trước, lộ màu sau) = viên thường tô xám
+g = Image.open(O + "vien-common.png").convert("RGBA"); px = g.load()
+for y in range(g.height):
+    for x in range(g.width):
+        c = px[x, y]
+        if c[3]: l = sum(c[:3]) // 3; px[x, y] = (min(255, l + 22), min(255, l + 18), min(255, l + 30), 255)
+g.save(O + "vien-trang.png")
+
+# --- tờ 63: hình nhỏ của bảng máy (nút, chữ, khung bảng dựng bằng HTML theo màu tờ 63) ---
+S = Image.open("tham-khao/lo-trinh/63-bang-may-thuong.png").convert("RGB")
+for k, box in {"sao-day": (584, 930, 607, 956), "sao-rong": (584, 843, 607, 869), "mat-troi": (1048, 848, 1082, 882),
+               "trang": (1052, 908, 1084, 944), "xu": (1428, 858, 1496, 902)}.items():
+    cut(box, k, cell=1.7, tol=14, keep=6)   # chữ NEW! đặt bằng HTML (chấm từ tờ ra chữ nhoè)

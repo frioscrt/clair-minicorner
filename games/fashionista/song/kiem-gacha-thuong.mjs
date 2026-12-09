@@ -3,6 +3,7 @@
 import * as C from "./gacha-thuong.js";
 import { CATALOG } from "../kho.js";
 import { isLimited } from "./cua-hang.js";
+import { readSave, makeSave } from "./luu.js";
 
 let ok = 0, bad = 0, caught = false;
 function eq(name, got, want, mustFail = false) {
@@ -70,6 +71,9 @@ eq("10.000 lượt: rất hiếm 4–6%, hiếm 25–30%", [cnt.super >= 400 && 
 // ---- ván lưu ----
 eq("làm sạch ván hỏng", C.cleanCapsule({ tickets: -3, pity: 50, buyN: 9, pulls: "x" }), { v: 1, tickets: 0, buyDay: 0, buyN: 2, freeDay: 0, pity: 9, pulls: 0 });
 eq("ván mới chưa dùng", C.capsuleUsed(C.defaultCapsule()), false);
+const life = { day: 3, min: 600 }, cs = { ...C.defaultCapsule(), tickets: 4, freeDay: 3, pity: 6, pulls: 20 };
+eq("lưu rồi đọc lại giữ ván máy thường", readSave(JSON.parse(JSON.stringify(makeSave({}, [], life, { capsule: cs })))).capsule, cs);
+eq("ván chưa dùng máy thường thì không ghi trường capsule", "capsule" in makeSave({}, [], life, { capsule: C.defaultCapsule() }), false);
 
 // ca cố ý sai: bảo hiểm ở lượt thứ 9
 eq("CA CỐ Ý SAI", got[8], "rare", true);
