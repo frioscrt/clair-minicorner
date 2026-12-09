@@ -285,7 +285,7 @@ const qEn = {
   c5Momo: {
     name: "Pixel Pop",   // TẠM
     think: ["Pixel Pop. Momo. Can't fight in office clothes, apparently."],   // TẠM
-    steps: ["Visit Pixel Pop", "Buy one piece"],   // TẠM
+    steps: ["Say hi at the Pixel Pop counter", "Buy one piece"],   // TẠM
     done: "",
   },
   c5Capsule: {
@@ -297,7 +297,7 @@ const qEn = {
   c5Curl: {
     name: "Behind the chair",   // TẠM
     think: ["Lumi Curl is right here. Suri's job post is still pinned on Innex…"],   // TẠM
-    steps: ["Visit Lumi Curl", "Message Suri for a shift"],
+    steps: ["Say hi at the Lumi Curl counter", "Message Suri for a shift"],
     done: "",
   },
   c5Shift: {
@@ -378,7 +378,7 @@ const qVi = {
   c5Momo: {
     name: "Pixel Pop",   // TẠM
     think: ["Pixel Pop. Momo. Nghe nói đồ công sở thì đánh đấm gì."],   // TẠM
-    steps: ["Ghé Pixel Pop", "Mua một món"],   // TẠM
+    steps: ["Chào chủ tiệm ở quầy Pixel Pop", "Mua một món"],   // TẠM
     done: "",
   },
   c5Capsule: {
@@ -390,7 +390,7 @@ const qVi = {
   c5Curl: {
     name: "Đứng sau ghế",   // TẠM
     think: ["Lumi Curl ngay đây rồi. Tin tuyển của chị Suri vẫn còn ghim trên Innex…"],   // TẠM
-    steps: ["Ghé Lumi Curl", "Nhắn chị Suri xin ca"],
+    steps: ["Chào chủ tiệm ở quầy Lumi Curl", "Nhắn chị Suri xin ca"],
     done: "",
   },
   c5Shift: {

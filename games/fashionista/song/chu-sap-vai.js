@@ -66,7 +66,7 @@ const qEn = {
   c2Wren: {
     name: "A new stall",                                                     // TẠM
     think: ["Hazel said someone's setting up right next to her stall…", "Let's go see!"],   // TẠM
-    steps: ["Go to Vintage Market", "Visit the fabric stall"],
+    steps: ["Talk to Hazel at Vintage Market", "Visit the fabric stall"],
     done: "",
   },
 };
@@ -74,7 +74,7 @@ const qVi = {
   c2Wren: {
     name: "Sạp mới ở chợ",
     think: ["Hazel bảo có người mới dọn sạp ngay cạnh sạp cậu ấy…", "Ra xem thử!"],
-    steps: ["Tới Vintage Market", "Ghé sạp vải"],
+    steps: ["Nói chuyện với Hazel ở Vintage Market", "Ghé sạp vải"],
     done: "",
   },
 };

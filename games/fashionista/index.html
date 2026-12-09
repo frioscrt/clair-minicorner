@@ -763,7 +763,7 @@ import "./song/chu-mo-dau-5.js";   // 09/12 C5.2: chữ cảnh mở đầu Chapt
 import { drawOpening5, lineAt as lineAt5, T_TITLE as T_TITLE5, T_STOP as T_STOP5, warmOpening5 } from "./song/mo-dau-5.js";   // 09/12 C5.2
 import { drawOpening2, lineAt as lineAt2, T_TITLE as T_TITLE2, T_STOP as T_STOP2, warmOpening2 } from "./song/mo-dau-2.js";
 import { drawOpening3, lineAt as lineAt3, T_TITLE as T_TITLE3, T_STOP as T_STOP3, warmOpening3, juiceBack, juiceFront, coralApron } from "./song/mo-dau-3.js";   // 08/12 C3.2   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
-import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, nextMain, mainsDone, catchUp, startDay, pickDaily } from "./song/nhiem-vu.js";
+import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily } from "./song/nhiem-vu.js";
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
 import "./song/chu-sap-vai.js";   // L.5: chữ sạp vải Wren + Đoạn 9 (nạp sau chu-chapter-2)
@@ -1054,13 +1054,43 @@ function drawNpcs(now, g = rg, bar = false) {   // g: vẽ vào canvas khác (ph
     const { c, foot } = npcSprite(npc), bob = Math.floor((now + x * 7) / 900) % 2;   // thở nhẹ
     g.fillStyle = "rgba(60,30,20,.25)"; g.beginPath(); g.ellipse(sx, B + 2, 15, 3, 0, 0, 7); g.fill();
     g.drawImage(c, Math.round(sx - W / 2), B + 2 - foot - bob * (now % 1800 < 900 ? 1 : 0));
-    if (!talkedToday(npc.id)) {   // bong bóng "…" trên đầu: hôm nay chưa nói chuyện
-      const by = B + 2 - foot - 16 + (Math.floor(now / 500) % 2), bx = Math.round(sx + 14);
-      g.fillStyle = "#5a3a4a"; g.fillRect(bx - 1, by - 1, 20, 12); g.fillStyle = "#fff6ea"; g.fillRect(bx, by, 18, 10);
-      g.fillStyle = "#5a3a4a"; g.fillRect(bx + 2, by + 10, 3, 3);
-      g.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) g.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
-    }
+    const bang = storyWaits(npc.id);
+    if (bang || !talkedToday(npc.id)) talkBubble(g, sx, B + 2 - foot, now, bang);   // "!" = có chuyện chờ Lina chạm · "…" = hôm nay chưa nói chuyện
   }
+}
+// bong bóng trên đầu người (y = chân): "…" chưa nói chuyện hôm nay, "!" (vàng, nhún mạnh hơn) có cảnh truyện chờ Lina chạm (09/12, Clair chọn A)
+function talkBubble(g, sx, y, now, bang) {
+  // "!" đặt cạnh đầu (thấp hơn "…") để dòng nhắc nhiệm vụ góc trên trái không che
+  const by = y - (bang ? -8 : 16) + (Math.floor(now / (bang ? 300 : 500)) % 2) * (bang ? 2 : 1), bx = Math.round(sx + (bang ? 20 : 14));
+  if (bang) {
+    g.fillStyle = "#5a3a4a"; g.fillRect(bx - 1, by - 3, 12, 15); g.fillStyle = "#ffd86b"; g.fillRect(bx, by - 2, 10, 13);
+    g.fillStyle = "#fff6ea"; g.fillRect(bx + 1, by - 1, 2, 2);
+    g.fillStyle = "#5a3a4a"; g.fillRect(bx + 1, by + 11, 3, 3);
+    g.fillStyle = "#e8607e"; g.fillRect(bx + 4, by, 2, 6); g.fillRect(bx + 4, by + 8, 2, 2);
+    return;
+  }
+  g.fillStyle = "#5a3a4a"; g.fillRect(bx - 1, by - 1, 20, 12); g.fillStyle = "#fff6ea"; g.fillRect(bx, by, 18, 10);
+  g.fillStyle = "#5a3a4a"; g.fillRect(bx + 2, by + 10, 3, 3);
+  g.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) g.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
+}
+// NPC này có bước truyện đang chờ Lina chạm (bước "talk" của việc chính / việc phụ)
+const storyWaits = (id) => !!talkStep(quests, id);
+// ---- Chapter 2 Đoạn 4 (09/12): Margaret đứng chờ trên phố Vintage Market, chạm mới nói (trước đây vừa ra phố là nói luôn) ----
+const margHere = () => place === "vmarket" && quests.cur?.id === "c2Margaret";
+let margFoot = [null, 0];
+function drawMargaret(now) {
+  if (!margHere()) return;
+  const sx = MARG_X - cam; if (sx < -50 || sx > RW + 50) return;
+  const c = rivalSprite(rivalById("margaret")), bob = Math.floor(now / 900) % 2;
+  if (margFoot[0] !== c) {
+    let foot = c.height - 1; const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    for (; foot > 0; foot--) { let any = false; for (let x = 0; x < c.width; x++) if (d[(foot * c.width + x) * 4 + 3]) { any = true; break; } if (any) break; }
+    margFoot = [c, foot];
+  }
+  const foot = margFoot[1];
+  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(sx, B + 2, 15, 3, 0, 0, 7); rg.fill();
+  rg.drawImage(c, Math.round(sx - c.width / 2), B + 2 - foot - bob);
+  talkBubble(rg, sx, B + 2 - foot, now, true);
 }
 // phiên 4.2: NPC tới chơi trong căn hộ khi bước main quest có guest (Mira đón Lina sáng ngày đầu)
 let guestStay = null;   // khách vừa được chạm: còn đứng đó tới hết câu chuyện rồi mới ra về
@@ -1069,10 +1099,7 @@ function drawGuest(now) {
   const npc = npcById(g.npc), sx = ox + g.x, { c, foot } = npcSprite(npc), bob = Math.floor(now / 900) % 2;
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(sx, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(c, Math.round(sx - W / 2), B + 2 - foot - bob);
-  const by = B + 2 - foot - 16 + (Math.floor(now / 500) % 2), bx = Math.round(sx + 14);
-  rg.fillStyle = "#5a3a4a"; rg.fillRect(bx - 1, by - 1, 20, 12); rg.fillStyle = "#fff6ea"; rg.fillRect(bx, by, 18, 10);
-  rg.fillStyle = "#5a3a4a"; rg.fillRect(bx + 2, by + 10, 3, 3);
-  rg.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) rg.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
+  talkBubble(rg, sx, B + 2 - foot, now, storyWaits(g.npc));
 }
 function npcAt(wx, ry) {
   if (ry < 20) return null;
@@ -1111,9 +1138,17 @@ function showTalkLine() {
   $("talkHearts").style.visibility = $("talkUp").style.visibility = $("talkGift").style.visibility = who === talkId ? "" : "hidden";   // tim của NPC, không hiện khi Lina nói
   $("talkText").textContent = text;
 }
+// bước "chào chủ tiệm" đang chờ ở tiệm này
+const ownerWaits = () => { const st = quests.cur && questById(quests.cur.id)?.steps[quests.cur.step]; return !!(st && st.on === "owner" && st.match?.place === place); };
+// cảnh pre của bước (giám khảo trước trận Chapter 1, Hazel trước phiên đấu giá): diễn một lần rồi mới làm tiếp
+function prePlay(type, then) {
+  const sc = preScene(quests, type); if (!sc || flag(story, "pre_" + sc)) return false;
+  story = setFlag(story, "pre_" + sc, clock.t.day); persist(); playScene(sc, then); return true;
+}
 function startTalk(id, noGift = false) {
   const npc = npcById(id), w = whereIs(npc, clock.t), gu = guestAt(quests, place);
   if (!w && gu?.npc !== id) { toast(tr("npcGone", { name: npc.name })); return; }
+  if (talkStep(quests, id)?.step.quiet) { qEvent({ type: "talk", npc: id, place }); return; }   // 09/12: chạm người có chuyện thì vào thẳng cảnh (cảnh after của bước)
   if (!noGift && lifeTalk(id)) return;   // L.2: thẻ chuyện đời thường hiện khi chạm người này
   if (!noGift && favorHere(id)) { offerFavor(id); return; }   // 5.4: đang cầm món người ta nhờ mua
   const gv = !noGift && giveDue(id); if (gv) { offerGive(id, gv); return; }   // C3.3 Đoạn 8: đang cầm món để tặng
@@ -1228,6 +1263,7 @@ function drawVintageView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(vmLayer, -cam, 0);
   drawNpcs(now);
+  drawMargaret(now);
   const [sp, bob] = linaPose();
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
@@ -1296,10 +1332,7 @@ function drawSienna(now) {
   const foot = siennaFoot[1];
   rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(sx, B + 2, 15, 3, 0, 0, 7); rg.fill();
   rg.drawImage(c, Math.round(sx - c.width / 2), B + 2 - foot - bob);
-  const by = B + 2 - foot - 16 + (Math.floor(now / 500) % 2), bx = Math.round(sx + 14);
-  rg.fillStyle = "#5a3a4a"; rg.fillRect(bx - 1, by - 1, 20, 12); rg.fillStyle = "#fff6ea"; rg.fillRect(bx, by, 18, 10);
-  rg.fillStyle = "#5a3a4a"; rg.fillRect(bx + 2, by + 10, 3, 3);
-  rg.fillStyle = "#e8607e"; for (let i = 0; i < 3; i++) rg.fillRect(bx + 3 + i * 5, by + 4, 2, 2);
+  talkBubble(rg, sx, B + 2 - foot, now, true);
 }
 // ---- C4.3 phần 2, Chapter 4 Đoạn 5: Shika đứng cạnh trạm xe buýt Glass Office trong lúc làm bước c4Shika (như Sienna), kéo vali bạc ----
 const SHIKA_X = 1424;
@@ -1325,6 +1358,7 @@ function drawShika(now) {
   rg.fillStyle = "#ffc2d1"; rg.fillRect(vx + 9, vy + 3, 3, 4);   // thẻ hành lý hồng
   rg.fillStyle = "#5a3a4a"; rg.fillRect(vx + 1, vy + 20, 2, 2); rg.fillRect(vx + 11, vy + 20, 2, 2);
   rg.drawImage(c, Math.round(sx - c.width / 2), B + 2 - foot - bob);
+  talkBubble(rg, sx - 30, B + 2 - foot, now, true);   // "!" bên trái (bên phải là vali)
 }
 // áp phích Shika dán ở trạm xe buýt từ cấp 4: giấy bạc xanh, mặt Shika, máy bay nhỏ (đè lên áp phích có sẵn của trạm, hai bản vẽ phố)
 let shikaPosterImg = null;
@@ -2186,8 +2220,9 @@ function drawSmallShopView() {
   cam = Math.round(Math.max(0, Math.min(w - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(L.back, -cam, 0);
-  const o = ownerSprite(kind); drawPerson(o.c, o.foot, shoesRoom(place) ? JUNO_X : clothesRoom(place) ? ROSE_X : SURI_X, now, 500);
+  const o = ownerSprite(kind), ox2 = shoesRoom(place) ? JUNO_X : clothesRoom(place) ? ROSE_X : SURI_X; drawPerson(o.c, o.foot, ox2, now, 500);
   rg.drawImage(L.front, -cam, 0);
+  if (ownerWaits()) talkBubble(rg, ox2 - cam, B - 4 - o.foot, now, true);   // 09/12: chủ tiệm có chuyện chờ Lina chạm quầy
   if (basket.length) {
     const bx = 752 - cam, by = B - 78;
     rg.fillStyle = "#c98d5e"; rg.fillRect(bx, by, 20, 10); rg.fillStyle = "#8f5f3c"; rg.fillRect(bx, by + 9, 20, 1); rg.fillRect(bx + 3, by - 5, 1, 5); rg.fillRect(bx + 16, by - 5, 1, 5); rg.fillRect(bx + 3, by - 6, 14, 1);
@@ -2482,6 +2517,7 @@ room.addEventListener("pointerdown", (e) => {
   }
   if (place === "vmarket") {   // phiên 3.4: phố Vintage Market
     const wx = rx + cam, who = npcAt(wx, ry);
+    if (!who && margHere() && Math.abs(wx - MARG_X) <= 18 && ry >= 60) { walkTo(Math.max(VM_WALK[0], Math.min(VM_WALK[1], MARG_X + (lina.x <= MARG_X ? -30 : 30))), "margaret"); return; }   // 09/12: chạm Margaret
     if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(VM_WALK[0], Math.min(VM_WALK[1], who.x + side)), "npc:" + who.npc.id); return; }
     for (const [k, s] of Object.entries(VM_SPOTS)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(s.go, k); return; }
@@ -2588,6 +2624,8 @@ function use(k) {
     if (soundLive()) { soundTap(); return; }
     if (k === "stage") { toast(tr(soundDay() ? "c5SoundTime" : "c5SoundTmr")); react("curious"); return; }
   }
+  if (k === "counter" && ownerWaits()) { qEvent({ type: "use", spot: k, place }); qEvent({ type: "owner", place }); return; }   // 09/12: chủ tiệm nói lần đầu khi chạm quầy
+  if (k === "margaret") { qEvent({ type: "use", spot: k, place }); return; }   // Chapter 2 Đoạn 4: cảnh c2Margaret diễn qua bước use
   if (k === "bonfire" && siennaB()) { story = setNpcFlag(story, "sienna", "bigStage", clock.t.day); persist(); playScene("c3SienB"); return; }   // C3.3 Đoạn 7 nhánh B
   qEvent({ type: "use", spot: k, place });
   if (k.startsWith("fw")) fwUse(k);
@@ -2628,6 +2666,7 @@ function use(k) {
   else if (k === "aexit") moveTo("vmarket", AUCTION_X, tr("leaveAuction"));
   else if (k === "easel" || k === "podium") joinAuction();
   else if (k === "frame") { toast(pick(tr("auFrame"))); react("curious"); }
+  else if (k === "chairs" && place === "auction" && preScene(quests, "auction") && !flag(story, "pre_" + preScene(quests, "auction"))) joinAuction();   // 09/12: chạm Hazel ngồi ở hàng ghế
   else if (k === "chairs") { toast(pick(tr("auChairs"))); react("pleased"); }
   else if (k === "clock") { toast(pick(tr("auClock"))); react("curious"); }
   else if (k === "bench") { toast(pick(tr("benchT"))); react("pleased"); }
@@ -4800,6 +4839,7 @@ function joinAuction() {
   if (!isSessionAU(m)) { toast(tr("auLate", { t: timeText(AU_END) })); react("disappointed"); return; }
   const lot = todayLot();
   if (!lot) { toast(tr("auNone")); react("pleased"); return; }
+  if (prePlay("auction", joinAuction)) return;   // Chapter 2 Đoạn 5: Hazel nói ngay trước phiên (trước đây nói lúc vừa vào nhà đấu giá)
   lina.to = lina.x = BID_X; lina.then = null;
   const st = startAuction(lot);
   bidding = { st, shown: 0, say: null, up: null, hazel: !auction.hazel, waiting: true, sold: false, price: st.price, lead: st.lead };   // price/lead: giá đang hiện (chạy theo bong bóng)
@@ -5446,6 +5486,9 @@ function drawAuctionView() {
   const ho = auSprite("odette"); drawPerson(ho.c, ho.foot, HOST_X, now, 200);
   for (const id of ["finch", "plum"]) { const p = auSprite(id); drawPerson(p.c, p.foot, SEATS[id], now, id === "finch" ? 700 : 1300); }
   if (bidding && bidding.hazel && !bidding.over) { const hz = npcSprite(npcById("hazel")); drawPerson(hz.c, hz.foot, HAZEL_X, now, 900); }
+  else if (!bidding && preScene(quests, "auction") && !flag(story, "pre_" + preScene(quests, "auction"))) {   // 09/12: Hazel ngồi chờ, có "!"; chạm bảng giá / bục thì Hazel nói rồi vào phiên
+    const hz = npcSprite(npcById("hazel")); drawPerson(hz.c, hz.foot, HAZEL_X, now, 900); talkBubble(rg, HAZEL_X - cam, B - 4 - hz.foot, now, true);
+  }
   rg.drawImage(hallLayers.front, -cam, 0);
   drawLinaHere();
   // bảng số đang giơ: của người vừa trả giá
@@ -5527,6 +5570,7 @@ function openRunway(here, pick) {
 }
 function startDuel(id) {
   if (!isRivalOpen(duels, id, myLv()) || duelToday(duels, clock.t)) return;
+  if (prePlay("duel", () => startDuel(id))) return;   // Chapter 1: Mira, Rose, Kai cổ vũ ngay trước trận đầu (trước đây nói lúc vừa vào sảnh)
   duel = id; job = null; openDress(); toast(LL(DUEL_LINES[id].hi));
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
