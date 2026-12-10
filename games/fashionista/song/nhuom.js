@@ -11,7 +11,7 @@
 //   - Set Limited (đồ trong SETS) không nhuộm 20 màu: chỉ có bản gốc + bản song song (PR 4).
 //     PR 4 (Clair chốt 10/12): bản song song làm cho 2 set Special Limited của máy Pearl (PARALLEL). Đổi ở Wren: 300 xu + 1 viên ngọc
 //     của set (máy Pearl cứ 20 lượt quay banner đó chắc chắn ra 1 viên, song/gacha.js). Chỉ số giữ nguyên, tên thêm tên màu. Tóc nhuộm ở Lumi Curl (giá riêng).
-//   - Giá tạm (PR 5 cân lại): bằng giá món ở tiệm.
+//   - Giá (PR 5, Clair chốt 10/12 phương án A, giữ nguyên sau khi chạy thử 90 ngày): bằng giá món ở tiệm; tóc 80; song song 300.
 import { STATS, statSum } from "../chi-so.js";
 import { PRICE } from "./cua-hang.js";
 import { SETS } from "../do/set/index.js";
@@ -40,9 +40,9 @@ export const DYES = [
 ];
 export const DYE = Object.fromEntries(DYES.map((d) => [d.k, d]));
 export const DYE_COUNT = { common: 3, rare: 4, super: 5 };
-export const DYE_PRICE = { ...PRICE };        // tạm: bằng giá món ở tiệm (40 / 120 / 360)
-export const HAIR_DYE_PRICE = 80;             // tạm: nhuộm tóc ở Lumi Curl
-export const PARALLEL_PRICE = 300;            // tạm: set Limited sang bản song song (PR 4)
+export const DYE_PRICE = { ...PRICE };        // Clair chốt 10/12: bằng giá món ở tiệm (40 / 120 / 360)
+export const HAIR_DYE_PRICE = 80;             // Clair chốt 10/12: nhuộm tóc ở Lumi Curl
+export const PARALLEL_PRICE = 300;            // Clair chốt 10/12: set Limited sang bản song song (PR 4)
 export const PARALLEL_GEMS = 1;                // viên ngọc của set cần cho mỗi lần đổi (PR 4)
 export const NEAR = 48;                       // hai màu cách nhau dưới số này (theo RGB) coi là "giống", không cho nhuộm
 
