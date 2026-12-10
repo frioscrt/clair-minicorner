@@ -21,7 +21,7 @@ export const LATE_AT = 23 * 60;     // thức quá 23:00 thì tốn thêm điệ
 export const RENT_DAY = 6;          // weekday 6 = Chủ nhật (song/lich.js: 0 = thứ Hai)
 
 // mục thu/chi trong sổ (tên hiện ở song/chu-sinh-hoat.js, khoá "billCat")
-export const CATS = ["work", "photo", "runway", "quest", "gift", "favor", "garden", "shop", "gacha", "food", "home", "sew", "other"];
+export const CATS = ["work", "photo", "runway", "quest", "gift", "favor", "garden", "shop", "gacha", "food", "home", "sew", "dye", "other"];   // "dye": nhuộm đồ ở Wren (PR 2 nhuộm, 10/12)
 
 // ngày hoá đơn: từ 0:00 tới trước 7:00 vẫn tính cho ngày hôm trước (đêm ấy chưa ngủ)
 export const billDay = (t) => Math.max(1, t.min < WAKE ? t.day - 1 : t.day);

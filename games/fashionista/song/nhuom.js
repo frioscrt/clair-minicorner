@@ -118,3 +118,50 @@ export function cleanStock(raw, itemOf) {
   }
   return out;
 }
+
+// ── PR 2: nối vào game ──
+// owned (Set mã) vẫn là danh sách "có món này"; stock giữ từng cái. Mọi chỗ cũ thêm/bớt owned thì syncStock bù:
+// mã mới có trong owned → thêm một cái màu gốc; mã không còn trong owned → bỏ.
+export function syncStock(stock, owned) {
+  let out = stock, ch = false;
+  for (const c of owned) if (!(out[c] && out[c].length)) { if (!ch) { out = { ...out }; ch = true; } out[c] = [ORIGINAL()]; }
+  for (const c of Object.keys(out)) if (!owned.has(c)) { if (!ch) { out = { ...out }; ch = true; } delete out[c]; }
+  return out;
+}
+// màu vẽ của một cái: null = màu mặc định của món; có nhuộm thì màu chính = màu nhuộm, màu phụ = sub (thiếu thì giữ màu gốc)
+export function copyColors(it, c) {
+  if (!c || (!c.d && !c.sub)) return null;
+  const out = (it.colors || []).slice();
+  if (c.d && DYE[c.d]) out[0] = DYE[c.d].hex;
+  if (c.sub) c.sub.forEach((h, i) => { if (i + 1 < out.length) out[i + 1] = h; });
+  return out;
+}
+// ô trong look khi mặc cái này: { id, d?, sub?, colors? }
+export function copySlot(it, c) {
+  const v = { id: it.id }, col = copyColors(it, c);
+  if (c && c.d) v.d = c.d;
+  if (c && c.sub) v.sub = c.sub.slice();
+  if (col) v.colors = col;
+  return v;
+}
+const sameCopy = (a, b) => (a.d || null) === (b.d || null) && JSON.stringify(a.sub || null) === JSON.stringify(b.sub || null);
+// cái nào trong stock khớp với ô đang mặc (theo màu nhuộm + màu phụ); không khớp thì -1
+export const copyIndex = (stock, code, v) => (stock[code] || []).findIndex((c) => v && sameCopy(c, v));
+// món khi tính điểm: có nhuộm thì chỉ số theo màu (cách A). v = ô trong look.
+export function wornAs(it, v) {
+  if (!it || !v || !v.d || !DYE[v.d] || dyeKind(it) !== "normal" || !it.stats) return it;
+  return { ...it, stats: dyedStats(it, v.d), dye: v.d };
+}
+// nắn look cho khớp tủ thật: món có trong stock mà ô mặc không khớp cái nào thì mặc cái đầu (bỏ màu tự chọn kiểu cũ).
+// Tóc chưa nhuộm theo luật này (tóc nhuộm ở Lumi Curl, làm sau) nên để nguyên. Món không có trong stock (đồ mượn) để nguyên.
+export function fitLook(look, stock, itemOf) {
+  if (!look) return look;
+  const out = { ...look };
+  for (const k in out) {
+    const v = out[k]; if (k === "hair" || !v || typeof v !== "object" || !v.id) continue;
+    const it = itemOf(`${k}/${v.id}`), list = it && stock[it.code];
+    if (!list || !list.length) continue;
+    out[k] = copySlot(it, list[Math.max(0, copyIndex(stock, it.code, v))]);   // vẽ lại màu theo cái thật (màu tự chọn kiểu cũ bị bỏ)
+  }
+  return out;
+}
