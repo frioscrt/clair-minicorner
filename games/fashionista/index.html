@@ -5470,7 +5470,7 @@ function bindPhoto(c, ph, lk, onChange) {
   const ps = [...c.querySelectorAll("[data-pose]")], es = [...c.querySelectorAll("[data-expr]")], tabs = [...c.querySelectorAll("[data-ptab]")];
   dropJobs("photo");
   ps.forEach((b) => paintLater(b.querySelector("canvas"), { ...lk, pose: b.dataset.pose }, POSE_CROP, "photo"));
-  es.forEach((b) => paintLater(b.querySelector("canvas"), { ...lk, expr: b.dataset.expr }, FACE_CROP, "photo"));
+  es.forEach((b) => paintLater(b.querySelector("canvas"), { ...lk, expr: b.dataset.expr, hands: false }, FACE_CROP, "photo"));
   const mark = () => {
     const e = ph.expr || (POSES[ph.pose] && POSES[ph.pose].expr), p = POSES[ph.pose], x = EXPRESSION[e];
     ps.forEach((b) => b.setAttribute("aria-pressed", b.dataset.pose === ph.pose));
