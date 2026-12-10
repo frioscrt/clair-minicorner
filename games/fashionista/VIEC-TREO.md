@@ -6,6 +6,10 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+- [ ] **10/12 (Clair): 2 set Special Limited mới cho máy Pearl.** Chưa làm vào game.
+  - **Gothic Rose** (tờ 75 `tham-khao/lo-trinh/75-set-gothic-rose.jpg`), Clair chốt: bản song song chọn màu khác hẳn Noir Rouge (đen đỏ), gợi ý bản trắng hồng; bỏ món nào game không có ô (Petticoat gộp vào Skirt hoặc bỏ) → 11 món; giữ thánh giá; **tóc đổi thành bạc** (tránh gần tóc Gala tím đen).
+  - **Void Sentinel**: bản tím (tờ `76-set-void-sentinel-ban-tim.jpg`) đụng màu Gala + Virtual → vẽ lại, prompt `thiet-ke/prompt-fashionista-to-76-void-sentinel.md` (3 màu A/B/C, Clair chọn; bỏ Belt, còn 11 món, giữ lưỡi hái). 10/12 Clair gửi tờ mới màu A (xanh ngọc lam + bạc, tóc xanh đêm): `tham-khao/lo-trinh/76-set-void-sentinel.jpg`, 11 món đúng prompt.
+
 - [ ] **10/12 (Clair chốt): nhuộm đồ + số lượng món, kiểu Ngôi Sao Thời Trang.** Mục đích: chỗ tiêu xu dài hạn (máy chạy thử: hết đồ ở tiệm khoảng ngày 40–65 rồi xu dồn). Việc lớn, làm ở phiên riêng, chia vài PR. Game còn đang thử, chưa ai chơi ngoài Clair: **không cần giữ ván cũ, look đã lưu kệ nó**.
   - **Bỏ chọn màu miễn phí** trong phòng thay đồ (hiện 544/607 món chọn 20 màu `PAL` cho 1–3 phần, `renderColors` trong `index.html`). Mỗi món có **màu gốc + chỉ số gốc**; có món chỉ là có món màu gốc.
   - **Nhuộm** ở **Wren's Dye House** (sạp Wren, Vintage Market), tốn xu. Mỗi món **3–5 màu nhuộm làm sẵn**; nhuộm đổi **màu chính**, tên thành "Tên (Màu)", vd "Giày bốt (Đen)", và **đổi chỉ số theo luật màu chung** (hồng pastel → Sweet, đen/tím đậm → Cool, be/navy → Chic…, Claude đề xuất bảng, Clair duyệt; không gán tay 607 món).
