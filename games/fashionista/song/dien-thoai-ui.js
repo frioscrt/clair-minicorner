@@ -251,7 +251,8 @@ export function makePhone(api) {
     const titleBox = tl.length ? `<div class="ach-tl"><b>${esc(tr("acTitles"))}</b><div>${[{ id: "", name: tr("acTitleNone") }, ...tl].map((t) => `<button class="chip ${t.id === cur ? "on" : ""}" data-act="achWear" data-v="${t.id}">${esc(t.name)}</button>`).join(" ")}</div><p class="muted">${esc(tr("acTitleHint"))}</p></div>` : "";
     const row = (r) => {
       const name = r.hidden ? tr("acSecret") : tr("acName")[r.id] || r.id;
-      const desc = r.hidden ? tr("acSecretD") : (tr("acDesc")[r.id] || "").replaceAll("{n}", N(r.goal));
+      const one = r.goal === 1 ? (tr("acDesc1") || {})[r.id] : "";   // mốc 1: câu số ít ("Sew 1 item")
+      const desc = r.hidden ? tr("acSecretD") : (one || (tr("acDesc")[r.id] || "").replaceAll("{n}", N(r.goal)));
       const meds = r.meds.map((m, i) => `<i class="ach-m ${m} ${i < r.tier ? "on" : ""}" title="${esc(tr("acMed")[m])}"></i>`).join("");
       const full = r.tier >= r.n, pct = full ? 100 : Math.round(Math.min(1, r.value / r.goal) * 100);
       const extra = [r.title ? "✦ " + r.title : "", r.big ? tr("acBig")[r.big] : ""].filter(Boolean).join(" · ");
