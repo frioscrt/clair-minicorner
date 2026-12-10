@@ -90,7 +90,12 @@ const code0 = G.setCodes("gala", CATALOG)[3];
 eq("thiếu mảnh không đổi", G.trade({ ...rich, shards: { gala: 29 } }, "gala", code0, owned0, CATALOG).why, "shards");
 r = G.trade({ ...rich, shards: { gala: 35 } }, "gala", code0, owned0, CATALOG);
 eq("30 mảnh đổi 1 món", [r.ok, r.owned.has(code0), G.shardsOf(r.g, "gala")], [true, true, 5]);
-eq("món đã có không đổi", G.trade({ ...rich, shards: { gala: 35 } }, "gala", code0, new Set([code0]), CATALOG).why, "owned");
+eq("30 mảnh đổi món mới: dup = false", r.dup, false);
+// PR 3 nhuộm đồ (Clair chốt 10/12): món đã có cũng đổi được, lấy thêm 1 cái
+const rd = G.trade({ ...rich, shards: { gala: 35 } }, "gala", code0, new Set([code0]), CATALOG);
+eq("món đã có đổi được: dup, trừ 30 mảnh", [rd.ok, rd.dup, G.shardsOf(rd.g, "gala")], [true, true, 5]);
+eq("món đã có mà thiếu mảnh vẫn không đổi", G.trade({ ...rich, shards: { gala: 29 } }, "gala", code0, new Set([code0]), CATALOG).why, "shards");
+eq("CA CỐ Ý SAI (PR 3): món đã có bị chặn", rd.why, "owned", true);
 eq("món ngoài set không đổi", G.trade({ ...rich, shards: { gala: 35 } }, "gala", "dress/vrX", owned0, CATALOG).why, "set");
 
 // ---- lưu ----

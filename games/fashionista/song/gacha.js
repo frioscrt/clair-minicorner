@@ -9,7 +9,8 @@
 //   - Mỗi lượt: món trong set ODDS.set% (chia đều các món) · món hiếm trong kho ODDS.rare% · món thường ODDS.common% · quà nhỏ ODDS.gift%
 //     (GIFT_COINS xu, hoặc 1 tấm vải hiếm). Món trong kho bốc từ món Lina chưa có (không lấy đồ giới hạn, không lấy tóc); có hết thì đổi thành xu.
 //   - Bảo hiểm: lượt thứ PITY mà chưa ra món set thì chắc ra; ra món set thì đếm lại từ 0. Đếm riêng từng banner.
-//   - Mảnh: món set ra trùng thành DUP_SHARDS mảnh; lượt không ra món set +MISS_SHARD mảnh. SHARD_COST mảnh đổi một món tự chọn (chưa có) trong set của banner đó.
+//   - Mảnh: món set ra trùng thành DUP_SHARDS mảnh; lượt không ra món set +MISS_SHARD mảnh. SHARD_COST mảnh đổi một món tự chọn trong set của banner đó;
+//     món đã có thì đổi được thêm một cái (để nhuộm sang bản song song, PR 3 nhuộm đồ, Clair chốt 10/12).
 //
 // Ván lưu: gacha = { v: 1, unlocked: [id banner], tickets, buyDay, buyN, extra: [ngày mở thêm], pity: { banner: n }, shards: { banner: n }, pulls: { banner: n } }
 import { SETS } from "../do/set/index.js";
@@ -131,12 +132,12 @@ export function pull(g, id, t, owned, coins, catalog, rnd = Math.random) {
   for (const k in ng.pity) if (!ng.pity[k]) delete ng.pity[k];
   return { ok: true, g: ng, owned: own, coins: c, fabric, loot };
 }
-// đổi mảnh lấy một món set (chưa có) của banner: { ok, why: "banner" | "set" | "owned" | "shards", g, owned }
+// đổi mảnh lấy một món set của banner: { ok, why: "banner" | "set" | "shards", g, owned, dup }
+// dup = món đã có: game thêm 1 cái vào tủ (song/nhuom.js addCopy)
 export function trade(g, id, code, owned, catalog) {
   if (!g.unlocked.includes(id)) return { ok: false, why: "banner", g, owned };
   if (!setCodes(id, catalog).includes(code)) return { ok: false, why: "set", g, owned };
-  if (owned.has(code)) return { ok: false, why: "owned", g, owned };
   if (shardsOf(g, id) < SHARD_COST) return { ok: false, why: "shards", g, owned };
-  const own = new Set(owned); own.add(code);
-  return { ok: true, g: { ...g, shards: { ...g.shards, [id]: shardsOf(g, id) - SHARD_COST } }, owned: own };
+  const own = new Set(owned), dup = own.has(code); own.add(code);
+  return { ok: true, g: { ...g, shards: { ...g.shards, [id]: shardsOf(g, id) - SHARD_COST } }, owned: own, dup };
 }

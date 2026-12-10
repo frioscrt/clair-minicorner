@@ -7,8 +7,9 @@ const en = {
   capSpin: "SPIN", capFree: "FREE", capToday: "Today", capFreeX: "Free spin ×1", capEveryMorning: "every morning", capTomorrow: "Come back tomorrow",
   capLocked: "The machine isn't working yet.", capPityN: "Rare in {n}", capPityNow: "Next: rare!", capBuy: "Buy 1 · {p}", capBought: "Bought today {n}/{m}",
   capOddsT: "Capsule odds", capKind: { super: "Very rare", rare: "Rare", common: "Common" }, capPityLine: "{p} spins = 1 rare guaranteed",
-  capNewLine: "Only items you don't own yet", capFreeLine: "1 free spin every day", capBuyT: "Bought {n} Spin Ticket.", capNoSpin: "No spins left. Buy a ticket?",
+  capNewLine: "Already own it? You get one more", capFreeLine: "1 free spin every day", capBuyT: "Bought {n} Spin Ticket.", capNoSpin: "No spins left. Buy a ticket?",
   capCoins: "+{n} coins", capFallback: "You have every {k} item · coins instead",
+  capDup: "+1", capDupLine: "One more · you have {n} now", gaTradeQ2: "Trade {c} shards for one more?", gaTraded2: "One more {name}! You have {n} now ({c} shards)",   // PR 3 nhuộm đồ (TẠM)
   gaTitle: "MAISON PEARL",
   gaPityN: "Set piece in {n}",
   gaPityNow: "Next spin: set piece!",
@@ -49,7 +50,7 @@ const en = {
   gaClosedNow: "The machine isn't open right now.",
   gaLimit: "That's today's limit of {m} tickets.",
   gaSet: "Set pieces",
-  gaOdds: "Each spin: set piece {s}% · rare piece {r}% · common piece {c}% · small gift {g}%. Pieces you don't own come first. Every {p} spins without a set piece, the next one is guaranteed (counted per banner). Duplicate set piece = {d} shards, other spins = +{m} shard. {k} shards = any set piece you choose.",
+  gaOdds: "Each spin: set piece {s}% · rare piece {r}% · common piece {c}% · small gift {g}%. Pieces you don't own come first. Every {p} spins without a set piece, the next one is guaranteed (counted per banner). Duplicate set piece = {d} shards, other spins = +{m} shard. {k} shards = any set piece you choose, even one you own (one more to dye).",
   gaHow: "Pick a banner, put in a ticket, watch the pearl open.",
   gaTrade: "Trade · {c} shards",
   gaTraded: "{name} is yours! ({c} shards)",
@@ -110,7 +111,7 @@ const vi = {
   gaClosedNow: "Máy chưa mở lúc này.",
   gaLimit: "Hôm nay mua đủ {m} vé rồi.",
   gaSet: "Xem set",
-  gaOdds: "Mỗi lượt: món trong set {s}% · món hiếm {r}% · món thường {c}% · quà nhỏ {g}%. Món Lina chưa có ra trước. Cứ {p} lượt chưa ra món set thì lượt đó chắc ra (đếm riêng từng banner). Món set trùng = {d} mảnh, lượt khác = +{m} mảnh. {k} mảnh đổi một món set tự chọn.",
+  gaOdds: "Mỗi lượt: món trong set {s}% · món hiếm {r}% · món thường {c}% · quà nhỏ {g}%. Món Lina chưa có ra trước. Cứ {p} lượt chưa ra món set thì lượt đó chắc ra (đếm riêng từng banner). Món set trùng = {d} mảnh, lượt khác = +{m} mảnh. {k} mảnh đổi một món set tự chọn, kể cả món đã có (thêm 1 cái để nhuộm).",
   gaHow: "Chọn banner, bỏ vé vào, xem viên ngọc mở ra.",
   gaTrade: "Đổi · {c} mảnh",
   gaTraded: "Đã đổi được {name}! ({c} mảnh)",
@@ -132,8 +133,9 @@ const vi = {
   capSpin: "QUAY", capFree: "MIỄN PHÍ", capToday: "Hôm nay", capFreeX: "1 lượt miễn phí", capEveryMorning: "mỗi sáng", capTomorrow: "Mai quay tiếp nhé",
   capLocked: "Máy chưa chạy.", capPityN: "Còn {n} lượt ra hiếm", capPityNow: "Lượt tới: hiếm!", capBuy: "Mua 1 · {p}", capBought: "Hôm nay mua {n}/{m}",
   capOddsT: "Tỉ lệ viên nang", capKind: { super: "Rất hiếm", rare: "Hiếm", common: "Thường" }, capPityLine: "{p} lượt chắc ra 1 món hiếm",
-  capNewLine: "Chỉ ra món cậu chưa có", capFreeLine: "Mỗi ngày 1 lượt miễn phí", capBuyT: "Đã mua {n} Vé Viên Nang.", capNoSpin: "Hết lượt rồi. Mua vé nhé?",
+  capNewLine: "Món đã có thì thêm 1 cái", capFreeLine: "Mỗi ngày 1 lượt miễn phí", capBuyT: "Đã mua {n} Vé Viên Nang.", capNoSpin: "Hết lượt rồi. Mua vé nhé?",
   capCoins: "+{n} xu", capFallback: "Có hết món {k} rồi · đổi thành xu",
+  capDup: "+1", capDupLine: "Thêm 1 cái · giờ có {n} cái", gaTradeQ2: "Đổi {c} mảnh lấy thêm 1 cái?", gaTraded2: "Thêm 1 {name}! Giờ có {n} cái ({c} mảnh)",   // PR 3 nhuộm đồ (TẠM)
 };
 
 for (const [L, add] of [["en", en], ["vi", vi]]) {

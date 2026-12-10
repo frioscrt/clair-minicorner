@@ -46,10 +46,16 @@ eq("x≥30 ra thường", C.pull(rich, T(1), 5, none, 0, CATALOG, seq(0.30, 0)).
 r = C.pull(rich, T(1), 5, none, 0, CATALOG, seq(0.5, 0.5));
 const it = by(r.loot.code);
 eq("món ra đúng độ hiếm, không giới hạn, không tóc, thêm vào tủ", [it.rarity, isLimited(it), it.slot === "hair", r.owned.has(it.code)], ["common", false, false, true]);
+eq("món mới: dup = false", r.loot.dup, false);
+// PR 3 nhuộm đồ (Clair chốt 10/12): ra cả món đã có, trùng thì +1 cái, không bù xu
 const allSuper = new Set(C.pool(none, CATALOG, "super").map((c) => c.code));
 r = C.pull(rich, T(1), 5, allSuper, 100, CATALOG, seq(0.01, 0));
-eq("có hết món rất hiếm: bù 180 xu", [r.loot.coins, r.coins, r.loot.code], [180, 280, undefined]);
-eq("không ra món đã có", (() => { let s = rich, own = new Set(); for (let i = 0; i < 300; i++) { const q = C.pull(s, T(1), 5, own, 0, CATALOG, seeded(i + 3)); if (q.loot.code && own.has(q.loot.code)) return false; s = q.g; own = q.owned; } return true; })(), true);
+eq("có hết món rất hiếm: vẫn ra món, dup, không bù xu", [!!r.loot.code, r.loot.dup, r.coins, "coins" in r.loot], [true, true, 100, false]);
+const one = C.pull(rich, T(1), 5, none, 0, CATALOG, seq(0.5, 0.5)).loot.code;
+r = C.pull(rich, T(1), 5, new Set([one]), 50, CATALOG, seq(0.5, 0.5));
+eq("ra trúng món đã có: dup, xu giữ nguyên", [r.loot.code, r.loot.dup, r.coins], [one, true, 50]);
+eq("300 lượt: có món trùng, không lượt nào ra xu", (() => { let s = rich, own = new Set(), dups = 0; for (let i = 0; i < 300; i++) { const q = C.pull(s, T(1), 5, own, 0, CATALOG, seeded(i + 3)); if (!q.loot.code || q.coins) return "xu"; if (q.loot.dup) { if (!own.has(q.loot.code)) return "dup sai"; dups++; } s = q.g; own = q.owned; } return dups > 0; })(), true);
+eq("kho rút không phụ thuộc món đã có", C.allPool(CATALOG, "rare").length, C.pool(none, CATALOG, "rare").length);
 
 // ---- bảo hiểm ----
 let s = rich, got = [];
@@ -57,7 +63,7 @@ for (let i = 0; i < 12; i++) { const q = C.pull(s, T(1), 5, none, 0, CATALOG, se
 eq("9 lượt thường, lượt 10 chắc ra hiếm, rồi đếm lại", got, [...Array(9).fill("common"), "rare", "common", "common"]);
 eq("lượt bảo hiểm được đánh dấu", C.pull({ ...rich, pity: 9 }, T(1), 5, none, 0, CATALOG, seq(0.99, 0)).loot.pity, true);
 eq("ra hiếm tự nhiên thì đếm lại từ 0", C.pull({ ...rich, pity: 5 }, T(1), 5, none, 0, CATALOG, seq(0.2, 0)).g.pity, 0);
-eq("lượt bảo hiểm vẫn có thể ra rất hiếm", C.pull({ ...rich, pity: 9 }, T(1), 5, none, 0, CATALOG, seq(0.01, 0)).loot, { rarity: "super", code: C.pool(none, CATALOG, "super")[0].code, free: false, pity: false });
+eq("lượt bảo hiểm vẫn có thể ra rất hiếm", C.pull({ ...rich, pity: 9 }, T(1), 5, none, 0, CATALOG, seq(0.01, 0)).loot, { rarity: "super", code: C.pool(none, CATALOG, "super")[0].code, free: false, pity: false, dup: false });
 
 // ---- quay 10 ----
 const m = C.pullMany({ ...g, tickets: 9 }, T(1), 5, none, 0, CATALOG, 10, seeded(11));
@@ -77,7 +83,8 @@ eq("ván chưa dùng máy thường thì không ghi trường capsule", "capsule
 
 // ca cố ý sai: bảo hiểm ở lượt thứ 9
 eq("CA CỐ Ý SAI", got[8], "rare", true);
+eq("CA CỐ Ý SAI (PR 3): trùng mà vẫn bù xu", C.pull(rich, T(1), 5, allSuper, 100, CATALOG, seq(0.01, 0)).coins, 280, true);
 
 console.log(`Máy gacha thường: ${ok} đúng, ${bad} sai.` + (caught ? " Ca cố ý sai bị bắt (máy kiểm chạy đúng)." : " MÁY KIỂM KHÔNG BẮT ĐƯỢC CA CỐ Ý SAI."));
-console.log("Kho máy thường (món chưa có, không giới hạn, không tóc):", ["common", "rare", "super"].map((k) => `${k} ${C.pool(none, CATALOG, k).length}`).join(" · "));
+console.log("Kho máy thường (không giới hạn, không tóc):", ["common", "rare", "super"].map((k) => `${k} ${C.pool(none, CATALOG, k).length}`).join(" · "));
 if (bad || !caught) process.exit(1);

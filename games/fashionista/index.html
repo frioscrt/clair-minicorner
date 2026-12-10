@@ -314,6 +314,7 @@ button:disabled{opacity:.45;cursor:default}
 .gs-grid{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:8px 4px;padding-top:6px}
 .gs-grid .gc{min-height:0;padding:5px 3px 4px;gap:1px}.gs-grid .gc canvas{height:40px}.gs-grid .gc span{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gs-grid .gc .ok{position:absolute;top:-14px;right:-12px;height:18px}
+.gs-grid .gc .gc-n{position:absolute;top:-12px;left:-10px;background:#fff;border:2px solid #a58cff;border-radius:8px;padding:0 4px;font:400 13px/1.2 var(--pxf);font-style:normal;color:#4a3d86}   /* PR 3: số cái món set */
 .gs-grid .miss{border:3px dashed #a58cff;border-image:none;background:#f6f2ff!important;border-radius:10px;margin:6px}
 .gs-grid .miss b{position:absolute;top:4px;right:8px;font:400 20px var(--pxf);color:#6a58b0}
 .gs-grid button{min-height:24px;margin:2px 0 0;padding:0 8px;font-size:15px;border-radius:12px;--f:#ffe27a;border-color:#b9782c}
@@ -6039,7 +6040,8 @@ function openGachaSet() {
         <div class="gs-h"><span class="gs-name">${gaSetName(id)}</span><span class="gs-prog">${codes.map((c) => `<img class="ga-pix" src="${gaImg.pearl(owned.has(c) ? "set" : "blank", 9)}" alt="">`).join("")}&nbsp;${have}/${codes.length}</span>
           <span class="ga-stat" style="font-size:18px"><span><img class="ga-pix" src="${gaImg.shard()}" alt="">${sh}/${GA_SHARD_COST}</span></span></div>
         <div class="gs-grid" style="--n:${cols}">${codes.map((code) => { const mine = owned.has(code), nm = itemOf(code).name;
-          return mine ? `<div class="gc r-set"><img class="ok ga-pix" src="${gaImg.check()}" alt=""><canvas data-ic="${code}"></canvas><span>${nm}</span></div>`
+          const tb = `<button data-trade="${code}" ${sh >= GA_SHARD_COST ? "" : "disabled"} aria-label="${tr("gaTradeBtn", { c: GA_SHARD_COST })}"><img class="ga-pix" src="${gaImg.shard()}" alt="">${GA_SHARD_COST}</button>`;   // PR 3: món đã có cũng đổi được (thêm 1 cái)
+          return mine ? `<div class="gc r-set"><img class="ok ga-pix" src="${gaImg.check()}" alt="">${countOf(stock, code) > 1 ? `<i class="gc-n">×${countOf(stock, code)}</i>` : ""}<canvas data-ic="${code}"></canvas><span>${nm}</span>${tb}</div>`
             : `<div class="gc miss"><b>?</b><canvas data-ic="${code}" data-ghost></canvas><span>${nm}</span><button data-trade="${code}" ${sh >= GA_SHARD_COST ? "" : "disabled"} aria-label="${tr("gaTradeBtn", { c: GA_SHARD_COST })}"><img class="ga-pix" src="${gaImg.shard()}" alt="">${GA_SHARD_COST}</button></div>`; }).join("")}</div>
         <div class="ga-acts" style="padding:2px 0 0"><button class="lav" data-back>${tr("gaBack2")}</button></div>
       </div>
@@ -6051,14 +6053,14 @@ function openGachaSet() {
   c.querySelectorAll("[data-trade]").forEach((b) => b.onclick = () => {
     const code = b.dataset.trade; sfx("tap");
     pop.innerHTML = `<button class="ga-x" data-pclose aria-label="${tr("gaCancel")}">×</button><div class="gs-ask"><div class="gc r-set"><img class="crown ga-pix" src="${gaImg.crown()}" alt=""><canvas data-ic="${code}"></canvas><span>${itemOf(code).name}</span></div>
-      <div><h4>${tr("gaTradeQ", { c: GA_SHARD_COST })}</h4><div class="ga-acts"><button class="gold" data-yes>${tr("gaTradeBtn", { c: GA_SHARD_COST })}</button><button class="lav" data-no>${tr("gaCancel")}</button></div></div></div>`;
+      <div><h4>${tr(owned.has(code) ? "gaTradeQ2" : "gaTradeQ", { c: GA_SHARD_COST })}</h4><div class="ga-acts"><button class="gold" data-yes>${tr("gaTradeBtn", { c: GA_SHARD_COST })}</button><button class="lav" data-no>${tr("gaCancel")}</button></div></div></div>`;
     pop.hidden = false; gaPut(pop);
     pop.querySelector("[data-pclose]").onclick = pop.querySelector("[data-no]").onclick = () => { pop.hidden = true; };
     pop.querySelector("[data-yes]").onclick = () => {
       const r = gaTrade(gacha, id, code, owned, CATALOG);
       if (!r.ok) { react("disappointed"); pop.hidden = true; return; }
-      gacha = r.g; owned = r.owned; persist(); sfx("win"); react("excited");
-      toast(tr("gaTraded", { name: itemOf(code).name, c: GA_SHARD_COST })); qEvent({ type: "gachaTrade", banner: id });
+      gacha = r.g; owned = r.owned; if (r.dup) stock = addCopy(stock, code); persist(); sfx("win"); react("excited");
+      toast(r.dup ? tr("gaTraded2", { name: itemOf(code).name, n: countOf(stock, code), c: GA_SHARD_COST }) : tr("gaTraded", { name: itemOf(code).name, c: GA_SHARD_COST })); qEvent({ type: "gachaTrade", banner: id });
       openGachaSet();
     };
   });
@@ -6178,6 +6180,7 @@ function capsuleSpin(n, rnd = Math.random) {
     if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "capNoSpin" : "capLocked")); react("disappointed"); return; } break; }
     if (fb) { capsule = r.cap; fest = r.s; } else capsule = r.g;
     owned = r.owned; coins = r.coins; ledger("gacha"); got.push(r.loot);
+    if (r.loot.dup) { stock = addCopy(stock, r.loot.code); r.loot.n = countOf(stock, r.loot.code); }   // PR 3: trùng thì thêm 1 cái
   }
   showCoins(); persist();
   qEvent({ type: "capsule", n: got.length, win: got.some((l) => l.rarity !== "common") });   // C5.3 Đoạn 3: win = có viên hiếm / rất hiếm (Lina nghĩ "Bốc trúng secret")
@@ -6197,13 +6200,13 @@ function capsuleSpin(n, rnd = Math.random) {
   c.querySelector("[data-skip]").onclick = () => capStop && capStop();
 }
 function capCard(l) {
-  if (l.code) return `<div class="cc r-${l.rarity}${l.set ? " fe" : ""}"><i class="new">${l.top ? tr("feTopHit") : tr("gaNew") + "!"}</i><canvas data-ic="${l.code}"></canvas><span class="nm">${itemOf(l.code).name}</span></div>`;
+  if (l.code) return `<div class="cc r-${l.rarity}${l.set ? " fe" : ""}"><i class="new">${l.dup ? tr("capDup") : l.top ? tr("feTopHit") : tr("gaNew") + "!"}</i><canvas data-ic="${l.code}"></canvas><span class="nm">${itemOf(l.code).name}</span></div>`;
   return `<div class="cc r-${l.rarity}"><img class="gi ga-pix" src="${cpImg("xu")}" alt=""><span class="nm">${tr("capCoins", { n: l.coins })}</span></div>`;
 }
 function showCapsuleResult(got) {
   const order = { super: 0, rare: 1, common: 2 }, list = [...got].sort((a, b) => order[a.rarity] - order[b.rarity]);
   const left = capSpins(capsule, clock.t.day, myLv()), again = Math.min(got.length, left), one = got.length === 1, l0 = list[0];
-  const body = one ? `<div class="cp-one">${capCard(l0)}<div class="cp-rib r-${l0.rarity}">${l0.code ? itemOf(l0.code).name : tr("capCoins", { n: l0.coins })}</div><div class="ga-sub">${l0.code ? (l0.tpity || l0.pity ? tr("gaPityHit") : l0.top ? tr("feTopHit") : l0.set ? tr("feSetHit") : tr("capKind")[l0.rarity]) : tr("capFallback", { k: tr("capKind")[l0.rarity] })}</div></div>`
+  const body = one ? `<div class="cp-one">${capCard(l0)}<div class="cp-rib r-${l0.rarity}">${l0.code ? itemOf(l0.code).name : tr("capCoins", { n: l0.coins })}</div><div class="ga-sub">${l0.code ? (l0.dup ? tr("capDupLine", { n: l0.n }) : l0.tpity || l0.pity ? tr("gaPityHit") : l0.top ? tr("feTopHit") : l0.set ? tr("feSetHit") : tr("capKind")[l0.rarity]) : tr("capFallback", { k: tr("capKind")[l0.rarity] })}</div></div>`
     : `<div class="ccs">${list.map(capCard).join("")}</div>`;
   sheet(`<div class="ttl px">♥ LUMI CAPSULE ♥</div>
     <div class="cp-stage res"><div class="cp-top">${cpStat()}</div>${body}
