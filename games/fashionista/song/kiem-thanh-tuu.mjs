@@ -18,7 +18,7 @@ const setOf = (id) => { const s = SETS.find((x) => x.id === id); return Object.e
 const G0 = () => ({ owned: [], coins: 0, social: { followers: 0, posts: [] }, duels: { wins: {} }, fw: {}, jobs: { best: {} }, house: {}, home: { own: [] }, sew: defaultSew(), auction: { won: [] }, friends: {}, story: { g: {} }, work: { jobs: {} }, capsule: {}, gacha: {}, day: 5 });
 
 // ---- danh sách ----
-eq("40 thành tựu, id không trùng", [T.ACHS.length, new Set(T.ACHS.map((a) => a.id)).size], [40, 40]);
+eq("42 thành tựu (bỏ Một màu, thêm 2 bản song song + Thợ nhuộm), id không trùng", [T.ACHS.length, new Set(T.ACHS.map((a) => a.id)).size], [42, 42]);
 eq("6 nhóm (5 + ẩn), ẩn có 5 cái", [T.GROUPS.length, T.HIDDEN.length], [6, 5]);
 eq("11 danh hiệu, giữ tiếng Anh", T.ACHS.filter((a) => a.title).map((a) => a.title), ["Closet Queen", "Four Seasons", "Lucky Star", "Runway Queen", "Fashion Week Star", "Innex Icon", "Green Thumb", "Coffee Addict", "Best Friend", "Port Lumi's Own", "Port Lumi Pro"]);
 eq("4 món kỷ niệm (Q2: 3–4 món nội thất riêng)", Object.keys(T.KEEPS).length, 4);
@@ -145,7 +145,7 @@ eq("màu tự chọn của món (colors trong look) được tính", T.monoLook(
 
 // ---- tab ----
 const bd = T.board(T.defaultAch(), G0());
-eq("tab: 6 nhóm, 40 dòng", [bd.length, bd.reduce((s, g) => s + g.rows.length, 0)], [6, 40]);
+eq("tab: 6 nhóm, 42 dòng", [bd.length, bd.reduce((s, g) => s + g.rows.length, 0)], [6, 42]);
 eq("ẩn chưa đạt thì giấu", bd.find((g) => g.g === "hidden").rows.every((x) => x.hidden), true);
 const bd2 = T.board(T.note(T.defaultAch(), { type: "noshow" }, ctx), G0());
 eq("ẩn đạt rồi thì hiện, chờ nhận", (({ hidden, claim }) => [hidden, claim])(bd2.find((g) => g.g === "hidden").rows[0]), [true, false]);
@@ -161,6 +161,21 @@ const sv = makeSave({}, [], { day: 3, min: 600 }, { ach: full });
 eq("makeSave ghi ach", sv.ach, full);
 eq("readSave đọc lại ach", readSave(JSON.parse(JSON.stringify(sv))).ach, full);
 eq("ván không có ach: không ghi trường ach", "ach" in makeSave({}, [], { day: 3, min: 600 }, {}), false);
+
+// ---- PR 4: bản song song + Thợ nhuộm tập sự ----
+{
+  const N = await import("./nhuom.js");
+  const codes = setOf("gala"); let st = N.stockFromOwned(codes);
+  for (const c of codes) st = N.dyeCopy(st, by(c), 0, "galaAlt");
+  const G1 = { ...G0(), owned: codes, stock: st };
+  const r = T.reach(T.defaultAch(), G1);
+  eq("đủ set Gala bản song song → đạt Emerald Gala, chưa đạt Noir Rouge", [r.a.got.parGala || 0, r.a.got.parVirtual || 0], [1, 0]);
+  const cl = T.claim(r.a, "parGala", { owned: codes, sew: defaultSew(), day: 5 });
+  eq("nhận: 3 vé Ngọc Trai", [cl.ok, cl.tickets], [true, 3]);
+  eq("thiếu 1 món bản song song: chưa đạt", T.reach(T.defaultAch(), { ...G1, stock: N.dyeCopy(st, by(codes[0]), 0, null) }).a.got.parGala || 0, 0);
+  eq("nhuộm lần đầu → ẩn Thợ nhuộm tập sự", T.note(T.defaultAch(), { type: "dye", code: "shoes/combat" }, ctx).h, ["dye1"]);
+  eq("bỏ Một màu: ván cũ có mono thì bỏ", T.cleanAch({ h: ["mono", "night"] }).h, ["night"]);
+}
 
 // ---- ca cố ý sai: 49 món chưa đạt Closet bậc 1 ----
 eq("CA CỐ Ý SAI: 49 món đã đạt Closet", T.reach(T.defaultAch(), { ...G0(), owned: CATALOG.slice(0, 49).map((x) => x.code) }).a.got.closet || 0, 1, true);

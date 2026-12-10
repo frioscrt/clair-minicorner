@@ -6,7 +6,7 @@ import { tag } from "../../the.js";
 import { twinWaves, VR_BANGS } from "../toc.js";
 
 // 0 viền · 1 bóng đậm · 2 bóng · 3 gốc · 4 sáng · 5 lóa
-export const PAL = {
+const PAL = {
   snow: ["#4a3c8c", "#8a82c8", "#beb8ea", "#e8e8fa", "#f6f6ff", "#ffffff"],
   oai: ["#381f75", "#622ee1", "#8e67f7", "#c9b6ff", "#e8d1fe", "#f7eefc"],
   dusk: ["#241c4e", "#33296c", "#45388a", "#5c4ca6", "#8070c4", "#aea2e2"],
@@ -20,8 +20,15 @@ const KEY = {
   T: "troi0", t: "troi1", s: "troi2", S: "troi3", r: "troi4", R: "troi5",
   P: "hongnhat0", p: "hongnhat1", q: "hongnhat2", Q: "hongnhat3", o: "hongnhat4", O: "hongnhat5",
 };
-// bản song song (nhuộm đồ PR 4): cùng họ màu, sắc khác; Wren đổi một cái sang bản này
-export const ALT = {};
+// bản song song (nhuộm đồ PR 4) Noir Rouge: đen đỏ + bạc (Clair 10/12: "dark mode nhưng thêm đỏ, kiểu bản hàng hiệu"): thay các họ màu dưới đây, họ không ghi giữ nguyên. Wren đổi một cái sang bản này.
+// Ảnh phương án: thiet-ke/nhuom-do/pr4/
+const ALT = {
+  snow: ["#2b2a2c", "#3e3d40", "#4b494e", "#545258", "#56535d", "#595959"],
+  dusk: ["#4b151c", "#671f2a", "#842b38", "#9e3c49", "#c5515f", "#e17c89"],
+  oai: ["#75171f", "#ed1426", "#ff4e5e", "#ffa0aa", "#ffbbb9", "#fbdad7"],
+  troi: ["#61646d", "#9598a3", "#b8bbc3", "#e1e3e7", "#ebedef", "#f7f7f8"],
+  hongnhat: ["#731729", "#e9113d", "#ff445d", "#ff959c", "#ffa8aa", "#f7c4c4"],
+};
 const ALT_COLS = (p) => Object.assign([], { alt: !!p });
 const T = (rarity, styles, themes) => tag(rarity, ["y2k", "fantasy", ...styles], themes);
 const SET = { set: "virtual" };
@@ -165,7 +172,7 @@ function streaks(cv, p) {
 }
 export const hair = {
   // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: tím bạch kim), không theo màu tóc Lina, không nhuộm ở Lumi Curl
-  vrTwin: { name: "Virtual twin waves", ...SET, hairColor: "#d8c8f6", tags: tag("super", ["cute", "y2k", "fantasy"], ["concert", "party"]),
+  vrTwin: { name: "Virtual twin waves", ...SET, hairColor: "#d8c8f6", hairAlt: "#26222a", tags: tag("super", ["cute", "y2k", "fantasy"], ["concert", "party"]),
     ties: VR.ties, back: VR.back, front: VR.front, deco: (cv, p) => { streaks(cv, p); vrDeco.draw(cv, ALT_COLS(p)); } },
 };
 

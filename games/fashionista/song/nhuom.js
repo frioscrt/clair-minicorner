@@ -8,7 +8,9 @@
 //   - Nhuộm lại về màu gốc được (Clair "3 cho"): màu gốc = d null, chỉ số gốc, cùng giá.
 //   - Mỗi món có 3 / 4 / 5 màu (thường / hiếm / rất hiếm), cố định theo mã món, đủ cả ba chỉ số,
 //     bỏ màu quá giống màu gốc (Clair "4 ok"). Màu phụ chọn tự do lúc nhuộm, không tính chỉ số.
-//   - Set Limited (đồ trong SETS) không nhuộm 20 màu: chỉ có bản gốc + bản song song (PR 4). Tóc nhuộm ở Lumi Curl (giá riêng).
+//   - Set Limited (đồ trong SETS) không nhuộm 20 màu: chỉ có bản gốc + bản song song (PR 4).
+//     PR 4 (Clair chốt 10/12): bản song song làm cho 2 set Special Limited của máy Pearl (PARALLEL). Đổi ở Wren: 300 xu + 1 viên ngọc
+//     của set (máy Pearl cứ 20 lượt quay banner đó chắc chắn ra 1 viên, song/gacha.js). Chỉ số giữ nguyên, tên thêm tên màu. Tóc nhuộm ở Lumi Curl (giá riêng).
 //   - Giá tạm (PR 5 cân lại): bằng giá món ở tiệm.
 import { STATS, statSum } from "../chi-so.js";
 import { PRICE } from "./cua-hang.js";
@@ -41,11 +43,20 @@ export const DYE_COUNT = { common: 3, rare: 4, super: 5 };
 export const DYE_PRICE = { ...PRICE };        // tạm: bằng giá món ở tiệm (40 / 120 / 360)
 export const HAIR_DYE_PRICE = 80;             // tạm: nhuộm tóc ở Lumi Curl
 export const PARALLEL_PRICE = 300;            // tạm: set Limited sang bản song song (PR 4)
+export const PARALLEL_GEMS = 1;                // viên ngọc của set cần cho mỗi lần đổi (PR 4)
 export const NEAR = 48;                       // hai màu cách nhau dưới số này (theo RGB) coi là "giống", không cho nhuộm
 
 const LIMITED = new Set(SETS.map((s) => s.id));
+// bản song song (PR 4, Clair chốt 10/12): set → { k: mã "màu", tên, ô màu }. Bảng màu vẽ ở ALT của file set (do/set/*.js).
+// Tên Virtual "Noir Rouge" là TẠM (Clair: "bản hàng hiệu", đen + đỏ).
+export const PARALLEL = {
+  gala: { k: "galaAlt", set: "gala", hex: "#2e9a74", vi: "Ngọc lục bảo", en: "Emerald" },
+  virtual: { k: "virtualAlt", set: "virtual", hex: "#c8203a", vi: "Noir Rouge", en: "Noir Rouge" },
+};
+export const PAR = Object.fromEntries(Object.values(PARALLEL).map((p) => [p.k, p]));
+export const isPar = (d) => !!(d && PAR[d]);
 // loại nhuộm của một món: tóc / set Limited / đồ thường (kể cả đồ pixel không phải Limited, đồng phục)
-export const dyeKind = (it) => (it.slot === "hair" ? "hair" : LIMITED.has(it.set) ? "limited" : "normal");
+export const dyeKind = (it) => (LIMITED.has(it.set) ? "limited" : it.slot === "hair" ? "hair" : "normal");   // tóc của set Limited tính là Limited (bản song song)
 export const dyePrice = (it) => dyeKind(it) === "hair" ? HAIR_DYE_PRICE : dyeKind(it) === "limited" ? PARALLEL_PRICE : DYE_PRICE[it.rarity] ?? DYE_PRICE.common;
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -54,6 +65,7 @@ function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Ma
 
 // 3–5 màu nhuộm của món (mã màu, theo thứ tự trong DYES). Không nhuộm 20 màu được thì [].
 export function dyesFor(it) {
+  if (dyeKind(it) === "limited") return PARALLEL[it.set] ? [PARALLEL[it.set].k] : [];   // bản song song
   if (dyeKind(it) !== "normal") return [];
   const base = it.colors && it.colors[0];
   const cand = DYES.filter((d) => !base || colorDist(d.hex, base) >= NEAR)
@@ -84,7 +96,7 @@ export function dyedStats(it, d) {
   return out;
 }
 // tên hiện: "Combat boots (Đen)" / "Combat boots (Black)"; màu gốc giữ tên gốc
-export const dyeName = (name, d, lang = "vi") => (d && DYE[d] ? `${name} (${DYE[d][lang === "en" ? "en" : "vi"]})` : name);
+export const dyeName = (name, d, lang = "vi") => { const x = d && (DYE[d] || PAR[d]); return x ? `${name} (${x[lang === "en" ? "en" : "vi"]})` : name; };
 
 // ── Số lượng món ──
 // stock: { "ô/mã": [cái, cái…] }, mỗi cái { d: mã màu | null (màu gốc), sub: [hex…] | null (màu phụ) }.
@@ -130,7 +142,7 @@ export function syncStock(stock, owned) {
 }
 // màu vẽ của một cái: null = màu mặc định của món; có nhuộm thì màu chính = màu nhuộm, màu phụ = sub (thiếu thì giữ màu gốc)
 export function copyColors(it, c) {
-  if (!c || (!c.d && !c.sub)) return null;
+  if (!c || (!c.d && !c.sub) || isPar(c.d)) return null;   // bản song song: màu theo bảng ALT của set, không qua colors
   const out = (it.colors || []).slice();
   if (c.d && DYE[c.d]) out[0] = DYE[c.d].hex;
   if (c.sub) c.sub.forEach((h, i) => { if (i + 1 < out.length) out[i + 1] = h; });
@@ -140,6 +152,7 @@ export function copyColors(it, c) {
 export function copySlot(it, c) {
   const v = { id: it.id }, col = copyColors(it, c);
   if (c && c.d) v.d = c.d;
+  if (c && isPar(c.d)) v.p = 1;   // lina-hd.js vẽ bảng màu ALT của set
   if (c && c.sub) v.sub = c.sub.slice();
   if (col) v.colors = col;
   return v;
@@ -158,10 +171,25 @@ export function fitLook(look, stock, itemOf) {
   if (!look) return look;
   const out = { ...look };
   for (const k in out) {
-    const v = out[k]; if (k === "hair" || !v || typeof v !== "object" || !v.id) continue;
+    const v = out[k];
+    if (k === "hair" && v && v.id) {   // tóc set Limited: bản song song chỉ khi thật có cái song song trong tủ
+      const it = itemOf(`hair/${v.id}`), list = (it && stock[it.code]) || [], par = list.some((c) => isPar(c.d));
+      if (v.p && !par) { const { p, d, ...rest } = v; out[k] = rest; }
+      continue;
+    }
+    if (k === "hair" || !v || typeof v !== "object" || !v.id) continue;
     const it = itemOf(`${k}/${v.id}`), list = it && stock[it.code];
     if (!list || !list.length) continue;
     out[k] = copySlot(it, list[Math.max(0, copyIndex(stock, it.code, v))]);   // vẽ lại màu theo cái thật (màu tự chọn kiểu cũ bị bỏ)
   }
   return out;
+}
+
+// ── PR 4: bản song song set Limited ──
+// ô tóc khi mặc cái này: giữ màu tóc Lina, thêm p/d nếu là bản song song
+export function hairSlot(hair, c) { const { p, d, ...rest } = hair || {}; return c && isPar(c.d) ? { ...rest, d: c.d, p: 1 } : rest; }
+// có đủ mọi món của set ở bản song song chưa (codes = mã món của set)
+export function parallelDone(stock, setId, codes) {
+  const k = PARALLEL[setId]?.k; if (!k || !codes.length) return false;
+  return codes.every((c) => (stock[c] || []).some((x) => x.d === k));
 }

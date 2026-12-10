@@ -55,7 +55,7 @@ export const SLOT = Object.fromEntries(SLOTS.map((s) => [s.k, s]));
 const entries = (keep) => SLOTS.flatMap((s) => Object.entries(s.set).filter(([, it]) => keep(it)).map(([id, it]) => ({
   code: `${s.k}/${id}`, slot: s.k, group: s.g, id, name: it.name, colors: it.colors || [], ...it.tags,
   stats: statsOf(`${s.k}/${id}`, it.tags), dreamy: isDreamy(it.tags.styles, it.tags.themes), ...(it.sewOnly ? { sewOnly: true } : {}), ...(it.set ? { set: it.set } : {}),
-  ...(it.hairColor ? { hairColor: it.hairColor } : {}),   // tóc Limited: màu riêng của set (nhuộm tóc, 10/12)
+  ...(it.hairColor ? { hairColor: it.hairColor } : {}), ...(it.hairAlt ? { hairAlt: it.hairAlt } : {}),   // tóc Limited: màu riêng của set (nhuộm tóc, 10/12)
 })));
 export const CATALOG = entries((it) => !it.hidden);   // hidden: món chỉ mặc qua set Comfy Move, món chỉ may mới có (Port Lumi)
 // C6.3 (09/12): bộ sưu tập Port Lumi (sewOnly) không nằm trong CATALOG để tiệm, gacha, rương, quà, đấu giá, 4 tiệm nhỏ không bốc trúng.

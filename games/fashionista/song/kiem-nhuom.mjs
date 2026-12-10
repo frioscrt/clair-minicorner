@@ -19,7 +19,7 @@ eq("chia nhóm Sweet 6 · Chic 7 · Cool 7", STATS.map((s) => N.DYES.filter((d) 
 
 // loại món
 const kinds = {}; for (const it of CATALOG) kinds[N.dyeKind(it)] = (kinds[N.dyeKind(it)] || 0) + 1;
-eq("tóc và set Limited không nhuộm 20 màu", CATALOG.filter((i) => N.dyeKind(i) !== "normal").every((i) => N.dyesFor(i).length === 0), true);
+eq("tóc và set Limited không nhuộm 20 màu (Limited chỉ có bản song song)", CATALOG.filter((i) => N.dyeKind(i) !== "normal").every((i) => N.dyesFor(i).every((d) => N.isPar(d))), true);
 eq("có đủ ba loại món (tóc, Limited, thường)", ["hair", "limited", "normal"].every((k) => kinds[k] > 0), true);
 eq("đồ thường nào cũng có màu gốc", CATALOG.filter((i) => N.dyeKind(i) === "normal").every((i) => i.colors.length > 0), true);
 
@@ -113,12 +113,35 @@ eq("tóc Limited vẽ màu của set, không theo màu tóc Lina", hairHex(byCod
 eq("tóc thường vẽ màu tóc Lina", hairHex(byCode["hair/long"], lkH), "#ff9fc0");
 eq("chỉ hai tóc Limited có màu riêng", CATALOG.filter((i) => i.slot === "hair" && i.hairColor).map((i) => i.id).sort(), ["galaWaves", "vrTwin"]);
 
+// ── PR 4: bản song song 2 set Special Limited (Clair chốt 10/12) ──
+const gown = byCode["dress/galaGown"], wave = byCode["hair/galaWaves"], twin = byCode["hair/vrTwin"], lunarIt = CATALOG.find((i) => i.set === "lunar");
+eq("món Gala có bản song song Ngọc lục bảo", N.dyesFor(gown), ["galaAlt"]);
+eq("món Virtual có bản song song", N.dyesFor(byCode["top/vrJacket"]), ["virtualAlt"]);
+eq("set Limited thường niên chưa có bản song song", N.dyesFor(lunarIt), []);
+eq("tóc của set tính là Limited, có bản song song", [N.dyeKind(wave), N.dyesFor(wave)], ["limited", ["galaAlt"]]);
+eq("không đổi được sang bản của set khác", N.dyeCopy(N.stockFromOwned([gown.code]), gown, 0, "virtualAlt"), null);
+const ps = N.dyeCopy(N.addCopy(N.stockFromOwned([gown.code]), gown.code), gown, 1, "galaAlt");
+eq("2 cái: đổi 1 cái, giữ 1 bản gốc", ps[gown.code].map((c) => c.d), [null, "galaAlt"]);
+eq("tên thêm tên bản", [N.dyeName(gown.name, "galaAlt", "vi"), N.dyeName(gown.name, "virtualAlt", "en")], [gown.name + " (Ngọc lục bảo)", gown.name + " (Noir Rouge)"]);
+eq("bản song song giữ chỉ số gốc", N.dyedStats(gown, "galaAlt"), gown.stats);
+eq("mặc bản song song: ô có p", N.copySlot(gown, ps[gown.code][1]), { id: "galaGown", d: "galaAlt", p: 1 });
+eq("đọc ván giữ bản song song", N.cleanStock(ps, (c) => byCode[c])[gown.code].map((c) => c.d), [null, "galaAlt"]);
+eq("ô tóc bản song song giữ màu tóc Lina", N.hairSlot({ id: "galaWaves", color: "#b9805a" }, { d: "galaAlt" }), { id: "galaWaves", color: "#b9805a", d: "galaAlt", p: 1 });
+eq("ô tóc về bản gốc bỏ p", N.hairSlot({ id: "galaWaves", color: "#b9805a", d: "galaAlt", p: 1 }, { d: null }), { id: "galaWaves", color: "#b9805a" });
+eq("tóc bản song song vẽ màu riêng", [hairHex(wave, { hair: { id: "galaWaves", color: "#000000", p: 1 } }), hairHex(twin, { hair: { id: "vrTwin", color: "#000000", p: 1 } })], [wave.hairAlt, twin.hairAlt]);
+eq("fitLook: không có tóc song song trong tủ thì bỏ p", N.fitLook({ hair: { id: "galaWaves", color: "#b9805a", d: "galaAlt", p: 1 } }, N.stockFromOwned([wave.code]), (c) => byCode[c]).hair, { id: "galaWaves", color: "#b9805a" });
+const galaCodes = CATALOG.filter((i) => i.set === "gala").map((i) => i.code);
+let full = N.stockFromOwned(galaCodes); for (const c of galaCodes) full = N.dyeCopy(full, byCode[c], 0, "galaAlt");
+eq("đủ cả set bản song song", N.parallelDone(full, "gala", galaCodes), true);
+eq("thiếu một món bản song song: chưa đủ", N.parallelDone(N.dyeCopy(full, gown, 0, null), "gala", galaCodes), false);
+
 // ca cố ý sai: máy kiểm phải bắt được
+eq("CỐ Ý SAI: bản song song đổi chỉ số", N.dyedStats(gown, "galaAlt"), { sweet: 99, chic: 0, cool: 0 }, true);
 eq("CỐ Ý SAI: tóc Limited lại theo màu tóc Lina", hairHex(byCode["hair/galaWaves"], lkH), "#ff9fc0", true);
 eq("CỐ Ý SAI: bốt nhuộm hồng mà vẫn 3 Cool", N.dyedStats(boots, "pastelPink"), { sweet: 0, chic: 0, cool: 3 }, true);
 eq("CỐ Ý SAI: có 2 cái nhuộm 1 mà mất màu gốc", two["shoes/combat"].map((c) => c.d), [d0, d0], true);
 eq("CỐ Ý SAI: Runway vẫn tính chỉ số gốc khi mặc đồ nhuộm", piecesOf(lk, CATALOG)[0].stats, boots.stats, true);
 
-console.log(`Nhuộm: đúng ${ok}, sai ${bad}, ca cố ý sai bắt được ${caught}/4`);
+console.log(`Nhuộm: đúng ${ok}, sai ${bad}, ca cố ý sai bắt được ${caught}/5`);
 console.log(`  món thường ${kinds.normal}, set Limited ${kinds.limited}, tóc ${kinds.hair}`);
-if (bad || caught !== 4) process.exit(1);
+if (bad || caught !== 5) process.exit(1);

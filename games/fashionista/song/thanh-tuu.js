@@ -29,6 +29,7 @@ import { CARDS } from "./doi-thuong.js";
 import { MENU, JUICE_IDS, isFood } from "./mon-quan.js";
 import { winPlan, givePlan } from "./may.js";
 import { isLimited } from "./cua-hang.js";
+import { PARALLEL, parallelDone } from "./nhuom.js";
 
 export const MED = { b: { coins: 50, fans: 20 }, s: { coins: 150, fans: 60 }, g: { coins: 400, fans: 150 } };
 export const GROUPS = ["collect", "fashion", "life", "friends", "work", "hidden"];
@@ -60,6 +61,9 @@ export const ACHS = [
   { id: "slots", g: "collect", at: [USED_SLOTS.length], v: (m) => m.slots, med: ["s"] },
   { id: "rare", g: "collect", at: [1, 5, 15], v: (m) => m.super },
   { id: "spins", g: "collect", at: [10, 50, 150], v: (m) => m.spins, title: "Lucky Star", big: "item" },
+  // PR 4 nhuộm đồ (Clair chốt 10/12): đủ cả set ở bản song song, mỗi set một cái, quà 3 vé Ngọc Trai
+  { id: "parGala", g: "collect", at: [1], v: (m) => m.par.gala, big: "tickets", med: ["g"] },
+  { id: "parVirtual", g: "collect", at: [1], v: (m) => m.par.virtual, big: "tickets", med: ["g"] },
   // Thời trang
   { id: "wins", g: "fashion", at: [1, 10, 50], v: (m) => m.wins },
   { id: "rivals", g: "fashion", at: [ALL_RIVALS.length], v: (m) => m.rivals, title: "Runway Queen", big: "plan" },
@@ -94,11 +98,13 @@ export const ACHS = [
   { id: "double", g: "work", at: [1], v: (m) => m.double },
   // Ẩn
   { id: "overslept", g: "hidden", at: [1], v: (m) => m.h.overslept, hidden: true },
-  { id: "mono", g: "hidden", at: [1], v: (m) => m.h.mono, hidden: true },
   { id: "drinks3", g: "hidden", at: [1], v: (m) => m.h.drinks3, hidden: true },
   { id: "lose3", g: "hidden", at: [1], v: (m) => m.h.lose3, hidden: true },
   { id: "night", g: "hidden", at: [1], v: (m) => m.h.night, hidden: true },
+  // PR 4 nhuộm đồ (Clair 10/12): thay "Một màu" (mono, bỏ vì đồ không còn chọn màu tự do)
+  { id: "dye1", g: "hidden", at: [1], v: (m) => m.h.dye1, hidden: true },
 ];
+export const PAR_TICKETS = 3;   // quà thành tựu bản song song: vé Ngọc Trai
 export const achById = (id) => ACHS.find((a) => a.id === id) || null;
 export const HIDDEN = ACHS.filter((a) => a.hidden).map((a) => a.id);
 // huy chương từng bậc
@@ -138,7 +144,7 @@ export function seedAch(G) {
 }
 
 // ---------- đo ----------
-// G = ảnh chụp ván: { owned (Set hoặc mảng mã), coins, social, duels, fw, jobs, house, home, sew, auction, friends, story, work, capsule, gacha }
+// G = ảnh chụp ván: { stock (song/nhuom.js), owned (Set hoặc mảng mã), coins, social, duels, fw, jobs, house, home, sew, auction, friends, story, work, capsule, gacha }
 export function measure(a, G) {
   const owned = G.owned instanceof Set ? G.owned : new Set(G.owned || []);
   const items = [...owned].map((c) => BY_CODE.get(c)).filter(Boolean);
@@ -180,6 +186,7 @@ export function measure(a, G) {
     perfect: int(a.c.perfect),
     jobCoins: int(a.c.jobCoins),
     double: int(a.c.double),
+    par: Object.fromEntries(Object.keys(PARALLEL).map((id) => [id, SET_CODES[id] && parallelDone(G.stock || {}, id, SET_CODES[id]) ? 1 : 0])),
     h: Object.fromEntries(HIDDEN.map((id) => [id, a.h.includes(id) ? 1 : 0])),
   };
 }
@@ -225,6 +232,7 @@ export function note(a, ev, ctx = {}) {
       break;
     }
     case "noshow": hide("overslept"); break;
+    case "dye": hide("dye1"); break;
     case "duel": {
       if (ev.win) {
         if (b.lose) nb().lose = 0;
@@ -240,7 +248,6 @@ export function look(a, ctx = {}) {
   let b = a;
   const hide = (id) => { if (!has(b.h, id)) { if (b === a) b = { ...a, h: [...a.h] }; b.h.push(id); } };
   if (ctx.place && OUTSIDE.includes(ctx.place) && (int(ctx.min) % 1440) >= LATE_NIGHT) hide("night");
-  if (ctx.look && monoLook(ctx.look, ctx.catalog || ALL_ITEMS)) hide("mono");
   return b;
 }
 // món đang mặc (không tính tóc): [{ code, color }]
@@ -296,7 +303,7 @@ export function claim(a, id, G) {
   const ac = achById(id), got = a.got[id] || 0, paid = a.paid[id] || 0;
   if (!ac || got <= paid) return { ok: false, a };
   const tier = paid + 1, med = medsOf(ac)[tier - 1], last = tier === ac.at.length;
-  const out = { ok: true, tier, med, coins: MED[med].coins, fans: MED[med].fans, plan: null, item: null, keep: null, title: last && ac.title ? ac.title : null };
+  const out = { ok: true, tier, med, coins: MED[med].coins, fans: MED[med].fans, plan: null, item: null, keep: null, tickets: last && ac.big === "tickets" ? PAR_TICKETS : 0, title: last && ac.title ? ac.title : null };
   const b = { ...a, paid: { ...a.paid, [id]: tier }, keep: [...a.keep] };
   let owned = G.owned instanceof Set ? new Set(G.owned) : new Set(G.owned || []), sew = G.sew;
   if (last && ac.big === "plan" && sew) { const code = winPlan(int(G.day) + ACHS.indexOf(ac), sew, owned, CATALOG); if (code) { out.plan = code; sew = givePlan(sew, code); } else out.coins += MED.g.coins; }

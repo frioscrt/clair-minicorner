@@ -5,7 +5,7 @@ import { tag } from "../../the.js";
 import { hair as HAIR, wavyFront, GALA_BANGS } from "../toc.js";
 
 // 0 viền · 1 bóng đậm · 2 bóng · 3 gốc · 4 sáng · 5 lóa
-export const PAL = {
+const PAL = {
   navy: ["#25235e", "#2e3274", "#3a4090", "#4b54ac", "#6a76cc", "#a4acec"],
   plum: ["#3a1f5a", "#4e2c76", "#66408e", "#8058aa", "#a27ccc", "#cfb2ec"],
   gold: ["#8a5228", "#b9782c", "#d99a32", "#f2c444", "#ffe27a", "#fff6c8"],
@@ -21,8 +21,14 @@ const KEY = {
   T: "teal0", t: "teal1", s: "teal2", S: "teal3", k: "teal4", K: "teal5",
   V: "veil0", v: "veil1", w: "veil2", W: "veil3", x: "veil4", X: "veil5",
 };
-// bản song song (nhuộm đồ PR 4): cùng họ màu, sắc khác; Wren đổi một cái sang bản này
-export const ALT = {};
+// bản song song (nhuộm đồ PR 4) Ngọc lục bảo (Clair chọn A 10/12): thay các họ màu dưới đây, họ không ghi giữ nguyên. Wren đổi một cái sang bản này.
+// Ảnh phương án: thiet-ke/nhuom-do/pr4/
+const ALT = {
+  navy: ["#275a4a", "#336f5a", "#408a70", "#52a586", "#71c5a5", "#a9e7d0"],
+  plum: ["#285151", "#376b6a", "#4c8282", "#649e9e", "#88c0c0", "#bbe3e3"],
+  teal: ["#1f425e", "#2e6486", "#3e82a8", "#4f9cc3", "#8ec2d6", "#d6ebf2"],
+  veil: ["#5d957c", "#80b69c", "#a3d1bb", "#c4e6d5", "#def4e9", "#f5fcf8"],
+};
 const ALT_COLS = (p) => Object.assign([], { alt: !!p });
 const T = (rarity, styles, themes) => tag(rarity, ["fantasy", ...styles], themes);
 const SET = { set: "gala" };
@@ -120,7 +126,7 @@ const galaDeco = pixelItem({ pal: PAL, alt: ALT, key: KEY, parts: [
 ] });
 export const hair = {
   // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: tím đen), không theo màu tóc Lina, không nhuộm ở Lumi Curl
-  galaWaves: { name: "Lantern tide waves", ...SET, hairColor: "#3e2c56", tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
+  galaWaves: { name: "Lantern tide waves", ...SET, hairColor: "#3e2c56", hairAlt: "#24382f", tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
     ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(GALA_BANGS), deco: (cv, p) => galaDeco.draw(cv, ALT_COLS(p)) },
 };
 
