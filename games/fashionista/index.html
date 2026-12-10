@@ -334,7 +334,7 @@ button:disabled{opacity:.45;cursor:default}
 }
 .gs-ask{display:flex;gap:18px;align-items:center;justify-content:center;padding:8px 0}.gs-ask .gc{width:110px;min-height:110px}.gs-ask .gc canvas{height:70px}.gs-ask h4{font-size:26px}
 .ic{display:inline-block;width:1.1em;height:1.1em;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:-.18em;font-style:normal}
-.ic-coin{background-image:var(--i-coin)}.ic-fans{background-image:var(--i-fans)}.ic-phone{background-image:var(--i-phone)}.ic-basket{background-image:var(--i-basket)}.ic-gift{background-image:var(--i-gift)}.ic-camera{background-image:var(--i-camera)}.ic-chat{background-image:var(--i-chat)}.ic-lock{background-image:var(--i-lock)}
+.ic-coin{background-image:var(--i-coin)}.ic-fans{background-image:var(--i-fans)}.ic-phone{background-image:var(--i-phone)}.ic-basket{background-image:var(--i-basket)}.ic-gift{background-image:var(--i-gift)}.ic-camera{background-image:var(--i-camera)}.ic-chat{background-image:var(--i-chat)}.ic-lock{background-image:var(--i-lock)}.ic-plan{background-image:var(--i-plan)}.ic-thread{background-image:var(--i-thread)}.ic-scissors{background-image:var(--i-scissors)}.ic-heel{background-image:var(--i-heel)}.ic-trophy{background-image:var(--i-trophy)}.ic-ticket{background-image:var(--i-ticket)}.ic-pumpkin{background-image:var(--i-pumpkin)}.ic-map{background-image:var(--i-map)}.ic-sparkle{background-image:var(--i-sparkle)}.ic-trend{background-image:var(--i-trend)}
 #coins{font-size:23px;align-items:center}
 #hint{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;--f:var(--cream);padding:8px 16px;font:400 18px var(--pxf);text-align:center;pointer-events:none;width:max-content;max-width:90vw}
 /* nút ← → giữ để đi: hai góc dưới, vừa ngón cái khi cầm ngang */
@@ -2761,7 +2761,7 @@ const FN = () => tr("fabricName");
 const swatch = (k) => `<i style="--c:${FAB_COL[k][0]};--d:${FAB_COL[k][1]}"></i>`;
 function fabLine(gain, sep) {
   const list = Object.entries(gain || {}).filter(([, n]) => n > 0).map(([k, n]) => `+${n} ${FN()[k]}`).join(", ");
-  return list ? `${sep}🧵 ${tr("fabGain", { list })}` : "";
+  return list ? `${sep}${ic("thread")} ${tr("fabGain", { list })}` : "";
 }
 const fabBar = () => FABRICS.map((k) => `<span class="fab">${swatch(k)}${FN()[k]} <b>${sew.fabric[k]}</b></span>`).join("");
 const slotLabel = (k) => lang() === "vi" ? SLOT[k].vi : SLOT[k].name;
@@ -2784,13 +2784,13 @@ function openBook() {
     <div class="fabs">${fabBar()}</div>
     ${sewTabs().length ? `<div class="ftabs" role="tablist">${sewTabs().map((k) => `<button role="tab" data-st="${k}" aria-selected="${k === sewTab}">${slotLabel(k)} · ${patterns(CAT_ALL, owned, k, sew).length}</button>`).join("")}</div>` : ""}
     ${list.length ? `<div class="fgrid">${list.map((c) => { const rec = recipeOf(c), ok = canSew(sew, c);
-      const plan = hasPlan(sew, c), btn = !plan ? `📜 ${tr("needPlan")}` : ok ? tr("sewIt", { h: hoursOf(c) }) : tr("needFab");
+      const plan = hasPlan(sew, c), btn = !plan ? `${ic("plan")} ${tr("needPlan")}` : ok ? tr("sewIt", { h: hoursOf(c) }) : tr("needFab");
       return `<div class="fcard px" data-c="${c.code}"><canvas></canvas>${c.name}<span class="rar ${c.rarity}">${c.sewOnly ? "Port Lumi · " : ""}${tr("rarity")[c.rarity] || ""}</span>
         <span class="rec">${Object.entries(rec).map(([k, n]) => `<span class="fab ${sew.fabric[k] < n ? "short" : ""}" title="${FN()[k]}">${swatch(k)}${Math.min(sew.fabric[k], n)}/${n}</span>`).join("")}</span>
         ${plan ? `<button class="act ${ok ? "pink" : ""}" data-sew ${ok ? "" : "disabled"}>${btn}</button>` : `<button class="act lav" data-plan>${btn}</button>`}</div>`; }).join("")}</div>`
       : `<p><b>${tr("sewEmpty")}</b></p>`}
     <p class="rule">${tr("sewTip")} ${tr("sewMade", { n: sew.made })}</p>
-    <div class="row"><button class="lav" data-plan>📜 ${tr("toPlan")}</button><button class="sea" data-rack>${tr("toRack")}</button><button class="pink" data-close>${tr("leave")}</button></div>`, "sew");
+    <div class="row"><button class="lav" data-plan>${ic("plan")} ${tr("toPlan")}</button><button class="sea" data-rack>${tr("toRack")}</button><button class="pink" data-close>${tr("leave")}</button></div>`, "sew");
   const c = $("sheetCard");
   dropJobs("sew");
   c.querySelectorAll("[data-c]").forEach((b) => { const it = itemOf(b.dataset.c), l = lookWith(it.slot, it.id, look); paintLater(b.querySelector("canvas"), l, cropFor(it.slot, l), "sew"); });
@@ -2805,7 +2805,7 @@ function doSew(code) {
   const it = itemOf(code), r = sewItem(sew, code, owned, CAT_ALL, clock.t);
   if (!r.ok) { if (r.why === "fabric") react("disappointed"); return; }
   sew = r.sew; owned = r.owned; dropJobs("sew"); money = markSew(money, billDay(clock.t)); closeSheet(); persist(); qEvent({ type: "sew", code });   // 10/12: hôm có may thì tốn thêm điện
-  const f = $("fade"); f.textContent = "✂ " + tr("sewingNow", { h: r.hours }); f.classList.add("on"); clock.hold("move");
+  const f = $("fade"); f.textContent = tr("sewingNow", { h: r.hours }); f.insertAdjacentHTML("afterbegin", ic("scissors") + " "); f.classList.add("on"); clock.hold("move");
   setTimeout(() => {
     const d0 = clock.t.day; clock.set(r.t);
     if (it.sewOnly && (r.t.day > d0 || r.t.min >= 22 * 60) && plCount() >= 3 && !flag(story, "c6Late")) story = setFlag(story, "c6Late", clock.t.day);   // C6.3 Đoạn 4: đêm may, Mira nhắn (TRIGGERS c6Night)
@@ -2829,9 +2829,9 @@ function openPlan() {
   const day = clock.t.day;
   const cards = PLAN_TIERS.map((rar) => {
     const bought = boughtPlan(sew, day, rar), code = bought ? null : planFor(day, sew, owned, CATALOG, rar), it = code && itemOf(code), p = PLAN_PRICES[rar], poor = coins < p;
-    if (!it) return `<div class="fcard px"><canvas></canvas><span class="rar ${rar}">📜 ${tr("rarity")[rar]}</span><span class="own">${tr(bought ? "planToday" : "planNone")}</span></div>`;
+    if (!it) return `<div class="fcard px"><canvas></canvas><span class="rar ${rar}">${ic("plan")} ${tr("rarity")[rar]}</span><span class="own">${tr(bought ? "planToday" : "planNone")}</span></div>`;
     const rec = Object.entries(recipeOf(it)).map(([k, n]) => `<span class="fab ${sew.fabric[k] < n ? "short" : ""}" title="${FN()[k]}">${swatch(k)}${n}</span>`).join("");
-    return `<div class="fcard px" data-p="${code}" data-r="${rar}"><canvas></canvas>${it.name}<span class="rar ${rar}">📜 ${tr("rarity")[rar]}</span><span class="rec">${rec}</span>
+    return `<div class="fcard px" data-p="${code}" data-r="${rar}"><canvas></canvas>${it.name}<span class="rar ${rar}">${ic("plan")} ${tr("rarity")[rar]}</span><span class="rec">${rec}</span>
       <button class="act ${poor ? "" : "pink"}" data-buyp ${poor ? "disabled" : ""}>${poor ? needMore(p - coins) : tr("buy", { p })}</button></div>`;
   }).join("");
   sheet(`<div class="ttl px">${tr("planT")}</div>
@@ -3797,7 +3797,7 @@ function showBill(done, late) {
 // trả hết nợ giữa ngày: tin chốt của người đòi (nếu đã bị nhắn)
 function debtPaid() {
   const r = clearDebt(money, coins); money = r.m;
-  toast(tr("paidT")); sfx("sparkle");
+  toast(tr("paidT"), "sparkle"); sfx("sparkle");
   if (!r.paid) return;
   const who = house.bought ? "pw" : "doris"; sendMsg(who, "rent", { n: 9 }); phone.refresh?.();
   setTimeout(() => notify(who, tr("rentMsg")[who][9]), 2600);
@@ -3904,7 +3904,7 @@ function morningGift(day) {
   sheet(`<div class="ttl px">${tr("giftTitle")}</div>
     <div class="gift"><div class="pic">${pic}</div><div>${head}</div></div>
     <div class="wk">${wk}</div>
-    <p class="tag">📈 ${tr("trendsT")}: ${trendsFor(day).map((t) => "#" + trendName(t) + (t.age === 0 ? " ✨" : "")).join(" · ")}</p>
+    <p class="tag">${ic("trend")} ${tr("trendsT")}: ${trendsFor(day).map((t) => "#" + trendName(t) + (t.age === 0 ? " " + ic("sparkle") : "")).join(" · ")}</p>
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "gift");
   const img = $("sheetCard").querySelector("img"); if (img) img.onerror = () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "ic ic-gift", style: "width:48px;height:48px" })); };
   $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); react("happy"); };
@@ -4063,7 +4063,7 @@ function renderItems() {
     const fit = fitTheme && id && (s.set[id].tags?.themes || []).includes(fitTheme);
     return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(shownItem(tab, id), needStat) : ""}${id && countOf(stock, `${tab}/${id}`) > 1 ? `<b class="cnt">×${countOf(stock, `${tab}/${id}`)}</b>` : ""}</button>`;
   }).join("") + (sf && !ids.filter(Boolean).length && owned0 ? `<p class="more">${tr("sfNone")}</p>` : "")
-    + (sf || owned0 >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
+    + (sf || owned0 >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")} ${ic("gift")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
     const l = lookWith(tab, b.dataset.i);
@@ -4436,9 +4436,9 @@ function showLevelUp() {
   social = { ...social, seenLv: n, inbox: addMsg(social.inbox || [], { from: L.from, day: clock.t.day, min: Math.floor(clock.t.min), k: "lv", n, read: true }) }; persist(); showFans(); showPhoneBadge();
   const zone = ZONES.find((z) => z.id === L.zone);
   const zl = L.zone === "week" ? tr("lvUpWeek") : zone ? tr(zone.place ? "lvUpZone" : "lvUpZoneSoon", { z: zone.name }) : "";
-  sheet(`<div class="ttl px">${tr("lvUpT")}</div><h3>🎉 ${tr("lvUpH", { n, name: tr("lvName")[L.id] })}</h3>
+  sheet(`<div class="ttl px">${tr("lvUpT")}</div><h3>${ic("sparkle")} ${tr("lvUpH", { n, name: tr("lvName")[L.id] })}</h3>
     <div class="lvup"><canvas width="56" height="56" data-face="${from.id}"></canvas><p class="say px"><b>${from.name}:</b> ${tr("lvMsg")[L.from][n]}</p></div>
-    <p>🗺️ ${zl}</p>${!chapterBegun(n) ? `<p><b>${tr("lvChTomorrow", { n })}</b></p>` : ""}${ZONE_RIVALS.filter((z) => z.lv === n).map((z) => `<p>${ic("chat")} ${tr("lvUpRival", { name: z.name })}</p>`).join("")}
+    <p>${ic("map")} ${zl}</p>${!chapterBegun(n) ? `<p><b>${tr("lvChTomorrow", { n })}</b></p>` : ""}${ZONE_RIVALS.filter((z) => z.lv === n).map((z) => `<p>${ic("chat")} ${tr("lvUpRival", { name: z.name })}</p>`).join("")}
     <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div>`, "levelup");
   faceOf(from, $("sheetCard").querySelector("[data-face]"));
   // chuyện của chapter mới chờ tới hôm sau: Lina nghĩ một câu cho người chơi biết (Clair thêm 08/12)
@@ -4550,22 +4550,22 @@ function achRun(quiet = false) {
   if (quiet) return;
   r.fresh.forEach((f, i) => setTimeout(() => {
     const ac = achById(f.id), name = tr("acName")[f.id] || f.id;
-    toast(ac.hidden ? tr("acGotHidden", { name }) : tr("acGot", { name, med: tr("acMed")[f.med] })); if (!i) sfx("sparkle");
+    toast(ac.hidden ? tr("acGotHidden", { name }) : tr("acGot", { name, med: tr("acMed")[f.med] }), "trophy"); if (!i) sfx("sparkle");
   }, 2000 * i + 600));
 }
 function achEvent(ev) { if (!ach) achRun(true); const a2 = achNote(ach, ev, achCtx()); if (a2 !== ach) ach = a2; achRun(); }
 function achTick() { if (!ach) { achRun(true); return; } const a2 = achLook(ach, achCtx()); if (a2 !== ach) ach = a2; achRun(); }
-// bấm Nhận trong tab: trả các dòng quà để điện thoại hiện
+// bấm Nhận trong tab: trả các dòng quà để điện thoại hiện (dòng có icon là [tên icon, chữ])
 function achGet(id) {
   const r = achClaim(ach, id, { owned, sew, day: clock.t.day }); if (!r.ok) return null;
   ach = r.a; owned = r.owned; if (r.sew) sew = r.sew;
   coins += r.coins; ledger("quest"); showCoins(); const fans = gainFans(r.fans);
   const lines = [tr("acClaimed", { c: r.coins, f: fans })];
-  if (r.plan) lines.push("📜 " + tr("acPlan", { item: itemOf(r.plan)?.name || r.plan }));
-  if (r.item) lines.push("🎁 " + tr("acItem", { item: itemOf(r.item)?.name || r.item }));
-  if (r.keep) lines.push("🏆 " + tr("acKeep", { item: tr("acKeepName")[r.keep] || r.keep }));
+  if (r.plan) lines.push(["plan", tr("acPlan", { item: itemOf(r.plan)?.name || r.plan })]);
+  if (r.item) lines.push(["gift", tr("acItem", { item: itemOf(r.item)?.name || r.item })]);
+  if (r.keep) lines.push(["trophy", tr("acKeep", { item: tr("acKeepName")[r.keep] || r.keep })]);
   if (r.title) lines.push("✦ " + tr("acTitleGot", { t: r.title }));
-  if (r.tickets) { gacha = gaGive(gacha, r.tickets); lines.push("🎫 " + tr("acTickets", { n: r.tickets })); }   // PR 4: thành tựu bản song song
+  if (r.tickets) { gacha = gaGive(gacha, r.tickets); lines.push(["ticket", tr("acTickets", { n: r.tickets })]); }   // PR 4: thành tựu bản song song
   persist(); showPhoneBadge(); sfx("sparkle"); react("excited", 3000);
   return lines;
 }
@@ -5502,7 +5502,7 @@ function offerJob(pick) {
       <h3>${LL(sh.name)} ${shoots.best[sh.id] ? `<span class="st">${starTxt(shoots.best[sh.id].stars)}</span>` : `<span class="gain">${tr("jobNew")}</span>`}</h3>
       <p><b>${tr("jobTheme", { th: themeT(sh) })}</b> · ${LL(sh.brief)}</p></div></div>
     ${done.length ? `<p>${tr("jobRedo")}</p><div class="shoots">${open.map((x) => `<button class="shoot" data-pick="${x.id}" aria-pressed="${x.id === sh.id}">${LL(x.name)}<span class="st">${starTxt(shoots.best[x.id]?.stars || 0)}</span></button>`).join("")}</div>` : ""}
-    <div class="row"><button class="pink" data-yes>${tr("jobGo")}</button><button data-no>${tr("jobLater")}</button></div>`, "job");
+    <div class="row"><button class="pink" data-yes>${ic("camera")} ${tr("jobGo")}</button><button data-no>${tr("jobLater")}</button></div>`, "job");
   const c = $("sheetCard");
   faceOf(npcById("kai"), c.querySelector("#jobFace"));
   c.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => offerJob(b.dataset.pick));
@@ -5516,12 +5516,12 @@ function startJob(id) {
 function showJobBar() {
   const bar = $("jobBar");
   bar.hidden = !job && !duel;
-  $("done").textContent = duel ? tr("walk") : job ? tr("shoot") : tr("done");
+  $("done").innerHTML = duel ? ic("heel") + " " + tr("walk") : job ? ic("camera") + " " + tr("shoot") : tr("done");
   if (duel) { showDuelBar(); return; }
   $("jobCancel").textContent = tr("jobCancel"); bar.querySelector(".tip [data-t]").textContent = tr("jobFitTip"); $("jobStars").className = "st"; $("jobFit").className = "fn";
   if (!job) return;
   const sh = shootById(job), sc = scoreLook(look, sh.theme, CAT_ALL);
-  $("jobName").textContent = tr("jobBar", { name: LL(sh.name), th: themeT(sh) });
+  $("jobName").innerHTML = ic("camera") + " " + tr("jobBar", { name: LL(sh.name), th: themeT(sh) });
   $("jobFit").textContent = tr("jobFit", { h: sc.hits.length, n: sc.n });
   $("jobStars").textContent = starTxt(sc.stars);
 }
@@ -5548,7 +5548,7 @@ function showPhoto(sh, res) {
       <div class="stars">${starRow(res.stars)}</div>
       <p>${tr("photoFits", { h: res.hits.length, n: res.n, th: themeT(sh) })}</p>
       <p class="say px"><b>Kai:</b> ${LL(KAI["s" + res.stars])}</p>
-      <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${gift ? `<br>${ic("gift")} ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>${ic("gift")} ${tr("photoBonus", { n: res.bonus })}` : ""}${fabLine(res.fabric, "<br>")}${res.plan ? `<br>📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("photoCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${gift ? `<br>${ic("gift")} ${tr("photoGift", { name: gift.name })}` : ""}${res.bonus ? `<br>${ic("gift")} ${tr("photoBonus", { n: res.bonus })}` : ""}${fabLine(res.fabric, "<br>")}${res.plan ? `<br>${ic("plan")} ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
       ${photoRows()}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "photo");
   // dáng + biểu cảm: dáng ngẫu nhiên, biểu cảm đi kèm dáng; chạm nút để đổi. Ảnh đẹp nhất của buổi thì nhớ vào phòng trưng bày
@@ -6093,13 +6093,13 @@ function festEvent(ev) {
   if (!r.tickets) { if (fest.key !== k0) persist(); return; }
   capsule = capGive(capsule, r.tickets); persist();
   const f = now.fest, q = r.quests[0];
-  toast(q ? tr("feGetT", { q: tr("feQ")[f.id][q], n: r.tickets }) : tr("feWearGet")); sfx("coin");
+  toast(q ? tr("feGetT", { q: tr("feQ")[f.id][q], n: r.tickets }) : tr("feWearGet"), "pumpkin"); sfx("coin");
 }
 // sáng ngày đầu sự kiện (hoặc lần đầu thấy sự kiện): báo một câu
 function festMorning() {
   const now = festToday(); if (!now || fest.seen === now.key) return;
   fest = { ...festForKey(fest, now.key), seen: now.key }; persist();
-  setTimeout(() => toast(tr("feStart", { e: feShortName(now.fest) })), 3200);
+  setTimeout(() => toast(tr("feStart", { e: feShortName(now.fest) }), "sparkle"), 3200);
 }
 // bảng sự kiện: banner, 3 ngày, nhiệm vụ + vé, luật Runway, chỗ dùng vé
 function openFest() {
@@ -6571,7 +6571,7 @@ function openRunway(here, pick) {
     <p class="rule">${tr("judgeRule", { p: THEME_PT, c: THEME_CAP })}</p>
     ${fe ? `<p class="fe-rw"><img src="${fe.fest.icon}" alt="">${tr("feRunway", { n: fe.fest.dreamy })}</p>` : ""}
     ${note ? `<p><b>${note}</b></p>` : ""}
-    <div class="row">${here && !today ? `<button class="pink" data-yes>${tr("duelGo")}</button>` : ""}<button data-no>${tr(here && !today ? "duelLater" : "back")}</button></div>`, "runway");
+    <div class="row">${here && !today ? `<button class="pink" data-yes>${ic("heel")} ${tr("duelGo")}</button>` : ""}<button data-no>${tr(here && !today ? "duelLater" : "back")}</button></div>`, "runway");
   const c = $("sheetCard");
   c.querySelectorAll("[data-face]").forEach((cv) => faceOf(npcById(cv.dataset.face), cv));
   // áp phích: mặt đối thủ (cắt như bảng áp phích trong sảnh); chưa mở thì bóng tím
@@ -6669,7 +6669,7 @@ function showDuel(r, res, lk) {
         <tfoot><tr><td></td><td><b>${res.themeName || themeOf(r.theme)}</b> <small>${tr("rivalLv", { n: res.lv })}</small></td><td class="${res.me.total > res.them.total ? "hi" : ""}">${res.me.total}</td><td class="${res.them.total > res.me.total ? "hi" : ""}">${res.them.total}</td></tr></tfoot></table>
       <p class="say px judge-say"><canvas width="40" height="40" data-face="${jn.id}"></canvas><span><b>${jn.name}:</b> “${LL(judgeLine(jn.id, res.me.likes))}”</span></p>
       <p class="say px"><b>${r.name}:</b> ${res.say || LL(DUEL_LINES[r.id][res.result === "win" ? "win" : "lose"])}</p>
-      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · ${ic("gift")} ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · ${ic("gift")} ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · 📜 ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
+      <p class="gain"><span class="coin-i"></span>${tr("duelCoins", { n: res.earned })}${res.fans ? ` · ${ic("fans")} ${tr("fansUp", { n: res.fans })}` : ""}${prize ? ` · ${ic("gift")} ${tr("duelPrize", { name: r.name, item: prize.name })}` : ""}${res.bonus ? ` · ${ic("gift")} ${tr("duelBonus", { name: r.name, n: res.bonus })}` : ""}${fabLine(res.fabric, " · ")}${res.plan ? ` · ${ic("plan")} ${tr("planWin", { name: itemOf(res.plan).name })}` : ""}</p>
       ${res.fwNote ? `<p><b>${res.fwNote}</b></p>` : res.result === "win" ? "" : `<p>${tr("duelTry")}</p>`}
       <div class="row"><button class="pink" data-yes>${tr("yay")}</button></div></div></div>`, "duel");
   paintRunway($("duelCv"), lk, r, res.result, res.lv);
@@ -6977,8 +6977,8 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 window.__fashionista = { get money() { return money; }, set money(v) { money = cleanMoney(v); }, ledger, debtMorning, knockDoor, showBill, get coinsSeen() { return coinsSeen; }, get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, openDye, curlChair, openCurl, get curlDo() { return curlDo; }, get stock() { return stock; }, set stock(v) { stock = v; }, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
-let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
-  const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
+let tt; function toast(s, icon) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
+  const t = $("toast"); t.textContent = s; if (icon) t.insertAdjacentHTML("afterbegin", ic(icon) + " "); t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }
 </script>
 </body>

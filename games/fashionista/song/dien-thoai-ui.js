@@ -5,6 +5,7 @@ import { drawShell, drawWallpaper, drawClock } from "../../your-idol/js/dien-tho
 import { theme } from "../../your-idol/js/ve.js";
 import { svg, ICONS } from "../../your-idol/js/sprites.js";
 import { drawAppTile } from "./icon-app.js";
+import { ic as hudIc } from "./icon-hud.js";
 import { threadsOf, unreadCount, markRead, feedAt } from "./dien-thoai.js";
 
 // app trên màn chính: ô icon, màu app (khung nút, chip)
@@ -256,7 +257,7 @@ export function makePhone(api) {
       const meds = r.meds.map((m, i) => `<i class="ach-m ${m} ${i < r.tier ? "on" : ""}" title="${esc(tr("acMed")[m])}"></i>`).join("");
       const full = r.tier >= r.n, pct = full ? 100 : Math.round(Math.min(1, r.value / r.goal) * 100);
       const extra = [r.title ? "✦ " + r.title : "", r.big ? tr("acBig")[r.big] : ""].filter(Boolean).join(" · ");
-      const got = achGot && achGot.id === r.id ? `<div class="ach-got">${achGot.lines.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : "";
+      const got = achGot && achGot.id === r.id ? `<div class="ach-got">${achGot.lines.map((x) => `<span>${Array.isArray(x) ? hudIc(x[0]) + " " + esc(x[1]) : esc(x)}</span>`).join("")}</div>` : "";
       const act = r.claim ? `<button class="btn" data-act="achClaim" data-v="${r.id}">${esc(tr("acClaim"))}</button>` : full ? `<span class="ach-ok">✓</span>` : "";
       return `<div class="ach-r ${full ? "full" : ""} ${r.hidden ? "hid" : ""}"><div class="ach-ms">${meds}</div>
         <div class="ach-t"><b>${esc(name)}</b><span class="muted">${esc(desc)}</span>

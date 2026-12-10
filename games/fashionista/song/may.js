@@ -9,7 +9,7 @@
 //     bảng ghim phòng may mỗi ngày bày 3 bản: thường 80 · hiếm 250 · rất hiếm 1.000 xu (mỗi bậc mua 1 bản/ngày);
 //     thắng Lumi Runway (bản rất hiếm, hết món rất hiếm thì sang hiếm rồi thường); lần đầu 3 sao buổi chụp Kai
 //     (1 bản thường/hiếm hợp đề); sạp Wren (rất hiếm); mã quà tặng.
-//     Đồ giới hạn: Clair quyết từng bộ sau; bộ nào cho may thì thêm mã vào SEW_LIMITED.
+//     Đồ giới hạn (Clair chốt 10/12): may được 8 set theo mùa và đồ giới hạn lẻ; set máy Pearl (kind "special") không may được.
 //   - Công thức tự tính: loại vải theo style đầu tiên của món, số tấm theo độ hiếm (thường 2, hiếm 4, rất hiếm 8).
 //   - May tốn giờ trong game: thường 1 giờ, hiếm 2, rất hiếm 3.
 // Ván: sew = { fabric: { [loại]: số tấm }, rackDay, rackN (số tấm đã mua ở kệ hôm rackDay), made (số món đã may),
@@ -18,6 +18,7 @@
 //   wDay, wBuy { loại: số tấm }, wPlanDay (L.5: số tấm đã mua ở sạp vải Wren hôm wDay, ngày mua bản vẽ của Wren; song/sap-vai.js) }.
 import { norm } from "./dong-ho.js";
 import { isLimited } from "./cua-hang.js";
+import { SETS } from "../do/set/index.js";
 import { RH, B } from "./phong.js";
 import { R, pixText, pixWidth } from "./pho.js";
 import { skyAt } from "./dong-ho.js";
@@ -48,8 +49,8 @@ export const PLAN_PRICES = { common: 80, rare: 250, super: PLAN_PRICE };   // s�
 export const PLAN_TIERS = ["common", "rare", "super"];
 const DAY_KEY = { common: "planDayC", rare: "planDayR", super: "planDay" };
 export const KIT_N = 1;   // bộ khởi đầu: số bản thường mỗi ô
-// đồ giới hạn được phép may (Clair quyết từng bộ sau; hiện chưa có bộ nào)
-export const SEW_LIMITED = [];
+// set không may được: set máy Pearl (Clair chốt 10/12: phải quay mới có). Đồ giới hạn khác may được.
+export const NO_SEW_SETS = SETS.filter((s) => s.kind === "special").map((s) => s.id);
 // vải thưởng theo đề buổi chụp / trận đấu
 export const THEME_FAB = {
   picnic: ["cotton", "lace"], school: ["cotton", "wool"], date: ["lace", "silk"], beach: ["cotton", "tulle"],
@@ -60,7 +61,7 @@ export const DUEL_FAB = { win: 3, draw: 1, lose: 1 };
 
 // C6.3 (09/12): món sewOnly (bộ sưu tập Port Lumi, CAT_ALL ở index.html) chỉ may được khi có bản vẽ truyện cho đúng món (sew.plans),
 //   kể cả ô ngoài SEW_SLOTS (nơ, khác, giày). isSewable bỏ qua chúng nên bảng ghim / Wren / thắng Runway không bao giờ đưa bản vẽ này.
-export const isSewable = (c) => !!c && !c.sewOnly && SEW_SLOTS.includes(c.slot) && (!isLimited(c) || SEW_LIMITED.includes(c.code));
+export const isSewable = (c) => !!c && !c.sewOnly && SEW_SLOTS.includes(c.slot) && (!isLimited(c) || !NO_SEW_SETS.includes(c.set));
 export const needsPlan = (c) => !!c;   // 09/12: mọi món đều cần bản vẽ
 export const hasPlan = (sew, c) => !!c && sew.plans.includes(c.code);
 // công thức: { loại: số tấm }
