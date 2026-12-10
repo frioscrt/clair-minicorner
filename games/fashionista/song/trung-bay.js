@@ -2,7 +2,7 @@
 // một hành lang cuộn ngang: 10 khung ảnh trên tường, mỗi khung là ảnh đẹp nhất của một buổi chụp với Kai.
 // Khung theo số sao: 1 sao gỗ, 2 sao bạc, 3 sao vàng có nơ. Buổi đã mở chưa chụp: khung trống có máy ảnh;
 // buổi chưa mở: khung xám dấu "?". Dưới mỗi khung là bảng số buổi + sao, dây nhung chắn như bảo tàng.
-// Cuối hành lang: bục máy ảnh của Kai (chạm mở Menu > Buổi chụp) và chậu cây.
+// Sau bục máy ảnh của Kai (chạm mở Menu > Buổi chụp): kệ kỷ niệm L.10 (song/ke-ky-niem.js, 10/12/2026) rồi chậu cây cuối phòng.
 // Ảnh do index.html vẽ (cần drawLina) rồi đưa vào drawGallery dưới dạng canvas PW×PH.
 import { skyAt } from "./dong-ho.js";
 import { sunMin } from "./lich.js";
@@ -10,8 +10,9 @@ import { RH, B } from "./phong.js";
 import { R, pixText, pixWidth } from "./pho.js";
 import { artOf } from "./ban-ve.js";
 import { drawGalleryNew } from "./trung-bay-moi.js";
+import { SHELF_END, shelfItems, drawShelf, drawShelfLight } from "./ke-ky-niem.js";
 
-export const GALW = 860;
+export const GALW = SHELF_END;                  // 10/12: nối dài từ 860 để có chỗ cho kệ kỷ niệm
 export const GAL_WALK = [24, GALW - 24];
 export const GAL_IN = 28;                       // vào phòng thì đứng cạnh cửa
 export const FRAME0 = 74, FRAME_STEP = 72;      // mép trái ảnh thứ i = FRAME0 + i * FRAME_STEP
@@ -42,7 +43,13 @@ export function pixStar(g, x, y, c) { STAR.forEach((row, j) => [...row].forEach(
 
 // entries[i] = { state: "locked" | "empty" | "photo", stars, photo (canvas PW×PH khi state = "photo") }
 // ver: "new" = bản vẽ lại 06/12 (song/trung-bay-moi.js), "old" = bản cũ bên dưới (giữ nguyên, chọn ở Menu > Hình cảnh)
-export function drawGallery(entries, totalStars = 0, ver = artOf("gallery")) {
+// shelf: danh sách món trên kệ kỷ niệm (shelfItems ở song/ke-ky-niem.js); bỏ trống = kệ chưa có gì
+export function drawGallery(entries, totalStars = 0, ver = artOf("gallery"), shelf = shelfItems()) {
+  const c = drawGalleryBase(entries, totalStars, ver);
+  drawShelf(c.getContext("2d"), shelf);
+  return c;
+}
+function drawGalleryBase(entries, totalStars, ver) {
   if (ver === "new") return drawGalleryNew(entries, totalStars, { GALW, FW, FH, FY, frameX, CAMERA_X });
   const c = document.createElement("canvas"); c.width = GALW; c.height = RH;
   const g = c.getContext("2d");
@@ -162,6 +169,7 @@ export function drawGalleryLight(g, cam, vw, min, season, entries) {
     gr.addColorStop(0, `rgba(255,226,170,${0.4 * k})`); gr.addColorStop(1, "rgba(255,226,170,0)");
     g.fillStyle = gr; g.fillRect(cx - 56, 22, 112, 112);
   });
+  drawShelfLight(g, cam, vw, k);
   g.restore();
   return d;
 }

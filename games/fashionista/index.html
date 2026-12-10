@@ -849,7 +849,9 @@ import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song
 import "./song/chu-gacha.js";
 import "./song/chu-su-kien.js";   // 7.1 chữ sự kiện theo lịch (nạp sau chu-gacha)
 import "./song/chu-thanh-tuu.js";   // 6.1 chữ thành tựu + danh hiệu (nạp sau chu-su-kien)
-import { seedAch, reach as achReach, note as achNote, look as achLook, claim as achClaim, claimable as achClaimable, board as achBoard, titles as achTitles, titleName as achTitleName, wearTitle as achWear, achById } from "./song/thanh-tuu.js";   // 6.1 thành tựu + danh hiệu
+import "./song/chu-ke-ky-niem.js";   // L.10 chữ kệ kỷ niệm (nạp sau chu-thanh-tuu)
+import { seedAch, reach as achReach, note as achNote, look as achLook, claim as achClaim, claimable as achClaimable, board as achBoard, titles as achTitles, titleName as achTitleName, wearTitle as achWear, achById, ACHS, medsOf } from "./song/thanh-tuu.js";
+import { shelfItems, shelfAt, shelfGo, shelfKey, itemSprite } from "./song/ke-ky-niem.js";   // L.10 kệ kỷ niệm   // 6.1 thành tựu + danh hiệu
 import "./song/chu-doi-thuong.js";   // L.2: chữ chuyện đời thường (nạp sau chu-chuyen)   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
 import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
 import { CUI, drawCapsuleStreet, playCapsuleSpin } from "./song/gacha-thuong-ve.js";
@@ -2415,7 +2417,7 @@ function mannequinSprite(lk) {
 function drawMannequins() {
   MANNEQUINS.forEach((mx, i) => {
     const sx = mx - cam; if (sx < -40 || sx > RW + 40) return;
-    const lk = closet[i];
+    const lk = mqLook(i);
     if (lk) { const { c, foot } = mannequinSprite(lk); rg.drawImage(c, Math.round(sx - W / 2), B - foot); }
     else {   // giá trống: thân ma-nơ-canh may đo (ngực, eo, hông) trên cọc
       const X = Math.round(sx), body = (c, k) => {
@@ -2453,17 +2455,55 @@ function drawHouseView() {
   drawLamp(rg, hh, FO - cam, drawHouseLight(rg, cam, RW, min, se));
 }
 // ---- phòng trưng bày ảnh (song/trung-bay.js): 10 khung = ảnh đẹp nhất mỗi buổi chụp với Kai ----
-let galLayer = null, galKey = "", galEntries = [];
+let galLayer = null, galKey = "", galEntries = [], galShelf = [];
+// L.10 kệ kỷ niệm: món nào đã có đọc từ ván (trận thắng đối thủ, vô địch Fashion Week, món kỷ niệm, thành tựu đã đạt)
+function shelfState() {
+  const meds = [];
+  if (ach) for (const ac of ACHS) { const t = ach.got[ac.id] || 0; if (t > 0) meds.push(medsOf(ac)[Math.min(t, ac.at.length) - 1]); }
+  return { wins: duels.wins, fwTitles: fw.titles, keep: ach ? ach.keep : [], meds, total: ACHS.length };
+}
+// chạm một món trên kệ: tấm nhỏ ghi tên + có được từ đâu (chưa có thì ghi cách có); bảng thành tựu mở tab Thành tựu
+function viewShelf(id) {
+  const it = galShelf.find((x) => x.id === id); if (!it) return;
+  if (it.kind === "board") {
+    toast(tr("kkBoardSay", { d: it.meds.length, n: it.total })); closeSheet(); phone.open("profile", { ach: true }); sfx("phone"); return;
+  }
+  let name, say;
+  const achN = (aid) => (tr("acName") || {})[aid] || aid;
+  if (it.kind === "cup") {
+    const r = rivalById(it.rival), nm = r ? r.name : it.rival, w = duels.wins[it.rival] || 0;
+    name = tr("kkCup", { name: nm });
+    say = it.have ? tr("kkCupHave", { name: nm }) + "<br>" + tr("kkCupWins", { name: nm, n: w })
+      : tr("kkCupHow", { name: nm, where: r && r.zone ? tr("kkZone")[r.zone] : tr("kkRunway") });
+  } else if (it.kind === "cover") {
+    name = tr("kkCover"); say = tr(it.have ? "kkCoverHave" : "kkCoverHow");
+  } else if (it.kind === "fw") {
+    name = tr("acKeepName").fwTrophy;
+    say = fw.titles > 0 ? tr("kkFwHave", { n: fw.titles }) : it.have ? tr("kkFwKeep", { ach: achN("fwChamp") }) : tr("kkFwHow");
+  } else {
+    const aid = { goldPot: "flowers", coffeeBar: "menu", lumiFrame: "ch6" }[it.id];
+    name = tr("acKeepName")[it.id]; say = tr(it.have ? "kkKeepHave" : "kkKeepHow", { ach: achN(aid) });
+  }
+  sheet(`<div class="ttl px">${name}</div>
+    <div class="gift"><div class="pic"><canvas id="kkPic"></canvas></div><div>${it.have ? "" : `<span class="tag">${tr("kkLocked")}</span>`}<p>${say}</p></div></div>
+    <div class="row"><button data-no>${tr("back")}</button></div>`, "shelf");
+  const s = itemSprite(it), cv = $("kkPic"), k = Math.max(1, Math.floor(108 / Math.max(s.width, s.height)));
+  cv.width = s.width * k; cv.height = s.height * k; const cg = cv.getContext("2d"); cg.imageSmoothingEnabled = false; cg.drawImage(s, 0, 0, cv.width, cv.height);
+  const z = 88 / Math.max(cv.width, cv.height); cv.style.cssText = `width:${Math.round(cv.width * z)}px;height:${Math.round(cv.height * z)}px;max-width:none;aspect-ratio:auto;image-rendering:pixelated`;
+  $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
+  react(it.have ? "proud" : "curious");
+}
 function galleryNow() {
   const n = unlockedCount(shoots), se = season();
-  const key = JSON.stringify(shoots.best) + "|" + n + "|" + se;
+  galShelf = shelfItems(shelfState());
+  const key = JSON.stringify(shoots.best) + "|" + n + "|" + se + "|" + shelfKey(galShelf);
   if (key === galKey) return galLayer;
   galEntries = SHOOTS.map((sh, i) => {
     const b = shoots.best[sh.id];
     if (b && b.look) { const cv = document.createElement("canvas"); paintPhoto(cv, sh, migrateLook(b.look), b.stars, photoSeason(b), b.pose, b.expr); return { state: "photo", stars: b.stars, photo: cv }; }
     return { state: i < n ? "empty" : "locked", stars: 0 };
   });
-  galLayer = drawGallery(galEntries, totalStars(shoots)); galKey = key; return galLayer;
+  galLayer = drawGallery(galEntries, totalStars(shoots), undefined, galShelf); galKey = key; return galLayer;
 }
 function drawGalleryView() {
   const min = clock.t.min, se = season(), layer = galleryNow();
@@ -2845,6 +2885,8 @@ room.addEventListener("pointerdown", (e) => {
     }
     const fi = frameAt(wx, ry, SHOOTS.length);
     if (fi >= 0) { walkTo(frameGo(fi), "frame:" + fi); return; }
+    const si = shelfAt(galShelf, wx, ry);
+    if (si) { walkTo(Math.max(GAL_WALK[0], Math.min(GAL_WALK[1], shelfGo(si))), "shelf:" + si.id); return; }
     walkTo(Math.max(GAL_WALK[0], Math.min(GAL_WALK[1], wx)), null);
     return;
   }
@@ -3121,6 +3163,7 @@ function use(k) {
   else if (k === "gexit") moveTo("house", HOUSE_SPOTS.gallery.go, tr("leaveGallery"));
   else if (k === "camera") openJobs();
   else if (k.startsWith("frame:")) viewFrame(+k.slice(6));
+  else if (k.startsWith("shelf:")) viewShelf(k.slice(6));
   else if (k === "mirror") { toast(pick(tr("mirrorT"))); react("excited"); }
   else if (k === "closet") openDress();
   else if (k === "flowers") { toast(tr("flowersT")[season()]); react("pleased"); }
@@ -3221,19 +3264,45 @@ function askHouse() {
   };
 }
 // chạm ma-nơ-canh: mặc bộ đã lưu thứ i
+// L.10: ma-nơ-canh thứ i mặc bộ đã chọn (house.mq) hoặc, chưa chọn, bộ thứ i trong Bộ đã lưu
+const mqMig = new WeakMap();
+const mqLook = (i) => {
+  const raw = house.mq && house.mq[i]; if (!raw) return closet[i] || null;
+  if (!mqMig.has(raw)) mqMig.set(raw, migrateLook(clone(raw)));
+  return mqMig.get(raw);
+};
 function askMannequin(i) {
-  const lk = closet[i];
-  if (!lk) { toast(tr("mqEmpty")); react("curious"); return; }
+  const lk = mqLook(i);
+  if (!lk) { if (closet.length) pickMannequin(i); else { toast(tr("mqEmpty")); react("curious"); } return; }
   sheet(`<div class="ttl px">${tr("mqTitle", { n: i + 1 })}</div>
     <div class="gift"><div class="pic mq"><canvas id="mqPic"></canvas></div><div><h3>${tr("mqQ")}</h3></div></div>
-    <div class="row"><button class="pink" data-yes>${tr("mqWear")}</button><button data-no>${tr("notYet")}</button></div>`, "mq");
+    <div class="row"><button class="pink" data-yes>${tr("mqWear")}</button><button data-pick>${tr("mqPick")}</button><button data-no>${tr("notYet")}</button></div>`, "mq");
   toCanvas(drawLina(lk), $("mqPic"));
   const c = $("sheetCard");
   c.querySelector("[data-no]").onclick = closeSheet;
+  c.querySelector("[data-pick]").onclick = () => pickMannequin(i);
   c.querySelector("[data-yes]").onclick = () => {
     history.push(clone(look)); look = migrateLook(clone(lk)); persist(); closeSheet();
     toast(tr("mqWorn", { n: i + 1 })); react("excited");
   };
+}
+// L.10: chọn bộ bất kỳ trong Bộ đã lưu cho ma-nơ-canh i (chép bộ vào ván, xoá bộ trong tủ thì ma-nơ-canh vẫn mặc)
+function pickMannequin(i) {
+  if (!closet.length) { toast(tr("mqNone")); return; }
+  sheet(`<div class="ttl px">${tr("mqPickTtl", { n: i + 1 })}</div><p>${tr("mqPickP")}</p>
+    <div class="looks">${closet.map((_, j) => `<button class="look" data-l="${j}" aria-label="${tr("wearLook", { n: j + 1 })}"><canvas></canvas></button>`).join("")}</div>
+    <div class="row">${house.mq && house.mq[i] ? `<button data-def>${tr("mqDefault", { n: i + 1 })}</button>` : ""}<button data-no>${tr("back")}</button></div>`, "mq");
+  const c = $("sheetCard");
+  dropJobs("mqpick");
+  c.querySelectorAll(".look[data-l]").forEach((b) => paintLater(b.querySelector("canvas"), closet[+b.dataset.l], [6, 0, 60, 144], "mqpick"));
+  const setMq = (lk) => {
+    const mq = [0, 1, 2].map((k) => (house.mq && house.mq[k]) || null); mq[i] = lk;
+    house = mq.some(Boolean) ? { ...house, mq } : (({ mq: _, ...h }) => h)(house);
+    persist(); closeSheet(); toast(tr("mqSet", { n: i + 1 })); react("pleased");
+  };
+  c.querySelectorAll(".look[data-l]").forEach((b) => b.onclick = () => setMq(clone(closet[+b.dataset.l])));
+  const d = c.querySelector("[data-def]"); if (d) d.onclick = () => setMq(null);
+  c.querySelector("[data-no]").onclick = closeSheet;
 }
 
 // ---- đồ đạc (Mốc 5): chạm món thì dùng; chế độ trang trí đổi kiểu ----
