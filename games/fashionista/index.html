@@ -6273,7 +6273,7 @@ function openWren() {
 // Tóc nhuộm ở Lumi Curl (làm sau), set Limited có bản song song (PR 4) nên không hiện ở đây.
 let dyeSt = { tab: null };
 // PR 4 (Clair chốt 10/12): món set Special Limited (PARALLEL, cả tóc của set) đổi sang bản song song: 1 viên ngọc của set (máy Pearl) + 300 xu.
-// Đổi ngược về bản gốc chỉ tốn xu (TẠM, Claude đặt).
+// Đổi ngược về bản gốc chỉ tốn xu, không tốn ngọc (Clair chốt 10/12).
 const dyeable = (code) => { const it = itemOf(code); if (!it || !dyesFor(it).length) return false; return dyeKind(it) === "limited" || (it.slot !== "hair" && dyeKind(it) === "normal"); };
 const dyeTabs = () => SLOTS.map((s) => s.k).filter((k) => Object.keys(stock).some((c) => c.startsWith(k + "/") && dyeable(c)));
 const parBanner = (it) => gaBannerOfSet(it.set)?.id || it.set;

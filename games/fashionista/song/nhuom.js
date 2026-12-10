@@ -48,7 +48,7 @@ export const NEAR = 48;                       // hai màu cách nhau dưới s�
 
 const LIMITED = new Set(SETS.map((s) => s.id));
 // bản song song (PR 4, Clair chốt 10/12): set → { k: mã "màu", tên, ô màu }. Bảng màu vẽ ở ALT của file set (do/set/*.js).
-// Tên Virtual "Noir Rouge" là TẠM (Clair: "bản hàng hiệu", đen + đỏ).
+// Tên Virtual "Noir Rouge" (Clair chốt 10/12; "bản hàng hiệu", đen + đỏ).
 export const PARALLEL = {
   gala: { k: "galaAlt", set: "gala", hex: "#2e9a74", vi: "Ngọc lục bảo", en: "Emerald" },
   virtual: { k: "virtualAlt", set: "virtual", hex: "#c8203a", vi: "Noir Rouge", en: "Noir Rouge" },
