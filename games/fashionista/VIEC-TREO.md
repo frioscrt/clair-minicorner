@@ -6,7 +6,9 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
-- [ ] **10/12: Thành tựu + danh hiệu (6.1, 6.2) đã dựng, nhánh `claude/kind-franklin-iysomr`, chờ Clair chơi thử.** Chưa chạy thử trên trình duyệt (phiên này bị chặn mở máy chủ thử), mới kiểm bằng máy + kiểm cú pháp; phiên sau nên chạy Playwright trước khi gộp.
+- [ ] **10/12: Thành tựu + danh hiệu (6.1, 6.2) đã gộp vào `main` (PR #236), chờ Clair chơi thử.** 10/12 đã chạy Playwright (tiếng Anh, 960×540, ván mới): chạm mây suy nghĩ đầu game → có 15.000 xu thì báo "🏆 Achievement: Piggy Bank (Silver)" → Trang cá nhân > tab Thành tựu có nút Nhận, nhận được +150 xu +60 follower, dòng hiện ✓ → 60.000 follower thì Innex Star lên Bạc rồi Vàng, nhận được +400 xu +150 follower, món Cascade skirt, danh hiệu Innex Icon → đeo thì hiện "✦ Innex Icon" dưới tên → tải lại trang vẫn đeo, xu giữ nguyên. Không lỗi trang. Chưa thử: tiếng Việt trên trình duyệt, tên danh hiệu cạnh bài Innex (ván thử chưa có bài), thành tựu ẩn, bản vẽ/món kỷ niệm, máy thật.
+  - Thấy nhưng chưa sửa (chờ Clair): bản tiếng Anh bậc đầu ghi số nhiều sai: "Sew 1 items", "Win 1 auctions at Hazel's" (cũng có thể gặp "{n} times" khi n = 1). Bản tiếng Việt không bị.
+  - Ghi chú: icon điện thoại có tin chưa đọc thì hiện số tin, không hiện "!" của thành tựu (đúng như code viết: tin nhắn ưu tiên).
   - Đã có: luật `song/thanh-tuu.js` (40 cái, 6 nhóm kể cả Bí mật), chữ `song/chu-thanh-tuu.js` (tên + câu tả TẠM, danh hiệu giữ tiếng Anh), máy kiểm `song/kiem-thanh-tuu.mjs` (70 ca + ca cố ý sai), ván lưu thêm trường `ach` (`song/luu.js`).
   - Người chơi thấy: Trang cá nhân có hai tab Bài đăng / Thành tựu; mỗi dòng có 1–3 huy chương, thanh tiến độ, nút Nhận; ô Danh hiệu để đeo/bỏ; danh hiệu hiện dưới tên Lina và cạnh tên trên bài Innex. Đạt bậc thì báo nhỏ "🏆 Thành tựu…", điện thoại và icon Innex / Trang cá nhân hiện "!".
   - Thưởng: đồng 50 xu + 20 follower, bạc 150 + 60, vàng 400 + 150. Bậc cuối thành tựu lớn thêm: bản vẽ rất hiếm (set giới hạn, Four Seasons, Runway Queen, Port Lumi Pro), một món hiếm (Lucky Star, Innex Icon, Best Friend), món kỷ niệm (Fashion Week Star: cúp; Green Thumb: chậu hoa vàng; Coffee Addict: quầy cà phê mini; Port Lumi's Own: khung ảnh Port Lumi). Món kỷ niệm mới ghi vào ván, **chưa có hình**, chờ tờ vẽ + kệ kỷ niệm L.10.
@@ -344,6 +346,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 10/12 · **Chạy thử thành tựu + danh hiệu trên trình duyệt (Playwright): chạy đúng, không lỗi trang.** Chi tiết + lỗi chữ tiếng Anh "1 items" ở dòng đầu mục Đang treo. Máy kiểm `song/kiem-*.mjs` như cũ (`kiem-gio` vẫn 1 ca Dreamy 85 món). Mở máy chủ thử vẫn bị chặn; cách chạy được: Playwright đọc file thẳng từ đĩa (`context.route`), và phải chạm mây suy nghĩ đầu game 4 lần thì đồng hồ mới chạy. **Còn chờ Clair chơi thử** thành tựu và Halloween.
 - 10/12 · **Dựng thành tựu + danh hiệu (6.1, 6.2), nhánh `claude/kind-franklin-iysomr`, chờ Clair chơi thử.** Chi tiết + 4 chỗ Claude chỉnh ở dòng đầu mục Đang treo. Chưa chạy thử trên trình duyệt; phiên sau chạy Playwright (mở Trang cá nhân → tab Thành tựu → Nhận → đổi danh hiệu) rồi mới gộp vào `main`.
 - 10/12 · **Chốt danh sách thành tựu (Clair chọn hướng A sau Chương 6).** Clair duyệt cả 40 cái + Q1–Q4 (danh hiệu giữ tiếng Anh, thưởng theo bậc, bấm nhận trong tab, ván cũ tính được thì tính). Chưa đụng code. **Phiên sau:** dựng thành tựu theo dòng đầu mục Đang treo. Halloween vẫn chờ Clair chơi thử.
 - 09/12 · **Khung sự kiện + Halloween xong, chờ Clair chơi thử** (chi tiết ở mục Đang treo, dòng đầu). Cách thử nhanh: ván đã xong Chapter 1, ngủ tới thu 6 (ngày 20 của năm 1). Máy kiểm: `kiem-su-kien` 45 đúng; các máy khác như cũ (`kiem-gio` vẫn 1 ca Dreamy 85 món sai có sẵn).
