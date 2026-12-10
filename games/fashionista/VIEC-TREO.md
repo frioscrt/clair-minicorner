@@ -16,7 +16,7 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
   - **Claude chỉnh 4 chỗ vì game không làm được đúng chữ, Clair muốn khác thì nói:** (11) chụp ảnh "5 sao" → **3 sao** (buổi chụp Kai tối đa 3 sao); (27) "gặp 10 chuyện đời thường" → **TẠM 3 / gặp hết 5** (game mới có 5 thẻ); (40) "dạo phố lúc 2 giờ sáng" → **còn ngoài phố sau 23:30** (quá nửa đêm Lina tự về ngủ); (33) trọn sao chỉ tính **Lumi Boutique, Lumi Curl** (ba tiệm kia không có sao).
   - Claude tự chọn (TẠM): huy chương của thành tựu một bậc (thường là đồng, cái khó là bạc, có danh hiệu là vàng); "Thử hết 10 món" = 10 món quanh năm của Lumis Café (7 cũ + 3 mới, không tính món mùa và nước ép); "toàn đồ một màu" = ít nhất 4 món (không tính tóc) cùng một họ màu; "thua 3 trận liền" thì hoà không ngắt chuỗi; "thắng bằng đồ tự may" chỉ tính món may từ hôm nay (ván cũ không biết món nào tự may).
   - Lỗi có sẵn, không phải do việc này: `kiem-gio.mjs` báo 1 ca sai (đếm món Dreamy ra 178, máy kiểm cần 85).
-  - Xong việc này thì mở tiếp: thành tựu tặng bản vẽ cho phòng may (dòng 06/12 bên dưới), 5.6, kệ kỷ niệm L.10 (bày 4 món kỷ niệm).
+  - Xong việc này thì mở tiếp: kệ kỷ niệm L.10 (10/12 Clair chốt, xem "L.10 Kệ kỷ niệm" ở Phương án đã chốt). Bản vẽ từ thành tựu và 5.6 đã có sẵn trong bản thành tựu.
 - [ ] **09/12: Khung sự kiện + Halloween (7.1, 7.2, 8.2 phần Halloween), nhánh `claude/zen-bardeen-m14sp6`, chờ Clair chơi thử.** Làm theo 4A. Hai chỗ Claude tự chọn (bản chốt dặn "chọn lúc làm rồi báo Clair"), Clair muốn đổi thì nói:
   - **Lễ ở giữa 3 ngày:** Halloween chạy thu 6 · thu 7 (lễ) · đông 1. Tết năm đầu chỉ còn 2 ngày (ván bắt đầu đúng ngày Tết); thêm Tết thì xem lại.
   - **Vé dùng chung Vé Viên Nang** của máy thường (không vẽ vé mới). Vé thừa sau sự kiện vẫn quay máy thường được.
@@ -98,7 +98,7 @@ Thứ tự làm, **mỗi dòng một phiên**:
 
 **Kế hoạch 10 phiên vẽ đồ đã xong (05/12, Phiên 10 = PR #26): kho đủ 514/514 món.** Việc tiếp theo, mỗi dòng một phiên:
 
-- [ ] 06/12 (Clair): thành tựu (cách nhận đồ số 12) cũng tặng bản vẽ món rất hiếm cho phòng may; làm khi có hệ thống thành tựu.
+- [x] 06/12 (Clair): thành tựu (cách nhận đồ số 12) cũng tặng bản vẽ món rất hiếm cho phòng may. 10/12: đã có trong bản thành tựu (bậc cuối Limited, Four Seasons, Runway Queen, Port Lumi Pro; có đủ rồi thì tặng 400 xu).
 - [ ] 06/12 (Clair): đồ giới hạn có may được không thì Clair quyết từng bộ sau; bộ nào cho may thì thêm mã vào `SEW_LIMITED` trong `song/may.js`.
 - [ ] 06/12 (Clair): sau này Clair nhờ ChatGPT vẽ riêng từng NPC rồi đưa Claude vẽ lại bằng code để NPC trông khác Lina.
   - 08/12: **dáng nam + chiều cao NPC** đã gộp (PR #170). `look.tall` ("lo"/"hi"/"top") và `look.build: "m"` trong `lina-hd.js`; quần áo tự vừa. Thân nam hiện `maleX(1.17, 1.08, 1.28)` (Clair duyệt 08/12: ốm hơn bản đầu một chút, không ốm quá). Bella cao hơn thì đỉnh fascinator chạm mép trên hình (chưa sửa).
@@ -157,6 +157,20 @@ Tấm nào quá 60 món thì được chia đôi thành hai phiên.
 - Tóc (từ Phiên 2): `toc.js` có sẵn khuôn dựng: `mass` (khối tóc sau), `snug` (bó sát đầu cho tóc búi/tém), `hairFront` (mái: WISPY, MESSY, SWEPT, CURTAIN, SHORTF, mái bằng `blunt`, lọn mai cắt bằng `hime`), `braid`, `bun`, `tail`, `wave`. `ties` là chỗ dây buộc đeo vào; `deco` là món đi kèm kiểu tóc (nơ của Ribbon Updo, kẹp càng cua của Claw Clip Up), đeo dây buộc khác thì món đi kèm ẩn.
 
 ## Phương án đã chốt
+
+### L.10 Kệ kỷ niệm (Clair chốt 10/12: "1A 2A 3A")
+
+- **Chỗ đặt (1A):** nối dài hành lang phòng trưng bày ảnh (`song/trung-bay.js`, `trung-bay-moi.js`, đang rộng 860): đi qua 10 khung ảnh và bục máy ảnh của Kai là tới khu kệ. Không thêm cửa mới. Giữ toạ độ khung ảnh cũ; bục máy ảnh có thể dời ra sau khu kệ hoặc giữ nguyên, chọn lúc làm rồi báo Clair.
+- **Bày đủ trong một lần (2A):**
+  - 9 cúp đối thủ (Coco, Nina, Vivi, Jade, Bella, Margaret, Sienna, Shika, Nova; `ALL_RIVALS` ở `song/thi.js`): thắng lần đầu thì có cúp, chưa thắng thì bóng xám + "?".
+  - Cúp vô địch Fashion Week: có khi Lina từng vô địch. Đây cũng là món kỷ niệm của thành tựu Fashion Week Star (dùng chung hình).
+  - Bìa tạp chí LUMI (khi Lina từng vô địch; có thể dùng lại cảnh bìa `song/bia-tap-chi.js` thu nhỏ, chọn lúc làm).
+  - Bảng thành tựu treo tường: huy chương theo số thành tựu đã đạt; chạm mở tab Thành tựu.
+  - 3 món kỷ niệm còn lại: chậu hoa vàng (Green Thumb), quầy cà phê mini (Coffee Addict), khung ảnh Port Lumi (Port Lumi's Own). Đọc từ `ach.keep`.
+  - Chạm từng món: Lina đi tới, hiện tấm nhỏ ghi tên + có được từ đâu (chưa có thì ghi cách có, kiểu "Thắng Nova ở Neon Y2K").
+  - 3 ma-nơ-canh trong phòng thay đồ: chạm giữ (hoặc nút nhỏ) chọn look bất kỳ trong My closet thay vì 3 look đầu; lưu vào ván. Chạm thường vẫn mặc như cũ.
+- **Hình (3A):** chờ tờ 74 ChatGPT (prompt `thiet-ke/prompt-fashionista-to-74-ke-ky-niem.md`). Có ảnh thì vẽ lại bằng code theo luật vẽ chung (`song/ve.js`), như `trung-bay-moi.js`. Chưa có ảnh thì chưa làm.
+- Kiểm: thêm ca vào máy kiểm (món nào hiện / bóng xám theo ván), một ca cố ý sai; Playwright đi hết hành lang, chạm từng món, đổi look ma-nơ-canh, tải lại ván.
 
 ### 7.1–7.2 + 8.2 Sự kiện theo lịch + banner set lễ (Clair chốt 09/12: "1A 2A 3B 4A 5A")
 
@@ -346,6 +360,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 10/12 · **Chốt kệ kỷ niệm L.10 (Clair chọn hướng A rồi "1A 2A 3A"), viết prompt tờ 74.** Bản vẽ từ thành tựu và 5.6 hoá ra đã có trong bản thành tựu, chỉ còn L.10. Phương án ở "L.10 Kệ kỷ niệm" trong Phương án đã chốt. Chưa đụng code. **Phiên sau:** Clair gửi ảnh tờ 74 thì dựng kệ; chưa có ảnh thì làm việc khác. Thành tựu + Halloween vẫn chờ Clair chơi thử.
 - 10/12 · **Chạy thử thành tựu + danh hiệu trên trình duyệt (Playwright): chạy đúng, không lỗi trang.** Chi tiết + lỗi chữ tiếng Anh "1 items" ở dòng đầu mục Đang treo. Máy kiểm `song/kiem-*.mjs` như cũ (`kiem-gio` vẫn 1 ca Dreamy 85 món). Mở máy chủ thử vẫn bị chặn; cách chạy được: Playwright đọc file thẳng từ đĩa (`context.route`), và phải chạm mây suy nghĩ đầu game 4 lần thì đồng hồ mới chạy. **Còn chờ Clair chơi thử** thành tựu và Halloween.
 - 10/12 · **Dựng thành tựu + danh hiệu (6.1, 6.2), nhánh `claude/kind-franklin-iysomr`, chờ Clair chơi thử.** Chi tiết + 4 chỗ Claude chỉnh ở dòng đầu mục Đang treo. Chưa chạy thử trên trình duyệt; phiên sau chạy Playwright (mở Trang cá nhân → tab Thành tựu → Nhận → đổi danh hiệu) rồi mới gộp vào `main`.
 - 10/12 · **Chốt danh sách thành tựu (Clair chọn hướng A sau Chương 6).** Clair duyệt cả 40 cái + Q1–Q4 (danh hiệu giữ tiếng Anh, thưởng theo bậc, bấm nhận trong tab, ván cũ tính được thì tính). Chưa đụng code. **Phiên sau:** dựng thành tựu theo dòng đầu mục Đang treo. Halloween vẫn chờ Clair chơi thử.
