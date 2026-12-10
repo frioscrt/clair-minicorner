@@ -375,7 +375,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
-- 10/12 · **Nhuộm đồ PR 4 (bản song song 2 set Pearl + viên ngọc + thành tựu), nhánh `claude/parallel-version-2-limited-sets-980bpj`.** Chi tiết ở dòng PR 4 trong mục nhuộm đồ (Đang treo). Clair chốt 10/12: tên Noir Rouge, đổi ngược không tốn ngọc, 200 lượt/set giữ nguyên. Còn chờ: duyệt ảnh `thiet-ke/nhuom-do/pr4/`, thử máy thật. **Phiên sau:** PR 5 (chạy thử lại 90 ngày, cân giá nhuộm).
+- 10/12 · **Nhuộm đồ PR 4 xong (bản song song 2 set Pearl + viên ngọc + thành tựu), nhánh `claude/parallel-version-2-limited-sets-980bpj`, chưa gộp.** Người chơi: Gala có bản Ngọc lục bảo, Virtual có bản Noir Rouge (đen đỏ + bạc); quay Pearl đủ 20 lượt một banner ra 1 viên ngọc của set; Wren đổi một món sang bản song song bằng 1 ngọc + 300 xu (đổi ngược 300 xu, không tốn ngọc); 2 thành tựu đủ set bản song song (quà 3 vé), ẩn "Thợ nhuộm tập sự" thay "Một màu". Chi tiết ở dòng PR 4 trong mục nhuộm đồ (Đang treo). Clair đã chốt tên, luật đổi ngược, giữ 20 lượt/viên. **Còn chờ Clair:** xem ảnh `thiet-ke/nhuom-do/pr4/`, gộp PR, thử máy thật. **Phiên sau:** PR 5 nhuộm đồ: chạy `node games/fashionista/song/chay-thu-dai.mjs 90`, thêm tiêu xu nhuộm (Wren, tóc, bản song song) vào máy chạy thử, xem xu dư rồi đề xuất giá nhuộm cho Clair chốt (giá hiện tại 40/120/360, tóc 80, song song 300).
 - 10/12 · **Nhuộm đồ PR 3 (Capsule ra cả món đã có + mảnh Pearl đổi món đã có), nhánh `claude/jolly-clarke-0ohbwd`.** Chi tiết ở dòng PR 3 trong mục nhuộm đồ (Đang treo). (a)(b) Clair đã chốt và đã làm. **Phiên sau:** PR 4 (bản song song set Limited + thành tựu).
 - 10/12 · **Nhuộm tóc ở Lumi Curl, nhánh `claude/wonderful-ramanujan-u0y49j`.** Chi tiết ở dòng "Nhuộm tóc xong" trong mục nhuộm đồ (Đang treo). Mọi máy kiểm `song/kiem-*.mjs` chạy qua (`kiem-gio` vẫn 1 ca Dreamy 85 món sai có sẵn). Chưa thử trên máy thật. 10/12 Clair chốt tóc Gala tím đen + ok câu. **Phiên sau:** PR 3 (Capsule ra cả món đã có, trùng thì +1, bỏ bù xu; mảnh Pearl đổi được món đã có).
 - 10/12 · **Nhuộm đồ PR 2 (Wren nhuộm + bỏ chọn màu tự do + tiệm bán lại), nhánh `claude/admiring-cori-992cgq`.** Chi tiết ở dòng PR 2 trong mục nhuộm đồ (Đang treo). Mọi máy kiểm `song/kiem-*.mjs` chạy qua (`kiem-gio` vẫn 1 ca Dreamy 85 món sai có sẵn). Chưa thử trên máy thật. **Phiên sau (Clair chốt):** nhuộm tóc ở Lumi Curl theo dòng "Nhuộm tóc ở Lumi Curl" trong mục nhuộm đồ (còn chờ Clair cho màu riêng tóc Gala), rồi mới tới PR 3.
@@ -631,6 +631,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Đã bác
 
+- 10/12 · Màu bản song song (PR 4 nhuộm): Gala Trăng bạc (nhạt quá, đèn lồng mất màu) và Đỏ son; Virtual Bạc hà chanh, Hoàng hôn, Dark mode tím đen (Clair muốn thêm đỏ cho ra bản hàng hiệu). Hai kiểu đen đỏ xanh neon / vàng kim chưa dùng, còn ở ảnh `thiet-ke/nhuom-do/pr4/3-virtual-den-do.png`.
 - 09/12 · Ghi nguồn từng món (mua tiệm / nhãn / gacha) để cấm trong vòng truyện Chương 6: Clair chọn giữ luật nhẹ (chỉ ép ≥ 3 món bộ sưu tập + đầm Hải Đăng vòng cuối).
 - 07/12 · Nông trại trong Fashionista (lấy từ Sunny Farm, khu ngoại ô, việc làm thêm ở nông trại): Clair chọn vườn hoa ở nhà thay, bỏ nông trại.
 - 07/12 · Giữ giá Maple House 1.500 xu: Clair đổi 4.500 để mua nhà là mục tiêu dài hạn.
