@@ -102,7 +102,7 @@ function run(P, seed = 1) {
     const pts = lookPts(bestLook(owned, sumS)), q = 0.5 + pts / 30;
     let tf = 1; if (rnd() < GIA_DINH.trendHit) { const ts = trendsFor(d), tr = ts[Math.floor(rnd() * ts.length)]; tf = (1 + tr.heat * 0.2) * (tr.age === 0 ? 2 : 1); }
     const luck = 0.85 + rnd() * 0.3, fr = 0.6 + 0.4 * GIA_DINH.fresh;
-    const post = Math.round((30 + 0.6 * Math.pow(fans, 0.8)) * q * tf * fr * luck);
+    const post = Math.round((30 + 0.6 * (process.env.SPLIT && fans > +process.env.SPLIT ? Math.pow(+process.env.SPLIT, 0.8) * Math.pow(fans / +process.env.SPLIT, +process.env.MU) : Math.pow(fans, process.env.SPLIT ? 0.8 : +process.env.MU || 0.8))) * q * tf * fr * luck);
     F(post, "đăng bài");
     // chụp với Kai
     const st = GIA_DINH.shootStars(d); E("chụp Kai", STAR_COINS[st]); F(GAIN.shoot[st], "chụp Kai");
@@ -209,7 +209,7 @@ for (const key of Object.keys(PROFILES)) {
   console.log(`\n===== Người chơi ${P.name}, ${DAYS} ngày game (1 năm = 28 ngày), bộ đăng bài ${MAX_MON === 99 ? "mặc hết ô" : "tối đa " + MAX_MON + " món"} =====`);
   console.log("Lên cấp:", Object.entries(R.lvDay).filter(([n]) => n > 1).map(([n, d]) => `cấp ${n} (${LEVELS[n - 1].min.toLocaleString("vi-VN")}) ngày ${d}`).join(" · "));
   console.log("Ngày | Cấp | Xu đang có | Xu +/ngày | Follower | +/ngày | Món có | Điểm bộ | Nhà | Nội thất | Còn ở tiệm (xu)");
-  for (const r of R.rows) if (r.d <= 7 || r.d % 7 === 0) console.log([r.d, r.lv, fmt(r.coins), (r.dc >= 0 ? "+" : "") + fmt(r.dc), fmt(r.fans), "+" + fmt(r.df), r.owned, r.pts, r.house ? "có" : "chưa", r.furn + "/30", fmt(r.buyLeft)].join(" | "));
+  for (const r of R.rows) if (r.d <= 7 || r.d % 7 === 0 || process.env.ALL) console.log([r.d, r.lv, fmt(r.coins), (r.dc >= 0 ? "+" : "") + fmt(r.dc), fmt(r.fans), "+" + fmt(r.df), r.owned, r.pts, r.house ? "có" : "chưa", r.furn + "/30", fmt(r.buyLeft)].join(" | "));
   const tot = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${fmt(v)}`).join(" · ");
   console.log("Xu kiếm được theo nguồn:", tot(Object.fromEntries(Object.entries(R.earn).filter(([k]) => !k.startsWith("follower")))));
   console.log("Xu tiêu:", tot(R.spend));
