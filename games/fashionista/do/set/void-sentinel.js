@@ -35,7 +35,7 @@ const T = (rarity, styles, themes) => tag(rarity, ["fantasy", "elegant", ...styl
 const SET = { set: "void" };
 const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, alt: ALT, key: KEY, ...def }) });
 
-// Kiểu tóc riêng của set: dáng Wavy Long, mái rẽ lệch; đồ cài là chuỗi ngọc trai + nơ nhỏ bên phải đầu.
+// Kiểu tóc riêng của set: dáng Curly Long (lọn xoăn to như ref, Clair chọn 10/12), mái rẽ lệch; đồ cài là chuỗi ngọc trai + nơ nhỏ bên phải đầu.
 // mái rẽ lệch như ô Hairstyle tờ 76 (Clair 10/12): lọn to vắt ngang trán từ ngôi bên phải màn hình sang trái, hai lọn dài ôm mặt
 const VS_BANGS = [
   [[[47, 10], [34, 12], [24, 28]], 6.5, 0.8], [[[44, 12], [32, 18], [28, 32]], 5, 0.6], [[[49, 12], [41, 17], [36, 28]], 5, 0.7],
@@ -59,8 +59,8 @@ const vsDeco = pixelItem({ pal: PAL, alt: ALT, key: KEY, parts: [
 ] });
 export const hair = {
   // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: xanh đêm; bản song song vàng mật), không theo màu tóc Lina, không nhuộm ở Lumi Curl
-  vsWaves: { name: "Void sentinel waves", ...SET, hairColor: "#34427a", hairAlt: "#e9c27a", tags: tag("super", ["fantasy", "elegant", "street"], ["party", "concert"]),
-    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(VS_BANGS), deco: (cv, p) => vsDeco.draw(cv, ALT_COLS(p)) },
+  vsWaves: { name: "Void sentinel waves", ...SET, hairColor: "#4a5a94", hairAlt: "#e9c27a", tags: tag("super", ["fantasy", "elegant", "street"], ["party", "concert"]),
+    ties: HAIR.curlyLong.ties, back: HAIR.curlyLong.back, front: wavyFront(VS_BANGS), deco: (cv, p) => vsDeco.draw(cv, ALT_COLS(p)) },
 };
 
 export const bow = {

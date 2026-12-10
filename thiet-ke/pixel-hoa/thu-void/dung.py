@@ -7,8 +7,8 @@
 import json, os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAL = json.load(open(HERE + '/bang.json'))
-# bản thử so cho Clair chọn (10/12): VS_A=1 sáng + lấp lánh hơn · VS_B=1 áo choàng đè tóc xoè sau vai · VS_TOC=1 tóc sáng + lọn xoăn to
-VA, VB, VTOC = (os.environ.get(k) == '1' for k in ('VS_A', 'VS_B', 'VS_TOC'))
+# bản thử so cho Clair (10/12, Clair không chọn, giữ để dựng lại ảnh so): VS_A=1 sáng + lấp lánh hơn · VS_B=1 áo choàng đè tóc xoè sau vai
+VA, VB = (os.environ.get(k) == '1' for k in ('VS_A', 'VS_B'))
 if VA: PAL['teal'] = ["#18404e", "#246072", "#2f8496", "#3aa2b0", "#6fd4dc", "#c4f4f6"]
 CH = {'navy': 'AabBcC', 'teal': 'TtuUvV', 'silver': 'SsrRqQ', 'ice': 'KklLoO', 'aqua': 'GgjJhH'}
 KEY = {c: f + str(i) for f, s in CH.items() for i, c in enumerate(s)}
@@ -461,7 +461,7 @@ o += ['};',
 'const SET = { set: "void" };',
 'const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, alt: ALT, key: KEY, ...def }) });',
 '',
-'// Kiểu tóc riêng của set: dáng Wavy Long, mái rẽ lệch; đồ cài là chuỗi ngọc trai + nơ nhỏ bên phải đầu.',
+'// Kiểu tóc riêng của set: dáng Curly Long (lọn xoăn to như ref, Clair chọn 10/12), mái rẽ lệch; đồ cài là chuỗi ngọc trai + nơ nhỏ bên phải đầu.',
 '// mái rẽ lệch như ô Hairstyle tờ 76 (Clair 10/12): lọn to vắt ngang trán từ ngôi bên phải màn hình sang trái, hai lọn dài ôm mặt',
 'const VS_BANGS = [',
 '  [[[47, 10], [34, 12], [24, 28]], 6.5, 0.8], [[[44, 12], [32, 18], [28, 32]], 5, 0.6], [[[49, 12], [41, 17], [36, 28]], 5, 0.7],',
@@ -473,8 +473,8 @@ o += ['};',
 '] });',
 'export const hair = {',
 '  // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: xanh đêm; bản song song vàng mật), không theo màu tóc Lina, không nhuộm ở Lumi Curl',
-'  vsWaves: { name: "Void sentinel waves", ...SET, hairColor: "%s"' % ("#4a5a94" if VTOC else "#34427a") + ', hairAlt: "#e9c27a", tags: tag("super", ["fantasy", "elegant", "street"], ["party", "concert"]),',
-'    ties: HAIR.%s.ties, back: HAIR.%s.back,' % ((('curlyLong',) * 2) if VTOC else (('wavyLong',) * 2)) + ' front: wavyFront(VS_BANGS), deco: (cv, p) => vsDeco.draw(cv, ALT_COLS(p)) },',
+'  vsWaves: { name: "Void sentinel waves", ...SET, hairColor: "#4a5a94", hairAlt: "#e9c27a", tags: tag("super", ["fantasy", "elegant", "street"], ["party", "concert"]),',
+'    ties: HAIR.curlyLong.ties, back: HAIR.curlyLong.back, front: wavyFront(VS_BANGS), deco: (cv, p) => vsDeco.draw(cv, ALT_COLS(p)) },',
 '};', '']
 
 def part(mode, grp, g, mirror=True, when=None, side=None):
