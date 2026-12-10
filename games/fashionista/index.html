@@ -632,6 +632,21 @@ h2::before{content:"✦ ";color:var(--pink)}
 .sti{width:12px;height:12px;image-rendering:pixelated;vertical-align:-1px;display:inline-block}.sti.m{width:18px;height:18px;vertical-align:-3px}.sti.x2{width:24px;height:24px;vertical-align:middle}.item .sti{width:18px;height:18px}
 .item .stt{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;font:400 14px/1 var(--pxf);color:var(--ink2)}.item .stt i{font-style:normal;white-space:nowrap;display:inline-flex;align-items:center;gap:1px}.item .stt i.need{color:var(--ink);background:var(--butter);border-radius:4px;padding:0 2px}
 .item .fit{position:absolute;top:-7px;left:-7px;width:24px;height:24px;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:50%;font:400 13px/1 sans-serif}
+/* PR 2 nhuộm: số cái trên ô đồ, danh sách cái trong phòng thay đồ, quầy nhuộm Wren */
+.item .cnt{position:absolute;top:4px;left:6px;font:400 15px/1 var(--pxf);color:var(--ink);background:var(--butter);border-radius:6px;padding:1px 4px}
+.copies{display:flex;flex-direction:column;gap:6px}
+.copy{--f:var(--cream);display:flex;align-items:center;gap:8px;text-align:left;height:auto;min-height:44px;padding:5px 8px;font:400 17px/1.15 var(--pxf);flex-wrap:wrap}
+.copy[aria-pressed=true]{--f:var(--pink2)}
+.copy .chip{display:flex;flex:0 0 44px;height:26px;border-radius:7px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.copy .chip i{flex:1}
+.copy .stt{display:flex;gap:4px;font:400 14px/1 var(--pxf);color:var(--ink2);margin-left:auto}.copy .stt i{font-style:normal;display:inline-flex;align-items:center;gap:1px}
+.dye-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:4px}
+.dye-top{display:flex;gap:10px;align-items:flex-start}
+.dye-top .pic{flex:0 0 auto}.dye-top .pic canvas{width:72px;height:144px;image-rendering:pixelated;background:#fff;border-radius:8px;box-shadow:0 0 0 2px var(--pink2)}
+.dye-sw{display:flex;flex-wrap:wrap;gap:6px}
+.dye-sw button{display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;min-width:64px;padding:4px 6px;font:400 14px/1.1 var(--pxf)}
+.dye-sw button i.c{display:block;width:34px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.dye-sw button[aria-pressed=true]{--f:var(--pink2)}
 .photo{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
 .photo>.polaroid{position:sticky;top:0;align-self:start}
 .polaroid{background:#fff;padding:9px 9px 38px;box-shadow:0 0 0 3px var(--ink),4px 6px 0 rgba(40,22,34,.25);transform:rotate(-2deg);position:relative;margin:6px}
@@ -858,7 +873,8 @@ import { drawOpening3, lineAt as lineAt3, T_TITLE as T_TITLE3, T_STOP as T_STOP3
 import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily, SHIFT_AIM, C6_VIVI_X, C6_BELLA_X, C6_SQ_FROM, C6_SQ_TO, PL_CODES, PL_QUESTS, C6_LOOK_FROM, C6_LOOK_TO, PL_NIGHT } from "./song/nhiem-vu.js";
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
-import "./song/chu-sap-vai.js";   // L.5: chữ sạp vải Wren + Đoạn 9 (nạp sau chu-chapter-2)
+import "./song/chu-sap-vai.js";
+import "./song/chu-nhuom.js";   // PR 2 nhuộm: chữ quầy nhuộm Wren + chọn cái trong phòng thay đồ   // L.5: chữ sạp vải Wren + Đoạn 9 (nạp sau chu-chapter-2)
 import "./song/chu-mon-quan.js";   // 5.1 + L.3: chữ quầy gọi món Lumis Café + túi đồ
 import "./song/chu-buff.js";   // 5.2: chữ buff trong ngày (nạp sau chu-mon-quan)
 import { defaultBuffs, cleanBuffs, buffOf, activeBuffs, eat as eatBuff, sleepBuffs, walkMult, digMult, fansMult, canExtra, useExtra } from "./song/buff.js";   // 5.2 buff trong ngày
@@ -899,6 +915,7 @@ import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountO
 import { AU_OPEN, AU_CLOSE, AU_START, AU_END, isOpenAU, isSessionAU, BIDDERS, defaultAuction, auctionToday, lotFor, startAuction, linaBid, nextPrice, finishAuction } from "./song/dau-gia.js";
 import { AUW, AU_WALK, AU_IN, AU_SPOTS, BID_X, EASEL_X, HOST_X, HAZEL_X, SEATS, drawHall, drawLot, drawPaddle, drawPendulum } from "./song/nha-dau-gia.js";
 import { VMW, VM_WALK, VM_IN, VM_SPOTS, CLOTHES_DOOR, SHOES_DOOR, AUCTION_X, WREN_DOOR, drawVintage, drawVintageLight, ATTIC_KEEPER, TICK_KEEPER } from "./song/pho-3.js";
+import { DYE, dyesFor, dyeKind, dyePrice, dyedStats, dyeName, countOf, addCopy, dyeCopy, cleanStock, stockFromOwned, syncStock, copyColors, copySlot, copyIndex, fitLook } from "./song/nhuom.js";   // PR 2 nhuộm đồ + số lượng món
 import { WRW, WR_WALK, WR_IN, WR_SPOTS, WREN_STAND, WR_LAMPS, WREN_PRICE, WREN_PLAN_PRICE, wrenKinds, wrenLeft, buyWren, wrenPlan, buyWrenPlan, drawWrenRoom, wrenExtra } from "./song/sap-vai.js";   // L.5 sạp vải Wren
 import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { BBW, BB_WALK, BB_IN, BB_SPOTS, DRIFT_DOOR, SANDY_DOOR, JUICE_X, FIRE_X, drawBeach, drawBeachLight, DRIFT_KEEPER, SANDY_KEEPER } from "./song/pho-4.js";
@@ -924,7 +941,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 let look = clone(DEFAULT_LOOK), group = "hair", tab = "hair", history = [], closet = [], store = null;
 let lastMorning = 0;
 // Mốc 2: xu, đồ đã có ("ô/tên"). Không có nút mở hết đồ (Clair chốt 05/12: đồ chỉ có được qua quà)
-let coins = 0, owned = null;
+let coins = 0, owned = null, stock = {};   // PR 2 nhuộm: stock = từng cái của mỗi món (song/nhuom.js), owned vẫn là danh sách mã đang có
 // 10/12: chi phí sinh hoạt (song/sinh-hoat.js). money = sổ thu chi hôm nay + hoá đơn + nợ; coinsSeen = số xu lần ghi sổ trước.
 // Chỗ nào đổi xu thì gọi ledger("mục") ngay sau đó để hoá đơn ghi đúng mục; chỗ nào quên thì persist() ghi vào "Khác".
 let money = defaultMoney(), coinsSeen = 0;
@@ -3174,6 +3191,7 @@ function use(k) {
   else if (k === "wexit") moveTo("vmarket", WREN_DOOR, tr("leaveWren"));
   else if (place === "wren" && (k === "shelf" || k === "counter")) openWren();   // 08/12: chỉ quầy trong sạp Wren; quầy tiệm Madame Rose đi xuống nhánh openCounter
   else if (place === "wren" && k === "pattern") openWrenPlan();
+  else if (place === "wren" && k === "tubs") openDye();   // PR 2 nhuộm: chạm thùng nhuộm thì mở quầy nhuộm
   else if (k === "dry" || k === "tubs" || k === "cut" || k === "gone") { toast(pick(tr("wrenLook")[k])); react(k === "gone" ? "curious" : "pleased"); }
   else if (k === "aexit") moveTo("vmarket", AUCTION_X, tr("leaveAuction"));
   else if (k === "easel" || k === "podium") joinAuction();
@@ -3613,8 +3631,9 @@ function renderShop() {
     const code = it.code, mine = owned.has(code), inB = basket.includes(code), p = priceIn(shelf, code, CATALOG);
     return `<button class="item" aria-pressed="${code === tryCode}" data-c="${code}"><canvas></canvas>${it.name}
       <span class="rar ${it.rarity}">${tr("rarity")[it.rarity] || ""}</span>${statBadge(it)}
-      ${mine ? `<span class="own">✓ ${tr("owned")}</span>` : `<span class="price"><span class="coin-i"></span>${code === disc ? `<s>${priceOf(it)}</s> ${p}` : p}${inB ? " " + ic("basket") : ""}</span>`}
-      ${code === disc && !mine ? `<span class="sale">-30%</span>` : ""}</button>`;
+      <span class="price"><span class="coin-i"></span>${code === disc ? `<s>${priceOf(it)}</s> ${p}` : p}${inB ? " " + ic("basket") : ""}</span>
+      ${mine ? `<span class="own">${tr("dyHave", { n: countOf(stock, code) })}</span>` : ""}
+      ${code === disc ? `<span class="sale">-30%</span>` : ""}</button>`;   // PR 2 nhuộm: món đã có vẫn bán (mua thêm cái để nhuộm)
   }).join("");
   dropJobs("shelf");
   grid.querySelectorAll(".item").forEach((b) => {
@@ -3628,13 +3647,9 @@ function shopButton() {
   const b = $("buy"), it = tryCode && itemOf(tryCode);
   b.className = "pink";
   if (!it) { b.disabled = true; b.textContent = tr("toBasket", { p: "—" }); return; }
-  if (owned.has(tryCode)) {
-    const on = look[it.slot]?.id === it.id;
-    b.disabled = on; b.className = "sea"; b.textContent = on ? tr("wearNow") : tr("wearIt"); return;
-  }
-  const inB = basket.includes(tryCode);
+  const inB = basket.includes(tryCode), p = priceIn(curShelf(), tryCode, CATALOG);
   b.disabled = false; b.className = inB ? "lav" : "pink";
-  b.textContent = inB ? tr("unBasket") : tr("toBasket", { p: priceIn(curShelf(), tryCode, CATALOG) });
+  b.textContent = inB ? tr("unBasket") : owned.has(tryCode) ? tr("dyBuyMore", { p }) : tr("toBasket", { p });   // PR 2 nhuộm: đã có thì mua thêm cái
 }
 $("shelf").addEventListener("click", (e) => {
   const b = e.target.closest("[data-c]"); if (!b) return;
@@ -3645,9 +3660,6 @@ $("shelf").addEventListener("click", (e) => {
 });
 $("buy").addEventListener("click", () => {
   const it = tryCode && itemOf(tryCode); if (!it) return;
-  if (owned.has(tryCode)) {   // đã có: mặc luôn bộ đang thử
-    history.push(clone(look)); look = lookWith(it.slot, it.id, look); persist(); toast(tr("wearNow")); renderShop(); return;
-  }
   // phiên 3.3: chưa trả tiền ở đây, chỉ bỏ vào giỏ (trả ở quầy)
   if (basket.includes(tryCode)) { basket = basket.filter((c) => c !== tryCode); toast(tr("basketOut", { name: it.name })); }
   else { basket = [...basket, tryCode]; toast(tr("basketIn", { name: it.name })); react("happy"); }
@@ -3671,7 +3683,7 @@ function openCounter() {
   const pb = c.querySelector("[data-pay]"); if (pb) pb.onclick = () => {
     const r = payBasket(basket, shelf, coins, owned, CATALOG);
     if (!r.ok) { react("disappointed"); return; }
-    coins = r.coins; owned = r.owned; basket = []; ledger("shop"); persist(); showCoins(); react("excited", 3000); qEvent({ type: "buy", n: r.paid.length, place });
+    coins = r.coins; owned = r.owned; for (const c of r.again || []) stock = addCopy(stock, c); basket = []; ledger("shop"); persist(); showCoins(); react("excited", 3000); qEvent({ type: "buy", n: r.paid.length, place });
     const items = r.paid.map(itemOf);
     sheet(`<div class="ttl px">${tr("paidT")}</div><p>${tr("paidP", { n: items.length, p: r.total })}</p>
       <div class="grid shelf bk">${items.map((it) => `<div class="item" data-c="${it.code}"><canvas></canvas>${it.name}</div>`).join("")}</div>
@@ -4005,7 +4017,9 @@ function drawScene() {
 function lookWith(k, id, base = look) {
   const l = clone(base);
   if (!id) { l[k] = null; return l; }
-  l[k] = { ...(l[k] || {}), id };
+  // PR 2 nhuộm: đồ (không phải tóc) đổi sang món khác thì mặc cái đầu trong tủ (màu gốc hoặc màu đã nhuộm), không giữ màu món trước
+  if (k === "hair" || l[k]?.id === id) l[k] = { ...(l[k] || {}), id };
+  else { const it = itemOf(`${k}/${id}`), c = it && stock[it.code]?.[0]; l[k] = c ? copySlot(it, c) : { id }; }
   if (ONE_OF[k]) l[ONE_OF[k]] = null;
   if (k === "top" || ONE_OF[k]) l.dress = null;
   return l;
@@ -4037,7 +4051,7 @@ function renderItems() {
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
     const fit = fitTheme && id && (s.set[id].tags?.themes || []).includes(fitTheme);
-    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(itemOf(`${tab}/${id}`), needStat) : ""}</button>`;
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(shownItem(tab, id), needStat) : ""}${id && countOf(stock, `${tab}/${id}`) > 1 ? `<b class="cnt">×${countOf(stock, `${tab}/${id}`)}</b>` : ""}</button>`;
   }).join("") + (sf && !ids.filter(Boolean).length && owned0 ? `<p class="more">${tr("sfNone")}</p>` : "")
     + (sf || owned0 >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")}</p>`);
   dropJobs("items");
@@ -4061,8 +4075,14 @@ function renderStatFilter() {
     + (sf ? `<small>${sf === "dreamy" ? tr("sfDreamy") : tr("sfOn", { s: name(sf) })}</small>` : "");
   return sf;
 }
+// PR 2 nhuộm: món trên lưới tính chỉ số theo cái đang mặc (hoặc cái đầu trong tủ)
+function shownItem(k, id) {
+  const it = itemOf(`${k}/${id}`); if (!it) return it;
+  const c = look[k]?.id === id ? look[k] : stock[it.code]?.[0];
+  return c && c.d ? { ...it, stats: dyedStats(it, c.d) } : it;
+}
 function sortByStat(ids, k) {
-  const val = (id) => { const it = itemOf(`${tab}/${id}`); return !it ? 0 : k === "dreamy" ? (it.dreamy ? statSum(it.stats) : 0) : (it.stats?.[k] || 0); };
+  const val = (id) => { const it = shownItem(tab, id); return !it ? 0 : k === "dreamy" ? (it.dreamy ? statSum(it.stats) : 0) : (it.stats?.[k] || 0); };
   // giữ thứ tự cũ khi bằng điểm (sort ổn định)
   return ids.filter((id) => val(id) > 0).sort((a, b) => val(b) - val(a));
 }
@@ -4079,11 +4099,18 @@ function renderColors() {
     return;
   }
   if (tab === "hair") { box.innerHTML = `<h2>${tr("colour")}</h2>${swatches(HAIRPAL, look.hair.color, "hair")}`; return; }
-  const sel = look[tab], item = sel && SLOT[tab].set[sel.id];
-  if (!item || !item.colors || !item.colors.length) { box.innerHTML = ""; return; }
-  const names = [tr("col0"), tr("col1"), tr("col2")];
-  box.innerHTML = `<h2>${tr("colour")}</h2>` + item.colors.map((d, i) =>
-    `<p class="slot">${names[i]}</p>${swatches(PAL, (sel.colors && sel.colors[i]) || d, "c" + i)}`).join("");
+  // PR 2 nhuộm (Clair 10/12): bỏ chọn màu tự do; mỗi món chọn một trong các cái đang có (màu gốc / màu đã nhuộm ở Wren)
+  const sel = look[tab], it = sel && itemOf(`${tab}/${sel.id}`), list = it ? stock[it.code] || [] : [];
+  if (!it || !list.length) { box.innerHTML = ""; return; }
+  const cur = copyIndex(stock, it.code, sel), canDye = dyeKind(it) === "normal" && dyesFor(it).length;
+  box.innerHTML = `<h2>${tr("dyCopies", { n: list.length })}</h2><div class="copies">${list.map((c, i) => copyChip(it, c, i, i === cur)).join("")}</div>`
+    + (canDye ? `<p class="rule">${tr(wrenOpen() ? "dyHint" : "dyHintLater")}</p>` : "");
+}
+// một cái của món: ô màu (chính + phụ), tên "Tên (Màu)", chỉ số sau nhuộm
+function copyChip(it, c, i, on, attr = "cp") {
+  const col = copyColors(it, c) || it.colors || [], nm = dyeName(it.name, c.d, lang());
+  const chip = col.length ? `<span class="chip">${col.slice(0, 3).map((h, j) => `<i style="background:${h}${j ? ";flex:0 0 30%" : ""}"></i>`).join("")}</span>` : "";
+  return `<button class="copy" data-${attr}="${i}" aria-pressed="${on}">${chip}<span>${c.d ? nm : tr("dyOrig")}</span>${statBadge({ ...it, stats: dyedStats(it, c.d) })}</button>`;
 }
 // nút đóng thùng ở đầu tab Áo: mờ khi áo đang mặc luôn mặc ngoài (áo khoác...) hoặc đang mặc váy liền che áo
 function renderOpts(item) {
@@ -4120,14 +4147,13 @@ $("items").addEventListener("click", (e) => {
 $("colors").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (del) { closet.splice(+del.dataset.del, 1); renderCloset(); persist(); toast(tr("removedLook")); return; }
-  const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = clone(closet[+lk.dataset.l]); }); toast(tr("wearing")); return; }
+  const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = fitLook(clone(closet[+lk.dataset.l]), stock, itemOf); }); toast(tr("wearing")); return; }
+  const cp = e.target.closest("[data-cp]");
+  if (cp) { const sel = look[tab], it = sel && itemOf(`${tab}/${sel.id}`), c = it && stock[it.code]?.[+cp.dataset.cp]; if (c) { change(() => { look[tab] = copySlot(it, c); }, true); sfx("cloth"); } return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   change(() => {
     if (d.skin) look.skin = d.skin; else if (d.eye) look.eye = d.eye;
     else if (d.hair) look.hair.color = d.hair;
-    else for (const k in d) if (k[0] === "c") {
-      const i = +k.slice(1), sel = look[tab]; sel.colors = sel.colors || []; sel.colors[i] = d[k];
-    }
   });
 });
 $("opts").addEventListener("change", (e) => {
@@ -4146,7 +4172,8 @@ $("rand").addEventListener("click", () => change(() => {
   const l = { skin: look.skin, eye: look.eye, hair: { id: pickIn("hair") || look.hair.id, color: any(HAIRPAL) } };
   for (const s of SLOTS) if (s.k !== "hair") {
     const want = ownedIds(s.k).length && (s.need || Math.random() < (CHANCE[s.k] ?? 0.3));
-    l[s.k] = want ? { id: pickIn(s.k), colors: [any(PAL), any(PAL), any(PAL)] } : null;
+    const id = want && pickIn(s.k), it = id && itemOf(`${s.k}/${id}`);
+    l[s.k] = id ? copySlot(it, any(stock[it.code] || [{ d: null, sub: null }])) : null;   // PR 2 nhuộm: một cái có thật trong tủ
   }
   if (l.bottom && l.skirt) l[Math.random() < 0.5 ? "bottom" : "skirt"] = null;
   if (look.tuck === false) l.tuck = false;
@@ -6203,7 +6230,7 @@ function openWren() {
     <div class="fgrid">${kinds.map((k) => { const left = wrenLeft(sew, k, day), ok = left && !poor; return `<div class="fcard px" data-k="${k}"><canvas class="sw" width="60" height="24"></canvas>${FN()[k]}<span class="own">${tr("wrenLeft", { n: left })} · ${tr("youHave", { n: sew.fabric[k] })}</span>
       <button class="act ${ok ? "pink" : ""}" data-buyw ${ok ? "" : "disabled"}>${!left ? tr("wrenGone") : poor ? needMore(WP - coins) : tr("buy", { p: WP })}</button></div>`; }).join("")}</div>
     ${house.bought ? "" : `<p class="rule">${tr("wrenNoRoom")}</p>`}
-    <div class="row"><button class="lav" data-wplan>${tr("wrenToPlan")}</button><button class="pink" data-close>${tr("leave")}</button></div>`, "wren");
+    <div class="row"><button class="sea" data-wdye>${tr("dyT")}</button><button class="lav" data-wplan>${tr("wrenToPlan")}</button><button class="pink" data-close>${tr("leave")}</button></div>`, "wren");
   const c = $("sheetCard");
   c.querySelectorAll("[data-k]").forEach((b) => { const cv = b.querySelector("canvas"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; bolt(g, b.dataset.k, 2, 3, 50, 18); });
   c.querySelectorAll("[data-buyw]").forEach((b) => b.onclick = () => {
@@ -6212,7 +6239,71 @@ function openWren() {
     sew = r.sew; coins = r.coins; ledger("sew"); persist(); showCoins(); sfx("coin"); toast(`+1 ${FN()[k]}`); react("happy"); qEvent({ type: "wren" }); openWren();
   });
   c.querySelector("[data-wplan]").onclick = openWrenPlan;
+  c.querySelector("[data-wdye]").onclick = () => openDye();
   c.querySelector("[data-close]").onclick = closeSheet;
+}
+// ---- PR 2 nhuộm (Clair chốt 10/12): Wren's Dye House nhuộm đồ thường theo bảng màu song/nhuom.js ----
+// Bước 1: chọn món (theo ô). Bước 2: chọn cái (nếu có nhiều), màu chính (màu gốc + 3–5 màu), màu phụ; trả xu thì cái đó đổi màu.
+// Tóc nhuộm ở Lumi Curl (làm sau), set Limited có bản song song (PR 4) nên không hiện ở đây.
+let dyeSt = { tab: null };
+const dyeable = (code) => { const it = itemOf(code); return it && it.slot !== "hair" && dyeKind(it) === "normal" && dyesFor(it).length > 0; };
+const dyeTabs = () => SLOTS.map((s) => s.k).filter((k) => k !== "hair" && Object.keys(stock).some((c) => c.startsWith(k + "/") && dyeable(c)));
+const sameSub = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+function openDye(code = null) {
+  dropJobs("dye");
+  if (!code) {
+    const tabs = dyeTabs(); if (!tabs.includes(dyeSt.tab)) dyeSt.tab = tabs[0] || null;
+    const codes = dyeSt.tab ? Object.keys(stock).filter((c) => c.startsWith(dyeSt.tab + "/") && dyeable(c)).sort((a, b) => itemOf(a).name.localeCompare(itemOf(b).name)) : [];
+    sheet(`<div class="ttl px">${tr("dyT")}</div>
+      <div class="fhead"><p>${tr("dyP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
+      ${tabs.length ? `<div class="ftabs" role="tablist">${tabs.map((k) => `<button role="tab" data-dt="${k}" aria-selected="${k === dyeSt.tab}">${slotLabel(k)}</button>`).join("")}</div>
+        <div class="dye-grid">${codes.map((c) => `<button class="item" data-dc="${c}"><canvas></canvas>${itemOf(c).name}${countOf(stock, c) > 1 ? `<b class="cnt">×${countOf(stock, c)}</b>` : ""}</button>`).join("")}</div>` : `<p>${tr("dyNone")}</p>`}
+      <div class="row"><button class="lav" data-wfab>${tr("wrenToFab")}</button><button class="pink" data-close>${tr("leave")}</button></div>`, "dye");
+    const c = $("sheetCard");
+    c.querySelectorAll("[data-dt]").forEach((b) => b.onclick = () => { dyeSt.tab = b.dataset.dt; openDye(); });
+    c.querySelectorAll("[data-dc]").forEach((b) => {
+      const it = itemOf(b.dataset.dc), l = lookWith(it.slot, it.id, look);
+      paintLater(b.querySelector("canvas"), l, cropFor(it.slot, l), "dye");
+      b.onclick = () => { const w = look[it.slot]?.id === it.id ? copyIndex(stock, it.code, look[it.slot]) : -1, i = Math.max(0, w), cp = stock[it.code][i]; dyeSt = { ...dyeSt, code: it.code, i, d: cp.d, sub: cp.sub }; openDye(it.code); };
+    });
+    c.querySelector("[data-wfab]").onclick = openWren;
+    c.querySelector("[data-close]").onclick = closeSheet;
+    return;
+  }
+  const it = itemOf(code), list = stock[code] || [];
+  if (!it || !list.length) { openDye(); return; }
+  if (!list[dyeSt.i]) dyeSt.i = 0;
+  const cp = list[dyeSt.i], base = it.colors || [], subNow = dyeSt.sub || base.slice(1), price = shopCut("wren", dyePrice(it));
+  const want = { d: dyeSt.d || null, sub: sameSub(subNow, base.slice(1)) ? null : subNow };
+  const same = (want.d || null) === (cp.d || null) && sameSub(want.sub, cp.sub), poor = coins < price;
+  const opts = [null, ...dyesFor(it)];
+  sheet(`<div class="ttl px">${tr("dyT")}</div>
+    <div class="dye-top"><div class="pic"><canvas id="dyeCv"></canvas></div><div>
+      <h3>${dyeName(it.name, want.d, lang())}</h3>${statBadge({ ...it, stats: dyedStats(it, want.d) })}
+      ${list.length > 1 ? `<p class="slot">${tr("dyWhich")}</p><div class="copies">${list.map((c, i) => copyChip(it, c, i, i === dyeSt.i, "di")).join("")}</div>` : ""}
+    </div></div>
+    <p class="slot">${tr("dyMain")}</p>
+    <div class="dye-sw">${opts.map((k) => { const st = dyedStats(it, k), hex = k ? DYE[k].hex : base[0] || "#fff", top = k ? DYE[k].stat : null;
+      return `<button data-dd="${k || ""}" aria-pressed="${(want.d || null) === k}"><i class="c" style="background:${hex}"></i>${k ? DYE[k][lang() === "en" ? "en" : "vi"] : tr("dyOrig")}${top ? `<small>${statIcon(top)}${st[top]}</small>` : ""}</button>`; }).join("")}</div>
+    ${base.length > 1 ? base.slice(1).map((h, j) => `<p class="slot">${tr(j ? "col2" : "col1")} <small>${tr("dySubNote")}</small></p>${swatches(PAL, subNow[j] || h, "ds" + j)}`).join("") : ""}
+    <div class="row"><button class="pink" data-dpay ${same || poor ? "disabled" : ""}>${same ? tr("dySame") : poor ? needMore(price - coins) : tr("dyPay", { p: price })}</button><button class="lav" data-dback>${tr("dyBack")}</button><button data-close>${tr("leave")}</button></div>`, "dye");
+  const prev = lookWith(it.slot, it.id, look); prev[it.slot] = copySlot(it, want);
+  toCanvas(drawLina(prev), $("dyeCv"));
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-di]").forEach((b) => b.onclick = () => { const k = list[+b.dataset.di]; dyeSt = { ...dyeSt, i: +b.dataset.di, d: k.d, sub: k.sub }; openDye(code); });
+  c.querySelectorAll("[data-dd]").forEach((b) => b.onclick = () => { dyeSt.d = b.dataset.dd || null; sfx("tap"); openDye(code); });
+  c.querySelectorAll(".sw button").forEach((b) => b.onclick = () => { for (const k in b.dataset) if (k.startsWith("ds")) { const s2 = subNow.slice(); s2[+k.slice(2)] = b.dataset[k]; dyeSt.sub = s2; } sfx("tap"); openDye(code); });
+  c.querySelector("[data-dback]").onclick = () => openDye();
+  c.querySelector("[data-close]").onclick = closeSheet;
+  c.querySelector("[data-dpay]").onclick = () => {
+    if (same || coins < price) return;
+    const wore = look[it.slot]?.id === it.id && copyIndex(stock, code, look[it.slot]) === dyeSt.i;
+    const next = dyeCopy(stock, it, dyeSt.i, want.d, want.sub); if (!next) { react("disappointed"); return; }
+    stock = next; coins -= price; ledger("dye");
+    if (wore) look = { ...look, [it.slot]: copySlot(it, stock[code][dyeSt.i]) };
+    persist(); showCoins(); sfx("coin"); react("excited"); toast(tr("dyDone", { name: dyeName(it.name, want.d, lang()) })); qEvent({ type: "wren" }); qEvent({ type: "dye", code });
+    openDye(code);
+  };
 }
 // giá vẽ "PATTERN OF THE DAY": bản vẽ món rất hiếm của Wren (khác bảng ghim phòng may)
 function openWrenPlan() {
@@ -6503,7 +6594,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => (ledger(), 0) || makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, fest, ach, moveKit, money });
+const currentSave = () => (ledger(), 0) || makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, fest, ach, moveKit, money, stock: (stock = syncStock(stock, owned)) });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -6523,6 +6614,8 @@ function apply(d) {
   money = cleanMoney(d.money, billDay(clock.t));   // 10/12: ván cũ chưa có sổ thì ngày đầu hoá đơn ghi "chưa ghi"
   // ván cũ chưa có owned: đồ khởi đầu + đồ đang mặc + đồ trong My closet đều tính là đã có
   owned = d.owned && d.owned.length ? new Set(d.owned) : startOwned(CATALOG, [look, ...closet]);
+  stock = syncStock(d.stock ? cleanStock(d.stock, itemOf) : stockFromOwned([...owned]), owned);   // PR 2 nhuộm: ván cũ = mỗi món 1 cái màu gốc
+  look = fitLook(look, stock, itemOf); closet = closet.map((l) => fitLook(l, stock, itemOf));   // bỏ màu tự chọn kiểu cũ (Clair: không cần giữ)
   // Mốc 3: mở lại game thì Lina đứng đúng chỗ cũ (trong nhà hay ngoài phố)
   shelf = d.shop || null;
   shops = { shoes: d.shops?.shoes || null, salon: d.shops?.salon || null, vclothes: d.shops?.vclothes || null, vshoes: d.shops?.vshoes || null, bclothes: d.shops?.bclothes || null, bshoes: d.shops?.bshoes || null, gclothes: d.shops?.gclothes || null, nclothes: d.shops?.nclothes || null }; for (const k in shopCache) delete shopCache[k];
@@ -6717,6 +6810,7 @@ if (autoNew && !fromDisk) freshStart();   // vừa bấm Ván mới (trang tải
 else showTitle(!!fromDisk);
 checkWork();
 if (!owned) owned = startOwned(CATALOG, [look]);
+stock = syncStock(stock, owned); look = fitLook(look, stock, itemOf);
 ensureInbox(); showFans(); brandMorning(); favorMorning(); showMorning();   // phiên 3.6b: ván đã tới cấp 4 thì có lời nhờ ngay, khỏi chờ sáng mai
 (async () => {
   try {
@@ -6770,7 +6864,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get money() { return money; }, set money(v) { money = cleanMoney(v); }, ledger, debtMorning, knockDoor, showBill, get coinsSeen() { return coinsSeen; }, get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { get money() { return money; }, set money(v) { money = cleanMoney(v); }, ledger, debtMorning, knockDoor, showBill, get coinsSeen() { return coinsSeen; }, get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, openDye, get stock() { return stock; }, set stock(v) { stock = v; }, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

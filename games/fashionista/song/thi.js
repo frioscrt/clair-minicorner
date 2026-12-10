@@ -12,6 +12,7 @@
 //   lv: { [id]: cấp cao nhất của đối thủ đã thắng } (thêm ở 3.2) }.
 // Phiên 3.2 (Clair chốt 06/12): thêm Sức hút (chỉ số `stat` trận đòi) và đối thủ lên cấp theo ngày (rivalLevel, rivalLook).
 import { isLimited } from "./cua-hang.js";
+import { wornAs } from "./nhuom.js";   // PR 2 nhuộm: món nhuộm tính chỉ số theo màu
 import { npcById } from "./npc.js";
 
 export const JUDGES = ["mira", "rose", "kai"];
@@ -125,7 +126,7 @@ function piecesOf(look, catalog, withHair = false) {
   for (const k in look) {
     if ((k === "hair" && !withHair) || !look[k] || typeof look[k] !== "object" || !look[k].id) continue;
     const it = catalog.find((c) => c.slot === k && c.id === look[k].id);
-    if (it) out.push(it);
+    if (it) out.push(wornAs(it, look[k]));
   }
   return out;
 }

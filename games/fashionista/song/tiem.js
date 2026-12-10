@@ -157,14 +157,15 @@ export function dig(shelf, rack) {
 }
 export const rackOpen = (rack, lv, k = "boutique") => lvOk(lv) >= (cfgOf(k).racks.find((r) => r.id === rack)?.lv || 1);
 
-// trả tiền giỏ đồ ở quầy: { ok, coins, owned, paid: [mã], why }
+// trả tiền giỏ đồ ở quầy: { ok, coins, owned, paid: [mã], again: [mã đã có từ trước, mua thêm cái], why }
+// PR 2 nhuộm (Clair 10/12): tiệm bán lại món đã có, mua thêm thì số cái +1 (index.html thêm cái vào stock theo `again`)
 export function payBasket(basket, shelf, coins, owned, catalog) {
-  const list = [...new Set(basket)].filter((c) => !owned.has(c) && shelf.codes.includes(c));
+  const list = [...new Set(basket)].filter((c) => shelf.codes.includes(c));
   const total = list.reduce((s, c) => s + priceIn(shelf, c, catalog), 0);
   if (!list.length) return { ok: false, coins, owned, paid: [], total: 0, why: "empty" };
   if (coins < total) return { ok: false, coins, owned, paid: [], total, why: "coins" };
   const o = new Set(owned); list.forEach((c) => o.add(c));
-  return { ok: true, coins: coins - total, owned: o, paid: list, total };
+  return { ok: true, coins: coins - total, owned: o, paid: list, again: list.filter((c) => owned.has(c)), total };
 }
 
 // Lumi Home: phòng mẫu trưng một bộ mỗi ngày (xoay Pastel Princess → Mint Modern → Vintage)

@@ -9,6 +9,7 @@
 // Ván lưu: jobs = { day: ngày chụp gần nhất, best: { [id]: { stars, look, day } } } (look = bộ đồ của tấm ảnh đẹp nhất,
 // day = ngày chụp tấm đó, để phông ảnh giữ đúng mùa lúc chụp; ảnh cũ chưa có day thì vẽ theo mùa hiện tại).
 import { isLimited } from "./cua-hang.js";
+import { wornAs } from "./nhuom.js";   // PR 2 nhuộm: món nhuộm tính chỉ số theo màu
 
 export const STAR_COINS = [0, 30, 60, 100];
 export const GIFT_FALLBACK = 150;
@@ -88,7 +89,7 @@ export function piecesOf(look, catalog) {
   for (const k in look) {
     if (k === "hair" || !look[k] || typeof look[k] !== "object" || !look[k].id) continue;
     const it = catalog.find((c) => c.slot === k && c.id === look[k].id);
-    if (it) out.push(it);
+    if (it) out.push(wornAs(it, look[k]));
   }
   return out;
 }

@@ -1,5 +1,5 @@
 // Kiểm bằng máy luật nhuộm + số lượng món (song/nhuom.js): node games/fashionista/song/kiem-nhuom.mjs
-// Có hai ca cố ý sai ở cuối: máy kiểm phải bắt được.
+// Có ba ca cố ý sai ở cuối: máy kiểm phải bắt được.
 import * as N from "./nhuom.js";
 import { CATALOG } from "../kho.js";
 import { STATS, statSum } from "../chi-so.js";
@@ -82,10 +82,34 @@ eq("ván lưu hỏng: bỏ mã lạ, màu lạ thành gốc, bỏ cái rỗng", 
   { "shoes/combat": [{ d: d0, sub: ["#000000"] }, { d: null, sub: null }] });
 eq("ván lưu không phải object: rỗng", N.cleanStock("abc", (c) => byCode[c]), {});
 
+// PR 2: nối vào game
+import { wornItems } from "./mang.js";
+import { piecesOf } from "./viec.js";
+import { payBasket } from "./tiem.js";
+const own2 = new Set(["shoes/combat", "dress/witchDress"]);
+eq("syncStock: mã mới trong owned thêm 1 cái gốc, mã không còn thì bỏ, cái đã nhuộm giữ",
+  N.syncStock({ "shoes/combat": two["shoes/combat"], "top/xx": [N.ORIGINAL()] }, own2),
+  { "shoes/combat": [{ d: null, sub: null }, { d: d0, sub: null }], "dress/witchDress": [{ d: null, sub: null }] });
+const same0 = { "shoes/combat": [N.ORIGINAL()] };
+eq("syncStock: không đổi gì thì trả lại đúng object cũ", N.syncStock(same0, new Set(["shoes/combat"])) === same0, true);
+eq("màu gốc: không ghi màu (vẽ theo màu mặc định)", N.copySlot(boots, N.ORIGINAL()), { id: "combat" });
+eq("cái đã nhuộm: màu chính = màu nhuộm", N.copySlot(boots, { d: d0, sub: null }).colors[0], N.DYE[d0].hex);
+const lk = { shoes: N.copySlot(boots, { d: d0, sub: null }) };
+eq("đăng bài tính chỉ số theo màu nhuộm", wornItems(lk, CATALOG)[0].stats, N.dyedStats(boots, d0));
+eq("chụp ảnh / Runway tính chỉ số theo màu nhuộm", piecesOf(lk, CATALOG)[0].stats, N.dyedStats(boots, d0));
+eq("màu gốc thì chỉ số gốc", wornItems({ shoes: { id: "combat" } }, CATALOG)[0].stats, boots.stats);
+eq("fitLook: màu tự chọn kiểu cũ thành cái đầu trong tủ", N.fitLook({ shoes: { id: "combat", colors: ["#123456"] } }, two, (c) => byCode[c]).shoes, { id: "combat" });
+eq("fitLook: mặc đúng cái đã nhuộm thì giữ", N.fitLook(lk, two, (c) => byCode[c]).shoes.d, d0);
+eq("fitLook: đồ không có trong tủ (mượn) để nguyên", N.fitLook({ dress: { id: "laceDress", colors: ["#111111"] } }, two, (c) => byCode[c]).dress.colors, ["#111111"]);
+const sh = { codes: ["shoes/combat"], style: "x" };
+const pb = payBasket(["shoes/combat"], sh, 9999, new Set(["shoes/combat"]), CATALOG);
+eq("tiệm bán lại món đã có: trả tiền được, ghi vào again", [pb.ok, pb.again], [true, ["shoes/combat"]]);
+
 // ca cố ý sai: máy kiểm phải bắt được
 eq("CỐ Ý SAI: bốt nhuộm hồng mà vẫn 3 Cool", N.dyedStats(boots, "pastelPink"), { sweet: 0, chic: 0, cool: 3 }, true);
 eq("CỐ Ý SAI: có 2 cái nhuộm 1 mà mất màu gốc", two["shoes/combat"].map((c) => c.d), [d0, d0], true);
+eq("CỐ Ý SAI: Runway vẫn tính chỉ số gốc khi mặc đồ nhuộm", piecesOf(lk, CATALOG)[0].stats, boots.stats, true);
 
-console.log(`Nhuộm: đúng ${ok}, sai ${bad}, ca cố ý sai bắt được ${caught}/2`);
+console.log(`Nhuộm: đúng ${ok}, sai ${bad}, ca cố ý sai bắt được ${caught}/3`);
 console.log(`  món thường ${kinds.normal}, set Limited ${kinds.limited}, tóc ${kinds.hair}`);
-if (bad || caught !== 2) process.exit(1);
+if (bad || caught !== 3) process.exit(1);

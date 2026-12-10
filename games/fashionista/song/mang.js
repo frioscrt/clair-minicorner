@@ -5,6 +5,7 @@
 // Số liệu (mốc follower, follower mỗi việc) là Claude đặt, cân bằng máy mô phỏng ở kiem-gio.mjs; Clair duyệt.
 
 import { cleanInbox } from "./dien-thoai.js";
+import { wornAs } from "./nhuom.js";   // PR 2 nhuộm: món nhuộm tính chỉ số theo màu
 
 // ---------- cấp ----------
 // zone: khu mở trên bản đồ (id trong ZONES của ban-do.js); "week" = Port Lumi Fashion Week (cấp 6, chưa làm)
@@ -109,7 +110,7 @@ const has = (it, t) => (t.kind === "style" ? it.styles : it.themes)?.includes(t.
 export function wornItems(look, catalog) {
   const by = new Map(catalog.map((c) => [c.code, c])), out = [];
   if (!look) return out;
-  for (const k in look) { const v = look[k]; if (v && typeof v === "object" && v.id) { const it = by.get(`${k}/${v.id}`); if (it) out.push(it); } }
+  for (const k in look) { const v = look[k]; if (v && typeof v === "object" && v.id) { const it = by.get(`${k}/${v.id}`); if (it) out.push(wornAs(it, v)); } }
   return out;
 }
 // điểm bài = chất lượng bộ × hợp trend × độ mới. follower mới = (30 + 0,6 × follower^POST_EXP) × điểm × may rủi ±15% theo ngày
