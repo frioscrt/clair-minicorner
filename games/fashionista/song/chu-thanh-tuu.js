@@ -27,6 +27,8 @@ const en = {
     perfect: "Get every star in a shift {n} times (Lumi Boutique, Lumi Curl)", jobCoins: "Earn {n} coins from part-time work", double: "Work 2 shifts in one day",
     overslept: "Overslept and missed a shift", mono: "One color from head to toe", drinks3: "3 drinks in one day", lose3: "Lost 3 Runway battles in a row", night: "Still out on the street after 11:30 PM",
   },
+  // bậc có mốc 1: câu số ít (tiếng Việt không cần)
+  acDesc1: { rare: "Own 1 super rare item", wins: "Win 1 Runway battle", shoot3: "Get 3 stars on a photo shoot", sew: "Sew 1 item", auction: "Win 1 auction at Hazel's", perfect: "Get every star in a shift (Lumi Boutique, Lumi Curl)" },
   acSecret: "???", acSecretD: "Secret. Keep playing to find out.",
   acClaim: "Claim", acDone: "Done", acNext: "{v}/{n}",
   acMed: { b: "Bronze", s: "Silver", g: "Gold" },
@@ -48,6 +50,7 @@ const vi = {
     shift1: "Ca đầu tiên", jobTop: "Giỏi nhất tiệm", jobAll: "Việc gì cũng giỏi", shifts: "Chăm chỉ", perfect: "Trọn sao", jobCoins: "Tự kiếm tiền", double: "Hai ca một ngày",
     overslept: "Ngủ quên", mono: "Một màu", drinks3: "Ngập cà phê", lose3: "Ngày xui", night: "Cú đêm",
   },
+  acDesc1: {},   // tiếng Việt không đổi số ít/số nhiều; để trống cho khỏi mượn câu tiếng Anh
   acDesc: {
     closet: "Có {n} món đồ", limited: "Đủ trọn một set giới hạn", seasons: "Đủ trọn Fairy Garden, Mermaid Lagoon, Autumn Forest và Snow Princess",
     styles: "Có từ {n} món Sweet, {n} món Chic và {n} món Cool", slots: "Ô đồ nào cũng có ít nhất một món", rare: "Có {n} món rất hiếm", spins: "Quay gacha {n} lần",
