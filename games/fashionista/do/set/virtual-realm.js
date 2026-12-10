@@ -161,7 +161,8 @@ function streaks(cv) {
   }
 }
 export const hair = {
-  vrTwin: { name: "Virtual twin waves", ...SET, tags: tag("super", ["cute", "y2k", "fantasy"], ["concert", "party"]),
+  // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: tím bạch kim), không theo màu tóc Lina, không nhuộm ở Lumi Curl
+  vrTwin: { name: "Virtual twin waves", ...SET, hairColor: "#d8c8f6", tags: tag("super", ["cute", "y2k", "fantasy"], ["concert", "party"]),
     ties: VR.ties, back: VR.back, front: VR.front, deco: (cv) => { streaks(cv); vrDeco.draw(cv); } },
 };
 

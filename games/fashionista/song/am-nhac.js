@@ -8,6 +8,8 @@ import { registerSongs, registerSounds, music } from "../../chung/am-thanh.js";
 
 // phiên 3.4b: búa đấu giá gõ gỗ (i = số lần gõ)
 // phiên 3.5b: xúc cát đào rương (tiếng sột soạt mềm, trầm)
+// máy sấy tóc ở Lumi Curl (cảnh nhuộm tóc): tiếng gió rít đều ~1,5 giây, phập phồng nhẹ
+registerSounds({ dryer: (t, i, S) => { for (let k = 0; k < 6; k++) S.noise(t + k * 0.25, { dur: 0.32, vol: 0.07 + (k % 2) * 0.02, bp: 1800 + (k % 3) * 300, a: 0.08 }); } });
 registerSounds({ dig: (t, i, S) => { for (let k = 0; k < 3; k++) S.noise(t + k * 0.13, { dur: 0.09, vol: 0.22, hp: 300, lp: 1800 }); } });
 // 08/12: kim máy hát chạm đĩa (cảnh mở đầu Chapter 2): tiếng "cạch" nhỏ rồi rè lách tách của đĩa than
 registerSounds({ needle: (t, i, S) => { S.noise(t, { dur: 0.04, vol: 0.25, bp: 1800 }); for (let k = 0; k < 9; k++) S.noise(t + 0.08 + k * 0.11 + Math.random() * 0.05, { dur: 0.012, vol: 0.12, hp: 2500 }); } });

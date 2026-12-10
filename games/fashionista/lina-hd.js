@@ -169,14 +169,16 @@ export function layerOf(k, it) {
 
 const cols = (it, sel) => (it.colors || []).map((d, i) => (sel && sel.colors && sel.colors[i]) || d);
 
+// màu tóc khi vẽ: tóc Limited có màu riêng của set (hairColor), còn lại là màu tóc của Lina (nhuộm ở Lumi Curl)
+export const hairHex = (it, lk) => (it && it.hairColor) || lk.hair.color;
 // vẽ riêng một món (không người), cùng khung W×H với Lina: icon món trong máy gacha. Tóc lấy màu tóc của look.
 export function drawItem(slot, id, look = DEFAULT_LOOK) {
   const lk = { ...DEFAULT_LOOK, ...look }, it = item(slot, id); if (!it) return null;
-  const hair = item("hair", lk.hair.id) || item("hair", "long"), hc = lk.hair.color;
+  const hair = item("hair", lk.hair.id) || item("hair", "long"), hc = hairHex(hair, lk);
   const ctx = { hair, hairColor: hc, hairMask: null, skin: lk.skin }, cv = canvas();
   const c = cols(it, lk[slot] && lk[slot].id === id ? lk[slot] : null);
   EXPR = null; TUCK = true;
-  if (slot === "hair") { it.back(cv, hc); it.front(cv, hc, [], { skin: lk.skin, ex: null }); if (it.deco) it.deco(cv); }
+  if (slot === "hair") { const h2 = hairHex(it, lk); it.back(cv, h2); it.front(cv, h2, [], { skin: lk.skin, ex: null }); if (it.deco) it.deco(cv); }
   else {
     if (it.back) it.back(cv, c, ctx);
     if (it.overHairBack) it.overHairBack(cv, c, ctx);
@@ -190,7 +192,7 @@ function drawRaw(look) {
   EXPR = lk.build === "m" ? maleExpr(lk.expr, lk.marks) : lk.expr || null;   // marks: dấu trên mặt NPC nam (băng cá nhân của Kai)
   TUCK = lk.tuck !== false;
   const cv = canvas();
-  const hair = item("hair", lk.hair.id) || hairNpc[lk.hair.id] || item("hair", "long"), hc = lk.hair.color;   // hairNpc: tóc nam chỉ cho NPC, không có trong kho
+  const hair = item("hair", lk.hair.id) || hairNpc[lk.hair.id] || item("hair", "long"), hc = hairHex(hair, lk);   // hairNpc: tóc nam chỉ cho NPC, không có trong kho
   const ctx = { hair, hairColor: hc, hairMask: null, skin: lk.skin };
   const worn = (k) => { const s = lk[k]; const it = s && (item(k, s.id) || NPC_ITEMS[k]?.[s.id]); return it ? [it, cols(it, s)] : null; };
   const wear = (k) => { const w = worn(k); if (w) w[0].draw(cv, w[1], ctx); };

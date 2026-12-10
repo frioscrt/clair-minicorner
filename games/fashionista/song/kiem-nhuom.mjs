@@ -1,5 +1,5 @@
 // Kiểm bằng máy luật nhuộm + số lượng món (song/nhuom.js): node games/fashionista/song/kiem-nhuom.mjs
-// Có ba ca cố ý sai ở cuối: máy kiểm phải bắt được.
+// Có bốn ca cố ý sai ở cuối: máy kiểm phải bắt được.
 import * as N from "./nhuom.js";
 import { CATALOG } from "../kho.js";
 import { STATS, statSum } from "../chi-so.js";
@@ -105,11 +105,20 @@ const sh = { codes: ["shoes/combat"], style: "x" };
 const pb = payBasket(["shoes/combat"], sh, 9999, new Set(["shoes/combat"]), CATALOG);
 eq("tiệm bán lại món đã có: trả tiền được, ghi vào again", [pb.ok, pb.again], [true, ["shoes/combat"]]);
 
+// nhuộm tóc ở Lumi Curl (10/12): tóc Limited vẽ màu riêng của set, tóc thường theo màu tóc Lina
+import { hairHex } from "../lina-hd.js";
+const lkH = { hair: { id: "long", color: "#ff9fc0" } };
+eq("tóc Limited có màu riêng (vrTwin, galaWaves)", ["hair/vrTwin", "hair/galaWaves"].map((c) => !!byCode[c]?.hairColor), [true, true]);
+eq("tóc Limited vẽ màu của set, không theo màu tóc Lina", hairHex(byCode["hair/vrTwin"], lkH), byCode["hair/vrTwin"].hairColor);
+eq("tóc thường vẽ màu tóc Lina", hairHex(byCode["hair/long"], lkH), "#ff9fc0");
+eq("chỉ hai tóc Limited có màu riêng", CATALOG.filter((i) => i.slot === "hair" && i.hairColor).map((i) => i.id).sort(), ["galaWaves", "vrTwin"]);
+
 // ca cố ý sai: máy kiểm phải bắt được
+eq("CỐ Ý SAI: tóc Limited lại theo màu tóc Lina", hairHex(byCode["hair/galaWaves"], lkH), "#ff9fc0", true);
 eq("CỐ Ý SAI: bốt nhuộm hồng mà vẫn 3 Cool", N.dyedStats(boots, "pastelPink"), { sweet: 0, chic: 0, cool: 3 }, true);
 eq("CỐ Ý SAI: có 2 cái nhuộm 1 mà mất màu gốc", two["shoes/combat"].map((c) => c.d), [d0, d0], true);
 eq("CỐ Ý SAI: Runway vẫn tính chỉ số gốc khi mặc đồ nhuộm", piecesOf(lk, CATALOG)[0].stats, boots.stats, true);
 
-console.log(`Nhuộm: đúng ${ok}, sai ${bad}, ca cố ý sai bắt được ${caught}/3`);
+console.log(`Nhuộm: đúng ${ok}, sai ${bad}, ca cố ý sai bắt được ${caught}/4`);
 console.log(`  món thường ${kinds.normal}, set Limited ${kinds.limited}, tóc ${kinds.hair}`);
-if (bad || caught !== 3) process.exit(1);
+if (bad || caught !== 4) process.exit(1);

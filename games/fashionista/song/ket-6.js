@@ -614,3 +614,5 @@ export function warmEnding6(look) {
   const c = document.createElement("canvas"); c.width = 460; c.height = CH; const g = c.getContext("2d");
   for (const [, a, b] of SHOTS) for (const k of [0.1, 2.5]) drawEnding6(g, 460, Math.min(a + k, b - 0.01, T_STOP));
 }
+/** Dáng ngồi cho chỗ khác dùng (cảnh làm tóc ở Lumi Curl): { c, foot, seat }; key phải đổi khi look đổi. */
+export const seatedPic = (key, look) => seated(key, look);
