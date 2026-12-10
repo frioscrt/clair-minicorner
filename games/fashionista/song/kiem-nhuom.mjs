@@ -111,7 +111,7 @@ const lkH = { hair: { id: "long", color: "#ff9fc0" } };
 eq("tóc Limited có màu riêng (vrTwin, galaWaves)", ["hair/vrTwin", "hair/galaWaves"].map((c) => !!byCode[c]?.hairColor), [true, true]);
 eq("tóc Limited vẽ màu của set, không theo màu tóc Lina", hairHex(byCode["hair/vrTwin"], lkH), byCode["hair/vrTwin"].hairColor);
 eq("tóc thường vẽ màu tóc Lina", hairHex(byCode["hair/long"], lkH), "#ff9fc0");
-eq("chỉ tóc Limited có màu riêng (Gala, Virtual, Gothic Rose)", CATALOG.filter((i) => i.slot === "hair" && i.hairColor).map((i) => i.id).sort(), ["galaWaves", "grWaves", "vrTwin"]);
+eq("chỉ tóc Limited có màu riêng (Gala, Virtual, Gothic Rose, Void Sentinel)", CATALOG.filter((i) => i.slot === "hair" && i.hairColor).map((i) => i.id).sort(), ["galaWaves", "grWaves", "vrTwin", "vsWaves"]);
 
 // ── PR 4: bản song song 2 set Special Limited (Clair chốt 10/12) ──
 const gown = byCode["dress/galaGown"], wave = byCode["hair/galaWaves"], twin = byCode["hair/vrTwin"], lunarIt = CATALOG.find((i) => i.set === "lunar");

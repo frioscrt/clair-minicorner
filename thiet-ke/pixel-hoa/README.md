@@ -45,6 +45,7 @@ Kết quả thử ở `thu-fairy-garden/`.
 - 08/12 · Tóc Crown Braid, Ribbon Updo: `thu-tu-do/hair.py` cắt thẳng tờ ref theo cỡ đầu Lina (3 điểm ref = 1 điểm game, khớp cằm và tâm mặt), sắc tóc theo độ sáng (0 viền … 5 lóa, tô bằng màu tóc người chơi), tóc trên mặt tách thành lớp trước, nơ đỏ màu cố định. Búi Ribbon Updo bị nén ngang phía phải cho vừa khung 72 điểm.
 
 - 10/12 · Gothic Rose: đầm liền lấy từ ảnh mặc cả set (ô Full Set), xoá tóc + tay áo bằng đa giác, nền xanh lá, `--rong 36 --cao 58`; nới thân áo cho khỏi lộ da dưới nách; `underArm`. Bản ghép áo + chân váy từ ô món rời bị Clair chê kì (bài học chung ở repo `tools`, ghi nhớ `do-lien-lay-tu-anh-mac-ca-bo`). Bộ dựng: `thu-gothic/dung.py`.
+- 10/12 · Void Sentinel: ref ô Full Set nhoè, chi tiết nhỏ, chấm thẳng ra lốm đốm, nên chỉ đo tỉ lệ (`thu-void/lay.py`) rồi vẽ mọi món bằng hình khối trong `thu-void/dung.py`. Áo có cổ lông: tách cổ thành phần vẽ sau tay áo, tay áo cắt ở x 29 để vai không đè ngực.
 
 ## Luật căn đồ lên Lina (Clair dặn 08/12, sau set Virtual Realm)
 
