@@ -63,10 +63,12 @@ r = G.pull(rich, "gala", T(21), owned0, 0, CATALOG, seq(0.10, 0.5));
 const it = CATALOG.find((c) => c.code === r.loot.code);
 eq("ra món hiếm trong kho, không giới hạn, không tóc", [r.loot.kind, it.rarity, it.slot !== "hair", !(it.styles || []).includes("fantasy")], ["item", "rare", true, true]);
 eq("lượt trượt +1 mảnh, bảo hiểm +1", [G.shardsOf(r.g, "gala"), r.g.pity.gala], [1, 1]);
-// có hết món thường thì đổi thành xu
+eq("món kho mới: dup = false", r.loot.dup, false);
+// PR 3 (Clair chốt 10/12): có hết món thường vẫn ra món, trùng thì +1 cái, không bù xu
 const allCommon = new Set(CATALOG.filter((c) => c.rarity === "common").map((c) => c.code));
 r = G.pull(rich, "gala", T(21), allCommon, 5, CATALOG, seq(0.5, 0.5));
-eq("có hết món thường thì bù xu", [r.loot.kind, r.coins], ["coins", 5 + G.FALLBACK.common]);
+eq("có hết món thường: vẫn ra món, dup, xu giữ nguyên", [r.loot.kind, r.loot.dup, r.coins], ["item", true, 5]);
+eq("CA CỐ Ý SAI (PR 3): món kho trùng mà bù xu", r.loot.kind, "coins", true);
 // quà nhỏ: xu hoặc vải
 r = G.pull(rich, "gala", T(21), owned0, 0, CATALOG, seq(0.9, 0.9, 0));
 eq("quà nhỏ ra xu 30–60", [r.loot.kind, r.loot.n >= 30 && r.loot.n <= 60 && r.loot.n % 10 === 0], ["coins", true]);
@@ -90,7 +92,12 @@ const code0 = G.setCodes("gala", CATALOG)[3];
 eq("thiếu mảnh không đổi", G.trade({ ...rich, shards: { gala: 29 } }, "gala", code0, owned0, CATALOG).why, "shards");
 r = G.trade({ ...rich, shards: { gala: 35 } }, "gala", code0, owned0, CATALOG);
 eq("30 mảnh đổi 1 món", [r.ok, r.owned.has(code0), G.shardsOf(r.g, "gala")], [true, true, 5]);
-eq("món đã có không đổi", G.trade({ ...rich, shards: { gala: 35 } }, "gala", code0, new Set([code0]), CATALOG).why, "owned");
+eq("30 mảnh đổi món mới: dup = false", r.dup, false);
+// PR 3 nhuộm đồ (Clair chốt 10/12): món đã có cũng đổi được, lấy thêm 1 cái
+const rd = G.trade({ ...rich, shards: { gala: 35 } }, "gala", code0, new Set([code0]), CATALOG);
+eq("món đã có đổi được: dup, trừ 30 mảnh", [rd.ok, rd.dup, G.shardsOf(rd.g, "gala")], [true, true, 5]);
+eq("món đã có mà thiếu mảnh vẫn không đổi", G.trade({ ...rich, shards: { gala: 29 } }, "gala", code0, new Set([code0]), CATALOG).why, "shards");
+eq("CA CỐ Ý SAI (PR 3): món đã có bị chặn", rd.why, "owned", true);
 eq("món ngoài set không đổi", G.trade({ ...rich, shards: { gala: 35 } }, "gala", "dress/vrX", owned0, CATALOG).why, "set");
 
 // ---- lưu ----

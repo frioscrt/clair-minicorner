@@ -5,8 +5,8 @@
 //   - Máy mở từ cấp CAPSULE_LV (khu Neon Y2K mở ở cấp 5), cả ngày lẫn đêm. Trước đó vé kiếm được cứ để dành.
 //   - Vé Viên Nang: TICKET_PRICE xu/vé, mua ở máy, tối đa TICKET_MAX_DAY vé mỗi ngày. Vé tặng (nhiệm vụ, quà 7 ngày, thành tựu) không tính.
 //   - Mỗi ngày 1 lượt miễn phí (không cộng dồn qua ngày). Quay thì dùng lượt miễn phí trước, rồi mới tới vé.
-//   - Mỗi lượt: món thường ODDS.common% · hiếm ODDS.rare% · rất hiếm ODDS.super%. Bốc từ món Lina chưa có trong kho
-//     (không lấy đồ giới hạn, kể cả món set; không lấy tóc). Có hết món loại đó thì bù FALLBACK xu (nửa giá tiệm).
+//   - Mỗi lượt: món thường ODDS.common% · hiếm ODDS.rare% · rất hiếm ODDS.super%. Bốc từ mọi món trong kho, kể cả món Lina đã có
+//     (không lấy đồ giới hạn, kể cả món set; không lấy tóc). Trùng thì số cái món đó +1 (loot.dup, game thêm cái vào tủ). Không bù xu (PR 3 nhuộm đồ, Clair chốt 10/12).
 //   - Bảo hiểm: PITY lượt liền không ra hiếm / rất hiếm thì lượt thứ PITY chắc ra (rất hiếm vẫn theo tỉ lệ, còn lại là hiếm).
 //
 // Ván lưu: capsule = { v: 1, tickets, buyDay, buyN, freeDay, pity, pulls }
@@ -15,7 +15,6 @@ import { isLimited } from "./cua-hang.js";
 export const TICKET_PRICE = 80, TICKET_MAX_DAY = 2;
 export const PITY = 10;
 export const ODDS = { common: 70, rare: 25, super: 5 };       // tổng 100
-export const FALLBACK = { common: 20, rare: 60, super: 180 };  // nửa giá tiệm (song/cua-hang.js PRICE)
 export const CAPSULE_LV = 5;
 
 export const defaultCapsule = () => ({ v: 1, tickets: 0, buyDay: 0, buyN: 0, freeDay: 0, pity: 0, pulls: 0 });
@@ -51,12 +50,14 @@ export function buyTickets(g, day, lv, n, coins) {
 }
 
 // ---------- quay ----------
-// món trong kho máy thường có thể ra (rarity: "common" | "rare" | "super")
-export const pool = (owned, catalog, rarity) => catalog.filter((c) => c.rarity === rarity && c.slot !== "hair" && !isLimited(c) && !owned.has(c.code));
+// món trong kho máy thường có thể ra (rarity: "common" | "rare" | "super"), kể cả món đã có
+export const allPool = (catalog, rarity) => catalog.filter((c) => c.rarity === rarity && c.slot !== "hair" && !isLimited(c));
+// trong đó, món Lina chưa có (máy chạy thử dùng để biết khi nào gom đủ)
+export const pool = (owned, catalog, rarity) => allPool(catalog, rarity).filter((c) => !owned.has(c.code));
 export const pityLeft = (g) => PITY - g.pity;   // còn bao nhiêu lượt nữa thì chắc ra hiếm (1 = lượt tới chắc ra)
 // một lượt (rnd: hàm số ngẫu nhiên 0..1, để máy kiểm thay được).
 // Trả { ok, why?, g, owned, coins, loot }  · why: "closed" | "ticket"
-// loot: { rarity, code, free, pity } (ra món) · { rarity, coins, free, pity } (có hết món loại đó, bù xu)
+// loot: { rarity, code, free, pity, dup } · dup = món đã có (game thêm 1 cái vào tủ, song/nhuom.js addCopy)
 export function pull(g, t, lv, owned, coins, catalog, rnd = Math.random) {
   if (!isOpen(lv)) return { ok: false, why: "closed", g, owned, coins };
   const free = freeLeft(g, t.day, lv) > 0;
@@ -67,11 +68,10 @@ export function pull(g, t, lv, owned, coins, catalog, rnd = Math.random) {
   if (pity) rarity = "rare";
   const ng = { ...g, pulls: g.pulls + 1, pity: rarity === "common" ? g.pity + 1 : 0 };
   if (free) ng.freeDay = t.day; else ng.tickets = g.tickets - 1;
-  const own = new Set(owned), p = pool(own, catalog, rarity);
-  let c = coins, loot;
-  if (p.length) { const it = p[Math.floor(rnd() * p.length)]; own.add(it.code); loot = { rarity, code: it.code, free, pity }; }
-  else { c += FALLBACK[rarity]; loot = { rarity, coins: FALLBACK[rarity], free, pity }; }
-  return { ok: true, g: ng, owned: own, coins: c, loot };
+  const own = new Set(owned), p = allPool(catalog, rarity), it = p[Math.floor(rnd() * p.length)];
+  const loot = { rarity, code: it.code, free, pity, dup: own.has(it.code) };
+  own.add(it.code);
+  return { ok: true, g: ng, owned: own, coins, loot };
 }
 // quay n lượt liền (dừng khi hết lượt): { g, owned, coins, loots, why? }
 export function pullMany(g, t, lv, owned, coins, catalog, n, rnd = Math.random) {
