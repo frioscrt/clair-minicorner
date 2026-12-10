@@ -1,0 +1,92 @@
+{
+ "pal": {
+  "cream": [
+   "#8a6a60",
+   "#c4a490",
+   "#e6d0bc",
+   "#f8ead8",
+   "#fff6ea",
+   "#ffffff"
+  ],
+  "noir": [
+   "#22121c",
+   "#311a28",
+   "#432436",
+   "#573046",
+   "#70405c",
+   "#98647e"
+  ],
+  "rose": [
+   "#5a0e1c",
+   "#8e1428",
+   "#c41e36",
+   "#e23a4c",
+   "#f27080",
+   "#ffc0c4"
+  ],
+  "wine": [
+   "#4a1226",
+   "#6e1a36",
+   "#8e2444",
+   "#b0324f",
+   "#d4566e",
+   "#f09aa8"
+  ]
+ },
+ "key": {
+  "A": "cream0",
+  "B": "cream2",
+  "C": "cream3",
+  "D": "cream4",
+  "E": "cream5",
+  "F": "noir0",
+  "G": "noir1",
+  "H": "noir3",
+  "I": "noir4",
+  "J": "noir5",
+  "K": "rose0",
+  "L": "rose4",
+  "M": "rose5",
+  "N": "wine0",
+  "O": "wine1",
+  "P": "wine2",
+  "Q": "wine3",
+  "R": "wine4"
+ },
+ "rows": [
+  "A                                          AK",
+  "                    AAFF                    A",
+  "                  FFHDEGFF                  A",
+  "              FFFFJDBLLJLHFFFF",
+  "             FJJIHJDHJJRLGIIJJF",
+  "             FJJIHHCHLRJLHIIJIIF",
+  "           FFHIHHJJIBDCJGJJHIHGGF",
+  "      NNNNNHIHHJEDCBHCBJCCJEJHHJJF",
+  "      NLLRHHRHJECLQCMJJCCRLCMHHJIHFFF",
+  "     NRRRRRPRRQJCQBCJHHMJCBCHBDHHHHJJFF",
+  "     NROQQLOQRRHJHGGHIIHHIJGBRLBHHHIJJF",
+  "   NNLOROORRORRHHIJIIJIIIHHHIMBGRRLHHIF     A",
+  "   NRROROQQRORRHIJLIIIIIIMIIHGHQRRQPRHN",
+  "   NRRPRLRRPQPOHIJJFFFFFFJIHHQRQPQRPRRN",
+  "   NRRPRRRQQRROGHFF      FFHHRRORQQQORRN",
+  "    NQRPPQPRRRHHF          FGRRORQQRORRMF",
+  "  FFHQRRRRQRRIIF            NRRPPQRQORHHHF  A",
+  " FJIHHORRRHHHIF              NRRPQQPRRHHJJF A",
+  " FIHHHHOQGJHHGF              NNOORRRROHHIIF",
+  " FIGGDBMLMMMHF                 NHORPHBBHHHF",
+  " FHHHDCBCMCDGF                FJMJBJMCDHIHF",
+  " FHHHGIGDCDHF                 FJEBCDJDHHIF  A",
+  "  FGGROIIHIHF                  FGMCJHHQGF",
+  "   FQQHMMHHHF                  FHGGJJHQON",
+  "  FJLQHMBHIHF                  FHHHMMHPRN",
+  "  NLQQICBHHHF                  FIHGBBJQLLN",
+  "  NLQQHBCHIHF                  FHIIBCMQQLN",
+  " KLQQHCBCHGF                    FHICBJHQQQN",
+  " KLQQGCBCHF                      FICBCOQRRN",
+  " KNNNHCBCA                        ADMDGNNNN A",
+  "     ACCCA                        ADCDA     A",
+  "     AMMMAA                       AMMJA     A",
+  "      AAA A         AF    F       AAAA      A",
+  "        K KF    A    F    F"
+ ]
+}

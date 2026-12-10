@@ -6,7 +6,10 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
-- [ ] **10/12 (Clair): 2 set Special Limited mới cho máy Pearl.** Chưa làm vào game.
+- [ ] **10/12 (Clair): 2 set Special Limited mới cho máy Pearl.** Clair chốt 10/12: phiên này **chỉ vẽ đồ** (chưa banner, ngọc, thành tựu; cần chương truyện mở banner), mỗi set một phiên; Void bản song song **đen + vàng kim, tóc vàng mật**; Gothic bản gốc tóc bạc.
+  - [x] **Gothic Rose vẽ xong 10/12** (nhánh `claude/nice-dirac-1cgtzs`, chờ Clair duyệt ảnh `thiet-ke/set-gothic-rose/`): `do/set/gothic-rose.js` (máy ghi bằng `thiet-ke/pixel-hoa/thu-gothic/dung.py`, sửa ở đó). 11 món + tóc: băng đô hoa hồng (ô Băng đô), áo, chân váy (váy lót gộp thành tầng bèo dưới gấu), áo choàng ngắn (ô Sau lưng, đè trước vai), dây chuyền thánh giá, khuyên thánh giá, **găng ở ô Vòng tay** (ô Khác dành cho ô che), tất ren, giày đế xuồng, túi trái tim, ô ren (ô Khác, tán sau đầu). Tóc `grWaves` bạc, đồ cài nơ đỏ có thánh giá. Bản song song trắng hồng vẽ sẵn (`ALT`), tóc **vàng kem TẠM** (chờ Clair). Chưa có trong máy Pearl, Wren chưa đổi được (chưa có trong `PARALLEL` ở `song/nhuom.js`, chưa có tên bản song song, chưa có ngọc). Chỉ số máy tự tính. Kiểm: đủ 8 dáng không vỡ; mọi máy kiểm qua (`kiem-gio` vẫn 1 ca Dreamy cũ; `kiem-nhuom` sửa ca "tóc Limited có màu riêng" thêm grWaves). Chưa thử trên trình duyệt / máy thật.
+  - [ ] Void Sentinel: vẽ ở phiên sau, cùng cách (bản song song đen + vàng kim, tóc vàng mật).
+  - [ ] Phiên sau nữa: gắn 2 set vào máy Pearl (banner, ngọc, tên bản song song, thành tựu), chờ Clair chốt chương nào mở banner.
   - **Gothic Rose** (tờ 75 `tham-khao/lo-trinh/75-set-gothic-rose.jpg`), Clair chốt: bản song song chọn màu khác hẳn Noir Rouge (đen đỏ), gợi ý bản trắng hồng; bỏ món nào game không có ô (Petticoat gộp vào Skirt hoặc bỏ) → 11 món; giữ thánh giá; **tóc đổi thành bạc** (tránh gần tóc Gala tím đen).
   - **Void Sentinel**: bản tím (tờ `76-set-void-sentinel-ban-tim.jpg`) đụng màu Gala + Virtual → vẽ lại, prompt `thiet-ke/prompt-fashionista-to-76-void-sentinel.md` (3 màu A/B/C, Clair chọn; bỏ Belt, còn 11 món, giữ lưỡi hái). 10/12 Clair gửi tờ mới màu A (xanh ngọc lam + bạc, tóc xanh đêm): `tham-khao/lo-trinh/76-set-void-sentinel.jpg`, 11 món đúng prompt.
 
@@ -379,6 +382,8 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
   - Đợt 3: cốt truyện lên level (follower, tiền, cửa hàng mở dần đồ mới, mở thêm 3 khu phố).
 
 ## Bàn giao gần nhất
+
+- 10/12 · **Vẽ set Gothic Rose (chỉ đồ), nhánh `claude/nice-dirac-1cgtzs`.** Chi tiết ở dòng Gothic Rose (Đang treo). Còn chờ Clair: duyệt ảnh, màu tóc bản song song. **Phiên sau:** vẽ Void Sentinel.
 
 - 10/12 · **Tay cho 7 biểu cảm (vẽ bằng code).** Chi tiết ở mục "Vẽ lại cả 48 biểu cảm". Clair duyệt 10/12, giữ tay ở cả hai chỗ (buồn ngủ ban đêm, khách Café chán). Mục 48 biểu cảm xong. **Phiên sau:** chọn việc khác trong Đang treo.
 - 10/12 · **Nhuộm đồ PR 5 (chạy thử 90 ngày có tiêu xu nhuộm, cân giá), nhánh `claude/lucid-ramanujan-ckf5dq`.** Clair chốt A: giữ giá nhuộm. Chỉ sửa máy chạy thử + ghi chú, game không đổi. Chi tiết ở dòng PR 5 trong mục nhuộm đồ. Mục nhuộm đồ xong. **Phiên sau:** chọn việc khác trong Đang treo.
