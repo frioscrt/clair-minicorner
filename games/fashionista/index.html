@@ -237,6 +237,8 @@ button:disabled{opacity:.45;cursor:default}
 .ga-pity{display:flex;align-items:center;justify-content:center;gap:8px;font:400 18px/1 var(--pxf);color:#3a4090}
 .ga-pity b{font-weight:400;background:#fff;border:2px solid #e8cf8a;border-radius:12px;padding:2px 10px}
 .ga-pity span{display:flex;gap:2px}.ga-pity span img{width:16px;height:16px}
+.ga-stat img.ga-gem{height:18px}.ga-gemline{margin:0;text-align:center;font:400 17px/1 var(--pxf);color:#3a4090}.ga-gemline img{height:18px;vertical-align:-4px;margin-right:5px}
+.ga-gemgot{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 0;background:#fff;border:3px solid #e8cf8a;border-radius:14px;padding:3px 14px;font:400 20px/1.1 var(--pxf);color:#3a4090;width:max-content}.ga-gemgot img{height:30px}.ga-gemgot b{font-weight:400}
 .ga-spin{display:flex;gap:10px;justify-content:center}
 .ga-big{position:relative;min-width:150px;min-height:50px;margin:0;border-radius:24px;font:400 25px/1 var(--pxf);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 18px}
 .ga-big small{font-size:18px;display:flex;align-items:center;gap:4px}.ga-big small img{height:12px}
@@ -645,6 +647,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 .dye-top{display:flex;gap:10px;align-items:flex-start}
 .dye-top .pic{flex:0 0 auto}.dye-top .pic canvas{width:72px;height:144px;image-rendering:pixelated;background:#fff;border-radius:8px;box-shadow:0 0 0 2px var(--pink2)}
 .dye-sw{display:flex;flex-wrap:wrap;gap:6px}
+.dye-gem{margin:6px 0 0;font:400 17px/1.1 var(--pxf);color:var(--ink2)}.dye-gem img{height:22px;vertical-align:-6px;margin-right:6px}
 .dye-sw button{display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;min-width:64px;padding:4px 6px;font:400 14px/1.1 var(--pxf)}
 .dye-sw button i.c{display:block;width:34px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
 .dye-sw button[aria-pressed=true]{--f:var(--pink2)}
@@ -813,7 +816,7 @@ import { BRANDS, ASK_NEED, defaultBrand, askDue, newAsk, askOpen, afterPost, box
 import { checkGift, giftResult } from "./song/ma-qua.js";
 import { drawBoxWaiting, drawBoxOpen, BOX_OUT, BOX_LID, BOX_END } from "./song/hop-qua-ve.js";
 hudIcons(); document.documentElement.style.setProperty("--i-tui", `url(${bagIconURL()})`);   // L.3: icon túi giấy (tờ 27)
-import { drawLina, drawItem, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor } from "./lina-hd.js";
+import { drawLina, drawItem, SKINS, DEFAULT_LOOK, migrateLook, POSES, headDy, rowFor, hairHex as hairHexOf } from "./lina-hd.js";
 import { ownFrames, noComfy, isMoveSet, wearMoveSet } from "./bo-di-chuyen.js";
 import { drawWalk, WALK_FRAMES, WALK_MS, WALK_BOB, WALK_STEPS, RUN_FRAMES, RUN_MS, RUN_BOB, RUN_STEPS } from "./di-bo.js";
 import { EXPRESSION } from "./bieu-cam.js";
@@ -896,7 +899,7 @@ import "./song/chu-ke-ky-niem.js";   // L.10 chữ kệ kỷ niệm (nạp sau c
 import { seedAch, reach as achReach, note as achNote, look as achLook, claim as achClaim, claimable as achClaimable, board as achBoard, titles as achTitles, titleName as achTitleName, wearTitle as achWear, achById, ACHS, medsOf } from "./song/thanh-tuu.js";
 import { shelfItems, shelfAt, shelfGo, shelfKey, itemSprite } from "./song/ke-ky-niem.js";   // L.10 kệ kỷ niệm   // 6.1 thành tựu + danh hiệu
 import "./song/chu-doi-thuong.js";   // L.2: chữ chuyện đời thường (nạp sau chu-chuyen)   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
-import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
+import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, gemsOf as gaGems, gemLeft as gaGemLeft, spendGems as gaSpendGems, bannerOfSet as gaBannerOfSet, GEM_EVERY as GA_GEM_EVERY, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
 import { CUI, drawCapsuleStreet, playCapsuleSpin } from "./song/gacha-thuong-ve.js";
 import { defaultCapsule, cleanCapsule, isOpen as capOpen, freeLeft as capFree, spinsLeft as capSpins, canBuy as capCanBuy, boughtToday as capBought, buyTickets as capBuy, pull as capPull, pityLeft as capPityLeft, giveTickets as capGive, CAPSULE_LV as CAP_LV, TICKET_PRICE as CAP_PRICE, TICKET_MAX_DAY as CAP_MAX_DAY, PITY as CAP_PITY, ODDS as CAP_ODDS } from "./song/gacha-thuong.js";   // 8.1 máy gacha thường Neon Y2K
 import { CAPSULE_T as CAP_SND_T } from "./song/am-gacha.js";
@@ -918,7 +921,7 @@ import { AU_OPEN, AU_CLOSE, AU_START, AU_END, isOpenAU, isSessionAU, BIDDERS, de
 import { AUW, AU_WALK, AU_IN, AU_SPOTS, BID_X, EASEL_X, HOST_X, HAZEL_X, SEATS, drawHall, drawLot, drawPaddle, drawPendulum } from "./song/nha-dau-gia.js";
 import { VMW, VM_WALK, VM_IN, VM_SPOTS, CLOTHES_DOOR, SHOES_DOOR, AUCTION_X, WREN_DOOR, drawVintage, drawVintageLight, ATTIC_KEEPER, TICK_KEEPER } from "./song/pho-3.js";
 import { HAIR_DYE_PRICE } from "./song/nhuom.js";
-import { DYE, dyesFor, dyeKind, dyePrice, dyedStats, dyeName, countOf, addCopy, dyeCopy, cleanStock, stockFromOwned, syncStock, copyColors, copySlot, copyIndex, fitLook } from "./song/nhuom.js";   // PR 2 nhuộm đồ + số lượng món
+import { DYE, dyesFor, dyeKind, dyePrice, dyedStats, dyeName, countOf, addCopy, dyeCopy, cleanStock, stockFromOwned, syncStock, copyColors, copySlot, copyIndex, fitLook, PARALLEL, PAR, isPar, hairSlot } from "./song/nhuom.js";   // PR 2 nhuộm đồ + số lượng món
 import { WRW, WR_WALK, WR_IN, WR_SPOTS, WREN_STAND, WR_LAMPS, WREN_PRICE, WREN_PLAN_PRICE, wrenKinds, wrenLeft, buyWren, wrenPlan, buyWrenPlan, drawWrenRoom, wrenExtra } from "./song/sap-vai.js";   // L.5 sạp vải Wren
 import { drawAttic, drawTick } from "./song/tiem-3.js";
 import { BBW, BB_WALK, BB_IN, BB_SPOTS, DRIFT_DOOR, SANDY_DOOR, JUICE_X, FIRE_X, drawBeach, drawBeachLight, DRIFT_KEEPER, SANDY_KEEPER } from "./song/pho-4.js";
@@ -4024,7 +4027,8 @@ function lookWith(k, id, base = look) {
   const l = clone(base);
   if (!id) { l[k] = null; return l; }
   // PR 2 nhuộm: đồ (không phải tóc) đổi sang món khác thì mặc cái đầu trong tủ (màu gốc hoặc màu đã nhuộm), không giữ màu món trước
-  if (k === "hair" || l[k]?.id === id) l[k] = { ...(l[k] || {}), id };
+  if (k === "hair") l[k] = l[k]?.id === id ? { ...l[k] } : { ...hairSlot(l[k], null), id };   // PR 4: đổi kiểu tóc thì bỏ bản song song của tóc cũ
+  else if (l[k]?.id === id) l[k] = { ...(l[k] || {}), id };
   else { const it = itemOf(`${k}/${id}`), c = it && stock[it.code]?.[0]; l[k] = c ? copySlot(it, c) : { id }; }
   if (ONE_OF[k]) l[ONE_OF[k]] = null;
   if (k === "top" || ONE_OF[k]) l.dress = null;
@@ -4105,8 +4109,10 @@ function renderColors() {
     return;
   }
   if (tab === "hair") {   // nhuộm tóc (Clair 10/12): không chọn màu tóc tự do nữa; màu là của tóc Lina, nhuộm ở Lumi Curl
-    const h = itemOf(`hair/${look.hair.id}`), own = h?.hairColor;
-    box.innerHTML = `<h2>${tr("colour")}</h2><div class="sw"><button style="background:${own || look.hair.color};pointer-events:none" aria-pressed="true" tabindex="-1"></button></div><p class="rule">${tr(own ? "hdSetHair" : "hdHint")}</p>`;
+    const h = itemOf(`hair/${look.hair.id}`), own = h?.hairColor, hl = (h && stock[h.code]) || [];
+    // PR 4: tóc set Special Limited có nhiều cái (bản gốc / bản song song) thì chọn cái như đồ
+    const hc = hl.length > 1 ? `<h2>${tr("dyCopies", { n: hl.length })}</h2><div class="copies">${hl.map((c, i) => copyChip(h, c, i, (c.d || null) === (look.hair.d || null), "hcp")).join("")}</div>` : "";
+    box.innerHTML = `${hc}<h2>${tr("colour")}</h2><div class="sw"><button style="background:${hairHexOf(h, look)};pointer-events:none" aria-pressed="true" tabindex="-1"></button></div><p class="rule">${tr(own ? "hdSetHair" : "hdHint")}</p>`;
     return;
   }
   // PR 2 nhuộm (Clair 10/12): bỏ chọn màu tự do; mỗi món chọn một trong các cái đang có (màu gốc / màu đã nhuộm ở Wren)
@@ -4118,7 +4124,7 @@ function renderColors() {
 }
 // một cái của món: ô màu (chính + phụ), tên "Tên (Màu)", chỉ số sau nhuộm
 function copyChip(it, c, i, on, attr = "cp") {
-  const col = copyColors(it, c) || it.colors || [], nm = dyeName(it.name, c.d, lang());
+  const col = isPar(c.d) ? [PAR[c.d].hex] : copyColors(it, c) || it.colors || [], nm = dyeName(it.name, c.d, lang());   // PR 4: bản song song hiện ô màu của bản
   const chip = col.length ? `<span class="chip">${col.slice(0, 3).map((h, j) => `<i style="background:${h}${j ? ";flex:0 0 30%" : ""}"></i>`).join("")}</span>` : "";
   return `<button class="copy" data-${attr}="${i}" aria-pressed="${on}">${chip}<span>${c.d ? nm : tr("dyOrig")}</span>${statBadge({ ...it, stats: dyedStats(it, c.d) })}</button>`;
 }
@@ -4158,6 +4164,8 @@ $("colors").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (del) { closet.splice(+del.dataset.del, 1); renderCloset(); persist(); toast(tr("removedLook")); return; }
   const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = myHair(fitLook(clone(closet[+lk.dataset.l]), stock, itemOf)); }); toast(tr("wearing")); return; }
+  const hcp = e.target.closest("[data-hcp]");
+  if (hcp) { const h = itemOf(`hair/${look.hair.id}`), c = h && stock[h.code]?.[+hcp.dataset.hcp]; if (c) { change(() => { look.hair = hairSlot(look.hair, c); }, true); sfx("cloth"); } return; }
   const cp = e.target.closest("[data-cp]");
   if (cp) { const sel = look[tab], it = sel && itemOf(`${tab}/${sel.id}`), c = it && stock[it.code]?.[+cp.dataset.cp]; if (c) { change(() => { look[tab] = copySlot(it, c); }, true); sfx("cloth"); } return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
@@ -4532,7 +4540,7 @@ const phone = makePhone({
 });
 
 // ================= thành tựu + danh hiệu (Đợt 6, 6.1 + 6.2; luật ở song/thanh-tuu.js) =================
-const achG = () => ({ owned, coins, social, duels, fw, jobs: shoots, house, home, sew, auction, friends, story, work, capsule, gacha, day: clock.t.day });
+const achG = () => ({ stock, owned, coins, social, duels, fw, jobs: shoots, house, home, sew, auction, friends, story, work, capsule, gacha, day: clock.t.day });
 const achCtx = () => ({ day: clock.t.day, min: clock.t.min, place, look, catalog: CAT_ALL });
 // so số hiện tại với bậc đã đạt; bậc mới thì báo nhỏ (lần đầu tạo từ ván cũ thì không báo, chỉ hiện "!" chờ nhận)
 function achRun(quiet = false) {
@@ -4557,6 +4565,7 @@ function achGet(id) {
   if (r.item) lines.push("🎁 " + tr("acItem", { item: itemOf(r.item)?.name || r.item }));
   if (r.keep) lines.push("🏆 " + tr("acKeep", { item: tr("acKeepName")[r.keep] || r.keep }));
   if (r.title) lines.push("✦ " + tr("acTitleGot", { t: r.title }));
+  if (r.tickets) { gacha = gaGive(gacha, r.tickets); lines.push("🎫 " + tr("acTickets", { n: r.tickets })); }   // PR 4: thành tựu bản song song
   persist(); showPhoneBadge(); sfx("sparkle"); react("excited", 3000);
   return lines;
 }
@@ -5906,10 +5915,10 @@ const gaPut = (root) => root.querySelectorAll("canvas[data-ic]").forEach((cv) =>
   const z = Math.floor(bh / s.height) >= 1 && Math.floor(bw / s.width) >= 1 ? k : fit;
   cv.style.height = Math.round(s.height * z) + "px"; cv.style.width = Math.round(s.width * z) + "px"; cv.style.margin = Math.max(0, Math.round((bh - s.height * z) / 2)) + "px 0";
 });
-const gaImg = { pearl: (k) => GA_UI + "ngoc-" + (k === "blank" ? "trang" : k) + ".png", crown: () => GA_UI + "vm-the.png", ticket: () => GA_UI + "ve.png", shard: () => GA_UI + "manh.png", lock: () => spriteURL("lock", lockSprite), check: () => GA_UI + "tich.png" };
+const gaImg = { pearl: (k) => GA_UI + "ngoc-" + (k === "blank" ? "trang" : k) + ".png", crown: () => GA_UI + "vm-the.png", ticket: () => GA_UI + "ve.png", shard: () => GA_UI + "manh.png", lock: () => spriteURL("lock", lockSprite), check: () => GA_UI + "tich.png", gem: (id) => `icon/gacha/ngoc-${gaBannerOf(id)?.set || id}.png` };
 const gaCurtains = () => `<img class="ga-rem l ga-pix" src="${GA_UI}rem.png" alt=""><img class="ga-rem r ga-pix" src="${GA_UI}rem.png" alt="">`;
 const gaFrame = () => `<i class="ga-c a"></i><i class="ga-c b"></i><i class="ga-c c"></i><i class="ga-c d"></i><button class="ga-x" data-close aria-label="${tr("gaLeave")}">×</button>`;
-const gaStatBar = (id) => `<div class="ga-stat"><span><img class="ga-pix" src="${gaImg.ticket()}" alt="">× ${gacha.tickets}</span><i></i><span><span class="coin-i"></span>${coins}</span><i></i><span><img class="ga-pix" src="${gaImg.shard()}" alt="">${gaShards(gacha, id)}/${GA_SHARD_COST}</span></div>`;
+const gaStatBar = (id) => `<div class="ga-stat"><span><img class="ga-pix" src="${gaImg.ticket()}" alt="">× ${gacha.tickets}</span><i></i><span><span class="coin-i"></span>${coins}</span><i></i><span><img class="ga-pix" src="${gaImg.shard()}" alt="">${gaShards(gacha, id)}/${GA_SHARD_COST}</span><i></i><span><img class="ga-pix ga-gem" src="${gaImg.gem(id)}" alt="">${gaGems(gacha, id)}</span></div>`;
 function gaPlaque() {
   const st = gaStatus(gacha, clock.t);
   if (st === "hours" && clock.t.min < GA_OPEN) return tr("gaOpensOn", { d: timeText(GA_OPEN) });
@@ -5928,6 +5937,7 @@ function openGacha() {
         ${gacha.unlocked.length > 1 ? `<div class="ga-tabs">${gacha.unlocked.map((b) => `<button data-b="${b}" aria-pressed="${b === id}"><img src="${gaBannerOf(b).icon}" alt="">${gaSetName(b)}</button>`).join("")}</div>` : ""}
         <div class="ga-banw"><img class="ga-ban" src="${B.banner}" alt="${gaSetName(id)}">${open ? "" : `<div class="ga-plaq">${gaPlaque()}</div>`}</div>
         <div class="ga-pity"><b>${left <= 1 ? tr("gaPityNow") : tr("gaPityN", { n: left })}</b><span>${Array.from({ length: 10 }, (_, i) => `<img class="ga-pix" src="${gaImg.pearl(i < fill ? "set" : "blank", 9)}" alt="">`).join("")}</span></div>
+        <p class="ga-gemline"><img class="ga-pix ga-gem" src="${gaImg.gem(id)}" alt="">${(() => { const n = gaGemLeft(gacha, id); return n <= 1 ? tr("gaGemNow") : tr("gaGemN", { n }); })()}</p>
         <div class="ga-spin">${spin(1, "pearl")}${spin(10, "gold", true)}</div>
         <div class="ga-sm">
           <button data-buy="1" ${open && canB >= 1 && coins >= GA_PRICE ? "" : "disabled"}>${tr("gaBuy", { p: GA_PRICE })}</button>
@@ -5942,7 +5952,7 @@ function openGacha() {
       <button class="ga-x" data-pclose aria-label="${tr("gaBack2")}">×</button>
       <h4>${tr("gaRules")}</h4>
       <div class="ga-odds">${[["set", GA_ODDS.set], ["rare", GA_ODDS.rare], ["common", GA_ODDS.common], ["gift", GA_ODDS.gift]].map(([k, v]) => `<div><img class="ga-pix" src="${gaImg.pearl(k, 14)}" alt="">${tr("gaKind")[k]}<br>${v}%</div>`).join("")}</div>
-      <ul><li>${tr("gaPityLine", { p: GA_PITY })}</li><li>${tr("gaDupLine", { d: GA_DUP, m: GA_MISS })}</li><li>${tr("gaTradeLine", { k: GA_SHARD_COST })}</li><li>${tr("gaHow")}</li></ul>
+      <ul><li>${tr("gaPityLine", { p: GA_PITY })}</li><li>${tr("gaDupLine", { d: GA_DUP, m: GA_MISS })}</li><li>${tr("gaTradeLine", { k: GA_SHARD_COST })}</li><li>${tr("gaGemLine", { n: GA_GEM_EVERY })}</li><li>${tr("gaHow")}</li></ul>
     </div>`, "gacha");
   const c = $("sheetCard");
   c.querySelectorAll("[data-b]").forEach((b) => b.onclick = () => { gaBanner = b.dataset.b; sfx("tap"); openGacha(); });
@@ -5967,12 +5977,13 @@ let gaStop = null;
 function gachaSpin(n, rnd = Math.random) {
   if (gaBusy) return;
   if (coins < 0) { toast(tr("debtGacha")); react("sad"); return; }   // 10/12: đang nợ thì không quay
-  const id = gaPick(), got = [];
+  const id = gaPick(), got = []; let gems = 0;
   for (let i = 0; i < n; i++) {
     const r = gaPull(gacha, id, clock.t, owned, coins, CATALOG, rnd);
     if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "gaNoTicket" : "gaClosedNow")); react("disappointed"); return; } break; }
     gacha = r.g; owned = r.owned; coins = r.coins; ledger("gacha"); if (r.fabric) sew = addFabric(sew, r.fabric);
     if (r.loot.kind === "item" && r.loot.dup) stock = addCopy(stock, r.loot.code);   // PR 3: món kho trùng thì thêm 1 cái
+    gems += r.gem || 0;   // PR 4: viên ngọc của set
     got.push(r.loot);
   }
   showCoins(); persist();
@@ -5988,7 +5999,7 @@ function gachaSpin(n, rnd = Math.random) {
     if (performance.now() - t0 < (kinds.length === 1 ? GA_SND_T.burst : GA_SND_T.reveal)) { hush(); gaBurstSound("pearl", gaBestOf(kinds)); }
     if ($("sheet").dataset.reason !== "gacha") return;
     react(best ? "excited" : "happy", 2600);
-    showGachaResult(got);
+    showGachaResult(got, gems);
   };
   gaStop = playSpin(c.querySelector(".ga-spinc"), kinds, finish);
   c.querySelector("[data-skip]").onclick = () => gaStop && gaStop();
@@ -6003,7 +6014,7 @@ function gaCard(l) {
   if (l.kind === "fabric") { const [a, b] = FAB_COL[l.fab] || ["#fff", "#ccc"]; return `<div class="gc r-${k}">${deco}<img class="gi ga-pix" src="${spriteURL("fab" + a, () => fabricSprite(a, b))}" alt=""><span class="nm">${tr("gaFabric", { f: (tr("fabricName")[l.fab] || l.fab).toLowerCase() })}</span><span class="kd">${tr("gaKind").gift}</span></div>`; }
   return `<div class="gc r-${k}">${deco}<span class="gi coinbig"></span><span class="nm">${tr("gaCoins", { n: l.n })}</span><span class="kd">${l.from ? tr("gaFallback", { n: l.n }) : tr("gaKind").gift}</span></div>`;
 }
-function showGachaResult(got) {
+function showGachaResult(got, gems = 0) {
   const order = { set: 0, rare: 1, common: 2, gift: 3 }, list = [...got].sort((a, b) => order[gaRar(a)] - order[gaRar(b)]);
   const id = gaPick(), open = gaStatus(gacha, clock.t) === "open", again = Math.min(got.length, gacha.tickets), one = got.length === 1, l0 = list[0];
   const body = one ? `<div class="ga-one">${gaCard(l0)}<div class="ga-rib">${l0.code ? itemOf(l0.code).name : tr("gaKind")[gaRar(l0)]}</div><div class="ga-sub">✦ ${gaSetName(id)} · ${tr("gaKind")[gaRar(l0)]} ✦</div></div>`
@@ -6012,6 +6023,7 @@ function showGachaResult(got) {
     <div class="ga-stage">${gaCurtains()}
       <div class="ga-top">${gaStatBar(id)}</div>
       ${body}
+      ${gems ? `<div class="ga-gemgot"><img class="ga-pix" src="${gaImg.gem(id)}" alt=""><b>${tr("gaGemGot", { n: gems, set: gaSetName(id) })}</b></div>` : ""}
       <div class="ga-acts">${open && again ? `<button class="gold" data-again>${again === 1 ? tr("gaAgain") : tr("gaAgainBig", { n: again })}</button>` : ""}<button class="lav" data-back>${tr("gaBack2")}</button></div>
     </div>`, "gacha");
   const c = $("sheetCard"); gaPut(c);
@@ -6260,8 +6272,11 @@ function openWren() {
 // Bước 1: chọn món (theo ô). Bước 2: chọn cái (nếu có nhiều), màu chính (màu gốc + 3–5 màu), màu phụ; trả xu thì cái đó đổi màu.
 // Tóc nhuộm ở Lumi Curl (làm sau), set Limited có bản song song (PR 4) nên không hiện ở đây.
 let dyeSt = { tab: null };
-const dyeable = (code) => { const it = itemOf(code); return it && it.slot !== "hair" && dyeKind(it) === "normal" && dyesFor(it).length > 0; };
-const dyeTabs = () => SLOTS.map((s) => s.k).filter((k) => k !== "hair" && Object.keys(stock).some((c) => c.startsWith(k + "/") && dyeable(c)));
+// PR 4 (Clair chốt 10/12): món set Special Limited (PARALLEL, cả tóc của set) đổi sang bản song song: 1 viên ngọc của set (máy Pearl) + 300 xu.
+// Đổi ngược về bản gốc chỉ tốn xu, không tốn ngọc (Clair chốt 10/12).
+const dyeable = (code) => { const it = itemOf(code); if (!it || !dyesFor(it).length) return false; return dyeKind(it) === "limited" || (it.slot !== "hair" && dyeKind(it) === "normal"); };
+const dyeTabs = () => SLOTS.map((s) => s.k).filter((k) => Object.keys(stock).some((c) => c.startsWith(k + "/") && dyeable(c)));
+const parBanner = (it) => gaBannerOfSet(it.set)?.id || it.set;
 const sameSub = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 function openDye(code = null) {
   dropJobs("dye");
@@ -6278,7 +6293,7 @@ function openDye(code = null) {
     c.querySelectorAll("[data-dc]").forEach((b) => {
       const it = itemOf(b.dataset.dc), l = lookWith(it.slot, it.id, look);
       paintLater(b.querySelector("canvas"), l, cropFor(it.slot, l), "dye");
-      b.onclick = () => { const w = look[it.slot]?.id === it.id ? copyIndex(stock, it.code, look[it.slot]) : -1, i = Math.max(0, w), cp = stock[it.code][i]; dyeSt = { ...dyeSt, code: it.code, i, d: cp.d, sub: cp.sub }; openDye(it.code); };
+      b.onclick = () => { const w = look[it.slot]?.id === it.id ? copyIndex(stock, it.code, it.slot === "hair" ? { d: look.hair.d || null } : look[it.slot]) : -1, i = Math.max(0, w), cp = stock[it.code][i]; dyeSt = { ...dyeSt, code: it.code, i, d: cp.d, sub: cp.sub }; openDye(it.code); };
     });
     c.querySelector("[data-wfab]").onclick = openWren;
     c.querySelector("[data-close]").onclick = closeSheet;
@@ -6287,8 +6302,10 @@ function openDye(code = null) {
   const it = itemOf(code), list = stock[code] || [];
   if (!it || !list.length) { openDye(); return; }
   if (!list[dyeSt.i]) dyeSt.i = 0;
-  const cp = list[dyeSt.i], base = it.colors || [], subNow = dyeSt.sub || base.slice(1), price = shopCut("wren", dyePrice(it));
-  const want = { d: dyeSt.d || null, sub: sameSub(subNow, base.slice(1)) ? null : subNow };
+  const lim = dyeKind(it) === "limited", par = lim && PARALLEL[it.set], bn = lim ? parBanner(it) : null;
+  const cp = list[dyeSt.i], base = lim ? [] : it.colors || [], subNow = lim ? [] : dyeSt.sub || base.slice(1), price = shopCut("wren", dyePrice(it));
+  const want = { d: dyeSt.d || null, sub: lim || sameSub(subNow, base.slice(1)) ? null : subNow };
+  const needGem = lim && isPar(want.d) && !isPar(cp.d), noGem = needGem && gaGems(gacha, bn) < 1;   // PR 4: sang bản song song cần 1 viên ngọc
   const same = (want.d || null) === (cp.d || null) && sameSub(want.sub, cp.sub), poor = coins < price;
   const opts = [null, ...dyesFor(it)];
   sheet(`<div class="ttl px">${tr("dyT")}</div>
@@ -6297,11 +6314,12 @@ function openDye(code = null) {
       ${list.length > 1 ? `<p class="slot">${tr("dyWhich")}</p><div class="copies">${list.map((c, i) => copyChip(it, c, i, i === dyeSt.i, "di")).join("")}</div>` : ""}
     </div></div>
     <p class="slot">${tr("dyMain")}</p>
-    <div class="dye-sw">${opts.map((k) => { const st = dyedStats(it, k), hex = k ? DYE[k].hex : base[0] || "#fff", top = k ? DYE[k].stat : null;
-      return `<button data-dd="${k || ""}" aria-pressed="${(want.d || null) === k}"><i class="c" style="background:${hex}"></i>${k ? DYE[k][lang() === "en" ? "en" : "vi"] : tr("dyOrig")}${top ? `<small>${statIcon(top)}${st[top]}</small>` : ""}</button>`; }).join("")}</div>
+    <div class="dye-sw">${opts.map((k) => { const D = k && (DYE[k] || PAR[k]), st = dyedStats(it, k), hex = D ? D.hex : base[0] || (lim ? "#fff6ea" : "#fff"), top = k && DYE[k] ? DYE[k].stat : null;
+      return `<button data-dd="${k || ""}" aria-pressed="${(want.d || null) === k}"><i class="c" style="background:${hex}"></i>${D ? D[lang() === "en" ? "en" : "vi"] : tr("dyOrig")}${top ? `<small>${statIcon(top)}${st[top]}</small>` : ""}</button>`; }).join("")}</div>
+    ${lim ? `<p class="dye-gem"><img class="ga-pix" src="icon/gacha/ngoc-${it.set}.png" alt="">${tr("dyGemHave", { n: gaGems(gacha, bn), set: gaSetName(bn) })}${needGem ? " · " + tr("dyGemNeed") : ""}</p>` : ""}
     ${base.length > 1 ? base.slice(1).map((h, j) => `<p class="slot">${tr(j ? "col2" : "col1")} <small>${tr("dySubNote")}</small></p>${swatches(PAL, subNow[j] || h, "ds" + j)}`).join("") : ""}
-    <div class="row"><button class="pink" data-dpay ${same || poor ? "disabled" : ""}>${same ? tr("dySame") : poor ? needMore(price - coins) : tr("dyPay", { p: price })}</button><button class="lav" data-dback>${tr("dyBack")}</button><button data-close>${tr("leave")}</button></div>`, "dye");
-  const prev = lookWith(it.slot, it.id, look); prev[it.slot] = copySlot(it, want);
+    <div class="row"><button class="pink" data-dpay ${same || poor || noGem ? "disabled" : ""}>${same ? tr("dySame") : noGem ? tr("dyGemNo") : poor ? needMore(price - coins) : needGem ? tr("dyPayGem", { p: price }) : tr("dyPay", { p: price })}</button><button class="lav" data-dback>${tr("dyBack")}</button><button data-close>${tr("leave")}</button></div>`, "dye");
+  const prev = lookWith(it.slot, it.id, look); prev[it.slot] = it.slot === "hair" ? hairSlot(prev.hair, want) : copySlot(it, want);
   toCanvas(drawLina(prev), $("dyeCv"));
   const c = $("sheetCard");
   c.querySelectorAll("[data-di]").forEach((b) => b.onclick = () => { const k = list[+b.dataset.di]; dyeSt = { ...dyeSt, i: +b.dataset.di, d: k.d, sub: k.sub }; openDye(code); });
@@ -6310,11 +6328,12 @@ function openDye(code = null) {
   c.querySelector("[data-dback]").onclick = () => openDye();
   c.querySelector("[data-close]").onclick = closeSheet;
   c.querySelector("[data-dpay]").onclick = () => {
-    if (same || coins < price) return;
-    const wore = look[it.slot]?.id === it.id && copyIndex(stock, code, look[it.slot]) === dyeSt.i;
+    if (same || coins < price || noGem) return;
+    const wore = look[it.slot]?.id === it.id && copyIndex(stock, code, it.slot === "hair" ? { d: look.hair.d || null } : look[it.slot]) === dyeSt.i;
+    const g2 = needGem ? gaSpendGems(gacha, bn, 1) : gacha; if (!g2) { react("disappointed"); return; }
     const next = dyeCopy(stock, it, dyeSt.i, want.d, want.sub); if (!next) { react("disappointed"); return; }
-    stock = next; coins -= price; ledger("dye");
-    if (wore) look = { ...look, [it.slot]: copySlot(it, stock[code][dyeSt.i]) };
+    stock = next; gacha = g2; coins -= price; ledger("dye");
+    if (wore) look = { ...look, [it.slot]: it.slot === "hair" ? hairSlot(look.hair, stock[code][dyeSt.i]) : copySlot(it, stock[code][dyeSt.i]) };
     persist(); showCoins(); sfx("coin"); react("excited"); toast(tr("dyDone", { name: dyeName(it.name, want.d, lang()) })); qEvent({ type: "wren" }); qEvent({ type: "dye", code });
     openDye(code);
   };

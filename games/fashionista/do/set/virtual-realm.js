@@ -20,14 +20,24 @@ const KEY = {
   T: "troi0", t: "troi1", s: "troi2", S: "troi3", r: "troi4", R: "troi5",
   P: "hongnhat0", p: "hongnhat1", q: "hongnhat2", Q: "hongnhat3", o: "hongnhat4", O: "hongnhat5",
 };
+// bản song song (nhuộm đồ PR 4) Noir Rouge: đen đỏ + bạc (Clair 10/12: "dark mode nhưng thêm đỏ, kiểu bản hàng hiệu"): thay các họ màu dưới đây, họ không ghi giữ nguyên. Wren đổi một cái sang bản này.
+// Ảnh phương án: thiet-ke/nhuom-do/pr4/
+const ALT = {
+  snow: ["#2b2a2c", "#3e3d40", "#4b494e", "#545258", "#56535d", "#595959"],
+  dusk: ["#4b151c", "#671f2a", "#842b38", "#9e3c49", "#c5515f", "#e17c89"],
+  oai: ["#75171f", "#ed1426", "#ff4e5e", "#ffa0aa", "#ffbbb9", "#fbdad7"],
+  troi: ["#61646d", "#9598a3", "#b8bbc3", "#e1e3e7", "#ebedef", "#f7f7f8"],
+  hongnhat: ["#731729", "#e9113d", "#ff445d", "#ff959c", "#ffa8aa", "#f7c4c4"],
+};
+const ALT_COLS = (p) => Object.assign([], { alt: !!p });
 const T = (rarity, styles, themes) => tag(rarity, ["y2k", "fantasy", ...styles], themes);
 const SET = { set: "virtual" };
-const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, key: KEY, ...def }) });
+const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, alt: ALT, key: KEY, ...def }) });
 
 // Kiểu tóc riêng của set: hai bím xoăn dài buộc cao (twinWaves, mái VR_BANGS ở do/toc.js), đổi màu tóc được như mọi kiểu.
 // Phần riêng là đồ cài: nơ ruy băng xanh trắng hồng + kẹp vuông hình mặt mèo ở chỗ buộc, vẽ từng điểm ảnh, không đổi theo màu tóc.
 const VR = twinWaves(VR_BANGS);
-const vrDeco = pixelItem({ pal: PAL, key: KEY, parts: [
+const vrDeco = pixelItem({ pal: PAL, alt: ALT, key: KEY, parts: [
   { mode: "body", group: "deco", grid: { at: [7, 9], mirror: true, rows: [
     "NN               NN",
     "NWNN   P   P   NNWN",
@@ -54,7 +64,7 @@ const vrDeco = pixelItem({ pal: PAL, key: KEY, parts: [
 
 // vệt hồng trên mái và dọc hai bím (Clair chốt 08/12: vẽ cố định, đổi màu tóc thì vệt vẫn hồng).
 // Chỉ giữ điểm nằm trên tóc: chỗ bím đi sau áo, sau tay thì vệt không đè lên đồ.
-const vrStreak = pixelItem({ pal: PAL, key: KEY, parts: [
+const vrStreak = pixelItem({ pal: PAL, alt: ALT, key: KEY, parts: [
   { mode: "body", group: "streak", grid: { at: [0, 13], mirror: true, rows: [
       "                                Qq",
       "                                Qq",
@@ -150,9 +160,9 @@ const vrStreak = pixelItem({ pal: PAL, key: KEY, parts: [
   ] } },
 ] });
 const HAIR_G = /^hair/;
-function streaks(cv) {
+function streaks(cv, p) {
   const n0 = cv.pieces.length, saveOwner = cv.owner.slice(), saveTone = cv.tone.slice(), saveFixed = new Map(cv.fixed);
-  vrStreak.draw(cv);
+  vrStreak.draw(cv, ALT_COLS(p));
   for (let id = n0; id < cv.pieces.length; id++) for (const [i] of cv.pieces[id].px) {
     const o = saveOwner[i];
     if (o >= 0 && HAIR_G.test(cv.pieces[o].group || "")) continue;
@@ -162,8 +172,8 @@ function streaks(cv) {
 }
 export const hair = {
   // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: tím bạch kim), không theo màu tóc Lina, không nhuộm ở Lumi Curl
-  vrTwin: { name: "Virtual twin waves", ...SET, hairColor: "#d8c8f6", tags: tag("super", ["cute", "y2k", "fantasy"], ["concert", "party"]),
-    ties: VR.ties, back: VR.back, front: VR.front, deco: (cv) => { streaks(cv); vrDeco.draw(cv); } },
+  vrTwin: { name: "Virtual twin waves", ...SET, hairColor: "#d8c8f6", hairAlt: "#26222a", tags: tag("super", ["cute", "y2k", "fantasy"], ["concert", "party"]),
+    ties: VR.ties, back: VR.back, front: VR.front, deco: (cv, p) => { streaks(cv, p); vrDeco.draw(cv, ALT_COLS(p)); } },
 };
 
 export const hat = {

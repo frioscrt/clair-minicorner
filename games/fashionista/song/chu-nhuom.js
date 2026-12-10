@@ -6,11 +6,12 @@ const en = {
   wrLabel: "Wren's Dye House. Tap the fabric shelf or the counter for fabric, the dye tubs to dye clothes, the easel for today's pattern.",   // TẠM
   hintWren: "Bolts or counter: fabric · Dye tubs: dye clothes · Easel: today's pattern.",   // TẠM
   dyT: "Dye clothes",
-  dyP: "Pick a piece from your closet. Wren dyes it a new main colour; the colour changes its stats.",   // TẠM
-  dyNone: "Nothing Wren can dye yet. Limited sets and hair aren't dyed here.",   // TẠM
+  dyP: "Pick a piece from your closet. Wren dyes it a new main colour; the colour changes its stats. Special Limited sets get their special colour with a set gem.",   // TẠM
+  dyNone: "Nothing Wren can dye yet. Hair is dyed at Lumi Curl.",   // TẠM
   dyWhich: "Which one?",
   dyMain: "Main colour",
   dyOrig: "Original",
+  dyGemHave: "{set} gems: {n}", dyGemNeed: "uses 1 gem", dyGemNo: "Need 1 set gem", dyPayGem: "Dye · 1 gem + {p} coins",
   dySubNote: "(free pick, no stat change)",
   dyPay: "Dye · {p} coins",
   dySame: "Pick a new colour",
@@ -37,11 +38,12 @@ const vi = {
   wrLabel: "Wren's Dye House. Chạm kệ vải hoặc quầy để mua vải, thùng nhuộm để nhuộm đồ, giá vẽ để xem bản vẽ hôm nay.",
   hintWren: "Kệ vải, quầy: mua vải · Thùng nhuộm: nhuộm đồ · Giá vẽ: bản vẽ hôm nay.",
   dyT: "Nhuộm đồ",
-  dyP: "Chọn một món trong tủ. Wren nhuộm màu chính mới; màu đổi thì chỉ số đổi theo.",
-  dyNone: "Chưa có món nào Wren nhuộm được. Set Limited và tóc không nhuộm ở đây.",
+  dyP: "Chọn một món trong tủ. Wren nhuộm màu chính mới; màu đổi thì chỉ số đổi theo. Set Special Limited đổi sang bản màu đặc biệt bằng viên ngọc của set.",
+  dyNone: "Chưa có món nào Wren nhuộm được. Tóc thì nhuộm ở Lumi Curl.",
   dyWhich: "Nhuộm cái nào?",
   dyMain: "Màu chính",
   dyOrig: "Màu gốc",
+  dyGemHave: "Viên ngọc {set}: {n}", dyGemNeed: "tốn 1 viên", dyGemNo: "Cần 1 viên ngọc của set", dyPayGem: "Đổi · 1 viên ngọc + {p} xu",
   dySubNote: "(chọn thoải mái, không đổi chỉ số)",
   dyPay: "Nhuộm · {p} xu",
   dySame: "Chọn màu mới đã",

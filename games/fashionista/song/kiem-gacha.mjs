@@ -106,6 +106,23 @@ const back = readSave(JSON.parse(JSON.stringify(makeSave({}, [], life, { gacha: 
 eq("lưu rồi đọc lại giữ ván gacha", [back.unlocked, back.tickets, back.pity, back.shards.gala], [s.unlocked, Math.min(999, s.tickets), s.pity, s.shards.gala]);
 eq("ván chưa có gacha thì không ghi trường gacha", "gacha" in makeSave({}, [], life, { gacha: G.defaultGacha() }), false);
 
+// ---- PR 4: viên ngọc của set, cứ 20 lượt một banner chắc ra 1 viên ----
+{
+  const t0 = { day: 1, min: 600 };
+  let g = { ...G.launch(G.defaultGacha(), 1), tickets: 60 }; const gemAt = [];
+  for (let i = 1; i <= 45; i++) { const r = G.pull(g, "gala", t0, new Set(), 0, CATALOG, () => 0.99); g = r.g; if (r.gem) gemAt.push(i); }
+  eq("ngọc ra ở lượt 20 và 40", gemAt, [20, 40]);
+  eq("có 2 viên ngọc Gala, đếm tới viên sau còn 15 lượt", [G.gemsOf(g, "gala"), G.gemLeft(g, "gala")], [2, 15]);
+  eq("banner khác đếm riêng", [G.gemsOf(g, "virtual"), G.gemLeft(g, "virtual")], [0, 20]);
+  eq("dùng 1 viên", G.gemsOf(G.spendGems(g, "gala"), "gala"), 1);
+  eq("không đủ ngọc thì null", G.spendGems(g, "virtual"), null);
+  const gb = readSave(JSON.parse(JSON.stringify(makeSave({}, [], { day: 21, min: 600 }, { gacha: g })))).gacha;
+  eq("lưu rồi đọc lại giữ ngọc + bộ đếm", [gb.gems, gb.gemN], [{ gala: 2 }, { gala: 5 }]);
+  eq("ván hỏng: bộ đếm không vượt 19", G.cleanGacha({ gemN: { gala: 99 } }).gemN, { gala: 19 });
+  eq("bản song song lấy ngọc của đúng banner", [G.bannerOfSet("gala")?.id, G.bannerOfSet("virtual")?.id, G.bannerOfSet("lunar")], ["gala", "virtual", null]);
+  eq("CA CỐ Ý SAI (PR 4): ngọc ra ở lượt 19", gemAt[0], 19, true);
+}
+
 // ca cố ý sai: bảo hiểm ở lượt thứ 29
 eq("CA CỐ Ý SAI", got[28], "set", true);
 

@@ -21,13 +21,22 @@ const KEY = {
   T: "teal0", t: "teal1", s: "teal2", S: "teal3", k: "teal4", K: "teal5",
   V: "veil0", v: "veil1", w: "veil2", W: "veil3", x: "veil4", X: "veil5",
 };
+// bản song song (nhuộm đồ PR 4) Ngọc lục bảo (Clair chọn A 10/12): thay các họ màu dưới đây, họ không ghi giữ nguyên. Wren đổi một cái sang bản này.
+// Ảnh phương án: thiet-ke/nhuom-do/pr4/
+const ALT = {
+  navy: ["#275a4a", "#336f5a", "#408a70", "#52a586", "#71c5a5", "#a9e7d0"],
+  plum: ["#285151", "#376b6a", "#4c8282", "#649e9e", "#88c0c0", "#bbe3e3"],
+  teal: ["#1f425e", "#2e6486", "#3e82a8", "#4f9cc3", "#8ec2d6", "#d6ebf2"],
+  veil: ["#5d957c", "#80b69c", "#a3d1bb", "#c4e6d5", "#def4e9", "#f5fcf8"],
+};
+const ALT_COLS = (p) => Object.assign([], { alt: !!p });
 const T = (rarity, styles, themes) => tag(rarity, ["fantasy", ...styles], themes);
 const SET = { set: "gala" };
-const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, key: KEY, ...def }) });
+const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, alt: ALT, key: KEY, ...def }) });
 
 // Kiểu tóc riêng của set (Clair dặn 08/12: set đặc biệt có kèm kiểu tóc). Dáng tóc dùng lại "Wavy Long" (mái riêng GALA_BANGS ở do/toc.js) nên đổi màu tóc được như mọi kiểu;
 // phần riêng là đồ cài (nơ voan to có đuôi rủ hai bên + dây hạt vàng uốn chữ S trên lọn tóc), vẽ từng điểm ảnh, không đổi theo màu tóc.
-const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
+const galaDeco = pixelItem({ pal: PAL, alt: ALT, key: KEY, parts: [
   { mode: "body", group: "deco", grid: { at: [1, 18], mirror: true, rows: [
       "   VV    VV",
       "  VvwV  VwvV",
@@ -117,8 +126,8 @@ const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
 ] });
 export const hair = {
   // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: tím đen), không theo màu tóc Lina, không nhuộm ở Lumi Curl
-  galaWaves: { name: "Lantern tide waves", ...SET, hairColor: "#3e2c56", tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
-    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(GALA_BANGS), deco: (cv) => galaDeco.draw(cv) },
+  galaWaves: { name: "Lantern tide waves", ...SET, hairColor: "#3e2c56", hairAlt: "#24382f", tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
+    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(GALA_BANGS), deco: (cv, p) => galaDeco.draw(cv, ALT_COLS(p)) },
 };
 
 export const hat = {
