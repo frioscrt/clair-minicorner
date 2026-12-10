@@ -21,7 +21,7 @@ import * as DD from "./dem-dien.js";
 import * as FW from "./tuan-le.js";
 import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalById, defaultDuels, cleanDuels, unlockedRivals, isRivalOpen, nextRival, beaten, judgeLook, rivalScore, prizeFor, finishDuel, isOpenRW, LOSE_COINS, PRIZE_FALLBACK, DUEL_LINES, judgeLine, rivalLevel, rivalLook, planRoll, LV_COINS, CHARM_DIV, STEP_GAIN, THEME_PT, THEME_CAP, LV_PTS, JUDGE_LINES, rivalPts } from "./thi.js";
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
-import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan, giveKit, shootPlan, PLAN_TIERS, PLAN_PRICES } from "./may.js";
+import { FABRICS, SEW_SLOTS, NO_SEW_SETS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan, giveKit, shootPlan, PLAN_TIERS, PLAN_PRICES } from "./may.js";
 import { ZONES, zoneAt, zoneOf, zoneOpen, MW, MH } from "./ban-do.js";
 import { POST_EXP, POST_MAX_ITEMS, LEVELS, levelOf, progress, ZONE_LEVEL, GAIN, defaultSocial, cleanSocial, addFollowers, trendsFor, scorePost, makePost, postedToday, commentsFor, short, TREND_STYLES, TREND_THEMES } from "./mang.js";
 import { SHOPS, shopStock, shopToday, sellsIn } from "./tiem.js";
@@ -377,7 +377,9 @@ eq("ván v9 cũ: bỏ qua duels, chưa đấu trận nào", readSave({ ...JSON.p
 // ---- phòng may (song/may.js) ----
 const S0 = defaultSew();
 const sewables = CATALOG.filter(isSewable);
-eq("món may được: chỉ áo/quần/chân váy/đồ liền/tất, không có đồ giới hạn", [sewables.length > 200, sewables.every((c) => SEW_SLOTS.includes(c.slot) && !limitedC(c))], [true, true]);
+eq("món may được: chỉ áo/quần/chân váy/đồ liền/tất, không có set máy Pearl", [sewables.length > 200, sewables.every((c) => SEW_SLOTS.includes(c.slot) && !NO_SEW_SETS.includes(c.set))], [true, true]);
+// Clair chốt 10/12: 8 set theo mùa + đồ giới hạn lẻ may được, set máy Pearl (kind special) thì không
+eq("đồ giới hạn may được: set theo mùa + đồ lẻ; set Pearl thì không", [NO_SEW_SETS.slice().sort(), sewables.some((c) => c.set === "lunar"), sewables.some((c) => limitedC(c) && !c.set), CATALOG.some((c) => c.set === "void" && SEW_SLOTS.includes(c.slot) && isSewable(c))], [["gala", "gothic", "virtual", "void"], true, true, false]);
 const cCom = sewables.find((c) => c.rarity === "common" && c.styles[0] === "casual" && !c.starter);
 const cRare = sewables.find((c) => c.rarity === "rare" && c.styles[0] === "elegant");
 const cSport = sewables.find((c) => c.styles[0] === "sporty" && c.rarity === "common");
@@ -403,8 +405,8 @@ const m1 = sewItem(rich, cCom.code, ownS, CATALOG, { day: 3, min: 600 });
 eq("may món thường: trừ vải, thêm vào đồ đã có, đồng hồ +1 giờ", [m1.ok, m1.sew.fabric.cotton, m1.sew.fabric.denim, m1.owned.has(cCom.code), m1.t, m1.sew.made], [true, 4, 4, true, { day: 3, min: 660 }, 1]);
 eq("may xong không sửa ván cũ / đồ cũ", [rich.fabric.cotton, ownS.has(cCom.code)], [5, false]);
 eq("món đã có: không may lại", sewItem(givePlan(m1.sew, cCom.code), cCom.code, m1.owned, CATALOG, { day: 3, min: 700 }).why, "owned");
-const limS = CATALOG.find((c) => SEW_SLOTS.includes(c.slot) && limitedC(c));
-eq("đồ giới hạn: không may được, không có trong sổ mẫu", [sewItem(addFabric(S0, Object.fromEntries(FABRICS.map((k) => [k, 9]))), limS.code, ownS, CATALOG, { day: 3, min: 600 }).why, patterns(CATALOG, ownS).some((c) => c.code === limS.code)], ["limited", false]);
+const limS = CATALOG.find((c) => SEW_SLOTS.includes(c.slot) && NO_SEW_SETS.includes(c.set));
+eq("set máy Pearl: không may được, không có trong sổ mẫu", [sewItem(addFabric(S0, Object.fromEntries(FABRICS.map((k) => [k, 9]))), limS.code, ownS, CATALOG, { day: 3, min: 600 }).why, patterns(CATALOG, ownS).some((c) => c.code === limS.code)], ["limited", false]);
 eq("giày, trang sức không may được", sewItem(rich, CATALOG.find((c) => c.slot === "shoes" && !ownS.has(c.code)).code, ownS, CATALOG, { day: 3, min: 600 }).why, "none");
 eq("may lúc 23:30 món 2 giờ: sang 1:30 ngày sau", sewItem(givePlan(addFabric(S0, { silk: 2, tulle: 2 }), cRare.code), cRare.code, ownS, CATALOG, { day: 3, min: 1410 }).t, { day: 4, min: 90 });
 eq("sổ mẫu chỉ có món chưa có", [patterns(CATALOG, m1.owned, cCom.slot).some((c) => c.code === cCom.code), patterns(CATALOG, ownS, "top").every((c) => c.slot === "top")], [false, true]);
