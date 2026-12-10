@@ -1718,7 +1718,7 @@ function dorisSprite() {   // 10/12: bà Doris, chủ căn hộ (song/npc.js DOR
   const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
   return dorisPic = { c, foot: footOf(c), dy: headDy(DORIS_LOOK) };
 }
-const pwBadge = () => pwPic || (pwPic = badgeImg("#2a4a6a", "#ffd86b", "P&W"));   // 10/12: Điện Nước Port Lumi
+const pwBadge = () => pwPic || (pwPic = badgeImg("#2a4a6a", "#ffd86b", "LU"));   // 10/12: Lighthouse Utilities (Clair chọn)
 function vexSprite() {   // dáng VEX_LOOK (song/npc.js) + lọn tóc xanh ngọc
   if (vexPic) return vexPic;
   const buf = drawLina(VEX_LOOK), c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -5212,7 +5212,7 @@ function jobMsg(m) {
   if (m.k === "bAsk" || m.k === "bDone" || m.k === "bBox") return brandText(m);
   if (FAV_K.includes(m.k)) return favorText(m);   // 5.4: fAsk, fOk, fThx, fDone, fMiss
   if (m.k === "gFlower") return tr("gWillowMsg");   // L.7
-  if (m.k === "rent") return (tr("rentMsg")[m.from] || {})[m.n] || "";   // 10/12: đòi nợ (bà Doris / Điện Nước Port Lumi)
+  if (m.k === "rent") return (tr("rentMsg")[m.from] || {})[m.n] || "";   // 10/12: đòi nợ (bà Doris / Lighthouse Utilities)
   if (m.k === "nShow") { const th = tr("theme")[SHOW_THEMES[m.n] || "party"]; return tr("showMsg").replaceAll("{th}", th).replaceAll("{n}", SHOW_NEED); }
   const job = jobOfOwner(m.from) || JOBS[0];
   let x = tr("jobMsg")[m.k]; if (x && typeof x === "object") x = x[m.from] || x._;
