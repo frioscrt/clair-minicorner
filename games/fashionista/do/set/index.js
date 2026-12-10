@@ -10,6 +10,7 @@ import * as autumn from "./autumn-forest.js";
 import * as snow from "./snow-princess.js";
 import * as gala from "./lantern-tide-gala.js";
 import * as virtual from "./virtual-realm.js";
+import * as gothic from "./gothic-rose.js";
 import * as comfyMove from "./comfy-move.js";
 import * as portLumi from "./port-lumi.js";
 
@@ -25,6 +26,8 @@ export const SETS = [
   // set gacha đặc biệt: cách mở sự kiện chờ Clair chốt (xem LO-TRINH.md, Đợt 8)
   { id: "gala", name: "Lantern Tide Gala", kind: "special", event: null, ref: "tham-khao/lo-trinh/39-set-lantern-tide-gala.jpg", mod: gala },
   { id: "virtual", name: "Virtual Realm", kind: "special", event: null, ref: "tham-khao/lo-trinh/40-set-virtual-realm.jpg", mod: virtual },
+  // 10/12: chỉ mới vẽ đồ, chưa có banner máy Pearl (Clair chốt: gắn máy ở phiên khác)
+  { id: "gothic", name: "Gothic Rose", kind: "special", event: null, ref: "tham-khao/lo-trinh/75-set-gothic-rose.jpg", mod: gothic },
 ];
 // { ô: { mã món: món } } của mọi set
 export const SET_ITEMS = {};
