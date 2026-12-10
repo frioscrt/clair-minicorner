@@ -23,6 +23,7 @@ export function makePhone(api) {
   const { tr } = api;
   let el = null, phone, screen, app, route = { app: null, tab: "feed", with: null }, result = null, SW = 0, SH = 0;
   let gift = { code: "", busy: false, err: "", got: null };   // app Mã quà: chữ đang gõ, đang kiểm, lỗi, quà vừa nhận
+  let ptab = "posts", achGot = null;   // 6.1: Trang cá nhân đang xem Bài đăng hay Thành tựu; quà vừa nhận { id, lines }
 
   function build() {
     el = document.createElement("div"); el.id = "ph"; el.hidden = true;
@@ -70,6 +71,7 @@ export function makePhone(api) {
     if (id === "post" || id === "profile") route.app = "innex";
     if (id === "chat" && route.with) readThread(route.with);
     if (id === "gift") gift = { code: "", busy: false, err: "", got: null };
+    if (opts.ach) ptab = "ach"; achGot = null;
     render(!!id && !wasHidden);
   }
   function close() { if (!el || el.hidden) return; el.hidden = true; result = null; api.release(); }
@@ -104,6 +106,7 @@ export function makePhone(api) {
     let badge = "";
     if (a.id === "chat") { const u = unreadCount(api.social().inbox); if (u) badge = `<span class="badge">${u}</span>`; }
     if (a.id === "quest" && api.questBadge && api.questBadge()) badge = `<span class="badge">!</span>`;
+    if ((a.id === "profile" || a.id === "innex") && api.achBadge && api.achBadge()) badge = `<span class="badge">!</span>`;   // 6.1: thành tựu chờ nhận
     if (a.id === "post" && api.postedToday()) badge = `<span class="badge" style="background:#24b5a5">✓</span>`;
     return `<button class="icon" data-act="open" data-v="${a.id}" aria-label="${esc(tr(a.name))}"><canvas data-tile="${a.tile}"></canvas><span>${esc(tr(a.short || a.name))}</span>${badge}</button>`;
   }
@@ -195,7 +198,7 @@ export function makePhone(api) {
   }
   function minePost(q) {
     const w = SW;
-    return `<article class="ig"><div class="ph"><canvas class="rava" width="18" height="18" data-face="lina"></canvas><span class="who">Lina</span><span class="muted">· ${esc(tr("profDay", { d: q.day }))}</span></div>
+    return `<article class="ig"><div class="ph"><canvas class="rava" width="18" height="18" data-face="lina"></canvas><span class="who">Lina</span>${titleTag()}<span class="muted">· ${esc(tr("profDay", { d: q.day }))}</span></div>
       ${q.img ? `<img src="${q.img}" alt="" style="display:block;width:${w}px;height:${w}px;image-rendering:pixelated">` : ""}
       <div class="pacts"><span class="act on">${svg(ICONS.heartF)}</span><span class="act">${svg(ICONS.comment)}</span><span class="act">${svg(ICONS.share)}</span></div>
       <div class="mine">+${api.short(q.gained)} ${esc(tr("fansS"))}${q.trend ? " · #" + esc(api.trendName({ kind: api.trendKind(q.trend), key: q.trend })) : ""}</div></article>`;
@@ -227,15 +230,39 @@ export function makePhone(api) {
       <button class="btn" data-act="tab" data-v="profile">${esc(tr("appProfile"))}</button><button class="btn alt" data-act="close">${esc(tr("yay"))}</button></div>`;
   }
   // ---------- Innex: trang cá nhân ----------
+  // 6.1: danh hiệu đang đeo (chỉ để khoe), hiện cạnh tên Lina trên bài và dưới tên ở Trang cá nhân
+  const titleTag = () => { const t = api.achTitleName ? api.achTitleName() : ""; return t ? `<span class="ach-tt">✦ ${esc(t)}</span>` : ""; };
   function profileView() {
     const s = api.social(), p = api.progress(s.followers), nx = p.next, z = api.nextZone(nx);
     const posts = s.posts.length ? `<div class="pposts">${s.posts.map((q) => `<figure>${q.img ? `<img src="${q.img}" alt="">` : ""}<small>+${api.short(q.gained)}</small></figure>`).join("")}</div>` : `<div class="hint">${esc(tr("profNone"))}</div>`;
+    const k = api.achBadge ? api.achBadge() : 0;
+    const sub = api.achBoard ? `<nav class="ach-sub"><button data-act="ptab" data-v="posts" class="${ptab === "posts" ? "on" : ""}">${esc(tr("acPostsTab"))}</button><button data-act="ptab" data-v="ach" class="${ptab === "ach" ? "on" : ""}">${esc(tr("acTab"))}${k ? ` <span class="ach-k">${k}</span>` : ""}</button></nav>` : "";
     return `<div class="pf"><div class="pf-top"><canvas class="rava big" width="44" height="44" data-face="lina"></canvas>
       <div class="pf-n"><div><b>${s.posts.length}</b>${esc(tr("profPostsS"))}</div><div><b>${api.short(s.followers)}</b>${esc(tr("fansS"))}</div><div><b>${p.lv}</b>${esc(tr("lvS"))}</div></div></div>
-      <p class="h" style="margin-top:5px">Lina</p><span class="rank">${esc(tr("lvName")[p.cur.id])}</span>
+      <p class="h" style="margin-top:5px">Lina</p><span class="rank">${esc(tr("lvName")[p.cur.id])}</span>${titleTag()}
       <div class="prog"><i style="width:${Math.round(p.pct * 100)}%"></i></div>
       <p class="muted">${p.gate ? esc(p.gate) : nx ? esc(tr("profNext", { n: (nx.min - s.followers).toLocaleString(), name: tr("lvName")[nx.id] })) + (z ? " · " + esc(tr("profUnlock", { z })) : "") : esc(tr("profMax"))}</p></div>
-      ${posts}`;
+      ${sub}${ptab === "ach" && api.achBoard ? achView() : posts}`;
+  }
+  // ---------- 6.1 Thành tựu ----------
+  function achView() {
+    const groups = api.achBoard(), tl = api.achTitles(), cur = api.achTitle();
+    const N = (n) => Number(n).toLocaleString();
+    const titleBox = tl.length ? `<div class="ach-tl"><b>${esc(tr("acTitles"))}</b><div>${[{ id: "", name: tr("acTitleNone") }, ...tl].map((t) => `<button class="chip ${t.id === cur ? "on" : ""}" data-act="achWear" data-v="${t.id}">${esc(t.name)}</button>`).join(" ")}</div><p class="muted">${esc(tr("acTitleHint"))}</p></div>` : "";
+    const row = (r) => {
+      const name = r.hidden ? tr("acSecret") : tr("acName")[r.id] || r.id;
+      const desc = r.hidden ? tr("acSecretD") : (tr("acDesc")[r.id] || "").replaceAll("{n}", N(r.goal));
+      const meds = r.meds.map((m, i) => `<i class="ach-m ${m} ${i < r.tier ? "on" : ""}" title="${esc(tr("acMed")[m])}"></i>`).join("");
+      const full = r.tier >= r.n, pct = full ? 100 : Math.round(Math.min(1, r.value / r.goal) * 100);
+      const extra = [r.title ? "✦ " + r.title : "", r.big ? tr("acBig")[r.big] : ""].filter(Boolean).join(" · ");
+      const got = achGot && achGot.id === r.id ? `<div class="ach-got">${achGot.lines.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : "";
+      const act = r.claim ? `<button class="btn" data-act="achClaim" data-v="${r.id}">${esc(tr("acClaim"))}</button>` : full ? `<span class="ach-ok">✓</span>` : "";
+      return `<div class="ach-r ${full ? "full" : ""} ${r.hidden ? "hid" : ""}"><div class="ach-ms">${meds}</div>
+        <div class="ach-t"><b>${esc(name)}</b><span class="muted">${esc(desc)}</span>
+        ${r.hidden || full ? "" : `<div class="prog"><i style="width:${pct}%"></i></div><span class="muted">${esc(tr("acNext", { v: N(r.value), n: N(r.goal) }))}</span>`}
+        ${extra && !r.hidden ? `<span class="ach-x">${esc(extra)}</span>` : ""}${got}</div>${act}</div>`;
+    };
+    return `<div class="ach">${titleBox}${groups.map((g) => `<div class="ach-g"><span>${esc(tr("acGroup")[g.g])}</span><span class="muted">${esc(tr("acCount", { d: g.done, n: g.total }))}</span></div>${g.rows.map(row).join("")}`).join("")}</div>`;
   }
 
   // ---------- Mã quà (07/12) ----------
@@ -290,6 +317,9 @@ export function makePhone(api) {
       case "redeem": redeem(); break;
       case "qthink": close(); api.questThink(); break;
       case "fest": close(); api.openFest(); break;
+      case "ptab": ptab = v; achGot = null; render(); break;
+      case "achClaim": { const lines = api.achClaim(v); achGot = lines ? { id: v, lines } : null; const vw = app.querySelector(".view"), y = vw ? vw.scrollTop : 0; render(); const vw2 = app.querySelector(".view"); if (vw2) vw2.scrollTop = y; break; }
+      case "achWear": { api.achWear(v); const vw = app.querySelector(".view"), y = vw ? vw.scrollTop : 0; render(); const vw2 = app.querySelector(".view"); if (vw2) vw2.scrollTop = y; break; }
       case "giftAgain": gift = { code: "", busy: false, err: "", got: null }; render(); break;
       case "home": result = null; route = { app: null, tab: "feed", with: null }; render(); break;
       case "open": open(v); break;

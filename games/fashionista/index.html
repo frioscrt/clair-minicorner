@@ -848,6 +848,8 @@ import "./song/chu-doi-song.js";   // L.6: sinh nhật, quan hệ NPC, tên ch�
 import "./song/chu-vuon.js";   // L.7: chữ vườn hoa (nạp sau chu-doi-song)
 import "./song/chu-gacha.js";
 import "./song/chu-su-kien.js";   // 7.1 chữ sự kiện theo lịch (nạp sau chu-gacha)
+import "./song/chu-thanh-tuu.js";   // 6.1 chữ thành tựu + danh hiệu (nạp sau chu-su-kien)
+import { seedAch, reach as achReach, note as achNote, look as achLook, claim as achClaim, claimable as achClaimable, board as achBoard, titles as achTitles, titleName as achTitleName, wearTitle as achWear, achById } from "./song/thanh-tuu.js";   // 6.1 thành tựu + danh hiệu
 import "./song/chu-doi-thuong.js";   // L.2: chữ chuyện đời thường (nạp sau chu-chuyen)   // máy gacha đặc biệt Glass Office (nạp sau chu-vuon)
 import { defaultGacha, cleanGacha, status as gaStatus, nextOpen as gaNextOpen, bannerOf as gaBannerOf, setName as gaSetName, setCodes as gaSetCodes, pityLeft as gaPityLeft, shardsOf as gaShards, canBuy as gaCanBuy, boughtToday as gaBoughtToday, buyTickets as gaBuy, pull as gaPull, trade as gaTrade, launch as gaLaunch, unlock as gaUnlock, giveTickets as gaGive, TICKET_PRICE as GA_PRICE, TICKET_MAX_DAY as GA_MAX_DAY, PITY as GA_PITY, DUP_SHARDS as GA_DUP, MISS_SHARD as GA_MISS, SHARD_COST as GA_SHARD_COST, ODDS as GA_ODDS, OPEN_MIN as GA_OPEN, CLOSE_MIN as GA_CLOSE } from "./song/gacha.js";
 import { CUI, drawCapsuleStreet, playCapsuleSpin } from "./song/gacha-thuong-ve.js";
@@ -923,6 +925,7 @@ let bag = defaultBag();   // L.3 (08/12): túi đồ chung (song/tui.js)
 let favor = defaultFavor();   // 5.4 (08/12): NPC nhờ mua giùm (song/nho-mua.js)
 let garden = defaultGarden();   // L.7 (08/12): vườn hoa Maple House (song/vuon.js)
 let fest = defaultFest();   // 7.1 sự kiện theo lịch (song/su-kien.js)
+let ach = null, achMin = -1;   // 6.1 thành tựu (song/thanh-tuu.js); null = ván chưa có, lần chạy đầu tự tạo từ ván (Q4) và không báo
 let capsule = defaultCapsule();   // 8.1 máy gacha thường Lumi Capsule trên phố Neon Y2K (song/gacha-thuong.js)
 let gacha = defaultGacha();     // máy gacha đặc biệt sảnh toà kính Glass Office (song/gacha.js)
 let buffs = defaultBuffs();   // 5.2 (08/12): buff trong ngày (song/buff.js)
@@ -4291,7 +4294,41 @@ const phone = makePhone({
   redeem: redeemGift,
   questView: () => questAppView(questInfo(), tr, (k) => FN()[k] || k, itemHTML), questThink: () => startThink(),
   questBadge: () => { const p = pending(quests, questLv(), clock.t.day, okWhen); return p.main || p.daily; },
+  // 6.1 thành tựu + danh hiệu: tab trong Trang cá nhân
+  achBoard: () => { if (!ach) achRun(true); return achBoard(ach, achG()); }, achBadge: () => (ach ? achClaimable(ach).length : 0),
+  achClaim: (id) => achGet(id), achTitles: () => (ach ? achTitles(ach) : []), achTitle: () => (ach ? ach.title : ""), achTitleName: () => achTitleName(ach),
+  achWear: (id) => { if (!ach) return; ach = achWear(ach, id); persist(); },
 });
+
+// ================= thành tựu + danh hiệu (Đợt 6, 6.1 + 6.2; luật ở song/thanh-tuu.js) =================
+const achG = () => ({ owned, coins, social, duels, fw, jobs: shoots, house, home, sew, auction, friends, story, work, capsule, gacha, day: clock.t.day });
+const achCtx = () => ({ day: clock.t.day, min: clock.t.min, place, look, catalog: CAT_ALL });
+// so số hiện tại với bậc đã đạt; bậc mới thì báo nhỏ (lần đầu tạo từ ván cũ thì không báo, chỉ hiện "!" chờ nhận)
+function achRun(quiet = false) {
+  if (!ach) { ach = seedAch(achG()); quiet = true; }
+  const r = achReach(ach, achG()); if (r.a === ach) return;
+  ach = r.a; persist(); showPhoneBadge(); phone.refresh();
+  if (quiet) return;
+  r.fresh.forEach((f, i) => setTimeout(() => {
+    const ac = achById(f.id), name = tr("acName")[f.id] || f.id;
+    toast(ac.hidden ? tr("acGotHidden", { name }) : tr("acGot", { name, med: tr("acMed")[f.med] })); if (!i) sfx("sparkle");
+  }, 2000 * i + 600));
+}
+function achEvent(ev) { if (!ach) achRun(true); const a2 = achNote(ach, ev, achCtx()); if (a2 !== ach) ach = a2; achRun(); }
+function achTick() { if (!ach) { achRun(true); return; } const a2 = achLook(ach, achCtx()); if (a2 !== ach) ach = a2; achRun(); }
+// bấm Nhận trong tab: trả các dòng quà để điện thoại hiện
+function achGet(id) {
+  const r = achClaim(ach, id, { owned, sew, day: clock.t.day }); if (!r.ok) return null;
+  ach = r.a; owned = r.owned; if (r.sew) sew = r.sew;
+  coins += r.coins; showCoins(); const fans = gainFans(r.fans);
+  const lines = [tr("acClaimed", { c: r.coins, f: fans })];
+  if (r.plan) lines.push("📜 " + tr("acPlan", { item: itemOf(r.plan)?.name || r.plan }));
+  if (r.item) lines.push("🎁 " + tr("acItem", { item: itemOf(r.item)?.name || r.item }));
+  if (r.keep) lines.push("🏆 " + tr("acKeep", { item: tr("acKeepName")[r.keep] || r.keep }));
+  if (r.title) lines.push("✦ " + tr("acTitleGot", { t: r.title }));
+  persist(); showPhoneBadge(); sfx("sparkle"); react("excited", 3000);
+  return lines;
+}
 
 // ================= nhiệm vụ (Đợt 4, phiên 4.1) =================
 // Lõi ở song/nhiem-vu.js, phần nhìn ở song/nhiem-vu-ui.js. Lina tự nghĩ ra việc (chạm dòng nhắc góc trên trái),
@@ -4326,6 +4363,7 @@ const hasPending = () => { const p = pending(quests, questLv(), clock.t.day, okW
 const runQueueSoon = () => {};   // hàng cảnh tự chạy tiếp ở nhịp game (frame)
 // game báo một việc vừa xảy ra; bước "tới chỗ" mà Lina đã đứng sẵn thì tự xong luôn
 function qEvent(ev) {
+  achEvent(ev);   // 6.1: bộ đếm thành tựu
   festEvent(ev);   // 7.1: nhiệm vụ sự kiện + vé mặc đồ hợp đề
   friendEvent(ev);   // 5.3: mua ở tiệm / làm ca / chụp ảnh → điểm thân
   let moved = false;
@@ -4953,7 +4991,7 @@ async function redeemGift(code) {
   ].filter(Boolean);
   return { ok: true, got: { rows, swapped: r.swapped } };
 }
-function showPhoneBadge() { const n = unreadCount(social.inbox || []), b = $("phoneBadge"); if (!b) return; b.hidden = !n; b.textContent = n; }
+function showPhoneBadge() { const n = unreadCount(social.inbox || []), k = ach ? achClaimable(ach).length : 0, b = $("phoneBadge"); if (!b) return; b.hidden = !n && !k; b.textContent = n || "!"; }   // 6.1: thành tựu chờ nhận thì hiện "!"
 // tin nhắn: ván mới / ván cũ chưa có điện thoại mới thì ba người bạn nhắn chào, bù tin chúc mừng các cấp đã lên
 function ensureInbox() { social = { ...social, inbox: seedInbox(social.inbox || [], clock.t, social.seenLv, LEVELS) }; showPhoneBadge(); }
 function openPhone(app) { closeSheet(); phone.open(app || null); sfx("phone"); }
@@ -5065,6 +5103,7 @@ function checkWork() {
   const r = settle(work, clock.t); if (!r) return;
   work = r.work; coins = charge(coins, r.penalty); showCoins();
   sendMsg(r.job.owner, "noshow", { n: r.penalty }); persist();
+  achEvent({ type: "noshow", job: r.job.id });   // 6.1: thành tựu ẩn Ngủ quên
   toast(tr("noShowP", { shop: shopN(r.job.id), d: r.day, n: r.penalty }));
   const m = social.inbox[social.inbox.length - 1];
   setTimeout(() => notify(r.job.owner, jobMsg(m)), 1800);
@@ -5135,7 +5174,7 @@ addEventListener("message", (e) => {
 function endShift(res) {
   const { job: id, late, extraEnd } = onShift, job = jobById(id);
   const lv0 = jobLevel(work, id).level, pay = payFor(work, id, res, late), fin = finishShift(work, id, res, late, !!extraEnd);
-  work = fin.work; onShift = null; qEvent({ type: "shift", job: id });
+  work = fin.work; onShift = null; qEvent({ type: "shift", job: id, served: res.served | 0, stars: res.stars | 0, pay: pay.total });
   coins += pay.total; showCoins();
   clock.set(extraEnd ? { day: clock.t.day, min: Math.max(clock.t.min, extraEnd) } : afterShift(clock.t, job));
   $("shiftFrame")?.remove(); clock.release("shift");
@@ -5518,7 +5557,7 @@ function plotTap(i) {
     const r = gHarvest(garden, i, day); if (!r.ok) return;
     garden = r.garden; bag = addItem(bag, flowerItem(r.f), day, r.n); showBag(); persist(); sfx("sparkle");
     toast(tr("gPicked", { n: r.n, name: flowerN(r.f) })); react("excited", 3000);
-    qEvent({ type: "pick", flower: r.f });
+    qEvent({ type: "pick", flower: r.f, n: r.n });
     if (!garden.willow && friends.willow?.met) {   // lần đầu có hoa (và đã quen Willow): Willow nhắn nhắc chuyện vòng hoa
       garden = { ...garden, willow: true }; sendMsg("willow", "gFlower"); persist();
       setTimeout(() => notify("willow", tr("gWillowMsg")), 2600);
@@ -6176,7 +6215,7 @@ function walkNow() {
   // bản vẽ món siêu hiếm (dùng ở phòng may): thắng lần đầu chắc chắn có; thắng lại 15% (phiên 3.2, Clair chốt 06/12)
   res.plan = res.plan ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);
   const worn = clone(look);
-  duel = null; closeDress(); persist(); qEvent({ type: "duel", win: res.result === "win", rival: r.id });
+  duel = null; closeDress(); persist(); qEvent({ type: "duel", win: res.result === "win", result: res.result, rival: r.id });
   showDuel(r, res, worn); sfx(res.result === "win" ? "win" : res.result === "draw" ? "draw" : "lose", { at: 0.2 });
 }
 // sân khấu kết quả: Lina bên trái, đối thủ bên phải, người thắng được đèn rọi vàng + vương miện nhỏ
@@ -6261,7 +6300,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, fest, moveKit });
+const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, fest, ach, moveKit });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -6300,6 +6339,7 @@ function apply(d) {
   gacha = cleanGacha(d.gacha); gaBusy = false;
   capsule = cleanCapsule(d.capsule); capBusy = false;
   fest = cleanFest(d.fest); capBn = "";
+  ach = d.ach || null; achMin = -1;   // 6.1: ván cũ chưa có thì achRun() tạo lúc chạy
   buffs = cleanBuffs(d.buffs); showBuffs();
   favor = cleanFavor(d.favor);
   social = d.social || defaultSocial(); ensureInbox();
@@ -6521,6 +6561,7 @@ function frame(now) {
   syncWorld();
   if ($("dress").hidden && $("shop").hidden) { drawRoom(); drawQuestMarks(now); }
   questTick(); runQueue(); storyTick();
+  if (running && Math.floor(clock.t.min) !== achMin) { achMin = Math.floor(clock.t.min); achTick(); }   // 6.1: mỗi phút game soát thành tựu (xu, follower, khuya ngoài phố…)
   if (running && (sinceSave += dt) > 5000) { sinceSave = 0; persist(); }
   requestAnimationFrame(frame);
 }
