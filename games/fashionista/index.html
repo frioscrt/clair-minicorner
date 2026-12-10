@@ -867,6 +867,7 @@ import { drawOpening5, lineAt as lineAt5, T_TITLE as T_TITLE5, T_STOP as T_STOP5
 import "./song/chu-mo-dau-6.js";   // 09/12 C6.2: chữ cảnh mở đầu Chapter 6
 import { drawOpening6, lineAt as lineAt6, T_TITLE as T_TITLE6, T_STOP as T_STOP6, warmOpening6 } from "./song/mo-dau-6.js";   // 09/12 C6.2
 import "./song/chu-ket-6.js";   // 09/12 C6.2 phiên B: chữ cảnh kết Chapter 6
+import { seatedPic } from "./song/ket-6.js";   // dáng ngồi (cắt đùi khỏi hình đứng), dùng cho cảnh làm tóc ở Lumi Curl
 import { drawEnding6, lineAt as endLineAt6, T_END as T_END6, T_STOP as T_STOPK6, warmEnding6 } from "./song/ket-6.js";   // 09/12 C6.2 phiên B; C6.3 phần 3 nối vào Đoạn 9
 import { drawOpening2, lineAt as lineAt2, T_TITLE as T_TITLE2, T_STOP as T_STOP2, warmOpening2 } from "./song/mo-dau-2.js";
 import { drawOpening3, lineAt as lineAt3, T_TITLE as T_TITLE3, T_STOP as T_STOP3, warmOpening3, juiceBack, juiceFront, coralApron } from "./song/mo-dau-3.js";   // 08/12 C3.2   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
@@ -915,6 +916,7 @@ import { DIG_MS, DIG_FANS, RACKS, SHOPS, shopToday, rackOf, rackItems, discountO
 import { AU_OPEN, AU_CLOSE, AU_START, AU_END, isOpenAU, isSessionAU, BIDDERS, defaultAuction, auctionToday, lotFor, startAuction, linaBid, nextPrice, finishAuction } from "./song/dau-gia.js";
 import { AUW, AU_WALK, AU_IN, AU_SPOTS, BID_X, EASEL_X, HOST_X, HAZEL_X, SEATS, drawHall, drawLot, drawPaddle, drawPendulum } from "./song/nha-dau-gia.js";
 import { VMW, VM_WALK, VM_IN, VM_SPOTS, CLOTHES_DOOR, SHOES_DOOR, AUCTION_X, WREN_DOOR, drawVintage, drawVintageLight, ATTIC_KEEPER, TICK_KEEPER } from "./song/pho-3.js";
+import { HAIR_DYE_PRICE } from "./song/nhuom.js";
 import { DYE, dyesFor, dyeKind, dyePrice, dyedStats, dyeName, countOf, addCopy, dyeCopy, cleanStock, stockFromOwned, syncStock, copyColors, copySlot, copyIndex, fitLook } from "./song/nhuom.js";   // PR 2 nhuộm đồ + số lượng món
 import { WRW, WR_WALK, WR_IN, WR_SPOTS, WREN_STAND, WR_LAMPS, WREN_PRICE, WREN_PLAN_PRICE, wrenKinds, wrenLeft, buyWren, wrenPlan, buyWrenPlan, drawWrenRoom, wrenExtra } from "./song/sap-vai.js";   // L.5 sạp vải Wren
 import { drawAttic, drawTick } from "./song/tiem-3.js";
@@ -2599,7 +2601,7 @@ function viewFrame(i) {
   });
   c.querySelector("[data-no]").onclick = closeSheet;
   c.querySelector("[data-yes]").onclick = () => {
-    history.push(clone(look)); look = migrateLook(clone(b.look)); persist(); closeSheet();
+    history.push(clone(look)); look = myHair(migrateLook(clone(b.look))); persist(); closeSheet();
     toast(tr("galWorn", { name: LL(sh.name) })); react("excited");
   };
   react(b.stars >= 3 ? "excited" : "happy", 3000);
@@ -2717,6 +2719,7 @@ function drawSmallShopView() {
   cam = Math.round(Math.max(0, Math.min(w - RW, lina.x - RW / 2)));
   rg.clearRect(0, 0, RW, RH);
   rg.drawImage(L.back, -cam, 0);
+  if (curlDo && place === "salon") { drawCurl(now, L); return; }
   const o = ownerSprite(kind), ox2 = shoesRoom(place) ? JUNO_X : clothesRoom(place) ? ROSE_X : SURI_X; drawPerson(o.c, o.foot, ox2, now, 500);
   rg.drawImage(L.front, -cam, 0);
   if (ownerWaits()) talkBubble(rg, ox2 - cam, B - 4 - o.foot, now, true);   // 09/12: chủ tiệm có chuyện chờ Lina chạm quầy
@@ -2914,7 +2917,7 @@ room.addEventListener("pointerdown", (e) => {
     return;
   }
   if (INSIDE.includes(place)) {
-    if (digging) return;
+    if (digging || curlDo) return;   // đang làm tóc ở Lumi Curl
     const wx = rx + cam, SP = { boutique: BT_SPOTS, homeshop: HS_SPOTS, shoeshop: SP_SPOTS, salon: SL_SPOTS, vclothes: BT_SPOTS, vshoes: SP_SPOTS, bclothes: BT_SPOTS, bshoes: SP_SPOTS, gclothes: BT_SPOTS, nclothes: BT_SPOTS }[place], lim = { boutique: BT_WALK, homeshop: HS_WALK, shoeshop: SP_WALK, salon: SL_WALK, vclothes: BT_WALK, vshoes: SP_WALK, bclothes: BT_WALK, bshoes: SP_WALK, gclothes: BT_WALK, nclothes: BT_WALK }[place];
     if (place === "boutique" && roomBorrowed() && wx >= BACKROOM[0] - 2 && ry >= B - 120) { walkTo(lim[1], "backroom"); return; }   // C6.3: cửa rèm phòng may
     for (const [k, s] of Object.entries(SP)) {
@@ -3200,6 +3203,7 @@ function use(k) {
   else if (k === "chairs") { toast(pick(tr("auChairs"))); react("pleased"); }
   else if (k === "clock") { toast(pick(tr("auClock"))); react("curious"); }
   else if (k === "bench") { toast(pick(tr("benchT"))); react("pleased"); }
+  else if (k === "chair" && place === "salon") curlChair();   // nhuộm tóc ở Lumi Curl (Clair chốt 10/12, cách 3B)
   else if (k === "chair") { toast(pick(tr("chairT"))); react("happy"); }
   else if (k === "basin") { toast(pick(tr("basinT"))); react("curious"); }
   else if (curRacks().some((r) => r.id === k)) startDig(k);
@@ -3349,7 +3353,7 @@ function askMannequin(i) {
   c.querySelector("[data-no]").onclick = closeSheet;
   c.querySelector("[data-pick]").onclick = () => pickMannequin(i);
   c.querySelector("[data-yes]").onclick = () => {
-    history.push(clone(look)); look = migrateLook(clone(lk)); persist(); closeSheet();
+    history.push(clone(look)); look = myHair(migrateLook(clone(lk))); persist(); closeSheet();
     toast(tr("mqWorn", { n: i + 1 })); react("excited");
   };
 }
@@ -3596,6 +3600,7 @@ function openBtRack(k, fans = 0) {
   showShopChat();
 }
 function leaveShop() {
+  if (curlDo) return;   // đang làm tóc ở Lumi Curl
   $("shop").hidden = true; dropJobs("shelf"); clock.release("shop"); rackNow = null; react("happy", 2000); persist();
 }
 const itemOf = (code) => CAT_ALL.find((c) => c.code === code);
@@ -4098,7 +4103,11 @@ function renderColors() {
     box.innerHTML = `<p class="slot">${tr("skin")}</p>${swatches(SKINS, look.skin, "skin")}<p class="slot">${tr("eyes")}</p>${swatches(EYES, look.eye, "eye")}`;
     return;
   }
-  if (tab === "hair") { box.innerHTML = `<h2>${tr("colour")}</h2>${swatches(HAIRPAL, look.hair.color, "hair")}`; return; }
+  if (tab === "hair") {   // nhuộm tóc (Clair 10/12): không chọn màu tóc tự do nữa; màu là của tóc Lina, nhuộm ở Lumi Curl
+    const h = itemOf(`hair/${look.hair.id}`), own = h?.hairColor;
+    box.innerHTML = `<h2>${tr("colour")}</h2><div class="sw"><button style="background:${own || look.hair.color};pointer-events:none" aria-pressed="true" tabindex="-1"></button></div><p class="rule">${tr(own ? "hdSetHair" : "hdHint")}</p>`;
+    return;
+  }
   // PR 2 nhuộm (Clair 10/12): bỏ chọn màu tự do; mỗi món chọn một trong các cái đang có (màu gốc / màu đã nhuộm ở Wren)
   const sel = look[tab], it = sel && itemOf(`${tab}/${sel.id}`), list = it ? stock[it.code] || [] : [];
   if (!it || !list.length) { box.innerHTML = ""; return; }
@@ -4147,20 +4156,19 @@ $("items").addEventListener("click", (e) => {
 $("colors").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]");
   if (del) { closet.splice(+del.dataset.del, 1); renderCloset(); persist(); toast(tr("removedLook")); return; }
-  const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = fitLook(clone(closet[+lk.dataset.l]), stock, itemOf); }); toast(tr("wearing")); return; }
+  const lk = e.target.closest("[data-l]"); if (lk) { change(() => { look = myHair(fitLook(clone(closet[+lk.dataset.l]), stock, itemOf)); }); toast(tr("wearing")); return; }
   const cp = e.target.closest("[data-cp]");
   if (cp) { const sel = look[tab], it = sel && itemOf(`${tab}/${sel.id}`), c = it && stock[it.code]?.[+cp.dataset.cp]; if (c) { change(() => { look[tab] = copySlot(it, c); }, true); sfx("cloth"); } return; }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   change(() => {
     if (d.skin) look.skin = d.skin; else if (d.eye) look.eye = d.eye;
-    else if (d.hair) look.hair.color = d.hair;
   });
 });
 $("opts").addEventListener("change", (e) => {
   if (e.target.id === "tuck") change(() => { look.tuck = e.target.checked; });
 });
 $("undo").addEventListener("click", () => {
-  if (!history.length) return; look = history.pop(); $("undo").disabled = !history.length; drawScene(); renderTabs(); renderItems(); persist();
+  if (!history.length) return; look = myHair(history.pop()); $("undo").disabled = !history.length; drawScene(); renderTabs(); renderItems(); persist();
 });
 // Surprise me chỉ chọn đồ đã có
 const ownedIds = (k) => Object.keys(SLOT[k].set).filter((id) => owned.has(`${k}/${id}`));
@@ -4169,7 +4177,7 @@ const any = (a) => a[Math.floor(Math.random() * a.length)];
 // đồ mặc chính luôn có; phụ kiện mỗi ô có xác suất riêng để không đeo hết cùng lúc
 const CHANCE = { dress: 0.3, socks: 0.7, shoes: 1, hat: 0.2, headband: 0.25, clip: 0.25, bow: 0.2, tie: 0.4, earrings: 0.3, necklace: 0.3, bracelet: 0.25, glasses: 0.15, bag: 0.3, other: 0.15, back: 0.08 };
 $("rand").addEventListener("click", () => change(() => {
-  const l = { skin: look.skin, eye: look.eye, hair: { id: pickIn("hair") || look.hair.id, color: any(HAIRPAL) } };
+  const l = { skin: look.skin, eye: look.eye, hair: { id: pickIn("hair") || look.hair.id, color: look.hair.color } };   // Ngẫu nhiên không đổi màu tóc (nhuộm ở Lumi Curl)
   for (const s of SLOTS) if (s.k !== "hair") {
     const want = ownedIds(s.k).length && (s.need || Math.random() < (CHANCE[s.k] ?? 0.3));
     const id = want && pickIn(s.k), it = id && itemOf(`${s.k}/${id}`);
@@ -4203,6 +4211,7 @@ function closeDress() {
 }
 $("done").addEventListener("click", () => { if (duel) walkNow(); else if (job) shootNow(); else { closeDress(); qEvent({ type: "dress" }); } });
 $("openDress").addEventListener("click", () => {
+  if (curlDo) return;
   $("hint").hidden = true;
   if (place === "street") walkTo(STREET_SPOTS.home.go, "home");
   else if (place === "lane") { if (house.bought) walkTo(LANE_HOUSE.go, "house"); else walkTo(LANE_SPOTS.back.go, "back"); }
@@ -4233,6 +4242,7 @@ let lookThen = null;   // C5.3: đóng màn lookbook (chạm màn hay chạm ra 
 function closeSheet() { if (!$("sheet").hidden) sfx("close"); $("sheet").hidden = true; clock.release("sheet"); if (pearlOpen) { pearlOpen = false; pearlDone(); } if (look6Open) { look6Open = false; look6Done(); } if (lookThen) { const f = lookThen; lookThen = null; f(); } levelSoon(); }   // C4.3: đóng ảnh Maison Pearl (nút hay chạm ra ngoài) thì Kai nói rồi trả bộ Gala
 $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet") && !["life", "c5pick", "c5hair", "c6pick", "bill", "knock"].includes($("sheet").dataset.reason)) closeSheet(); });   // C5.3: bảng chọn tóc / ai đứng giữa cũng phải chọn   // L.2: bảng lựa chọn chuyện đời thường phải chọn
 function openMenu() {
+  if (curlDo) return;
   let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
   sheet(`<div class="ttl px">${tr("menu")}</div>
     <div class="menu">
@@ -6305,6 +6315,85 @@ function openDye(code = null) {
     openDye(code);
   };
 }
+// ---- Nhuộm tóc ở Lumi Curl (Clair chốt 10/12: "1 A + tóc Limited riêng, 2A, 3B") ----
+// Chạm ghế làm tóc lúc tiệm mở (không đang làm ca) → bảng chọn màu, hình Lina xem trước → trả xu
+// → cảnh ngắn: màn tối nhẹ, Lina ngồi ghế, chị Suri đứng sau cầm lược, tiếng máy sấy → chị Suri nói một câu → tóc mới.
+// Màu là của tóc Lina (look.hair.color): đổi kiểu tóc nào cũng giữ. Tóc Limited (có hairColor) vẽ màu riêng của set, không theo màu này.
+const myHair = (l) => l && ({ ...l, hair: { ...(l.hair || {}), color: look.hair?.color || l.hair?.color } });   // bộ đã lưu, ảnh cũ, hoàn tác: giữ màu tóc hiện tại
+let curlPick = null, curlDo = null;
+const CURL_MS = 4600, CURL_SWAP = 0.58;   // dài cảnh, lúc tóc đổi màu (phần của cảnh)
+function curlChair() {
+  if (!isOpen(clock.t.min)) { toast(pick(tr("chairT"))); react("happy"); return; }
+  if (onShift) { toast(tr("hdShift")); react("curious"); return; }
+  curlPick = null; openCurl();
+}
+function openCurl() {
+  const price = HAIR_DYE_PRICE, cur = look.hair.color, want = curlPick || cur, same = want === cur, poor = coins < price;
+  const h = itemOf(`hair/${look.hair.id}`), setHair = !!h?.hairColor;
+  sheet(`<div class="ttl px">${tr("hdT")}</div>
+    <div class="fhead"><p>${pick(tr("hdP"))}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
+    <div class="dye-top"><div class="pic"><canvas id="curlCv"></canvas></div><div>
+      <p class="slot">${tr("hdNow")}</p><div class="sw"><button style="background:${cur};pointer-events:none" aria-pressed="true" tabindex="-1"></button></div>
+      ${setHair ? `<p class="rule">${tr("hdSetNote")}</p>` : ""}
+    </div></div>
+    <p class="slot">${tr("hdPick")}</p>${swatches(HAIRPAL, want, "hc")}
+    <div class="row"><button class="pink" data-hpay ${same || poor ? "disabled" : ""}>${same ? tr("dySame") : poor ? needMore(price - coins) : tr("hdPay", { p: price })}</button><button data-close>${tr("leave")}</button></div>`, "curl");
+  // xem trước: tóc Limited thì vẽ thử bằng tóc dài thường cho thấy màu (tóc set giữ màu riêng)
+  const prev = { ...look, hair: { id: setHair ? "long" : look.hair.id, color: want } };
+  toCanvas(drawLina(prev), $("curlCv"));
+  const c = $("sheetCard");
+  c.querySelectorAll("[data-hc]").forEach((b) => b.onclick = () => { curlPick = b.dataset.hc; sfx("tap"); openCurl(); });
+  c.querySelector("[data-close]").onclick = closeSheet;
+  c.querySelector("[data-hpay]").onclick = () => {
+    if (same || coins < price) return;
+    coins -= price; ledger("dye"); showCoins(); sfx("coin"); persist();
+    closeSheet(); curlStart(want);
+  };
+}
+function curlStart(to) {
+  closeAllPanels();
+  const lk0 = { ...look, expr: { eyes: "normal", mouth: "smile", brows: "normal", extras: [] } };
+  const lk1 = { ...look, hair: { ...look.hair, color: to }, expr: { eyes: "smile", mouth: "grin", brows: "normal", extras: ["blush"] } };
+  curlDo = { t0: performance.now(), to, swapped: false,
+    a: seatedPic("curl|" + JSON.stringify(lk0), lk0), b: seatedPic("curl|" + JSON.stringify(lk1), lk1) };
+  lina.to = lina.x; lina.then = null; clock.hold("curl"); $("hint").hidden = true;
+  sfx("dryer");
+  setTimeout(() => sfx("dryer"), 1500);
+  setTimeout(() => { if (curlDo) { curlDo.swapped = true; sfx("sparkle"); } }, CURL_MS * CURL_SWAP);
+  setTimeout(() => {
+    look = { ...look, hair: { ...look.hair, color: to } }; history = []; $("undo").disabled = true; persist();
+    playScene("hdDone" + Math.floor(Math.random() * 3), () => {
+      curlDo = null; clock.release("curl"); react("excited", 3000); toast(tr("hdDoneT"));
+    });
+  }, CURL_MS);
+}
+// cảnh làm tóc, vẽ trong salon: tối nhẹ cả tiệm, chỗ ghế sáng; chị Suri đứng sau ghế, Lina ngồi, lược chải lên xuống
+const CURL_CX = 281, CURL_SEAT = B - 150 + 106;   // giữa ghế hồng, mặt nệm (station ở x 212, đáy B - 150)
+function drawCurl(now, L) {
+  const k = Math.min(1, (now - curlDo.t0) / CURL_MS);
+  rg.fillStyle = "rgba(40,24,60,.42)"; rg.fillRect(0, 0, RW, RH);
+  const lx = 206 - cam, lw = 150;   // vùng đèn quanh ghế: vẽ lại lớp nền cho sáng
+  rg.drawImage(L.back, 206, 0, lw, RH, lx, 0, lw, RH);
+  rg.fillStyle = "rgba(255,236,190,.12)"; rg.fillRect(lx, 0, lw, RH);
+  const o = ownerSprite("salon"); drawPerson(o.c, o.foot, CURL_CX + 22, now, 500);   // chị Suri đứng sau ghế, lệch phải
+  const s = curlDo.swapped ? curlDo.b : curlDo.a, x = Math.round(CURL_CX - cam - W / 2), y = CURL_SEAT - s.seat;
+  rg.drawImage(s.c, x, y);
+  // lược: chải từ đỉnh đầu xuống vai, bên phải đầu Lina
+  const hx = Math.round(CURL_CX - cam + 14), top = y + 18, len = 34, ph = (now / 420) % 2, yy = Math.round(top + (ph < 1 ? ph : 2 - ph) * len);
+  rg.fillStyle = "#5a2a40"; rg.fillRect(hx - 1, yy - 1, 18, 6); rg.fillRect(hx, yy + 5, 15, 4);
+  rg.fillStyle = "#ff8fab"; rg.fillRect(hx, yy, 16, 4); rg.fillStyle = "#ffc2d1"; rg.fillRect(hx, yy, 16, 1);
+  rg.fillStyle = "#fff6ea"; for (let i = 0; i < 8; i++) rg.fillRect(hx + 1 + i * 2, yy + 4, 1, 4);
+  // gió máy sấy: mấy vạch trắng bay ngang trên đầu
+  rg.fillStyle = "#ffffff";
+  for (let i = 0; i < 4; i++) { const t2 = ((now / 260) + i * 0.27) % 1, gx = Math.round(CURL_CX - cam + 34 - t2 * 30), gy = y + 6 + i * 7; rg.fillRect(gx, gy, 6, 1); rg.fillRect(gx + 2, gy + 1, 3, 1); }
+  // đổi màu: chùm lấp lánh quanh đầu một lúc
+  const sw = (k - CURL_SWAP) / 0.18;
+  if (sw > 0 && sw < 1) {
+    const r = 10 + sw * 18;
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + sw, px = Math.round(CURL_CX - cam + Math.cos(a) * r), py = Math.round(y + 22 + Math.sin(a) * r * 0.8);
+      rg.fillStyle = i % 2 ? "#fff6c8" : curlDo.to; rg.fillRect(px - 1, py, 3, 1); rg.fillRect(px, py - 1, 1, 3); }
+  }
+}
 // giá vẽ "PATTERN OF THE DAY": bản vẽ món rất hiếm của Wren (khác bảng ghim phòng may)
 function openWrenPlan() {
   const day = clock.t.day, bought = sew.wPlanDay === day, code = bought ? null : wrenPlan(day, sew, owned, CATALOG), it = code && itemOf(code);
@@ -6864,7 +6953,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get money() { return money; }, set money(v) { money = cleanMoney(v); }, ledger, debtMorning, knockDoor, showBill, get coinsSeen() { return coinsSeen; }, get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, openDye, get stock() { return stock; }, set stock(v) { stock = v; }, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { get money() { return money; }, set money(v) { money = cleanMoney(v); }, ledger, debtMorning, knockDoor, showBill, get coinsSeen() { return coinsSeen; }, get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, openDye, curlChair, openCurl, get curlDo() { return curlDo; }, get stock() { return stock; }, set stock(v) { stock = v; }, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

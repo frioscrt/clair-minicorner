@@ -116,7 +116,8 @@ const galaDeco = pixelItem({ pal: PAL, key: KEY, parts: [
   ] } },
 ] });
 export const hair = {
-  galaWaves: { name: "Lantern tide waves", ...SET, tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
+  // tóc Limited luôn vẽ màu riêng của set, không theo màu tóc Lina. Màu TẠM nâu hạt dẻ theo tờ 39, chờ Clair cho màu.
+  galaWaves: { name: "Lantern tide waves", ...SET, hairColor: "#a86a3e", tags: tag("super", ["fantasy", "elegant"], ["party", "wedding"]),
     ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(GALA_BANGS), deco: (cv) => galaDeco.draw(cv) },
 };
 
