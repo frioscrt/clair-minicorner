@@ -68,12 +68,18 @@ W0 = 36 - SX
 pad(sk, W0)
 # bỏ hàng trống cuối
 while sk and not any(sk[-1]): sk.pop()
+# đầm liền (Clair 10/12): bỏ cạp váy 4 hàng đầu để thân áo chảy liền xuống chân váy; bỏ hàng gấu lưa thưa cuối (tạo khe hở trên tầng bèo)
+sk = sk[4:]; SY += 4
+while sk and sum(1 for v in sk[-1] if v) < 8: sk.pop()
 # chữ thập vàng giữa thân váy (cột 34-35, soi gương ra 36-37)
 cx = 35 - SX
 for dy, dx in [(9, 0), (10, 0), (11, -1), (11, 0), (12, 0), (13, 0), (14, 0)]:
     put(sk, cx + dx, dy, ('gold', 3 if dx == 0 else 4))
 put(sk, cx - 1, 11, ('gold', 4)); put(sk, cx - 2, 11, ('gold', 2))
 sk = edge(sk)
+# hàng đầu chân váy nối thẳng vào thân áo: không kẻ viền ngang ở eo
+xs = [x for x, v in enumerate(sk[0]) if v]
+for x in xs[1:]: sk[0][x] = sk[1][x] if x < len(sk[1]) and sk[1][x] else ('noir', 2)
 # tầng váy lót (gộp từ món Petticoat của tờ): 2 hàng bèo kem nhô dưới gấu, hàng cuối răng cưa
 for k in range(2):
     row = [None] * W0
@@ -120,13 +126,13 @@ TOP = (25, 56, [
   "  abBWxXXwR",
   "  abBbWxwXw",
   "   abBbWwxX",
-  "   abBbbaWx",
-  "   abBBbaWx",
-  "   abBBbaWX",
-  "   abBBbaWx",
-  "   abbBbaWX",
-  "   aabbbaWx",
-  "    aaaaaWW",
+  "  aabBbbaWx",
+  "  aabBBbaWx",
+  "  aabBBbaWX",
+  "  aabBBbaWx",
+  "  aabbBbaWX",
+  "  aabbbbaWx",
+  "  aabbbbaWx",
 ])
 # tay áo: vai phồng đen mận, ống bó, bèo kem loe ở cổ tay có viền đỏ (dựng theo xương tay ARM0: vai 28,54 · khuỷu 22.5,71 · cổ tay 21,86)
 def sleeve():
@@ -334,7 +340,7 @@ fams = [f for f in CH if any(KEY[c].startswith(f) for c in used)]
 o = ['// Set gacha ĐẶC BIỆT "Gothic Rose" (tờ 75: tham-khao/lo-trinh/75-set-gothic-rose.jpg). Không phải 8 set thường niên.',
 '// Chân váy, áo choàng, băng đô hoa qua dây chuyền thiet-ke/pixel-hoa/ rồi chỉnh tay; còn lại vẽ tay từng điểm ảnh (do/pixel.js).',
 '// Dựng lại bằng thiet-ke/pixel-hoa/thu-gothic/dung.py (file này do máy ghi, sửa tay thì sửa cả ở đó).',
-'// Clair chốt 10/12: bỏ váy lót (gộp thành tầng bèo dưới chân váy) → 11 món + tóc; găng ngắn nằm ở ô Vòng tay (ô Khác đã có ô che); tóc bạc.',
+'// Clair chốt 10/12: bỏ váy lót (gộp thành tầng bèo dưới chân váy) → áo + chân váy gộp thành đầm liền (Clair 10/12) → 10 món + tóc; găng ngắn nằm ở ô Vòng tay (ô Khác đã có ô che); tóc bạc.',
 'import { pixelItem } from "../pixel.js";', 'import { tag } from "../../the.js";',
 'import { hair as HAIR, wavyFront } from "../toc.js";', '',
 '// 0 viền · 1 bóng đậm · 2 bóng · 3 gốc · 4 sáng · 5 lóa', 'const PAL = {']
@@ -374,8 +380,8 @@ def itm(slot, id, name, rar, st, th, extra, parts, recolor=None):
 SL = []
 def slot(name, lines): SL.append(('export const %s = {' % name, lines))
 slot('headband', itm('headband', 'grRoseHeaddress', 'Gothic rose headdress', 'super', ['elegant'], ['party', 'halloween'], '{}', [part('body', 'hat', G['head'])]))
-slot('top', itm('top', 'grBlouse', 'Rose bow blouse', 'super', ['elegant', 'cute'], ['party', 'date'], '{}', [part('body', 'top', TOP), part('arm', 'sleeve', SLEEVE, False)]))
-slot('skirt', itm('skirt', 'grSkirt', 'Tiered rose lolita skirt', 'super', ['elegant', 'cute'], ['party', 'halloween'], '{}', [part('body', 'skirt', G['skirt'])]))
+# Clair 10/12: áo + chân váy rời nhìn kì, gộp thành một đầm liền (ô Váy liền): thân áo, tay áo, chân váy chung một món
+slot('dress', itm('dress', 'grDress', 'Gothic rose lolita dress', 'super', ['elegant', 'cute'], ['party', 'halloween'], '{}', [part('body', 'dress', TOP), part('body', 'dress', G['skirt']), part('arm', 'sleeve', SLEEVE, False)]))
 slot('back', itm('back', 'grCapelet', 'Rose lace capelet', 'super', ['elegant'], ['party', 'halloween'], '{}', [part('body', 'cape', G['cape'])]))
 slot('necklace', itm('necklace', 'grCross', 'Ruby cross necklace', 'rare', ['elegant'], ['party', 'date'], '{}', [part('body', 'necklace', NECK)]))
 slot('earrings', itm('earrings', 'grCrossDrops', 'Gold cross drops', 'rare', ['elegant'], ['party', 'date'], '{}', [part('body', 'earrings', EAR)]))

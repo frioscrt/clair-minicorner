@@ -1,7 +1,7 @@
 // Set gacha ĐẶC BIỆT "Gothic Rose" (tờ 75: tham-khao/lo-trinh/75-set-gothic-rose.jpg). Không phải 8 set thường niên.
 // Chân váy, áo choàng, băng đô hoa qua dây chuyền thiet-ke/pixel-hoa/ rồi chỉnh tay; còn lại vẽ tay từng điểm ảnh (do/pixel.js).
 // Dựng lại bằng thiet-ke/pixel-hoa/thu-gothic/dung.py (file này do máy ghi, sửa tay thì sửa cả ở đó).
-// Clair chốt 10/12: bỏ váy lót (gộp thành tầng bèo dưới chân váy) → 11 món + tóc; găng ngắn nằm ở ô Vòng tay (ô Khác đã có ô che); tóc bạc.
+// Clair chốt 10/12: bỏ váy lót (gộp thành tầng bèo dưới chân váy) → áo + chân váy gộp thành đầm liền (Clair 10/12) → 10 món + tóc; găng ngắn nằm ở ô Vòng tay (ô Khác đã có ô che); tóc bạc.
 import { pixelItem } from "../pixel.js";
 import { tag } from "../../the.js";
 import { hair as HAIR, wavyFront } from "../toc.js";
@@ -110,9 +110,9 @@ export const headband = {
   ] }),
 };
 
-export const top = {
-  grBlouse: item("Rose bow blouse", "super", ["elegant", "cute"], ["party", "date"], {}, { parts: [
-    { mode: "body", group: "top", grid: { at: [25, 56], mirror: true, rows: [
+export const dress = {
+  grDress: item("Gothic rose lolita dress", "super", ["elegant", "cute"], ["party", "halloween"], {}, { parts: [
+    { mode: "body", group: "dress", grid: { at: [25, 56], mirror: true, rows: [
       "        KKK",
       "      KKlLo",
       "    aKklLLO",
@@ -126,13 +126,50 @@ export const top = {
       "  abBWxXXwR",
       "  abBbWxwXw",
       "   abBbWwxX",
-      "   abBbbaWx",
-      "   abBBbaWx",
-      "   abBBbaWX",
-      "   abBBbaWx",
-      "   abbBbaWX",
-      "   aabbbaWx",
-      "    aaaaaWW",
+      "  aabBbbaWx",
+      "  aabBBbaWx",
+      "  aabBBbaWX",
+      "  aabBBbaWx",
+      "  aabbBbaWX",
+      "  aabbbbaWx",
+      "  aabbbbaWx",
+    ] } },
+    { mode: "body", group: "dress", grid: { at: [14, 76], mirror: true, rows: [
+      "              AccBxBbb",
+      "             AbccBxBbb",
+      "             AcccbxcBc",
+      "            AccccTwbcc",
+      "          WAwCcccycBcc",
+      "         WccyxBBYccBcc",
+      "        WbxwccBBycccxy",
+      "       WYyxwwYYxwcccyx",
+      "       WxywwYxyYccccbc",
+      "       WBYywyyywBccBTG",
+      "       WBbyxbywBTBaclG",
+      "      WbwbwwBYYTTTYgjG",
+      "      WxwbwBBlTLlLTTaG",
+      "     WxxwxxwTLYlLocabG",
+      "    WYxwxYxwTTcalbBBbG",
+      "    WYywYxxwxxBbbccBbb",
+      "    WbyyYxxxwbcBBccbll",
+      "    AbbyYyxxwbcccccBBT",
+      "    ABbbyYxxBccccccBBb",
+      "   ABccBbwyxbcccCccccb",
+      "  AccccbBBabBcccccBccB",
+      "  ACcccBcBBBccTcccBccc",
+      "  ACccBccccBcxyTwxbccc",
+      "  AccccccccbyxxxYyyyxT",
+      "   ABccLcCBxyxxyywcxYx",
+      "    AcccccByyyyxwTTayy",
+      "   AcTTBccBBbxwxTTlTwy",
+      "   RTTTcccBYYCBlTllTlx",
+      "  KClTTTbBTTTTTlTlLTLT",
+      "  KolTLTTTTTlTlllLLTLl",
+      "  KcLllClLTllCTTLLLbTl",
+      "   KalcKblLllcKKoOcKKo",
+      "    KAK KKKKRK  KAK  K",
+      " KLlLLlLLlLLlLLlLLlLLl",
+      "  kK kK kK kK kK kK kK",
     ] } },
     { mode: "arm", group: "sleeve", grid: { at: [12, 57], rows: [
       "              ABA",
@@ -166,53 +203,6 @@ export const top = {
       "    KoLLLLLLLlkK",
       "   KoLLLLLLLLlkK",
       "   KK KK KK KK K",
-    ] } },
-  ] }),
-};
-
-export const skirt = {
-  grSkirt: item("Tiered rose lolita skirt", "super", ["elegant", "cute"], ["party", "halloween"], {}, { parts: [
-    { mode: "body", group: "skirt", grid: { at: [14, 72], mirror: true, rows: [
-      "                 W  WW",
-      "                AbWWbb",
-      "                Axyyxx",
-      "               AbBwxyx",
-      "              AacbbbBb",
-      "             AbccBxBbb",
-      "             AcccbxcBc",
-      "            AccccTwbcc",
-      "          WAwCcccycBcc",
-      "         WccyxBBYccBcG",
-      "        WbxwccBBycccxG",
-      "       WYyxwwYYxwccgjG",
-      "       WxywwYxyYccccbG",
-      "       WBYywyyywBccBTG",
-      "       WBbyxbywBTBaclG",
-      "      WbwbwwBYYTTTYlLl",
-      "      WxwbwBBlTLlLTTal",
-      "     WxxwxxwTLYlLocaba",
-      "    WYxwxYxwTTcalbBBbb",
-      "    WYywYxxwxxBbbccBbb",
-      "    WbyyYxxxwbcBBccbll",
-      "    AbbyYyxxwbcccccBBT",
-      "    ABbbyYxxBccccccBBb",
-      "   ABccBbwyxbcccCccccb",
-      "  AccccbBBabBcccccBccB",
-      "  ACcccBcBBBccTcccBccc",
-      "  ACccBccccBcxyTwxbccc",
-      "  AccccccccbyxxxYyyyxT",
-      "   ABccLcCBxyxxyywcxYx",
-      "    AcccccByyyyxwTTayy",
-      "   AcTTBccBBbxwxTTlTwy",
-      "   RTTTcccBYYCBlTllTlx",
-      "  KClTTTbBTTTTTlTlLTLT",
-      "  KolTLTTTTTlTlllLLTLl",
-      "  KcLllClLTllCTTLLLbTl",
-      "   KalcKblLllcKKoOcKKo",
-      "    KAK KKoLTK  KaK  K",
-      "          KKK    K",
-      " KLlLLlLLlLLlLLlLLlLLl",
-      "  kK kK kK kK kK kK kK",
     ] } },
   ] }),
 };
