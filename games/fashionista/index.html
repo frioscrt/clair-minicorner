@@ -546,7 +546,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   background-image:repeating-linear-gradient(#0000 0 23px,rgba(90,58,74,.05) 23px 24px)}
 @keyframes billIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
 .bill .b-hd{text-align:center;border-bottom:2px dashed #b9a6ae;padding-bottom:8px;margin-bottom:4px}
-.bill .b-hd b{display:block;font-size:25px;letter-spacing:1px}.bill .b-hd span{color:#8a6476;font-size:18px}
+.bill .b-hd b{display:block;font-size:25px;letter-spacing:1px}.bill .b-lv{display:block;color:#a8909c;font-size:15px}.bill .b-hd span{color:#8a6476;font-size:18px}
 .bill .b-sec{margin:9px 0 1px;font-size:17px;color:#8a6476;letter-spacing:1px;text-transform:uppercase}
 .bill .b-row{display:flex;gap:6px;align-items:baseline}.bill .b-row.muted{color:#a8909c}
 .bill .b-row i{flex:1;border-bottom:2px dotted #d4c3ca;min-width:10px}.bill .b-row b{font-weight:400}.bill small{font-size:15px;color:#8a6476}
@@ -833,7 +833,7 @@ import { STATS, statSum } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
 import { drawAppTile } from "./song/icon-app.js";
-import { defaultMoney, cleanMoney, logCoins, markSew, payNight, billDay, isLate, dunToday, sentDun, begUntil, clearDebt, quipKind } from "./song/sinh-hoat.js";   // 10/12 chi phí sinh hoạt + hoá đơn tối
+import { defaultMoney, cleanMoney, logCoins, markSew, payNight, billDay, isLate, dunToday, sentDun, begUntil, clearDebt, quipKind, giftBlocked } from "./song/sinh-hoat.js";   // 10/12 chi phí sinh hoạt + hoá đơn tối
 import "./song/chu-sinh-hoat.js";
 import { JOBS, jobById, jobOfOwner, jobAtPlace, jobPoints, byServed, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
 import { statIcon } from "./icon-chi-so.js";
@@ -3747,7 +3747,7 @@ const sleepWhere = () => (house.bought && ["house", "sewing", "gallery"].include
 const sg2 = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 function payBill(late) {
   ledger();   // dồn phần xu đổi chưa ghi vào sổ
-  const r = payNight(money, coins, clock.t, { where: sleepWhere(), bought: !!house.bought, late });
+  const r = payNight(money, coins, clock.t, { where: sleepWhere(), bought: !!house.bought, late, lv: myLv() });
   money = r.m; coins = r.coins; coinsSeen = coins; showCoins(); persist();
   return r.bill;
 }
@@ -3757,7 +3757,7 @@ function billHtml(b) {
   const why = (l) => l.k !== "elec" ? "" : [b.late && tr("billLate"), b.sew && tr("billSew")].filter(Boolean).join(", ");
   const life = b.lines.map((l) => row(tr("billLine")[l.k] + (why(l) ? ` <small>(${why(l)})</small>` : ""), -l.n, "minus")).join("");
   const Q = tr("billQuip")[quipKind(b)], q = Q[b.day % Q.length];
-  return `<div class="bill"><div class="b-hd"><b>${tr("billShop")}</b><span>${tr("billT")} · ${tr("billDay", { n: b.day })} · ${tr("billWhere")[b.where]}</span></div>
+  return `<div class="bill"><div class="b-hd"><b>${tr("billShop")}</b><span>${tr("billT")} · ${tr("billDay", { n: b.day })} · ${tr("billWhere")[b.where]}</span>${b.lv > 1 ? `<span class="b-lv">${tr("billLv", { n: b.lv })}</span>` : ""}</div>
     <div class="b-sec">${tr("billIn")}</div>${side(b.inc || {}, 1)}
     <div class="b-sec">${tr("billOut")}</div>${side(b.out || {}, -1)}
     <div class="b-sec">${tr("billLife")}</div>${life}
@@ -3858,7 +3858,8 @@ function wakeUp(fresh) {
   if (lastDay(bag, clock.t.day)) setTimeout(() => toast(tr("bagWarn")), 3200);
   if (house.bought && dryingToday(garden, clock.t.day)) setTimeout(() => toast(tr("gDryMorning")), 4200);   // L.7: luống sắp héo   // L.3: món trong túi hết hạn hôm nay
   { const bd = birthdaysOn(clock.t.day).find((id) => heartsOf(friends[id]) >= LIKES_AT); if (bd) setTimeout(() => toast(tr("bdMorning", { name: npcById(bd).name })), 5200); }   // L.6: sinh nhật bạn đã thân từ 3 tim
-  if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
+  if (fresh && giftBlocked(money, coins)) setTimeout(() => toast(tr("giftDebt")), 1400);   // 10/12 (2C): đang nợ thì mất quà sáng
+  else if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
 }
 
 // lời chào buổi sáng: ngày lễ > mùa mới > chào thường

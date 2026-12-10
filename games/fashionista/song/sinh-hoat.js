@@ -13,6 +13,10 @@ export const RATES = {
   home: { elec: 5, late: 4, sew: 3, water: 3 },    // căn hộ: điện nước 8–15/ngày
   house: { elec: 9, late: 5, sew: 4, water: 6 },   // Maple House: nhà to, điện nước 15–24/ngày (không còn tiền thuê)
 };
+// 10/12 (Clair chọn 3C): phí tăng theo cấp (nhà thuê đắt dần, ăn sang hơn). Hệ số nhân mọi khoản ở RATES, số TẠM.
+//   Cấp 1 ≈ 45 xu/ngày ở căn hộ → cấp 6 ≈ 300 xu/ngày (khoảng 10–15% thu nhập người chơi đều tay theo máy chạy thử).
+export const LV_MULT = [1, 1.4, 2.2, 3.4, 5, 7];
+export const multOf = (lv) => LV_MULT[Math.max(1, Math.min(LV_MULT.length, Math.floor(+lv) || 1)) - 1];
 export const LATE_AT = 23 * 60;     // thức quá 23:00 thì tốn thêm điện
 export const RENT_DAY = 6;          // weekday 6 = Chủ nhật (song/lich.js: 0 = thứ Hai)
 
@@ -48,20 +52,20 @@ export const markSew = (m, day) => ({ ...roll(m, day), sew: 1 });
 const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 
 // hoá đơn sinh hoạt của một đêm. where: "home" (căn hộ) | "house" (Maple House); bought: đã có Maple House chưa
-export function nightBill({ day, where, late, sew, bought }) {
-  const R = where === "house" ? RATES.house : RATES.home;
-  const rent = !bought && dateOf(day).weekday === RENT_DAY ? RATES.rent : 0;
-  const elec = R.elec + (late ? R.late : 0) + (sew ? R.sew : 0), water = R.water, food = RATES.food;
+export function nightBill({ day, where, late, sew, bought, lv = 1 }) {
+  const R = where === "house" ? RATES.house : RATES.home, k = multOf(lv), x = (n) => Math.round(n * k);
+  const rent = !bought && dateOf(day).weekday === RENT_DAY ? x(RATES.rent) : 0;
+  const elec = x(R.elec + (late ? R.late : 0) + (sew ? R.sew : 0)), water = x(R.water), food = x(RATES.food);
   const lines = [rent && { k: "rent", n: rent }, { k: "elec", n: elec }, { k: "water", n: water }, { k: "food", n: food }].filter(Boolean);
-  return { lines, total: lines.reduce((a, l) => a + l.n, 0), where: where === "house" ? "house" : "home" };
+  return { lines, total: lines.reduce((a, l) => a + l.n, 0), where: where === "house" ? "house" : "home", lv: Math.max(1, Math.floor(+lv) || 1) };
 }
 
 // đi ngủ: trừ hoá đơn một lần cho ngày hoá đơn. Đã trả đêm đó (tải lại giữa chừng, ngủ hai lần) thì không trừ nữa, trả lại tờ cũ.
 // Trả { m, coins, bill } — bill gồm cả sổ thu chi để vẽ tờ biên lai.
-export function payNight(m, coins, t, { where, bought, late } = {}) {
+export function payNight(m, coins, t, { where, bought, late, lv } = {}) {
   const day = billDay(t), s = roll(m, day);
   if (s.billed >= day && s.last && s.last.day === day) return { m: s, coins, bill: s.last, again: true };
-  const nb = nightBill({ day, where, late: late ?? isLate(t), sew: s.sew, bought });
+  const nb = nightBill({ day, where, late: late ?? isLate(t), sew: s.sew, bought, lv });
   const after = coins - nb.total;
   const bill = { day, ...nb, inc: s.inc, out: s.out, part: s.part === day ? 1 : 0, earned: sum(s.inc), spent: sum(s.out), before: coins, left: after };
   let debt = s.debt;
@@ -83,6 +87,8 @@ export function dunToday(m, day, landlord) {
   const knock = landlord && d >= 5 && !(m.beg && day <= m.beg);
   return { days: d, msg: due ? due.n : 0, knock };
 }
+// 10/12 (Clair chọn 2C): còn nợ thì sáng không có quà
+export const giftBlocked = (m, coins) => coins < 0 && !!m.debt;
 export const sentDun = (m, n) => ({ ...m, dun: Math.max(m.dun, n) });
 // xin khất: ngày cuối được hoãn
 export const begUntil = (m, day) => ({ ...m, beg: day + (m.begs ? BEG_DAYS_2 : BEG_DAYS), begs: m.begs + 1 });

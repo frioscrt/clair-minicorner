@@ -187,7 +187,7 @@ export function run(P, seed = 1) {
     }
     // 10/12: tiền sinh hoạt tối nay (ăn, điện nước, tối Chủ nhật tiền nhà nếu chưa có Maple House), để riêng trước khi tiêu.
     //   Giả định: ngủ trước 23:00, 1/3 số ngày có may đồ.
-    if (process.env.SINH !== "0") S("sinh hoạt", nightBill({ day: d, where: house ? "house" : "home", bought: house, late: false, sew: d % 3 === 0 }).total);
+    if (process.env.SINH !== "0") S("sinh hoạt", nightBill({ day: d, where: house ? "house" : "home", bought: house, late: false, sew: d % 3 === 0, lv }).total);
     // nhà rồi nội thất rồi quần áo (rẻ trước)
     if (!house && coins >= HOUSE_PRICE) { S("nhà", HOUSE_PRICE); house = true; doneDay.house = d; }
     while (house && furn < furnList.length && coins >= furnList[furn]) { S("nội thất", furnList[furn]); furn++; }

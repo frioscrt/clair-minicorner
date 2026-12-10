@@ -12,7 +12,7 @@ const en = {
   billCat: { work: "Shifts", photo: "Photo shoots", runway: "Runway & stage", quest: "Quests & story", gift: "Gifts", favor: "Favours", garden: "Garden", shop: "Clothes & shoes", gacha: "Gacha", food: "Café & snacks", home: "House & furniture", sew: "Sewing", other: "Other" },
   billLine: { rent: "Rent (week)", elec: "Electricity", water: "Water", food: "Meals" },
   billWhere: { home: "Apartment", house: "Maple House" }, billLate: "late night", billSew: "sewing",
-  billDebt: "Debt: {n} coins", billOk: "Sleep", billAgain: "(already paid tonight)",
+  billLv: "Living standard: level {n}", giftDebt: "No morning gift while you're in debt 🥲", billDebt: "Debt: {n} coins", billOk: "Sleep", billAgain: "(already paid tonight)",
   billQuip: {
     rent: ["Another week of volunteering for my landlord 🥲", "Rent day. My wallet just left the chat."],
     debt: ["Did I gift a hairdryer to a monastery in my past life?", "Negative coins. Very fashion. Very broke."],
@@ -56,7 +56,7 @@ const vi = {
   billCat: { work: "Ca làm thêm", photo: "Chụp ảnh", runway: "Runway, sân khấu", quest: "Nhiệm vụ, truyện", gift: "Quà", favor: "Nhờ mua giùm", garden: "Vườn", shop: "Quần áo, giày", gacha: "Gacha", food: "Cà phê, đồ ăn", home: "Nhà, nội thất", sew: "May đồ", other: "Khác" },
   billLine: { rent: "Tiền nhà (tuần)", elec: "Điện", water: "Nước", food: "Ăn uống" },
   billWhere: { home: "Căn hộ", house: "Maple House" }, billLate: "thức khuya", billSew: "may đồ",
-  billDebt: "Đang nợ: {n} xu", billOk: "Đi ngủ", billAgain: "(đêm nay đã trả rồi)",
+  billLv: "Mức sống: cấp {n}", giftDebt: "Đang nợ nên sáng nay không có quà 🥲", billDebt: "Đang nợ: {n} xu", billOk: "Đi ngủ", billAgain: "(đêm nay đã trả rồi)",
   billQuip: {
     rent: ["Lại một tuần đi làm từ thiện cho chủ nhà 🥲", "Tới công chuyện rồi. Ngày đóng tiền nhà."],
     debt: ["Chắc kiếp trước tặng máy sấy tóc cho chùa.", "Cạn phước thật rồi."],

@@ -79,6 +79,16 @@ eq("ván chưa có sổ thì không ghi money", "money" in makeSave({}, [], { da
 eq("câu: nợ > tiền nhà", M.quipKind({ left: -5, lines: [{ k: "rent" }], where: "home" }), "debt");
 eq("câu: tối tiền nhà", M.quipKind({ left: 5, lines: [{ k: "rent" }], where: "home" }), "rent");
 
+// phí theo cấp (3C)
+eq("cấp 1 như cũ", nb({ day: mon, lv: 1 }).total, 23);
+eq("phí tăng dần theo cấp", [1, 2, 3, 4, 5, 6].map((lv) => nb({ day: mon, lv }).total).every((v, i, a) => !i || v > a[i - 1]), true);
+eq("cấp 6 tiền nhà 980/tuần", nb({ day: sun, lv: 6 }).lines.find((l) => l.k === "rent").n, 980);
+eq("cấp lạ (0, 99) không vỡ", [nb({ day: mon, lv: 0 }).total, nb({ day: mon, lv: 99 }).total], [23, nb({ day: mon, lv: 6 }).total]);
+eq("payNight dùng cấp", M.payNight(M.defaultMoney(mon), 500, { day: mon, min: 21 * 60 }, { where: "home", lv: 3 }).bill.total, nb({ day: mon, lv: 3 }).total);
+// nợ thì mất quà sáng (2C)
+eq("đang nợ: không có quà", M.giftBlocked({ debt: 3 }, -10), true);
+eq("không nợ: có quà", [M.giftBlocked({ debt: 0 }, 10), M.giftBlocked({ debt: 0 }, 0)], [false, false]);
+
 // ca cố ý sai: máy kiểm phải bắt được
 eq("CỐ Ý SAI: ngày thường cũng có tiền nhà", nb({ day: mon }).lines.some((l) => l.k === "rent"), true, true);
 
