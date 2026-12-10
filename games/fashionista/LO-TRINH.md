@@ -153,7 +153,7 @@ Dẫn vào Port Lumi Fashion Week (đã có, PR #133): trận cuối với 5 ng�
 
 Làm xen vào lúc nào cũng được sau Chapter 1. Banner gacha set đi cùng sự kiện, nên 8.2 cần 8.1 (Chapter 5) và 7.1 xong trước.
 
-- [ ] 6.1 **(10/12 đã dựng, nhánh `claude/kind-franklin-iysomr`, chờ Clair chơi thử; xem dòng đầu mục Đang treo ở `VIEC-TREO.md`)** Tab Thành tựu trong Trang cá nhân, khoảng 40 thành tựu chia 5 nhóm: Sưu tập (đủ bộ, đủ style, đủ ô), Thời trang (thắng đối thủ, sao chụp ảnh, đêm diễn), Cuộc sống (Maple House, thử hết thực đơn, trang trí), Bạn bè (thân thiết NPC), Làm thêm (cấp việc từng tiệm).
+- [ ] 6.1 **(10/12 đã dựng, đã gộp vào `main` (PR 236), chờ Clair chơi thử; xem dòng đầu mục Đang treo ở `VIEC-TREO.md`)** Tab Thành tựu trong Trang cá nhân, khoảng 40 thành tựu chia 5 nhóm: Sưu tập (đủ bộ, đủ style, đủ ô), Thời trang (thắng đối thủ, sao chụp ảnh, đêm diễn), Cuộc sống (Maple House, thử hết thực đơn, trang trí), Bạn bè (thân thiết NPC), Làm thêm (cấp việc từng tiệm).
 - [ ] 6.2 **(10/12 đã dựng cùng 6.1)** Thưởng + danh hiệu: chọn một danh hiệu hiện dưới tên Lina ở Trang cá nhân và trên bài Innex.
 - [ ] 7.1 **(09/12 đã dựng khung + Halloween, chờ Clair chơi thử; xem dòng đầu mục Đang treo ở `VIEC-TREO.md`)** Khung sự kiện theo lịch trong game: sự kiện kéo dài 3–4 ngày, banner trên Innex, nhiệm vụ sự kiện riêng. **Làm tiếp sau Chương 6 (Clair chọn 09/12).** Chốt: 4 sự kiện lễ, mỗi cái 3 ngày; banner set lễ trên máy Lumi Capsule; khoảng 25 vé mỗi sự kiện; phiên đầu làm khung + Halloween; banner cắt từ tờ ref set. Chi tiết ở `VIEC-TREO.md`, mục Phương án đã chốt.
 - [ ] 7.2 **(09/12 Halloween đã làm, chờ chơi thử)** Sự kiện đầu tiên gắn vào một lễ đã có trên lịch (ví dụ Halloween: Runway đề hoá trang, đòi món Dreamy).
