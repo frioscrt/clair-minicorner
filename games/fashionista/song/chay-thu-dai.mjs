@@ -9,7 +9,7 @@
 // Chỗ phải đoán (ghi rõ để Clair biết số nào là giả định): xem GIA_DINH bên dưới.
 import { CATALOG } from "../kho.js";
 import { isLimited, priceOf } from "./cua-hang.js";
-import { LEVELS, levelOf, trendsFor, GAIN } from "./mang.js";
+import { LEVELS, levelOf, trendsFor, GAIN, POST_EXP, POST_MAX_ITEMS } from "./mang.js";
 import { DAILY, pickDaily, STREAK, BIG_GIFT, MAIN } from "./nhiem-vu.js";
 import { JOBS, wageOf, jobLevel, FANS_BASE, FANS_LV } from "./lam-them.js";
 import { ALL_RIVALS, defaultDuels, finishDuel, isRivalOpen, judgeLook, rivalScore, RIVAL_MAX } from "./thi.js";
@@ -26,7 +26,7 @@ import { FW_LV, weekRivals, fwScore, ROUND_COINS, ROUND_FANS, PRIZE_COINS, PRIZE
 import { sellsIn } from "./tiem.js";
 
 const DAYS = Math.max(14, +process.argv[2] || 90);
-const MAX_MON = +process.argv[3] || 99;   // bộ đăng bài mặc tối đa bao nhiêu món (99 = không giới hạn, như game hiện giờ)
+const MAX_MON = +process.argv[3] || POST_MAX_ITEMS;   // điểm bộ đăng bài tính tối đa bao nhiêu món (luật game: POST_MAX_ITEMS)
 
 // ---------- giả định (không có trong luật game, Claude đặt) ----------
 const GIA_DINH = {
@@ -42,7 +42,7 @@ const GIA_DINH = {
 // ---------- người chơi ----------
 // steady: ngày nào cũng làm đủ (đăng bài, 4 việc ngày, chụp Kai, 1 ca, 1 trận Runway, đêm diễn, Fashion Week)
 // light: chơi nhẹ (đăng bài, 4 việc ngày, chụp Kai; ca và Runway cách ngày; không đi đêm diễn)
-const PROFILES = {
+export const PROFILES = {
   steady: { name: "Đều tay", shift: () => true, duel: () => true, show: true, fw: true },
   light: { name: "Nhẹ tay", shift: (d) => d % 2 === 0, duel: (d) => d % 2 === 1, show: false, fw: true },
 };
@@ -68,7 +68,7 @@ function bestLook(owned, scoreOf) {
 const lookPts = (look) => Object.entries(look).map(([k, v]) => sumS(BY.get(`${k}/${v.id}`) || {})).sort((a, b) => b - a).slice(0, MAX_MON).reduce((a, b) => a + b, 0);
 
 // ---------- chạy ----------
-function run(P, seed = 1) {
+export function run(P, seed = 1) {
   let R = seed;
   const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
   let coins = 0, fans = 0, lv = 1;
@@ -102,7 +102,7 @@ function run(P, seed = 1) {
     const pts = lookPts(bestLook(owned, sumS)), q = 0.5 + pts / 30;
     let tf = 1; if (rnd() < GIA_DINH.trendHit) { const ts = trendsFor(d), tr = ts[Math.floor(rnd() * ts.length)]; tf = (1 + tr.heat * 0.2) * (tr.age === 0 ? 2 : 1); }
     const luck = 0.85 + rnd() * 0.3, fr = 0.6 + 0.4 * GIA_DINH.fresh;
-    const post = Math.round((30 + 0.6 * (process.env.SPLIT && fans > +process.env.SPLIT ? Math.pow(+process.env.SPLIT, 0.8) * Math.pow(fans / +process.env.SPLIT, +process.env.MU) : Math.pow(fans, process.env.SPLIT ? 0.8 : +process.env.MU || 0.8))) * q * tf * fr * luck);
+    const post = Math.round((30 + 0.6 * (process.env.SPLIT && fans > +process.env.SPLIT ? Math.pow(+process.env.SPLIT, POST_EXP) * Math.pow(fans / +process.env.SPLIT, +process.env.MU) : Math.pow(fans, process.env.SPLIT ? POST_EXP : +process.env.MU || POST_EXP))) * q * tf * fr * luck);
     F(post, "đăng bài");
     // chụp với Kai
     const st = GIA_DINH.shootStars(d); E("chụp Kai", STAR_COINS[st]); F(GAIN.shoot[st], "chụp Kai");
@@ -202,11 +202,12 @@ function run(P, seed = 1) {
   return { rows, lvDay, earn, spend, doneDay, achPool, fan, limOwned: [...owned].filter((c) => isLimited(BY.get(c) || {})).length, pearlLeft: rows[rows.length - 1].pearlLeft };
 }
 
-// ---------- in ----------
+// ---------- in (chỉ khi chạy thẳng file này) ----------
+const MAIN_RUN = process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop());
 const fmt = (n) => Math.round(n).toLocaleString("vi-VN");
-for (const key of Object.keys(PROFILES)) {
+if (MAIN_RUN) for (const key of Object.keys(PROFILES)) {
   const P = PROFILES[key], R = run(P);
-  console.log(`\n===== Người chơi ${P.name}, ${DAYS} ngày game (1 năm = 28 ngày), bộ đăng bài ${MAX_MON === 99 ? "mặc hết ô" : "tối đa " + MAX_MON + " món"} =====`);
+  console.log(`\n===== Người chơi ${P.name}, ${DAYS} ngày game (1 năm = 28 ngày), bộ đăng bài tính tối đa ${MAX_MON} món =====`);
   console.log("Lên cấp:", Object.entries(R.lvDay).filter(([n]) => n > 1).map(([n, d]) => `cấp ${n} (${LEVELS[n - 1].min.toLocaleString("vi-VN")}) ngày ${d}`).join(" · "));
   console.log("Ngày | Cấp | Xu đang có | Xu +/ngày | Follower | +/ngày | Món có | Điểm bộ | Nhà | Nội thất | Còn ở tiệm (xu)");
   for (const r of R.rows) if (r.d <= 7 || r.d % 7 === 0 || process.env.ALL) console.log([r.d, r.lv, fmt(r.coins), (r.dc >= 0 ? "+" : "") + fmt(r.dc), fmt(r.fans), "+" + fmt(r.df), r.owned, r.pts, r.house ? "có" : "chưa", r.furn + "/30", fmt(r.buyLeft)].join(" | "));
