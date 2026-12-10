@@ -1,0 +1,91 @@
+// Kiểm bằng máy luật nhuộm + số lượng món (song/nhuom.js): node games/fashionista/song/kiem-nhuom.mjs
+// Có hai ca cố ý sai ở cuối: máy kiểm phải bắt được.
+import * as N from "./nhuom.js";
+import { CATALOG } from "../kho.js";
+import { STATS, statSum } from "../chi-so.js";
+
+let ok = 0, bad = 0, caught = 0;
+function eq(name, got, want, mustFail = false) {
+  const g = JSON.stringify(got), w = JSON.stringify(want), pass = g === w;
+  if (mustFail) { if (!pass) caught++; else console.log("  MÁY KIỂM HỎNG: ca cố ý sai lại đúng:", name); return; }
+  if (pass) ok++; else { bad++; console.log("  SAI:", name, "\n    ra  ", g, "\n    cần ", w); }
+}
+const byCode = Object.fromEntries(CATALOG.map((i) => [i.code, i]));
+const boots = byCode["shoes/combat"], witch = byCode["dress/witchDress"];
+
+// bảng màu
+eq("20 màu, mã không trùng, hex không trùng", [N.DYES.length, new Set(N.DYES.map((d) => d.k)).size, new Set(N.DYES.map((d) => d.hex)).size], [20, 20, 20]);
+eq("chia nhóm Sweet 6 · Chic 7 · Cool 7", STATS.map((s) => N.DYES.filter((d) => d.stat === s).length), [6, 7, 7]);
+
+// loại món
+const kinds = {}; for (const it of CATALOG) kinds[N.dyeKind(it)] = (kinds[N.dyeKind(it)] || 0) + 1;
+eq("tóc và set Limited không nhuộm 20 màu", CATALOG.filter((i) => N.dyeKind(i) !== "normal").every((i) => N.dyesFor(i).length === 0), true);
+eq("có đủ ba loại món (tóc, Limited, thường)", ["hair", "limited", "normal"].every((k) => kinds[k] > 0), true);
+eq("đồ thường nào cũng có màu gốc", CATALOG.filter((i) => N.dyeKind(i) === "normal").every((i) => i.colors.length > 0), true);
+
+// màu nhuộm của từng món thường
+const normal = CATALOG.filter((i) => N.dyeKind(i) === "normal");
+const wrong = { count: [], allStats: [], near: [] };
+for (const it of normal) {
+  const ds = N.dyesFor(it);
+  if (ds.length !== N.DYE_COUNT[it.rarity]) wrong.count.push(it.code);
+  if (!STATS.every((s) => ds.some((k) => N.DYE[k].stat === s))) wrong.allStats.push(it.code);
+  if (ds.some((k) => N.colorDist(N.DYE[k].hex, it.colors[0]) < N.NEAR)) wrong.near.push(it.code);
+}
+eq("đúng 3 / 4 / 5 màu theo độ hiếm", wrong.count, []);
+eq("món nào cũng có đủ màu của ba chỉ số", wrong.allStats, []);
+eq("không màu nào giống màu gốc", wrong.near, []);
+eq("bốt đen không có màu Đen", N.dyesFor(boots).includes("black"), false);
+eq("gọi lại vẫn ra đúng mấy màu đó", normal.every((i) => JSON.stringify(N.dyesFor(i)) === JSON.stringify(N.dyesFor({ ...i }))), true);
+eq("các món không cùng một bộ màu", new Set(normal.map((i) => N.dyesFor(i).join())).size > 50, true);
+
+// chỉ số sau khi nhuộm (cách A)
+eq("Combat boots 3 Cool → Hồng pastel: 2 Cool + 1 Sweet", N.dyedStats(boots, "pastelPink"), { sweet: 1, chic: 0, cool: 2 });
+eq("Witch dress 6 Chic → Đen: 3 Chic + 3 Cool", N.dyedStats(witch, "black"), { sweet: 0, chic: 3, cool: 3 });
+eq("nhuộm cùng phe thì giữ nguyên tổng, dồn về phe đó", N.dyedStats(boots, "orange"), { sweet: 0, chic: 0, cool: 3 });
+eq("màu gốc (null) giữ chỉ số gốc", N.dyedStats(boots, null), boots.stats);
+let sumBad = [], colorBad = [];
+for (const it of normal) for (const d of N.dyesFor(it)) {
+  const st = N.dyedStats(it, d), tot = statSum(it.stats);
+  if (statSum(st) !== tot) sumBad.push(it.code + "/" + d);
+  if (st[N.DYE[d].stat] < Math.floor(tot / 2)) colorBad.push(it.code + "/" + d);
+}
+eq("mọi món, mọi màu: tổng điểm không đổi", sumBad, []);
+eq("mọi món, mọi màu: phe của màu có ít nhất nửa số điểm", colorBad, []);
+
+// tên + giá
+eq("tên tiếng Việt / tiếng Anh", [N.dyeName("Combat boots", "black"), N.dyeName("Combat boots", "black", "en"), N.dyeName("Combat boots", null)], ["Combat boots (Đen)", "Combat boots (Black)", "Combat boots"]);
+const limitedItem = CATALOG.find((i) => N.dyeKind(i) === "limited"), hairItem = CATALOG.find((i) => i.slot === "hair");
+eq("giá tạm: thường 40, hiếm 120, Limited 300, tóc 80", [N.dyePrice(boots), N.dyePrice(witch), N.dyePrice(limitedItem), N.dyePrice(hairItem)], [40, 120, 300, 80]);
+
+// số lượng món
+let s = N.stockFromOwned(["shoes/combat", "dress/witchDress"]);
+eq("ván cũ: mỗi món đã có = 1 cái màu gốc", [N.countOf(s, "shoes/combat"), s["shoes/combat"][0]], [1, { d: null, sub: null }]);
+const d0 = N.dyesFor(boots)[0];
+let one = N.dyeCopy(s, boots, 0, d0, ["#ffffff"]);
+eq("có 1 cái mà nhuộm: cái đó đổi màu, mất màu gốc", one["shoes/combat"], [{ d: d0, sub: ["#ffffff"] }]);
+eq("nhuộm không sửa stock cũ", s["shoes/combat"][0].d, null);
+s = N.addCopy(s, "shoes/combat");
+eq("tiệm bán lại: số +1", N.countOf(s, "shoes/combat"), 2);
+let two = N.dyeCopy(s, boots, 1, d0);
+eq("có 2 cái: nhuộm 1, giữ 1 màu gốc", two["shoes/combat"].map((c) => c.d), [null, d0]);
+eq("nhuộm lại về màu gốc được", N.dyeCopy(two, boots, 1, null)["shoes/combat"].map((c) => c.d), [null, null]);
+eq("màu không có trong danh sách của món: chặn", N.dyeCopy(s, boots, 0, "black"), null);
+eq("cái thứ 3 không có: chặn", N.dyeCopy(s, boots, 2, d0), null);
+eq("màu phụ hỏng: chặn", N.dyeCopy(s, boots, 0, d0, ["đỏ"]), null);
+eq("Limited không nhuộm 20 màu: chặn", N.dyeCopy(N.stockFromOwned([limitedItem.code]), limitedItem, 0, "black"), null);
+eq("danh sách mã đã có (cho chỗ cũ)", N.ownedOf(two), ["dress/witchDress", "shoes/combat"]);
+
+// đọc từ ván lưu
+const raw = { "shoes/combat": [{ d: d0, sub: ["#000000"] }, { d: "black", sub: "x" }, null], "khong/co": [{ d: null }], "dress/witchDress": [] };
+eq("ván lưu hỏng: bỏ mã lạ, màu lạ thành gốc, bỏ cái rỗng", N.cleanStock(raw, (c) => byCode[c]),
+  { "shoes/combat": [{ d: d0, sub: ["#000000"] }, { d: null, sub: null }] });
+eq("ván lưu không phải object: rỗng", N.cleanStock("abc", (c) => byCode[c]), {});
+
+// ca cố ý sai: máy kiểm phải bắt được
+eq("CỐ Ý SAI: bốt nhuộm hồng mà vẫn 3 Cool", N.dyedStats(boots, "pastelPink"), { sweet: 0, chic: 0, cool: 3 }, true);
+eq("CỐ Ý SAI: có 2 cái nhuộm 1 mà mất màu gốc", two["shoes/combat"].map((c) => c.d), [d0, d0], true);
+
+console.log(`Nhuộm: đúng ${ok}, sai ${bad}, ca cố ý sai bắt được ${caught}/2`);
+console.log(`  món thường ${kinds.normal}, set Limited ${kinds.limited}, tóc ${kinds.hair}`);
+if (bad || caught !== 2) process.exit(1);
