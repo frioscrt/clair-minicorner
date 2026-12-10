@@ -161,8 +161,8 @@ Làm xen vào lúc nào cũng được sau Chapter 1. Banner gacha set đi cùng
 - [ ] 7.4 Sự kiện quay lại năm sau, kèm vài món mới.
 - [ ] 8.2 Banner set sự kiện (Đợt 7) trên cùng máy, chỉ mở khi có sự kiện. **(09/12 banner Midnight Candy đã có trên máy Lumi Capsule; còn 3 lễ kia.)**
 - [ ] 8.3 Mảnh từ món trùng + bảng đổi mảnh.
-- [ ] 5.6 Gắn món vào thành tựu (Đợt 6, ví dụ "thử hết thực đơn").
-- [ ] L.10 **Kệ kỷ niệm trong phòng trưng bày** (sau 6.1): cúp mỗi đối thủ đã thắng, cúp vô địch Fashion Week, bìa LUMI khi Lina thắng, bảng thành tựu; 3 ma-nơ-canh chọn được look bất kỳ trong tủ look (thay vì 3 look đầu). Cần một tờ ChatGPT. Không kéo thả đồ.
+- [x] 5.6 Gắn món vào thành tựu (Đợt 6, ví dụ "thử hết thực đơn"). 10/12: đã có trong bản thành tựu (món hiếm, bản vẽ, món kỷ niệm).
+- [ ] L.10 **(10/12 Clair chốt: nối dài hành lang, làm đủ, chờ tờ 74; xem `VIEC-TREO.md` mục Phương án đã chốt)** **Kệ kỷ niệm trong phòng trưng bày** (sau 6.1): cúp mỗi đối thủ đã thắng, cúp vô địch Fashion Week, bìa LUMI khi Lina thắng, bảng thành tựu; 3 ma-nơ-canh chọn được look bất kỳ trong tủ look (thay vì 3 look đầu). Cần một tờ ChatGPT. Không kéo thả đồ.
 - [ ] Thêm thẻ chuyện đời thường các nhóm quan hệ, tiền bạc, thị trấn (tiệm nghỉ một ngày, lễ hội nhỏ…), rải theo chapter, mỗi lần vài thẻ. Claude nháp, Clair duyệt.
 - [ ] 7.3 kèm: 1–2 trong 8 set giới hạn là **set chỉ may mới có** (cần bản vẽ từ sự kiện hoặc thành tựu, thêm mã vào `SEW_LIMITED`).
 
