@@ -167,10 +167,12 @@ export function layerOf(k, it) {
   return LAYER[k] ?? 45;
 }
 
-const cols = (it, sel) => (it.colors || []).map((d, i) => (sel && sel.colors && sel.colors[i]) || d);
+// sel.p: cái này là bản song song của set Limited (bảng màu ALT của set, nhuộm đồ PR 4)
+const cols = (it, sel) => { const c = (it.colors || []).map((d, i) => (sel && sel.colors && sel.colors[i]) || d); if (sel && sel.p) c.alt = true; return c; };
 
 // màu tóc khi vẽ: tóc Limited có màu riêng của set (hairColor), còn lại là màu tóc của Lina (nhuộm ở Lumi Curl)
-export const hairHex = (it, lk) => (it && it.hairColor) || lk.hair.color;
+// bản song song (lk.hair.p) dùng hairAlt của set
+export const hairHex = (it, lk) => (it && it.hairColor && ((lk.hair && lk.hair.p && it.hairAlt) || it.hairColor)) || lk.hair.color;
 // vẽ riêng một món (không người), cùng khung W×H với Lina: icon món trong máy gacha. Tóc lấy màu tóc của look.
 export function drawItem(slot, id, look = DEFAULT_LOOK) {
   const lk = { ...DEFAULT_LOOK, ...look }, it = item(slot, id); if (!it) return null;
@@ -178,7 +180,7 @@ export function drawItem(slot, id, look = DEFAULT_LOOK) {
   const ctx = { hair, hairColor: hc, hairMask: null, skin: lk.skin }, cv = canvas();
   const c = cols(it, lk[slot] && lk[slot].id === id ? lk[slot] : null);
   EXPR = null; TUCK = true;
-  if (slot === "hair") { const h2 = hairHex(it, lk); it.back(cv, h2); it.front(cv, h2, [], { skin: lk.skin, ex: null }); if (it.deco) it.deco(cv); }
+  if (slot === "hair") { const h2 = hairHex(it, lk); it.back(cv, h2); it.front(cv, h2, [], { skin: lk.skin, ex: null }); if (it.deco) it.deco(cv, !!(lk.hair && lk.hair.p)); }
   else {
     if (it.back) it.back(cv, c, ctx);
     if (it.overHairBack) it.overHairBack(cv, c, ctx);
@@ -241,7 +243,7 @@ function drawRaw(look) {
   ctx.hairMask = union(...cv.pieces.filter((p) => p.group === "hair").map((p) => p.m));
   // 5. đồ trên tóc, mũ sau cùng; khuyên tai đè lên lọn mai
   if (worn("tie")) wear("tie");
-  else if (hair.deco) hair.deco(cv);
+  else if (hair.deco) hair.deco(cv, !!(lk.hair && lk.hair.p));
   else if (hair.tiesOnTop) for (const [x, y] of hair.ties) paint(cv, ellipse(mask(), x, y, 2, 2), hc, { R: 1.5, bias: -0.35, group: "tieH" });
   wear("headband"); if (glTop) wear("glasses"); wear("clip"); wear("bow"); wear("hat"); wear("earrings");
   for (const k of ["other", "bag"]) { const w = worn(k); if (w && w[0].afterHair) w[0].afterHair(cv, w[1], ctx); }   // cán ô cầm trước tóc

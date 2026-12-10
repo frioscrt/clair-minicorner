@@ -61,10 +61,11 @@ export function pixelItem(def) {
   const parts = def.parts.map((p) => ({ ...p, px: parse(p.grid, def.key) }));
   const recolor = def.recolor || [];
   const colors = recolor.map((f) => def.pal[f][3]);
+  // bản song song của set Limited (nhuộm đồ PR 4): def.alt = { họ: [6 màu] } thay họ màu gốc khi cols.alt (ô mặc có p: 1)
   const ramps = (cols) => {
-    const r = {};
-    for (const f in def.pal) r[f] = def.pal[f].map(hex);
-    recolor.forEach((f, i) => { if (cols && cols[i] && cols[i] !== colors[i]) r[f] = ramp(cols[i]); });
+    const r = {}, alt = cols && cols.alt && def.alt;
+    for (const f in def.pal) r[f] = ((alt && alt[f]) || def.pal[f]).map(hex);
+    if (!alt) recolor.forEach((f, i) => { if (cols && cols[i] && cols[i] !== colors[i]) r[f] = ramp(cols[i]); });
     return r;
   };
   // gom điểm ảnh (chỉ số màn hình -> [họ, sắc]) thành mảnh, mỗi họ màu một mảnh
