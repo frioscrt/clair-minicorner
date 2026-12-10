@@ -23,22 +23,22 @@ const en = {
   dyBuyMore: "Buy another · {p}",
   // nhuộm tóc ở Lumi Curl (10/12)
   hdT: "Lumi Curl · Hair colour",
-  hdP: ["Suri: \"Sit down, sweetie. What colour are we feeling today?\"", "Suri: \"New colour, new main character. Pick one.\""],   // TẠM
+  hdP: ["Suri: \"Sit down, sweetie. What colour are we feeling today?\"", "Suri: \"New colour, new main character. Pick one.\""],
   hdNow: "Your hair now",
   hdPick: "New colour",
   hdPay: "Dye · {p} coins",
-  hdSetNote: "Your Limited hairstyle keeps its own colour. The new colour shows on your other hairstyles.",   // TẠM
-  hdShift: "On shift! Customers first, your hair later.",   // TẠM
-  hdHint: "Want a new hair colour? Suri dyes hair at Lumi Curl (tap the styling chair).",   // TẠM
-  hdSetHair: "This Limited hairstyle has its own colour.",   // TẠM
+  hdSetNote: "Your Limited hairstyle keeps its own colour. The new colour shows on your other hairstyles.",
+  hdShift: "On shift! Customers first, your hair later.",
+  hdHint: "Want a new hair colour? Suri dyes hair at Lumi Curl (tap the styling chair).",
+  hdSetHair: "This Limited hairstyle has its own colour.",
   hdDoneT: "New hair colour!",
 };
 const vi = {
-  wrLabel: "Wren's Dye House. Chạm kệ vải hoặc quầy để mua vải, thùng nhuộm để nhuộm đồ, giá vẽ để xem bản vẽ hôm nay.",   // TẠM
-  hintWren: "Kệ vải, quầy: mua vải · Thùng nhuộm: nhuộm đồ · Giá vẽ: bản vẽ hôm nay.",   // TẠM
+  wrLabel: "Wren's Dye House. Chạm kệ vải hoặc quầy để mua vải, thùng nhuộm để nhuộm đồ, giá vẽ để xem bản vẽ hôm nay.",
+  hintWren: "Kệ vải, quầy: mua vải · Thùng nhuộm: nhuộm đồ · Giá vẽ: bản vẽ hôm nay.",
   dyT: "Nhuộm đồ",
-  dyP: "Chọn một món trong tủ. Wren nhuộm màu chính mới; màu đổi thì chỉ số đổi theo.",   // TẠM
-  dyNone: "Chưa có món nào Wren nhuộm được. Set Limited và tóc không nhuộm ở đây.",   // TẠM
+  dyP: "Chọn một món trong tủ. Wren nhuộm màu chính mới; màu đổi thì chỉ số đổi theo.",
+  dyNone: "Chưa có món nào Wren nhuộm được. Set Limited và tóc không nhuộm ở đây.",
   dyWhich: "Nhuộm cái nào?",
   dyMain: "Màu chính",
   dyOrig: "Màu gốc",
@@ -48,24 +48,24 @@ const vi = {
   dyBack: "Món khác",
   dyDone: "Xong! {name}",
   dyCopies: "Trong tủ ({n} cái)",
-  dyHint: "Muốn màu khác? Mang qua sạp Wren ở Vintage Market nhuộm nha.",   // TẠM
-  dyHintLater: "Sau này sẽ nhuộm được đồ sang màu mới…",   // TẠM
+  dyHint: "Muốn màu khác? Mang qua sạp Wren ở Vintage Market nhuộm nha.",
+  dyHintLater: "Sau này sẽ nhuộm được đồ sang màu mới…",
   dyHave: "Đang có {n}",
   dyBuyMore: "Mua thêm · {p}",
   // nhuộm tóc ở Lumi Curl (10/12)
   hdT: "Lumi Curl · Nhuộm tóc",
-  hdP: ["Chị Suri: \"Ngồi đi em. Hôm nay mình lên màu gì nè?\"", "Chị Suri: \"Đổi màu tóc là đổi vận. Chọn đi em.\""],   // TẠM
+  hdP: ["Chị Suri: \"Ngồi đi em. Hôm nay mình lên màu gì nè?\"", "Chị Suri: \"Đổi màu tóc là đổi vận. Chọn đi em.\""],
   hdNow: "Màu tóc bây giờ",
   hdPick: "Màu mới",
   hdPay: "Nhuộm · {p} xu",
-  hdSetNote: "Tóc Limited giữ màu riêng của set. Màu mới hiện ở các kiểu tóc khác.",   // TẠM
-  hdShift: "Đang làm ca! Khách trước, tóc mình tính sau.",   // TẠM
-  hdHint: "Muốn đổi màu tóc? Ghé Lumi Curl, chạm ghế làm tóc để chị Suri nhuộm nha.",   // TẠM
-  hdSetHair: "Tóc Limited này có màu riêng của set.",   // TẠM
+  hdSetNote: "Tóc Limited giữ màu riêng của set. Màu mới hiện ở các kiểu tóc khác.",
+  hdShift: "Đang làm ca! Khách trước, tóc mình tính sau.",
+  hdHint: "Muốn đổi màu tóc? Ghé Lumi Curl, chạm ghế làm tóc để chị Suri nhuộm nha.",
+  hdSetHair: "Tóc Limited này có màu riêng của set.",
   hdDoneT: "Tóc mới lên màu rồi!",
 };
 
-// cảnh xong nhuộm tóc: chị Suri một câu, Lina một câu (chọn ngẫu nhiên một trong ba). TẠM, chờ Clair duyệt.
+// cảnh xong nhuộm tóc: chị Suri một câu, Lina một câu (chọn ngẫu nhiên một trong ba). Clair duyệt 10/12.
 const sceneEn = {
   hdDone0: [["suri", "Done! Look in the mirror. Tell me that's not a whole new girl."], ["lina", "Who is she?? Oh wait, it's me."]],
   hdDone1: [["suri", "Colour's set. Don't wash it for two days, promise?"], ["lina", "Promise! I'm not touching it. Not even the wind can touch it."]],
