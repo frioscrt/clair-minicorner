@@ -6,6 +6,7 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 
 ## Đang treo
 
+- [ ] **10/12: Thành tựu + danh hiệu (6.1, 6.2), Clair chốt danh sách 10/12, phiên sau làm.** Danh sách 40 cái ở `LO-TRINH.md` Phần 4 mục "Đợt 6. Thành tựu" (khối "Danh sách chốt 10/12"). Cách làm: luật thuần một file riêng trong `song/` + máy kiểm có ca cố ý sai; tab Thành tựu trong Trang cá nhân; chọn danh hiệu hiện dưới tên Lina ở Trang cá nhân và trên bài Innex. Đầu phiên soát game đang đếm gì (số bài, số ca, số hoa, lượt gacha, chuỗi thua…), thiếu thì thêm bộ đếm vào ván lưu. Xong việc này thì mở tiếp: thành tựu tặng bản vẽ cho phòng may (dòng 06/12 bên dưới), 5.6, kệ kỷ niệm L.10.
 - [ ] **09/12: Khung sự kiện + Halloween (7.1, 7.2, 8.2 phần Halloween), nhánh `claude/zen-bardeen-m14sp6`, chờ Clair chơi thử.** Làm theo 4A. Hai chỗ Claude tự chọn (bản chốt dặn "chọn lúc làm rồi báo Clair"), Clair muốn đổi thì nói:
   - **Lễ ở giữa 3 ngày:** Halloween chạy thu 6 · thu 7 (lễ) · đông 1. Tết năm đầu chỉ còn 2 ngày (ván bắt đầu đúng ngày Tết); thêm Tết thì xem lại.
   - **Vé dùng chung Vé Viên Nang** của máy thường (không vẽ vé mới). Vé thừa sau sự kiện vẫn quay máy thường được.
@@ -335,6 +336,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 10/12 · **Chốt danh sách thành tựu (Clair chọn hướng A sau Chương 6).** Clair duyệt cả 40 cái + Q1–Q4 (danh hiệu giữ tiếng Anh, thưởng theo bậc, bấm nhận trong tab, ván cũ tính được thì tính). Chưa đụng code. **Phiên sau:** dựng thành tựu theo dòng đầu mục Đang treo. Halloween vẫn chờ Clair chơi thử.
 - 09/12 · **Khung sự kiện + Halloween xong, chờ Clair chơi thử** (chi tiết ở mục Đang treo, dòng đầu). Cách thử nhanh: ván đã xong Chapter 1, ngủ tới thu 6 (ngày 20 của năm 1). Máy kiểm: `kiem-su-kien` 45 đúng; các máy khác như cũ (`kiem-gio` vẫn 1 ca Dreamy 85 món sai có sẵn).
 - 09/12 · **Chọn hướng sau Chương 6: Clair chọn B, sự kiện theo lịch + banner set lễ.** Phương án đã chốt ở mục "7.1–7.2 + 8.2" trong Phương án đã chốt. **Phiên sau:** dựng khung sự kiện + Halloween (4A), xong thì đưa Clair chơi thử. Hai hướng còn lại để sau: A thành tựu + danh hiệu (6.1, 6.2), C cân số chơi dài + Bella có tim + dọn Phần 2.
 - 09/12 · **C6.3 Phần 3 (Đoạn 7–9, hết Chương 6), Clair duyệt (luật vòng truyện bản nhẹ, câu TẠM ok hết), đã gộp vào `main`.** Chi tiết + chỗ lệch so với bản chốt (luật cấm đồ tiệm/nhãn/gacha chưa làm được, Bella chưa có tim/danh bạ) ở dòng C6.3 trong `LO-TRINH.md`. Kiểm: `kiem-chuyen` 253 đúng; các máy kiểm khác như `main`; Playwright chạy trọn ba nhánh A/B/C (thua rồi đấu lại, tới bảng Hết Chapter 6, giải sáng thứ Hai), không lỗi trang. Chưa thử máy thật. PR #232. Còn treo: Bella chưa có tim/danh bạ (dòng đầu Đang treo); nhạc mở đầu/cảnh kết Chương 6 (đang tạm "nha"/"dem"). **Phiên sau:** Chương 1–6 đã đủ chuỗi truyện; đọc `LO-TRINH.md` (Phần 2 còn dở, "Hệ thống chung" 6.1 thành tựu / 7.1 sự kiện…, Phần 5 cày dài) rồi đưa Clair 2–3 hướng làm tiếp để chọn.
