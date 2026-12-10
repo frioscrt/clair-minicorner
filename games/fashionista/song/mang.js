@@ -101,6 +101,9 @@ export function trendsFor(day) {
 // ---------- chấm bài ----------
 export const RAR_PTS = { common: 3, rare: 6, super: 9 };   // chỉ dùng khi món chưa có chỉ số
 export const HIT_MIN = 2;   // cần ít nhất 2 món đúng trend mới tính là bắt trend
+// 10/12 (Clair chọn A sau máy chạy thử chơi dài song/chay-thu-dai.mjs): mũ 0,8 → 0,7 để cấp 6 tới khoảng ngày 17–21 thay vì
+// ngày 10, follower sau cấp 6 không phình tới hàng tỉ; điểm bộ chỉ tính 8 món điểm cao nhất (trước đây mặc càng nhiều ô càng cao).
+export const POST_EXP = 0.7, POST_MAX_ITEMS = 8;
 const has = (it, t) => (t.kind === "style" ? it.styles : it.themes)?.includes(t.key);
 // món đang mặc (theo kho), bỏ ô trống
 export function wornItems(look, catalog) {
@@ -109,11 +112,11 @@ export function wornItems(look, catalog) {
   for (const k in look) { const v = look[k]; if (v && typeof v === "object" && v.id) { const it = by.get(`${k}/${v.id}`); if (it) out.push(it); } }
   return out;
 }
-// điểm bài = chất lượng bộ × hợp trend × độ mới. follower mới = (30 + 0,6 × follower^0,8) × điểm × may rủi ±15% theo ngày
+// điểm bài = chất lượng bộ × hợp trend × độ mới. follower mới = (30 + 0,6 × follower^POST_EXP) × điểm × may rủi ±15% theo ngày
 export function scorePost(social, day, look, catalog, trends = trendsFor(day)) {
   const items = wornItems(look, catalog);
   // chất lượng = tổng chỉsố các món (phiên 3.2: 🌸+💎+⚡, thường 2–4 · hiếm 5–7 · rất hiếm 8–10); món chưa có chỉ số thì theo độ hiếm
-  const pts = items.reduce((s, it) => s + (it.stats ? it.stats.sweet + it.stats.chic + it.stats.cool : RAR_PTS[it.rarity] || 3), 0);
+  const pts = items.map((it) => (it.stats ? it.stats.sweet + it.stats.chic + it.stats.cool : RAR_PTS[it.rarity] || 3)).sort((a, b) => b - a).slice(0, POST_MAX_ITEMS).reduce((s, v) => s + v, 0);
   const quality = 0.5 + pts / 30;
   const hits = trends.map((t) => ({ ...t, n: items.filter((it) => has(it, t)).length }));
   let trendF = 1, best = null;
@@ -127,7 +130,7 @@ export function scorePost(social, day, look, catalog, trends = trendsFor(day)) {
   const fresh = 0.6 + 0.4 * freshAvg;
   const luck = 0.85 + rng(day * 9176 + 3)() * 0.3;
   const score = quality * trendF * fresh;
-  const gained = items.length ? Math.round((30 + 0.6 * Math.pow(social.followers, 0.8)) * score * luck) : 0;
+  const gained = items.length ? Math.round((30 + 0.6 * Math.pow(social.followers, POST_EXP)) * score * luck) : 0;
   const likes = Math.round(gained * 2.5 + social.followers * 0.12 * fresh);
   return { items: items.length, pts, quality, hits, best, trendF, fresh, freshAvg, score, gained, likes, comments: Math.round(likes * 0.06) };
 }

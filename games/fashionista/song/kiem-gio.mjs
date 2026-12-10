@@ -23,7 +23,7 @@ import { RIVALS, ZONE_RIVALS, ALL_RIVALS, ZONE_SLOTS, openRivals, JUDGES, rivalB
 import { STATS, STYLE_STAT, STYLE_FIX, splitStats, statsOf, lookStats } from "../chi-so.js";
 import { FABRICS, SEW_SLOTS, FAB_PRICE, RACK_MAX, PIECES, defaultSew, cleanSew, recipeOf, hoursOf, missing, canSew, patterns, isSewable, rackLeft, buyFabric, addFabric, shootFabric, duelFabric, sewItem, SEW_SPOTS, SEWW, PLAN_PRICE, needsPlan, planFor, buyPlan, winPlan, givePlan, giveKit, shootPlan, PLAN_TIERS, PLAN_PRICES } from "./may.js";
 import { ZONES, zoneAt, zoneOf, zoneOpen, MW, MH } from "./ban-do.js";
-import { LEVELS, levelOf, progress, ZONE_LEVEL, GAIN, defaultSocial, cleanSocial, addFollowers, trendsFor, scorePost, makePost, postedToday, commentsFor, short, TREND_STYLES, TREND_THEMES } from "./mang.js";
+import { POST_EXP, POST_MAX_ITEMS, LEVELS, levelOf, progress, ZONE_LEVEL, GAIN, defaultSocial, cleanSocial, addFollowers, trendsFor, scorePost, makePost, postedToday, commentsFor, short, TREND_STYLES, TREND_THEMES } from "./mang.js";
 import { SHOPS, shopStock, shopToday, sellsIn } from "./tiem.js";
 import { boutiqueStock, boutiqueToday, rackOf, rackItems, discountOn, priceIn, dig, rackOpen, payBasket, shelfSize, sellsHere, BOUTIQUE_SLOTS, RACKS, DISC_OFF, showSet, BT_SPOTS, BTW, BT_WALK } from "./tiem.js";
 import { mustSleep } from "./dong-ho.js";
@@ -497,6 +497,13 @@ const sHit = scorePost(so, 1, fitLook, CATALOG), sMiss = scorePost(so, 1, missLo
 eq("đăng bài: 3 món đúng trend ngày đầu thì bắt trend, ×2", [!!sHit.best, sHit.best && sHit.best.age, sHit.trendF >= 2], [true, 0, true]);
 eq("đăng bài: không món nào đúng trend thì không bắt", [sMiss.best, sMiss.trendF], [null, 1]);
 eq("đăng bài: bắt trend được nhiều follower hơn", sHit.gained > sMiss.gained, true);
+// 10/12: điểm bộ chỉ tính 8 món điểm cao nhất
+{
+  const many = {}; for (const c of CATALOG) if (!limitedC(c) && !many[c.slot]) many[c.slot] = { id: c.id };
+  const vals = Object.entries(many).map(([k, v]) => CATALOG.find((c) => c.code === `${k}/${v.id}`)).map((c) => c.stats.sweet + c.stats.chic + c.stats.cool).sort((a, b) => b - a);
+  const r = scorePost(so, 1, many, CATALOG);
+  eq("đăng bài: mặc hơn 8 món thì điểm bộ = 8 món cao nhất", [vals.length > POST_MAX_ITEMS, r.items, r.pts], [true, vals.length, vals.slice(0, POST_MAX_ITEMS).reduce((a, b) => a + b, 0)]);
+}
 const p1 = makePost(so, 1, fitLook, CATALOG, "street", "");
 eq("đăng bài: được, cộng follower, ghi ngày", [p1.ok, p1.social.followers === p1.res.gained && p1.res.gained > 0, p1.social.postDay, p1.social.posts.length], [true, true, 1, 1]);
 eq("đăng bài: mỗi ngày 1 bài", [makePost(p1.social, 1, fitLook, CATALOG).ok, postedToday(p1.social, 1), postedToday(p1.social, 2)], [false, true, false]);
@@ -506,20 +513,15 @@ eq("độ mới: sau 5 ngày lại mới hẳn", scorePost(p1.social, 6, fitLook
 eq("bình luận: 3 dòng, cố định theo ngày", [commentsFor(3, sHit, "vi").length, JSON.stringify(commentsFor(3, sHit)) === JSON.stringify(commentsFor(3, sHit))], [3, true]);
 eq("số gọn", [short(950), short(1234), short(15400)], ["950", "1.2k", "15k"]);
 eq("follower từ việc cũ", [GAIN.shoot, GAIN.duelWin[0], GAIN.duelWin[4], GAIN.heart[5], GAIN.heart[10]], [[0, 20, 50, 100], 100, 300, 50, 150]);
-// mô phỏng cân bằng: người chơi đều tay (đăng mỗi ngày, bắt trend nửa số ngày, chụp với Kai mỗi ngày ~2 sao)
-// thì mỗi cấp mất khoảng 4–6 ngày; cấp 6 trong khoảng ngày 20–30
+// mô phỏng cân bằng (10/12): dùng máy chạy thử chơi dài song/chay-thu-dai.mjs (đủ mọi nguồn follower: đăng bài, việc ngày,
+// Runway, chụp Kai, ca, nhiệm vụ chính, thành tựu). Clair chọn A: cấp 6 khoảng ngày 15–25, người nhẹ tay chậm hơn người đều tay.
 {
-  let f = 0, R = 1, at = {};
-  const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
-  for (let d = 1; d <= 60; d++) {
-    const q = 0.5 + Math.min(45, 18 + d * 0.6) / 30, ts = trendsFor(d);
-    let tf = 1; if (rnd() < 0.5) { const t = ts[Math.floor(rnd() * ts.length)]; tf = (1 + t.heat * 0.2) * (t.age === 0 ? 2 : 1); }
-    f += Math.round((30 + 0.6 * Math.pow(f, 0.8)) * q * tf * 0.9) + GAIN.shoot[2];
-    if (d <= 15 && d % 3 === 0) f += 150;
-    const lv = levelOf(f); if (!at[lv]) at[lv] = d;
-  }
-  eq("cân bằng: cấp 6 khoảng ngày 20–30", at[6] >= 20 && at[6] <= 30, true);
-  console.log("  mô phỏng người chơi đều tay, ngày lên cấp:", JSON.stringify(at));
+  const { run, PROFILES } = await import("./chay-thu-dai.mjs");
+  const a = run(PROFILES.steady).lvDay, b = run(PROFILES.light).lvDay;
+  eq("cân bằng: người đều tay lên cấp 6 khoảng ngày 15–25", a[6] >= 15 && a[6] <= 25, true);
+  eq("cân bằng: người nhẹ tay không nhanh hơn người đều tay", b[6] >= a[6], true);
+  eq("cân bằng: máy Pearl (cấp 4) mở trong 10 ngày đầu", a[4] <= 10, true);
+  console.log("  mô phỏng ngày lên cấp, đều tay:", JSON.stringify(a), "· nhẹ tay:", JSON.stringify(b));
 }
 // ván v12
 const s12 = makeSave(null, [], { day: 4, min: 600 }, { social: p1.social });
