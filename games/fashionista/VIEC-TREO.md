@@ -7,7 +7,7 @@ Clair nói "ghi lại" hay "để sau" thì thêm một dòng `- [ ]` vào mục
 ## Đang treo
 
 - [ ] **10/12 (Clair): 2 set Special Limited mới cho máy Pearl.** Chưa làm vào game.
-  - **Gothic Rose** (tờ 75 `tham-khao/lo-trinh/75-set-gothic-rose.jpg`), Clair chốt: bản song song chọn màu khác hẳn Noir Rouge (đen đỏ), gợi ý bản trắng hồng; bỏ món nào game không có ô (Petticoat gộp vào Skirt hoặc bỏ) → 11 món; giữ thánh giá (game không dành riêng cho bé); **tóc đổi thành bạc** (tránh gần tóc Gala tím đen).
+  - **Gothic Rose** (tờ 75 `tham-khao/lo-trinh/75-set-gothic-rose.jpg`), Clair chốt: bản song song chọn màu khác hẳn Noir Rouge (đen đỏ), gợi ý bản trắng hồng; bỏ món nào game không có ô (Petticoat gộp vào Skirt hoặc bỏ) → 11 món; giữ thánh giá; **tóc đổi thành bạc** (tránh gần tóc Gala tím đen).
   - **Void Sentinel**: bản tím (tờ `76-set-void-sentinel-ban-tim.jpg`) đụng màu Gala + Virtual → vẽ lại, prompt `thiet-ke/prompt-fashionista-to-76-void-sentinel.md` (3 màu A/B/C, Clair chọn; bỏ Belt, còn 11 món, giữ lưỡi hái). Chờ Clair gửi tờ mới.
 
 - [ ] **10/12 (Clair chốt): nhuộm đồ + số lượng món, kiểu Ngôi Sao Thời Trang.** Mục đích: chỗ tiêu xu dài hạn (máy chạy thử: hết đồ ở tiệm khoảng ngày 40–65 rồi xu dồn). Việc lớn, làm ở phiên riêng, chia vài PR. Game còn đang thử, chưa ai chơi ngoài Clair: **không cần giữ ván cũ, look đã lưu kệ nó**.

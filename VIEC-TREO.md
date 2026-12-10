@@ -35,7 +35,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
 - [ ] 06/12 · **Hướng dẫn chơi từng bước cho 7 game.** Bạn Clair chơi thử thấy vào chơi luôn khó hiểu. Clair chọn kiểu **"B kèm trang Cách chơi"** (ảnh mẫu: thư mục dự án `huong-dan/`):
   - Lần chơi đầu: một nhân vật của game nói ở khung dưới (mặt + tên + lời), ngón tay pixel chỉ đúng chỗ cần chạm, viền vàng quanh chỗ đó. Người chơi bấm thật từng bước, có nút Bỏ qua, xong thì không hiện lại. Trong lúc hướng dẫn game không phạt (khách không mất tim, không tính giờ…).
   - Menu có nút **Cách chơi**: trang 3–4 ô có hình, có nút "Chơi lại hướng dẫn".
-  - Lời: tiếng Việt đơn giản cho các bé, câu ngắn, có bản tiếng Anh nếu game có hai thứ tiếng.
+  - Lời: tiếng Việt đơn giản cho người chơi, câu ngắn, có bản tiếng Anh nếu game có hai thứ tiếng.
   - Bộ chung: `games/chung/huong-dan.js` (`guide.say`, `howTo`, `seen/markSeen/forget`, `sceneRect`; cách dùng ở đầu file). Game tự quyết bước nào nói gì theo việc người chơi đang làm. Mẫu lắp: Lumis Café (`runGuide`, `showHowTo` trong `index.html`).
   - Mỗi game một phiên:
     - [x] Lumis Café (Mira dẫn khách đầu tiên).
