@@ -11,6 +11,7 @@ import * as snow from "./snow-princess.js";
 import * as gala from "./lantern-tide-gala.js";
 import * as virtual from "./virtual-realm.js";
 import * as gothic from "./gothic-rose.js";
+import * as voidS from "./void-sentinel.js";
 import * as comfyMove from "./comfy-move.js";
 import * as portLumi from "./port-lumi.js";
 
@@ -28,6 +29,7 @@ export const SETS = [
   { id: "virtual", name: "Virtual Realm", kind: "special", event: null, ref: "tham-khao/lo-trinh/40-set-virtual-realm.jpg", mod: virtual },
   // 10/12: chỉ mới vẽ đồ, chưa có banner máy Pearl (Clair chốt: gắn máy ở phiên khác)
   { id: "gothic", name: "Gothic Rose", kind: "special", event: null, ref: "tham-khao/lo-trinh/75-set-gothic-rose.jpg", mod: gothic },
+  { id: "void", name: "Void Sentinel", kind: "special", event: null, ref: "tham-khao/lo-trinh/76-set-void-sentinel.jpg", mod: voidS },
 ];
 // { ô: { mã món: món } } của mọi set
 export const SET_ITEMS = {};
