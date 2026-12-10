@@ -218,6 +218,24 @@ export const NPCS = [
       { days: [5, 6], from: 20 * 60, to: 24 * 60, at: "stage", x: 1212, street: "neon" },
     ],
   },
+  // 10/12 (C6.3 điểm 8): Bella, It Girl của Port Lumi, thành bạn có tim sau Chương 6 (need "ch6"). Nhánh A, C quen ngay lúc chọn ở Đoạn 8;
+  // nhánh B quen khi gặp lại ở quảng trường (lần chạm đầu nói câu intro). Dáng giống đối thủ Bella (song/thi.js); bộ thu/đông, gu, lịch là TẠM.
+  // Thứ Hai–thứ Bảy: sáng chụp ảnh trước PHOTO WALL, chiều đứng dưới cổng hoa hồng. Chủ nhật ở hậu trường sàn diễn (không trên phố).
+  {
+    id: "bella", name: "Bella", likes: ["elegant", "vintage"], zone: "fweek",
+    base: { tall: "hi", skin: "#fff1e8", eye: "#8a4a7a", hair: { id: "bunLow", color: "#e9c27a" }, hat: { id: "fascinator", colors: ["#ffd6e2"] },
+      earrings: { id: "drop" }, necklace: { id: "pearl" }, bracelet: { id: "pearlB" } },
+    looks: {
+      spring: { dress: { id: "laceDress", colors: ["#fff6ea"] }, socks: { id: "laceCovers" }, shoes: { id: "ribbonHeels", colors: ["#fff6ea"] }, other: { id: "glovesShort", colors: ["#fff6ea"] } },
+      summer: { dress: { id: "laceDress", colors: ["#fff6ea"] }, socks: { id: "laceCovers" }, shoes: { id: "ribbonHeels", colors: ["#fff6ea"] }, other: { id: "glovesShort", colors: ["#fff6ea"] } },
+      autumn: { top: { id: "trench", colors: ["#f3e8dc"] }, skirt: { id: "pencil", colors: ["#c98aa0"] }, socks: { id: "sheerTights" }, shoes: { id: "pumps", colors: ["#fff6ea"] } },
+      winter: { top: { id: "woolcoat", colors: ["#fdfdff"] }, skirt: { id: "midiPleated", colors: ["#e9c9d6"] }, socks: { id: "sheerTights" }, shoes: { id: "kneeHigh", colors: ["#fff6ea"] }, other: { id: "glovesShort", colors: ["#fff6ea"] } },
+    },
+    schedule: [
+      { need: "ch6", days: [0, 1, 2, 3, 4, 5], from: 10 * 60, to: 13 * 60, at: "photo", x: 300, street: "fweek" },
+      { need: "ch6", days: [0, 1, 2, 3, 4, 5], from: 16 * 60, to: 19 * 60, at: "arch", x: 1218, street: "fweek" },
+    ],
+  },
 ];
 export const npcById = (id) => NPCS.find((n) => n.id === id) || null;
 
@@ -459,6 +477,28 @@ LINES.roxy = {
   again: { en: ["Back already? Wanna hear my new remix?", "You again! Best surprise of the night."], vi: ["Quay lại rồi hả? Nghe bản remix mới của tớ không?", "Lại là cậu! Bất ngờ vui nhất tối nay."] },
   m5: { en: ["I made a song with your name in it. It's called 'Lina, Lina, Neon'. Don't laugh."], vi: ["Tớ làm một bài có tên cậu trong đó. Tên là 'Lina, Lina, Neon'. Đừng cười."] },
   m10: { en: ["Psst. Some nights the stage throws a special show. Keep an eye on the TONIGHT sign!"], vi: ["Nói nhỏ nè. Có đêm sân khấu có show đặc biệt đó. Để ý tấm bảng TONIGHT nha!"] },
+};
+// 10/12: Bella (sau Chương 6). Nói chậm, lịch sự, không lóng, xưng tôi – cô như trong truyện. Câu TẠM, chờ Clair duyệt.
+// intro: chỉ nghe ở nhánh B (A, C đã quen từ Đoạn 8), là lần gặp lại sau trận chung kết.
+LINES.bella = {
+  intro: { en: ["Lina. I wondered when you'd walk past this wall.", "No hard feelings. Well. Some. Here, take my number anyway."], vi: ["Lina. Tôi cứ đoán xem bao giờ cô mới đi ngang bức tường này.", "Không giận đâu. À, giận chút. Nhưng số tôi đây, cầm lấy."] },
+  morning: { en: ["Morning light is honest. That's why I shoot here at ten.", "I've changed my gloves three times. The second pair was right."], vi: ["Nắng sáng không biết nói dối. Nên tôi chụp ở đây lúc mười giờ.", "Tôi đổi găng ba lần rồi. Đôi thứ hai mới đúng."] },
+  afternoon: { en: ["People stop under this arch to take photos. I stop to be in them.", "Vivi wants an interview. I said only if the light is good."], vi: ["Người ta dừng dưới cổng này để chụp ảnh. Tôi dừng để có mặt trong ảnh.", "Vivi muốn phỏng vấn. Tôi bảo chỉ khi nắng đẹp."] },
+  evening: { en: ["The roses close at night. So do I, mostly.", "Tomorrow I'll wear something you haven't seen. You'll see."], vi: ["Tối hoa hồng khép lại. Tôi cũng vậy, phần lớn thời gian.", "Mai tôi mặc món cô chưa thấy bao giờ. Rồi cô sẽ thấy."] },
+  spring: { en: ["Spring. Everyone wears pastel. I wear white. Someone has to."], vi: ["Mùa xuân. Ai cũng mặc pastel. Tôi mặc trắng. Phải có người làm vậy."] },
+  summer: { en: ["Summer lace is a risk. I take it every year."], vi: ["Ren mùa hè là liều. Năm nào tôi cũng liều."] },
+  autumn: { en: ["A good trench coat forgives a bad day."], vi: ["Một cái áo trench đẹp tha thứ được cho một ngày tệ."] },
+  winter: { en: ["Cold weather is just another reason to wear gloves."], vi: ["Trời lạnh chỉ là thêm một lý do để đeo găng."] },
+  newYear: { en: ["Happy New Year, Lina. I've already planned my first outfit."], vi: ["Chúc mừng năm mới, Lina. Bộ đồ đầu năm tôi chọn xong rồi."] },
+  beachDay: { en: ["Beach Day. I'll go at sunset, with a hat the size of a table."], vi: ["Beach Day. Tôi ra biển lúc hoàng hôn, đội cái mũ to bằng cái bàn."] },
+  halloween: { en: ["Halloween. I'm going as myself, ten years from now. Terrifying."], vi: ["Halloween. Tôi hoá trang thành tôi của mười năm nữa. Đáng sợ lắm."] },
+  christmas: { en: ["Merry Christmas. I wrapped your gift in lace. Of course I did."], vi: ["Giáng sinh vui vẻ. Quà của cô tôi gói bằng ren. Tất nhiên rồi."] },
+  love: { en: ["…That's good. I'm not saying it twice.", "Clean lines, nothing extra. You're learning, or you always knew."], vi: ["…Bộ này đẹp. Tôi không nói lần hai đâu.", "Đường nét gọn, không thừa món nào. Cô đang học, hoặc cô vốn đã biết."] },
+  like: { en: ["Close. Take one thing off and it's there.", "Nice. A pair of gloves would finish it."], vi: ["Gần rồi. Bỏ bớt một món là tới.", "Đẹp. Thêm đôi găng là trọn."] },
+  meh: { en: ["Brave. I'll leave it at brave.", "Hmm. Did you dress in the dark, or on purpose?"], vi: ["Gan đấy. Tôi chỉ nói vậy thôi.", "Hừm. Cô mặc lúc tắt đèn, hay cố ý?"] },
+  again: { en: ["Again? People will say we're friends.", "I'm still here. The light isn't."], vi: ["Lại nữa à? Người ta sẽ bảo mình là bạn đấy.", "Tôi vẫn ở đây. Nắng thì không."] },
+  m5: { en: ["I kept the dress you saw backstage. I wear it on days I need to be brave."], vi: ["Tôi giữ cái váy hôm ở cánh gà. Ngày nào cần gan thì tôi mặc."] },
+  m10: { en: ["Next Fashion Week, I want you in the front row. Or beside me on the runway. Your choice."], vi: ["Fashion Week năm sau, tôi muốn cô ngồi hàng đầu. Hoặc đi cạnh tôi trên sàn diễn. Cô chọn."] },
 };
 export function dialog(id, res, t, lang = "en", r = (n) => Math.floor(Math.random() * n)) {
   const S = LINES[id], g = (k) => (S[k] && (S[k][lang] || S[k].en)) || [], one = (k) => { const a = g(k); return a.length ? a[r(a.length)] : null; };

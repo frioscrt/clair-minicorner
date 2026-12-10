@@ -1,6 +1,6 @@
 // Máy kiểm 5.3 độ thân kiểu mới (song/than.js). Chạy: node song/kiem-than.mjs
 import { PTS, PER_HEART, MILESTONES, TASTE, GIFT8, SHOP_OWNER, cleanFriends, addPts, heartsOf, toNext, doneToday, talkPts, tasteOf, giftPts, accepts, gift8, offAt, cut } from "./than.js";
-import { NPCS, npcById, whereIs, setWorld, SPECIAL } from "./npc.js";
+import { NPCS, npcById, whereIs, setWorld, SPECIAL, LINES as NPC_LINES } from "./npc.js";
 import { BIRTHDAY, FLOWER, RELATIONS, isBirthday, birthdaysOn, clashes, relationsOf, relMention } from "./doi-song-npc.js";
 import { STRINGS } from "./chu.js";
 import "./chu-chapter-3.js";
@@ -97,6 +97,22 @@ eq("C4.3 Đoạn 6: chờ chụp Maison Pearl thì 19:30 Kai ở đài phun nư�
 setWorld({});
 eq("quầy nước ép vẫn tìm được giờ Coral", npcById("coral").schedule.find((x) => x.at === "juice")?.from, 540);
 setWorld({});
+
+// 10/12 (C6.3 điểm 8): Bella có tim sau Chương 6
+{
+  const B = npcById("bella"), mon = [1, 2, 3, 4, 5, 6, 7].find((d) => dateOf(d).weekday === 0), sun = [1, 2, 3, 4, 5, 6, 7].find((d) => dateOf(d).weekday === 6);
+  setWorld({});
+  eq("Bella: chưa xong Chương 6 thì không ra phố", whereIs(B, { day: mon, min: 11 * 60 }), null);
+  setWorld({ ch6: true });
+  eq("Bella: xong Chương 6, thứ Hai 11:00 trước tường chụp ảnh, 17:00 dưới cổng hoa, 14:00 không có",
+    [whereIs(B, { day: mon, min: 11 * 60 })?.at, whereIs(B, { day: mon, min: 17 * 60 })?.at, whereIs(B, { day: mon, min: 14 * 60 })], ["photo", "arch", null]);
+  eq("Bella: Chủ nhật ở hậu trường, không trên phố", whereIs(B, { day: sun, min: 11 * 60 }), null);
+  eq("Bella: đứng ở quảng trường Fashion Week", B.schedule.every((x) => x.street === "fweek"), true);
+  setWorld({});
+  const { C6_PICK } = await import("./chuyen.js");
+  eq("Chương 6: nhánh A, C Bella +1 tim, B không cộng", [C6_PICK.c6A.hearts.bella, C6_PICK.c6B.hearts.bella, C6_PICK.c6C.hearts.bella], [1, undefined, 1]);
+  eq("Bella có câu thoại đủ hai thứ tiếng", ["intro", "morning", "love", "m10"].every((k) => (NPC_LINES.bella[k]?.en?.length && NPC_LINES.bella[k]?.vi?.length)), true);
+}
 
 // ca cố ý sai: máy kiểm phải bắt được
 const caught = !eq("(cố ý sai) 1 tim = 10 điểm", PER_HEART, 10);

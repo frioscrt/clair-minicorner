@@ -1122,7 +1122,7 @@ function npcSprite(npc) {
   let foot = H - 1; while (foot > 0) { let any = false; for (let x = 0; x < W; x++) if (buf[(foot * W + x) * 4 + 3]) { any = true; break; } if (any) break; foot--; }
   const o = { c, foot, dy: headDy(look) }; npcCache.set(key, o); return o;
 }
-const npcStreet = () => place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" || place === "wren" ? place : "street";
+const npcStreet = () => place === "vmarket" || place === "bbeach" || place === "goffice" || place === "neon" || place === "wren" || place === "fweek" ? place : "street";   // 10/12: fweek = Bella sau Chương 6
 const talkedToday = (id) => friends[id]?.talkDay === clock.t.day;
 function drawNpcs(now, g = rg, bar = false) {   // g: vẽ vào canvas khác (phố Neon vẽ người riêng để chỉnh sáng tối)
   for (const { npc, x, at } of onStreet(clock.t, npcStreet())) {
@@ -1246,6 +1246,7 @@ function startTalk(id, noGift = false) {
   else if (!qs && !res.first && !res.again) { const m = relMention(id, NPCS.filter((n) => friends[n.id]?.met).map((n) => n.id)); const x = m && tr("relLine")[id]?.[m.other]; if (x) talkLines.push(x); }   // L.6: nhắc người quen
   qEvent({ type: "talk", npc: id, place });   // place: Chapter 2 Đoạn 1 chỉ tính lúc gặp Mira trong quán
   if (res.first && (id === "hazel" || id === "willow" || id === "coral" || (id === "audrey" && !flag(story, "convo_c4Hi")) || (id === "roxy" && !flag(story, "convo_c5Roxy")))) sendMsg(id, "hi");   // C5.3: Roxy đã nhắn trước (Chapter 5 Đoạn 1) thì không gửi tin chào số   // C4.3: Fubuki đã nhắn trước (Đoạn 1) thì không gửi tin chào số   // phiên 3.4, 3.5a: gặp lần đầu thì bạn ở khu mới nhắn số điện thoại
+  if (id === "bella") bellaSync();   // 10/12: nhánh B, lần gặp lại đầu tiên thì Bella cho số
   if (id === "kai" && !qs) { const k = kaiJobLine(); if (k) talkLines.push(k); }
   if (id === "hazel") hazelTrunkGift();
   $("talkHearts").textContent = heartRow(friends[id]);
@@ -1957,6 +1958,7 @@ function drawFweekView() {
   rg.drawImage(fwLayer, -cam, 0);
   drawFwChamp(rg, cam, champInfo());
   drawSquare6(now);   // C6.3 Đoạn 2: Vivi, Bella
+  drawNpcs(now);   // 10/12: Bella (NPC có tim) sau Chương 6
   drawLinaHere();
   drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawFweekLight(rg, cam, RW, min, se, isOpenFW(min));
@@ -2930,6 +2932,8 @@ room.addEventListener("pointerdown", (e) => {
   if (place === "fweek" || place === "fwhall") {   // phiên 3.8: quảng trường + sảnh Fashion Week
     const wx = rx + cam, SP = place === "fweek" ? FW_SPOTS : FWH_SPOTS, lim = place === "fweek" ? FW_WALK : FWH_WALK;
     if (sqLive() && ry >= 60) for (const [k, x, d] of [["vivi", C6_VIVI_X, -28], ["bella", C6_BELLA_X, 28]]) if (Math.abs(wx - x) <= 16) { walkTo(x + d, k); return; }   // C6.3: chạm Vivi / Bella
+    const who = place === "fweek" && npcAt(wx, ry);   // 10/12: Bella sau Chương 6
+    if (who) { const side = lina.x <= who.x ? -30 : 30; walkTo(Math.max(lim[0], Math.min(lim[1], who.x + side)), "npc:" + who.npc.id); return; }
     for (const [k, s] of Object.entries(SP)) {
       if (wx >= s.x0 && wx <= s.x1 && ry >= s.y0 && ry <= (s.y1 ?? RH)) { walkTo(Math.max(lim[0], Math.min(lim[1], s.go)), k); return; }
     }
@@ -3730,6 +3734,7 @@ const op5Due = () => social.seenLv >= 5 && !flag(story, "op5") && !chapterDone(5
 const op6Due = () => social.seenLv >= 6 && !flag(story, "op6") && !chapterDone(6);
 function wakeUp(fresh) {
   react("happy", 3500);
+  bellaSync();
   morningNews(fresh);
   remindShift();
   brandMorning();
@@ -4634,7 +4639,7 @@ const jobsLocked = () => !flag(story, "jobsOpen") && !chapterDone(1);
 function worldNow() {
   const fb = !!friends.audrey?.met || chapterDone(4), ch3 = !!flag(story, "ch3");
   return { sunset: quests.cur?.id === "c3Sunset", ch3, fubuki: fb, ch3fubuki: ch3 && fb, c4meet: quests.cur?.id === "c4Fubuki", c4shoot: pearlStep(),
-    c4launch: quests.cur?.id === "c4Launch", c4night: quests.cur?.id === "c4Fountain", c6lookS: look6Step() && !house.bought };
+    c4launch: quests.cur?.id === "c4Launch", c4night: quests.cur?.id === "c4Fountain", c6lookS: look6Step() && !house.bought, ch6: chapterDone(6) };   // ch6: Bella ra quảng trường Fashion Week
 }
 function syncWorld() { setWorld(worldNow()); }
 // ---- C3.3 phần 3, Đoạn 7: tối hôm Lina chọn (sân khấu Sienna / sóng Willow / cả hai) ----
@@ -4646,6 +4651,13 @@ function glowDue() {
 // truyện cộng/trừ tim (Chapter 2, 3): 1 tim = PER_HEART điểm thân, không giới hạn ngày
 function addHearts(map) {
   for (const [id, d] of Object.entries(map || {})) befriend(id, d * PER_HEART, null, true);
+}
+// 10/12 (C6.3 điểm 8): Bella thành bạn có tim. Nhánh A, C: +1 tim lúc chọn ở Đoạn 8 (C6_PICK); ván chọn trước bản này thì bù lúc sáng ra.
+// Tin chào số (vào danh bạ) gửi khi đã xong Chương 6 và đã quen Bella, một lần (cờ bellaHi): A, C sáng hôm sau; B lúc gặp lại ở quảng trường.
+function bellaSync() {
+  const k = c6Pick();
+  if ((k === "c6A" || k === "c6C") && !friends.bella?.met) befriend("bella", PER_HEART, null, true);
+  if (chapterDone(6) && friends.bella?.met && !flag(story, "bellaHi")) { story = setFlag(story, "bellaHi", clock.t.day); sendMsg("bella", "hi"); persist(); }
 }
 // ---- 5.3 độ thân kiểu mới (song/than.js) ----
 // cộng điểm thân; key = cách được điểm (1 lần/ngày), null = truyện. Trả số điểm thật được. Mốc vừa vượt → friendMiles.

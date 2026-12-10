@@ -29,12 +29,14 @@ export const TASTE = {
   coral: { love: ["melon", "mango", "croissant"], hate: ["choco"] },
   audrey: { love: ["latte", "espresso"], hate: ["milktea"] },
   roxy: { love: ["milktea", "cake", "ginger"], hate: ["peach"] },
+  bella: { love: ["macaron", "sakura", "matcha"], hate: ["choco"] },   // 10/12 TẠM
 };
 // quà 8 tim: món đầu tiên Lina chưa có; có hết thì GIFT8_COINS xu. Món hiếm hợp gu từng người (TẠM).
 export const GIFT8 = {
   mira: ["top/capelet", "top/knitvest"], rose: ["top/lace", "bottom/palazzo"], kai: ["top/varsity", "bottom/parachute"],
   hazel: ["top/cable", "top/qipao"], wren: ["skirt/boho", "bottom/harem"], willow: ["top/poncho", "skirt/gypsy"],
   coral: ["top/puffer", "top/varsity"], audrey: ["top/trench", "bottom/paperbag"], roxy: ["bottom/chainPants", "skirt/layered"],
+  bella: ["hat/fascinator", "other/glovesLong"],   // 10/12 TẠM
 };
 export const GIFT8_COINS = 300;
 // tiệm của ai (giảm giá từ 5 tim, mua ở đó +PTS.buy): Lumis Café = Mira, quầy nước ép = Coral, Lumi Boutique = Rose, sạp vải = Wren,

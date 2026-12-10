@@ -275,12 +275,12 @@ export const C5_PICK = {
 export const C5_PICKS = Object.keys(C5_PICK);
 // Chapter 6 Đoạn 8, số TẠM theo bản nháp: A khâu váy cho Bella · B để Bella tự xoay · C đưa Bella áo cổ ren.
 // bella: điểm cộng thêm cho Bella ở vòng cuối tuần chọn (C: Lina mất một món hợp đề, tính bằng +4 cho Bella).
-// hearts: tim NPC (Bella chưa phải NPC có tim: ghi bằng cờ c6A/c6B/c6C) · fans: được ngay lúc chọn (C: dù thắng hay thua)
+// hearts: tim NPC (10/12: Bella có tim, A và C +1 tim, quen luôn; B không cộng, Bella quen khi gặp lại ở quảng trường) · fans: được ngay lúc chọn (C: dù thắng hay thua)
 // winFans: thêm khi thắng vòng cuối (A: bài LUMI của Vivi) · half: thắng thì follower giải vô địch chỉ còn một nửa (B)
 export const C6_PICK = {
-  c6A: { bella: 4, hearts: { rose: 1 }, fans: 0, winFans: 300 },
+  c6A: { bella: 4, hearts: { rose: 1, bella: 1 }, fans: 0, winFans: 300 },
   c6B: { bella: -6, hearts: {}, fans: 0, winFans: 0, half: true },
-  c6C: { bella: 4, hearts: { hazel: 1 }, fans: 600, winFans: 0 },
+  c6C: { bella: 4, hearts: { hazel: 1, bella: 1 }, fans: 600, winFans: 0 },
 };
 export const C6_PICKS = Object.keys(C6_PICK);
 export const C5_BATTLE_FROM = 20 * 60, C5_BATTLE_TO = 23 * 60, C5_TRUCK_TO = 24 * 60;   // đêm đối đầu 20–23h · xe đồ ăn sau đêm đó, tới nửa đêm

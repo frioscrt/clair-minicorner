@@ -118,6 +118,7 @@ const en = {
     dTalk_hazel: { name: "Visit Hazel", think: ["Hazel said she found some old magazines. Let's go see!"], steps: ["Chat with Hazel"], done: "Hazel knows every story in that market." },
     dTalk_willow: { name: "Visit Willow", think: ["A chat with Willow by the sea sounds lovely."], steps: ["Chat with Willow"], done: "So calm by the sea with Willow." },
     dTalk_audrey: { name: "Visit Fubuki", think: ["Fubuki might have news from the brands."], steps: ["Chat with Fubuki"], done: "Fubuki is so busy… but she made time for me!" },
+    dTalk_bella: { name: "Visit Bella", think: ["Bella said not to make her regret giving me her number…"], steps: ["Chat with Bella"], done: "Bella almost smiled. Almost." },
     dTalk_roxy: { name: "Visit Roxy", think: ["Roxy's neon street is calling!"], steps: ["Chat with Roxy"], done: "Roxy's energy is contagious." },
     // ---- 09/12: việc ngày mới (chạm mọi cơ chế). Chữ TẠM ----
     dBuy_boutique: { name: "Lumi Boutique haul", think: ["Madame Rose restocks all the time. Let's buy something at Lumi Boutique!"], steps: ["Buy something at Lumi Boutique"], done: "Lumi Boutique never lets me down." },
@@ -256,6 +257,7 @@ const vi = {
     dTalk_hazel: { name: "Ghé Hazel", think: ["Hazel bảo mới tìm được mấy cuốn tạp chí cũ. Qua xem thử!"], steps: ["Nói chuyện với Hazel"], done: "Chuyện gì ở chợ đó Hazel cũng biết." },
     dTalk_willow: { name: "Ghé Willow", think: ["Ra biển ngồi nói chuyện với Willow chắc dễ chịu lắm."], steps: ["Nói chuyện với Willow"], done: "Ngồi với Willow bên biển yên bình ghê." },
     dTalk_audrey: { name: "Ghé Fubuki", think: ["Chắc Fubuki có tin gì mới từ mấy nhãn hàng."], steps: ["Nói chuyện với Fubuki"], done: "Fubuki bận vậy mà vẫn dành thời gian cho mình!" },
+    dTalk_bella: { name: "Ghé Bella", think: ["Bella dặn đừng để cô ấy hối hận vì cho mình số…"], steps: ["Nói chuyện với Bella"], done: "Bella suýt cười. Suýt thôi." },
     dTalk_roxy: { name: "Ghé Roxy", think: ["Phố neon của Roxy đang gọi!"], steps: ["Nói chuyện với Roxy"], done: "Năng lượng của Roxy lây sang mình luôn." },
     // ---- 09/12: việc ngày mới (chạm mọi cơ chế). Chữ TẠM ----
     dBuy_boutique: { name: "Sắm ở Lumi Boutique", think: ["Madame Rose hay bày đồ mới lắm. Ghé Lumi Boutique mua một món đi!"], steps: ["Mua một món ở Lumi Boutique"], done: "Lumi Boutique chưa bao giờ làm mình thất vọng." },

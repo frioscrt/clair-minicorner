@@ -24,7 +24,7 @@ export const FAVOR_PTS = 60, FAVOR_LOVE = 80, FAVOR_ASKER = 60, FAVOR_FANS = 20;
 export const OTHER_ODDS = 0.4;     // tỉ lệ lời nhờ kiểu "đưa cho người khác" khi có cặp thân hợp
 
 // người nhờ: NPC có trong danh bạ tin nhắn. Người nhận (kiểu đưa người khác): mọi NPC Lina đã gặp.
-export const ASKERS = NPCS.map((n) => n.id).filter((id) => PEOPLE.includes(id));
+export const ASKERS = NPCS.map((n) => n.id).filter((id) => PEOPLE.includes(id) && id !== "bella");   // 10/12: Bella không nhờ mua giùm (chưa có câu)
 // món nhờ được: đồ quán (bỏ món mùa vì hạn 2 ngày có thể qua mùa mới) + đồ quầy nước ép
 const CAFE_IDS = Object.keys(MENU).filter((id) => MENU[id].group === "old" || MENU[id].group === "new");
 export const barOf = (item) => (JUICE_IDS.includes(item) ? "juice" : "cafe");   // xoài: chỉ quầy nước ép bán quanh năm
