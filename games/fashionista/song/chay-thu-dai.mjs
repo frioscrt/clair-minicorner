@@ -24,7 +24,8 @@ import { ACHS, medsOf, MED } from "./thanh-tuu.js";
 import { SHOW_LV, SHOW_DAYS, SHOW_FANS, SHOW_FALLBACK, showTheme } from "./dem-dien.js";
 import { FW_LV, weekRivals, fwScore, ROUND_COINS, ROUND_FANS, PRIZE_COINS, PRIZE_FANS, LOSE_COINS as FW_LOSE, LOSE_FANS as FW_LOSE_F } from "./tuan-le.js";
 import { sellsIn } from "./tiem.js";
-import { nightBill } from "./sinh-hoat.js";   // 10/12 chi phí sinh hoạt (SINH=0 để chạy như trước khi có)
+import { nightBill } from "./sinh-hoat.js";
+import { dyesFor, dyeKind, DYE_PRICE, HAIR_DYE_PRICE, PARALLEL_PRICE } from "./nhuom.js";   // PR 5 (10/12): tiêu xu nhuộm   // 10/12 chi phí sinh hoạt (SINH=0 để chạy như trước khi có)
 
 const DAYS = Math.max(14, +process.argv[2] || 90);
 const MAX_MON = +process.argv[3] || POST_MAX_ITEMS;   // điểm bộ đăng bài tính tối đa bao nhiêu món (luật game: POST_MAX_ITEMS)
@@ -38,6 +39,14 @@ const GIA_DINH = {
   served: 8, xp: 10, xpSparkle: 3,      // điểm cấp việc mỗi ca
   achDays: 60,          // thành tựu: tổng thưởng chia đều cho 60 ngày đầu
   pearlKeep: 0,         // ngày máy Pearl mở: mua tối đa vé nếu đủ xu (giữ lại bao nhiêu xu)
+  // PR 5 nhuộm (10/12). NHUOM=0 tắt. Người chơi nhuộm sau khi đã mua nhà, nội thất, đồ tiệm trong ngày:
+  //   mỗi màu nhuộm của một món đang có = 1 việc; giữ cái màu gốc nên mỗi việc cần thêm 1 cái
+  //   (mua ở tiệm theo giá món; món không bán ở tiệm thì chờ máy Capsule ra trùng). Món rẻ nhuộm trước.
+  //   Tóc: nhuộm lại mỗi dyeHairEvery ngày. Bản song song set Pearl: đổi mỗi khi có ngọc (ngọc chưa mô phỏng, bỏ qua).
+  dyeKeep: 300,         // giữ lại bao nhiêu xu không tiêu vào nhuộm
+  dyePerDay: +process.env.NHUOM_NGAY || 99,   // tối đa bao nhiêu lần nhuộm mỗi ngày (người thích sưu tầm: 99; người nhuộm vừa vừa: 2)
+  dyeHairEvery: 7,
+  dyeMult: +process.env.GIA_NHUOM || 1,       // nhân giá nhuộm (để so phương án giá)
 };
 
 // ---------- người chơi ----------
@@ -87,7 +96,10 @@ export function run(P, seed = 1) {
   let curDay = 1, lastShop = null;
   const shopOpen = (k) => ({ boutique: 1, vclothes: 2, vshoes: 2, bclothes: 3, bshoes: 3, gclothes: 4, shoes: 4, nclothes: 5, salon: 5 })[k] <= lv;
   const buyable = () => CATALOG.filter((c) => !isLimited(c) && !owned.has(c.code) && ["boutique", "vclothes", "vshoes", "bclothes", "bshoes", "gclothes", "shoes", "nclothes", "salon"].some((k) => shopOpen(k) && sellsIn(k, c)));
-  let doneDay = { clothes: 0, house: 0, furn: 0, pearl: 0, capsule: 0, all: 0 };
+  let doneDay = { clothes: 0, house: 0, furn: 0, pearl: 0, capsule: 0, dye: 0, all: 0 };
+  const dyed = new Set(), spare = {};   // PR 5: màu đã nhuộm (mã#màu), số cái dư từ máy Capsule ra trùng
+  const buyableShop = (c) => ["boutique", "vclothes", "vshoes", "bclothes", "bshoes", "gclothes", "shoes", "nclothes", "salon"].some((k) => shopOpen(k) && sellsIn(k, c));
+  const dyeLeft = () => CATALOG.filter((c) => dyeKind(c) === "normal").reduce((a, c) => a + dyesFor(c).filter((k) => !dyed.has(c.code + "#" + k)).length, 0);
 
   for (let d = 1; d <= DAYS; d++) {
     curDay = d;
@@ -172,17 +184,17 @@ export function run(P, seed = 1) {
           if (!b.ok) break;
           S("máy Pearl", PEARL.TICKET_PRICE); pearl = b.g;
           const r = PEARL.pull(pearl, id, pt, owned, coins, CATALOG, rnd); if (!r.ok) break;
-          if (r.coins > coins) E("máy Pearl (xu trả lại)", r.coins - coins);
+          if (r.coins > coins) E("máy Pearl (xu trả lại)", r.coins - coins); if (r.loot && r.loot.kind === "item" && r.loot.dup) spare[r.loot.code] = (spare[r.loot.code] || 0) + 1;
           pearl = r.g; owned = r.owned;
         }
       }
     }
     // máy Capsule: lượt miễn phí + mua 2 vé/ngày nếu còn đồ thường chưa có
     if (CAP.isOpen(lv)) {
-      let r = CAP.pull(cap, t, lv, owned, coins, CATALOG, rnd); if (r.ok) { if (r.coins > coins) E("máy Capsule (xu trả lại)", r.coins - coins); cap = r.g; owned = r.owned; }
+      let r = CAP.pull(cap, t, lv, owned, coins, CATALOG, rnd); if (r.ok) { if (r.coins > coins) E("máy Capsule (xu trả lại)", r.coins - coins); cap = r.g; owned = r.owned; if (r.loot.dup) spare[r.loot.code] = (spare[r.loot.code] || 0) + 1; }
       for (let i = 0; i < CAP.TICKET_MAX_DAY && CAP.pool(owned, CATALOG, "common").length && coins >= CAP.TICKET_PRICE; i++) {
         const b = CAP.buyTickets(cap, d, lv, 1, coins); if (!b.ok) break; S("máy Capsule", CAP.TICKET_PRICE); cap = b.g;
-        r = CAP.pull(cap, t, lv, owned, coins, CATALOG, rnd); if (r.ok) { if (r.coins > coins) E("máy Capsule (xu trả lại)", r.coins - coins); cap = r.g; owned = r.owned; }
+        r = CAP.pull(cap, t, lv, owned, coins, CATALOG, rnd); if (r.ok) { if (r.coins > coins) E("máy Capsule (xu trả lại)", r.coins - coins); cap = r.g; owned = r.owned; if (r.loot.dup) spare[r.loot.code] = (spare[r.loot.code] || 0) + 1; }
       }
     }
     // 10/12: tiền sinh hoạt tối nay (ăn, điện nước, tối Chủ nhật tiền nhà nếu chưa có Maple House), để riêng trước khi tiêu.
@@ -198,12 +210,31 @@ export function run(P, seed = 1) {
     let budget = room;
     for (const c of list) { if (priceOf(c) > budget) break; budget -= priceOf(c); S("quần áo tiệm", priceOf(c)); owned.add(c.code); }
     if (lv >= 5 && !buyable().length && !doneDay.clothes) doneDay.clothes = d;
+    // PR 5: nhuộm (Wren mở ở Vintage Market, cấp 2). Chỉ tiêu khi đã có nhà (người chơi để dành mua nhà trước).
+    if (process.env.NHUOM !== "0" && lv >= 2 && house) {
+      const M = GIA_DINH.dyeMult, dp = (c) => Math.round((DYE_PRICE[c.rarity] ?? DYE_PRICE.common) * M);
+      if (d % GIA_DINH.dyeHairEvery === 0 && coins - GIA_DINH.dyeKeep >= HAIR_DYE_PRICE * M) S("nhuộm tóc", Math.round(HAIR_DYE_PRICE * M));
+      let n = 0;
+      const jobs = [...owned].map((code) => BY.get(code)).filter((c) => c && dyeKind(c) === "normal")
+        .flatMap((c) => dyesFor(c).filter((k) => !dyed.has(c.code + "#" + k)).map((k) => ({ c, k, copy: priceOf(c), sold: !isLimited(c) && buyableShop(c) })))
+        .sort((a, b) => (a.copy + dp(a.c)) - (b.copy + dp(b.c)));
+      for (const j of jobs) {
+        if (n >= GIA_DINH.dyePerDay) break;
+        const free = (spare[j.c.code] || 0) > 0;
+        if (!free && !j.sold) continue;
+        const cost = dp(j.c) + (free ? 0 : j.copy);
+        if (coins - GIA_DINH.dyeKeep < cost) break;
+        if (free) spare[j.c.code]--; else S("mua thêm cái để nhuộm", j.copy);
+        S("nhuộm đồ", dp(j.c)); dyed.add(j.c.code + "#" + j.k); n++;
+      }
+      if (!doneDay.dye && lv >= 6 && dyeLeft() === 0) doneDay.dye = d;
+    }
     const pearlLeft = PEARL.BANNERS.reduce((a, b) => a + PEARL.setCodes(b.id, CATALOG).filter((c) => !owned.has(c)).length, 0);
     if (pearl.unlocked.length === 2 && !pearlLeft && !doneDay.pearl) doneDay.pearl = d;
     if (lv >= 5 && !CAP.pool(owned, CATALOG, "common").length && !doneDay.capsule) doneDay.capsule = d;
     rows.push({ d, lv, coins, dc: coins - c0, fans, df: fans - f0, owned: owned.size, pts, house, furn, pearlLeft, buyLeft: buyable().reduce((a, c) => a + priceOf(c), 0) });
   }
-  return { rows, lvDay, earn, spend, doneDay, achPool, fan, limOwned: [...owned].filter((c) => isLimited(BY.get(c) || {})).length, pearlLeft: rows[rows.length - 1].pearlLeft };
+  return { rows, lvDay, earn, spend, doneDay, achPool, fan, limOwned: [...owned].filter((c) => isLimited(BY.get(c) || {})).length, pearlLeft: rows[rows.length - 1].pearlLeft, dyedN: dyed.size, dyeLeft: dyeLeft() };
 }
 
 // ---------- in (chỉ khi chạy thẳng file này) ----------
@@ -220,4 +251,5 @@ if (MAIN_RUN) for (const key of Object.keys(PROFILES)) {
   console.log("Xu tiêu:", tot(R.spend));
   console.log("Follower theo nguồn:", tot(R.fan));
   console.log("Hết mục tiêu:", JSON.stringify(R.doneDay), "· đồ giới hạn có:", R.limOwned, "/", CATALOG.filter((c) => isLimited(c)).length, "· món Pearl còn thiếu:", R.pearlLeft);
+  if (process.env.NHUOM !== "0") console.log(`Nhuộm (giá ×${GIA_DINH.dyeMult}, tối đa ${GIA_DINH.dyePerDay} lần/ngày): đã nhuộm ${R.dyedN} màu, còn ${R.dyeLeft} màu chưa nhuộm (tính cả món chưa có).`);
 }
