@@ -153,7 +153,7 @@ Dẫn vào Port Lumi Fashion Week (đã có, PR #133): trận cuối với 5 ng�
 
 Làm xen vào lúc nào cũng được sau Chapter 1. Banner gacha set đi cùng sự kiện, nên 8.2 cần 8.1 (Chapter 5) và 7.1 xong trước.
 
-- [ ] 6.1 Tab Thành tựu trong Trang cá nhân, khoảng 40 thành tựu chia 5 nhóm: Sưu tập (đủ bộ, đủ style, đủ ô), Thời trang (thắng đối thủ, sao chụp ảnh, đêm diễn), Cuộc sống (Maple House, thử hết thực đơn, trang trí), Bạn bè (thân thiết NPC), Làm thêm (cấp việc từng tiệm).
+- [ ] 6.1 **(10/12 Clair chốt danh sách 40 cái, xem Phần 4 Đợt 6; phiên sau làm)** Tab Thành tựu trong Trang cá nhân, khoảng 40 thành tựu chia 5 nhóm: Sưu tập (đủ bộ, đủ style, đủ ô), Thời trang (thắng đối thủ, sao chụp ảnh, đêm diễn), Cuộc sống (Maple House, thử hết thực đơn, trang trí), Bạn bè (thân thiết NPC), Làm thêm (cấp việc từng tiệm).
 - [ ] 6.2 Thưởng + danh hiệu: chọn một danh hiệu hiện dưới tên Lina ở Trang cá nhân và trên bài Innex.
 - [ ] 7.1 **(09/12 đã dựng khung + Halloween, chờ Clair chơi thử; xem dòng đầu mục Đang treo ở `VIEC-TREO.md`)** Khung sự kiện theo lịch trong game: sự kiện kéo dài 3–4 ngày, banner trên Innex, nhiệm vụ sự kiện riêng. **Làm tiếp sau Chương 6 (Clair chọn 09/12).** Chốt: 4 sự kiện lễ, mỗi cái 3 ngày; banner set lễ trên máy Lumi Capsule; khoảng 25 vé mỗi sự kiện; phiên đầu làm khung + Halloween; banner cắt từ tờ ref set. Chi tiết ở `VIEC-TREO.md`, mục Phương án đã chốt.
 - [ ] 7.2 **(09/12 Halloween đã làm, chờ chơi thử)** Sự kiện đầu tiên gắn vào một lễ đã có trên lịch (ví dụ Halloween: Runway đề hoá trang, đòi món Dreamy).
@@ -212,7 +212,14 @@ Chỉ để tra khi làm; việc cần làm nằm ở Phần 3.
   - Bậc đồng / bạc / vàng (ví dụ mua 10 / 50 / 200 món).
   - Đợt đầu khoảng 40 thành tựu, 5 nhóm như 6.1.
   - Có vài thành tựu ẩn (hiện "???" tới khi đạt), ví dụ ngủ quên lỡ ca, mặc toàn đồ một màu, uống 3 ly cà phê trong một ngày.
-  - Còn để lúc làm: danh sách 40 thành tựu và tên danh hiệu (Claude soạn, Clair duyệt).
+  - **Danh sách chốt 10/12** (Clair duyệt hết). Số trong ngoặc là mốc đồng / bạc / vàng; → là thưởng lớn / danh hiệu.
+    - Sưu tập: (1) có 50 / 150 / 300 món → vàng **Closet Queen**; (2) đủ trọn một set giới hạn → bản vẽ rất hiếm; (3) đủ 4 set mùa Fairy Garden, Mermaid Lagoon, Autumn Forest, Snow Princess → **Four Seasons**; (4) mỗi style Sweet / Chic / Cool ít nhất 20 món; (5) ít nhất một món ở mọi ô đồ; (6) có 1 / 5 / 15 món rất hiếm; (7) quay gacha 10 / 50 / 150 lần → vàng **Lucky Star**.
+    - Thời trang: (8) thắng 1 / 10 / 50 trận Runway; (9) thắng mỗi đối thủ ít nhất một lần → **Runway Queen**; (10) vô địch Fashion Week → **Fashion Week Star**; (11) chụp ảnh 5 sao 1 / 10 / 30 lần; (12) 1.000 / 10.000 / 50.000 follower → vàng **Innex Icon**; (13) đăng 10 / 50 / 150 bài; (14) thắng một trận Runway chỉ mặc đồ tự may.
+    - Cuộc sống: (15) mua Maple House; (16) đặt 10 / 30 món nội thất; (17) thu 10 / 50 / 150 bông hoa → vàng **Green Thumb**; (18) thử hết 10 món ở quán → **Coffee Addict**; (19) may 1 / 10 / 30 món; (20) có 10.000 xu cùng lúc; (21) thắng 1 / 10 phiên đấu giá ở chỗ Hazel.
+    - Bạn bè: (22) 3 tim với một người; (23) 10 tim với một người → **Best Friend**; (24) 5 tim với mọi người có tim; (25) tặng đúng món được thích 10 / 50 lần; (26) nhận món quà 8 tim đầu tiên; (27) gặp 10 chuyện đời thường / gặp hết; (28) xong Chapter 6 → **Port Lumi's Own**.
+    - Làm thêm: (29) ca đầu tiên; (30) cấp cao nhất ở một tiệm; (31) cấp cao nhất ở mọi tiệm → **Port Lumi Pro**; (32) làm 10 / 50 / 150 ca; (33) trọn sao trong một ca 1 / 10 lần; (34) kiếm 5.000 xu nhờ làm thêm; (35) làm 2 ca trong một ngày.
+    - Ẩn (hiện "???" tới khi đạt): (36) ngủ quên lỡ ca; (37) toàn đồ một màu từ đầu tới chân; (38) uống 3 ly trong một ngày; (39) thua 3 trận Runway liền; (40) dạo phố lúc 2 giờ sáng.
+  - **Q1–Q4 chốt 10/12:** danh hiệu **giữ tiếng Anh** ở cả bản tiếng Việt; thưởng mỗi bậc đồng 50 xu + 20 follower, bạc 150 + 60, vàng 400 + 150, thành tựu lớn thêm quà như trên, 3–4 thành tựu lớn tặng món nội thất riêng (để bày lên kệ kỷ niệm L.10); đạt thì hiện thông báo nhỏ, **vào tab bấm nhận thưởng** (giống nhiệm vụ); ván cũ: cái đọc được từ ván lưu (số món, tim, nhà, chapter…) tự tính đã đạt, cái game chưa từng đếm thì đếm từ 0.
 
 ### Đợt 7. Hệ thống sự kiện + set đồ giới hạn theo chủ đề
 
