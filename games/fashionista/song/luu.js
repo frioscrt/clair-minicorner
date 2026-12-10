@@ -39,6 +39,7 @@ import { cleanFavor, favorUsed } from "./nho-mua.js";
 import { cleanGarden } from "./vuon.js";   // L.7 vườn hoa
 import { cleanGacha, gachaUsed } from "./gacha.js";   // máy gacha đặc biệt Glass Office
 import { cleanCapsule, capsuleUsed } from "./gacha-thuong.js";   // 8.1 máy gacha thường Neon Y2K
+import { cleanMoney } from "./sinh-hoat.js";   // 10/12 chi phí sinh hoạt
 import { cleanFest, festUsed } from "./su-kien.js";             // 7.1 sự kiện theo lịch
 import { cleanAch } from "./thanh-tuu.js";                    // 6.1 thành tựu + danh hiệu
 
@@ -82,6 +83,9 @@ const withCapsule = (out, g) => { const v = cleanCapsule(g); if (capsuleUsed(v))
 const withFest = (out, f) => { const v = cleanFest(f); if (festUsed(v)) out.fest = v; return out; };
 // 10/12 (vẫn v12): ach = thành tựu + danh hiệu (6.1, song/thanh-tuu.js); ván chưa có thì game tự tạo khi nạp (đọc được gì từ ván thì tính luôn).
 const withAch = (out, a) => { const v = cleanAch(a); if (v) out.ach = v; return out; };
+// 10/12 (vẫn v12): money = sổ thu chi trong ngày + hoá đơn tối + nợ (song/sinh-hoat.js); ván cũ chưa có thì game tạo khi nạp (ngày đầu ghi "chưa ghi").
+//   Xu được âm từ 10/12 (âm = nợ).
+const withMoney = (out, m) => { if (m && typeof m === "object") out.money = cleanMoney(m); return out; };
 const withBrand = (out, b) => { const v = cleanBrand(b); if (brandUsed(v)) out.brand = v; return out; };
 // phiên 3.3b (vẫn v12): thêm "shoeshop" (trong Lumi Sparkle), "salon" (trong Lumi Curl); shops = kệ của ngày hai tiệm đó { shoes, salon }.
 // phiên 3.4b (vẫn v12): thêm "auction" (trong nhà đấu giá).
@@ -102,7 +106,7 @@ export function makeSave(look, closet, life, extra = {}) {
   const t = norm(life);
   const out = {
     v: V, look, closet, life: { day: t.day, min: Math.round(t.min * 100) / 100, lastMorning: life?.lastMorning || 0 },
-    coins: Math.max(0, Math.floor(+extra.coins || 0)), owned: [...(extra.owned || [])].sort(),
+    coins: Math.floor(+extra.coins || 0), owned: [...(extra.owned || [])].sort(),
     place: cleanPlace(extra.place), shop: cleanShop(extra.shop), friends: cleanFriends(extra.friends), home: cleanHome(extra.home), jobs: cleanJobs(extra.jobs),
   };
   out.house = cleanHouse(extra.house, out.home.own);
@@ -127,6 +131,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withCapsule(out, extra.capsule);
   withFest(out, extra.fest);
   withAch(out, extra.ach);
+  withMoney(out, extra.money);
   if (extra.moveKit) out.moveKit = true;   // 09/12: người chơi đã chọn set Comfy Move (bo-di-chuyen.js) ít nhất một lần, hiện nút đổi lại
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;
@@ -151,7 +156,7 @@ export function readSave(d) {
   if (d.look != null && typeof d.look !== "object") return null;
   const life = d.v >= 3 && d.life ? { ...norm(d.life), lastMorning: +d.life.lastMorning || 0 } : { ...START, lastMorning: 0 };
   const owned = d.v >= 4 && Array.isArray(d.owned) ? d.owned.filter((c) => typeof c === "string") : null;
-  const out = { look: d.look || null, closet: Array.isArray(d.closet) ? d.closet : [], life, coins: Math.max(0, Math.floor(+d.coins || 0)), owned,
+  const out = { look: d.look || null, closet: Array.isArray(d.closet) ? d.closet : [], life, coins: Math.floor(+d.coins || 0) || 0, owned,
     place: cleanPlace(d.v >= 5 ? d.place : null), shop: d.v >= 5 ? cleanShop(d.shop) : null,
     friends: d.v >= 6 ? cleanFriends(d.friends) : {}, home: cleanHome(d.v >= 7 ? d.home : null), jobs: cleanJobs(d.v >= 9 ? d.jobs : null) };
   out.house = cleanHouse(d.v >= 8 ? d.house : null, out.home.own);
@@ -176,6 +181,7 @@ export function readSave(d) {
   withCapsule(out, d.v >= 12 ? d.capsule : null);
   withFest(out, d.v >= 12 ? d.fest : null);
   withAch(out, d.v >= 12 ? d.ach : null);
+  withMoney(out, d.v >= 12 ? d.money : null);
   if (d.moveKit === true) out.moveKit = true;   // chỉ ghi khi có, để ván cũ đọc ra y như trước (kiem-gio.mjs)
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;

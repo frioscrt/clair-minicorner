@@ -24,6 +24,7 @@ import { ACHS, medsOf, MED } from "./thanh-tuu.js";
 import { SHOW_LV, SHOW_DAYS, SHOW_FANS, SHOW_FALLBACK, showTheme } from "./dem-dien.js";
 import { FW_LV, weekRivals, fwScore, ROUND_COINS, ROUND_FANS, PRIZE_COINS, PRIZE_FANS, LOSE_COINS as FW_LOSE, LOSE_FANS as FW_LOSE_F } from "./tuan-le.js";
 import { sellsIn } from "./tiem.js";
+import { nightBill } from "./sinh-hoat.js";   // 10/12 chi phí sinh hoạt (SINH=0 để chạy như trước khi có)
 
 const DAYS = Math.max(14, +process.argv[2] || 90);
 const MAX_MON = +process.argv[3] || POST_MAX_ITEMS;   // điểm bộ đăng bài tính tối đa bao nhiêu món (luật game: POST_MAX_ITEMS)
@@ -184,6 +185,9 @@ export function run(P, seed = 1) {
         r = CAP.pull(cap, t, lv, owned, coins, CATALOG, rnd); if (r.ok) { if (r.coins > coins) E("máy Capsule (xu trả lại)", r.coins - coins); cap = r.g; owned = r.owned; }
       }
     }
+    // 10/12: tiền sinh hoạt tối nay (ăn, điện nước, tối Chủ nhật tiền nhà nếu chưa có Maple House), để riêng trước khi tiêu.
+    //   Giả định: ngủ trước 23:00, 1/3 số ngày có may đồ.
+    if (process.env.SINH !== "0") S("sinh hoạt", nightBill({ day: d, where: house ? "house" : "home", bought: house, late: false, sew: d % 3 === 0 }).total);
     // nhà rồi nội thất rồi quần áo (rẻ trước)
     if (!house && coins >= HOUSE_PRICE) { S("nhà", HOUSE_PRICE); house = true; doneDay.house = d; }
     while (house && furn < furnList.length && coins >= furnList[furn]) { S("nội thất", furnList[furn]); furn++; }

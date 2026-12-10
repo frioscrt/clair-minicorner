@@ -130,4 +130,5 @@ export function settle(work, t) {
   return { work: { ...work, jobs: { ...work.jobs, [sh.job]: { ...s, miss: s.miss + 1 } }, shift: null }, penalty, job, day: sh.day };
 }
 // xu không âm
-export const charge = (coins, n) => Math.max(0, coins - n);
+// phạt không đẩy xu xuống âm; đang nợ (xu âm, 10/12) thì không phạt thêm và không xoá nợ
+export const charge = (coins, n) => coins - Math.min(n, Math.max(0, coins));

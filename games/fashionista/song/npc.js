@@ -17,6 +17,11 @@ const BASE = {
 };
 const L = (o) => ({ ...BASE, ...o });
 
+// Bà Doris (10/12, NHÁP chờ Clair duyệt): chủ căn hộ Lina thuê, chỉ hiện khi Lina nợ tiền nhà (tin nhắn + gõ cửa buổi sáng, song/sinh-hoat.js).
+// Không có tim, lịch, không nằm trong NPCS. Tóc kẹp càng cua bạc, kính tròn, áo len cardigan xanh rêu, váy xếp ly dài.
+export const DORIS_LOOK = L({ skin: "#f3d2bd", eye: "#6a5a4a", hair: { id: "clawUp", color: "#c8bcc6" }, glasses: { id: "round", colors: ["#7a5a4a"] },
+  top: { id: "cardigan", colors: ["#8a9a6a"] }, skirt: { id: "midiPleated", colors: ["#6a4a5a"] }, socks: { id: "sheerTights" }, shoes: { id: "pumps", colors: ["#4a3a3a"] } });
+
 // Vex (C5.2 tờ 64, Clair chọn bản nữ 09/12; C5.3 phần 2 dời từ song/mo-dau-5.js): giám đốc sáng tạo Ne.On, chỉ xuất hiện trong cảnh
 // (Chapter 5 Đoạn 6 buổi thử âm thanh) + tin nhắn nhánh C, chưa có tim, lịch, không nằm trong NPCS.
 // Bob bạch kim cắt lệch, mắt xanh ngọc, kính một mắt xanh hiện số, áo khoác bạc cổ cao, quần lilac ôm, bốt đế cao trắng.
