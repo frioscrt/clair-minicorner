@@ -7,6 +7,9 @@
 import json, os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAL = json.load(open(HERE + '/bang.json'))
+# bản thử so cho Clair chọn (10/12): VS_A=1 sáng + lấp lánh hơn · VS_B=1 áo choàng đè tóc xoè sau vai · VS_TOC=1 tóc sáng + lọn xoăn to
+VA, VB, VTOC = (os.environ.get(k) == '1' for k in ('VS_A', 'VS_B', 'VS_TOC'))
+if VA: PAL['teal'] = ["#18404e", "#246072", "#2f8496", "#3aa2b0", "#6fd4dc", "#c4f4f6"]
 CH = {'navy': 'AabBcC', 'teal': 'TtuUvV', 'silver': 'SsrRqQ', 'ice': 'KklLoO', 'aqua': 'GgjJhH'}
 KEY = {c: f + str(i) for f, s in CH.items() for i, c in enumerate(s)}
 REV = {v: k for k, v in KEY.items()}
@@ -144,6 +147,8 @@ def sleeve():
         if y == 69:                                         # mép bèo dưới đai
             row = {x: ('ice', 0 if x in (xl, xr) else 4) for x in range(xl, xr + 1)}
         if y == 88: row = {x: ('navy', 0 if x in (xl, xr) else 2) for x in range(xl, xr + 1)}   # lót xanh đêm
+        if VA and y == 87: row = {x: ('aqua', 0 if x in (xl, xr) else 3) for x in range(xl, xr + 1)}   # viền ngọc mép bèo
+        if VA and fam == 'ice' and y in (72, 80) : row[xl + 2] = ('aqua', 4)
         if y == 89: row = {x: ('ice', 0) for x in range(xl, xr + 1) if (x - xl) % 3 != 2}
         if y == 90: row = {x: ('ice', 0) for x in range(xl, xr + 1) if (x - xl) % 3 == 0}
         if y < 59:                                          # đầu vai bo tròn
@@ -189,7 +194,7 @@ def skirt():
     for x in range(14, 31):                                # viền trắng gấu
         h = int(hem(x))
         if (x, h) in P and P[(x, h)][0] == 'teal': px(P, x, h, 'ice', 3)
-    for (x, y) in [(21, 92), (25, 97), (18, 101), (27, 90)]:   # sao lấp lánh
+    for (x, y) in [(21, 92), (25, 97), (18, 101), (27, 90)] + ([(23, 88), (19, 96), (16, 104), (26, 94), (22, 100)] if VA else []):   # sao lấp lánh
         if (x, y) in P and P[(x, y)][0] == 'teal': px(P, x, y, 'teal', 5)
     # cạp bạc y80–82 + khoá ngọc giữa
     for y in (80, 81, 82):
@@ -212,6 +217,7 @@ def cape_back():
     P = new()
     for y in range(58, 133):
         xl = int(round(22 - (y - 60) * 0.27)) if y >= 60 else 22 + (60 - y)
+        if VB: xl = int(round(20 - (y - 58) * 0.62)) if y < 80 else int(round(6.4 - (y - 80) * 0.1))   # xoè rộng ngay từ vai
         for x in range(max(1, xl), 36):
             d = x - xl
             # gấu: răng nhọn (2 mũi mỗi bên), lòng giữa xanh đêm ngắn hơn
@@ -223,11 +229,16 @@ def cape_back():
             elif d <= 12: f, t = 'teal', 2
             else: f, t = 'navy', (2 if d < 16 else 1)
             px(P, x, y, f, t)
-    for (x, y) in [(5, 118), (9, 109), (3, 126), (12, 124), (14, 104)]:   # sao lấp lánh
+    STARS = [(5, 118), (9, 109), (3, 126), (12, 124), (14, 104)]
+    if VA or VB: STARS += [(8, 84), (4, 96), (13, 92), (7, 72), (16, 78), (10, 100), (2, 110)]
+    for (x, y) in STARS:   # sao lấp lánh
         if (x, y) in P and P[(x, y)][0] == 'teal':
             px(P, x, y, 'silver', 5)
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 if (x + dx, y + dy) in P: px(P, x + dx, y + dy, 'silver', 3)
+    if VA:
+        for (x, y) in P:
+            if P[(x, y)][0] == 'teal' and (x * 7 + y * 3) % 23 == 0: P[(x, y)] = ('aqua', 4)   # chấm sáng rải
     return grid(outline(P))
 CAPE_BOW = (30, 55, [
   "TT   ",
@@ -462,8 +473,8 @@ o += ['};',
 '] });',
 'export const hair = {',
 '  // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: xanh đêm; bản song song vàng mật), không theo màu tóc Lina, không nhuộm ở Lumi Curl',
-'  vsWaves: { name: "Void sentinel waves", ...SET, hairColor: "#34427a", hairAlt: "#e9c27a", tags: tag("super", ["fantasy", "elegant", "street"], ["party", "concert"]),',
-'    ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(VS_BANGS), deco: (cv, p) => vsDeco.draw(cv, ALT_COLS(p)) },',
+'  vsWaves: { name: "Void sentinel waves", ...SET, hairColor: "%s"' % ("#4a5a94" if VTOC else "#34427a") + ', hairAlt: "#e9c27a", tags: tag("super", ["fantasy", "elegant", "street"], ["party", "concert"]),',
+'    ties: HAIR.%s.ties, back: HAIR.%s.back,' % ((('curlyLong',) * 2) if VTOC else (('wavyLong',) * 2)) + ' front: wavyFront(VS_BANGS), deco: (cv, p) => vsDeco.draw(cv, ALT_COLS(p)) },',
 '};', '']
 
 def part(mode, grp, g, mirror=True, when=None, side=None):
@@ -477,7 +488,7 @@ slot('bow', itm('vsStarBow', 'Void star ribbon', 'super', [], ['party', 'concert
 slot('top', itm('vsJacket', 'Sentinel fur jacket', 'super', [], ['party', 'concert'], '{}', [part('body', 'top', TOP), part('arm', 'sleeve', SLEEVE, False), part('body', 'collar', COLLAR)]))
 slot('skirt', itm('vsSkirt', 'Void buckle skirt', 'super', [], ['party', 'concert'], '{}', [part('body', 'skirt', SKIRT)]))
 slot('back', itm('vsCape', 'Eclipse cape', 'super', [], ['party', 'concert'], '{}',
-     [part('body', 'cape', CAPE, True, 'back')]))
+     [part('body', 'cape', CAPE, True, 'overHairBack' if VB else 'back')]))
 slot('necklace', itm('vsStarPearls', 'Star crystal pearls', 'rare', [], ['party', 'date'], '{}', [part('body', 'necklace', NECK)]))
 slot('earrings', itm('vsCrystalDrops', 'Void crystal drops', 'rare', [], ['party', 'date'], '{}', [part('body', 'earrings', EAR)]))
 glove_r = (47, 86, [''.join(reversed(r.ljust(8))).rstrip() for r in GLOVE])
