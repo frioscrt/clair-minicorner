@@ -48,7 +48,9 @@ export function cleanHouse(h, own = []) {
   const bought = Math.max(0, Math.floor(+h.bought || 0));
   const use = {};
   for (const s of SLOTS) { const k = h.use && h.use[s.id]; use[s.id] = SETS.includes(k) && (k === "cozy" || own.includes(`${s.id}/${k}`)) ? k : "cozy"; }
-  return { bought, use };
+  // L.10 (10/12): mq[i] = bộ ma-nơ-canh thứ i đang mặc (chép từ Bộ đã lưu); null = mặc bộ thứ i trong Bộ đã lưu như cũ
+  const mq = [0, 1, 2].map((i) => { const l = Array.isArray(h.mq) ? h.mq[i] : null; return l && typeof l === "object" && !Array.isArray(l) ? l : null; });
+  return mq.some(Boolean) ? { bought, use, mq } : { bought, use };
 }
 // mua nhà: trả { ok, coins, house, why }; why = "owned" | "coins"
 export function buyHouse(coins, house, day, price = HOUSE_PRICE) {
