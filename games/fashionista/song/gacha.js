@@ -7,7 +7,8 @@
 //   - Mỗi banner là một set đặc biệt (kind "special" trong do/set/index.js). Banner mở khoá theo truyện (unlock()), người chơi chọn banner để quay.
 //   - Vé Ngọc Trai: TICKET_PRICE xu/vé, chỉ mua ở máy lúc máy mở, tối đa TICKET_MAX_DAY vé mỗi ngày. Vé tặng (truyện, thành tựu) không tính vào giới hạn.
 //   - Mỗi lượt: món trong set ODDS.set% (chia đều các món) · món hiếm trong kho ODDS.rare% · món thường ODDS.common% · quà nhỏ ODDS.gift%
-//     (GIFT_COINS xu, hoặc 1 tấm vải hiếm). Món trong kho bốc từ món Lina chưa có (không lấy đồ giới hạn, không lấy tóc); có hết thì đổi thành xu.
+//     (GIFT_COINS xu, hoặc 1 tấm vải hiếm). Món trong kho bốc từ mọi món (không lấy đồ giới hạn, không lấy tóc), kể cả món đã có:
+//     trùng thì tủ +1 cái (loot.dup), không bù xu (PR 3 nhuộm đồ, Clair chốt 10/12).
 //   - Bảo hiểm: lượt thứ PITY mà chưa ra món set thì chắc ra; ra món set thì đếm lại từ 0. Đếm riêng từng banner.
 //   - Mảnh: món set ra trùng thành DUP_SHARDS mảnh; lượt không ra món set +MISS_SHARD mảnh. SHARD_COST mảnh đổi một món tự chọn trong set của banner đó;
 //     món đã có thì đổi được thêm một cái (để nhuộm sang bản song song, PR 3 nhuộm đồ, Clair chốt 10/12).
@@ -23,7 +24,6 @@ export const ODDS = { set: 4, rare: 16, common: 40, gift: 40 };   // tổng 100
 export const GIFT_COINS = [30, 60];                                // quà nhỏ: 30–60 xu, bội 10
 export const GIFT_FABRIC = 25;                                     // trong quà nhỏ: % ra 1 tấm vải hiếm thay vì xu (số tạm)
 export const RARE_FABRICS = ["lace", "silk", "tulle"];             // vải "hiếm" trong 6 loại vải phòng may (song/may.js)
-export const FALLBACK = { rare: 60, common: 30 };                  // ra món kho mà Lina có hết món loại đó thì bù xu (số tạm)
 export const OPEN_MIN = 8 * 60, CLOSE_MIN = 22 * 60;
 export const GACHA_LV = 4;                                         // khu Glass Office mở ở cấp 4
 
@@ -96,12 +96,12 @@ export function buyTickets(g, t, n, coins) {
 }
 
 // ---------- quay ----------
-const kho = (owned, catalog, rarity) => catalog.filter((c) => c.rarity === rarity && c.slot !== "hair" && !isLimited(c) && !owned.has(c.code));
+const kho = (catalog, rarity) => catalog.filter((c) => c.rarity === rarity && c.slot !== "hair" && !isLimited(c));
 export const pityLeft = (g, id) => PITY - (g.pity[id] || 0);   // còn bao nhiêu lượt nữa thì chắc ra món set (1 = lượt tới chắc ra)
 export const shardsOf = (g, id) => g.shards[id] || 0;
 // một lượt (rnd: hàm số ngẫu nhiên 0..1, để máy kiểm thay được).
 // Trả { ok, why?, g, owned, coins, fabric: { loại: số } | null, loot }
-// loot: { kind: "set", code, dup, shards, pity: true/false } · { kind: "item", code, rarity } · { kind: "coins", n, from?: "rare"|"common" } · { kind: "fabric", fab }
+// loot: { kind: "set", code, dup, shards, pity: true/false } · { kind: "item", code, rarity, dup } · { kind: "coins", n } · { kind: "fabric", fab }
 export function pull(g, id, t, owned, coins, catalog, rnd = Math.random) {
   if (!g.unlocked.includes(id)) return { ok: false, why: "banner", g, owned, coins };
   if (status(g, t) !== "open") return { ok: false, why: "closed", g, owned, coins };
@@ -120,9 +120,8 @@ export function pull(g, id, t, owned, coins, catalog, rnd = Math.random) {
     ng.pity[id] = n0 + 1;
     ng.shards[id] = (ng.shards[id] || 0) + MISS_SHARD;
     if (kind === "rare" || kind === "common") {
-      const p = kho(own, catalog, kind);
-      if (p.length) { const it = p[Math.floor(rnd() * p.length)]; own.add(it.code); loot = { kind: "item", code: it.code, rarity: kind }; }
-      else { c += FALLBACK[kind]; loot = { kind: "coins", n: FALLBACK[kind], from: kind }; }
+      const p = kho(catalog, kind), it = p[Math.floor(rnd() * p.length)];
+      loot = { kind: "item", code: it.code, rarity: kind, dup: own.has(it.code) }; own.add(it.code);
     } else if (rnd() * 100 < GIFT_FABRIC) {
       const fab = RARE_FABRICS[Math.floor(rnd() * RARE_FABRICS.length)]; fabric = { [fab]: 1 }; loot = { kind: "fabric", fab };
     } else {

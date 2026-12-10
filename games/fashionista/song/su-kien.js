@@ -12,7 +12,7 @@
 //     Trước cấp 5 máy chưa quay được nhưng sự kiện vẫn chạy, vé để dành (giống vé tặng của máy thường).
 //   - Runway trong mấy ngày sự kiện: mọi trận ra đề `theme` của lễ (hoá trang = "halloween"), mặc ít hơn `dreamy` món Dreamy thì không thắng được.
 //   - Banner set lễ trên máy Lumi Capsule (cạnh máy thường): mỗi lượt BANNER_ODDS.top% ra món đỉnh, BANNER_ODDS.set% ra một món khác của set
-//     (chia đều món chưa có), còn lại quay như máy thường. Bảo hiểm TOP_PITY lượt chắc ra món đỉnh (đếm riêng từng lễ, giữ qua năm).
+//     (chia đều món chưa có; đủ cả set rồi thì chia đều mọi món, trùng thì tủ +1 cái, Clair chốt 10/12), còn lại quay như máy thường. Bảo hiểm TOP_PITY lượt chắc ra món đỉnh (đếm riêng từng lễ, giữ qua năm).
 //     Có món đỉnh rồi thì phần của nó nhập vào phần set. Có hết set thì quay như máy thường. Số đều TẠM, phiên 9.4 cân lại.
 //
 // Ván lưu: fest = { v: 1, key: "<lễ>-<năm>", done: [id nhiệm vụ], wDay, wN, got, seen, pity: { lễ: n }, pulls: { lễ: n } }
@@ -139,7 +139,8 @@ export function festPull(cap, s, f, t, lv, owned, coins, catalog, regular, rnd =
   const free = freeLeft(cap, t.day, lv) > 0;
   if (!free && cap.tickets < 1) return { ok: false, why: "ticket", cap, s, owned, coins };
   const codes = setCodes(f, catalog), hasTop = owned.has(f.top) || !codes.includes(f.top);
-  const rest = codes.filter((c) => c !== f.top && !owned.has(c));
+  const full = codes.length > 0 && codes.every((c) => owned.has(c));
+  const rest = full ? codes : codes.filter((c) => c !== f.top && !owned.has(c));
   const p0 = s.pity[f.id] || 0, sure = !hasTop && p0 + 1 >= TOP_PITY;
   const x = rnd() * 100, topP = hasTop ? 0 : BANNER_ODDS.top, setP = BANNER_ODDS.set + (hasTop ? BANNER_ODDS.top : 0);
   let code = null, top = false;
@@ -152,8 +153,8 @@ export function festPull(cap, s, f, t, lv, owned, coins, catalog, regular, rnd =
     const r = regular(cap, t, lv, owned, coins, catalog, rnd);
     return r.ok ? { ok: true, cap: r.g, s: ns, owned: r.owned, coins: r.coins, loot: r.loot } : { ok: false, why: r.why, cap, s, owned, coins };
   }
-  const it = catalog.find((c) => c.code === code), own = new Set(owned); own.add(code);
+  const it = catalog.find((c) => c.code === code), own = new Set(owned), dup = own.has(code); own.add(code);
   const nc = { ...cap, pulls: cap.pulls + 1, pity: 0 };
   if (free) nc.freeDay = t.day; else nc.tickets = cap.tickets - 1;
-  return { ok: true, cap: nc, s: ns, owned: own, coins, loot: { rarity: top ? "super" : (it && it.rarity === "super" ? "super" : "rare"), code, free, set: true, top, tpity: top && sure } };
+  return { ok: true, cap: nc, s: ns, owned: own, coins, loot: { rarity: top ? "super" : (it && it.rarity === "super" ? "super" : "rare"), code, free, set: true, top, tpity: top && sure, dup } };
 }

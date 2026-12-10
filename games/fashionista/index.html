@@ -5972,6 +5972,7 @@ function gachaSpin(n, rnd = Math.random) {
     const r = gaPull(gacha, id, clock.t, owned, coins, CATALOG, rnd);
     if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "gaNoTicket" : "gaClosedNow")); react("disappointed"); return; } break; }
     gacha = r.g; owned = r.owned; coins = r.coins; ledger("gacha"); if (r.fabric) sew = addFabric(sew, r.fabric);
+    if (r.loot.kind === "item" && r.loot.dup) stock = addCopy(stock, r.loot.code);   // PR 3: món kho trùng thì thêm 1 cái
     got.push(r.loot);
   }
   showCoins(); persist();
@@ -5995,9 +5996,9 @@ function gachaSpin(n, rnd = Math.random) {
 function gaCard(l) {
   const k = gaRar(l), deco = `<img class="${k === "set" ? "crown" : "stud"} ga-pix" src="${GA_UI}${{ set: "vm-the", rare: "sao-rare", common: "dinh-common", gift: "dinh-gift" }[k]}.png" alt="">`;
   if (l.kind === "set" || l.kind === "item") {
-    const it = itemOf(l.code), isNew = !(l.kind === "set" && l.dup);
-    return `<div class="gc r-${k}${isNew ? "" : " dup"}">${deco}${isNew ? `<i class="new">${tr("gaNew")}!</i>` : ""}<canvas data-ic="${l.code}"></canvas><span class="nm">${it.name}</span>
-      ${isNew ? `<span class="kd">${l.pity ? tr("gaPityHit") : tr("gaKind")[k]}</span>` : `<span class="dupb"><img class="ga-pix" src="${gaImg.shard()}" alt="">${tr("gaDupShort", { n: l.shards })}</span>`}</div>`;
+    const it = itemOf(l.code), isNew = !l.dup, plus = l.kind === "item" && l.dup;   // PR 3: món kho trùng = +1 cái
+    return `<div class="gc r-${k}${isNew || plus ? "" : " dup"}">${deco}${isNew ? `<i class="new">${tr("gaNew")}!</i>` : plus ? `<i class="new">${tr("capDup")}</i>` : ""}<canvas data-ic="${l.code}"></canvas><span class="nm">${it.name}</span>
+      ${isNew || plus ? `<span class="kd">${l.pity ? tr("gaPityHit") : tr("gaKind")[k]}</span>` : `<span class="dupb"><img class="ga-pix" src="${gaImg.shard()}" alt="">${tr("gaDupShort", { n: l.shards })}</span>`}</div>`;
   }
   if (l.kind === "fabric") { const [a, b] = FAB_COL[l.fab] || ["#fff", "#ccc"]; return `<div class="gc r-${k}">${deco}<img class="gi ga-pix" src="${spriteURL("fab" + a, () => fabricSprite(a, b))}" alt=""><span class="nm">${tr("gaFabric", { f: (tr("fabricName")[l.fab] || l.fab).toLowerCase() })}</span><span class="kd">${tr("gaKind").gift}</span></div>`; }
   return `<div class="gc r-${k}">${deco}<span class="gi coinbig"></span><span class="nm">${tr("gaCoins", { n: l.n })}</span><span class="kd">${l.from ? tr("gaFallback", { n: l.n }) : tr("gaKind").gift}</span></div>`;
