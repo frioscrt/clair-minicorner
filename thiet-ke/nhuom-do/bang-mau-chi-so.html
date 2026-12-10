@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhuộm đồ Fashionista: bảng màu chờ duyệt</title>
+<meta name="claude:search" content="Bản nháp luật nhuộm đồ cho game phối đồ pixel: 20 màu nhuộm chia vào ba chỉ số Sweet, Chic, Cool, ba cách tính lại chỉ số khi nhuộm, cách chọn màu cho từng món và giá tạm. Trang đọc trên điện thoại, mỗi màu là một mẫu vải nhỏ có tên.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sạp nhuộm nhỏ ở chợ đồ cũ, vui, rõ ràng, đọc trên điện thoại
+   IDEA: tấm thẻ mẫu vải của tiệm nhuộm, mỗi màu một mẩu vải ghim lên bìa
+   PICTURE: ba cột mẫu vải theo chỉ số Sweet / Chic / Cool
+   COLOUR and TYPE: giấy kraft ấm, mực nâu tím, ba màu chỉ số hồng / xanh ngọc / tím điện; Baloo 2 + Be Vietnam Pro
+   LAYOUT: một cột đọc, thẻ mẫu ba cột xếp chồng dưới 600px */
+:root{color-scheme:light dark;--bg:light-dark(#f3e6d3,#231a20);--card:light-dark(#fffaf2,#2f2429);--ink:light-dark(#3a2433,#f5e9e1);--mute:light-dark(#7a6170,#bfa9b4);--line:light-dark(#e2cdb4,#4a3a42);--sw:#e0487a;--ch:#1d8a85;--co:#6b4be0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1000px;margin:auto}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+h2{font-size:26px;font-weight:800;margin-top:1.6em}
+p{max-width:68ch}.mute{color:var(--mute);font-size:14px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.col{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 12px 16px;box-shadow:0 6px 0 var(--line)}
+.col h3{font:800 22px/1 "Baloo 2",sans-serif;margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.col h3 i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.col .why{font-size:13px;color:var(--mute);margin:0 0 12px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.chip{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 4px 6px;transform:rotate(var(--r))}
+.chip b{display:block;height:46px;border-radius:3px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 88%,92% 100%,84% 88%,76% 100%,68% 88%,60% 100%,52% 88%,44% 100%,36% 88%,28% 100%,20% 88%,12% 100%,4% 88%,0 96%);box-shadow:inset 0 -6px 0 rgb(0 0 0/.08)}
+.chip::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#c9a24a;box-shadow:0 1px 0 rgb(0 0 0/.25)}
+.chip span{display:block;font-size:13px;font-weight:600;margin-top:4px;line-height:1.25}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.opts{display:grid;gap:12px;margin-top:12px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px}
+.opt.pick{border-color:var(--sw)}
+.opt h4{margin:0 0 4px;font:800 19px/1.2 "Baloo 2",sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--sw);color:#fff;margin-left:6px;vertical-align:2px}
+.ex{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0}
+.ex em{font-style:normal;font-weight:600;white-space:nowrap}
+.s{color:var(--sw)}.c{color:var(--ch)}.o{color:var(--co)}
+ul{padding-left:1.2em}li{margin:.3em 0}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right;white-space:nowrap;font-weight:600}
+.ask{background:var(--card);border:2px dashed var(--sw);border-radius:14px;padding:6px 18px 10px;margin-top:28px}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>Wren's Dye House: bảng màu nhuộm chờ Cle duyệt</h1>
+<p>Đây là PR 1 của việc nhuộm đồ. Còn 4 chỗ cậu cần chốt trước khi tớ viết code: màu nào ra chỉ số nào, nhuộm xong chỉ số tính ra sao, món nào được nhuộm màu nào, và giá tạm. Câu hỏi gom ở cuối trang.</p>
+
+<h2>1. Hai mươi màu nhuộm, mỗi màu thuộc một chỉ số</h2>
+<p>Lấy đúng 20 màu đang có trong ô chọn màu miễn phí (cậu đã quen mắt), chỉ đặt tên và chia nhóm. Tên trong ngoặc là bản tiếng Anh, sẽ hiện thành "Combat boots (Black)".</p>
+<div class="board" id="board"></div>
+
+<h2>2. Nhuộm xong, chỉ số đổi thế nào</h2>
+<p>Ví dụ dùng món thật: <b>Combat boots</b>, đồ thường, style street, chỉ số gốc <em class="o">3 Cool</em>. Nhuộm sang <b>Hồng pastel</b> (Sweet). Thêm một món hiếm: <b>Witch dress</b> <em class="c">6 Chic</em>, nhuộm <b>Đen</b> (Cool).</p>
+<div class="opts">
+  <div class="opt pick"><h4>A. Nửa theo kiểu dáng, nửa theo màu <span class="tag">tớ nghiêng về</span></h4>
+    <div class="ex"><em>Combat boots (Hồng pastel): <span class="o">2 Cool</span> + <span class="s">1 Sweet</span></em><em>Witch dress (Đen): <span class="c">3 Chic</span> + <span class="o">3 Cool</span></em></div>
+    Tổng điểm giữ nguyên. Đôi bốt vẫn "chất" bốt, nhưng màu kéo nó về phía khác. Không làm phình điểm (vừa hãm follower xong), dễ cân. Dở: nhuộm không mạnh lắm, đồ thường chỉ dịch được 1–2 điểm.</div>
+  <div class="opt"><h4>B. Màu quyết định hết</h4>
+    <div class="ex"><em>Combat boots (Hồng pastel): <span class="s">3 Sweet</span></em><em>Witch dress (Đen): <span class="o">6 Cool</span></em></div>
+    Dễ hiểu nhất, nhuộm là đổi hẳn phe. Dở: kiểu dáng (style) gần như hết ý nghĩa, bộ lọc style và trend theo style lệch với chỉ số.</div>
+  <div class="opt"><h4>C. Giữ chỉ số gốc, màu cộng thêm</h4>
+    <div class="ex"><em>Combat boots (Hồng pastel): <span class="o">3 Cool</span> + <span class="s">1 Sweet</span></em><em>Witch dress (Đen): <span class="c">6 Chic</span> + <span class="o">2 Cool</span></em></div>
+    Nhuộm thành nâng cấp đồ (thường +1, hiếm +2, rất hiếm +3), người chơi thấy tiêu xu là có lời. Dở: điểm cả bộ phình lên, phải hãm follower và đối thủ Runway lại lần nữa.</div>
+</div>
+<p class="mute">Đồ chưa nhuộm (màu gốc) giữ nguyên chỉ số như bây giờ ở cả ba cách.</p>
+
+<h2>3. Món nào được nhuộm màu nào</h2>
+<ul>
+<li>Máy tự chọn <b>3–5 màu</b> cho mỗi món, cố định theo mã món (mở lại game vẫn vậy), không gán tay 607 món.</li>
+<li>Mỗi món có <b>ít nhất một màu của mỗi chỉ số</b>, để món nào cũng nhuộm sang được cả ba phe.</li>
+<li>Bỏ màu quá giống màu gốc (bốt đen thì không có Đen trong danh sách).</li>
+<li>Đồ hiếm nhiều màu hơn: thường 3, hiếm 4, rất hiếm 5.</li>
+<li>Màu phụ (đế, viền): lúc nhuộm chọn trong 20 màu tự do, không tính chỉ số, như cậu đã chốt.</li>
+</ul>
+
+<h2>4. Giá nhuộm tạm</h2>
+<p>Đặt bằng giá món ở tiệm, để "mua thêm một cái rồi nhuộm" tốn gấp đôi mua thường. Số tạm, PR 5 chạy thử 90 ngày rồi cân lại.</p>
+<table>
+<tr><th>Nhuộm</th><th>Giá tạm</th></tr>
+<tr><td>Đồ thường</td><td class="n">40 xu</td></tr>
+<tr><td>Đồ hiếm</td><td class="n">120 xu</td></tr>
+<tr><td>Đồ rất hiếm</td><td class="n">360 xu</td></tr>
+<tr><td>Tóc ở Lumi Curl</td><td class="n">80 xu</td></tr>
+<tr><td>Set Limited sang bản song song</td><td class="n">300 xu</td></tr>
+</table>
+
+<div class="ask">
+<h2>Cle trả lời giúp tớ</h2>
+<ol>
+<li>Bảng 20 màu ở mục 1: ok, hay đổi màu nào sang cột khác?</li>
+<li>Cách tính chỉ số: A, B hay C?</li>
+<li>Nhuộm lại về màu gốc: cho (tính như một màu nhuộm, cùng giá) hay không cho (mất màu gốc là mất hẳn, muốn có lại thì mua cái mới)? Tớ nghiêng cho.</li>
+<li>Luật chọn màu ở mục 3 và giá tạm ở mục 4: ok chưa?</li>
+</ol>
+<p class="mute">Trả lời kiểu "1 ok 2A 3 cho 4 ok" là đủ.</p>
+</div>
+</main>
+<script>
+{
+const G={sweet:{n:"Sweet",c:"var(--sw)",why:"Ngọt, mềm, pastel"},chic:{n:"Chic",c:"var(--ch)",why:"Sang, trầm, cổ điển"},cool:{n:"Cool",c:"var(--co)",why:"Đậm, gắt, đường phố"}};
+const P=[
+["#ffd6e2","Hồng pastel","Pastel pink","sweet"],["#ff9fb8","Hồng","Pink","sweet"],["#9fd0f0","Xanh baby","Baby blue","sweet"],["#bfe3d0","Xanh mint","Mint","sweet"],["#ffd36b","Vàng bơ","Butter","sweet"],["#c77dff","Tím lilac","Lilac","sweet"],
+["#ffffff","Trắng","White","chic"],["#f4f1ec","Kem","Cream","chic"],["#f2c6a0","Be","Beige","chic"],["#33416e","Navy","Navy","chic"],["#3d4f86","Xanh hoàng gia","Royal blue","chic"],["#e0485e","Đỏ","Red","chic"],["#6a4332","Nâu","Brown","chic"],
+["#2b2230","Đen","Black","cool"],["#5a4a7a","Tím đậm","Plum","cool"],["#5d84c8","Xanh dương","Blue","cool"],["#3fae86","Xanh lá","Green","cool"],["#f2d36b","Vàng chanh","Lemon","cool"],["#e86a3a","Cam","Orange","cool"],["#ff7aa0","Hồng neon","Hot pink","cool"]];
+const r=[-2,1.5,-1,2,-1.5,1,0];
+document.getElementById("board").innerHTML=Object.entries(G).map(([k,g])=>`<div class="col"><h3><i style="background:${g.c}"></i>${g.n}</h3><p class="why">${g.why}</p><div class="sw">${P.filter(p=>p[3]===k).map((p,i)=>`<div class="chip" style="--c:${p[0]};--r:${r[i%7]}deg"><b></b><span>${p[1]}</span><small>${p[2]}</small></div>`).join("")}</div></div>`).join("");
+}
+</script>
+</body>
+</html>
