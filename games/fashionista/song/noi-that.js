@@ -58,7 +58,7 @@ function hands(g, cx, cy, min, c, lh = 4, lm = 6) {
 // ---------------- 10 chỗ ----------------
 // price: giá mỗi kiểu mới của chỗ đó (kiểu Cozy có sẵn). use: chạm món trong phòng thì làm gì.
 export const SLOTS = [
-  { id: "bed", name: "Bed", box: [6, B - 86, 102, 86], price: 200, use: "bed", go: 64, v: {
+  { id: "bed", name: "Bed", box: [6, B - 86, 102, 86], price: 800, use: "bed", go: 64, v: {
     cozy: { abs: true, draw(g) {
       R(g, 8, B - 82, 9, 82, "#8f5f3c"); R(g, 6, B - 86, 13, 6, "#a8704a"); R(g, 10, B - 78, 5, 70, "#a8704a");
       R(g, 98, B - 54, 7, 54, "#8f5f3c"); R(g, 96, B - 57, 11, 5, "#a8704a");
@@ -97,7 +97,7 @@ export const SLOTS = [
       R(g, 92, 28, 7, 58, "#5a3a24"); O(g, 95, 26, 4, 4, "#7a4e30");
     } },
   } },
-  { id: "nightstand", name: "Bedside lamp", box: [106, B - 56, 24, 56], price: 80, say: "lamp", v: {
+  { id: "nightstand", name: "Bedside lamp", box: [106, B - 56, 24, 56], price: 320, say: "lamp", v: {
     cozy: { abs: true, draw(g) {
       R(g, 108, B - 34, 20, 34, "#a8704a"); R(g, 106, B - 36, 24, 3, "#c4895d");
       R(g, 111, B - 28, 14, 10, "#c4895d"); R(g, 116, B - 24, 4, 2, "#f2d36b");
@@ -121,7 +121,7 @@ export const SLOTS = [
       R(g, 4, 2, 16, 7, "#2f7f62"); R(g, 4, 2, 16, 1, "#4fa080"); R(g, 4, 8, 16, 1, "#1f5f48");
     }, shade: [4, 2, 16, 7] },
   } },
-  { id: "plant", name: "Plant", box: [124, B - 52, 24, 52], price: 50, say: "plant", v: {
+  { id: "plant", name: "Plant", box: [124, B - 52, 24, 52], price: 200, say: "plant", v: {
     cozy: { abs: true, draw(g, season) {
       R(g, 130, B - 16, 12, 16, "#e86a3a"); R(g, 129, B - 18, 14, 3, "#ff8a5a");
       const leaf = { spring: "#3fae86", summer: "#2f9e6a", autumn: "#e0913a", winter: "#2f7f62" }[season] || "#3fae86";
@@ -158,7 +158,7 @@ export const SLOTS = [
       g.fillStyle = "#6faf4a"; for (let i = 0; i < 6; i++) g.fillRect(11, 30 - i * 4, 2, 1);
     } },
   } },
-  { id: "vanity", name: "Vanity", box: [218, B - 99, 44, 99], price: 140, use: "vanity", v: {
+  { id: "vanity", name: "Vanity", box: [218, B - 99, 44, 99], price: 560, use: "vanity", v: {
     cozy: { abs: true, draw(g) {
       O(g, 240, B - 76, 16, 23, "#fff6ee"); O(g, 240, B - 76, 12, 19, "#cfeaf5");
       R(g, 232, B - 90, 3, 12, "#eaf7fc"); R(g, 236, B - 94, 2, 6, "#eaf7fc");
@@ -194,7 +194,7 @@ export const SLOTS = [
       R(g, 4, 44, 4, 6, "#f2dcb8"); R(g, 5, 42, 2, 2, "#e0b050"); R(g, 34, 46, 6, 4, "#9a2f45");
     } },
   } },
-  { id: "wardrobe", name: "Wardrobe", box: [264, B - 170, 90, 170], price: 220, use: "wardrobe", v: {
+  { id: "wardrobe", name: "Wardrobe", box: [264, B - 170, 90, 170], price: 880, use: "wardrobe", v: {
     cozy: { abs: true, draw(g) {
       R(g, 268, B - 150, 82, 150, "#c4895d");
       R(g, 264, B - 156, 90, 7, "#a8704a"); R(g, 264, B - 149, 90, 1, "#7a4e30");
@@ -237,7 +237,7 @@ export const SLOTS = [
       R(g, 10, -2, 22, 12, "#9a2f45"); R(g, 8, -4, 26, 3, "#b8485e"); R(g, 20, -2, 2, 12, "#f2dcb8");
     } },
   } },
-  { id: "picture", name: "Painting", box: [38, 44, 40, 36], price: 40, say: "picture", v: {
+  { id: "picture", name: "Painting", box: [38, 44, 40, 36], price: 160, say: "picture", v: {
     cozy: { abs: true, draw(g) {
       R(g, 38, 44, 40, 36, "#8f5f3c"); R(g, 41, 47, 34, 30, "#bfe3d0");
       R(g, 41, 66, 34, 11, "#3aa3b0"); R(g, 41, 64, 34, 2, "#fff1c9");
@@ -266,7 +266,7 @@ export const SLOTS = [
       R(g, 13, 14, 2, 4, "#4f8f3a"); R(g, 26, 14, 2, 4, "#4f8f3a");
     } },
   } },
-  { id: "shelf", name: "Wall shelf", box: [18, 86, 30, 13], price: 40, v: {
+  { id: "shelf", name: "Wall shelf", box: [18, 86, 30, 13], price: 160, v: {
     cozy: { abs: true, draw(g) { R(g, 18, 96, 30, 3, "#a8704a"); R(g, 22, 88, 6, 8, "#ff9fb8"); R(g, 30, 90, 5, 6, "#9fd0f0"); R(g, 38, 86, 4, 10, "#c77dff"); } },
     princess: { draw(g) {
       R(g, 0, 10, 30, 3, "#fffaf4"); R(g, 0, 12, 30, 1, "#f2d36b"); R(g, 2, 13, 2, 2, "#f2d36b"); R(g, 26, 13, 2, 2, "#f2d36b");
@@ -284,7 +284,7 @@ export const SLOTS = [
       R(g, 15, 3, 3, 7, "#f2dcb8"); R(g, 16, 1, 1, 2, "#ffb040"); R(g, 21, 2, 6, 8, "#e0b050"); O(g, 24, 5, 2, 2, "#fff6e6");
     } },
   } },
-  { id: "clock", name: "Wall clock", box: [94, 46, 22, 22], price: 50, say: "clock", v: {
+  { id: "clock", name: "Wall clock", box: [94, 46, 22, 22], price: 200, say: "clock", v: {
     cozy: { draw(g) { O(g, 11, 11, 11, 11, "#a8704a"); O(g, 11, 11, 9, 9, "#fff6ee"); tick4(g, 11, 11, 7, "#8f5f3c"); },
       live(g, min) { hands(g, 11, 11, min, "#5a3a24"); R(g, 10, 10, 2, 2, "#e86a3a"); } },
     princess: { draw(g) {
@@ -301,13 +301,13 @@ export const SLOTS = [
       O(g, 11, 11, 11, 11, "#a8702a"); O(g, 11, 11, 10, 10, "#e0b050"); O(g, 11, 11, 8, 8, "#fff6e6"); tick4(g, 11, 11, 6, "#5a3a24");
     }, live(g, min) { hands(g, 11, 11, min, "#3a2414"); } },
   } },
-  { id: "rug", name: "Rug", box: [150, B - 3, 64, 6], price: 40, flat: true, v: {
+  { id: "rug", name: "Rug", box: [150, B - 3, 64, 6], price: 160, flat: true, v: {
     cozy: { abs: true, draw(g) { R(g, 150, B - 3, 64, 6, "#5d84c8"); R(g, 152, B - 2, 60, 4, "#9fd0f0"); for (let x = 156; x < 210; x += 6) R(g, x, B - 1, 2, 2, "#fff4e6"); } },
     princess: { draw(g) { R(g, 0, 0, 64, 6, "#ff9fc0"); R(g, 2, 1, 60, 4, "#ffd6e6"); for (let x = 4; x < 60; x += 8) { R(g, x, 2, 2, 2, "#ff7aa0"); R(g, x + 4, 2, 2, 2, "#ffffff"); } for (let x = 0; x < 64; x += 3) R(g, x, 5, 2, 1, "#ffffff"); } },
     mint: { draw(g) { R(g, 0, 0, 64, 6, "#b8bcc8"); for (let x = 0; x < 64; x += 8) R(g, x, 1, 4, 4, "#a8e4d2"); R(g, 0, 0, 64, 1, "#d8dbe4"); } },
     vintage: { draw(g) { R(g, 0, 0, 64, 6, "#9a2f45"); R(g, 3, 1, 58, 4, "#6e1f30"); for (let x = 6; x < 58; x += 6) R(g, x, 2, 3, 2, "#e0b050"); for (let x = -3; x < 67; x += 2) { R(g, x < 0 ? 0 : x, 2, 1, 2, "#f2dcb8"); } R(g, -3, 2, 3, 2, "#f2dcb8"); R(g, 64, 2, 3, 2, "#f2dcb8"); } },
   } },
-  { id: "curtains", name: "Curtains", box: [136, 28, 80, 92], price: 60, v: {
+  { id: "curtains", name: "Curtains", box: [136, 28, 80, 92], price: 240, v: {
     cozy: { draw(g) { curtainBase(g, { cols: ["#e8586e", "#ff7a8c", "#ff8e9e"], tie: "#f2d36b", rod: "#8f5f3c" }); } },
     princess: { draw(g) {
       curtainBase(g, { cols: ["#ffd6e6", "#ffe9f2", "#ffc0d6"], tie: "#ff7aa0", rod: "#f2d36b" });
