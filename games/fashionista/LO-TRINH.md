@@ -279,7 +279,7 @@ Chỉ để tra khi làm; việc cần làm nằm ở Phần 3.
 - [ ] 9.1 Mùa giải: mỗi năm game làm lại bảng xếp hạng Runway.
 - [ ] 9.2 Đối thủ lên cấp tiếp sau cảnh kết; năm nào trong game cũng có Fashion Week, đối thủ mạnh hơn, quà mới.
 - [ ] 9.3 Sổ sưu tập theo style và theo set, đủ nhóm có quà; phần trăm kho hiện ở Trang cá nhân.
-- [ ] 9.4 Cho máy chạy thử 60–90 ngày game, chỉnh lại xu, follower, giá để lúc nào cũng còn mục tiêu. **10/12:** có máy `song/chay-thu-dai.mjs`; follower đã hãm (mũ 0,7 + điểm bộ 8 món, cấp 6 khoảng ngày 18–22). Xu chưa chỉnh, chờ cơ chế tiền sinh hoạt.
+- [ ] 9.4 Cho máy chạy thử 60–90 ngày game, chỉnh lại xu, follower, giá để lúc nào cũng còn mục tiêu. **10/12:** có máy `song/chay-thu-dai.mjs`; follower đã hãm (mũ 0,7 + điểm bộ 8 món, cấp 6 khoảng ngày 18–22). Xu chưa chỉnh. **10/12:** đã có tiền sinh hoạt (máy chạy thử trừ mỗi tối, `SINH=0` để chạy như cũ): chỉ ≈ 3–4% thu nhập người đều tay, chờ Clair chốt mức phí.
 - **Đã chốt (Clair 07/12):** mùa giải Runway · đối thủ lên cấp + Fashion Week hằng năm · sổ sưu tập · cân số bằng chạy thử máy. ~~Nông trại dời sang Đợt 10~~ (07/12 Clair bỏ nông trại, thay bằng vườn hoa L.7). Cách tính mùa giải, quà mùa: chốt lúc làm.
 
 ## Phần 6. Các bản cập nhật (Đợt 10 trở đi), mỗi khu mới là Chapter 7, 8…

@@ -11,6 +11,8 @@ import { registerSongs, registerSounds, music } from "../../chung/am-thanh.js";
 registerSounds({ dig: (t, i, S) => { for (let k = 0; k < 3; k++) S.noise(t + k * 0.13, { dur: 0.09, vol: 0.22, hp: 300, lp: 1800 }); } });
 // 08/12: kim máy hát chạm đĩa (cảnh mở đầu Chapter 2): tiếng "cạch" nhỏ rồi rè lách tách của đĩa than
 registerSounds({ needle: (t, i, S) => { S.noise(t, { dur: 0.04, vol: 0.25, bp: 1800 }); for (let k = 0; k < 9; k++) S.noise(t + 0.08 + k * 0.11 + Math.random() * 0.05, { dur: 0.012, vol: 0.12, hp: 2500 }); } });
+// 10/12: bà Doris gõ cửa (ba tiếng cốc gỗ)
+registerSounds({ knock: (t, i, S) => { for (let k = 0; k < 3; k++) { const a = t + k * 0.2 + (k === 2 ? 0.08 : 0); S.noise(a, { dur: 0.05, vol: 0.45, hp: 120, lp: 900 }); S.osc(a, 140, "sine", 0.12, 0.09, S.out); } } });
 registerSounds({ gavel: (t, i, S) => { for (let k = 0; k < (i || 1); k++) { S.noise(t + k * 0.32, { dur: 0.05, vol: 0.4, hp: 80, lp: 1100 }); const o = S.osc(t + k * 0.32, 180, "sine", 0.08, 0.25, S.out); o.frequency.exponentialRampToValueAtTime(90, t + k * 0.32 + 0.07); } } });
 
 registerSongs({

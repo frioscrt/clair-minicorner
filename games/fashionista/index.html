@@ -535,6 +535,29 @@ h2::before{content:"✦ ";color:var(--pink)}
 .posts figure{margin:0;text-align:center;font:400 14px/1.1 var(--pxf);color:var(--ink2)}
 .posts img{width:100%;aspect-ratio:1;image-rendering:pixelated;box-shadow:0 0 0 2px var(--ink);border-radius:6px;background:#fff;display:block;margin-bottom:3px}
 .lvup{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:6px 0 10px}
+/* 10/12: hoá đơn tối — tờ biên lai giấy dài, mép dưới răng cưa, in ra từ trên xuống */
+#sheet[data-reason=bill] #sheetCard{--f:transparent;background:none;border:0;border-radius:0;box-shadow:none;max-width:340px;padding:0;margin:0;overflow:visible;max-height:none}
+#sheet[data-reason=bill] .row{margin:6px 0 0}
+.bill{max-height:calc(100dvh - 92px);overflow:auto;scrollbar-width:none}.bill::-webkit-scrollbar{display:none}
+#sheet[data-reason=bill] #sheetCard::before{display:none}
+#sheet[data-reason=bill] .row{justify-content:center}
+.bill{background:#fffdf3;color:#3a2a34;font:400 20px/1.2 var(--pxf);padding:14px 16px 30px;animation:billIn .9s steps(9) both;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;
+  background-image:repeating-linear-gradient(#0000 0 23px,rgba(90,58,74,.05) 23px 24px)}
+@keyframes billIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.bill .b-hd{text-align:center;border-bottom:2px dashed #b9a6ae;padding-bottom:8px;margin-bottom:4px}
+.bill .b-hd b{display:block;font-size:25px;letter-spacing:1px}.bill .b-lv{display:block;color:#a8909c;font-size:15px}.bill .b-hd span{color:#8a6476;font-size:18px}
+.bill .b-sec{margin:9px 0 1px;font-size:17px;color:#8a6476;letter-spacing:1px;text-transform:uppercase}
+.bill .b-row{display:flex;gap:6px;align-items:baseline}.bill .b-row.muted{color:#a8909c}
+.bill .b-row i{flex:1;border-bottom:2px dotted #d4c3ca;min-width:10px}.bill .b-row b{font-weight:400}.bill small{font-size:15px;color:#8a6476}
+.bill .plus{color:#2b7f8c}.bill .minus{color:#c0406a}
+.bill .b-tot{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed #b9a6ae;margin-top:10px;padding-top:8px;font-size:27px}
+.bill .b-tot b{font-weight:400}.bill .coin-i{width:20px;height:20px;vertical-align:-3px}
+.bill .b-debt{color:#c0406a;text-align:center;font-size:21px}
+.bill .b-quip{margin:12px 0 0;text-align:center;color:#5a3a4a;font-size:19px}
+@media (max-height:520px){.bill{font-size:17px;line-height:1.05;padding:10px 14px 22px}.bill .b-hd{padding-bottom:4px}.bill .b-hd b{font-size:21px}.bill .b-hd span{font-size:16px}
+  .bill .b-sec{margin:5px 0 0;font-size:15px}.bill .b-tot{font-size:23px;margin-top:6px;padding-top:4px}.bill .b-quip{margin-top:6px;font-size:17px}.bill small{font-size:14px}}
+#coins.debt b{color:#d0386a}
 .lvup canvas{width:64px;height:64px;image-rendering:pixelated;background:#fff;box-shadow:0 0 0 2px var(--ink);border-radius:8px}
 @media (max-height:430px){.apps button b{font-size:28px}.post p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.talk-box .nx{animation:none}}
@@ -797,7 +820,7 @@ import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, SHOW_TO, default
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { PLOT_X, PLOT_DX, plotAt, HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
-import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT, VEX_LOOK, vexStreak } from "./song/npc.js";
+import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT, VEX_LOOK, vexStreak, DORIS_LOOK } from "./song/npc.js";
 import { PER_HEART, PTS, LIKES_AT, OFF_AT, GIFT_AT, MILE_FANS, TASTE, SHOP_OWNER, addPts, heartsOf, toNext, doneToday, tasteOf as giftTaste, giftPts, accepts, gift8, offAt, cut } from "./song/than.js";   // 5.3 độ thân kiểu mới
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
@@ -810,6 +833,8 @@ import { STATS, statSum } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
 import { drawAppTile } from "./song/icon-app.js";
+import { defaultMoney, cleanMoney, logCoins, markSew, payNight, billDay, isLate, dunToday, sentDun, begUntil, clearDebt, quipKind, giftBlocked } from "./song/sinh-hoat.js";   // 10/12 chi phí sinh hoạt + hoá đơn tối
+import "./song/chu-sinh-hoat.js";
 import { JOBS, jobById, jobOfOwner, jobAtPlace, jobPoints, byServed, endOf, openJobs as jobPosts, defaultWork, statOf, jobLevel, wageOf, book, cancel, canCancel, shiftNow, payFor, finishShift, afterShift, settle, charge } from "./song/lam-them.js";
 import { statIcon } from "./icon-chi-so.js";
 import * as SND from "../chung/am-thanh.js";
@@ -900,6 +925,15 @@ let look = clone(DEFAULT_LOOK), group = "hair", tab = "hair", history = [], clos
 let lastMorning = 0;
 // Mốc 2: xu, đồ đã có ("ô/tên"). Không có nút mở hết đồ (Clair chốt 05/12: đồ chỉ có được qua quà)
 let coins = 0, owned = null;
+// 10/12: chi phí sinh hoạt (song/sinh-hoat.js). money = sổ thu chi hôm nay + hoá đơn + nợ; coinsSeen = số xu lần ghi sổ trước.
+// Chỗ nào đổi xu thì gọi ledger("mục") ngay sau đó để hoá đơn ghi đúng mục; chỗ nào quên thì persist() ghi vào "Khác".
+let money = defaultMoney(), coinsSeen = 0;
+function ledger(cat) {
+  const d = coins - coinsSeen; coinsSeen = coins;
+  if (d) money = logCoins(money, billDay(clock.t), cat || "other", d);
+  if (money.debt && coins >= 0) debtPaid();
+}
+const needMore = (n) => (coins < 0 ? tr("debtBtn", { n: -coins }) : tr("needMore", { n }));
 // Mốc 3: Lina đang ở nhà hay ngoài phố; kệ cửa hàng của ngày (lưu vào ván)
 let place = "home", shelf = null, friends = {};
 // Mốc 5: kiểu đồ đạc trong căn hộ (song/noi-that.js); deco = đang ở chế độ trang trí, chỗ đang chọn
@@ -963,7 +997,7 @@ let shops = { shoes: null, salon: null, vclothes: null, vshoes: null, bclothes: 
 const has = (slot, id) => !id || owned.has(`${slot}/${id}`) || look[slot]?.id === id;
 let coinsShown = null;
 function showCoins() {
-  $("coins").querySelector("b").textContent = coins; $("coins").title = tr("coins");
+  $("coins").querySelector("b").textContent = coins; $("coins").title = coins < 0 ? tr("billDebt", { n: -coins }) : tr("coins"); $("coins").classList.toggle("debt", coins < 0);
   if (coinsShown != null && coins !== coinsShown) sfx(coins > coinsShown ? "coin" : "buy", { at: coins > coinsShown ? 0.15 : 0 });
   coinsShown = coins;
 }
@@ -1201,12 +1235,14 @@ function faceOfWho(who, cv) {
   if (who === "neon") { const g = cv.getContext("2d"), i = new Image(); g.clearRect(0, 0, cv.width, cv.height); i.onload = () => { g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = neonPostImg || (neonPostImg = badgeImg("#1a1030", "#ff4fd8", "N.O")); return; }   // C4.3: bài Innex của nhãn Ne.On
   if (OWNER_OF[who]) { const { c, dy } = ownerSprite(OWNER_OF[who]), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }
   if (who === "fwk") { const g = cv.getContext("2d"), i = new Image(); g.clearRect(0, 0, cv.width, cv.height); i.onload = () => { g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = fwBadge(); return; }   // C5.3 Đoạn 9: tin của Port Lumi Fashion Week
+  if (who === "doris") { const { c, dy } = dorisSprite(), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }   // 10/12 chủ nhà
+  if (who === "pw") { const g = cv.getContext("2d"), i = new Image(); g.clearRect(0, 0, cv.width, cv.height); i.onload = () => { g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, cv.width, cv.height); }; i.src = pwBadge(); return; }
   if (who === "vex") { const { c, dy } = vexSprite(), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, dy, cv); return; }   // C5.3 phần 2: Vex của Ne.On (Chapter 5 Đoạn 6)
   const npc = npcById(who); if (npc) { faceOf(npc, cv); return; }
   const rv = rivalById(who); if (!rv) return;
   const c = rivalSprite(rv), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); faceBlit(g, c, headDy(rv.look), cv);
 }
-const whoName = (who) => (who === "lina" ? "Lina" : who === "neon" ? "Ne.On" : who === "vex" ? "Vex" : who === "fwk" ? "Port Lumi Fashion Week" : OWNER_OF[who] ? who[0].toUpperCase() + who.slice(1) : npcById(who)?.name || rivalById(who)?.name || who);
+const whoName = (who) => (who === "lina" ? "Lina" : who === "doris" ? tr("landlord") : who === "pw" ? tr("pwName") : who === "neon" ? "Ne.On" : who === "vex" ? "Vex" : who === "fwk" ? "Port Lumi Fashion Week" : OWNER_OF[who] ? who[0].toUpperCase() + who.slice(1) : npcById(who)?.name || rivalById(who)?.name || who);
 // một câu trong hộp thoại: chuỗi = người đang nói chuyện (talkId); [người, câu] = người khác nói (Chapter 1: Lina đáp)
 let talkWho = null;
 function showTalkLine() {
@@ -1649,7 +1685,8 @@ function sixthTap() {
   if (clock.t.min < PL_NIGHT && clock.t.min >= WAKE) { toast(tr("c6SixthWait")); react("curious"); return; }
   allNight();
 }
-function allNight() {
+function allNight() { showBill(allNightNow, true); }   // 10/12: thức trắng đêm may cũng có hoá đơn (tính thức khuya)
+function allNightNow() {
   const f = $("fade"), L = tr("c6NightLines"); clock.hold("sleep"); f.classList.add("on"); f.classList.add("lines");
   let i = 0; f.textContent = L[0];
   const next = () => {
@@ -1674,6 +1711,14 @@ const soundStep = () => quests.cur?.id === "c5Sound";
 const soundDay = () => { const f = flag(story, "convo_c5Sound"); return !!f && f < clock.t.day; };
 const soundLive = () => soundStep() && soundDay() && clock.t.min >= SHOW_FROM && clock.t.min < SHOW_TO;
 let vexPic = null;
+let dorisPic = null, pwPic = null;
+function dorisSprite() {   // 10/12: bà Doris, chủ căn hộ (song/npc.js DORIS_LOOK)
+  if (dorisPic) return dorisPic;
+  const buf = drawLina(DORIS_LOOK), c = document.createElement("canvas"); c.width = W; c.height = H;
+  const img = new ImageData(W, H); img.data.set(buf); c.getContext("2d").putImageData(img, 0, 0);
+  return dorisPic = { c, foot: footOf(c), dy: headDy(DORIS_LOOK) };
+}
+const pwBadge = () => pwPic || (pwPic = badgeImg("#2a4a6a", "#ffd86b", "LU"));   // 10/12: Lighthouse Utilities (Clair chọn)
 function vexSprite() {   // dáng VEX_LOOK (song/npc.js) + lọn tóc xanh ngọc
   if (vexPic) return vexPic;
   const buf = drawLina(VEX_LOOK), c = document.createElement("canvas"); c.width = W; c.height = H;
@@ -1778,7 +1823,7 @@ function battlePick(k) {
 // được/mất theo lựa chọn (số TẠM ở song/chuyen.js C5_PICK)
 function c5Choice(k) {
   const P = C5_PICK[k];
-  if (P.coins) { coins += P.coins; showCoins(); }
+  if (P.coins) { coins += P.coins; ledger("quest"); showCoins(); }
   if (P.fans) gainFans(P.fans);
   addHearts(P.hearts);
   if (k === "c5C" && !story.convo) { story = startConvo(story, "c5VexC"); setTimeout(() => convoPush(), 2400); }
@@ -2036,7 +2081,7 @@ function walkFw(lit = false) {
   }
   const r = rivalById(duel), res = finishRound(fw, clock.t, look, CAT_ALL, coins, myLv(), s6);
   if (!res.ok) { duel = null; fwMode = false; showJobBar(); renderItems(); toast(fwWhy(res.why)); return; }
-  fw = res.fw; fwHallKey = ""; coins = res.coins; showCoins();
+  fw = res.fw; fwHallKey = ""; coins = res.coins; ledger("runway"); showCoins();
   res.fans = gainFans(res.fans);
   res.fwRound = res.round; res.prize = null; res.bonus = 0; res.plan = null;
   if (res.result === "win") {
@@ -2133,7 +2178,7 @@ function fwMorning() {
   const got = collectPrize(fw, clock.t, coins);
   if (got.pay) {
     const half = flag(story, "c6B") && got.week === flag(story, "c6WinW");   // C6.3 nhánh B: thắng một cái váy gài kẹp, follower giải chỉ còn một nửa (lần đầu)
-    fw = got.fw; coins = got.coins; showCoins(); const f = gainFans(half ? Math.round(PRIZE_FANS / 2) : PRIZE_FANS); persist();
+    fw = got.fw; coins = got.coins; ledger("runway"); showCoins(); const f = gainFans(half ? Math.round(PRIZE_FANS / 2) : PRIZE_FANS); persist();
     setTimeout(() => playCover(got.week, tr("fwPrizeT", { n: PRIZE_COINS, f })), 1600);
   } else if (isFwDay(clock.t.day) && !fwStory()?.lock) {
     const rv = fwNow().rivals;
@@ -2265,7 +2310,7 @@ function digChestNow() {
   else { img = new Image(); img.src = iconURL("coin"); }
   chestFx = { t0: performance.now(), loot, x: chestX(clock.t.day), img };
   react("curious", CHEST_DIG); sfx("dig"); setTimeout(() => SND.play("dig"), CHEST_DIG * 0.45);
-  coins = r.coins; owned = r.owned; persist();   // ghi ngay (tải lại giữa chừng không mất quà); ô xu, lời báo hiện lúc bật nắp
+  coins = r.coins; owned = r.owned; ledger("gift"); persist();   // ghi ngay (tải lại giữa chừng không mất quà); ô xu, lời báo hiện lúc bật nắp
   setTimeout(() => {
     showCoins(); sfx("win"); react("excited", 2600);
     toast(loot.kind === "item" ? tr("chestItem", { name: itemOf(loot.code).name, r: tr("chestRare")[loot.rarity] }) : tr("chestCoins", { n: loot.n }));
@@ -2297,7 +2342,7 @@ function lockerTap() {
     react("curious"); return;
   }
   const r = openBox(brand, day, coins, owned, CATALOG); if (!r.ok) return;
-  brand = r.s; coins = r.coins; owned = r.owned; qEvent({ type: "box" }); persist();   // ghi ngay, lời báo hiện lúc nắp bật
+  brand = r.s; coins = r.coins; owned = r.owned; ledger("gift"); qEvent({ type: "box" }); persist();   // ghi ngay, lời báo hiện lúc nắp bật
   const loot = r.loot, img = new Image(); img.src = loot.kind === "item" ? "icon/hinh/" + loot.code + ".png" : iconURL("coin");
   boxFx = { t0: performance.now(), loot, b: r.b, img };
   react("curious", BOX_OUT); sfx("open"); setTimeout(() => SND.play("pop"), BOX_OUT);
@@ -2371,7 +2416,7 @@ function deliverFavor(id) {
   bag = u.bag; favor = r.s; showBag();
   const p = befriend(a.to, r.to, null);
   if (r.asker) befriend(a.from, r.asker, null);
-  coins += r.coins; showCoins(); const f = gainFans(r.fans);
+  coins += r.coins; ledger("favor"); showCoins(); const f = gainFans(r.fans);
   if (r.asker) { sendMsg(a.from, "fDone", { n: favorCode(a) }); const m = social.inbox[social.inbox.length - 1]; setTimeout(() => notify(a.from, favorText(m)), 3200); }
   persist(); sfx("sparkle"); react("excited", 3000);
   toast(favFill(tr("favThanks")[r.asker ? "other" : "self"], a) + " " + tr("favGot").replace("{p}", p).replace("{c}", r.coins).replace("{f}", f || r.fans));
@@ -2735,7 +2780,7 @@ function openBook() {
 function doSew(code) {
   const it = itemOf(code), r = sewItem(sew, code, owned, CAT_ALL, clock.t);
   if (!r.ok) { if (r.why === "fabric") react("disappointed"); return; }
-  sew = r.sew; owned = r.owned; dropJobs("sew"); closeSheet(); persist(); qEvent({ type: "sew", code });
+  sew = r.sew; owned = r.owned; dropJobs("sew"); money = markSew(money, billDay(clock.t)); closeSheet(); persist(); qEvent({ type: "sew", code });   // 10/12: hôm có may thì tốn thêm điện
   const f = $("fade"); f.textContent = "✂ " + tr("sewingNow", { h: r.hours }); f.classList.add("on"); clock.hold("move");
   setTimeout(() => {
     const d0 = clock.t.day; clock.set(r.t);
@@ -2763,7 +2808,7 @@ function openPlan() {
     if (!it) return `<div class="fcard px"><canvas></canvas><span class="rar ${rar}">📜 ${tr("rarity")[rar]}</span><span class="own">${tr(bought ? "planToday" : "planNone")}</span></div>`;
     const rec = Object.entries(recipeOf(it)).map(([k, n]) => `<span class="fab ${sew.fabric[k] < n ? "short" : ""}" title="${FN()[k]}">${swatch(k)}${n}</span>`).join("");
     return `<div class="fcard px" data-p="${code}" data-r="${rar}"><canvas></canvas>${it.name}<span class="rar ${rar}">📜 ${tr("rarity")[rar]}</span><span class="rec">${rec}</span>
-      <button class="act ${poor ? "" : "pink"}" data-buyp ${poor ? "disabled" : ""}>${poor ? tr("needMore", { n: p - coins }) : tr("buy", { p })}</button></div>`;
+      <button class="act ${poor ? "" : "pink"}" data-buyp ${poor ? "disabled" : ""}>${poor ? needMore(p - coins) : tr("buy", { p })}</button></div>`;
   }).join("");
   sheet(`<div class="ttl px">${tr("planT")}</div>
     <div class="fhead"><p>${tr("planP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
@@ -2776,7 +2821,7 @@ function openPlan() {
   c.querySelectorAll("[data-buyp]").forEach((btn) => btn.addEventListener("click", () => {
     const r = buyPlan(sew, day, coins, owned, CATALOG, btn.closest("[data-r]").dataset.r);
     if (!r.ok) { react("disappointed"); return; }
-    sew = r.sew; coins = r.coins; persist(); showCoins(); toast(tr("planBought", { name: itemOf(r.code).name })); react("excited");
+    sew = r.sew; coins = r.coins; ledger("sew"); persist(); showCoins(); toast(tr("planBought", { name: itemOf(r.code).name })); react("excited");
     sewTab = itemOf(r.code).slot; openBook();
   }));
   c.querySelector("[data-book]").onclick = openBook;
@@ -2787,14 +2832,14 @@ function openRack() {
   sheet(`<div class="ttl px">${tr("rackT")}</div>
     <div class="fhead"><p>${tr("rackP", { max: RACK_MAX, p: FAB_PRICE })}<br><b>${left ? tr("rackLeft", { n: left, max: RACK_MAX }) : tr("rackSold")}</b></p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
     <div class="fgrid">${FABRICS.map((k) => `<div class="fcard px" data-k="${k}"><canvas class="sw" width="60" height="24"></canvas>${FN()[k]}<span class="own">${tr("youHave", { n: sew.fabric[k] })}</span>
-      <button class="act ${left && !poor ? "pink" : ""}" data-buyf ${left && !poor ? "" : "disabled"}>${!left ? tr("rackSold").split(".")[0] : poor ? tr("needMore", { n: FAB_PRICE - coins }) : tr("buy", { p: FAB_PRICE })}</button></div>`).join("")}</div>
+      <button class="act ${left && !poor ? "pink" : ""}" data-buyf ${left && !poor ? "" : "disabled"}>${!left ? tr("rackSold").split(".")[0] : poor ? needMore(FAB_PRICE - coins) : tr("buy", { p: FAB_PRICE })}</button></div>`).join("")}</div>
     <div class="row"><button class="lav" data-book>${tr("toBook")}</button><button class="pink" data-close>${tr("leave")}</button></div>`, "rack");
   const c = $("sheetCard");
   c.querySelectorAll("[data-k]").forEach((b) => { const cv = b.querySelector("canvas"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false; bolt(g, b.dataset.k, 2, 3, 50, 18); });
   c.querySelectorAll("[data-buyf]").forEach((b) => b.onclick = () => {
     const k = b.closest("[data-k]").dataset.k, r = buyFabric(sew, k, coins, clock.t.day);
     if (!r.ok) { react("disappointed"); return; }
-    sew = r.sew; coins = r.coins; persist(); showCoins(); toast(`+1 ${FN()[k]}`); react("happy"); openRack();
+    sew = r.sew; coins = r.coins; ledger("sew"); persist(); showCoins(); toast(`+1 ${FN()[k]}`); react("happy"); openRack();
   });
   c.querySelector("[data-book]").onclick = openBook;
   c.querySelector("[data-close]").onclick = closeSheet;
@@ -3253,7 +3298,7 @@ function askHouse() {
     <div class="gift"><div class="pic house"><canvas id="housePic"></canvas></div><div><span class="tag">${tr("houseSale")}</span><p>${tr("houseP")}</p></div></div>
     <p class="hprice px"><span class="coin-i"></span>${tr("housePrice")}: <b>${p}</b> · ${tr("coinsN", { n: coins })}</p>
     ${ok ? "" : `<p>${tr("houseSave", { n: p - coins })}</p>`}
-    <div class="row"><button class="pink" data-yes ${ok ? "" : "disabled"}>${ok ? tr("buyHouse", { p }) : tr("needMore", { n: p - coins })}</button><button data-no>${tr("notYet")}</button></div>`, "house");
+    <div class="row"><button class="pink" data-yes ${ok ? "" : "disabled"}>${ok ? tr("buyHouse", { p }) : needMore(p - coins)}</button><button data-no>${tr("notYet")}</button></div>`, "house");
   // hình nhà sau khi mua (cho thấy mua xong trông thế nào)
   const cv = $("housePic"), tmp = document.createElement("canvas"); tmp.width = 228; tmp.height = 160;
   const tg = tmp.getContext("2d"); tg.translate(-60, 0); drawHouseFront(tg, season(), true);
@@ -3263,7 +3308,7 @@ function askHouse() {
   c.querySelector("[data-yes]").onclick = () => {
     const r = buyHouse(coins, house, clock.t.day);
     if (!r.ok) return;
-    coins = r.coins; house = r.house; houseFurniKey = ""; persist(); showCoins(); closeSheet(); qEvent({ type: "house" });   // L.1: bạn bè nhắc chuyện mua nhà
+    coins = r.coins; house = r.house; ledger("home"); houseFurniKey = ""; persist(); showCoins(); closeSheet(); qEvent({ type: "house" });   // L.1: bạn bè nhắc chuyện mua nhà
     react("excited", 3000); moveTo("house", HOUSE_IN, tr("houseBought"));
   };
 }
@@ -3364,14 +3409,14 @@ function renderFurniSlot(id) {
     <div class="fgrid">${SETS.map((k) => { const mine = owns(home, id, k), on = !house.bought && home.use[id] === k, p = priceOfStyle(id, k);
       return `<div class="fcard px ${on ? "on" : ""}" data-set="${k}"><canvas></canvas>${SET_NAME[k]}
         ${on ? `<span class="own">✓ ${tr("inUse")}</span>` : mine ? `<span class="own">${tr("owned")}</span>${house.bought ? "" : `<button class="act sea" data-use>${tr("useIt")}</button>`}`
-          : `<button class="act pink" data-buy ${coins < p ? "disabled" : ""}>${coins < p ? tr("needMore", { n: p - coins }) : tr("buy", { p })}</button>`}</div>`; }).join("")}</div>
+          : `<button class="act pink" data-buy ${coins < p ? "disabled" : ""}>${coins < p ? needMore(p - coins) : tr("buy", { p })}</button>`}</div>`; }).join("")}</div>
     <div class="row"><button class="lav" data-all>${tr("fsAll")}</button><button class="pink" data-close>${tr("backBtn")}</button></div>`, "furni");
   const c = $("sheetCard");
   c.querySelectorAll("[data-set]").forEach((b) => thumb(b.querySelector("canvas"), id, b.dataset.set, season()));
   c.querySelectorAll("[data-buy]").forEach((b) => b.onclick = () => {
     const r = buyStyle(id, b.closest("[data-set]").dataset.set, coins, home);
     if (!r.ok) { if (r.why === "coins") react("disappointed"); return; }
-    coins = r.coins; home = { ...r.home, use: { ...r.home.use, [id]: home.use[id] } }; persist(); showCoins(); toast(tr(house.bought ? "boughtFH" : "boughtF")); react("excited"); renderFurniSlot(id);
+    coins = r.coins; ledger("home"); home = { ...r.home, use: { ...r.home.use, [id]: home.use[id] } }; persist(); showCoins(); toast(tr(house.bought ? "boughtFH" : "boughtF")); react("excited"); renderFurniSlot(id);
   });
   c.querySelectorAll("[data-use]").forEach((b) => b.onclick = () => { home = useStyle(home, id, b.closest("[data-set]").dataset.set); persist(); toast(tr("changed")); react("happy"); renderFurniSlot(id); });
   c.querySelector("[data-all]").onclick = () => { furniSet = showSet(clock.t.day); renderFurni(); };
@@ -3386,7 +3431,7 @@ function renderFurni() {
     <div class="fgrid">${ROOM_SLOTS.map((s) => { const mine = owns(home, s.id, furniSet), on = !house.bought && home.use[s.id] === furniSet, p = priceOfStyle(s.id, furniSet);
       return `<div class="fcard px ${on ? "on" : ""}" data-slot="${s.id}"><canvas></canvas>${SN[s.id]}
         ${on ? `<span class="own">✓ ${tr("inUse")}</span>` : mine ? `<span class="own">${tr("owned")}</span>${house.bought ? "" : `<button class="act sea" data-use>${tr("useIt")}</button>`}`
-          : `<button class="act pink" data-buy ${coins < p ? "disabled" : ""}>${coins < p ? tr("needMore", { n: p - coins }) : tr("buy", { p })}</button>`}</div>`; }).join("")}</div>
+          : `<button class="act pink" data-buy ${coins < p ? "disabled" : ""}>${coins < p ? needMore(p - coins) : tr("buy", { p })}</button>`}</div>`; }).join("")}</div>
     <div class="row"><button class="pink" data-close>${tr("leave")}</button></div>`, "furni");
   const c = $("sheetCard");
   c.querySelectorAll("[data-slot]").forEach((b) => thumb(b.querySelector("canvas"), b.dataset.slot, furniSet, season()));
@@ -3396,7 +3441,7 @@ function renderFurni() {
     if (!r.ok) { if (r.why === "coins") react("disappointed"); return; }
     // mua xong để trong kho; chưa đổi ngay để Lina tự chọn (nút "Dùng")
     const slot = b.closest("[data-slot]").dataset.slot;
-    coins = r.coins; home = { ...r.home, use: { ...r.home.use, [slot]: home.use[slot] } }; persist(); showCoins(); toast(tr(house.bought ? "boughtFH" : "boughtF")); react("excited"); renderFurni();
+    coins = r.coins; ledger("home"); home = { ...r.home, use: { ...r.home.use, [slot]: home.use[slot] } }; persist(); showCoins(); toast(tr(house.bought ? "boughtFH" : "boughtF")); react("excited"); renderFurni();
   });
   c.querySelectorAll("[data-use]").forEach((b) => b.onclick = () => {
     home = useStyle(home, b.closest("[data-slot]").dataset.slot, furniSet); persist(); toast(tr("changed")); react("happy"); renderFurni();
@@ -3445,7 +3490,7 @@ function stageTap() {
   if (showFx) return;
   const day = clock.t.day, r = perform(night, day, clock.t.min, myLv(), look, coins, owned, CATALOG), thN = r.theme ? tr("theme")[r.theme] : "";
   if (r.ok) {
-    night = r.night; coins = r.coins; owned = r.owned; qEvent({ type: "show" });
+    night = r.night; coins = r.coins; ledger("runway"); owned = r.owned; qEvent({ type: "show" });
     const f = gainFans(SHOW_FANS); persist();
     lina.x = lina.to = SHOW_X; lina.then = null;
     const img = new Image(); img.src = r.prize.kind === "item" ? "icon/hinh/" + r.prize.code + ".png" : iconURL("coin");
@@ -3616,7 +3661,7 @@ function openCounter() {
     ${list.length ? `<div class="grid shelf bk">${list.map((it) => `<div class="item" data-c="${it.code}"><canvas></canvas>${it.name}<span class="price"><span class="coin-i"></span>${priceIn(shelf, it.code, CATALOG)}</span><button class="act" data-out>✕</button></div>`).join("")}</div>`
       : `<p>${tr("basketEmpty")}</p>`}
     ${list.length ? `<p class="hprice px"><span class="coin-i"></span>${tr("total")}: <b>${total}</b> · ${tr("coinsN", { n: coins })}</p>` : ""}
-    <div class="row">${list.length ? `<button class="pink" data-pay ${ok ? "" : "disabled"}>${ok ? tr("pay", { p: total }) : tr("needMore", { n: total - coins })}</button>` : ""}
+    <div class="row">${list.length ? `<button class="pink" data-pay ${ok ? "" : "disabled"}>${ok ? tr("pay", { p: total }) : needMore(total - coins)}</button>` : ""}
       ${rose ? `<button class="lav" data-talk>${ic("chat")} ${tr("chatWith", { name: rose.name })}</button>` : ""}<button data-close>${tr("backBtn")}</button></div>`, "counter");
   const c = $("sheetCard");
   c.querySelectorAll("[data-c]").forEach((b) => { const it = itemOf(b.dataset.c), l = lookWith(it.slot, it.id, look); toCanvas(drawLina(l), b.querySelector("canvas"), ...cropArgs(it.slot, l)); });
@@ -3626,7 +3671,7 @@ function openCounter() {
   const pb = c.querySelector("[data-pay]"); if (pb) pb.onclick = () => {
     const r = payBasket(basket, shelf, coins, owned, CATALOG);
     if (!r.ok) { react("disappointed"); return; }
-    coins = r.coins; owned = r.owned; basket = []; persist(); showCoins(); react("excited", 3000); qEvent({ type: "buy", n: r.paid.length, place });
+    coins = r.coins; owned = r.owned; basket = []; ledger("shop"); persist(); showCoins(); react("excited", 3000); qEvent({ type: "buy", n: r.paid.length, place });
     const items = r.paid.map(itemOf);
     sheet(`<div class="ttl px">${tr("paidT")}</div><p>${tr("paidP", { n: items.length, p: r.total })}</p>
       <div class="grid shelf bk">${items.map((it) => `<div class="item" data-c="${it.code}"><canvas></canvas>${it.name}</div>`).join("")}</div>
@@ -3696,7 +3741,75 @@ function askSleep() {
   $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); goSleep(); };
   $("sheetCard").querySelector("[data-no]").onclick = closeSheet;
 }
-function goSleep() {
+// ---- 10/12: chi phí sinh hoạt + hoá đơn tối (song/sinh-hoat.js, chữ song/chu-sinh-hoat.js) ----
+// Trước "Z z z" hiện tờ biên lai: thu, chi trong ngày theo mục, tiền sinh hoạt vừa trừ, còn lại + một câu Lina tự nói. Bấm "Đi ngủ" mới ngủ.
+const sleepWhere = () => (house.bought && ["house", "sewing", "gallery"].includes(place) ? "house" : "home");
+const sg2 = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+function payBill(late) {
+  ledger();   // dồn phần xu đổi chưa ghi vào sổ
+  const r = payNight(money, coins, clock.t, { where: sleepWhere(), bought: !!house.bought, late, lv: myLv() });
+  money = r.m; coins = r.coins; coinsSeen = coins; showCoins(); persist();
+  return r.bill;
+}
+function billHtml(b) {
+  const C = tr("billCat"), row = (name, n, cls) => `<div class="b-row"><span>${name}</span><i></i><b class="${cls}">${sg2(n)}</b></div>`;
+  const side = (o, sign) => { const ks = Object.keys(o).filter((k) => o[k]); return b.part ? `<div class="b-row muted"><span>${tr("billNoRec")}</span></div>` : ks.length ? ks.map((k) => row(C[k] || k, sign * o[k], sign > 0 ? "plus" : "minus")).join("") : `<div class="b-row muted"><span>${tr("billNone")}</span></div>`; };
+  const why = (l) => l.k !== "elec" ? "" : [b.late && tr("billLate"), b.sew && tr("billSew")].filter(Boolean).join(", ");
+  const life = b.lines.map((l) => row(tr("billLine")[l.k] + (why(l) ? ` <small>(${why(l)})</small>` : ""), -l.n, "minus")).join("");
+  const Q = tr("billQuip")[quipKind(b)], q = Q[b.day % Q.length];
+  return `<div class="bill"><div class="b-hd"><b>${tr("billShop")}</b><span>${tr("billT")} · ${tr("billDay", { n: b.day })} · ${tr("billWhere")[b.where]}</span>${b.lv > 1 ? `<span class="b-lv">${tr("billLv", { n: b.lv })}</span>` : ""}</div>
+    <div class="b-sec">${tr("billIn")}</div>${side(b.inc || {}, 1)}
+    <div class="b-sec">${tr("billOut")}</div>${side(b.out || {}, -1)}
+    <div class="b-sec">${tr("billLife")}</div>${life}
+    <div class="b-tot"><span>${tr("billLeft")}</span><b class="${b.left < 0 ? "minus" : ""}">${b.left} <span class="coin-i"></span></b></div>
+    ${b.left < 0 ? `<div class="b-debt">${tr("billDebt", { n: -b.left })}</div>` : ""}
+    <p class="b-quip">“${q}”<br><small>— Lina</small></p></div>`;
+}
+function showBill(done, late) {
+  const sheetWas = !$("sheet").hidden; if (sheetWas) closeSheet();
+  $("fade").textContent = "";   // bị ép ngủ lúc nửa đêm: bỏ chữ "Nửa đêm rồi…" sau tờ hoá đơn, màn tối vẫn giữ
+  const b = payBill(late), lateNow = late ?? isLate(clock.t);
+  sheet(billHtml({ ...b, late: lateNow, sew: !!money.sew }) + `<div class="row"><button class="pink" data-yes>${tr("billOk")}</button></div>`, "bill");
+  sfx("page");
+  $("sheetCard").querySelector("[data-yes]").onclick = () => { closeSheet(); done(); };
+}
+// trả hết nợ giữa ngày: tin chốt của người đòi (nếu đã bị nhắn)
+function debtPaid() {
+  const r = clearDebt(money, coins); money = r.m;
+  toast(tr("paidT")); sfx("sparkle");
+  if (!r.paid) return;
+  const who = house.bought ? "pw" : "doris"; sendMsg(who, "rent", { n: 9 }); phone.refresh?.();
+  setTimeout(() => notify(who, tr("rentMsg")[who][9]), 2600);
+}
+// sáng: đang nợ thì người đòi nhắn theo bậc; ở căn hộ từ ngày nợ thứ 5 bà Doris tới gõ cửa (trốn / xin khất)
+function debtMorning() {
+  if (intro || coins >= 0 || !money.debt) return false;
+  const day = clock.t.day, landlord = !house.bought, who = landlord ? "doris" : "pw", d = dunToday(money, day, landlord && place === "home");
+  if (d.msg && !(d.knock && d.msg === 5)) { money = sentDun(money, d.msg); sendMsg(who, "rent", { n: d.msg }); persist(); phone.refresh?.(); setTimeout(() => notify(who, tr("rentMsg")[who][d.msg]), 3000); }
+  if (!d.knock) return false;
+  if (d.msg) money = sentDun(money, d.msg);
+  setTimeout(() => knockDoor(), 1200);
+  return true;
+}
+function knockDoor() {
+  sfx("knock");
+  const say = tr(money.begs ? "knockSay2" : "knockSay", { n: -coins });
+  sheet(`<div class="ttl px">${tr("knockT")}</div>
+    <div class="lvup"><canvas width="56" height="56"></canvas><p class="say px"><b>${tr("landlord")}:</b> ${say}</p></div>
+    <div class="row"><button data-hide>${tr("knockHide")}</button><button class="pink" data-beg>${tr("knockBeg")}</button></div>`, "knock");
+  faceOfWho("doris", $("sheetCard").querySelector("canvas")); react("scared", 4000);
+  $("sheetCard").querySelector("[data-hide]").onclick = () => {
+    closeSheet(); toast(tr("knockHideT")); react("worried", 3000);
+    sendMsg("doris", "rent", { n: 6 }); persist(); phone.refresh?.(); setTimeout(() => notify("doris", tr("rentMsg").doris[6]), 3600);
+  };
+  $("sheetCard").querySelector("[data-beg]").onclick = () => {
+    const second = money.begs > 0; money = begUntil(money, clock.t.day); closeSheet();
+    sendMsg("doris", "rent", { n: second ? 71 : 70, me: true }); sendMsg("doris", "rent", { n: second ? 8 : 7, read: true });
+    persist(); phone.refresh?.(); toast(tr("knockBegT", { d: dateText(money.beg) })); react("relieved", 3000);
+  };
+}
+function goSleep() { showBill(sleepNow); }
+function sleepNow() {
   qEvent({ type: "sleep" });   // Chapter 1: "Chạm vào giường để ngủ"
   clock.hold("sleep"); lina.to = lina.x = goOf(slotById("bed")) + (place === "house" ? FO : 0); lina.then = null;
   const f = $("fade"); f.textContent = "Z z z…"; f.classList.add("on");
@@ -3734,6 +3847,7 @@ const op5Due = () => social.seenLv >= 5 && !flag(story, "op5") && !chapterDone(5
 const op6Due = () => social.seenLv >= 6 && !flag(story, "op6") && !chapterDone(6);
 function wakeUp(fresh) {
   react("happy", 3500);
+  debtMorning();   // 10/12: đòi nợ buổi sáng
   bellaSync();
   morningNews(fresh);
   remindShift();
@@ -3744,7 +3858,8 @@ function wakeUp(fresh) {
   if (lastDay(bag, clock.t.day)) setTimeout(() => toast(tr("bagWarn")), 3200);
   if (house.bought && dryingToday(garden, clock.t.day)) setTimeout(() => toast(tr("gDryMorning")), 4200);   // L.7: luống sắp héo   // L.3: món trong túi hết hạn hôm nay
   { const bd = birthdaysOn(clock.t.day).find((id) => heartsOf(friends[id]) >= LIKES_AT); if (bd) setTimeout(() => toast(tr("bdMorning", { name: npcById(bd).name })), 5200); }   // L.6: sinh nhật bạn đã thân từ 3 tim
-  if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
+  if (fresh && giftBlocked(money, coins)) setTimeout(() => toast(tr("giftDebt")), 1400);   // 10/12 (2C): đang nợ thì mất quà sáng
+  else if (fresh) setTimeout(() => morningGift(clock.t.day), 1400);
 }
 
 // lời chào buổi sáng: ngày lễ > mùa mới > chào thường
@@ -3759,7 +3874,7 @@ function morningNews(fresh) {
 // ---- quà buổi sáng: ngày thường xu, Chủ nhật 1 món chưa có ----
 function morningGift(day) {
   const g = giftFor(day, owned, CATALOG), got = takeGift(g, coins, owned);
-  coins = got.coins; owned = got.owned; persist(); showCoins();
+  coins = got.coins; owned = got.owned; ledger("gift"); persist(); showCoins();
   const wd = dateOf(day).weekday, it = g.kind === "item" && CATALOG.find((c) => c.code === g.code);
   const pic = it ? `<img src="icon/hinh/${it.slot}/${it.id}.png" alt="">` : `<span class="coin-i"></span>`;
   const head = it ? `<span class="tag">${tr("rarity")[it.rarity] || ""}</span><h3>${it.name}</h3><p>${tr("giftItem")}</p>`
@@ -4089,7 +4204,7 @@ function sheet(html, reason) {
 }
 let lookThen = null;   // C5.3: đóng màn lookbook (chạm màn hay chạm ra ngoài) thì Lina nghĩ tiếp
 function closeSheet() { if (!$("sheet").hidden) sfx("close"); $("sheet").hidden = true; clock.release("sheet"); if (pearlOpen) { pearlOpen = false; pearlDone(); } if (look6Open) { look6Open = false; look6Done(); } if (lookThen) { const f = lookThen; lookThen = null; f(); } levelSoon(); }   // C4.3: đóng ảnh Maison Pearl (nút hay chạm ra ngoài) thì Kai nói rồi trả bộ Gala
-$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet") && !["life", "c5pick", "c5hair", "c6pick"].includes($("sheet").dataset.reason)) closeSheet(); });   // C5.3: bảng chọn tóc / ai đứng giữa cũng phải chọn   // L.2: bảng lựa chọn chuyện đời thường phải chọn
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet") && !["life", "c5pick", "c5hair", "c6pick", "bill", "knock"].includes($("sheet").dataset.reason)) closeSheet(); });   // C5.3: bảng chọn tóc / ai đứng giữa cũng phải chọn   // L.2: bảng lựa chọn chuyện đời thường phải chọn
 function openMenu() {
   let at = 0; try { at = +localStorage.getItem(BACKUP_AT) || 0; } catch (e) {}
   sheet(`<div class="ttl px">${tr("menu")}</div>
@@ -4316,9 +4431,13 @@ function linaFace(cv) {
 // ảnh đại diện tròn
 // chủ tiệm giày, salon (phiên 3.3c PR 3): chưa phải NPC có tim, giờ giấc; chỉ có tên + mặt cho điện thoại
 const OWNERS = { juno: { name: "Juno", kind: "shoes" }, suri: { name: "Suri", kind: "salon" } };
-const personName = (id) => id === "vex" ? "Vex" : npcById(id)?.name || OWNERS[id]?.name || rivalById(id)?.name || id;
+const personName = (id) => id === "doris" ? tr("landlord") : id === "pw" ? tr("pwName") : id === "vex" ? "Vex" : npcById(id)?.name || OWNERS[id]?.name || rivalById(id)?.name || id;
 function roundFace(id, cv) {
-  if (id === "lina") linaFace(cv); else { const g = cv.getContext("2d"); g.fillStyle = "#ffe3ec"; g.fillRect(0, 0, cv.width, cv.height); const npc = npcById(id); const rv = !npc && !OWNERS[id] && rivalById(id), sp = id === "vex" ? vexSprite() : npc ? npcSprite(npc) : OWNERS[id] ? ownerSprite(OWNERS[id].kind) : rv ? { c: rivalSprite(rv), dy: headDy(rv.look) } : null; if (sp) { g.imageSmoothingEnabled = false; faceBlit(g, sp.c, sp.dy || 0, cv); } }
+  if (id === "pw") { const g = cv.getContext("2d"), i = new Image(); i.onload = () => { g.imageSmoothingEnabled = false; g.drawImage(i, 0, 0, cv.width, cv.height); roundCut(cv); }; i.src = pwBadge(); return; }   // 10/12 công ty điện nước
+  if (id === "lina") linaFace(cv); else { const g = cv.getContext("2d"); g.fillStyle = "#ffe3ec"; g.fillRect(0, 0, cv.width, cv.height); const npc = npcById(id); const rv = !npc && !OWNERS[id] && rivalById(id), sp = id === "doris" ? dorisSprite() : id === "vex" ? vexSprite() : npc ? npcSprite(npc) : OWNERS[id] ? ownerSprite(OWNERS[id].kind) : rv ? { c: rivalSprite(rv), dy: headDy(rv.look) } : null; if (sp) { g.imageSmoothingEnabled = false; faceBlit(g, sp.c, sp.dy || 0, cv); } }
+  roundCut(cv);
+}
+function roundCut(cv) {
   const g = cv.getContext("2d"), n = cv.width, img = g.getImageData(0, 0, n, n), r = n / 2;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if ((i + 0.5 - r) ** 2 + (j + 0.5 - r) ** 2 > r * r) img.data[(j * n + i) * 4 + 3] = 0;
   g.putImageData(img, 0, 0);
@@ -4394,7 +4513,7 @@ function achTick() { if (!ach) { achRun(true); return; } const a2 = achLook(ach,
 function achGet(id) {
   const r = achClaim(ach, id, { owned, sew, day: clock.t.day }); if (!r.ok) return null;
   ach = r.a; owned = r.owned; if (r.sew) sew = r.sew;
-  coins += r.coins; showCoins(); const fans = gainFans(r.fans);
+  coins += r.coins; ledger("quest"); showCoins(); const fans = gainFans(r.fans);
   const lines = [tr("acClaimed", { c: r.coins, f: fans })];
   if (r.plan) lines.push("📜 " + tr("acPlan", { item: itemOf(r.plan)?.name || r.plan }));
   if (r.item) lines.push("🎁 " + tr("acItem", { item: itemOf(r.item)?.name || r.item }));
@@ -4421,7 +4540,7 @@ function questSay(npc) {
 }
 function giveReward(r) {
   if (!r) return;
-  if (r.coins) { coins += r.coins; showCoins(); }
+  if (r.coins) { coins += r.coins; ledger("quest"); showCoins(); }
   if (r.fans) gainFans(r.fans);
   if (r.fabric && Object.keys(r.fabric).length) sew = addFabric(sew, r.fabric);
   for (const [k, n] of Object.entries(r.items || {})) if (n) bag = addItem(bag, k, clock.t.day, n);   // L.3: món vào túi
@@ -4603,7 +4722,7 @@ function convoReply() {
 // Chapter 2 Đoạn 7: hậu quả lựa chọn (số tạm ở song/chuyen.js). Tim lên xuống; B: màn mờ, đồng hồ nhảy tới lúc Hazel về; C: trả tiền bánh kem cho Mira
 function c2Choice(end) {
   addHearts(C2_HEARTS[end]);
-  if (end === "c2C") { coins = Math.max(0, coins - C2_CAKE); showCoins(); setTimeout(() => toast(tr("c2CakeT", { n: C2_CAKE })), 1600); }
+  if (end === "c2C") { coins = Math.min(coins, Math.max(0, coins - C2_CAKE)); ledger("quest"); showCoins(); setTimeout(() => toast(tr("c2CakeT", { n: C2_CAKE })), 1600); }
   if (end === "c2B" && clock.t.min < C2_STALL_UNTIL) qQueue.push(() => {
     clock.set({ day: clock.t.day, min: C2_STALL_UNTIL });
     if (place !== "vmarket") moveTo("vmarket", VM_SPOTS.stall.go, "Vintage Market");   // Lina đứng ở sạp Hazel, từ đây đi sang Lumi Boutique (muộn)
@@ -4615,7 +4734,7 @@ function c2Choice(end) {
 // Chapter 4 Đoạn 7: được/mất theo lựa chọn (số TẠM ở song/chuyen.js C4_PICK). Một dòng báo sau khi tin trả lời tới.
 function c4Choice(end) {
   const P = C4_PICK[end];
-  if (P.coins) { coins += P.coins; showCoins(); }
+  if (P.coins) { coins += P.coins; ledger("quest"); showCoins(); }
   if (P.fans) gainFans(P.fans);
   addHearts(P.hearts);
   persist();
@@ -4628,7 +4747,7 @@ function hazelTrunkGift() {
   story = setNpcFlag(story, "hazel", "trunkGift", clock.t.day);
   const code = ["dress/puffSleeveDress", "dress/laceDress"].find((c) => itemOf(c) && !owned.has(c));
   if (code) { owned = new Set([...owned, code]); setTimeout(() => toast(tr("c2TrunkGift", { item: itemOf(code).name })), 400); }
-  else { coins += 100; showCoins(); setTimeout(() => toast(tr("c2TrunkCoins", { n: 100 })), 400); }
+  else { coins += 100; ledger("quest"); showCoins(); setTimeout(() => toast(tr("c2TrunkCoins", { n: 100 })), 400); }
   persist();
 }
 // làm thêm khoá tới khi Mira nhắn hỏi thu nhập (Chapter 1 ngày 2, Clair chốt 07/12)
@@ -4679,7 +4798,7 @@ function friendMiles(id, crossed) {
     if (m === GIFT_AT && !friends[id].got8) {
       const g = gift8(id, owned); friends = { ...friends, [id]: { ...friends[id], got8: true } };
       if (g.code) { owned = new Set([...owned, g.code]); lines.push(tr("fMileGift", { name: npcById(id).name, item: itemOf(g.code)?.name || g.code })); }
-      else { coins += g.coins; showCoins(); lines.push(tr("fMileCoins", { name: npcById(id).name, n: g.coins })); }
+      else { coins += g.coins; ledger("gift"); showCoins(); lines.push(tr("fMileCoins", { name: npcById(id).name, n: g.coins })); }
     }
     if (MILE_FANS[m]) lines.push(tr("fansUp", { n: MILE_FANS[m] }));
     qQueue.push(() => { sheet(`<div class="ttl px">${npcById(id).name} · ♥ ${m}</div>${lines.map((l) => `<p>${l}</p>`).join("")}
@@ -4846,7 +4965,7 @@ function lifeApply(id, k, e0) {
   const c = lifeCard(id); if (!c) return;
   const day = clock.t.day, e = e0 || lifeEffect(c, k, day), G = tr("lifeGot"), sg = (n) => (n > 0 ? "+" : "−") + Math.abs(n), got = [];
   story = setFlag(story, lifeConvo(id, k), day);
-  if (e.coins) { coins = Math.max(0, coins + e.coins); showCoins(); got.push(G.coins.replace("{n}", sg(e.coins))); }
+  if (e.coins) { coins = e.coins > 0 ? coins + e.coins : Math.min(coins, Math.max(0, coins + e.coins)); ledger("other"); showCoins(); got.push(G.coins.replace("{n}", sg(e.coins))); }
   if (e.fans > 0) { const n = gainFans(e.fans); if (n) got.push(G.fans.replace("{n}", sg(n))); }
   else if (e.fans < 0) { loseFans(-e.fans); got.push(G.fans.replace("{n}", sg(e.fans))); }
   for (const [nid, n] of Object.entries(e.pts || {})) { befriend(nid, n, null, true); got.push(G.pts.replace("{name}", personName(nid)).replace("{n}", sg(n))); }
@@ -5052,7 +5171,7 @@ async function redeemGift(code) {
   const c = await checkGift(code, gifts);
   if (!c.ok) { if (c.why !== "empty") sfx("err"); return c; }
   const r = giftResult(c.entry.gift, { owned, sew, bag, gacha, capsule, day: clock.t.day }, CATALOG), S = r.state;
-  gifts = [...gifts, c.key]; coins += r.coins; owned = S.owned; sew = S.sew; bag = S.bag; gacha = S.gacha; capsule = S.capsule;
+  gifts = [...gifts, c.key]; coins += r.coins; ledger("gift"); owned = S.owned; sew = S.sew; bag = S.bag; gacha = S.gacha; capsule = S.capsule;
   showCoins(); showBag(); persist();
   if (r.fans) gainFans(r.fans);
   sfx("sparkle"); react("excited", 4000);
@@ -5093,6 +5212,7 @@ function jobMsg(m) {
   if (m.k === "bAsk" || m.k === "bDone" || m.k === "bBox") return brandText(m);
   if (FAV_K.includes(m.k)) return favorText(m);   // 5.4: fAsk, fOk, fThx, fDone, fMiss
   if (m.k === "gFlower") return tr("gWillowMsg");   // L.7
+  if (m.k === "rent") return (tr("rentMsg")[m.from] || {})[m.n] || "";   // 10/12: đòi nợ (bà Doris / Lighthouse Utilities)
   if (m.k === "nShow") { const th = tr("theme")[SHOW_THEMES[m.n] || "party"]; return tr("showMsg").replaceAll("{th}", th).replaceAll("{n}", SHOW_NEED); }
   const job = jobOfOwner(m.from) || JOBS[0];
   let x = tr("jobMsg")[m.k]; if (x && typeof x === "object") x = x[m.from] || x._;
@@ -5182,7 +5302,7 @@ function remindShift() {
 function checkWork() {
   if (onShift) return;
   const r = settle(work, clock.t); if (!r) return;
-  work = r.work; coins = charge(coins, r.penalty); showCoins();
+  work = r.work; coins = charge(coins, r.penalty); ledger("work"); showCoins();
   sendMsg(r.job.owner, "noshow", { n: r.penalty }); persist();
   achEvent({ type: "noshow", job: r.job.id });   // 6.1: thành tựu ẩn Ngủ quên
   toast(tr("noShowP", { shop: shopN(r.job.id), d: r.day, n: r.penalty }));
@@ -5256,7 +5376,7 @@ function endShift(res) {
   const { job: id, late, extraEnd } = onShift, job = jobById(id);
   const lv0 = jobLevel(work, id).level, pay = payFor(work, id, res, late), fin = finishShift(work, id, res, late, !!extraEnd);
   work = fin.work; onShift = null; qEvent({ type: "shift", job: id, served: res.served | 0, stars: res.stars | 0, pay: pay.total });
-  coins += pay.total; showCoins();
+  coins += pay.total; ledger("work"); showCoins();
   clock.set(extraEnd ? { day: clock.t.day, min: Math.max(clock.t.min, extraEnd) } : afterShift(clock.t, job));
   $("shiftFrame")?.remove(); clock.release("shift");
   // tan ca thì Lina đứng cạnh quầy trong tiệm đó (trước đây vào ca từ bản đồ thì vẫn đứng chỗ cũ ngoài phố)
@@ -5366,7 +5486,7 @@ function shootNow() {
     if (res.why === "off") { toast(LL(KAI.off).replace("{th}", themeT(sh))); return; }
     job = null; showJobBar(); toast(tr("jobToday")); return;
   }
-  shoots = res.jobs; coins = res.coins; owned = res.owned; showCoins();
+  shoots = res.jobs; coins = res.coins; ledger("photo"); owned = res.owned; showCoins();
   res.fans = gainFans(GAIN.shoot[res.stars] || 0);
   res.fabric = shootFabric(sh.theme, res.stars, clock.t.day); sew = addFabric(sew, res.fabric);
   res.plan = (res.gift || res.bonus) ? shootPlan(clock.t.day, sh.theme, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);   // 09/12: lần đầu 3 sao thêm 1 bản vẽ
@@ -5508,7 +5628,7 @@ function auBid(pct) {
 function endAuction() {
   const b = bidding; if (!b) return;
   const res = finishAuction(auction, b.st, clock.t, coins, owned), it = itemOf(b.st.lot.code);
-  auction = { ...res.auction, hazel: true }; coins = res.coins; owned = res.owned; showCoins(); qEvent({ type: "auction", won: !!res.won, win: !!res.won });
+  auction = { ...res.auction, hazel: true }; coins = res.coins; ledger("shop"); owned = res.owned; showCoins(); qEvent({ type: "auction", won: !!res.won, win: !!res.won });
   if (res.won) { toast(tr("auWon", { item: it.name, n: b.st.price })); react("excited", 4000); sfx("win", { at: 0.1 }); }
   else { toast(tr("auLost", { who: AU_NAME[b.st.winner] })); react("disappointed", 3000); sfx("lose", { at: 0.1 }); }
   persist();
@@ -5571,7 +5691,7 @@ function openCafe(bar = "cafe") {
   if (!juice && !cafeOpen()) { const s = MIRA_CAFE(); toast(tr("cafeClosed", { s: timeText(s.from), e: timeText(s.to) })); react("curious"); return; }
   const list = (juice ? juiceMenu() : menuToday(season())).map((m) => ({ ...m, price: cafeCost(m.id, juice) })), poor = (id) => coins < cafeCost(id, juice);
   const cards = (g) => list.filter((m) => m.group === g).map((m) => `<div class="fd" data-id="${m.id}"><canvas width="64" height="72"></canvas>${foodN(m.id)}${buffTag(m.id)}
-      <button class="act ${poor(m.id) ? "" : "pink"}" data-buyf ${poor(m.id) ? "disabled" : ""}>${poor(m.id) ? tr("needMore", { n: m.price - coins }) : tr("buy", { p: m.price })}</button></div>`).join("");
+      <button class="act ${poor(m.id) ? "" : "pink"}" data-buyf ${poor(m.id) ? "disabled" : ""}>${poor(m.id) ? needMore(m.price - coins) : tr("buy", { p: m.price })}</button></div>`).join("");
   sheet(`<div class="ttl px">${tr(juice ? "juiceMenuT" : "cafeMenuT")}</div>
     <div class="fhead"><p>${tr(juice ? "juiceMenuP" : "cafeMenuP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
     ${(juice ? ["juice"] : ["old", "new", "season"]).map((g) => `<div class="fsec">${tr("cafeGroup")[g]}</div><div class="food">${cards(g)}</div>`).join("")}
@@ -5582,7 +5702,7 @@ function openCafe(bar = "cafe") {
     const id = b.closest("[data-id]").dataset.id, p = cafeCost(id, juice);
     if (coins < p) { react("disappointed"); return; }
     const first = !bag.open;
-    coins -= p; bag = addItem(bag, id, clock.t.day); showCoins(); showBag(); persist(); sfx("coin");
+    coins -= p; ledger("food"); bag = addItem(bag, id, clock.t.day); showCoins(); showBag(); persist(); sfx("coin");
     toast(first ? tr("cafeGotFirst") : tr("cafeGot", { name: foodN(id) })); react("happy");
     openCafe(bar); qEvent({ type: "order", item: id, bar });
   });
@@ -5678,7 +5798,7 @@ function openSeeds() {
     <div class="fhead"><p>${tr("seedsP")}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
     <div class="food">${seeds.map((f) => { const p = seedPrice(f), id = seedItem(f); return `<div class="fd" data-id="${id}"><canvas width="64" height="72"></canvas>${foodN(id)}
       <small>${tr("seedGrow", { n: FLOWERS[f].grow })} · ${tr("youHave", { n: count(bag, id, day) })}</small>
-      <button class="act ${coins >= p ? "pink" : ""}" data-buys ${coins >= p ? "" : "disabled"}>${coins >= p ? tr("buy", { p }) : tr("needMore", { n: p - coins })}</button></div>`; }).join("")}</div>
+      <button class="act ${coins >= p ? "pink" : ""}" data-buys ${coins >= p ? "" : "disabled"}>${coins >= p ? tr("buy", { p }) : needMore(p - coins)}</button></div>`; }).join("")}</div>
     ${house.bought ? "" : `<p class="rule">${tr("seedNoHouse")}</p>`}
     <p style="margin-top:10px"><b>${tr("sellT")}</b></p>
     ${fl.length ? `<p>${tr("sellP")}</p><div class="food">${fl.map((s) => `<div class="fd" data-id="${s.id}"><canvas width="64" height="72"></canvas>${foodN(s.id)} ×${s.n}
@@ -5690,13 +5810,13 @@ function openSeeds() {
   c.querySelectorAll("[data-buys]").forEach((b) => b.onclick = () => {
     const id = b.closest("[data-id]").dataset.id, p = seedPrice(flowerOf(id));
     if (coins < p) { react("disappointed"); return; }
-    coins -= p; bag = addItem(bag, id, clock.t.day); showCoins(); showBag(); persist(); sfx("coin");
+    coins -= p; ledger("garden"); bag = addItem(bag, id, clock.t.day); showCoins(); showBag(); persist(); sfx("coin");
     toast(`+1 ${foodN(id)}`); react("happy"); qEvent({ type: "seed", flower: flowerOf(id) }); openSeeds();
   });
   c.querySelectorAll("[data-sell]").forEach((b) => b.onclick = () => {
     const id = b.closest("[data-id]").dataset.id, f = flowerOf(id), p = sellPrice(f);
     const u = useItem(bag, id, clock.t.day); if (!u.ok) return;
-    bag = u.bag; coins += p; showCoins(); showBag(); persist(); sfx("coin");
+    bag = u.bag; coins += p; ledger("garden"); showCoins(); showBag(); persist(); sfx("coin");
     toast(tr("sold", { name: flowerN(f), p })); react("happy"); qEvent({ type: "sellFlower", flower: f }); openSeeds();
   });
   c.querySelector("[data-close]").onclick = closeSheet;
@@ -5799,7 +5919,7 @@ function openGacha() {
 function gachaBuy(n) {
   const r = gaBuy(gacha, clock.t, n, coins);
   if (!r.ok) { toast(tr(r.why === "coins" ? "gaNoCoins" : r.why === "limit" ? "gaLimit" : "gaClosedNow", { m: GA_MAX_DAY })); react("disappointed"); return; }
-  gacha = r.g; coins = r.coins; showCoins(); persist(); sfx("coin"); toast(tr("gaBuyT", { n })); react("happy");
+  gacha = r.g; coins = r.coins; ledger("gacha"); showCoins(); persist(); sfx("coin"); toast(tr("gaBuyT", { n })); react("happy");
   openGacha();
 }
 // độ hiếm để tô khung + màu viên ngọc: món set / hiếm / thường / quà nhỏ (vải, xu; hết món thì xu bù theo độ hiếm cũ)
@@ -5808,11 +5928,12 @@ const gaRar = (l) => (l.kind === "set" ? "set" : l.kind === "item" ? l.rarity : 
 let gaStop = null;
 function gachaSpin(n, rnd = Math.random) {
   if (gaBusy) return;
+  if (coins < 0) { toast(tr("debtGacha")); react("sad"); return; }   // 10/12: đang nợ thì không quay
   const id = gaPick(), got = [];
   for (let i = 0; i < n; i++) {
     const r = gaPull(gacha, id, clock.t, owned, coins, CATALOG, rnd);
     if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "gaNoTicket" : "gaClosedNow")); react("disappointed"); return; } break; }
-    gacha = r.g; owned = r.owned; coins = r.coins; if (r.fabric) sew = addFabric(sew, r.fabric);
+    gacha = r.g; owned = r.owned; coins = r.coins; ledger("gacha"); if (r.fabric) sew = addFabric(sew, r.fabric);
     got.push(r.loot);
   }
   showCoins(); persist();
@@ -6006,19 +6127,20 @@ function openCapsule() {
 function capsuleBuy(n) {
   const r = capBuy(capsule, clock.t.day, myLv(), n, coins);
   if (!r.ok) { toast(tr(r.why === "coins" ? "gaNoCoins" : r.why === "limit" ? "gaLimit" : "capLocked", { m: CAP_MAX_DAY })); react("disappointed"); return; }
-  capsule = r.g; coins = r.coins; showCoins(); persist(); sfx("coin"); toast(tr("capBuyT", { n })); react("happy");
+  capsule = r.g; coins = r.coins; ledger("gacha"); showCoins(); persist(); sfx("coin"); toast(tr("capBuyT", { n })); react("happy");
   openCapsule();
 }
 // quay n lượt (hết lượt thì dừng); chiếu màn viên nang (playCapsuleSpin) rồi bảng kết quả. Bấm Bỏ qua để xem ngay.
 function capsuleSpin(n, rnd = Math.random) {
   if (capBusy) return;
+  if (coins < 0) { toast(tr("debtGacha")); react("sad"); return; }   // 10/12
   const got = [], lv = myLv(), fb = capFest();   // 7.1: đang chọn banner set lễ thì quay theo luật banner (song/su-kien.js festPull)
   if (fb) fest = festForKey(fest, festToday().key);
   for (let i = 0; i < n; i++) {
     const r = fb ? festPull(capsule, fest, fb, clock.t, lv, owned, coins, CATALOG, capPull, rnd) : capPull(capsule, clock.t, lv, owned, coins, CATALOG, rnd);
     if (!r.ok) { if (!got.length) { toast(tr(r.why === "ticket" ? "capNoSpin" : "capLocked")); react("disappointed"); return; } break; }
     if (fb) { capsule = r.cap; fest = r.s; } else capsule = r.g;
-    owned = r.owned; coins = r.coins; got.push(r.loot);
+    owned = r.owned; coins = r.coins; ledger("gacha"); got.push(r.loot);
   }
   showCoins(); persist();
   qEvent({ type: "capsule", n: got.length, win: got.some((l) => l.rarity !== "common") });   // C5.3 Đoạn 3: win = có viên hiếm / rất hiếm (Lina nghĩ "Bốc trúng secret")
@@ -6079,7 +6201,7 @@ function openWren() {
   sheet(`<div class="ttl px">${tr("wrenT")}</div>
     <div class="fhead"><p>${tr("wrenP", { p: WP })}</p><span class="pill px" style="font-size:23px;align-items:center"><span class="coin-i"></span><b>${coins}</b></span></div>
     <div class="fgrid">${kinds.map((k) => { const left = wrenLeft(sew, k, day), ok = left && !poor; return `<div class="fcard px" data-k="${k}"><canvas class="sw" width="60" height="24"></canvas>${FN()[k]}<span class="own">${tr("wrenLeft", { n: left })} · ${tr("youHave", { n: sew.fabric[k] })}</span>
-      <button class="act ${ok ? "pink" : ""}" data-buyw ${ok ? "" : "disabled"}>${!left ? tr("wrenGone") : poor ? tr("needMore", { n: WP - coins }) : tr("buy", { p: WP })}</button></div>`; }).join("")}</div>
+      <button class="act ${ok ? "pink" : ""}" data-buyw ${ok ? "" : "disabled"}>${!left ? tr("wrenGone") : poor ? needMore(WP - coins) : tr("buy", { p: WP })}</button></div>`; }).join("")}</div>
     ${house.bought ? "" : `<p class="rule">${tr("wrenNoRoom")}</p>`}
     <div class="row"><button class="lav" data-wplan>${tr("wrenToPlan")}</button><button class="pink" data-close>${tr("leave")}</button></div>`, "wren");
   const c = $("sheetCard");
@@ -6087,7 +6209,7 @@ function openWren() {
   c.querySelectorAll("[data-buyw]").forEach((b) => b.onclick = () => {
     const k = b.closest("[data-k]").dataset.k, r = buyWren(sew, k, coins, clock.t.day, WP);
     if (!r.ok) { react("disappointed"); return; }
-    sew = r.sew; coins = r.coins; persist(); showCoins(); sfx("coin"); toast(`+1 ${FN()[k]}`); react("happy"); qEvent({ type: "wren" }); openWren();
+    sew = r.sew; coins = r.coins; ledger("sew"); persist(); showCoins(); sfx("coin"); toast(`+1 ${FN()[k]}`); react("happy"); qEvent({ type: "wren" }); openWren();
   });
   c.querySelector("[data-wplan]").onclick = openWrenPlan;
   c.querySelector("[data-close]").onclick = closeSheet;
@@ -6103,13 +6225,13 @@ function openWrenPlan() {
         <div class="rec" style="justify-content:flex-start">${rec}</div></div></div>`
       : `<p><b>${tr(bought ? "wrenPlanToday" : "planNone")}</b></p>`}
     ${house.bought ? "" : `<p class="rule">${tr("wrenNoRoom")}</p>`}
-    <div class="row">${it ? `<button class="pink" data-buyp ${poor ? "disabled" : ""}>${poor ? tr("needMore", { n: PP - coins }) : tr("planBuy", { p: PP })}</button>` : ""}<button class="lav" data-fab>${tr("wrenToFab")}</button><button data-close>${tr("leave")}</button></div>`, "wplan");
+    <div class="row">${it ? `<button class="pink" data-buyp ${poor ? "disabled" : ""}>${poor ? needMore(PP - coins) : tr("planBuy", { p: PP })}</button>` : ""}<button class="lav" data-fab>${tr("wrenToFab")}</button><button data-close>${tr("leave")}</button></div>`, "wplan");
   if (it) toCanvas(drawLina(lookWith(it.slot, it.id, look)), $("planCv"));
   const c = $("sheetCard");
   c.querySelector("[data-buyp]")?.addEventListener("click", () => {
     const r = buyWrenPlan(sew, day, coins, owned, CATALOG, PP);
     if (!r.ok) { react("disappointed"); return; }
-    sew = r.sew; coins = r.coins; persist(); showCoins(); sfx("coin"); toast(tr("planBought", { name: itemOf(r.code).name })); react("excited"); qEvent({ type: "wren" }); openWrenPlan();
+    sew = r.sew; coins = r.coins; ledger("sew"); persist(); showCoins(); sfx("coin"); toast(tr("planBought", { name: itemOf(r.code).name })); react("excited"); qEvent({ type: "wren" }); openWrenPlan();
   });
   c.querySelector("[data-fab]").onclick = openWren;
   c.querySelector("[data-close]").onclick = closeSheet;
@@ -6288,7 +6410,7 @@ function walkNow() {
     duel = null; showJobBar(); renderItems();
     toast(res.why === "closed" ? tr("runwayClosed", { t: timeText(OPEN_RW) }) : tr("duelToday")); return;
   }
-  duels = res.duels; coins = res.coins; owned = res.owned; showCoins();
+  duels = res.duels; coins = res.coins; ledger("runway"); owned = res.owned; showCoins();
   // thắng lại ở cấp mới: follower nhân thêm theo cấp đối thủ (phiên 3.2)
   const fan0 = r.fans || GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
   res.fans = gainFans(res.result === "win" ? Math.round(fan0 * (res.newLv ? 1 + FANS_LV * (res.lv - 1) : 1)) : GAIN.duelOther);
@@ -6381,7 +6503,7 @@ $("restoreFile").addEventListener("change", () => {
 
 // ================= lưu lại qua các lần mở =================
 // Ván chung v3 (song/luu.js): look + tủ look + đồng hồ. Ván v1, v2 cũ đọc được, giờ bắt đầu 8:00 ngày 1.
-const currentSave = () => makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, fest, ach, moveKit });
+const currentSave = () => (ledger(), 0) || makeSave(borrowed || look, closet, { ...clock.t, lastMorning }, { coins, owned, place: { where: place, x: lina.x }, shop: shelf, shops, friends, home, house, jobs: shoots, duels, sew, social, work, auction, chest, brand, night, fw, gifts, quests, story, bag, buffs, favor, garden, gacha, capsule, fest, ach, moveKit, money });
 let saveTimer;
 function persist() {
   setFriendOff({ boutique: offAt(friends, "boutique") });   // 5.3: giá Lumi Boutique giảm khi thân Rose
@@ -6397,7 +6519,8 @@ function apply(d) {
   closet = d.closet.map((l) => noComfy(migrateLook(l)));
   moveKit = !!d.moveKit;
   clock.set(d.life); lastMorning = d.life.lastMorning;
-  coins = d.coins || 0;
+  coins = d.coins || 0; coinsSeen = coins;
+  money = cleanMoney(d.money, billDay(clock.t));   // 10/12: ván cũ chưa có sổ thì ngày đầu hoá đơn ghi "chưa ghi"
   // ván cũ chưa có owned: đồ khởi đầu + đồ đang mặc + đồ trong My closet đều tính là đã có
   owned = d.owned && d.owned.length ? new Set(d.owned) : startOwned(CATALOG, [look, ...closet]);
   // Mốc 3: mở lại game thì Lina đứng đúng chỗ cũ (trong nhà hay ngoài phố)
@@ -6647,7 +6770,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__fashionista = { get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
+window.__fashionista = { get money() { return money; }, set money(v) { money = cleanMoney(v); }, ledger, debtMorning, knockDoor, showBill, get coinsSeen() { return coinsSeen; }, get fest() { return fest; }, set fest(v) { fest = cleanFest(v); }, festToday, openFest, festEvent, get capBn() { return capBn; }, set capBn(v) { capBn = v; }, fwBackstage, fwStory, tear6, fin6, tearPick, get fwNow() { return fwNow(); }, battleTap, openHairPick, openBattlePick, battlePick, truckTap, galaPickup, vrTap, get showFx() { return showFx; }, novaHere, novaTap, soundLive, soundTap, vexSprite, get capsule() { return capsule; }, set capsule(v) { capsule = cleanCapsule(v); }, capsuleTap, openCapsule, capsuleSpin, capsuleBuy, capsuleGive, lifeTick, lifeTalk, lifeApply, pearlTap, pearlShoot, get borrowed() { return borrowed; }, shikaHere, get brand() { return brand; }, set brand(v) { brand = v; }, worldNow, get gacha() { return gacha; }, set gacha(v) { gacha = cleanGacha(v); }, gachaTap, openGacha, openGachaSet, gachaSpin, gachaBuy, gachaLaunch, gachaUnlock, gachaGive, get garden() { return garden; }, set garden(g) { garden = g; }, plotTap, openPlant, openSeeds, get favor() { return favor; }, set favor(f) { favor = f; }, favorMorning, deliverFavor, favorText, get buffs() { return buffs; }, set buffs(b) { buffs = b; showBuffs(); }, tryExtra, showBuffs, openCafe, openBag, get bag() { return bag; }, set bag(b) { bag = b; showBag(); }, openWren, openWrenPlan, wrenTap, get place2() { return place; }, get phone() { return phone; }, get story() { return story; }, set story(v) { story = v; }, playScene, playEndCard, storyTick, myLv, levelSoon, chapterDone, get quests() { return quests; }, set quests(q) { quests = q; }, qEvent, startThink, questUI, get qQueue() { return qQueue; }, get fw() { return fw; }, set fw(v) { fw = v; fwHallKey = ""; }, fwMorning, playCover, startFwRound, use, walkTo, get lina() { return lina; }, get work() { return work; }, set work(w) { work = w; }, tryShift, endShift, checkWork, remindShift, get shelf() { return shelf; }, get shops() { return shops; }, goZone, leaveSmallShop, get basket() { return basket; }, startDig, openCounter, openBtRack, renderFurniSlot, forceSleep, get digging() { return digging; }, openPhone, openPost, doPost, openProfile, gainFans, get social() { return social; }, set social(v) { social = v; showFans(); }, openPlan, openBook, openRack, doSew, get sew() { return sew; }, set sew(v) { sew = v; }, get house() { return house; }, set house(h) { house = h; houseFurniKey = ""; }, askHouse, askMannequin, get closet() { return closet; }, get place() { return place; }, get home() { return home; }, openDeco, closeDeco, enterFurni, set home(h) { home = h; }, moveTo, get deco() { return deco; }, set decoSlot(id) { deco.slot = id; renderDeco(); }, startTalk, openFriends, get friends() { return friends; }, set friends(f) { friends = f; persist(); }, befriend, giftTo, openGiftPick, canGiftNow, offerJob, startJob, shootNow, openJobs, openRunway, startDuel, walkNow, get duels() { return duels; }, set duels(d) { duels = d; }, get duel() { return duel; }, get shoots() { return shoots; }, viewFrame, set shoots(j) { shoots = j; }, get job() { return job; }, set look(l) { look = l; }, goOut, goHome, enterShop, leaveShop, set coins(n) { coins = n; showCoins(); }, clock, get look() { return look; }, get coins() { return coins; }, get owned() { return owned; }, lina, openDress, closeDress, goSleep, openMenu, openCalendar, morningGift, playIntro, playEnding6, endIntro, get intro() { return intro; }, showTitle, closeTitle, get title() { return title; } };   // để kiểm thử
 let tt; function toast(s) { if (!s || !$("talk").hidden) return;   // không có chữ thì thôi (moveTo gọi toast() rỗng từng hiện ô đen trống)
   const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1800); }
 }

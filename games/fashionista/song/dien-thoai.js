@@ -1,7 +1,7 @@
 // Điện thoại của Lina (Đợt 3 phiên 3.3c): hộp tin nhắn + bảng tin Innex. Chỉ là phép tính, kiểm bằng máy (song/kiem-gio.mjs).
 // Phần nhìn lấy từ Your Idol (song/dien-thoai-ui.js). Ván riêng của Fashionista, không đọc ván Your Idol.
 
-export const PEOPLE = ["mira", "rose", "kai", "juno", "suri", "hazel", "willow", "audrey", "roxy", "coco", "coral", "nova", "vex", "vivi", "bella"];   // C6.3 phần 3: vivi (LUMI, nhắn khi thua vòng truyện Chương 6) · C5.3 phần 3: nova (đối thủ khu Neon, nhắn từ Chương 5 Đoạn 7), vex (Ne.On, nhánh C)   // 08/12: thêm coral (trước thiếu nên tin chào của Coral bị bỏ). juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm); hazel: phiên 3.4; coco: đối thủ Runway, nhắn thách đấu ở Chapter 1
+export const PEOPLE = ["mira", "rose", "kai", "juno", "suri", "hazel", "willow", "audrey", "roxy", "coco", "coral", "nova", "vex", "vivi", "bella", "doris", "pw"];   // 10/12: doris (chủ căn hộ), pw (Lighthouse Utilities) nhắn đòi nợ (song/sinh-hoat.js)   // C6.3 phần 3: vivi (LUMI, nhắn khi thua vòng truyện Chương 6) · C5.3 phần 3: nova (đối thủ khu Neon, nhắn từ Chương 5 Đoạn 7), vex (Ne.On, nhánh C)   // 08/12: thêm coral (trước thiếu nên tin chào của Coral bị bỏ). juno, suri: chủ tiệm giày, salon (chỉ nhắn chuyện ca làm thêm); hazel: phiên 3.4; coco: đối thủ Runway, nhắn thách đấu ở Chapter 1
 const POSTERS = ["mira", "rose", "kai", "hazel", "willow", "audrey", "roxy"];                            // người đăng bài trên Innex (thêm ở cuối để bài của người cũ không đổi)
 export const POSTER_LV = { hazel: 2, willow: 3, audrey: 4, roxy: 5 };                                       // bài của bạn ở khu mới chỉ hiện khi Lina tới cấp mở khu đó
 export const INBOX_MAX = 60;
@@ -18,8 +18,8 @@ export const INBOX_MAX = 60;
 // 08/12 5.4 nhờ mua giùm (song/nho-mua.js, n = favorCode: món + người nhận): fAsk (nhờ) · fOk (Lina nhận, me) · fThx (người nhờ cảm ơn khi Lina nhận)
 //   · fDone (kiểu đưa người khác: người nhờ cảm ơn sau khi đưa) · fMiss (hết hạn chưa đưa: "thôi không sao")
 // 07/12 Chapter 1: story (tin nhắn theo truyện, n = số thứ tự mã tin trong STORY_MSGS của song/chuyen.js)
-export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "story", "fAsk", "fOk", "fThx", "fDone", "fMiss", "life"];
-const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "fAsk", "fOk", "fThx", "fDone", "fMiss"];   // các tin này mỗi ngày gửi lại được
+export const KINDS = ["hi", "lv", "ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "story", "fAsk", "fOk", "fThx", "fDone", "fMiss", "life", "rent"];
+const DAILY = ["ask", "ok", "off", "offOk", "remind", "paid", "noshow", "bAsk", "bDone", "bBox", "nShow", "fAsk", "fOk", "fThx", "fDone", "fMiss", "rent"];   // các tin này mỗi ngày gửi lại được
 export function cleanInbox(a) {
   if (!Array.isArray(a)) return [];
   return a.filter((m) => m && PEOPLE.includes(m.from) && KINDS.includes(m.k) && Number.isFinite(+m.day))
