@@ -607,7 +607,7 @@ export const DAILY = [
   // 09/12: tặng một món trong túi cho người đã quen
   { id: "dGift", kind: "daily", group: "gift", lv: 1, need: { gift: true }, reward: { coins: 20, fans: 20 },
     steps: [{ on: "gift", aim: { npc: "any" } }] },
-  talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("coral", 3), talkD("audrey", 4), talkD("roxy", 5),
+  talkD("mira"), talkD("rose"), talkD("kai"), talkD("hazel", 2), talkD("willow", 3), talkD("coral", 3), talkD("audrey", 4), talkD("roxy", 5), talkD("bella", 6),
 ];
 // số ngẫu nhiên cố định theo ngày (cùng ngày thì cùng kết quả, tải lại trang không đổi việc)
 function dayRng(day) { let a = (day * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

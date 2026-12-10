@@ -13,6 +13,7 @@ export const BIRTHDAY = {
   willow: { season: 1, date: 2 }, kai: { season: 1, date: 6 },
   rose: { season: 2, date: 2 }, hazel: { season: 2, date: 5 },
   wren: { season: 3, date: 2 }, roxy: { season: 3, date: 3 }, audrey: { season: 3, date: 6 },
+  bella: { season: 1, date: 7 },   // 10/12 TẠM
 };
 export const BIRTHDAY_X = 2;   // quà sinh nhật nhân đôi điểm
 export const isBirthday = (id, day) => { const b = BIRTHDAY[id], d = dateOf(day); return !!b && b.season === d.season && b.date === d.date; };
@@ -36,4 +37,4 @@ export function relMention(id, metIds, r = Math.random) {
 }
 
 // hoa thích (L.7 vườn hoa dùng): tên loại hoa TẠM, khớp với 6 loại hoa sẽ có ở vườn
-export const FLOWER = { mira: "tulip", rose: "rose", kai: "sunflower", hazel: "lavender", wren: "cornflower", willow: "daisy", coral: "hibiscus", audrey: "lily", roxy: "orchid" };
+export const FLOWER = { mira: "tulip", rose: "rose", kai: "sunflower", hazel: "lavender", wren: "cornflower", willow: "daisy", coral: "hibiscus", audrey: "lily", roxy: "orchid", bella: "rose" };

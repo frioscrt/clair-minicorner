@@ -3,11 +3,12 @@
 import { STRINGS } from "./chu.js";
 
 const en = {
-  places: { stall: "at the stall", fountain: "by the fountain", hut: "at Willow's macramé hut", hammock: "in the hammock", bonfire: "at the bonfire",
+  places: { photo: "at the Fashion Week photo wall", arch: "under the rose arch at Fashion Week", stall: "at the stall", fountain: "by the fountain", hut: "at Willow's macramé hut", hammock: "in the hammock", bonfire: "at the bonfire",
     bsea: "on Boho Beach", kiosk: "at the coffee kiosk", booth: "at the photo booth", truck: "at the snack truck", stage: "on the little stage" },
   bdMorning: "Today is {name}'s birthday! A little gift would be sweet.",
   bdGift: "Birthday gift, double the friendship!", fBirthday: "Birthday: {s} {d}", fBdToday: "today!",
   bdLine: {
+    bella: "It's my birthday. I'm wearing white, so you won't miss me.",
     mira: "It's my birthday! Did you know? Ahh, you remembered!",
     rose: "Another year older, darling. And more elegant, of course.",
     kai: "My birthday? I'd rather be behind the camera today, haha.",
@@ -30,11 +31,12 @@ const en = {
   },
 };
 const vi = {
-  places: { stall: "ở sạp", fountain: "cạnh đài phun nước", hut: "ở chòi macramé của Willow", hammock: "nằm võng", bonfire: "bên lửa trại",
+  places: { photo: "trước tường chụp ảnh Fashion Week", arch: "dưới cổng hoa hồng Fashion Week", stall: "ở sạp", fountain: "cạnh đài phun nước", hut: "ở chòi macramé của Willow", hammock: "nằm võng", bonfire: "bên lửa trại",
     bsea: "ở biển Boho", kiosk: "ở quầy cà phê", booth: "ở buồng chụp ảnh", truck: "ở xe đồ ăn", stage: "trên sân khấu nhỏ" },
   bdMorning: "Hôm nay sinh nhật {name}! Có món quà nhỏ thì dễ thương ghê.",
   bdGift: "Quà sinh nhật, điểm thân nhân đôi!", fBirthday: "Sinh nhật: ngày {d} mùa {s}", fBdToday: "hôm nay!",
   bdLine: {
+    bella: "Hôm nay sinh nhật tôi. Tôi mặc trắng, để cô khỏi tìm.",
     mira: "Hôm nay sinh nhật tớ á! Cậu nhớ hả? Ahh, vui xỉu!",
     rose: "Thêm một tuổi rồi, cưng à. Và thanh lịch hơn, tất nhiên.",
     kai: "Sinh nhật tớ hả? Hôm nay tớ chỉ muốn đứng sau máy ảnh thôi, haha.",
