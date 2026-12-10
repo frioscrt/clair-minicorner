@@ -15,7 +15,7 @@ import { R, pixText, pixWidth, tree, snowCap } from "./pho.js";
 import { artOf } from "./ban-ve.js";
 import { drawHouseNew } from "./nha-moi.js";
 
-export const HOUSE_PRICE = 4500;   // L.4: Clair đổi 1.500 → 4.500 xu (07/12); ván đã mua nhà giữ nguyên
+export const HOUSE_PRICE = 12000;   // L.4: Clair đổi 1.500 → 4.500 xu (07/12), 10/12 đổi 12.000 (máy chạy thử: 4.500 thì ngày 6 đã mua được); ván đã mua nhà giữ nguyên
 export const GS = 120;              // L.7: vườn nới thêm cho 6 luống
 export const HW = 1100 + GS;
 export const HOUSE_WALK = [24, HW - 24];

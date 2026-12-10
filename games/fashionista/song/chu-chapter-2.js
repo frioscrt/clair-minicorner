@@ -38,8 +38,8 @@ const en = {
       ["lina", "Saving? Honestly… coffee and clothes."],
       ["rose", "Hmm. Have you walked down Maple Lane lately? The little house at the end. There's a FOR SALE sign on it."],
       ["rose", "There's a room with beautiful light. Perfect for a sewing table."],
-      ["rose", "4,500 coins. A designer needs a place to make things, darling. Not just a place to sleep."],
-      ["lina", "4,500 coins… that's a lot of shifts."], ["lina", "But a sewing room of my own… Okay. New goal!"]],
+      ["rose", "12,000 coins. A designer needs a place to make things, darling. Not just a place to sleep."],
+      ["lina", "12,000 coins… that's a lot of shifts."], ["lina", "But a sewing room of my own… Okay. New goal!"]],
   },
   storyMsg: {
     menu1: "LINAAA", menu2: "Did you see your follower count??", menu3: "Okay, celebration. I've got a NEW MENU and you're tasting it first.", menuMe: "On my way!",
@@ -89,8 +89,8 @@ const vi = {
       ["lina", "Để dành ạ? Nói thật thì… cà phê với quần áo."],
       ["rose", "Hừm. Dạo này cưng có đi ngang Maple Lane không? Căn nhà nhỏ cuối đường. Đang treo bảng FOR SALE đó."],
       ["rose", "Có một phòng nắng vào đẹp lắm. Kê bàn may thì hết ý."],
-      ["rose", "4.500 xu. Nhà thiết kế cần một chỗ để làm ra đồ, cưng ạ. Không phải chỉ chỗ để ngủ."],
-      ["lina", "4.500 xu… vậy là nhiều ca lắm đây."], ["lina", "Mà có phòng may của riêng mình… Chốt. Mục tiêu mới!"]],
+      ["rose", "12.000 xu. Nhà thiết kế cần một chỗ để làm ra đồ, cưng ạ. Không phải chỉ chỗ để ngủ."],
+      ["lina", "12.000 xu… vậy là nhiều ca lắm đây."], ["lina", "Mà có phòng may của riêng mình… Chốt. Mục tiêu mới!"]],
   },
   storyMsg: {
     menu1: "LINAAA", menu2: "Thấy số follower của cậu chưa??", menu3: "Ăn mừng thôi. Quán tớ có THỰC ĐƠN MỚI, cậu phải thử đầu tiên.", menuMe: "Tớ tới liền!",
