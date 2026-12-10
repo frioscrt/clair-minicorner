@@ -44,6 +44,8 @@ Kết quả thử ở `thu-fairy-garden/`.
 - 08/12 · 6 món tủ đồ thường (tờ `thu-tu-do/ref.png`): 3 váy liền + chân váy voan chuyển từ vẽ bằng hình sang điểm ảnh (`games/fashionista/do/tu-do-px.js`, `vay-lien.js`/`chan-vay.js` lấy draw từ đó). Ref mặc trên ma-nơ-canh nên thêm `thu-tu-do/drive2.py`: tô nền tờ thành xanh lá thuần (để vải trắng không bị coi là nền), xoá tay/chân ma-nơ-canh bằng đa giác, kéo dãn từng đoạn dọc; sửa lưới sau ép màu bằng `fix.py`, `fixlol.py` (cổ áo, nơ), `fixfan.py` (hoa váy bị kéo dãn thì chấm lại hoa 5 ô). Tay áo đầm Fantasy vẽ tay (`fan-arm.json`). `dua-vao-set.py` nhận thêm `sleeve: [cột, hàng đầu, hàng cuối]`.
 - 08/12 · Tóc Crown Braid, Ribbon Updo: `thu-tu-do/hair.py` cắt thẳng tờ ref theo cỡ đầu Lina (3 điểm ref = 1 điểm game, khớp cằm và tâm mặt), sắc tóc theo độ sáng (0 viền … 5 lóa, tô bằng màu tóc người chơi), tóc trên mặt tách thành lớp trước, nơ đỏ màu cố định. Búi Ribbon Updo bị nén ngang phía phải cho vừa khung 72 điểm.
 
+- 10/12 · Gothic Rose: đầm liền lấy từ ảnh mặc cả set (ô Full Set), xoá tóc + tay áo bằng đa giác, nền xanh lá, `--rong 36 --cao 58`; nới thân áo cho khỏi lộ da dưới nách; `underArm`. Bản ghép áo + chân váy từ ô món rời bị Clair chê kì (bài học chung ở repo `tools`, ghi nhớ `do-lien-lay-tu-anh-mac-ca-bo`). Bộ dựng: `thu-gothic/dung.py`.
+
 ## Luật căn đồ lên Lina (Clair dặn 08/12, sau set Virtual Realm)
 
 Bước 4–5 đọc mục này trước khi đặt `at`, để khỏi phải chỉnh nhiều vòng. Mốc trên khung 72 × 144 (Lina đứng thẳng):

@@ -60,6 +60,7 @@ def put(g, x, y, v):
     while len(g) <= y: g.append([])
     pad([g[y]], x + 1); g[y][x] = v
 
+G = {}
 # ---------- chân váy (gộp váy lót: thêm một tầng bèo kem dưới gấu) ----------
 SX, SY = 14, 72
 sk = half(load('skirt'), SX)
@@ -88,6 +89,19 @@ for k in range(2):
         else: row[x] = None if x % 3 == 1 else ('cream', 1 if x % 3 == 2 else 0)
     sk.append(row)
 
+# ---------- đầm liền: lấy thẳng từ ảnh mặc cả set (ô Full Set của tờ 75), Clair 10/12 ----------
+# dress_src.png: nửa trái đầm trên ma-nơ-canh (x 488–636, y 203–398 của tờ), tóc + tay áo xoá bằng đa giác, nền xanh lá;
+# don.py --rong 36 --cao 58 --mau 16; ep-mau.py --ho wine,noir,cream,gold,rose (không --vien, viền làm ở đây để cột giữa không thành vạch).
+DX, DY = 0, 56
+dr = drop_small(load('dress'))
+pad(dr, 36)
+# thân áo trên ma-nơ-canh hẹp hơn ngực Lina (lộ da dưới nách): nới mép trái thân tới x 25 từ vai xuống eo, tô đen mận
+for r in range(3, 26):
+    xs = [x for x in range(36) if dr[r][x]]
+    if not xs: continue
+    for x in range(25, xs[0]): dr[r][x] = ('noir', 4 if x == 26 else 3)
+dr = edge(dr)
+G['dress'] = (DX, DY, rows(dr))
 # ---------- áo choàng ngắn (đè trước vai, nơ ở cổ) ----------
 CX, CY = 17, 57
 cp = half(load('cape'), CX)
@@ -104,11 +118,11 @@ hd = half(load('head'), HX)
 hd = drop_small(hd, 8)
 hd = edge(hd)
 
-G = {
+G.update({
  'skirt': (SX, SY, rows(sk)),
  'cape': (CX, CY, rows(cp)),
  'head': (HX, HY, rows(hd)),
-}
+})
 
 # ---------- vẽ tay ----------
 # áo: thân (nửa trái, soi gương) — áo nền đen mận, cổ bèo kem, nẹp giữa đỏ rượu, nơ đỏ to ở ngực
@@ -381,7 +395,8 @@ SL = []
 def slot(name, lines): SL.append(('export const %s = {' % name, lines))
 slot('headband', itm('headband', 'grRoseHeaddress', 'Gothic rose headdress', 'super', ['elegant'], ['party', 'halloween'], '{}', [part('body', 'hat', G['head'])]))
 # Clair 10/12: áo + chân váy rời nhìn kì, gộp thành một đầm liền (ô Váy liền): thân áo, tay áo, chân váy chung một món
-slot('dress', itm('dress', 'grDress', 'Gothic rose lolita dress', 'super', ['elegant', 'cute'], ['party', 'halloween'], '{}', [part('body', 'dress', TOP), part('body', 'dress', G['skirt']), part('arm', 'sleeve', SLEEVE, False)]))
+# Clair 10/12: đầm liền dựng lại từ ảnh mặc cả set (bản ghép áo + chân váy từ hai ô món rời nhìn kì); tay áo vẽ theo xương tay để đi, vẫy không rời
+slot('dress', itm('dress', 'grDress', 'Gothic rose lolita dress', 'super', ['elegant', 'cute'], ['party', 'halloween'], '{}', ['    { mode: "body", group: "dress", underArm: true, grid: %s },' % grid_js(G['dress']), part('arm', 'sleeve', SLEEVE, False)]))
 slot('back', itm('back', 'grCapelet', 'Rose lace capelet', 'super', ['elegant'], ['party', 'halloween'], '{}', [part('body', 'cape', G['cape'])]))
 slot('necklace', itm('necklace', 'grCross', 'Ruby cross necklace', 'rare', ['elegant'], ['party', 'date'], '{}', [part('body', 'necklace', NECK)]))
 slot('earrings', itm('earrings', 'grCrossDrops', 'Gold cross drops', 'rare', ['elegant'], ['party', 'date'], '{}', [part('body', 'earrings', EAR)]))
