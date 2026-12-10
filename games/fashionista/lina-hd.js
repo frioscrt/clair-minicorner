@@ -39,6 +39,8 @@ function hands(cv, skin) {
   } else if (SIDE.shape === "v") {                                          // chữ V: nắm tay, hai ngón dài giơ lên toả ra
     finger([[hx - 1.1, hy - 1.6], [hx - 2.3, hy - 5.4], [hx - 3.9, hy - 9.2]], 1.1, 0.95);
     finger([[hx + 1.1, hy - 1.6], [hx + 2, hy - 5.4], [hx + 3.1, hy - 9.4]], 1.1, 0.95);
+  } else if (SIDE.shape === "point") {                                      // ngón trỏ chạm cằm (biểu cảm Thinking): nắm tay, một ngón chéo lên về giữa mặt
+    finger([[hx + 0.6, hy - 1.8], [hx + 1.8, hy - 3.6], [hx + 3.2, hy - 4.8]], 1, 0.85);
   }
   paint(cv, h, skin, { kind: "skin", R: 2, group: "handL" });
   paint(cv, flipX(h), skin, { kind: "skin", R: 2, group: "handR" });
@@ -297,6 +299,17 @@ export const POSES = {
 export const SCENE_POSES = {
   teacup: { expr: "smile", L: POSES.heel.L, R: "L" },
 };
+// ---------- tay theo biểu cảm (10/12, Clair chốt B 09/12: vẽ bằng code, dáng theo bảng cũ tham-khao/bieu-cam.png) ----------
+// Chỉ khi Lina đứng yên và không tạo dáng (look.pose / đi / cầm quạt thì tay theo dáng đó). look.hands === false: không đưa tay.
+export const EXPR_HANDS = {
+  thinking: { L: { arm: [[28, 54], [22, 62], [29, 50]], hand: [30.2, 47.4], shape: "point", front: true }, R: {} },        // ngón trỏ chạm cằm
+  touched: { L: { arm: [[28, 54], [25, 64], [31, 52]], hand: [32.2, 49], front: true }, R: "L" },                           // nắm hai tay dưới cằm
+  bored: { L: { arm: [[28, 54], [24, 64], [25.6, 50]], hand: [26, 46], front: true }, R: "L" },                             // chống cằm hai tay
+  sick: { L: { arm: [[28, 54], [23, 63], [31, 48]], hand: [32.4, 44], front: true }, R: {} },                               // che miệng
+  sleepy: { L: {}, R: { arm: [[28, 54], [23, 63], [31, 48]], hand: [32.4, 44], front: true } },                             // che miệng ngáp (tay bên kia)
+};
+EXPR_HANDS.adorable = EXPR_HANDS.touched;
+EXPR_HANDS.embarrassed = EXPR_HANDS.touched;
 let SIDE = {};                                                             // bên đang vẽ (drawRaw đọc shape, front, hand "none")
 function setSide(sp = {}) {
   SIDE = sp;
@@ -334,9 +347,11 @@ export function drawLina(look = DEFAULT_LOOK) {
   try { return drawLinaFig(look); } finally { Object.assign(XF, base); }
 }
 function drawLinaFig(look) {
-  const f = look && look.walk, P = look && (POSES[look.pose] || SCENE_POSES[look.pose]);
+  const f = look && look.walk;
   // món cầm tay có dáng riêng (08/12, quạt set Lunar Blossom): đứng yên thì tay bên phải màn hình co lên cầm món
   const held = look && look.other && item("other", look.other.id), hold = held && held.hold;
+  const still = f == null || f === false, XH = look && still && !hold && look.hands !== false && typeof look.expr === "string" ? EXPR_HANDS[look.expr] : null;
+  const P = look && (POSES[look.pose] || SCENE_POSES[look.pose] || XH);
   if ((f == null || f === false) && !P && !hold) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };
   let Ls = {}, Rs = {}, lo = { ...look };
