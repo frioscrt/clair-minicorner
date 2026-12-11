@@ -166,7 +166,20 @@ ITEMS['candyStripes'] = [('body', 'socks', edge(clean(quant(load('socks'), ['lav
 # giày đế bục: cắt thẳng thì đáy đế ở hàng 130, cao hơn gót Lina (133) -> chân hụt, Lina trông lùn. Đế bục phải thò dưới gót như bản cũ (đáy 139):
 # dời giày xuống cho đáy đế ở hàng SOLE
 SOLE = int(os.environ.get('SOLE', 138))
-pl = edge(clean(quant(load('plat'), ['plum', 'lav', 'lemon', 'pink'], (0, 112, 71, 143)), 6))
+pl = clean(quant(load('plat'), ['plum', 'lav', 'lemon', 'pink'], (0, 112, 71, 143)), 6)
+def flat_strays(g):
+    # vệt ngang 1 hàng (mép khung tên món dưới chân) thì bỏ: cụm cao <= 1 hàng
+    seen, out = set(), {}
+    for p in g:
+        if p in seen: continue
+        st, c = [p], [p]; seen.add(p)
+        while st:
+            x, y = st.pop()
+            for q in ((x+1,y),(x-1,y),(x,y+1),(x,y-1),(x+1,y+1),(x-1,y-1),(x+1,y-1),(x-1,y+1)):
+                if q in g and q not in seen: seen.add(q); st.append(q); c.append(q)
+        if max(y for _, y in c) - min(y for _, y in c) >= 2: out.update({q: g[q] for q in c})
+    return out
+pl = edge(flat_strays(pl))
 pl = shift(pl, 0, SOLE - max(y for _, y in pl))
 ITEMS['candyPlatform'] = [('body', 'shoes', pl, {})]
 # khăn choàng: phần vai giữ ở thân, bèo cổ tay (dưới hàng 70, cột <= 29) tách sang tay
