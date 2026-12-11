@@ -83,9 +83,9 @@ export const hat = {
 };
 
 export const glasses = {
-  splashHearts: { name: "Heart sunglasses", ...SET, crop: [17, 18, 41, 41], tags: T("rare", ["cute", "y2k"], ["beach", "party", "concert"]),
+  splashHearts: { name: "Heart sunglasses", ...SET, crop: [17, 23, 41, 41], tags: T("rare", ["cute", "y2k"], ["beach", "party", "concert"]),
     ...pixelItem({ pal: PAL, key: KEY, recolor: ["pink"], parts: [
-    { mode: "body", group: "glasses", grid: { at: [19, 30], rows: [
+    { mode: "body", group: "glasses", grid: { at: [19, 35], rows: [
       "                                    e",
       "                                    e",
       "    eeee  eeeee     eeee  eeee      e",

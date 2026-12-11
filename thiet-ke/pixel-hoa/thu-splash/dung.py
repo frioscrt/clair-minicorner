@@ -149,7 +149,8 @@ HAT_DY = int(os.environ.get('HAT_DY', -6))   # vành ôm đầu trọc trên t�
 hat = shift(hat, 0, HAT_DY)
 put('splashHat', ('body', 'hat', hat, {'cap': 'capHair'}))
 # kính tim
-put('splashHearts', ('body', 'glasses', edge(clean(quant(load('hearts'), ['pink', 'white'], (0, 25, 71, 55)), 4), 'pink'), {}))
+GL_DY = int(os.environ.get('GL_DY', 5))   # 11/12 Clair: kính tờ đặt cao (ngang trán) -> hạ xuống
+put('splashHearts', ('body', 'glasses', shift(edge(clean(quant(load('hearts'), ['pink', 'white'], (0, 25, 71, 55)), 4), 'pink'), 0, GL_DY), {}))
 # áo thuỷ thủ: tay ngắn, tách tay áo (cột <= 29 từ hàng 61) sang tay
 sl = edge(clean(quant(load('sailor'), ['sky', 'navy', 'white', 'lemon', 'green'], (0, 50, 71, 90)), 6))
 b, a = split(sl, 29, 42, 61)
