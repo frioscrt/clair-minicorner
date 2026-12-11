@@ -8,6 +8,7 @@ import { WAIST, rect, btns, belt, cargo, patch } from "./quan.js";
 import { PX } from "./tu-do-px.js";
 import { PX as PXD } from "./dong-phuc-px.js";
 import { tag } from "../the.js";
+import { PX77 } from "./do-77-px.js";
 
 // ---------- khuôn dựng chân váy ----------
 // Toạ độ gốc: cạp y71 (cạp cao y65–67), hông x26 ở y82. Gấu: mini ~88, ngắn ~92–96, ngang gối ~104,
@@ -529,3 +530,9 @@ export const skirts = {
     },
   },
 };
+
+// Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
+Object.assign(skirts, {
+  silverPleat: { name: "Silver pleated skirt", tags: tag("common", ["virtual", "y2k"], ["concert", "party", "date"]), ...PX77.silverPleat },
+  tieredGoth: { name: "Tiered gothic skirt", tags: tag("rare", ["gothic", "vintage"], ["party", "concert"]), ...PX77.tieredGoth },
+});

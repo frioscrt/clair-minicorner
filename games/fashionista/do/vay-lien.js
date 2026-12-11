@@ -7,6 +7,7 @@ import { hl, vl, area, and, tint, NECK, coatM, arms, shirtCollar, roundCollar, h
 import { shape, curve, scal, folds, spread, hemLine, tier, lace, bowAt, plaid, veil, dots } from "./chan-vay.js";
 import { PX } from "./tu-do-px.js";
 import { tag } from "../the.js";
+import { PX77 } from "./do-77-px.js";
 
 // ---------- khuôn dựng váy liền (Phiên 6) ----------
 // Toạ độ gốc như áo và chân váy: cổ x33–39, vai (27,51), eo x30.5 ở y66, cạp y71, gối ~104, maxi ~126.
@@ -696,3 +697,8 @@ function overall(cv, c, c2, s, short) {
   const btn = ellipse(mask(), 32, 61.5, 1.4, 1.4); ellipse(btn, 40, 61.5, 1.4, 1.4);
   paint(cv, btn, c2, { R: 1, group: "obtn" });
 }
+
+// Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
+Object.assign(dress, {
+  holoDress: { name: "Hologram dress", tags: tag("super", ["virtual", "elegant"], ["party", "concert"]), ...PX77.holoDress },
+});

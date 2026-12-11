@@ -3,6 +3,7 @@ import { mask, ellipse, poly, flipX, paint, sym, L2, torsoMask, sleeves, stroke,
 import { ramp, minus, XF, W, H } from "../hd.js";
 import { tag } from "../the.js";
 import { PX } from "./dong-phuc-px.js";
+import { PX77 } from "./do-77-px.js";
 
 // ---------- khuôn dựng áo (Phiên 3) ----------
 // Toạ độ gốc như mọi món: cổ x33–39, vai (27,51), eo x30.5 ở y66, cạp váy y71, nách tay ARM.
@@ -673,3 +674,10 @@ export const top = {
     },
   },
 };
+
+// Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
+Object.assign(top, {
+  holoCrop: { name: "Holo crop top", tags: tag("common", ["virtual", "y2k"], ["concert", "party"]), ...PX77.holoCrop },
+  chromeZip: { name: "Chrome zip jacket", tags: tag("rare", ["virtual", "street"], ["concert", "travel"]), ...PX77.chromeZip },
+  laceBlouse: { name: "Black lace blouse", tags: tag("common", ["gothic", "elegant"], ["party", "date", "concert"]), ...PX77.laceBlouse },
+});

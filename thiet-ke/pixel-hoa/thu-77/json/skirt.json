@@ -1,0 +1,54 @@
+{
+ "pal": {
+  "bac": [
+   "#434758",
+   "#848797",
+   "#afb3be",
+   "#e1e3e7",
+   "#eceeef",
+   "#f7f8f8"
+  ],
+  "oai": [
+   "#381f75",
+   "#622ee1",
+   "#8e67f7",
+   "#c9b6ff",
+   "#e8d1fe",
+   "#f7eefc"
+  ]
+ },
+ "key": {
+  "A": "bac0",
+  "B": "bac1",
+  "C": "bac2",
+  "D": "bac3",
+  "E": "bac5",
+  "F": "oai0",
+  "G": "oai4",
+  "H": "oai5"
+ },
+ "rows": [
+  "     FFAAAAAAAAAAAA",
+  "     AHHHDCCHCCCCCA",
+  "     ACDEEEEEECDCCA",
+  "     AAACCEEECHCCAA",
+  "     ACBBBBBBBABACBA",
+  "    ACDBDCBDDCAEDBCA",
+  "   ABCBCHBCHHBBEEBCCA",
+  "   ACCBEEBCEEBBEHBCCA",
+  "  AACCBEECDEEBBDCDBCA",
+  "  ACDECDCBEEDCACCDBDCA",
+  "  ACDCBDCBEDDCBCCDBCCA",
+  "  AHHBDDDBECCCBDCCBCCA",
+  "  AHEBDDDBECDGBCCDBCCDA",
+  " FHEEBHHHBDDGGBCDCDHHEA",
+  " FHEEBEEEBDGGGBCEEHBEDA",
+  "FBHGCBEEEBGGGGBBEEEBDGCA",
+  "FCHHBBEEDBGGGGBBEHHBGGCA",
+  "ADHDBBEDDBGGGGCBCCCBCCCA",
+  " ADDBCDDDBHGGGCBDCCBCAA",
+  "  AAADDDCBGGGGCBDCDAA",
+  "    AAAAAACCCBAAAAAA",
+  "         AAAAA"
+ ]
+}

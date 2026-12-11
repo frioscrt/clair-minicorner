@@ -65,7 +65,7 @@ export function addFollowers(social, n) {
 
 // ---------- bảng trend ----------
 // trend là một style hoặc một đề. Bỏ đồ giới hạn (fantasy, seasonal, halloween) và đề quá ít đồ (holiday, rainy, winter).
-export const TREND_STYLES = ["casual", "cute", "vintage", "y2k", "office", "boho", "elegant", "sporty", "street"];
+export const TREND_STYLES = ["casual", "cute", "vintage", "y2k", "office", "boho", "elegant", "sporty", "street", "gothic", "virtual"];   // 11/12 phong cách phiên 2 (tờ 77)
 export const TREND_THEMES = ["date", "interview", "beach", "party", "school", "picnic", "concert", "wedding", "travel", "sports"];
 const POOL = [...TREND_STYLES.map((k) => ({ kind: "style", key: k })), ...TREND_THEMES.map((k) => ({ kind: "theme", key: k }))];
 

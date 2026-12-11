@@ -47,6 +47,8 @@ Kết quả thử ở `thu-fairy-garden/`.
 - 10/12 · Gothic Rose: đầm liền lấy từ ảnh mặc cả set (ô Full Set), xoá tóc + tay áo bằng đa giác, nền xanh lá, `--rong 36 --cao 58`; nới thân áo cho khỏi lộ da dưới nách; `underArm`. Bản ghép áo + chân váy từ ô món rời bị Clair chê kì (bài học chung ở repo `tools`, ghi nhớ `do-lien-lay-tu-anh-mac-ca-bo`). Bộ dựng: `thu-gothic/dung.py`.
 - 10/12 · Void Sentinel: ref ô Full Set nhoè, chi tiết nhỏ, chấm thẳng ra lốm đốm, nên chỉ đo tỉ lệ (`thu-void/lay.py`) rồi vẽ mọi món bằng hình khối trong `thu-void/dung.py`. Áo có cổ lông: tách cổ thành phần vẽ sau tay áo, tay áo cắt ở x 29 để vai không đè ngực.
 
+- 11/12 · Tờ 77 (13 món thường Virtual + Gothic): lấy **ô món rời** (ảnh sạch hơn ô mặc), `don.py --vat W --cao H` với W × H là cỡ món đo trên Lina (ô món rời vẽ bè hơn lúc mặc nên ép lại đúng khung), ép màu `--vien`. Đặt lên Lina + viền một họ màu cho cả món + tách tay áo (nắn từng hàng theo tâm tay Lina) + nâng sắc đồ đen (ramp của than ra gần đen thuần) ở `thu-77/dung.py`; bảng cắt + cỡ ở đầu file đó. Ảnh so: `thu-77/1-so-voi-to-77.png`, `2-cac-dang.png`. Thử cắt từ ô mặc (ma-nơ-canh cỡ Lina, 3,4 điểm tờ = 1 điểm game) thì nhoè + lẫn da ma-nơ-canh, bỏ.
+
 ## Luật căn đồ lên Lina (Clair dặn 08/12, sau set Virtual Realm)
 
 Bước 4–5 đọc mục này trước khi đặt `at`, để khỏi phải chỉnh nhiều vòng. Mốc trên khung 72 × 144 (Lina đứng thẳng):

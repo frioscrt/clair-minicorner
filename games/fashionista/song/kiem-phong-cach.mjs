@@ -1,12 +1,12 @@
 // Kiểm bằng máy phong cách gothic + virtual (11/12, Clair chọn B, phiên 1): node games/fashionista/song/kiem-phong-cach.mjs
-// Clair chốt 11/12: cả hai tính Cool; chưa vào xu hướng ngày / tiệm (đợi phiên 2 vẽ đồ virtual); gắn gothic 18 món thường nhóm A.
+// Clair chốt 11/12: cả hai tính Cool; gắn gothic 18 món thường nhóm A. Phiên 2 (tờ 77): thêm 10 món thường virtual + 3 món thường gothic, cả hai vào xu hướng ngày + tiệm.
 // Có một ca cố ý sai ở cuối: máy kiểm phải bắt được.
 import { STYLES, tag } from "../the.js";
 import { STYLE_STAT, splitStats, totalFor } from "../chi-so.js";
 import { CATALOG } from "../kho.js";
 import { STRINGS } from "./chu.js";
 import { TREND_STYLES } from "./mang.js";
-import { SHOP_STYLES } from "./cua-hang.js";
+import { SHOP_STYLES, isLimited } from "./cua-hang.js";
 
 let ok = 0, bad = 0, caught = false;
 function eq(name, got, want, mustFail = false) {
@@ -35,17 +35,20 @@ eq("Gothic Rose: mọi món có gothic, không virtual", [bySet("gothic").length
 for (const s of ["virtual", "void"]) eq(`set ${s}: mọi món có virtual, không gothic`, [bySet(s).length > 0, bySet(s).every((c) => c.styles.includes("virtual") && !c.styles.includes("gothic"))], [true, true]);
 eq("set khác (Gala…) không gắn gothic/virtual", CATALOG.filter((c) => c.set && !["gothic", "virtual", "void"].includes(c.set) && c.styles.some((s) => s === "gothic" || s === "virtual")).map((c) => c.code), []);
 
-// đồ thường: đúng 18 món nhóm A Clair duyệt 11/12, chưa có đồ thường virtual (phiên 2 vẽ)
+// đồ thường: 18 món nhóm A Clair duyệt 11/12 + 3 món gothic tờ 77; 10 món virtual tờ 77
 const GOTHIC_A = ["dress/gothicDress", "dress/nunDress", "dress/witchDress", "top/cloak", "back/cape", "shoes/gothic", "shoes/victorian", "shoes/kneeHigh",
   "socks/laceTights", "socks/black", "socks/diamond", "socks/crossGarter", "necklace/rosary", "necklace/chokerPlain", "earrings/crossE",
   "other/glovesLong", "hat/tophat", "headband/maid"];
-eq("đồ thường gothic = đúng 18 món nhóm A", has("gothic").filter((c) => !c.set).map((c) => c.code).sort(), [...GOTHIC_A].sort());
-eq("chưa có đồ thường virtual", has("virtual").filter((c) => !c.set).map((c) => c.code), []);
-eq("gothic đứng cuối danh sách style của món (style chính cũ giữ nguyên)", has("gothic").filter((c) => !c.set).filter((c) => c.styles.at(-1) !== "gothic").map((c) => c.code), []);
+const GOTHIC_77 = ["top/laceBlouse", "skirt/tieredGoth", "bag/batBag"];
+const VIRTUAL_77 = ["top/holoCrop", "top/chromeZip", "skirt/silverPleat", "dress/holoDress", "socks/circuitHighs", "shoes/glowSneakers", "headband/antennaBand", "earrings/pixelDrops", "glasses/ledVisor", "bag/cubeBag"];
+eq("đồ thường gothic = 18 món nhóm A + 3 món tờ 77", has("gothic").filter((c) => !c.set).map((c) => c.code).sort(), [...GOTHIC_A, ...GOTHIC_77].sort());
+eq("đồ thường virtual = 10 món tờ 77", has("virtual").filter((c) => !c.set).map((c) => c.code).sort(), [...VIRTUAL_77].sort());
+eq("món cũ: gothic đứng cuối danh sách style (style chính cũ giữ nguyên)", has("gothic").filter((c) => !c.set && GOTHIC_A.includes(c.code)).filter((c) => c.styles.at(-1) !== "gothic").map((c) => c.code), []);
+eq("13 món tờ 77 bán được (không giới hạn)", [...GOTHIC_77, ...VIRTUAL_77].filter((k) => { const c = CATALOG.find((x) => x.code === k); return !c || isLimited(c); }), []);
 
-// chưa vào xu hướng ngày / lịch tiệm (Clair: đợi xong phiên 2)
-eq("chưa vào TREND_STYLES", ["gothic", "virtual"].filter((s) => TREND_STYLES.includes(s)), []);
-eq("chưa vào SHOP_STYLES", ["gothic", "virtual"].filter((s) => SHOP_STYLES.includes(s)), []);
+// phiên 2 xong: vào xu hướng ngày + lịch tiệm
+eq("có trong TREND_STYLES", ["gothic", "virtual"].filter((s) => TREND_STYLES.includes(s)), ["gothic", "virtual"]);
+eq("có trong SHOP_STYLES", ["gothic", "virtual"].filter((s) => SHOP_STYLES.includes(s)), ["gothic", "virtual"]);
 
 // ca cố ý sai: Clair không chọn Chic cho gothic
 eq("CỐ Ý SAI: gothic phải tính Chic", STYLE_STAT.gothic, "chic", true);

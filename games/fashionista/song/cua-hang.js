@@ -9,7 +9,7 @@ export const PRICE = { common: 40, rare: 120, super: 360 };
 export const SHELF = 8;
 export const SUPER_CHANCE = 0.3;                 // ô "hiếm hoặc rất hiếm" ra rất hiếm khoảng 30% số ngày (nếu style có)
 export const OPEN = 8 * 60, CLOSE = 21 * 60;   // 07/12 Chapter 1: mở 8:00 (trước 9:00), số tạm Clair sửa được
-export const SHOP_STYLES = ["casual", "cute", "vintage", "y2k", "office", "boho", "elegant", "sporty", "street"];
+export const SHOP_STYLES = ["casual", "cute", "vintage", "y2k", "office", "boho", "elegant", "sporty", "street", "gothic", "virtual"];   // 11/12 phong cách phiên 2: đủ đồ thường bán (gothic 8, virtual 10)
 export const isLimited = (c) => (c.styles || []).some((s) => s === "fantasy" || s === "seasonal") || (c.themes || []).includes("halloween");
 
 export const priceOf = (it) => PRICE[it && it.rarity] ?? PRICE.common;

@@ -1,0 +1,85 @@
+{
+ "pal": {
+  "bac": [
+   "#434758",
+   "#848797",
+   "#afb3be",
+   "#e1e3e7",
+   "#eceeef",
+   "#f7f8f8"
+  ],
+  "hongnhat": [
+   "#79204e",
+   "#e2348e",
+   "#f770a3",
+   "#ffc2d1",
+   "#fed8de",
+   "#fcf0f1"
+  ],
+  "oai": [
+   "#381f75",
+   "#622ee1",
+   "#8e67f7",
+   "#c9b6ff",
+   "#e8d1fe",
+   "#f7eefc"
+  ],
+  "troi": [
+   "#204678",
+   "#337ee2",
+   "#6db7f7",
+   "#bfe8ff",
+   "#d6fafe",
+   "#f0fcfc"
+  ]
+ },
+ "key": {
+  "A": "bac0",
+  "B": "bac1",
+  "C": "bac2",
+  "D": "bac3",
+  "E": "bac4",
+  "F": "bac5",
+  "G": "hongnhat5",
+  "H": "oai0",
+  "I": "oai3",
+  "J": "oai4",
+  "K": "oai5",
+  "L": "troi3",
+  "M": "troi5"
+ },
+ "rows": [
+  "               AAAAAAHAAA",
+  "              AABBCKKKBBBA",
+  "              AACDDBBDKJBA",
+  "           AAAAACCBBBBDCBAAAA",
+  "         AAAABJBBJBBKAJBBCAAAAA",
+  "        AAFKDDDKBBADKABCDDDDCKAA",
+  "       AABGFDDDDDJACAADDDDDDKEBA",
+  "       ACKBFFDDDDDAFBADDDDDDFBEDA",
+  "       HIDBJEKKDDDBBBBDKDDEEFCKJH",
+  "      HAJJIBEFFFDDBDKBEEFFFDBJJJAH",
+  "      HJJJIBDMFFGKBKKBFFFFMJAJJJJH",
+  "      HJJJIACMFFMMBEDBFFFMLCAJJJJH",
+  "      HJKJIACLMMLMBFKBFMMLLBBJJJFH",
+  "    HHIJFJIACJJJJDBEFBJJJJCCBCJKFJHH",
+  "    HAJJJJIBCCJJJJBKKBJJJJCIBCJGKJAH",
+  "    HAJJJIIBCCCJJJBKDBJJJCJIBCJKJJAH",
+  "   HIJJJJJCAJJBJJJBEKBJJJCJCACIJJMJJH",
+  "   HIJJJJICAJDBIJJBDKBJJJCJIACCJFLJDH",
+  "   HIJKFJICAJJBIJJBDKBJJJBJIBCCKLLJJH",
+  "  HIJKFFKCCAIJBCIIBDDBIIIBIIACCLLLJJJA",
+  "  HIJFFFJCCAIJBJJJAKFBJJJBJIACCLLLMMEH",
+  " HAJKFKJJCCAAAHHAHHAAAHHHHHAABCJDMMFFAH",
+  " HIJJJJJICAA                AACCMMGFJJA",
+  " HJLMKJJJCAA                AACIKGGJJDA",
+  "HJMLLMKJJIAA                 ACIJKJJKDKA",
+  "HJMMLLLJJIH                  HIIJJJFFFDA",
+  "HCJDMLCJICH                  HIIIJKFJCJA",
+  "AABBDJBCCCA                  HBICBJJBBAA",
+  " AJBBBBBBA                    AABBBAADA",
+  " AEFFKCBA                      AACDFFFA",
+  " AAEEKJBA                      AAJDKFAA",
+  "  AAAAAH                        AAAAAA"
+ ]
+}

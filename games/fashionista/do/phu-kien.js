@@ -9,6 +9,7 @@ import { minus, XF, dot, ramp } from "../hd.js";
 import { area, and, tint, necktie } from "./ao.js";
 import { belt as beltM, rect } from "./quan.js";
 import { tag } from "../the.js";
+import { PX77 } from "./do-77-px.js";
 
 // ---------- khuôn dựng ----------
 const ring = (cx, cy, rx, ry, t = 1) => { const m = ellipse(mask(), cx, cy, rx, ry), n = ellipse(mask(), cx, cy, rx - t, ry - t); for (let i = 0; i < m.length; i++) if (n[i]) m[i] = 0; return m; };
@@ -696,3 +697,9 @@ export const necklaceNpc = {
     paint(cv, ellipse(mask(), 36.5, 65.5, 1.3, 1.3), c, { R: 1, group: "lensIn" });
   } },
 };
+
+// Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
+earrings.pixelDrops = { name: "Pixel drop earrings", tags: tag("common", ["virtual", "y2k"], ["concert", "party", "date"]), ...PX77.pixelDrops };
+glasses.ledVisor = { name: "LED visor", tags: tag("common", ["virtual", "street"], ["concert", "party"]), ...PX77.ledVisor };
+bag.cubeBag = { name: "Clear cube bag", tags: tag("common", ["virtual", "y2k"], ["concert", "party", "date"]), ...PX77.cubeBag };
+bag.batBag = { name: "Bat wing bag", tags: tag("common", ["gothic", "cute"], ["party", "concert"]), ...PX77.batBag };
