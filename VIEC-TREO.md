@@ -6,6 +6,11 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
 
 ## Đang treo
 
+- [ ] 11/12 · **Chỉnh nhẹ dáng Lina cho dễ mặc đồ** (Clair chốt "1 xong rồi 3"). Lý do: đồ trên tờ ChatGPT vẽ lên ma-nơ-canh thân tròn, tay khép sát; Lina thân thẳng đuột, tay dài mảnh dang xa, chân hơi dài nên đồ mặc lên trông kì (ảnh `thiet-ke/pixel-hoa/thu-77/1-so-voi-to-77.png`).
+  - Cách 1 (đang làm): prompt `thiet-ke/prompt-lina-chinh-dang.md` phần 1, gửi kèm `thiet-ke/dang-lina-chinh/lina-gui-kem.png`. ChatGPT vẽ 3 cột: hiện tại / B chỉnh nhẹ / C búp bê hơn, hàng dưới mặc đồng phục. Clair chọn B hoặc C.
+  - Phiên sau (khi có tờ): sửa người Lina trong `games/fashionista/lina-hd.js` (tay khép, tay ngắn hơn chút, hông nới, chân ngắn hơn chút; đầu và mặt giữ). Đồ vẽ qua `XF` tự theo dáng; **đồ điểm ảnh** (`pixelItem`, set Limited, tờ 77, tủ đồ px, đồng phục, tóc px) đặt toạ độ cứng nên phải soát từng món. Soát đủ 8 dáng bằng `do/set/cong-cu/chk.mjs`, cả NPC mượn `drawLina` (Lumis Café, Your Idol, dáng nam). Ảnh trước/sau cho Clair duyệt. Việc lớn, có thể chia 2 phiên (người + đồ vẽ hình / đồ điểm ảnh).
+  - Cách 3 (sau cách 1): xuất ảnh ma-nơ-canh dáng mới, ghép khối BODY (phần 2 của file prompt) vào khuôn `luat-ve-chung.md` mục 7, ghi vào bước dây chuyền `pixel-hoa/README.md`.
+
 - [ ] 08/12 · **Dây chuyền ảnh ref → pixel art bằng code** (Clair chốt 08/12). Lý do: Claude nhìn ảnh ChatGPT vẽ lại bằng code thì ra không giống và xấu. Cách đã chốt: dùng công cụ dọn ảnh có sẵn rồi Claude chỉnh, **giữ khung người `drawLina`**:
   - Bước 1, dọn ảnh: ảnh ChatGPT → đưa về lưới pixel thật, gom màu. Thử `proper-pixel-art` (PyPI, KennethJAllen, làm riêng cho ảnh GPT-4o) trước; trượt thì thử Pixel Snapper (`Hugo-Dz/spritefusion-pixel-snapper`) hoặc `harjeb/perfectPixel`. Kiểm giấy phép trước khi dùng.
   - Bước 2, ép màu: đổi mọi màu về bảng màu `thiet-ke/luat-ve-chung.md` mục 3 (màu da theo `SKINS`).
