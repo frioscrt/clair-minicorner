@@ -5,6 +5,21 @@
 # Hàm chung ở lib.py (chép từ thu-gala-2/dung.py). Khớp chiều cao với món cũ cùng mã (luật giữ chiều cao Lina, README pixel-hoa). Đo: node do.mjs
 import sys, math
 from lib import *
+def scale_x(g, k, cx=None):
+    """ép ngang quanh cột cx (mặc định giữa cụm), k < 1 là hẹp lại; lấy cột gần nhất"""
+    xs = [x for x, _ in g]
+    if cx is None: cx = (min(xs) + max(xs) + 1) / 2
+    o = {}
+    for x in range(math.floor(cx + (min(xs) - cx) * k) - 1, math.ceil(cx + (max(xs) + 1 - cx) * k) + 1):
+        sx = math.floor(cx + (x + .5 - cx) / k)
+        for (xx, y), v in g.items():
+            if xx == sx: o[(x, y)] = v
+    return o
+def one_leg(g, w, x0):
+    """11/12 Clair: giày to, lệch chân -> lấy chiếc trái, ép về rộng w, đặt mép trái x0 (chân Lina), soi gương sang chân phải"""
+    l = {p: v for p, v in g.items() if p[0] <= 35}
+    xs = [x for x, _ in l]; l = scale_x(l, w / (max(xs) - min(xs) + 1))
+    l = place(l, x0=x0); return {**l, **mirror_x(l)}
 F = ['snow', 'oai', 'dusk', 'troi', 'hongnhat']
 
 # ---- tai nghe tai mèo: tờ ôm đầu trọc (nhỏ hơn tóc Lina, chụp tai rơi xuống má) -> nén dọc về PH_TOP..PH_BOT để chụp tai nằm ngang mắt trở lên
@@ -59,6 +74,8 @@ sk = big(clean(quant(load('skirt'), F, (0, 60, 71, 120)), 4), 30)
 # 11/12 Clair: "váy chưa giống mẫu" -> nén 73–112 về 74–106 làm dẹp thắt lưng có khoá và vạt hologram xoè ngang. Nay giữ nguyên tỉ lệ tờ
 # (SK_HEM = đáy vạt hologram; thân váy xếp ly giữa tự ra gấu ≈ 101, vẫn trên gấu cũ 106), chỉ dời mép trên về 74.
 if not RAW: sk = squash(sk, E('SK_TOP', 74), E('SK_HEM', 113))
+# 11/12 Clair: "váy to quá, nhìn bị béo" -> ép ngang nhẹ quanh giữa người (SK_K %)
+sk = scale_x(sk, E('SK_K', 82) / 100, 36)
 put('vrSkirt', ('body', 'skirt', edge(sk), {}))
 
 # ---- cánh: sau người, đè lên tóc sau (overHairBack) như cũ, mép trên WI_TOP
@@ -75,12 +92,12 @@ wa = place(wa, y0=E('WA_TOP', 104))
 wa = {p: v for p, v in wa.items() if p[1] <= E('WA_BOT', 127)}
 # 11/12 Clair: "giày lệch" -> chiếc phải trên tờ có khoá + bùa nhô ra mé ngoài, chiếc trái không -> lấy chiếc trái soi gương sang phải
 def sym(g): l = {p: v for p, v in g.items() if p[0] <= 35}; return {**l, **mirror_x(l)}
-if E('SYM', 1): wa = place(sym(wa), y0=E('WA_TOP', 104))
+if E('SYM', 1): wa = place(one_leg(wa, E('WA_W', 9), E('LEG_X', 25)), y0=E('WA_TOP', 104))
 put('vrWarmers', ('body', 'socks', edge(wa), {}))
 # ---- giày: cũ 121–135
 sn = fit('sneakers-x', F, (0, 100, 71, 140), E('SN_TOP', 121), E('SN_BOT', 135)) if not RAW else clean(quant(load('sneakers-x'), F, (0, 100, 71, 140)), 4)
 sn = big(sn, 10)
-if E('SYM', 1): sn = sym(sn)
+if E('SYM', 1): sn = one_leg(sn, E('SN_W', 10), E('LEG_X', 25))
 put('vrSneakers', ('body', 'shoes', edge(sn), {}))
 
 # ---- túi màn hình mèo: đeo chéo (tay rảnh để tạo dáng), dây từ vai phải màn hình xuống hông trái, đáy như cũ 93
