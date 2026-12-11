@@ -19,10 +19,11 @@ export { SLOTS, SLOT, GROUPS, CATALOG } from "./kho.js";
 function body(cv, skin) {
   const ids = {};
   ids.legs = paint(cv, legPart(5, 3.2), skin, { kind: "skin", R: 3, group: "legs" });
-  const arm = stroke(mask(), ARM[0], ARM[1], ARM[2], 3.6, 2.8);
+  // 11/12: tay thon hơn (cũ 3.6 → 2.8), vẽ sau thân để có nét viền tách tay khỏi người như tờ B
+  const arm = stroke(mask(), ARM[0], ARM[1], ARM[2], 2.9, 2.3);
+  paint(cv, torsoMask(78, -0.5), skin, { kind: "skin", R: 6, group: "skin", soft: true });
   paint(cv, arm, skin, { kind: "skin", R: 2.5, group: "armL" });
   paint(cv, flipX(arm), skin, { kind: "skin", R: 2.5, group: "armR" });
-  paint(cv, torsoMask(78, -0.5), skin, { kind: "skin", R: 6, group: "skin", soft: true });
   ids.neck = paint(cv, poly(mask(), [[33, 40], [39, 40], [39, 52], [33, 52]]), skin, { kind: "skin", R: 2, group: "skin", bias: -0.1 });
   const head = sym(poly(ellipse(mask(), 36, 28, 16.6, 16), [[19.8, 30], [36, 30], [36, 46], [31, 45.6], [25, 42.8], [20.8, 37]]));
   ids.head = paint(cv, head, skin, { kind: "skin", R: 14, soft: true, group: "skin" });

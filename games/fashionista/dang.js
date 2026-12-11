@@ -3,8 +3,8 @@ import { W, H, mask, ellipse, poly, stroke, mirror, flipX, clip, union, paint, r
 
 // 11/12 dáng búp bê (cột C): tay khép sát thân, ngắn hơn chút, bàn tay nằm cạnh hông. Dáng cũ: [[28, 54], [22.5, 71], [21, 86]], bàn tay [21, 90.5].
 // Clair chê tay gập ra ngoài ở khuỷu, bàn tay to đè váy: tay buông gần thẳng từ vai xuống, hơi chếch ra theo hông.
-export const ARM = [[28, 54], [25.8, 69], [24.2, 82.2]];   // vai -> khuỷu -> cổ tay (tay trái; tay phải soi gương)
-export const HAND = [24, 87];
+export const ARM = [[28, 54], [26, 67.2], [24.7, 78.9]];   // vai -> khuỷu -> cổ tay (tay trái; tay phải soi gương)
+export const HAND = [24.7, 83.3];
 // bo tay vẽ ở toạ độ cổ tay mặc định (21,86): khi tay đổi dáng (pose, chạy) thì xoay theo cẳng tay quanh cổ tay (07/12).
 // Tay ở dáng mặc định thì góc xoay = 0, hình y như cũ.
 const E0 = [22.5, 71], W0 = [21, 86];
