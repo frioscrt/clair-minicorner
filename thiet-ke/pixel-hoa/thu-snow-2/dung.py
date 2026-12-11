@@ -277,7 +277,7 @@ META = {   # giữ tên, độ hiếm, nhãn, thuộc tính từ file cũ
   'snowGloves': ('other', 'Satin opera gloves', 'rare', ['elegant'], ['winter', 'party', 'wedding'], {'crop': [8, 72, 56, 32]}, ['ice']),
   'snowTights': ('socks', 'Snowflake knee socks', 'rare', ['cute'], ['winter', 'holiday', 'school'], {}, ['pink']),
   'snowBoots': ('shoes', 'Crystal fur boots', 'super', ['cute', 'elegant'], ['winter', 'holiday', 'party'], {}, ['ice']),
-  'snowMuff': ('bag', 'Fur muff bow crossbody', 'super', ['cute', 'elegant'], ['winter', 'party', 'date'], {}, ['ice']),
+  'snowMuff': ('bag', 'Fur muff bow bag', 'super', ['cute', 'elegant'], ['winter', 'party', 'date'], {}, ['ice']),
 }
 def bbox(parts):
     xs = [x for _, _, g, _ in parts for x, _ in g]; ys = [y for _, _, g, _ in parts for _, y in g]

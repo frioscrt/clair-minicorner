@@ -348,7 +348,7 @@ export const shoes = {
 };
 
 export const bag = {
-  snowMuff: { name: "Fur muff bow crossbody", ...SET, crop: [23, 55, 41, 41], tags: T("super", ["cute", "elegant"], ["winter", "party", "date"]),
+  snowMuff: { name: "Fur muff bow bag", ...SET, crop: [23, 55, 41, 41], tags: T("super", ["cute", "elegant"], ["winter", "party", "date"]),
     ...pixelItem({ pal: PAL, key: KEY, recolor: ["ice"], parts: [
     { mode: "body", group: "bag", grid: { at: [27, 57], rows: [
       "QM",
