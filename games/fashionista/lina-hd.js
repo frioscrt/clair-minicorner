@@ -469,10 +469,17 @@ function styleOf(kH, kT, kx, kL = kT, bulge = () => 1) {
   const HIP = 80, chin = 140 - (HIP - 46.5) * kT - (140 - HIP) * kL, hipY = chin + (HIP - 46.5) * kT;
   const fy = (y) => (y < 46.5 ? chin - (46.5 - y) * kH : y < HIP ? chin + (y - 46.5) * kT : hipY + (y - HIP) * kL);
   const iy = (Y) => (Y < chin ? 46.5 - (chin - Y) / kH : Y < hipY ? 46.5 + (Y - chin) / kT : HIP + (Y - hipY) / kL);
+  const memo = new Array(W * H);
+  const invRaw = (X, Y) => { const y = iy(Y), k = kx(y), c = bulge(y), D = Math.abs(X - 36), E = BODY_R * k; return [36 + Math.sign(X - 36) * (D < E * c ? D / c : D - E * (c - 1)) / k, y]; };
   return {
     chin,
     fwd: (x, y) => { const k = kx(y), c = bulge(y), d = Math.abs(x - 36) * k, E = BODY_R * k; return [36 + Math.sign(x - 36) * (d < E ? d * c : d + E * (c - 1)), fy(y)]; },
-    inv: (X, Y) => { const y = iy(Y), k = kx(y), c = bulge(y), D = Math.abs(X - 36), E = BODY_R * k; return [36 + Math.sign(X - 36) * (D < E * c ? D / c : D - E * (c - 1)) / k, y]; },
+    inv: (X, Y) => {
+      // 11/12 (chống lag): gần như mọi lần gọi là tâm một điểm ảnh (x + 0.5, y + 0.5), nên nhớ sẵn kết quả từng điểm; kết quả y hệt tính lại
+      const xi = X - 0.5, yi = Y - 0.5;
+      if (xi >= 0 && xi < W && yi >= 0 && yi < H && xi === (xi | 0) && yi === (yi | 0)) { const j = yi * W + xi; return memo[j] || (memo[j] = invRaw(X, Y)); }
+      return invRaw(X, Y);
+    },
   };
 }
 // 11/12 dáng búp bê nhẹ (Clair chọn cột C rồi đổi sang B vì hông C to quá; tờ thiet-ke/dang-lina-chinh/to-chinh-dang.jpg): eo giữ, hông và đùi nở ra, bắp chân đầy hơn.
@@ -492,9 +499,13 @@ const KBY = 0.9;
 const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 const maleX = (kH, S, L) => (y) => (y < 44 ? kH : y < 52 ? lerp(kH, S, (y - 44) / 8) : y < 66 ? S : y < 80 ? lerp(S, L, (y - 66) / 14) : L);   // tờ 53: vai rộng, eo thẳng, tay chân dày
 // dáng nam (tờ 53): thân dài hơn một chút, chân ngắn và dày, nên tổng chiều cao thấp hơn mức tall một ít
+const FIGS = new Map();   // 11/12 (chống lag): mỗi dáng NPC dựng một lần, giữ luôn bảng nhớ điểm ảnh của nó
 const figureOf = (look) => {
   const kBy = TALL[look && look.tall] || KBY, m = look && look.build === "m";
-  return kBy === KBY && !m ? null : m ? styleOf(1.17, kBy * 1.06, maleX(1.17, 1.08, 1.28), kBy * 0.84) : styleOf(1.17, kBy, femX(1.17, 0.98), kBy, curve);
+  if (kBy === KBY && !m) return null;
+  const key = kBy + "|" + m;
+  if (!FIGS.has(key)) FIGS.set(key, m ? styleOf(1.17, kBy * 1.06, maleX(1.17, 1.08, 1.28), kBy * 0.84) : styleOf(1.17, kBy, femX(1.17, 0.98), kBy, curve));
+  return FIGS.get(key);
 };
 // chỗ đỉnh đầu dời đi bao nhiêu hàng so với Lina (âm = cao hơn): để cắt khung mặt, vẽ đồ chồng (tạp dề, râu) đúng chỗ
 export const headDy = (look) => { const f = figureOf(look); return f ? Math.round(f.chin - (140 - 93.5 * KBY)) : 0; };

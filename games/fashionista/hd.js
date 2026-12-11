@@ -77,8 +77,12 @@ export function stroke(m, p0, p1, p2, r0, r1) {
   }
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const [x, y, r] of pts) { const [X, Y] = XF.fwd(x, y); x0 = Math.min(x0, X - r * 2 - 2); x1 = Math.max(x1, X + r * 2 + 2); y0 = Math.min(y0, Y - r * 2 - 2); y1 = Math.max(y1, Y + r * 2 + 2); }
+  // 11/12 (chống lag): khung bao nét ở toạ độ gốc; điểm nằm ngoài khung này chắc chắn không chạm nét nào, khỏi dò 81 điểm
+  let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+  for (const [x, y, r] of pts) { a0 = Math.min(a0, x - r); a1 = Math.max(a1, x + r); b0 = Math.min(b0, y - r); b1 = Math.max(b1, y + r); }
   for (let y = Math.max(0, Math.floor(y0)); y < Math.min(H, y1); y++) for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, x1); x++) {
     const [sx, sy] = XF.inv(x + 0.5, y + 0.5);
+    if (sx < a0 || sx > a1 || sy < b0 || sy > b1) continue;
     for (const [px, py, r] of pts) { const dx = sx - px, dy = sy - py; if (dx * dx + dy * dy <= r * r) { m[y * W + x] = 1; break; } }
   }
   return m;
