@@ -22,7 +22,7 @@ export const RANGE = { common: [2, 4], rare: [5, 7], super: [8, 10] };
 
 // 3 món chỉ có style fantasy: Claude xếp tạm (Clair sửa được)
 export const STYLE_FIX = {
-  "dress/witchDress": ["elegant"],   // váy phù thuỷ dài, đen tím: Chic
+  "dress/witchDress": ["elegant", "gothic"],   // váy phù thuỷ dài, đen tím: Chic + Cool (Clair 11/12: tính Cool như món gothic khác)
   "socks/armored": ["street"],       // tất giáp: Cool
   "hat/witch": ["vintage"],          // mũ phù thuỷ: Chic
 };

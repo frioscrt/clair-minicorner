@@ -41,7 +41,8 @@ eq("các món không cùng một bộ màu", new Set(normal.map((i) => N.dyesFor
 
 // chỉ số sau khi nhuộm (cách A)
 eq("Combat boots 3 Cool → Hồng pastel: 2 Cool + 1 Sweet", N.dyedStats(boots, "pastelPink"), { sweet: 1, chic: 0, cool: 2 });
-eq("Witch dress 6 Chic → Đen: 3 Chic + 3 Cool", N.dyedStats(witch, "black"), { sweet: 0, chic: 3, cool: 3 });
+eq("Evening dress 6 Chic → Đen: 3 Chic + 3 Cool", N.dyedStats(byCode["dress/eveningDress"], "black"), { sweet: 0, chic: 3, cool: 3 });   // 11/12: Witch dress nay Chic 3 Cool 3 nên đổi món mẫu
+eq("Witch dress Chic 3 Cool 3 → Đen: 2 Chic + 4 Cool", N.dyedStats(witch, "black"), { sweet: 0, chic: 2, cool: 4 });
 eq("nhuộm cùng phe thì giữ nguyên tổng, dồn về phe đó", N.dyedStats(boots, "orange"), { sweet: 0, chic: 0, cool: 3 });
 eq("màu gốc (null) giữ chỉ số gốc", N.dyedStats(boots, null), boots.stats);
 let sumBad = [], colorBad = [];
