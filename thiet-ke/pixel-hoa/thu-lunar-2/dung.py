@@ -73,17 +73,6 @@ def split(g, xl, xr, y0, y1=999):
 
 def mirror_x(g): return {(71 - x, y): v for (x, y), v in g.items()}
 
-ITEMS = {}   # mã: [(mode, group, grid, thêm)]
-# áo khoác lụa: tay loe tới cổ tay, tách tay áo (cột <= 29 từ hàng 61 = hết chỗ tay Lina, cột 30 trở vào là thân; 11/12 Clair: tách tới cột 25 thì phần tay áo phủ trên tay ở lại thân, chống hông lộ cẳng tay)
-jk = edge(clean(quant(load('jacket'), ['red', 'gold', 'cream', 'pink'], (0, 50, 71, 95))))
-b, a = split(jk, 29, 42, 61)
-ITEMS['lunarJacket'] = [('body', 'top', b, {}), ('arm', None, a, {})]
-ITEMS['lunarSkirt'] = [('body', 'skirt', edge(clean(quant(load('skirt'), ['cream', 'red', 'gold'], (0, 66, 71, 104)))), {})]
-# sườn xám: tay ngắn tách sang tay để giơ tay, vẫy tay kéo theo
-qp = edge(clean(quant(load('qipao'), ['red', 'gold', 'pink', 'cream', 'wood'], (0, 50, 71, 104))))
-b, a = split(qp, 29, 42, 61, 71)
-ITEMS['lunarQipao'] = [('body', 'dress', b, {}), ('arm', None, a, {})]
-ITEMS['lunarSocks'] = [('body', 'socks', edge(clean(quant(load('socks'), ['cream', 'red'], (0, 100, 71, 143)))), {})]
 def squash(g, y0, y1):
     """nén dọc món về hàng y0..y1 (lấy hàng gần nhất), giữ đáy"""
     ys = [y for _, y in g]; a, b = min(ys), max(ys); o = {}
@@ -92,11 +81,34 @@ def squash(g, y0, y1):
         for (x, yy), v in g.items():
             if yy == sy: o[(x, y)] = v
     return o
-# giày: ô giày vẽ cao tới mắt cá (che hết nơ tất); ô Full Look giày thấp, lộ tất + nơ -> nén giày còn 9 hàng (hàng 125–133) như Full Look
-ITEMS['lunarFlats'] = [('body', 'shoes', edge(squash(clean(quant(load('flats'), ['red', 'gold', 'cream'], (0, 116, 71, 143))), 125, 133)), {})]
+def squash_part(g, y0, y1):
+    """giữ nguyên các hàng trên y0, nén phần từ y0 tới đáy về y0..y1"""
+    top = {p: v for p, v in g.items() if p[1] < y0}
+    return {**top, **squash({p: v for p, v in g.items() if p[1] >= y0}, y0, y1)}
+def shift(g, dx, dy): return {(x + dx, y + dy): v for (x, y), v in g.items()}
+
+ITEMS = {}   # mã: [(mode, group, grid, thêm)]
+# áo khoác lụa: tay loe tới cổ tay, tách tay áo (cột <= 29 từ hàng 61 = hết chỗ tay Lina, cột 30 trở vào là thân; 11/12 Clair: tách tới cột 25 thì phần tay áo phủ trên tay ở lại thân, chống hông lộ cẳng tay)
+jk = edge(clean(quant(load('jacket'), ['red', 'gold', 'cream', 'pink'], (0, 50, 71, 95))))
+b, a = split(jk, 29, 42, 61)
+ITEMS['lunarJacket'] = [('body', 'top', b, {}), ('arm', None, a, {})]
+ITEMS['lunarSkirt'] = [('body', 'skirt', edge(clean(quant(load('skirt'), ['cream', 'red', 'gold'], (0, 66, 71, 104)))), {})]
+# sườn xám: tay ngắn tách sang tay để giơ tay, vẫy tay kéo theo
+qp = clean(quant(load('qipao'), ['red', 'gold', 'pink', 'cream', 'wood'], (0, 50, 71, 104)))
+# 11/12 luật giữ chiều cao Lina: gấu sườn xám cắt ra 104, bản cũ 101 -> nén thân từ cổ xuống cho gấu về 101
+qp = edge(squash_part(qp, 70, 101))
+b, a = split(qp, 29, 42, 61, 71)
+ITEMS['lunarQipao'] = [('body', 'dress', b, {}), ('arm', None, a, {})]
+# tất: mép trên cắt ra 116, bản cũ 118 -> dời xuống 2 (đáy khuất trong giày)
+ITEMS['lunarSocks'] = [('body', 'socks', shift(edge(clean(quant(load('socks'), ['cream', 'red'], (0, 100, 71, 143)))), 0, 2), {})]
+# giày: ô giày vẽ cao tới mắt cá (che hết nơ tất); ô Full Look giày thấp, lộ tất + nơ -> nén giày thấp như Full Look.
+# 11/12 luật giữ chiều cao Lina: giày cũ mép trên 133, đế 138 (giày game thò dưới gót) -> nén về SHOE (bản cắt đế ở 133 làm Lina lùn)
+SHOE = (int(os.environ.get('SHOE_TOP', 133)), 138)
+ITEMS['lunarFlats'] = [('body', 'shoes', edge(squash(clean(quant(load('flats'), ['red', 'gold', 'cream'], (0, 116, 71, 143))), *SHOE)), {})]
 # túi: tờ vẽ ở tay phải, ô Full Look ở tay trái (tay phải cầm quạt) -> soi gương sang tay trái, cầm tay
 # 11/12 Clair chọn: thêm dây vàng đeo chéo vai (vai phải màn hình -> móc túi ở hông trái), túi treo cố định (body), tay rảnh tạo dáng
-pouch = mirror_x(edge(clean(quant(load('pouch'), ['red', 'gold', 'cream'], (38, 70, 71, 110)))))
+# 11/12 luật giữ chiều cao Lina: túi cắt ra đáy 107, túi cũ đáy 102 -> nhấc lên 5 cho ngang hông như cũ
+pouch = shift(mirror_x(edge(clean(quant(load('pouch'), ['red', 'gold', 'cream'], (38, 70, 71, 110))))), 0, -5)
 def strap(x0, y0, x1, y1):
     g = {}; n = max(abs(x1 - x0), abs(y1 - y0))
     for i in range(n + 1):
