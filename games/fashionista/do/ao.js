@@ -649,7 +649,7 @@ export const top = {
     },
   },
   cloak: {
-    name: "Hooded cloak", colors: ["#26305a", "#b8323e", "#d9a441"], tags: tag("super", ["fantasy", "vintage"], ["halloween", "winter", "holiday"]),
+    name: "Hooded cloak", colors: ["#26305a", "#b8323e", "#d9a441"], tags: tag("super", ["fantasy", "vintage", "gothic"], ["halloween", "winter", "holiday"]),
     draw(cv, [c, c2, c3]) {
       torso(cv, c2, { hem: 78, neck: NECK.crew() });
       const cp = minus(sym(poly(mask(), [[31.6, 47.4], [36, 47], [36, 104], [24, 104], [16, 100], [17, 72], [21, 60], [26.4, 51.2]])), poly(mask(), [[35, 52], [37, 52], [41, 104], [31, 104]]));

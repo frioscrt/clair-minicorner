@@ -262,7 +262,7 @@ export const hat = {
     paint(cv, star(mask(), 39, 1.3, 2.6, 1.1), c2, { R: 1, group: "pom" });
     ink(cv, beads([[31, 10], [36, 12], [41, 10.5], [37, 6], [40, 8]], 0.5), "#ffffff", 5);
   } },
-  tophat: { name: "Top hat", colors: ["#2e2a33", "#b0344a", "#f06a8a"], tags: tag("rare", ["elegant", "vintage", "fantasy"], ["party", "wedding", "halloween"]), draw(cv, [c, c2, c3], ctx) {
+  tophat: { name: "Top hat", colors: ["#2e2a33", "#b0344a", "#f06a8a"], tags: tag("rare", ["elegant", "vintage", "fantasy", "gothic"], ["party", "wedding", "halloween"]), draw(cv, [c, c2, c3], ctx) {
     cover(4.5, () => {   // mũ cao: khung hình chỉ tới đỉnh, nhích cao ít hơn mũ khác
       const brim = union(ellipse(mask(), 36, 15, 19.5, 3), ellipse(mask(), 17.5, 13.5, 2.4, 1.6), ellipse(mask(), 54.5, 13.5, 2.4, 1.6));
       const crown = union(poly(mask(), [[25.5, 1.5], [46.5, 1.5], [45.5, 15], [26.5, 15]]), ellipse(mask(), 36, 1.5, 10.5, 1.8));
@@ -433,7 +433,7 @@ export const headband = {
     paint(cv, onHair(union(scallops(arc, 2.4, 2.3, 10), scallops(arc, -2, 1.8, 10)), hairMask), c, { R: 1.5, group: "ruf", maxTone: 4, lines: along(arc, 10).map(([x, y]) => [Math.round(x), Math.round(y - 3.2), 2]) });
     paint(cv, band(1.1, hairMask, arc), c2, { R: 1, group: "headband", maxTone: 4 });
   } },
-  maid: { name: "Maid headdress", colors: ["#fbf8f4", "#2e2a33"], tags: tag("rare", ["cute", "fantasy"], ["party", "concert"]), draw(cv, [c, c2], { hairMask }) {
+  maid: { name: "Maid headdress", colors: ["#fbf8f4", "#2e2a33"], tags: tag("rare", ["cute", "fantasy", "gothic"], ["party", "concert"]), draw(cv, [c, c2], { hairMask }) {
     const arc = ARC(18, 6.5, 22, 50);
     const frill = union(stroke(mask(), ...arc, 1.8, 1.8), scallops(arc, 2.6, 1.6, 9));
     paint(cv, frill, c, { R: 1.5, group: "maid", maxTone: 4, lines: along(arc, 9, 0.06, 0.94).map(([x, y]) => [Math.round(x), Math.round(y - 3), 2]) });
