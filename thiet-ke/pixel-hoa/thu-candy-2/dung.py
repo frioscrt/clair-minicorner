@@ -156,7 +156,7 @@ ITEMS['candyBat'] = [('body', 'headband', {**band, **hb}, {})]
 bl = edge(clean(quant(load('blouse'), ['lav', 'orange', 'cream', 'plum', 'lemon'], (0, 50, 71, 90)), 6))
 b, a = split(bl, 29, 42, 61)
 ITEMS['candyBlouse'] = [('body', 'top', b, {}), ('arm', None, to_old_arm(a), {})]
-SHORT = int(os.environ.get('SHORT', 0))   # rút ngắn chân váy / yếm SHORT hàng (nén dọc, giữ eo)
+SHORT = int(os.environ.get('SHORT', 5))   # 11/12 Clair chọn: váy dài như tờ làm chân ngắn, rút ngắn chân váy / yếm SHORT hàng (nén dọc, giữ eo)
 def shorten(g):
     if not SHORT: return g
     ys = [y for _, y in g]; return squash(g, min(ys), max(ys) - SHORT)
@@ -165,7 +165,7 @@ ITEMS['candyPinafore'] = [('body', 'dress', edge(shorten(clean(quant(load('pinaf
 ITEMS['candyStripes'] = [('body', 'socks', edge(clean(quant(load('socks'), ['lav', 'plum'], (0, 95, 71, 143)), 6)), {})]
 # giày đế bục: cắt thẳng thì đáy đế ở hàng 130, cao hơn gót Lina (133) -> chân hụt, Lina trông lùn. Đế bục phải thò dưới gót như bản cũ (đáy 139):
 # dời giày xuống cho đáy đế ở hàng SOLE
-SOLE = int(os.environ.get('SOLE', 137))
+SOLE = int(os.environ.get('SOLE', 138))
 pl = edge(clean(quant(load('plat'), ['plum', 'lav', 'lemon', 'pink'], (0, 112, 71, 143)), 6))
 pl = shift(pl, 0, SOLE - max(y for _, y in pl))
 ITEMS['candyPlatform'] = [('body', 'shoes', pl, {})]
