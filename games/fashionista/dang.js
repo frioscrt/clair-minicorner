@@ -5,6 +5,8 @@ import { W, H, mask, ellipse, poly, stroke, mirror, flipX, clip, union, paint, r
 // Clair chê tay gập ra ngoài ở khuỷu, bàn tay to đè váy: tay buông gần thẳng từ vai xuống, hơi chếch ra theo hông.
 export const ARM = [[28, 54], [26, 67.2], [24.7, 78.9]];   // vai -> khuỷu -> cổ tay (tay trái; tay phải soi gương)
 export const HAND = [24.7, 83.3];
+// 11/12: bàn tay hai bên lúc vẽ dáng hai bên khác nhau (lina-hd.js đặt trước khi vẽ, null = hai bên như nhau, dùng HAND). Đồ cầm tay (do/pixel.js) đọc đúng tay bên mình.
+export const HANDS = { L: null, R: null };
 // bo tay vẽ ở toạ độ cổ tay mặc định (21,86): khi tay đổi dáng (pose, chạy) thì xoay theo cẳng tay quanh cổ tay (07/12).
 // Tay ở dáng mặc định thì góc xoay = 0, hình y như cũ.
 const E0 = [22.5, 71], W0 = [21, 86];

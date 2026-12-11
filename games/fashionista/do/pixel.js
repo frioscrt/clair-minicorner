@@ -7,7 +7,7 @@
 // Màu: mỗi họ màu có 6 sắc tự chọn tay (0 viền · 1 bóng đậm · 2 bóng · 3 gốc · 4 sáng · 5 lóa), giống ramp() của hd.js,
 // nên bóng dưới cằm, viền giáp đồ khác vẫn chạy như đồ cũ. Người chơi đổi màu (ô colors) thì họ màu đó tính lại bằng ramp().
 import { W, H, XF, ramp, mask } from "../hd.js";
-import { ARM, HAND } from "../dang.js";
+import { ARM, HAND, HANDS } from "../dang.js";
 
 // dáng Lina gốc, giống setStyle(1.17, 0.9, 0.98) trong lina-hd.js
 const kH = 1.17, kBy = 0.9, kBx = 0.98, CHIN = 140 - 93.5 * kBy;
@@ -88,8 +88,8 @@ export function pixelItem(def) {
   function drawPart(cv, p, rp, ctx) {
     const hits = [];
     if (p.mode === "hand") {
-      const side = p.side || "L", hx = side === "L" ? HAND[0] : 72 - HAND[0], h0 = side === "L" ? HAND0 : [72 - HAND0[0], HAND0[1]];
-      const [X1, Y1] = XF.fwd(hx, HAND[1]), [X0, Y0] = LINA(h0[0], h0[1]), dx = Math.round(X1 - X0), dy = Math.round(Y1 - Y0);
+      const side = p.side || "L", hd = HANDS[side] || HAND, hx = side === "L" ? hd[0] : 72 - hd[0], h0 = side === "L" ? HAND0 : [72 - HAND0[0], HAND0[1]];
+      const [X1, Y1] = XF.fwd(hx, hd[1]), [X0, Y0] = LINA(h0[0], h0[1]), dx = Math.round(X1 - X0), dy = Math.round(Y1 - Y0);
       for (const [i, fs] of p.px) { const x = (i % W) + dx, y = ((i / W) | 0) + dy; if (x >= 0 && y >= 0 && x < W && y < H) hits.push([y * W + x, fs]); }
       put(cv, hits, rp, p.group || "held");
       return;
