@@ -118,7 +118,7 @@ ITEMS['laceBowBand'] = ('headband', ['than', 'ruou'], [('body', 'headband', band
 # --- váy liền đen chữ A tới giữa đùi: cổ ren trắng, nơ đỏ rượu ở eo, viền ren trắng gấu, tay phồng ngắn ---
 L = {}   # mép trái thân váy theo hàng (nửa trái, soi gương)
 for y in range(59, 100):
-    L[y] = 30 if y == 59 else 28 if y == 60 else 27 if y <= 72 else 29 if y <= 75 else round(29 - (y - 75) * 10 / 24)
+    L[y] = 29 if y == 59 else 26 if y == 60 else 25 if y <= 72 else 29 if y <= 75 else round(29 - (y - 75) * 10 / 24)
 body = {}
 for y in range(59, 100):
     for x in range(L[y], 36):
@@ -154,18 +154,20 @@ body.update(drawn((27, 72), [   # dải nơ eo + nơ
 body = mir(body)
 for x in range(34, 38):   # chỗ trống cổ (da cổ lộ ra)
     body.pop((x, 58), None)
+# 11/12 Clair: tay phồng trông rời thân áo. Thân váy nay phủ hết vai tới x 25 (nằm dưới tay phồng), mép trong tay phồng
+# bỏ nét viền, tô liền màu thân, để tay phồng mọc ra từ vai thay vì một cục dán bên cạnh.
 sleeve = drawn((17, 58), [   # tay phồng ngắn, viền ren trắng (theo khuôn tay phồng tờ 77)
- "    YYYYY    ",
- "  YY35543YY  ",
- " Y3455433YY ",
- "Y345543333Y  ",
- "Y34543333 3Y",
- "Y3443333223Y",
- "Y2333332222Y",
- "Y2222222211Y ",
- " YwxwxwxwxY  ",
- "  YvwvwvwY   ",
- "   YYYYYY    "])
+ "    YYYYYYYYY",
+ "  YY355433333",
+ " Y34554333333",
+ "Y345543333333",
+ "Y345433333333",
+ "Y344333322333",
+ "Y233333222223",
+ "Y22222222112Y",
+ " YwxwxwxwxwY ",
+ "  YvwvwvwvY  ",
+ "   YYYYYYY   "])
 ITEMS['laceTrimMini'] = ('dress', ['than', 'ruou'], [('body', 'dress', body, {'underArm': True}), ('arm', 'sleeve', sleeve, {})])
 
 # --- giày Mary Jane mũi tròn đế dày, quai ngang khoá bạc (chân trái, soi gương) ---
