@@ -240,7 +240,7 @@ function drawRaw(look) {
   castShadow(cv, ids.head, { dx: 0, dy: 2 });
   hands(cv, lk.skin);
   for (const k of ["bag", "other"]) { const w = worn(k); if (w && w[0].onHand) w[0].onHand(cv, w[1], ctx); }   // găng tay, quạt cầm tay
-  wear("bracelet");
+  if (SIDE.hand !== "none") wear("bracelet");   // 11/12 (vòng tay Gala): tay sau lưng thì vòng tay không lơ lửng trước bụng
   // 4. mặt, kính (mái tóc che lên gọng)
   face(cv, lk.eye, lk.skin, hc);
   const gl = worn("glasses"), glTop = gl && gl[0].overHair;                 // kính bảo hộ đội trán: vẽ sau tóc mái
@@ -257,8 +257,8 @@ function drawRaw(look) {
   wear("headband"); if (glTop) wear("glasses"); wear("clip"); wear("bow"); wear("hat"); wear("earrings");
   for (const k of ["other", "bag"]) { const w = worn(k); if (w && w[0].afterHair) w[0].afterHair(cv, w[1], ctx); }   // cán ô cầm trước tóc
   if (SIDE.front) {                                                         // tạo dáng: tay vẽ lại lên trên cùng
-    // 11/12 (găng Starry Holly): găng tay (mitL/mitR) vẽ lại theo, không thì bàn tay nắm vẽ lại đè mất găng
-    const arm = /^(arm|sl|cuff|hand|fing|mit)[LR]$|^sleeve$/, friends = new Set(cv.pieces.filter((p) => arm.test(p.group)).map((p) => p.group));
+    // 11/12 (găng Starry Holly): găng tay (mitL/mitR) vẽ lại theo, không thì bàn tay nắm vẽ lại đè mất găng; vòng tay (set Gala) cũng vậy
+    const arm = /^(arm|sl|cuff|hand|fing|mit)[LR]$|^sleeve$|^bracelet$/, friends = new Set(cv.pieces.filter((p) => arm.test(p.group)).map((p) => p.group));
     cv.pieces.forEach((p, id) => { if (arm.test(p.group)) repaint(cv, id, friends); });
   }
   return render(cv);
