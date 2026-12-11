@@ -56,7 +56,9 @@ put('vrJacket', ('body', 'top', b, {}), ('arm', 'sleeve', a, {'real': True} if E
 
 # ---- chân váy: cũ 74–106
 sk = big(clean(quant(load('skirt'), F, (0, 60, 71, 120)), 4), 30)
-if not RAW: sk = squash(sk, E('SK_TOP', 74), E('SK_HEM', 106))
+# 11/12 Clair: "váy chưa giống mẫu" -> nén 73–112 về 74–106 làm dẹp thắt lưng có khoá và vạt hologram xoè ngang. Nay giữ nguyên tỉ lệ tờ
+# (SK_HEM = đáy vạt hologram; thân váy xếp ly giữa tự ra gấu ≈ 101, vẫn trên gấu cũ 106), chỉ dời mép trên về 74.
+if not RAW: sk = squash(sk, E('SK_TOP', 74), E('SK_HEM', 113))
 put('vrSkirt', ('body', 'skirt', edge(sk), {}))
 
 # ---- cánh: sau người, đè lên tóc sau (overHairBack) như cũ, mép trên WI_TOP
@@ -70,11 +72,16 @@ for _n in ('warmers', 'sneakers'):
 # ---- tất ống: mép trên tờ đã gần cũ (cũ 104–121) -> cắt thẳng không nén, chỉ dời mép trên về WA_TOP, bỏ phần dưới giày (WA_BOT)
 wa = big(clean(quant(load('warmers-x'), F, (0, 95, 71, 140)), 4), 10)
 wa = place(wa, y0=E('WA_TOP', 104))
-wa = {p: v for p, v in wa.items() if p[1] <= E('WA_BOT', 124)}
+wa = {p: v for p, v in wa.items() if p[1] <= E('WA_BOT', 127)}
+# 11/12 Clair: "giày lệch" -> chiếc phải trên tờ có khoá + bùa nhô ra mé ngoài, chiếc trái không -> lấy chiếc trái soi gương sang phải
+def sym(g): l = {p: v for p, v in g.items() if p[0] <= 35}; return {**l, **mirror_x(l)}
+if E('SYM', 1): wa = place(sym(wa), y0=E('WA_TOP', 104))
 put('vrWarmers', ('body', 'socks', edge(wa), {}))
 # ---- giày: cũ 121–135
 sn = fit('sneakers-x', F, (0, 100, 71, 140), E('SN_TOP', 121), E('SN_BOT', 135)) if not RAW else clean(quant(load('sneakers-x'), F, (0, 100, 71, 140)), 4)
-put('vrSneakers', ('body', 'shoes', edge(big(sn, 10)), {}))
+sn = big(sn, 10)
+if E('SYM', 1): sn = sym(sn)
+put('vrSneakers', ('body', 'shoes', edge(sn), {}))
 
 # ---- túi màn hình mèo: đeo chéo (tay rảnh để tạo dáng), dây từ vai phải màn hình xuống hông trái, đáy như cũ 93
 bg_ = clean(quant(load('bag'), F, (30, 70, 71, 120)), 3)
