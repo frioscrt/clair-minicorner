@@ -380,6 +380,8 @@ function longSleeves(look) {
   const lk = { ...DEFAULT_LOOK, ...look };
   const k = lk.dress && item("dress", lk.dress.id) ? "dress" : "top", s = lk[k];
   if (!s || !item(k, s.id) || (k === "top" && lk.dress)) return false;
+  // 11/12: váy yếm mặc ngoài áo (overTop, yếm Candy) không có tay áo: xét tay áo của áo bên trong
+  if (k === "dress" && item("dress", s.id).overTop && lk.top && item("top", lk.top.id) && longSleeves({ ...look, dress: null })) return true;
   const key = k + ":" + s.id;
   if (!LONG.has(key)) {
     const probe = (skin) => drawRaw({ ...DEFAULT_LOOK, top: null, skirt: null, bottom: null, dress: null, socks: null, shoes: null, headband: null, [k]: { id: s.id }, skin, expr: null });
