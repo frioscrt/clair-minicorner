@@ -84,6 +84,7 @@ WORN ON LINA (follow strictly):
 - Draw on the same pixel grid as the mannequin: one mannequin pixel = one clothing pixel.
 - Correct layers, exactly as when worn, seen from the front: the back of a skirt or dress hem, inner lining, petticoat, the back of a cape, hood or collar are HIDDEN behind her legs and body; only what is visible from the front is drawn. Sleeves wrap the arms (the arm is inside the sleeve) and the hand comes out of the cuff. Necklines sit below the chin, shoulder seams on her shoulders, waistbands on her waist, skirts and dresses cover the hips.
 - Hand-held items are drawn in her hand at hip height; bags hang where they are worn; hair accessories sit where her hair would be (draw only the accessory).
+- Every single-item card is the Full Look with all the other items erased: the item keeps EXACTLY the same position, size, angle and layer as in the Full Look. Never wear an item a different way in its own card.
 - Card background plain white, nothing else in the card, short English label under the card.
 ```
 
