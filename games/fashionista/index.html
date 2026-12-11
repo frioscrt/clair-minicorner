@@ -1042,7 +1042,8 @@ const lastSlot = {};
 const $ = (id) => document.getElementById(id);
 
 // ================= căn phòng =================
-const room = $("room"), rg = room.getContext("2d");
+const room = $("room");
+let rg = room.getContext("2d");   // let: drawPeopleLit tạm đổi sang lớp người
 let RW = BASE_W, ox = 0, staticLayer = null, staticSeason = "";
 const season = () => seasonOf(clock.t.day);
 function fit() {
@@ -1150,6 +1151,20 @@ function linaPose() {
 }
 function react(expr, ms = 2600) { tempExpr = expr; tempUntil = performance.now() + ms; }
 
+// 11/12: phố ban đêm vẽ phủ tối + cửa sổ/đèn sáng lên cảnh TRƯỚC, rồi mới vẽ người (Lina, NPC) vào lớp riêng,
+// phủ cùng màu tối của phố rồi dán lên. Trước đây ô sáng vàng của cửa sổ (vd. Lumis Café) đè lên người Lina.
+let pplC = null;
+const nightTint = (min, se, rgb = "22,26,66", a = 0.9) => { const d = skyAt(sunMin(min, se)).dark; return d > 0 ? `rgba(${rgb},${d * a})` : null; };
+function drawPeopleLit(tint, fn) {
+  if (!tint) { fn(); return; }
+  if (!pplC || pplC.width !== RW || pplC.height !== RH) { pplC = document.createElement("canvas"); pplC.width = RW; pplC.height = RH; }
+  const main = rg, pg = pplC.getContext("2d");
+  pg.imageSmoothingEnabled = false; pg.clearRect(0, 0, RW, RH);
+  rg = pg; try { fn(); } finally { rg = main; }
+  pg.globalCompositeOperation = "source-atop"; pg.fillStyle = tint; pg.fillRect(0, 0, RW, RH); pg.globalCompositeOperation = "source-over";
+  rg.drawImage(pplC, 0, 0);
+}
+
 // phố: camera theo Lina, cửa hàng treo biển Open/Closed theo giờ
 function drawStreetView() {
   const min = clock.t.min, se = season(), now = performance.now();
@@ -1159,12 +1174,14 @@ function drawStreetView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(streetLayer, -cam, 0);
   drawShopSign(rg, cam, isOpen(min));
-  drawNpcs(now);
-  const [sp, bob] = linaPose();
-  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
-  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawStreetLight(rg, cam, RW, min, se, isOpen(min));
+  drawPeopleLit(nightTint(min, se), () => {
+    drawNpcs(now);
+    const [sp, bob] = linaPose();
+    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+    rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  });
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
 }
 
 // ---- NPC trên phố (Mốc 4): hình vẽ bằng drawLina với bộ đồ theo mùa, nhớ hình theo NPC + mùa ----
@@ -1398,11 +1415,13 @@ function drawLaneView() {
   rg.drawImage(laneNow(se), -cam, 0);
   drawShopSign(rg, cam, isOpen(min), FURNI_SIGN_X);
   drawShopSign(rg, cam, isOpenRW(min), RUNWAY_SIGN_X);
-  const [sp, bob] = linaPose();
-  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
-  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawLaneLight(rg, cam, RW, min, se, isOpen(min), !!house.bought, isOpenRW(min));
+  drawPeopleLit(nightTint(min, se), () => {
+    const [sp, bob] = linaPose();
+    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+    rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  });
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
 }
 // ---- phiên 3.4: phố Vintage Market (song/pho-3.js) ----
 let vmLayer = null, vmSeason = "";
@@ -1416,13 +1435,15 @@ function drawVintageView() {
   rg.clearRect(0, 0, RW, RH);
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(vmLayer, -cam, 0);
-  drawNpcs(now);
-  drawMargaret(now);
-  const [sp, bob] = linaPose();
-  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
-  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawVintageLight(rg, cam, RW, min, se, isOpen(min));
+  drawPeopleLit(nightTint(min, se), () => {
+    drawNpcs(now);
+    drawMargaret(now);
+    const [sp, bob] = linaPose();
+    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+    rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  });
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
 }
 // ---- phiên 3.5a: phố Boho Beach (song/pho-4.js) ----
 let bbLayer = null, bbSeason = "";
@@ -1433,20 +1454,22 @@ function drawBeachView() {
   rg.clearRect(0, 0, RW, RH);
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(bbLayer, -cam, 0);
-  const jOpen = coralAtBar(), jx = JUICE_X - cam;   // C3.3: quầy nước ép của Coral, hai lớp quanh người (Coral đứng sau mặt quầy)
-  if (jx > -160 && jx < RW + 160) juiceBack(rg, jx, jOpen);
-  drawNpcs(now);
-  if (jx > -160 && jx < RW + 160) juiceFront(rg, jx, jOpen);
-  drawNpcs(now, rg, true);
   drawPoster();
-  drawSienna(now);
   drawChestSpot(now);
-  const [sp, bob] = linaPose(), shake = chestFx && now - chestFx.t0 < CHEST_DIG ? Math.round(Math.sin(now / 60)) : 0;
-  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2) + shake, B + 2 - lina.foot - bob); linaSX = lina.x - cam;
-  drawChestLoot(now);
-  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawBeachLight(rg, cam, RW, min, se, isOpen(min), now);
+  drawPeopleLit(nightTint(min, se), () => {
+    const jOpen = coralAtBar(), jx = JUICE_X - cam;   // C3.3: quầy nước ép của Coral, hai lớp quanh người (Coral đứng sau mặt quầy)
+    if (jx > -160 && jx < RW + 160) juiceBack(rg, jx, jOpen);
+    drawNpcs(now);
+    if (jx > -160 && jx < RW + 160) juiceFront(rg, jx, jOpen);
+    drawNpcs(now, rg, true);
+    drawSienna(now);
+    const [sp, bob] = linaPose(), shake = chestFx && now - chestFx.t0 < CHEST_DIG ? Math.round(Math.sin(now / 60)) : 0;
+    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+    rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2) + shake, B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+    drawChestLoot(now);
+  });
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
 }
 // C3.3: Coral có đứng quầy nước ép không (9:00–18:00)
 const coralAtBar = () => onStreet(clock.t, "bbeach").some((o) => o.npc.id === "coral");
@@ -1931,13 +1954,15 @@ function drawGlassView() {
   drawBoxSpot(now);
   if (artOf("goffice") === "new") drawMachineStreet(rg, cam, now, !gacha.unlocked.length, gaStatus(gacha, clock.t) === "open");   // máy gacha sau kính sảnh
   drawShikaPoster();
-  drawNpcs(now);
-  drawShika(now);
-  const [sp, bob] = linaPose();
-  rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
-  rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
-  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawGlassLight(rg, cam, RW, min, se, isOpen(min));
+  drawPeopleLit(nightTint(min, se), () => {
+    drawNpcs(now);
+    drawShika(now);
+    const [sp, bob] = linaPose();
+    rg.fillStyle = "rgba(60,30,20,.25)"; rg.beginPath(); rg.ellipse(lina.x - cam, B + 2, 15, 3, 0, 0, 7); rg.fill();
+    rg.drawImage(sp, Math.round(lina.x - cam - sp.width / 2), B + 2 - lina.foot - bob); linaSX = lina.x - cam;
+  });
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
 }
 // ---- phiên 3.7a: phố Neon Y2K (song/pho-6.js) ----
 let nyLayer = null, nySeason = "", nyChars = null;
@@ -2025,11 +2050,13 @@ function drawFweekView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(fwLayer, -cam, 0);
   drawFwChamp(rg, cam, champInfo());
-  drawSquare6(now);   // C6.3 Đoạn 2: Vivi, Bella
-  drawNpcs(now);   // 10/12: Bella (NPC có tim) sau Chương 6
-  drawLinaHere();
-  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
   drawFweekLight(rg, cam, RW, min, se, isOpenFW(min));
+  drawPeopleLit(nightTint(min, se, "36,26,74", 0.85), () => {
+    drawSquare6(now);   // C6.3 Đoạn 2: Vivi, Bella
+    drawNpcs(now);   // 10/12: Bella (NPC có tim) sau Chương 6
+    drawLinaHere();
+  });
+  drawStreetFall(rg, RW, se, now, seasonSky(min, se).dark);
 }
 function drawFwHallView() {
   const now = performance.now();
