@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Lantern Tide Gala. Items (9): Firework night ball gown (one-piece dress), Glass star heels (shoes), Starlit sheer cape (back piece (cape/wings)), Lantern glow clutch (bag), Lantern star wand (held/worn extra), Floating lantern tiara (hat), Tiny lantern earrings (earrings), Sea-glass drop choker (necklace), Gold ribbon cuff (bracelet/gloves).
+Set: Lantern Tide Gala. Items (9): Firework night ball gown (one-piece dress), Glass star heels (shoes), Starlit sheer cape (worn: hanging from her shoulders behind her body, only the parts showing beside her body and below the skirt are drawn), Lantern glow clutch (worn: held in her hand at hip height), Lantern star wand (worn: held upright in her hand at hip height), Floating lantern tiara (hat), Tiny lantern earrings (earrings), Sea-glass drop choker (necklace), Gold ribbon cuff (worn: around one wrist).

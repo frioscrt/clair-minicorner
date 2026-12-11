@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Autumn Forest. Items (9): Plaid collar dress (one-piece dress), Maple cable cardigan (top), Mushroom pinafore skirt (skirt), Cream cable knee socks (socks), Maple lace-up boots (shoes), Acorn crossbody (bag), Maple stripe scarf (held/worn extra), Fox ear knit hood (hat), Maple leaf pin (hair clip).
+Set: Autumn Forest. Items (9): Plaid collar dress (one-piece dress), Maple cable cardigan (top), Mushroom pinafore skirt (skirt), Cream cable knee socks (socks), Maple lace-up boots (shoes), Acorn crossbody (worn: hanging from a strap across her body, the bag resting against her hip), Maple stripe scarf (worn: wrapped around her neck, the ends hanging down her chest, not covering her chin), Fox ear knit hood (worn: a knit hood with fox ears worn on her head over where the hair would be, the hood sides framing the face), Maple leaf pin (hair clip).

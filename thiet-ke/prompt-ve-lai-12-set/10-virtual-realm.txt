@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Virtual Realm. Items (10): Holo puffer jacket (top), Glitch ribbon skirt (skirt), Circuit leg warmers (socks), Pixel plus sneakers (shoes), Hologram wings (back piece (cape/wings)), Cat screen handbag (bag), Glow-tip mitts (held/worn extra), Neon cat-ear headphones (hat), Pixel crystal drops (earrings), Crystal byte choker (necklace).
+Set: Virtual Realm. Items (10): Holo puffer jacket (top), Glitch ribbon skirt (skirt), Circuit leg warmers (socks), Pixel plus sneakers (shoes), Hologram wings (worn: attached to her back, showing on both sides of her body behind her arms), Cat screen handbag (worn: held in her hand by its handle at hip height, not floating), Glow-tip mitts (worn: worn on both hands, the arms still hanging down), Neon cat-ear headphones (hat), Pixel crystal drops (earrings), Crystal byte choker (necklace).

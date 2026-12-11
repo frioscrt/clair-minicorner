@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Mermaid Lagoon. Items (9): Sea foam ruffle dress (one-piece dress), Seashell top & sheer shrug (top), Shimmer scale skirt (skirt), Starfish pearl sandals (shoes), Seashell pearl purse (bag), Pearl trident wand (held/worn extra), Pearl seashell clip (hair clip), Starfish pearl drops (earrings), Pearl shell necklace (necklace).
+Set: Mermaid Lagoon. Items (9): Sea foam ruffle dress (one-piece dress), Seashell top & sheer shrug (top), Shimmer scale skirt (skirt), Starfish pearl sandals (shoes), Seashell pearl purse (worn: hanging from a short strap over her shoulder, resting against her hip), Pearl trident wand (worn: held upright in her hand at hip height, her fingers closed around the shaft), Pearl seashell clip (hair clip), Starfish pearl drops (earrings), Pearl shell necklace (necklace).

@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Snow Princess. Items (9): Ice crystal tier gown (one-piece dress), Frost fur-collar jacket (top), Snowflake tulle tier skirt (skirt), Snowflake knee socks (socks), Crystal fur boots (shoes), Fluffy bow capelet (back piece (cape/wings)), Fur muff bow bag (bag), Satin opera gloves (held/worn extra), Snowflake crystal tiara (headband).
+Set: Snow Princess. Items (9): Ice crystal tier gown (one-piece dress), Frost fur-collar jacket (top), Snowflake tulle tier skirt (skirt), Snowflake knee socks (socks), Crystal fur boots (shoes), Fluffy bow capelet (worn: a short cape over her shoulders; the back is hidden behind her body), Fur muff bow bag (worn: held in her hand by its strap at hip height, not floating), Satin opera gloves (worn: worn on both arms up to the elbow, the arms still hanging down), Snowflake crystal tiara (headband).

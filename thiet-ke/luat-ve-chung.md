@@ -88,4 +88,8 @@ WORN ON LINA (follow strictly):
 - Card background plain white, nothing else in the card, short English label under the card.
 ```
 
+Hai luật thêm sau tờ Sunny Splash bản 1 (11/12, ChatGPT đeo phao donut quanh eo ở ô riêng dù ô cả bộ cầm bên hông):
+- Tờ có ô cả bộ thì ô món lẻ phải là **ô cả bộ xoá các món khác**: món giữ y chỗ, cỡ, lớp (dòng "Every single-item card is the Full Look…" ở khối trên).
+- Món đeo/cầm dễ hiểu sai (phao, túi, đồ cầm tay, cánh, áo choàng, găng, khăn, dù, vũ khí) thì ghi rõ **chỗ đeo ngay cạnh tên món** trong danh sách, kiểu `Sprinkle donut float (worn: carried at her side…, NOT worn around the waist)`. Luật chung ChatGPT hay bỏ qua, chỉ dẫn ngay cạnh món thì nó theo.
+
 Cắt tờ: ô nào cũng cùng cỡ, cùng chỗ người, nên đo một lần (cỡ ô tờ ÷ 72 = số điểm tờ trên một điểm game), xoá điểm xám ma-nơ-canh và nền trắng là ra món, đặt thẳng vào toạ độ Lina (xem `pixel-hoa/README.md`). Món có tay áo vẫn tách tay áo sang phần "arm" như cũ để đi, vẫy tay kéo theo.

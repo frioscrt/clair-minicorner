@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Lunar Blossom. Items (9): Blossom qipao (one-piece dress), Lunar silk jacket (top), Lunar pleated skirt (skirt), Bow ankle socks (socks), Pearl embroidered flats (shoes), Lucky coin pouch (bag), Blossom paper fan (held/worn extra), Blossom tassel pin (hair clip), Gold coin drops (earrings).
+Set: Lunar Blossom. Items (9): Blossom qipao (one-piece dress), Lunar silk jacket (top), Lunar pleated skirt (skirt), Bow ankle socks (socks), Pearl embroidered flats (shoes), Lucky coin pouch (worn: a small drawstring pouch hanging from her wrist by its cord at hip height), Blossom paper fan (worn: held in her hand at hip height, half open, the fan in front of her hand), Blossom tassel pin (worn: pinned on one side of her head where the hair would be, tassels hanging down), Gold coin drops (earrings).

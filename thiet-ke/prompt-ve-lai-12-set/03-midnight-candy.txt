@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Midnight Candy. Items (9): Jack-o'-lantern pinafore (one-piece dress), Candy collar blouse (top), Midnight star tutu (skirt), Striped over-knee socks (socks), Bat buckle platforms (shoes), Star clasp capelet (back piece (cape/wings)), Ghost plush bag (bag), Swirl candy wand (held/worn extra), Bat wing headband (headband).
+Set: Midnight Candy. Items (9): Jack-o'-lantern pinafore (one-piece dress), Candy collar blouse (top), Midnight star tutu (skirt), Striped over-knee socks (socks), Bat buckle platforms (shoes), Star clasp capelet (worn: a short cape over her shoulders, clasped at the neck; the back of the cape is hidden behind her body), Ghost plush bag (worn: held in her hand by its small handle at hip height, not floating), Swirl candy wand (worn: held upright in her hand at hip height, her fingers closed around the stick), Bat wing headband (headband).

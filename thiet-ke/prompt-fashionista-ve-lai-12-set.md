@@ -36,7 +36,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Lunar Blossom. Items (9): Blossom qipao (one-piece dress), Lunar silk jacket (top), Lunar pleated skirt (skirt), Bow ankle socks (socks), Pearl embroidered flats (shoes), Lucky coin pouch (bag), Blossom paper fan (held/worn extra), Blossom tassel pin (hair clip), Gold coin drops (earrings).
+Set: Lunar Blossom. Items (9): Blossom qipao (one-piece dress), Lunar silk jacket (top), Lunar pleated skirt (skirt), Bow ankle socks (socks), Pearl embroidered flats (shoes), Lucky coin pouch (worn: a small drawstring pouch hanging from her wrist by its cord at hip height), Blossom paper fan (worn: held in her hand at hip height, half open, the fan in front of her hand), Blossom tassel pin (worn: pinned on one side of her head where the hair would be, tassels hanging down), Gold coin drops (earrings).
 ```
 
 ### 2. Sunny Splash
@@ -65,7 +65,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Sunny Splash. Items (9): Lemon gingham swim dress (one-piece dress), Lemon sailor crop top (top), Scallop high-waist shorts (shorts), Star jelly sandals (shoes), Watermelon tote (bag), Sprinkle donut float (held/worn extra: carried at her side, her hand holding its edge, the float partly behind her arm and hip, NOT worn around the waist), Lemon ribbon straw hat (hat), Shell anklet (bracelet/gloves), Heart sunglasses (glasses).
+Set: Sunny Splash. Items (9): Lemon gingham swim dress (one-piece dress), Lemon sailor crop top (top), Scallop high-waist shorts (shorts), Star jelly sandals (shoes), Watermelon tote (worn: hanging from a strap over her shoulder, the bag resting against her hip), Sprinkle donut float (worn: carried at her side, her hand holding its edge, the float partly behind her arm and hip, NOT worn around the waist), Lemon ribbon straw hat (hat), Shell anklet (worn: around one ankle), Heart sunglasses (glasses).
 ```
 
 ### 3. Midnight Candy
@@ -94,7 +94,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Midnight Candy. Items (9): Jack-o'-lantern pinafore (one-piece dress), Candy collar blouse (top), Midnight star tutu (skirt), Striped over-knee socks (socks), Bat buckle platforms (shoes), Star clasp capelet (back piece (cape/wings)), Ghost plush bag (bag), Swirl candy wand (held/worn extra), Bat wing headband (headband).
+Set: Midnight Candy. Items (9): Jack-o'-lantern pinafore (one-piece dress), Candy collar blouse (top), Midnight star tutu (skirt), Striped over-knee socks (socks), Bat buckle platforms (shoes), Star clasp capelet (worn: a short cape over her shoulders, clasped at the neck; the back of the cape is hidden behind her body), Ghost plush bag (worn: held in her hand by its small handle at hip height, not floating), Swirl candy wand (worn: held upright in her hand at hip height, her fingers closed around the stick), Bat wing headband (headband).
 ```
 
 ### 4. Starry Holly
@@ -123,7 +123,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Starry Holly. Items (9): Bell velvet dress (one-piece dress), Snowflake crop knit (top), Tartan fur-hem skirt (skirt), Candy cane knee socks (socks), Fur trim ankle boots (shoes), Gift box bag (bag), Snowflake mittens (held/worn extra), Holly velvet beret (hat), Gold star pendant (necklace).
+Set: Starry Holly. Items (9): Bell velvet dress (one-piece dress), Snowflake crop knit (top), Tartan fur-hem skirt (skirt), Candy cane knee socks (socks), Fur trim ankle boots (shoes), Gift box bag (worn: hanging from a strap over her shoulder, the box resting against her hip), Snowflake mittens (worn: worn on both hands, the arms still hanging down), Holly velvet beret (hat), Gold star pendant (worn: on a chain around her neck, the star resting on her chest).
 ```
 
 ### 5. Fairy Garden
@@ -152,7 +152,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Fairy Garden. Items (9): Tulip fairy dress (one-piece dress), Leaf collar petal blouse (top), Layered petal skirt (skirt), Strawberry frill socks (socks), Daisy leaf flats (shoes), Petal fairy wings (back piece (cape/wings)), Watering can purse (bag), Daisy blossom crown (hat), Ladybug charm bracelet (bracelet/gloves).
+Set: Fairy Garden. Items (9): Tulip fairy dress (one-piece dress), Leaf collar petal blouse (top), Layered petal skirt (skirt), Strawberry frill socks (socks), Daisy leaf flats (shoes), Petal fairy wings (worn: attached to her back, the wings showing on both sides of her body behind her arms; the part behind her body is hidden), Watering can purse (worn: held in her hand by its handle at hip height, not floating), Daisy blossom crown (hat), Ladybug charm bracelet (worn: around one wrist).
 ```
 
 ### 6. Mermaid Lagoon
@@ -181,7 +181,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Mermaid Lagoon. Items (9): Sea foam ruffle dress (one-piece dress), Seashell top & sheer shrug (top), Shimmer scale skirt (skirt), Starfish pearl sandals (shoes), Seashell pearl purse (bag), Pearl trident wand (held/worn extra), Pearl seashell clip (hair clip), Starfish pearl drops (earrings), Pearl shell necklace (necklace).
+Set: Mermaid Lagoon. Items (9): Sea foam ruffle dress (one-piece dress), Seashell top & sheer shrug (top), Shimmer scale skirt (skirt), Starfish pearl sandals (shoes), Seashell pearl purse (worn: hanging from a short strap over her shoulder, resting against her hip), Pearl trident wand (worn: held upright in her hand at hip height, her fingers closed around the shaft), Pearl seashell clip (hair clip), Starfish pearl drops (earrings), Pearl shell necklace (necklace).
 ```
 
 ### 7. Autumn Forest
@@ -210,7 +210,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Autumn Forest. Items (9): Plaid collar dress (one-piece dress), Maple cable cardigan (top), Mushroom pinafore skirt (skirt), Cream cable knee socks (socks), Maple lace-up boots (shoes), Acorn crossbody (bag), Maple stripe scarf (held/worn extra), Fox ear knit hood (hat), Maple leaf pin (hair clip).
+Set: Autumn Forest. Items (9): Plaid collar dress (one-piece dress), Maple cable cardigan (top), Mushroom pinafore skirt (skirt), Cream cable knee socks (socks), Maple lace-up boots (shoes), Acorn crossbody (worn: hanging from a strap across her body, the bag resting against her hip), Maple stripe scarf (worn: wrapped around her neck, the ends hanging down her chest, not covering her chin), Fox ear knit hood (worn: a knit hood with fox ears worn on her head over where the hair would be, the hood sides framing the face), Maple leaf pin (hair clip).
 ```
 
 ### 8. Snow Princess
@@ -239,7 +239,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Snow Princess. Items (9): Ice crystal tier gown (one-piece dress), Frost fur-collar jacket (top), Snowflake tulle tier skirt (skirt), Snowflake knee socks (socks), Crystal fur boots (shoes), Fluffy bow capelet (back piece (cape/wings)), Fur muff bow bag (bag), Satin opera gloves (held/worn extra), Snowflake crystal tiara (headband).
+Set: Snow Princess. Items (9): Ice crystal tier gown (one-piece dress), Frost fur-collar jacket (top), Snowflake tulle tier skirt (skirt), Snowflake knee socks (socks), Crystal fur boots (shoes), Fluffy bow capelet (worn: a short cape over her shoulders; the back is hidden behind her body), Fur muff bow bag (worn: held in her hand by its strap at hip height, not floating), Satin opera gloves (worn: worn on both arms up to the elbow, the arms still hanging down), Snowflake crystal tiara (headband).
 ```
 
 ### 9. Lantern Tide Gala
@@ -268,7 +268,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Lantern Tide Gala. Items (9): Firework night ball gown (one-piece dress), Glass star heels (shoes), Starlit sheer cape (back piece (cape/wings)), Lantern glow clutch (bag), Lantern star wand (held/worn extra), Floating lantern tiara (hat), Tiny lantern earrings (earrings), Sea-glass drop choker (necklace), Gold ribbon cuff (bracelet/gloves).
+Set: Lantern Tide Gala. Items (9): Firework night ball gown (one-piece dress), Glass star heels (shoes), Starlit sheer cape (worn: hanging from her shoulders behind her body, only the parts showing beside her body and below the skirt are drawn), Lantern glow clutch (worn: held in her hand at hip height), Lantern star wand (worn: held upright in her hand at hip height), Floating lantern tiara (hat), Tiny lantern earrings (earrings), Sea-glass drop choker (necklace), Gold ribbon cuff (worn: around one wrist).
 ```
 
 ### 10. Virtual Realm
@@ -297,7 +297,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Virtual Realm. Items (10): Holo puffer jacket (top), Glitch ribbon skirt (skirt), Circuit leg warmers (socks), Pixel plus sneakers (shoes), Hologram wings (back piece (cape/wings)), Cat screen handbag (bag), Glow-tip mitts (held/worn extra), Neon cat-ear headphones (hat), Pixel crystal drops (earrings), Crystal byte choker (necklace).
+Set: Virtual Realm. Items (10): Holo puffer jacket (top), Glitch ribbon skirt (skirt), Circuit leg warmers (socks), Pixel plus sneakers (shoes), Hologram wings (worn: attached to her back, showing on both sides of her body behind her arms), Cat screen handbag (worn: held in her hand by its handle at hip height, not floating), Glow-tip mitts (worn: worn on both hands, the arms still hanging down), Neon cat-ear headphones (hat), Pixel crystal drops (earrings), Crystal byte choker (necklace).
 ```
 
 ### 11. Gothic Rose
@@ -326,7 +326,7 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Gothic Rose. Items (10): Gothic rose lolita dress (one-piece dress), Rose lace stockings (socks), Cross bow platforms (shoes), Rose lace capelet (back piece (cape/wings)), Rose heart bag (bag), Black lace parasol (held/worn extra), Gothic rose headdress (headband), Gold cross drops (earrings), Ruby cross necklace (necklace), Rose bow gloves (bracelet/gloves).
+Set: Gothic Rose. Items (10): Gothic rose lolita dress (one-piece dress), Rose lace stockings (socks), Cross bow platforms (shoes), Rose lace capelet (worn: a short cape over her shoulders; the back is hidden behind her body), Rose heart bag (worn: hanging from a strap over her shoulder, resting against her hip), Black lace parasol (worn: closed or half open, held in her hand with the tip down at her side, the canopy NOT above her head, fully inside the card), Gothic rose headdress (headband), Gold cross drops (earrings), Ruby cross necklace (necklace), Rose bow gloves (worn: worn on both hands, the arms still hanging down).
 ```
 
 ### 12. Void Sentinel
@@ -355,5 +355,5 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Void Sentinel. Items (11): Sentinel fur jacket (top), Void buckle skirt (skirt), Frost thigh-highs (socks), Sentinel buckle boots (shoes), Eclipse cape (back piece (cape/wings)), Star crystal case (bag), Void star scythe (held/worn extra), Void star ribbon (hair ribbon), Void crystal drops (earrings), Star crystal pearls (necklace), Sentinel half gloves (bracelet/gloves).
+Set: Void Sentinel. Items (11): Sentinel fur jacket (top), Void buckle skirt (skirt), Frost thigh-highs (socks), Sentinel buckle boots (shoes), Eclipse cape (worn: hanging from her shoulders behind her body, only the parts showing beside her body and below the skirt are drawn), Star crystal case (worn: held in her hand by its handle at hip height, not floating), Void star scythe (worn: held upright in her hand at her side, the blade above her shoulder, fully inside the card), Void star ribbon (hair ribbon), Void crystal drops (earrings), Star crystal pearls (necklace), Sentinel half gloves (worn: worn on both hands, the arms still hanging down).
 ```

@@ -29,10 +29,11 @@ WORN ON LINA (follow strictly):
 - Copy the mannequin exactly in every card: same size, same pose (arms hanging close to the body), same proportions, same position in the card. Do not make her taller, slimmer or curvier. Fit the clothes to the mannequin, never the mannequin to the clothes. Keep the mannequin flat gray: no skin color, no face, no hair, no other clothes, no shoes (unless the item is shoes).
 - Draw on the same pixel grid as the mannequin: one mannequin pixel = one clothing pixel.
 - Correct layers, exactly as when worn, seen from the front: the back of a skirt or dress hem, inner lining and petticoat are HIDDEN behind her legs and body; only what is visible from the front is drawn. Sleeves wrap the arms (the arm is inside the sleeve) and the hand comes out of the cuff. Necklines sit below the chin, shoulder seams on her shoulders, waistbands on her waist.
-- Bags hang where they are worn; hair accessories sit where her hair would be (draw only the accessory).
+- Bags are WORN, never floating: a bag hangs from a visible strap over her shoulder, resting against her hip. Hair accessories sit where her hair would be (draw only the accessory).
+- Card 1 is the FULL LOOK: all items worn together on one mannequin (the dress with the Mary Janes, the headband and the bag). Then one card per item. Every single-item card is the Full Look with all the other items erased: the item keeps EXACTLY the same position, size, angle and layer as in the Full Look. Never wear an item a different way in its own card.
 - Card background plain white, nothing else in the card, short English label under the card.
 
-Items (one card each, in one row):
+Items (one card each, after the Full Look card):
 - Lace Bow Headband: a narrow charcoal-black headband sitting on top of the head, with a medium black lace bow on one side (left of the viewer), the bow edged with a thin deep wine-red ribbon and a few white lace dots on the edge.
 - Lace Trim Mini Dress: a simple charcoal-black A-line mini dress ending at mid-thigh, short puff sleeves, a round neckline below the chin with a small white lace collar, a thin deep wine-red ribbon at the waist tied in a small bow, a white lace trim along the hem.
 - Strap Mary Janes: a pair of charcoal-black round-toe Mary Jane shoes with a thick sole and one strap across each foot with a small silver buckle, worn on both feet, feet together.

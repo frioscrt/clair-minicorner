@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Fairy Garden. Items (9): Tulip fairy dress (one-piece dress), Leaf collar petal blouse (top), Layered petal skirt (skirt), Strawberry frill socks (socks), Daisy leaf flats (shoes), Petal fairy wings (back piece (cape/wings)), Watering can purse (bag), Daisy blossom crown (hat), Ladybug charm bracelet (bracelet/gloves).
+Set: Fairy Garden. Items (9): Tulip fairy dress (one-piece dress), Leaf collar petal blouse (top), Layered petal skirt (skirt), Strawberry frill socks (socks), Daisy leaf flats (shoes), Petal fairy wings (worn: attached to her back, the wings showing on both sides of her body behind her arms; the part behind her body is hidden), Watering can purse (worn: held in her hand by its handle at hip height, not floating), Daisy blossom crown (hat), Ladybug charm bracelet (worn: around one wrist).

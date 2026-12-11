@@ -19,4 +19,4 @@ STYLE RULES (follow strictly):
 - Tiny details become flat areas or a few sparse dots.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
 
-Set: Starry Holly. Items (9): Bell velvet dress (one-piece dress), Snowflake crop knit (top), Tartan fur-hem skirt (skirt), Candy cane knee socks (socks), Fur trim ankle boots (shoes), Gift box bag (bag), Snowflake mittens (held/worn extra), Holly velvet beret (hat), Gold star pendant (necklace).
+Set: Starry Holly. Items (9): Bell velvet dress (one-piece dress), Snowflake crop knit (top), Tartan fur-hem skirt (skirt), Candy cane knee socks (socks), Fur trim ankle boots (shoes), Gift box bag (worn: hanging from a strap over her shoulder, the box resting against her hip), Snowflake mittens (worn: worn on both hands, the arms still hanging down), Holly velvet beret (hat), Gold star pendant (worn: on a chain around her neck, the star resting on her chest).
