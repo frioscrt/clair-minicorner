@@ -274,7 +274,8 @@ function armsOver(cv, lower) {
   for (const id of ids) repaint(cv, id, friends);
   for (let i = 0; i < owner.length; i++) {
     const o = owner[i];
-    if (o >= 0 && ((lower.has(o) && !ARMISH.test(cv.pieces[o].group)) || arm.has(o))) continue;
+    // trên eo (y < 70) thân váy liền vẫn che tay như thân áo, kẻo tay trần lòi ra ở vai, nách (11/12)
+    if (o >= 0 && ((lower.has(o) && !ARMISH.test(cv.pieces[o].group) && XF.inv(i % W, (i / W) | 0)[1] >= 70) || arm.has(o))) continue;
     cv.owner[i] = o; cv.tone[i] = tone[i]; if (fixed.has(i)) cv.fixed.set(i, fixed.get(i)); else cv.fixed.delete(i);
   }
 }
@@ -373,7 +374,10 @@ function drawLinaFig(look) {
   // món cầm tay có dáng riêng (08/12, quạt set Lunar Blossom): đứng yên thì tay bên phải màn hình co lên cầm món
   const held = look && look.other && item("other", look.other.id), hold = held && held.hold;
   const still = f == null || f === false, XH = look && still && !hold && look.hands !== false && typeof look.expr === "string" ? EXPR_HANDS[look.expr] : null;
-  const P = look && (POSES[look.pose] || SCENE_POSES[look.pose] || XH);
+  let P = look && (POSES[look.pose] || SCENE_POSES[look.pose] || XH);
+  // 11/12 Clair chốt: váy tay áo rộng (wideSleeve) không giơ tay lên (tay áo rộng không theo được, trông như lột một bên): đứng tay buông, giữ biểu cảm
+  const up = (sp) => sp && sp.arm && sp.arm[2][1] < 70, dr = look && look.dress && item("dress", look.dress.id);
+  if (P && dr && dr.wideSleeve && (up(P.L) || up(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if ((f == null || f === false) && !P && !hold) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };
   let Ls = {}, Rs = {}, lo = { ...look };

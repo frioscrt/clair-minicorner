@@ -1,6 +1,6 @@
 // Đồ liền một mảnh (ô "dress"): váy liền, quần yếm, jumpsuit. Mặc vào thì cởi áo và quần/váy.
 // overTop: true = mặc chồng ngoài áo (quần yếm), áo vẫn giữ và được vẽ trước.
-import { mask, ellipse, poly, paint, sym, L2, union, legPart, sleeves, torsoMask, stroke, flipX, ink, onForearm } from "../dang.js";
+import { mask, ellipse, poly, paint, sym, L2, union, legPart, sleeves, torsoMask, stroke, flipX, ink, onForearm, onArm } from "../dang.js";
 import { minus, ramp, dot, W, H } from "../hd.js";
 import { legs, rect, belt } from "./quan.js";
 import { hl, vl, area, and, tint, NECK, coatM, arms, shirtCollar, roundCollar, hood, standCollar, strings, btnLines, btns, ribbon, lapels } from "./ao.js";
@@ -480,12 +480,13 @@ export const dress = {
   },
   // ===== theo chủ đề, đặc biệt =====
   kimonoDress: {
+    wideSleeve: true,   // tay áo rộng: không giơ tay lên (11/12)
     name: "Kimono dress", colors: ["#f7d3cd", "#465686", "#e0707e"], tags: tag("super", ["vintage", "elegant"], ["holiday", "travel", "party"]),
     draw(cv, [c, c2, c3]) {
       const wl = []; for (let y = 50; y <= 126; y++) { const x = y < 62 ? 32.4 + (y - 50) * 0.36 : 36.8 + (y - 62) * 0.05; wl.push([Math.round(x), y, 1]); }
       const { m } = frock(cv, c, { neck: NECK.v(61, 3.8), sk: { hem: 126, hw: 12.4, dip: 0.4 }, seam: false, lines: wl });
-      const sl = sym(poly(mask(), [[28.4, 52], [24, 56], [18.4, 66], [16.6, 88.6], [21, 90], [25.6, 87], [26.8, 72], [29.6, 62]]));
-      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2([[22, 70, 2], [21, 76, 2], [20, 82, 2]]) });
+      const sl = sym(poly(mask(), onArm([[28.4, 52], [24, 56], [18.4, 66], [16.6, 88.6], [21, 90], [25.6, 87], [26.8, 72], [29.6, 62]])));
+      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2(onArm([[22, 70, 2], [21, 76, 2], [20, 82, 2]])) });
       paint(cv, minus(sym(poly(mask(), [[32.2, 47.6], [36, 60], [36, 62.6], [30.8, 50.6]])), NECK.v(58.6, 3)), c3, { R: 1, group: "eri" });
       paint(cv, rect(29.4, 63.4, 42.6, 71.4), c2, { R: 2, group: "obi", lines: [...hl(65, 30, 42, 4), ...hl(70, 30, 42, 1)] });
       ink(cv, rect(29.4, 67, 42.6, 67.8), c3, 3);
@@ -507,13 +508,14 @@ export const dress = {
     },
   },
   hanfu: {
+    wideSleeve: true,   // tay áo rộng: không giơ tay lên (11/12)
     name: "Hanfu-inspired dress", colors: ["#f6dccf", "#cf6468", "#fffaf4"], tags: tag("super", ["elegant", "fantasy", "vintage"], ["holiday", "party", "wedding"]),
     draw(cv, [c, c2, c3]) {
       const { s } = frock(cv, c, { waist: 64, neck: NECK.v(60, 3.6), sk: { hem: 127, hw: 18.4, bulge: 0.2, dip: 1.2, hemFn: scal(curve(127, 18.4, 18.4, 1.2), 7, 0.8) }, seam: false });
       paint(cv, s.m, c, { R: 5, group: "dress", lines: folds(s, spread(7, 0.82), { a: 8, hi: 4 }) });
-      const sl = sym(poly(mask(), [[28.4, 52], [23, 57], [16.4, 68], [13.4, 92], [19, 95], [25.6, 88], [26.8, 72], [29.6, 62]]));
-      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2([[21, 72, 2], [19, 80, 2], [17, 88, 2]]) });
-      tint(cv, area((x, y) => { const xx = Math.min(x, 72 - x); return y > 93 - (xx - 13) * 0.4 - 1.6; }), c3, "sleeve");
+      const sl = sym(poly(mask(), onArm([[28.4, 52], [23, 57], [16.4, 68], [13.4, 92], [19, 95], [25.6, 88], [26.8, 72], [29.6, 62]])));
+      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2(onArm([[21, 72, 2], [19, 80, 2], [17, 88, 2]])) });
+      tint(cv, and(sl, sym(poly(mask(), onArm([[8, 93.4], [30, 84.6], [30, 104], [8, 104]])))), c3, "sleeve");   // gấu tay áo, theo tay (11/12)
       paint(cv, minus(sym(poly(mask(), [[31.8, 47.4], [36, 59.4], [36, 62.4], [30.4, 50.8]])), NECK.v(58, 3)), c3, { R: 1, group: "eri" });
       paint(cv, rect(29.6, 62, 42.4, 66.4), c2, { R: 2, group: "obi", lines: hl(64, 30, 42, 4) });
       const t = poly(mask(), [[35.4, 66], [33.6, 96], [35.4, 95]]); poly(t, [[36.6, 66], [38.6, 98], [36.8, 97]]);
@@ -571,13 +573,14 @@ export const dress = {
     },
   },
   nunDress: {
+    wideSleeve: true,   // tay áo rộng: không giơ tay lên (11/12)
     name: "Nun-inspired dress", colors: ["#25232f", "#fbfaf6"], tags: tag("rare", ["vintage", "fantasy", "gothic"], ["halloween"]),
     draw(cv, [c, c2]) {
       const { s } = frock(cv, c, { neck: NECK.crew(), waist: 70, sk: { hem: 127, hw: 14.4, dip: 0.6 }, seam: false });
       paint(cv, s.m, c, { R: 5, group: "dress", lines: folds(s, spread(4, 0.6), { a: 12, hi: 4 }) });
-      const sl = sym(poly(mask(), [[28.4, 52], [23.6, 60], [19.6, 74], [17.6, 88], [25.4, 88.4], [26.6, 72], [29.6, 62]]));
-      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2([[22, 72, 2], [21, 80, 2]]) });
-      paint(cv, sym(rect(17.6, 86.6, 25.4, 88.6)), c2, { R: 1, group: "cuff" });
+      const sl = sym(poly(mask(), onArm([[28.4, 52], [23.6, 60], [19.6, 74], [17.6, 88], [25.4, 88.4], [26.6, 72], [29.6, 62]])));
+      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2(onArm([[22, 72, 2], [21, 80, 2]])) });
+      paint(cv, sym(poly(mask(), onArm([[17.6, 86.6], [25.4, 86.6], [25.4, 88.6], [17.6, 88.6]]))), c2, { R: 1, group: "cuff" });
       const col = sym(ellipse(mask(), 32.4, 53, 4.6, 3.6));
       paint(cv, col, c2, { R: 2, group: "collar", lines: vl(36, 50, 56, 1) });
     },
@@ -585,6 +588,7 @@ export const dress = {
   fairyDress: { name: "Fairy dress", tags: tag("super", ["fantasy", "cute"], ["party", "halloween", "wedding"]), ...PX.fairyDress },   // vẽ lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
 
   witchDress: {
+    wideSleeve: true,   // tay áo rộng: không giơ tay lên (11/12)
     name: "Witch dress", colors: ["#2e2c4e", "#6c4f98", "#d9b45a"], tags: tag("rare", ["fantasy", "gothic"], ["halloween", "party"]),
     draw(cv, [c, c2, c3]) {
       const zig = (base, n, d) => (x) => base + d * Math.abs(((((x - 36) / n) % 1) + 1) % 1 - 0.5) * 2;
@@ -594,9 +598,9 @@ export const dress = {
       const { s } = frock(cv, c, { neck: NECK.v(57, 4), sk: { hem: 102, hw: 17, bulge: 0.3, hemFn: zig(96, 5, 7) }, lines: lac });
       paint(cv, s.m, c, { R: 5, group: "dress", lines: folds(s, spread(5, 0.75), { a: 6, hi: 4 }) });
       ink(cv, and(minus(sym(poly(mask(), [[33.6, 56], [36, 59], [36, 71], [34.2, 71]])), mask()), area((x, y) => (Math.floor(x) + Math.floor(y)) % 2 === 0)), c3, 3);
-      const sl = sym(poly(mask(), [[28.4, 52], [24, 60], [21.6, 72], [16.4, 90], [20, 92], [25.4, 87], [26.6, 72], [29.6, 62]]));
-      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2([[22, 76, 2], [21, 82, 2]]) });
-      tint(cv, area((x, y) => { const xx = Math.min(x, 72 - x); return y > 89.4 - (xx - 16.4) * 0.3; }), c2, "sleeve");
+      const sl = sym(poly(mask(), onArm([[28.4, 52], [24, 60], [21.6, 72], [16.4, 90], [20, 92], [25.4, 87], [26.6, 72], [29.6, 62]])));
+      paint(cv, sl, c, { R: 4, group: "sleeve", lines: L2(onArm([[22, 76, 2], [21, 82, 2]])) });
+      tint(cv, and(sl, sym(poly(mask(), onArm([[10, 91.3], [30, 85.3], [30, 104], [10, 104]])))), c2, "sleeve");   // gấu tay áo, theo tay (11/12)
       belt(cv, c2, c3, 70, 2);
     },
   },
