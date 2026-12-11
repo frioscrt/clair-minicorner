@@ -8,6 +8,7 @@ import { shape, curve, scal, folds, spread, hemLine, tier, lace, bowAt, plaid, v
 import { PX } from "./tu-do-px.js";
 import { tag } from "../the.js";
 import { PX77 } from "./do-77-px.js";
+import { PX78 } from "./do-78-px.js";
 
 // ---------- khuôn dựng váy liền (Phiên 6) ----------
 // Toạ độ gốc như áo và chân váy: cổ x33–39, vai (27,51), eo x30.5 ở y66, cạp y71, gối ~104, maxi ~126.
@@ -705,4 +706,5 @@ function overall(cv, c, c2, s, short) {
 // Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
 Object.assign(dress, {
   holoDress: { name: "Hologram dress", tags: tag("super", ["virtual", "elegant"], ["party", "concert"]), ...PX77.holoDress },
+  laceTrimMini: { name: "Lace trim mini dress", tags: tag("common", ["gothic", "elegant"], ["party", "date", "concert"]), ...PX78.laceTrimMini },
 });

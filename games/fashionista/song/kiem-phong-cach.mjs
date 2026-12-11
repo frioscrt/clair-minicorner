@@ -40,8 +40,10 @@ const GOTHIC_A = ["dress/gothicDress", "dress/nunDress", "dress/witchDress", "to
   "socks/laceTights", "socks/black", "socks/diamond", "socks/crossGarter", "necklace/rosary", "necklace/chokerPlain", "earrings/crossE",
   "other/glovesLong", "hat/tophat", "headband/maid"];
 const GOTHIC_77 = ["top/laceBlouse", "skirt/tieredGoth", "bag/batBag"];
+const GOTHIC_78 = ["headband/laceBowBand", "dress/laceTrimMini", "shoes/strapMaryJanes"];   // tờ 78 (11/12)
 const VIRTUAL_77 = ["top/holoCrop", "top/chromeZip", "skirt/silverPleat", "dress/holoDress", "socks/circuitHighs", "shoes/glowSneakers", "headband/antennaBand", "earrings/pixelDrops", "glasses/ledVisor", "bag/cubeBag"];
-eq("đồ thường gothic = 18 món nhóm A + 3 món tờ 77", has("gothic").filter((c) => !c.set).map((c) => c.code).sort(), [...GOTHIC_A, ...GOTHIC_77].sort());
+eq("đồ thường gothic = 18 món nhóm A + 3 món tờ 77 + 3 món tờ 78", has("gothic").filter((c) => !c.set).map((c) => c.code).sort(), [...GOTHIC_A, ...GOTHIC_77, ...GOTHIC_78].sort());
+eq("3 món tờ 78 bán được (không giới hạn)", GOTHIC_78.filter((k) => { const c = CATALOG.find((x) => x.code === k); return !c || isLimited(c); }), []);
 eq("đồ thường virtual = 10 món tờ 77", has("virtual").filter((c) => !c.set).map((c) => c.code).sort(), [...VIRTUAL_77].sort());
 eq("món cũ: gothic đứng cuối danh sách style (style chính cũ giữ nguyên)", has("gothic").filter((c) => !c.set && GOTHIC_A.includes(c.code)).filter((c) => c.styles.at(-1) !== "gothic").map((c) => c.code), []);
 eq("13 món tờ 77 bán được (không giới hạn)", [...GOTHIC_77, ...VIRTUAL_77].filter((k) => { const c = CATALOG.find((x) => x.code === k); return !c || isLimited(c); }), []);
