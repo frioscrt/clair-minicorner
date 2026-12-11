@@ -42,6 +42,8 @@ Lỗi nhỏ thì nhắn ChatGPT sửa đúng chỗ đó (vd "column B: arms stil
 
 ## Phần 2 · Khối ma-nơ-canh cho mọi tờ đồ sau này (cách 3)
 
+**11/12: thay bằng khối WORN ON LINA ở `luat-ve-chung.md` mục 7b** (vẽ đồ mặc sẵn trên ma-nơ-canh xám, đúng lớp). Khối dưới đây giữ lại để tham khảo.
+
 **Chưa dùng ngay.** Đợi tớ sửa xong người Lina theo cột Clair chọn, tớ xuất ảnh ma-nơ-canh mới (`thiet-ke/dang-lina-chinh/ma-no-canh.png`: dáng mới, tóc búi gọn, áo ba lỗ + quần short trơn) rồi ghép khối này vào khuôn prompt (`luat-ve-chung.md` mục 7). Từ đó mỗi prompt tờ đồ gửi kèm ảnh ma-nơ-canh và dán thêm khối này ngay trên STYLE RULES:
 
 ```

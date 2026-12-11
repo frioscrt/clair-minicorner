@@ -72,3 +72,19 @@ STYLE RULES (follow strictly):
 - Tiny details (lace, small polka dots, fine patterns) become flat areas or a few sparse dots. Very small objects are drawn bigger so they stay readable.
 - Sheet layout: soft pale-pink background, a rounded title bar at the top-left, a column of category labels on the left, and a neat grid of rounded white-pink cards, one item per card, each with a short English label under it. Every item is centered, front view, same scale within a row, nothing overlapping the card edges. Keep label text short and spelled correctly.
 ```
+
+### 7b. Tờ đồ Fashionista: vẽ mặc sẵn trên người Lina (Clair chốt 11/12/2026)
+
+Mọi tờ đồ mặc được (áo, váy, quần, tất, giày, phụ kiện đeo, đồ cầm tay) **vẽ thẳng lên người Lina, đúng lớp lúc mặc**, để cắt ra là gắn vào game, khỏi căn chỉnh cỡ và chỗ. Gửi kèm ảnh `thiet-ke/dang-lina-chinh/ma-no-canh.png` (người Lina dáng mới, xám phẳng, không mặt, không tóc, 72 × 144 điểm phóng 8 lần). Dán khối này ngay trên STYLE RULES:
+
+```
+WORN ON LINA (follow strictly):
+- The attached image is the mannequin (Lina's exact body, flat gray #9a9aa6 with outline #5c5a6c, no face, no hair). Every item card shows ONE item already WORN on a copy of this exact mannequin.
+- Copy the mannequin exactly in every card: same size, same pose (arms hanging close to the body), same proportions, same position in the card. Do not make her taller, slimmer or curvier. Fit the clothes to the mannequin, never the mannequin to the clothes. Keep the mannequin flat gray: no skin color, no face, no hair, no other clothes, no shoes (unless the item is shoes).
+- Draw on the same pixel grid as the mannequin: one mannequin pixel = one clothing pixel.
+- Correct layers, exactly as when worn, seen from the front: the back of a skirt or dress hem, inner lining, petticoat, the back of a cape, hood or collar are HIDDEN behind her legs and body; only what is visible from the front is drawn. Sleeves wrap the arms (the arm is inside the sleeve) and the hand comes out of the cuff. Necklines sit below the chin, shoulder seams on her shoulders, waistbands on her waist, skirts and dresses cover the hips.
+- Hand-held items are drawn in her hand at hip height; bags hang where they are worn; hair accessories sit where her hair would be (draw only the accessory).
+- Card background plain white, nothing else in the card, short English label under the card.
+```
+
+Cắt tờ: ô nào cũng cùng cỡ, cùng chỗ người, nên đo một lần (cỡ ô tờ ÷ 72 = số điểm tờ trên một điểm game), xoá điểm xám ma-nơ-canh và nền trắng là ra món, đặt thẳng vào toạ độ Lina (xem `pixel-hoa/README.md`). Món có tay áo vẫn tách tay áo sang phần "arm" như cũ để đi, vẫy tay kéo theo.

@@ -76,8 +76,44 @@ THAN = ["#2e2430", "#36333b", "#46434c", "#57545e", "#726e7a", "#99949f"]
 
 ITEMS = {}
 # áo crop tay phồng: tay phồng ngắn tách sang tay (đi, vẫy tay không rời ra)
-b, a = split_sleeve(place('top', (18, 57), 'oai'), 27, 44, 57, 99)
-ITEMS['holoCrop'] = ('top', ['oai'], [('body', 'top', b, {}), ('arm', 'sleeve', a, {})])
+# 11/12 Clair: bản cắt tự động bị ép dẹt (vật trên tờ cao ~2/3 bề ngang, khung cắt 36 × 12), tay phồng thành cánh, vai lòi hai gù.
+# Vẽ lại tay theo tờ: cổ vuông, thân tới dưới ngực, viền trắng ở gấu, tay phồng tròn, ánh hologram hồng -> tím -> xanh, chấm lấp lánh.
+HAND_KEY = {'Y': ('oai', 0), 'a': ('oai', 2), 'b': ('oai', 3), 'c': ('oai', 4), 'd': ('oai', 5), 'V': ('hongnhat', 3), 'W': ('hongnhat', 4),
+            'X': ('hongnhat', 5), 't': ('troi', 3), 'u': ('troi', 4), 'v': ('troi', 5), 'C': ('bac', 2), 'D': ('bac', 3), 'E': ('bac', 4), 'F': ('bac', 5)}
+def drawn(at, rows):
+    x0, y0 = at
+    return {(x0 + x, y0 + y): HAND_KEY[ch] for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != ' '}
+load('top')  # giữ bảng màu như cũ
+holo_body = drawn((28, 59), [
+    "YYYY        YYYY",
+    "YWVY        YtuY",
+    "YVWVYYYYYYYYttuY",
+    "YVWWVVccbbcttutY",
+    "YVWVVcbXcbbtvutY",
+    "YcVVcXXXccbbtttY",
+    "YcccbbXbbbbccttY",
+    "YbbcbbbbbbbcctcY",
+    "YbbbbbbbbbcctvtY",
+    "YbcbbbbbbbbttttY",
+    "YbbbbbbbbbbbaaaY",
+    "YEEDEEEDEEEDEEEY",
+    "YDDCDDDCDDDCDDDY",
+    "YYYYYYYYYYYYYYYY",
+])
+holo_arm = drawn((17, 58), [
+    "    YYYYY    ",
+    "  YYcWWWcYY  ",
+    " YcWWXWccbbY ",
+    "YcWWWWcbbbbbY",
+    "YcWWWcbbbtbbY",
+    "YcWWcbbbttubY",
+    "YbcbbbbttvtbY",
+    "YbbbbbttttaY ",
+    " YabbbtttaY  ",
+    "  YEEDEEDY   ",
+    "   YYYYYY    ",
+])
+ITEMS['holoCrop'] = ('top', ['oai'], [('body', 'top', holo_body, {}), ('arm', 'sleeve', holo_arm, {})])
 ITEMS['silverPleat'] = ('skirt', ['bac'], [('body', 'skirt', place('skirt', (24, 74), 'bac'), {})])
 b, a = split_sleeve(place('jacket', (16, 56), 'bac'), 26, 45, 59)
 ITEMS['chromeZip'] = ('top', ['bac'], [('body', 'top', b, {}), ('arm', 'sleeve', a, {})])

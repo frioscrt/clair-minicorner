@@ -174,7 +174,7 @@ export const hat = {
 };
 
 export const dress = {
-  galaGown: item("Firework night ball gown", "super", ["elegant"], ["party", "wedding"], {}, { recolor: ["navy", "plum"], parts: [
+  galaGown: item("Firework night ball gown", "super", ["elegant"], ["party", "wedding"], {}, { drop: 4, recolor: ["navy", "plum"], parts: [
     { mode: "body", group: "dress", grid: { at: [0, 54], mirror: true, rows: [
       "                             P    PP",
       "                              PPPP",

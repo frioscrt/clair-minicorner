@@ -66,7 +66,7 @@ export const hat = {
 };
 
 export const top = {
-  fairyBlouse: item("Leaf collar petal blouse", "rare", ["cute"], ["picnic", "date", "school"], { tuck: true }, { recolor: ["sage", "lime"], parts: [
+  fairyBlouse: item("Leaf collar petal blouse", "rare", ["cute"], ["picnic", "date", "school"], { tuck: true }, { drop: 4, recolor: ["sage", "lime"], parts: [
     { mode: "body", group: "top", grid: { at: [25, 52], mirror: true, rows: [
       "     ZZ",
       "    ZiiZZZ",
@@ -146,7 +146,7 @@ export const skirt = {
 };
 
 export const dress = {
-  fairyTulip: item("Tulip fairy dress", "super", ["cute", "elegant"], ["picnic", "wedding", "party"], {}, { recolor: ["sage", "pink"], parts: [
+  fairyTulip: item("Tulip fairy dress", "super", ["cute", "elegant"], ["picnic", "wedding", "party"], {}, { drop: 5, recolor: ["sage", "pink"], parts: [
     { mode: "body", group: "dress", grid: { at: [16, 53], mirror: true, rows: [
       "            EEE",
       "           zWWEEE",

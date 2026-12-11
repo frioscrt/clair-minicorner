@@ -50,7 +50,7 @@ export const clip = {
 };
 
 export const top = {
-  mermaidShrug: item("Seashell top & sheer shrug", "super", ["cute", "elegant"], ["beach", "party"], {}, { recolor: ["teal", "lav"], parts: [
+  mermaidShrug: item("Seashell top & sheer shrug", "super", ["cute", "elegant"], ["beach", "party"], {}, { drop: 3, recolor: ["teal", "lav"], parts: [
     { mode: "body", group: "top", grid: { at: [27, 54], mirror: true, rows: [
       "  AAAA",
       "AAALLA",
@@ -140,7 +140,7 @@ export const skirt = {
 };
 
 export const dress = {
-  mermaidRuffle: item("Sea foam ruffle dress", "super", ["cute", "elegant"], ["beach", "party", "wedding"], {}, { recolor: ["mint"], parts: [
+  mermaidRuffle: item("Sea foam ruffle dress", "super", ["cute", "elegant"], ["beach", "party", "wedding"], {}, { drop: 4, recolor: ["mint"], parts: [
     { mode: "body", group: "dress", grid: { at: [16, 54], mirror: true, rows: [
       "             KK",
       "            KkCK",
@@ -181,11 +181,19 @@ export const dress = {
       "NTDDDnnnnTNNNnnDbnnn",
       "OTTDDnnnnN   NDDbnnn",
       " ObbbDnnnN    NDbnnn",
-      " ObbTDDnnnNO   Nbnnn",
-      " OKbtDDDDTtKK   NnnN",
-      "  OOOkDDDTTKKK  NNN",
-      "     NkDDDtKKK",
-      "     NNNNNNO KK",
+      " ObbTDDnnnN    Nbnnn",
+      " OKbtDDDDTt     NnnN",
+      "  OOOkDDDTT     NNN",
+      "     NkDDDt   ",
+      "     NNNNNN    ",
+    ] } },
+    // 11/12 Clair: lớp lót sau (ngọc trai) ở gấu giữa hai chân nằm sau chân Lina, không đè lên chân
+    { mode: "body", group: "dressBack", when: "back", grid: { at: [16, 92], mirror: true, rows: [
+      "           O",
+      "           KK",
+      "           KKK",
+      "           KKK",
+      "           O KK",
     ] } },
   ] }),
 };

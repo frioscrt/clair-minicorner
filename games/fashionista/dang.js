@@ -14,6 +14,17 @@ function turnAt(a0, b0, a1, b1) {
 }
 export const onForearm = (pts) => pts.map(turnAt(E0, W0, ARM[1], ARM[2]));      // toạ độ mặc định -> theo tay hiện tại
 export const offForearm = (p) => turnAt(ARM[1], ARM[2], E0, W0)(p);             // ngược lại
+// 11/12: đồ vẽ tay áo bằng đa giác cố định theo tay cũ (ARM_OLD) thì đổi toạ độ sang tay hiện tại (dáng mới, pose, đi):
+// mỗi điểm giữ vị trí dọc theo khúc tay (vai-khuỷu hoặc khuỷu-cổ tay, tính theo tỉ lệ) và khoảng cách ngang so với tay.
+const ARM_OLD = [[28, 54], [22.5, 71], [21, 86]];
+export function onArm(pts) {
+  const seg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); return { t: ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (L * L), d: ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / L }; };
+  const put = (t, d, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); return [a[0] + dx * t + d * dy / L, a[1] + dy * t - d * dx / L]; };
+  return pts.map((p) => {
+    const lo = seg(p, ARM_OLD[1], ARM_OLD[2]), r = lo.t >= 0 ? put(lo.t, lo.d, ARM[1], ARM[2]) : (() => { const u = seg(p, ARM_OLD[0], ARM_OLD[1]); return put(u.t, u.d, ARM[0], ARM[1]); })();
+    return p.length > 2 ? [r[0], r[1], ...p.slice(2)] : r;
+  });
+}
 export const LEG = [[31, 80], [30.6, 104], [30.2, 130]];   // hông -> gối -> mắt cá
 export const both = (m) => union(m, flipX(m));
 export const legPart = (r0, r1, y0 = 0, y1 = H) => clip(both(stroke(mask(), LEG[0], LEG[1], LEG[2], r0, r1)), (x, y) => y >= y0 && y <= y1);
