@@ -14,6 +14,9 @@ LY = dict(top=15, neck=57.5, crotch=93.5, foot=133.5)
 # GREEN_OK (set Starry Holly): vải kẻ xanh rêu xỉn trên tờ (≈ 100,112,96) bị coi là xám người -> chỉ coi là xám khi xanh dương >= xanh lá
 # (người xám luôn ngả lam, vải xanh lá thì g > b). Mặc định tắt, các set cũ cắt y như trước.
 GREEN_OK = False
+# WARM_OK (set Autumn Forest): ô kẻ nâu tím sẫm (≈ 124,85,100) bị coi là "xám nhạt" khi gộp ô -> chỉ coi là xám khi xanh dương >= đỏ - 8
+# (người xám và viền của nó luôn ngả lam). Mặc định tắt.
+WARM_OK = False
 def is_grey(p):
     r, g, b = p[..., 0], p[..., 1], p[..., 2]
     mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
@@ -110,6 +113,7 @@ def cut(a, m, xscale=None):
             mx, mn = px.max(1), px.min(1)
             greyish = (mx - mn < 46) & (mx < 205)
             if GREEN_OK: greyish &= px[:, 2] >= px[:, 1] - 2
+            if WARM_OK: greyish &= px[:, 2] >= px[:, 0] - 8
             if greyish.mean() > 0.5: continue
             px = px[~greyish] if (~greyish).sum() else px
             q = (px // 24) * 24 + 12
