@@ -144,6 +144,8 @@ def write():
             s = max(x1 - x0, y1 - y0) + 5; cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
             crop = f'crop: [{max(0, cx - s // 2)}, {max(0, cy - s // 2)}, {s}, {s}], '
             h = re.sub(r'crop: \[[^\]]*\], ', '', h).replace('...SET, ', '...SET, ' + crop)
+        if k == 'lunarJacket' and 'bellSleeve' not in h:   # 11/12 Clair: tay loe gập vào là vỡ -> dáng đổi tay thì đứng buông tay (lina-hd.js)
+            h = h.replace('...SET, ', '...SET, bellSleeve: true, ')
         if k == 'lunarFan':   # tờ vẽ quạt cầm ở hông (ô Full Look cũng vậy): tay cầm quạt giữ buông ở hông mọi dáng đứng (dáng tay đưa lên mặt thì quạt che mặt)
             h = re.sub(r'hold: \{.*?\] \}, ', '', h).replace('...SET, ', '...SET, hold: { arm: [[28, 54], [26, 67.2], [24.7, 78.9]], hand: [24.7, 83.3] }, ')
         rc = sorted({f for _, _, g, _ in parts for f, _ in g.values()} & {'red', 'pink', 'cream'}, key=['red', 'pink', 'cream'].index)[:2]

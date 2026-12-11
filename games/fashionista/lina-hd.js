@@ -406,6 +406,9 @@ function drawLinaFig(look) {
   // 11/12 Clair chốt: váy tay áo rộng (wideSleeve) không giơ tay lên (tay áo rộng không theo được, trông như lột một bên): đứng tay buông, giữ biểu cảm
   const up = (sp) => sp && sp.arm && sp.arm[2][1] < 70, dr = look && look.dress && item("dress", look.dress.id);
   // 12/12 Clair chọn A: đồ có tay áo dài (áo, váy liền) cũng vậy: tay áo vẽ cho tay buông, giơ lên thì vỡ như rách
+  // 11/12 Clair chọn: áo tay loe rộng (bellSleeve, áo khoác Lunar) gập tay nào cũng vỡ (chống hông ra mảng rối) -> dáng nào đổi tay cũng đứng tay buông, giữ biểu cảm
+  const tp = look && !look.dress && look.top && item("top", look.top.id), moved = (sp) => sp && sp.arm;
+  if (P && tp && tp.bellSleeve && (moved(P.L) || moved(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if (P && ((dr && dr.wideSleeve) || longSleeves(look)) && (up(P.L) || up(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if ((f == null || f === false) && !P && !hold) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };

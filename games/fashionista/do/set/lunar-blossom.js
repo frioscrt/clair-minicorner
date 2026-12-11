@@ -22,7 +22,7 @@ const T = (rarity, styles, themes) => tag(rarity, ["seasonal", ...styles], theme
 const SET = { set: "lunar" };
 
 export const top = {
-  lunarJacket: { name: "Lunar silk jacket", ...SET, tags: T("super", ["cute", "vintage"], ["holiday", "party"]),
+  lunarJacket: { name: "Lunar silk jacket", ...SET, bellSleeve: true, tags: T("super", ["cute", "vintage"], ["holiday", "party"]),
     ...pixelItem({ pal: PAL, key: KEY, recolor: ["red", "pink"], parts: [
     { mode: "body", group: "top", grid: { at: [23, 55], rows: [
       "       MMAA     AAA",
