@@ -224,10 +224,22 @@ gw = big(clean(quant(load('gown-x'), G, (0, 52, 71, 134)), 6), 30)
 gt, gb = span(gw)
 if not RAW: gw = squash(gw, E('GW_TOP', 54), E('GW_HEM', 123))
 gw = big(gw, 30)
-# khe giữa hai chân trong chỗ xẻ trước: lót tím sẫm như tờ (không để lộ nền trắng); chân Lina ở x 28–33 / 38–43 vẫn lộ ra
+# chỗ xẻ trước: tờ xẻ từ dưới ngôi sao, Lina chân to hơn người xám nên lộ nhiều chân (Clair 11/12 "sao lộ chân nhiều dữ z").
+# SLIT=1: khép lại, chỉ xẻ chữ V ngược từ hàng SL_TOP (lưới) xuống gấu, mép viền vàng; trong khe lót tím sẫm ở giữa hai chân.
+SLIT = E('SLIT', 1)
 for y in range(80, E('GW_HEM', 123) + 1):
-    for x in range(34, 38):
-        if (x, y) not in gw and any((xx, y) in gw for xx in range(0, 30)): gw[(x, y)] = ('plum', 1)
+    if not any((xx, y) in gw for xx in range(0, 30)): continue
+    gap = [x for x in range(24, 48) if (x, y) not in gw]
+    if not gap: continue
+    hw = (y - E('SL_TOP', 109)) * E('SL_K', 45) / 100 if SLIT else 99   # nửa bề ngang khe ở hàng y
+    for x in gap:
+        d = abs(x + .5 - 36)
+        if d > hw + 1: gw[(x, y)] = ('plum', 2 if x < 36 else 1)
+        elif d > hw: gw[(x, y)] = ('gold', 3)
+        elif 34 <= x <= 37: gw[(x, y)] = ('plum', 1)
+if SLIT:   # vải vá vào chỗ khép: rắc vài sao nhỏ như thân váy
+    for (x, y) in ((29, 99), (42, 101), (31, 106), (40, 108), (28, 113), (44, 115), (33, 118), (39, 120)):
+        if gw.get((x, y), ('', 0))[0] == 'plum': gw[(x, y)] = ('gold', 4)
 gw = edge(gw)
 b, a = split(gw, E('SL_X', 25), 71 - E('SL_X', 25), E('SL_Y0', 55), E('SL_Y1', 80))
 a = edge({p: v for p, v in a.items() if p[1] <= E('SL_CUT', 72)})
