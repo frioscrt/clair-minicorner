@@ -5,7 +5,7 @@
 //          tuck (không bắt buộc): false = áo mặc ngoài quần váy; không ghi hoặc true = áo nào đóng thùng được thì đóng thùng.
 // Có dress thì bỏ quần/váy; dress không có overTop thì bỏ cả áo. Thứ tự lớp quần áo: xem layerOf.
 import { W, H, mask, ellipse, poly, stroke, flipX, union, canvas, paint, repaint, castShadow, dot, render, XF, ramp } from "./hd.js";
-import { ARM, HAND, LEG, legPart, sym, torsoMask } from "./dang.js";
+import { ARM, HAND, HANDS, LEG, legPart, sym, torsoMask } from "./dang.js";
 import { SLOT, item } from "./kho.js";
 import { drawFace, maleExpr } from "./bieu-cam.js";
 import { hairNpc } from "./do/toc.js";
@@ -337,9 +337,10 @@ export const EXPR_HANDS = {
 EXPR_HANDS.adorable = EXPR_HANDS.touched;
 EXPR_HANDS.embarrassed = EXPR_HANDS.touched;
 let SIDE = {};                                                             // bên đang vẽ (drawRaw đọc shape, front, hand "none")
+const handOf = (sp = {}) => { const arm = sp.arm || ARM0; return Array.isArray(sp.hand) ? sp.hand : sp.arm ? arm[2].map((v, i) => v + (HAND0[i] - ARM0[2][i])) : HAND0; };
 function setSide(sp = {}) {
   SIDE = sp;
-  const arm = sp.arm || ARM0, hand = Array.isArray(sp.hand) ? sp.hand : sp.arm ? arm[2].map((v, i) => v + (HAND0[i] - ARM0[2][i])) : HAND0;
+  const arm = sp.arm || ARM0, hand = handOf(sp);
   for (let i = 0; i < 3; i++) { ARM[i][0] = arm[i][0]; ARM[i][1] = arm[i][1]; }
   HAND[0] = hand[0]; HAND[1] = hand[1];
 }
@@ -405,12 +406,16 @@ function drawLinaFig(look) {
   // 11/12 Clair chốt: váy tay áo rộng (wideSleeve) không giơ tay lên (tay áo rộng không theo được, trông như lột một bên): đứng tay buông, giữ biểu cảm
   const up = (sp) => sp && sp.arm && sp.arm[2][1] < 70, dr = look && look.dress && item("dress", look.dress.id);
   // 12/12 Clair chọn A: đồ có tay áo dài (áo, váy liền) cũng vậy: tay áo vẽ cho tay buông, giơ lên thì vỡ như rách
+  // 11/12 Clair chọn: áo tay loe rộng (bellSleeve, áo khoác Lunar) gập tay nào cũng vỡ (chống hông ra mảng rối) -> dáng nào đổi tay cũng đứng tay buông, giữ biểu cảm
+  const tp = look && !look.dress && look.top && item("top", look.top.id), moved = (sp) => sp && sp.arm;
+  if (P && tp && tp.bellSleeve && (moved(P.L) || moved(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if (P && ((dr && dr.wideSleeve) || longSleeves(look)) && (up(P.L) || up(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if ((f == null || f === false) && !P && !hold) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };
   let Ls = {}, Rs = {}, lo = { ...look };
   if (P) {
     Ls = P.L; Rs = P.R === "L" ? P.L : P.R;
+    if (hold) Rs = { ...Rs, ...hold, front: false };   // 11/12: tay đang cầm món (quạt Lunar) giữ dáng cầm ở mọi dáng chụp, khỏi đưa món lên che mặt
     if (!look.expr) lo.expr = P.expr;
     if (longSkirt(lk)) for (const k of ["L", "R"]) { const s0 = k === "L" ? Ls : Rs; if (s0.lift) { const s1 = { ...s0, lift: Math.min(s0.lift, 3), out: 0 }; if (k === "L") Ls = s1; else Rs = s1; } }
     // 08/12 cảnh mở đầu Chapter 4: dáng tay cảnh phim + bước chân đi bộ (Fubuki ôm hai ly cà phê đi vội)
@@ -438,13 +443,15 @@ function drawLinaFig(look) {
     }
   }
   const half = (sp) => { setSide(sp); return withLegs(sp.lift || 0, sp.out || 0, () => drawRaw(lo)); };
+  // đồ cầm tay vẽ theo đúng tay bên mình ở cả hai lượt vẽ (trước đó lượt vẽ nửa trái lấy tay trái soi gương cho món tay phải: quạt nhảy lên má khi ôm má)
+  HANDS.L = handOf(Ls); HANDS.R = handOf(Rs);
   try {
     const a = half(Ls);
     if (Rs === Ls) return a;
     const b = half(Rs);
     for (let y = 0; y < H; y++) for (let x = 36; x < W; x++) { const i = (y * W + x) * 4; a[i] = b[i]; a[i + 1] = b[i + 1]; a[i + 2] = b[i + 2]; a[i + 3] = b[i + 3]; }
     return a;
-  } finally { setSide({}); FACE_DX = 0; }
+  } finally { setSide({}); FACE_DX = 0; HANDS.L = HANDS.R = null; }
 }
 
 // biến đổi tỉ lệ: kH = độ to của đầu, kBy = độ dài thân, kBx = độ bè thân. Chân luôn chạm y=140.
