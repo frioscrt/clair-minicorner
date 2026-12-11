@@ -30,7 +30,7 @@ const px = (def) => pixelItem({ pal: PAL, key: KEY, ...def });
 
 export const PX77 = {
   holoCrop: px({ recolor: ["oai"], parts: [   // ô top
-    { mode: "body", group: "top", grid: { at: [28, 56], rows: [
+    { mode: "body", group: "top", grid: { at: [28, 59], rows: [
       "YYYY        YYYY",
       "YWVY        YtuY",
       "YVWVYYYYYYYYttuY",
@@ -46,7 +46,7 @@ export const PX77 = {
       "YDDCDDDCDDDCDDDY",
       "YYYYYYYYYYYYYYYY",
     ] } },
-    { mode: "arm", group: "sleeve", grid: { at: [17, 55], rows: [
+    { mode: "arm", group: "sleeve", grid: { at: [17, 58], rows: [
       "    YYYYY",
       "  YYcWWWcYY",
       " YcWWXWccbbY",

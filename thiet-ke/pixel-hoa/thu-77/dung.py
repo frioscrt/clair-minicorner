@@ -84,7 +84,7 @@ def drawn(at, rows):
     x0, y0 = at
     return {(x0 + x, y0 + y): HAND_KEY[ch] for y, r in enumerate(rows) for x, ch in enumerate(r) if ch != ' '}
 load('top')  # giữ bảng màu như cũ
-holo_body = drawn((28, 56), [
+holo_body = drawn((28, 59), [
     "YYYY        YYYY",
     "YWVY        YtuY",
     "YVWVYYYYYYYYttuY",
@@ -100,7 +100,7 @@ holo_body = drawn((28, 56), [
     "YDDCDDDCDDDCDDDY",
     "YYYYYYYYYYYYYYYY",
 ])
-holo_arm = drawn((17, 55), [
+holo_arm = drawn((17, 58), [
     "    YYYYY    ",
     "  YYcWWWcYY  ",
     " YcWWXWccbbY ",
