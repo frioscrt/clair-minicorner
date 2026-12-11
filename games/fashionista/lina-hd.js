@@ -411,6 +411,7 @@ function drawLinaFig(look) {
   let Ls = {}, Rs = {}, lo = { ...look };
   if (P) {
     Ls = P.L; Rs = P.R === "L" ? P.L : P.R;
+    if (hold) Rs = { ...Rs, ...hold, front: false };   // 11/12: tay đang cầm món (quạt Lunar) giữ dáng cầm ở mọi dáng chụp, khỏi đưa món lên che mặt
     if (!look.expr) lo.expr = P.expr;
     if (longSkirt(lk)) for (const k of ["L", "R"]) { const s0 = k === "L" ? Ls : Rs; if (s0.lift) { const s1 = { ...s0, lift: Math.min(s0.lift, 3), out: 0 }; if (k === "L") Ls = s1; else Rs = s1; } }
     // 08/12 cảnh mở đầu Chapter 4: dáng tay cảnh phim + bước chân đi bộ (Fubuki ôm hai ly cà phê đi vội)
