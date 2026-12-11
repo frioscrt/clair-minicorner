@@ -49,6 +49,17 @@ Kết quả thử ở `thu-fairy-garden/`.
 
 - 11/12 · Tờ 77 (13 món thường Virtual + Gothic): lấy **ô món rời** (ảnh sạch hơn ô mặc), `don.py --vat W --cao H` với W × H là cỡ món đo trên Lina (ô món rời vẽ bè hơn lúc mặc nên ép lại đúng khung), ép màu `--vien`. Đặt lên Lina + viền một họ màu cho cả món + tách tay áo (nắn từng hàng theo tâm tay Lina) + nâng sắc đồ đen (ramp của than ra gần đen thuần) ở `thu-77/dung.py`; bảng cắt + cỡ ở đầu file đó. Ảnh so: `thu-77/1-so-voi-to-77.png`, `2-cac-dang.png`. Thử cắt từ ô mặc (ma-nơ-canh cỡ Lina, 3,4 điểm tờ = 1 điểm game) thì nhoè + lẫn da ma-nơ-canh, bỏ.
 
+## Luật giữ chiều cao Lina (Clair chốt 11/12, set Midnight Candy)
+
+Áp cho **mọi set vẽ lại và mọi món thiết kế mới** từ tờ ChatGPT. Ma-nơ-canh khớp người Lina từng điểm và máy cắt đặt đồ đúng như tờ, nhưng ChatGPT hay vẽ váy dài, giày cao tới mắt cá; Lina tóc dài phủ tới hông nên mặc vào trông lùn. Clair muốn Lina luôn đúng chiều cao như cũ:
+
+1. Cắt thẳng từ tờ như thường (không vẽ tay thay).
+2. Trước khi gửi Clair, đo mép trên áo/đầm, gấu váy, mép trên giày, đế giày của món mới; so với **món cũ cùng mã** (vẽ lại set) hoặc **món cũ cùng loại** (món mới). Lệch thì nén/dời điểm ảnh đã cắt cho bằng.
+3. Mốc của bản cũ (set Candy): đầm/yếm 58–97, chân váy ngắn gấu ≈100, giày đế bục 130–139 (đế thò dưới gót 133, giày game luôn thò dưới gót), túi đeo ngang hông (≈76–95).
+4. Gửi kèm ảnh cũ | mới có vạch ngang ở các mốc trên (`thu-candy-2/6-chieu-cao-cu-moi.png`).
+
+Cách làm mẫu: `thu-candy-2/dung.py` (`SHORT`, `SOLE`, `squash`, `RAW=1` để xem bản cắt thẳng).
+
 ## Luật căn đồ lên Lina (Clair dặn 08/12, sau set Virtual Realm)
 
 Bước 4–5 đọc mục này trước khi đặt `at`, để khỏi phải chỉnh nhiều vòng. Mốc trên khung 72 × 144 (Lina đứng thẳng):
