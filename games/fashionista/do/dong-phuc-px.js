@@ -18,6 +18,26 @@ const px = (def) => pixelItem({ pal: PAL, key: KEY, ...def });
 
 export const PX = {
   sailor: px({ recolor: ["kem", "navy", "do"], parts: [
+    // 12/12 sườn áo dưới nách: đứng yên thì tay áo che hết; chống hông, tay đưa ra ngoài thì lộ sườn áo thay vì lộ tóc sau lưng
+    { mode: "body", group: "top", grid: { at: [25, 63], mirror: true, rows: [
+      "acdd",
+      "acdd",
+      "acdd",
+      "acdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "abdd",
+      "aacc",
+    ] } },
     { mode: "body", group: "top", grid: { at: [25, 59], mirror: true, rows: [
       "   gggggg",
       "  ghjjjjig",
@@ -47,10 +67,12 @@ export const PX = {
       "    aaaaaab",
       "     aaaaaa",
     ] } },
-    { mode: "arm", grid: { at: [17, 62], rows: [
-      "       agjkk",
-      "       acgik",
-      "       adegh",
+    // 12/12 vai tay áo phủ kín dưới vạt cổ áo (cổ áo vẽ đè ở phần cuối), để tay đưa ra thì không lòi tay trần ở vai
+    { mode: "arm", grid: { at: [17, 61], rows: [
+      "        ddddd",
+      "       adddddd",
+      "       acdddd",
+      "       adeddd",
       "      abdddb",
       "      acdddc",
       "      addddd",
@@ -77,6 +99,16 @@ export const PX = {
       "ghjikkkjig",
       " gggggggha",
       "    hhggg",
+    ] } },
+    // 12/12 cổ áo + vạt cổ áo trùm vai vẽ sau tay áo, đứng yên tại chỗ (không theo tay): chống hông thì cổ áo vẫn nằm trên vai.
+    // nhóm "sleeve" để lúc tạo dáng (tay vẽ lại lên trên cùng) cổ áo cũng được vẽ lại, đè lên vai tay áo
+    { mode: "body", group: "sleeve", grid: { at: [25, 59], mirror: true, rows: [
+      "   gggggg",
+      "  ghjjjjig",
+      "ggkijjjjjg",
+      "gjkkjjjjjg",
+      " gikkjjjjg",
+      "  ghjkkjjig",
     ] } },
     ] }),
   pleated: px({ recolor: ["navy"], parts: [
