@@ -159,7 +159,7 @@ export const earrings = {
       gemM(cv, star(mask(), x, 43, 2.3, 1), c, x, 43);
     });
   } },
-  crossE: { name: "Cross earrings", colors: ["#ffd36b"], tags: tag("common", ["street", "vintage"], ["concert", "halloween"]), draw(cv, [c]) {
+  crossE: { name: "Cross earrings", colors: ["#ffd36b"], tags: tag("common", ["street", "vintage", "gothic"], ["concert", "halloween"]), draw(cv, [c]) {
     each((x) => {
       bead(cv, x, 38.6, 0.8, c);
       gemM(cv, cross(mask(), x, 42.6, 0.95), c, x, 42.4);
@@ -209,7 +209,7 @@ export const earrings = {
 };
 
 export const necklace = {
-  chokerPlain: { name: "Plain choker", colors: ["#2a2430"], tags: tag("common", ["street", "y2k", "casual"], ["concert", "party"]), draw(cv, [c]) {
+  chokerPlain: { name: "Plain choker", colors: ["#2a2430"], tags: tag("common", ["street", "y2k", "casual", "gothic"], ["concert", "party"]), draw(cv, [c]) {
     paint(cv, stroke(mask(), [32.4, 48.4], [36, 50.2], [39.6, 48.4], 1.15, 1.15), c, { R: 1, group: "choker", lines: [[34, 48, 4], [35, 48, 4]] });
   } },
   chokerCharm: { name: "Charm choker", colors: ["#b8324a", "#ffd36b"], tags: tag("common", ["cute", "y2k"], ["date", "party"]), draw(cv, [c, c2]) {
@@ -258,7 +258,7 @@ export const necklace = {
     chain(cv, NECK(58.6, 5.4), c, 0.4);
     gemM(cv, diamond(mask(), 36, 60.4, 1.1, 1.5), c, 36, 60.4);
   } },
-  rosary: { name: "Rosary necklace", colors: ["#7a3a4a", "#ffd36b"], tags: tag("rare", ["vintage", "street"], ["halloween", "concert"]), draw(cv, [c, c2]) {
+  rosary: { name: "Rosary necklace", colors: ["#7a3a4a", "#ffd36b"], tags: tag("rare", ["vintage", "street", "gothic"], ["halloween", "concert"]), draw(cv, [c, c2]) {
     beadsAlong(cv, NECK(56, 5), c, 11, 0.55, 0.02, 0.98);
     ink(cv, stroke(mask(), [36, 56.4], [36, 57.2], [36, 58], 0.35, 0.35), c2, 3);
     gemM(cv, cross(mask(), 36, 60.2, 1), c2, 36, 60);
@@ -634,7 +634,7 @@ export const other = {
       const cuffs = union(ellipse(mask(), 21, 86.6, 4, 1.6), RH(ellipse(mask(), 21, 86.6, 4, 1.6)));
       paint(cv, cuffs, c, { R: 1, group: "gloveC", lines: [[18, 86, 2], [20, 87, 2], [22, 87, 2], [24, 86, 2], [47, 86, 2], [49, 87, 2], [51, 87, 2], [53, 86, 2]] });
     } },
-  glovesLong: { name: "Long gloves", colors: ["#3a2a2e"], tags: tag("rare", ["elegant", "vintage"], ["party", "wedding", "halloween"]),
+  glovesLong: { name: "Long gloves", colors: ["#3a2a2e"], tags: tag("rare", ["elegant", "vintage", "gothic"], ["party", "wedding", "halloween"]),
     draw(cv, [c]) { paint(cv, foreArm(0.4, 2.9), c, { R: 2.5, group: "gloveA" }); },
     onHand(cv, [c]) { paint(cv, handM(0.3), c, { R: 2, group: "gloveA" }); } },
   fan: { name: "Folding fan", colors: ["#f490a8", "#c8283a"], tags: tag("rare", ["elegant", "vintage", "fantasy"], ["party", "holiday", "wedding"]),
@@ -655,7 +655,7 @@ export const other = {
 };
 
 export const back = {
-  cape: { name: "Cape", colors: ["#33416e", "#f2a8b8"], tags: tag("rare", ["fantasy", "elegant", "vintage"], ["halloween", "party", "winter"]),
+  cape: { name: "Cape", colors: ["#33416e", "#f2a8b8"], tags: tag("rare", ["fantasy", "elegant", "vintage", "gothic"], ["halloween", "party", "winter"]),
     back(cv, [c]) {
       // áo choàng ngắn tới hông
       const m = poly(mask(), [[25, 49], [47, 49], [55, 62], [59, 84], [13, 84], [17, 62]]);

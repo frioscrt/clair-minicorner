@@ -4,6 +4,7 @@ export const RARITY = { common: "Common", rare: "Rare", super: "Super rare" };
 export const STYLES = {
   casual: "Casual", cute: "Cute", vintage: "Vintage", y2k: "Y2K", office: "Office", boho: "Boho",
   elegant: "Elegant", sporty: "Sporty", street: "Street", fantasy: "Fantasy", seasonal: "Seasonal",
+  gothic: "Gothic", virtual: "Virtual",   // 11/12 (Clair chọn B): hộp quà Rozalium / Wavekat, chưa vào xu hướng ngày / tiệm (đợi phiên 2 vẽ đồ virtual)
 };
 export const THEMES = {
   date: "Date", interview: "Interview", beach: "Beach day", party: "Party", school: "School", picnic: "Picnic",

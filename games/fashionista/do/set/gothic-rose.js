@@ -29,7 +29,7 @@ const ALT = {
   rose: ["#7a1c48", "#b02c64", "#dc4c86", "#f070a2", "#ff9cc0", "#ffd6e6"],
 };
 const ALT_COLS = (p) => Object.assign([], { alt: !!p });
-const T = (rarity, styles, themes) => tag(rarity, ["fantasy", "vintage", ...styles], themes);
+const T = (rarity, styles, themes) => tag(rarity, ["fantasy", "vintage", ...styles, "gothic"], themes);
 const SET = { set: "gothic" };
 const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, alt: ALT, key: KEY, ...def }) });
 
@@ -65,7 +65,7 @@ const grDeco = pixelItem({ pal: PAL, alt: ALT, key: KEY, parts: [
 ] });
 export const hair = {
   // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: bạc), không theo màu tóc Lina, không nhuộm ở Lumi Curl
-  grWaves: { name: "Gothic rose waves", ...SET, hairColor: "#c9cdd8", hairAlt: "#f2d6a8", tags: tag("super", ["fantasy", "elegant", "vintage"], ["party", "halloween"]),
+  grWaves: { name: "Gothic rose waves", ...SET, hairColor: "#c9cdd8", hairAlt: "#f2d6a8", tags: tag("super", ["fantasy", "elegant", "vintage", "gothic"], ["party", "halloween"]),
     ties: HAIR.wavyLong.ties, back: HAIR.wavyLong.back, front: wavyFront(GR_BANGS), deco: (cv, p) => grDeco.draw(cv, ALT_COLS(p)) },
 };
 
