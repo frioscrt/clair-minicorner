@@ -74,6 +74,7 @@ Nguồn: Clair đưa 5 đề xuất của ChatGPT, Claude đánh giá (trang htt
 
 ## Bàn giao gần nhất
 
+- 11/12/2026: hai nhánh dáng Lina (phiên 1, phiên 2) đã gộp vào main (PR #262, #263). Ảnh Lina mặc 12 set để soát: `thiet-ke/dang-lina-chinh/lina-mac-set-1..3.png`; lỗi tay áo ở dáng chống hông ghi bên `games/fashionista/VIEC-TREO.md`.
 - 11/12/2026 (dáng Lina, phiên 2): xong tay áo 4 váy tay rộng + lỗi lòi vai ở váy liền (`truoc-sau-5.png`), tay áo điểm ảnh liền vai + hạ 12 món mặc cao (`truoc-sau-6.png`), chờ Clair duyệt. Còn soát áo có tay điểm ảnh, tất/giày/túi/vòng tay/đồ cầm tay/cánh/tạp dề Mira/Your Idol rồi gộp.
 - 11/12/2026 (dáng Lina): Clair duyệt dáng mới (hông nhẹ kiểu B, tay buông thẳng, thon, có viền) trên nhánh `claude/elegant-hawking-odfpjf`, chưa gộp. Phiên sau: sửa hanfu, soát tất/giày/túi/vòng tay/đồ cầm tay/cánh/tạp dề Mira/Your Idol và các dáng bằng `do/set/cong-cu/chk.mjs`, rồi gộp. Chi tiết ở mục Đang treo.
 - 07/12/2026 (icon): làm xong icon + manifest cho 6 game từ hình có sẵn, công cụ tạo lại ở `thiet-ke/icon-game/tao-icon.mjs`. Kiểm bằng Chromium giả lập Pixel 7 (có cửa sổ, qua xvfb): 6 game hiện lời mời cài, trang chính báo không có manifest. Chưa thử trên máy thật. Clair đã chốt hình (A/B/A/B/C/B).
