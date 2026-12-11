@@ -7,7 +7,7 @@
 // Màu: mỗi họ màu có 6 sắc tự chọn tay (0 viền · 1 bóng đậm · 2 bóng · 3 gốc · 4 sáng · 5 lóa), giống ramp() của hd.js,
 // nên bóng dưới cằm, viền giáp đồ khác vẫn chạy như đồ cũ. Người chơi đổi màu (ô colors) thì họ màu đó tính lại bằng ramp().
 import { W, H, XF, ramp, mask } from "../hd.js";
-import { ARM, HAND, HANDS } from "../dang.js";
+import { ARM, ARM_BEND, HAND, HANDS } from "../dang.js";
 
 // dáng Lina gốc, giống setStyle(1.17, 0.9, 0.98) trong lina-hd.js
 const kH = 1.17, kBy = 0.9, kBx = 0.98, CHIN = 140 - 93.5 * kBy;
@@ -41,19 +41,24 @@ function parse(grids, key) {
 }
 
 // điểm (x, y) toạ độ gốc -> vị trí trên xương tay (đoạn, t, lệch vuông góc), rồi dựng lại trên xương khác
-function onBone(p, bone) {
+function onBone(p, bone, fore) {
   // chỉ nhận đoạn mà điểm chiếu vuông góc rơi vào (đầu vai, đầu cổ tay để hở); vùng ngoài khuỷu khi tay gập thì bỏ,
   // để tay áo không phình cục ở khuỷu
   let best = null;
-  for (let s = 0; s < 2; s++) {
+  // fore (11/12, găng dài Snow Princess): chỉ xét cẳng tay, t trong [-0.5, 1.1] (găng dài trùm qua khuỷu). Tay gập (ôm má, nhấc gót) cẳng tay chồng lên bắp tay,
+  // điểm cẳng tay hay bị gán nhầm sang bắp tay -> món chỉ phủ cẳng tay (găng) lệch về khuỷu
+  for (let s = fore ? 1 : 0; s < 2; s++) {
     const a = bone[s], b = bone[s + 1], vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy, L = Math.sqrt(L2);
     const t = ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L2;
-    if (s === 0 ? t > 1 : t < 0) continue;
+    if (fore ? (t < -0.5 || t > 1.1) : (s === 0 ? t > 1 : t < 0)) continue;
     const off = ((p[0] - a[0]) * -vy + (p[1] - a[1]) * vx) / L;
     if (!best || Math.abs(off) < Math.abs(best.off)) best = { s, t, off, d2: off * off };
   }
   return best || { d2: 1e9 };
 }
+// tay vẽ bằng đường cong Bézier qua điểm kéo ARM[1] (trừ dáng bend): khuỷu thật nằm giữa đường cong. Món chỉ phủ cẳng tay (fore) bám theo khuỷu thật,
+// không thì tay gập mạnh (ôm má, nhấc gót, chạy) găng rơi xuống dưới khuỷu, chỗ không có tay
+const realArm = () => ARM_BEND.on ? ARM : [ARM[0], [0, 1].map((k) => .25 * ARM[0][k] + .5 * ARM[1][k] + .25 * ARM[2][k]), ARM[2]];
 function fromBone({ s, t, off }, bone) {
   const a = bone[s], b = bone[s + 1], vx = b[0] - a[0], vy = b[1] - a[1], L = Math.hypot(vx, vy);
   return [a[0] + vx * t + (-vy / L) * off, a[1] + vy * t + (vx / L) * off];
@@ -99,7 +104,7 @@ export function pixelItem(def) {
       for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
         let [x, y] = XF.inv(X + 0.5, Y + 0.5); if (x < -50) continue;
         const right = x > 36; if (right) x = 72 - x;
-        const b = onBone([x, y], ARM); if (b.d2 > 81) continue;
+        const b = onBone([x, y], p.fore ? realArm() : ARM, p.fore); if (b.d2 > 81) continue;
         const [ox, oy] = fromBone(b, ARM0), [rx, ry] = fromBone(b, REST), w = b.s === 0 ? smooth(b.t) : 1;
         const [X0, Y1] = LINA(rx + (ox - rx) * w, ry + (oy - ry) * w), Y0 = Y1 - drop;
         const fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));          // tay phải đã soi gương sang trái ở trên

@@ -239,9 +239,26 @@ HAND = [
 KM = {'A': ('ice', 0), 'a': ('ice', 1), 's': ('ice', 2), 'S': ('ice', 3), 'i': ('ice', 4), 'I': ('ice', 5), 'd': ('gem', 2)}
 hL = {(17 + x, 88 + y): KM[c] for y, r in enumerate(HAND) for x, c in enumerate(r) if c != ' '}
 hR = {(46 + 8 - x, 88 + y): KM[c] for y, r in enumerate(HAND) for x, c in enumerate(r) if c != ' '}
+# 11/12 Clair: cắt thẳng từ tờ thì gập tay (chống hông, giơ tay, chạm má) găng lệch khỏi tay, vệt xanh dính lên má.
+# pixel.js đọc phần "arm" dọc tay CŨ (ARM0) -> vẽ găng thẳng trong khung ARM0: ống găng ôm cẳng tay, viền lông ở khuỷu, màu lấy theo tờ.
+def glove_arm(hw=E('GL_HW', 30) / 10, cuff=E("GL_CUFF", -22) / 100):
+    g = {}
+    for gy in range(60, 100):
+        for gx in range(5, 36):
+            p = unlina(gx + .5, gy + .5); a_, b_ = ARM0[1], ARM0[2]; vx, vy = b_[0] - a_[0], b_[1] - a_[1]; L = (vx * vx + vy * vy) ** .5
+            t = ((p[0] - a_[0]) * vx + (p[1] - a_[1]) * vy) / L ** 2; off = ((p[0] - a_[0]) * -vy + (p[1] - a_[1]) * vx) / L
+            if t < -E("GL_T0", 40) / 100 or t > E("GL_T1", 108) / 100: continue    # chỉ cẳng tay (part fore: pixel.js chỉ đọc theo cẳng tay)
+            fur = t < cuff
+            w = hw + (.7 if fur else 0)
+            if abs(off) > w: continue
+            edge_ = abs(off) > w - 1
+            if fur: g[(gx, gy)] = ('fur', 0 if edge_ else (4 if off < 0 else 2))
+            else: g[(gx, gy)] = ('ice', 0 if edge_ else (4 if off < -.8 else 3 if off < .8 else 2))
+    return g
+if E('GRAW', 0) == 0: gl = glove_arm()
 if E('GHAND', 0): put('snowGloves', ('arm', None, gl if E('GARMRAW', 0) else to_old_arm(gl), {}),
     ('hand', 'mitL', hL, {'when': 'onHand', 'side': 'L'}), ('hand', 'mitR', hR, {'when': 'onHand', 'side': 'R'}))
-else: put('snowGloves', ('arm', None, gl if E('GARMRAW', 0) else to_old_arm(gl), {}))
+else: put('snowGloves', ('arm', None, gl if (E('GARMRAW', 0) or E('GRAW', 0) == 0) else to_old_arm(gl), {'fore': True, 'when': 'onHand'} if E('GRAW', 0) == 0 else {}))
 
 # vệt trắng khe giữa hai chân trên tờ dính vào tất / bốt -> bỏ cột 34–37 trước khi cắt
 for _n in ('socks', 'boots'):
