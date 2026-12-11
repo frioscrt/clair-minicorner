@@ -161,8 +161,22 @@ def shorten(g):
     if not SHORT: return g
     ys = [y for _, y in g]; return squash(g, min(ys), max(ys) - SHORT)
 ITEMS['candyTutu'] = [('body', 'skirt', edge(shorten(clean(quant(load('tutu'), ['plum', 'orange', 'lav', 'lemon'], (0, 68, 71, 110)), 6))), {})]
-ITEMS['candyPinafore'] = [('body', 'dress', edge(shorten(clean(quant(load('pinafore'), ['orange', 'cream', 'plum', 'lemon'], (0, 50, 71, 110)), 6))), {})]
-ITEMS['candyStripes'] = [('body', 'socks', edge(clean(quant(load('socks'), ['lav', 'plum'], (0, 95, 71, 143)), 6)), {})]
+# 11/12 Clair: yếm mặc cao (mép trên hàng 55, bản cũ 58) -> nén yếm về hàng 58–97 như bản cũ (gấu giữ chỗ cũ, chân không ngắn lại)
+pf = clean(quant(load('pinafore'), ['orange', 'cream', 'plum', 'lemon'], (0, 50, 71, 110)), 6)
+ITEMS['candyPinafore'] = [('body', 'dress', edge(squash(pf, 58, max(y for _, y in pf) - SHORT)), {})]
+def fill_holes(g):
+    # lỗ thủng giữa món (đốm sáng trên tờ bị coi là nền): điểm trống một ô mà trái + phải cùng hàng đều có món -> lấy màu hàng đó
+    from collections import Counter
+    o = dict(g)
+    for (x, y) in list(g):
+        for dx in (1,):
+            q = (x + dx, y)
+            if q in g or q in o or 33 <= q[0] <= 38: continue   # khe giữa hai chân thì để trống
+            if (x + 2, y) in g:
+                row = Counter(v for (xx, yy), v in g.items() if yy == y and v[1] > 0)
+                if row: o[q] = row.most_common(1)[0][0]
+    return o
+ITEMS['candyStripes'] = [('body', 'socks', edge(fill_holes(clean(quant(load('socks'), ['lav', 'plum'], (0, 95, 71, 143)), 6))), {})]
 # giày đế bục: cắt thẳng thì đáy đế ở hàng 130, cao hơn gót Lina (133) -> chân hụt, Lina trông lùn. Đế bục phải thò dưới gót như bản cũ (đáy 139):
 # dời giày xuống cho đáy đế ở hàng SOLE
 SOLE = int(os.environ.get('SOLE', 139))
