@@ -430,9 +430,9 @@ function styleOf(kH, kT, kx, kL = kT, bulge = () => 1) {
     inv: (X, Y) => { const y = iy(Y), k = kx(y), c = bulge(y), D = Math.abs(X - 36), E = BODY_R * k; return [36 + Math.sign(X - 36) * (D < E * c ? D / c : D - E * (c - 1)) / k, y]; },
   };
 }
-// 11/12 dáng búp bê (Clair chọn cột C, tờ thiet-ke/dang-lina-chinh/to-chinh-dang.jpg): eo giữ, hông và đùi nở ra, bắp chân đầy hơn.
+// 11/12 dáng búp bê nhẹ (Clair chọn cột C rồi đổi sang B vì hông C to quá; tờ thiet-ke/dang-lina-chinh/to-chinh-dang.jpg): eo giữ, hông và đùi nở ra, bắp chân đầy hơn.
 // CURVE = [hàng y toạ độ gốc, hệ số phình của thân]; giữa hai mốc nội suy thẳng. Đồ vẽ qua XF (cả đồ điểm ảnh) tự theo.
-const CURVE = [[54, 1], [60, 1], [67, 1.06], [76, 1.24], [84, 1.3], [94, 1.24], [106, 1.14], [124, 1.1], [140, 1.04]];
+const CURVE = [[54, 1], [60, 1], [67, 1.03], [76, 1.1], [84, 1.14], [94, 1.11], [106, 1.07], [124, 1.05], [140, 1.02]];
 const curve = (y) => { if (y <= CURVE[0][0]) return 1; for (let k = 1; k < CURVE.length; k++) { const [y1, v1] = CURVE[k], [y0, v0] = CURVE[k - 1]; if (y <= y1) return v0 + (v1 - v0) * ((y - y0) / (y1 - y0)); } return CURVE[CURVE.length - 1][1]; };
 const femX = (kH, kBx) => (y) => (y < 44 ? kH : y > 54 ? kBx : kH + (kBx - kH) * ((y - 44) / 10));
 export function setStyle(kH, kBy, kBx) { const { fwd, inv } = styleOf(kH, kBy, femX(kH, kBx), kBy, curve); Object.assign(XF, { fwd, inv }); }
