@@ -266,7 +266,7 @@ export const socks = {
 export const shoes = {
   candyPlatform: { name: "Bat buckle platforms", ...SET, tags: T("rare", ["cute", "street"], ["halloween", "party", "concert"]),
     ...pixelItem({ pal: PAL, key: KEY, recolor: ["lav"], parts: [
-    { mode: "body", group: "shoes", grid: { at: [23, 118], rows: [
+    { mode: "body", group: "shoes", grid: { at: [23, 126], rows: [
       "  GS G  GSSGG   SG    SS",
       " GWWSSeSSWWWG  SWWeSeGWWS",
       "  SWVTWWTVWUG GWWWTWWTUWS",

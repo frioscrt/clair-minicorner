@@ -156,10 +156,19 @@ ITEMS['candyBat'] = [('body', 'headband', {**band, **hb}, {})]
 bl = edge(clean(quant(load('blouse'), ['lav', 'orange', 'cream', 'plum', 'lemon'], (0, 50, 71, 90)), 6))
 b, a = split(bl, 29, 42, 61)
 ITEMS['candyBlouse'] = [('body', 'top', b, {}), ('arm', None, to_old_arm(a), {})]
-ITEMS['candyTutu'] = [('body', 'skirt', edge(clean(quant(load('tutu'), ['plum', 'orange', 'lav', 'lemon'], (0, 68, 71, 110)), 6)), {})]
-ITEMS['candyPinafore'] = [('body', 'dress', edge(clean(quant(load('pinafore'), ['orange', 'cream', 'plum', 'lemon'], (0, 50, 71, 110)), 6)), {})]
+SHORT = int(os.environ.get('SHORT', 0))   # rút ngắn chân váy / yếm SHORT hàng (nén dọc, giữ eo)
+def shorten(g):
+    if not SHORT: return g
+    ys = [y for _, y in g]; return squash(g, min(ys), max(ys) - SHORT)
+ITEMS['candyTutu'] = [('body', 'skirt', edge(shorten(clean(quant(load('tutu'), ['plum', 'orange', 'lav', 'lemon'], (0, 68, 71, 110)), 6))), {})]
+ITEMS['candyPinafore'] = [('body', 'dress', edge(shorten(clean(quant(load('pinafore'), ['orange', 'cream', 'plum', 'lemon'], (0, 50, 71, 110)), 6))), {})]
 ITEMS['candyStripes'] = [('body', 'socks', edge(clean(quant(load('socks'), ['lav', 'plum'], (0, 95, 71, 143)), 6)), {})]
-ITEMS['candyPlatform'] = [('body', 'shoes', edge(clean(quant(load('plat'), ['plum', 'lav', 'lemon', 'pink'], (0, 112, 71, 143)), 6)), {})]
+# giày đế bục: cắt thẳng thì đáy đế ở hàng 130, cao hơn gót Lina (133) -> chân hụt, Lina trông lùn. Đế bục phải thò dưới gót như bản cũ (đáy 139):
+# dời giày xuống cho đáy đế ở hàng SOLE
+SOLE = int(os.environ.get('SOLE', 137))
+pl = edge(clean(quant(load('plat'), ['plum', 'lav', 'lemon', 'pink'], (0, 112, 71, 143)), 6))
+pl = shift(pl, 0, SOLE - max(y for _, y in pl))
+ITEMS['candyPlatform'] = [('body', 'shoes', pl, {})]
 # khăn choàng: phần vai giữ ở thân, bèo cổ tay (dưới hàng 70, cột <= 29) tách sang tay
 cp = edge(clean(quant(load('cape'), ['lav', 'cream', 'lemon'], (0, 50, 71, 95)), 8))
 b, a = split(cp, 29, 42, 72)
