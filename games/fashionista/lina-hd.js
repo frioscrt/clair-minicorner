@@ -31,7 +31,8 @@ function body(cv, skin) {
 }
 function hands(cv, skin) {
   if (SIDE.hand === "none") return;                                         // tay giấu sau lưng
-  const [hx, hy] = HAND, h = ellipse(mask(), hx, hy, 3.3, 3.8), fs = [];
+  const [hx, hy] = HAND, rest = !SIDE.arm && !SIDE.shape;                    // tay buông thường: bàn tay thon, nhỏ hơn chút (11/12)
+  const h = ellipse(mask(), hx, hy, rest ? 2.6 : 3.3, rest ? 3.4 : 3.8), fs = [];
   const finger = (pts, r0, r1) => fs.push(stroke(mask(), pts[0], pts[1], pts[2], r0, r1));
   if (SIDE.shape === "open") {                                              // xoè tay vẫy: bốn ngón tách nhau và ngón cái
     for (const dx of [-2.5, -0.85, 0.85, 2.5]) finger([[hx + dx * 0.8, hy - 1.5], [hx + dx * 1.05, hy - 4.5], [hx + dx * 1.3, hy - 7.4 + Math.abs(dx) * 0.5]], 0.95, 0.8);
