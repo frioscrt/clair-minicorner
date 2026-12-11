@@ -62,6 +62,14 @@ def measure(a, bg, grey):
     hw, hl, hr = best
     cx = (hl + hr) / 2
     foot = ys.max()
+    # 11/12 (set Candy): hàng ô dưới, mép trên khung tên món lọt vào khung cắt và bị tính là chân (đáy chân sai 5–7 điểm tờ, đồ dưới háng
+    # bị đẩy lên ~2 điểm game, giày hụt khỏi gót). Bỏ dải hàng ở đáy khung cắt nếu tách khỏi người bằng hàng trống.
+    c = fig.sum(1); y = fig.shape[0] - 1
+    if c[y] > 0:
+        while y > 0 and c[y] > 0: y -= 1
+        if c[y] == 0:
+            while y > 0 and c[y] == 0: y -= 1
+            foot = y
     # cổ: hàng hẹp nhất của khối giữa dưới đầu (trong vùng 0.33–0.42 chiều cao)
     Hh = foot - top
     # cổ: cổ áo hay che nên không đo, lấy theo tỉ lệ người xám ô trần (tờ Lunar ô khuyên tai: 0.359)
