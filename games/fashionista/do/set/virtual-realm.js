@@ -30,7 +30,7 @@ const ALT = {
   hongnhat: ["#731729", "#e9113d", "#ff445d", "#ff959c", "#ffa8aa", "#f7c4c4"],
 };
 const ALT_COLS = (p) => Object.assign([], { alt: !!p });
-const T = (rarity, styles, themes) => tag(rarity, ["y2k", "fantasy", ...styles], themes);
+const T = (rarity, styles, themes) => tag(rarity, ["y2k", "fantasy", ...styles, "virtual"], themes);
 const SET = { set: "virtual" };
 const item = (name, rarity, styles, themes, extra, def) => ({ name, ...SET, ...extra, tags: T(rarity, styles, themes), ...pixelItem({ pal: PAL, alt: ALT, key: KEY, ...def }) });
 
@@ -172,7 +172,7 @@ function streaks(cv, p) {
 }
 export const hair = {
   // tóc Limited luôn vẽ màu riêng của set (Clair 10/12: tím bạch kim), không theo màu tóc Lina, không nhuộm ở Lumi Curl
-  vrTwin: { name: "Virtual twin waves", ...SET, hairColor: "#d8c8f6", hairAlt: "#26222a", tags: tag("super", ["cute", "y2k", "fantasy"], ["concert", "party"]),
+  vrTwin: { name: "Virtual twin waves", ...SET, hairColor: "#d8c8f6", hairAlt: "#26222a", tags: tag("super", ["cute", "y2k", "fantasy", "virtual"], ["concert", "party"]),
     ties: VR.ties, back: VR.back, front: VR.front, deco: (cv, p) => { streaks(cv, p); vrDeco.draw(cv, ALT_COLS(p)); } },
 };
 

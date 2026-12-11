@@ -73,7 +73,7 @@ const en = {
   places: { cafe: "Lumis Café", bench: "the park bench", sea: "the seaside", park: "the park", shopFront: "outside Lumi Boutique", shop: "inside Lumi Boutique" },
   heartUp: "+{n} friendship with {name}", chatWith: "Talk to {name}", npcGone: "{name} has gone for now.",
   hearts: "Friendship",
-  styleName: { casual: "Casual", cute: "Cute", vintage: "Vintage", y2k: "Y2K", office: "Office", boho: "Boho", elegant: "Elegant", sporty: "Sporty", street: "Street" },
+  styleName: { casual: "Casual", cute: "Cute", vintage: "Vintage", y2k: "Y2K", office: "Office", boho: "Boho", elegant: "Elegant", sporty: "Sporty", street: "Street", gothic: "Gothic", virtual: "Virtual" },
   theme: { date: "Date", interview: "Interview", beach: "Beach day", party: "Party", school: "School", picnic: "Picnic", winter: "Winter", rainy: "Rainy day", concert: "Concert", wedding: "Wedding", halloween: "Halloween", holiday: "Holiday", travel: "Travel", sports: "Sports day" },
   // Đợt 1 nhiệm vụ: buổi chụp với Kai
   jobs: "Photo shoots", jobsP: "Kai the photographer hires Lina as a model. One shoot a day: find Kai around Port Lumi.",
@@ -444,7 +444,7 @@ const vi = {
   places: { cafe: "quán Lumis Café", bench: "ghế công viên", sea: "bờ biển", park: "công viên", shopFront: "trước Lumi Boutique", shop: "trong Lumi Boutique" },
   heartUp: "+{n} điểm thân với {name}", chatWith: "Nói chuyện với {name}", npcGone: "{name} đi mất rồi.",
   hearts: "Độ thân",
-  styleName: { casual: "Thường ngày", cute: "Dễ thương", vintage: "Cổ điển", y2k: "Y2K", office: "Công sở", boho: "Boho", elegant: "Thanh lịch", sporty: "Thể thao", street: "Đường phố" },
+  styleName: { casual: "Thường ngày", cute: "Dễ thương", vintage: "Cổ điển", y2k: "Y2K", office: "Công sở", boho: "Boho", elegant: "Thanh lịch", sporty: "Thể thao", street: "Đường phố", gothic: "Gothic", virtual: "Virtual" },
   theme: { date: "Hẹn hò", interview: "Phỏng vấn", beach: "Đi biển", party: "Tiệc", school: "Đến trường", picnic: "Dã ngoại", winter: "Mùa đông", rainy: "Ngày mưa", concert: "Đi concert", wedding: "Đám cưới", halloween: "Halloween", holiday: "Lễ hội", travel: "Du lịch", sports: "Thể thao" },
   // Đợt 1 nhiệm vụ: buổi chụp với Kai
   jobs: "Buổi chụp ảnh", jobsP: "Kai, anh chàng nhiếp ảnh, thuê Lina làm mẫu. Mỗi ngày một buổi: đi tìm Kai quanh Port Lumi.",

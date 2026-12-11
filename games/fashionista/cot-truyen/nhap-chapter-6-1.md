@@ -1,4 +1,4 @@
-# Fashionista · Chapter 6.1 · ĐÃ DUYỆT (Clair 11/12, còn điểm 6 phong cách)
+# Fashionista · Chapter 6.1 · ĐÃ DUYỆT (Clair 11/12; điểm 6 phong cách: phiên 1 xong, chờ phiên 2)
 
 Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Oliva không nói lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Mọi số tiền, số follower, số phiếu đều là số tạm. Chỗ nào còn phải chốt thì gom ở cuối file.
 
@@ -269,7 +269,7 @@ Mỗi thứ Hai, thẻ bảng như trên, thứ hạng đổi. Dòng nhỏ dư�
 3. **Tên hai người đại diện: Oliva** (Rozalium, xưng tôi – cô, không lóng) và **Kayah** (Wavekat, xưng tớ – cậu). Dáng tả ở Đoạn 2 vẫn TẠM; vẽ bằng khung người + đồ có sẵn.
 4. **Không có lựa chọn** (chương phụ nhẹ).
 5. **Oliva, Kayah không vào danh bạ**, không tim; chỉ xuất hiện trong cảnh + tin từ tài khoản hãng (như Vex).
-6. **Hộp quà nhãn hàng:** Clair hỏi thêm phong cách **gothic** (Gothic Rose) và **virtual** (Virtual Realm, Void Sentinel). Đang chờ Clair chọn cách làm (xem `VIEC-TREO.md`); chốt xong thì Rozalium nhờ gothic, Wavekat nhờ virtual thay cho vintage / y2k.
+6. **Hộp quà nhãn hàng:** Clair hỏi thêm phong cách **gothic** (Gothic Rose) và **virtual** (Virtual Realm, Void Sentinel). Clair chọn B (11/12); phiên 1 xong: hai phong cách đã có, tính Cool, đã gắn cho 3 set + 18 món thường. Rozalium nhờ gothic, Wavekat nhờ virtual thay cho vintage / y2k. Còn chốt cách làm hộp quà Rozalium (xem `VIEC-TREO.md`).
 7. **Giữ hai câu lóng** "+1 máy hối hận trong em" (Fubuki) và "Tới công chuyện rồi" (Kayah).
 8. **Giữ câu Fubuki theo lựa chọn Chương 4** ở Đoạn 2.
 

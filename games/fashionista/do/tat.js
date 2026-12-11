@@ -329,7 +329,7 @@ export const socks = {
     },
   },
   crossGarter: {
-    name: "Cross strap garter", colors: ["#2b2632", "#c8a050"], tags: tag("rare", ["street", "fantasy"], ["concert", "halloween"]),
+    name: "Cross strap garter", colors: ["#2b2632", "#c8a050"], tags: tag("rare", ["street", "fantasy", "gothic"], ["concert", "halloween"]),
     draw(cv, [c, c2]) {
       const x0 = (y) => legAt(y)[0];
       const X = zone((x, y) => y >= G && y <= G + 6 && Math.min(Math.abs(x - x0(y) - (y - (G + 3)) * 1.25), Math.abs(x - x0(y) + (y - (G + 3)) * 1.25)) < 0.6 && Math.abs(x - x0(y)) <= legAt(y)[1]);
@@ -351,7 +351,7 @@ export const socks = {
     draw: (cv, [c], ctx) => tights(cv, ctx, c),
   },
   black: {
-    name: "Black tights", colors: ["#34303a"], tags: tag("common", ["office", "street", "elegant"], ["interview", "school", "winter"]),
+    name: "Black tights", colors: ["#34303a"], tags: tag("common", ["office", "street", "elegant", "gothic"], ["interview", "school", "winter"]),
     draw: (cv, [c], ctx) => tights(cv, ctx, c, { a: 0.88 }),
   },
   gray: {
@@ -371,7 +371,7 @@ export const socks = {
     draw: (cv, [c], ctx) => tights(cv, ctx, c),
   },
   diamond: {
-    name: "Diamond tights", colors: ["#8a766c", "#4a3c38"], tags: tag("rare", ["vintage", "office"], ["winter", "interview"]),
+    name: "Diamond tights", colors: ["#8a766c", "#4a3c38"], tags: tag("rare", ["vintage", "office", "gothic"], ["winter", "interview"]),
     draw(cv, [c, c2], ctx) { const m = tights(cv, ctx, c); pat(cv, m, c2, (x, y) => y > 93 && y < 129 && argyle(95, 8, 2.4)(x, y)); },
   },
   dotTights: {
@@ -382,7 +382,7 @@ export const socks = {
     },
   },
   laceTights: {
-    name: "Lace tights", colors: ["#3a2a2c"], tags: tag("super", ["elegant", "vintage"], ["party", "wedding"]),
+    name: "Lace tights", colors: ["#3a2a2c"], tags: tag("super", ["elegant", "vintage", "gothic"], ["party", "wedding"]),
     draw(cv, [c], ctx) {
       // nền mỏng, hoa ren đậm theo hàng so le
       // nền ren đậm, hoa ren thưa lộ màu da (so le từng hàng)

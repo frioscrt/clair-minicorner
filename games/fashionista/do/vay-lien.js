@@ -521,7 +521,7 @@ export const dress = {
     },
   },
   gothicDress: {
-    name: "Gothic dress", colors: ["#2c2a38", "#ece6ea", "#a8344a"], tags: tag("rare", ["fantasy", "vintage"], ["halloween", "concert", "party"]),
+    name: "Gothic dress", colors: ["#2c2a38", "#ece6ea", "#a8344a"], tags: tag("rare", ["fantasy", "vintage", "gothic"], ["halloween", "concert", "party"]),
     draw(cv, [c, c2, c3]) {
       const t2 = tier(cv, c, 94, 104, 15.6, 18, { p: 2.4, a: 1.1, n: 8, group: "gt2" });
       lace(cv, t2, c2, 1.8, 1, 2.2, "lace2", false);
@@ -570,7 +570,7 @@ export const dress = {
     },
   },
   nunDress: {
-    name: "Nun-inspired dress", colors: ["#25232f", "#fbfaf6"], tags: tag("rare", ["vintage", "fantasy"], ["halloween"]),
+    name: "Nun-inspired dress", colors: ["#25232f", "#fbfaf6"], tags: tag("rare", ["vintage", "fantasy", "gothic"], ["halloween"]),
     draw(cv, [c, c2]) {
       const { s } = frock(cv, c, { neck: NECK.crew(), waist: 70, sk: { hem: 127, hw: 14.4, dip: 0.6 }, seam: false });
       paint(cv, s.m, c, { R: 5, group: "dress", lines: folds(s, spread(4, 0.6), { a: 12, hi: 4 }) });
@@ -584,7 +584,7 @@ export const dress = {
   fairyDress: { name: "Fairy dress", tags: tag("super", ["fantasy", "cute"], ["party", "halloween", "wedding"]), ...PX.fairyDress },   // vẽ lại bằng điểm ảnh 08/12 (do/tu-do-px.js)
 
   witchDress: {
-    name: "Witch dress", colors: ["#2e2c4e", "#6c4f98", "#d9b45a"], tags: tag("rare", ["fantasy"], ["halloween", "party"]),
+    name: "Witch dress", colors: ["#2e2c4e", "#6c4f98", "#d9b45a"], tags: tag("rare", ["fantasy", "gothic"], ["halloween", "party"]),
     draw(cv, [c, c2, c3]) {
       const zig = (base, n, d) => (x) => base + d * Math.abs(((((x - 36) / n) % 1) + 1) % 1 - 0.5) * 2;
       const u = shape({ hem: 112, hw: 18.6, bulge: 0.3, hemFn: zig(106, 6, 7) });

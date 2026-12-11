@@ -1,7 +1,8 @@
 // Chỉ số đồ (Đợt 3, phiên 3.2, Clair chốt 06/12): 🌸 Sweet · 💎 Chic · ⚡ Cool, và nhãn ✨ Dreamy.
 // Máy tự tính cho mọi món theo độ hiếm và style; Clair thấy món nào sai thì sửa tay ở STAT_FIX bên dưới.
 //   Tổng điểm một món theo độ hiếm: thường 2–4, hiếm 5–7, rất hiếm 8–10 (số cụ thể cố định theo mã món).
-//   Style → chỉ số: cute, boho = Sweet · elegant, office, vintage = Chic · street, sporty, y2k = Cool · casual chia đều 3 chỉ số.
+//   Style → chỉ số: cute, boho = Sweet · elegant, office, vintage = Chic · street, sporty, y2k, gothic, virtual = Cool · casual chia đều 3 chỉ số.
+//   (gothic, virtual thêm 11/12, Clair chốt cả hai Cool)
 //   Món nhiều style chia điểm cho các chỉ số (chia đều theo style, làm tròn sao cho tổng vẫn đúng).
 // ✨ Dreamy chỉ là nhãn, không cộng điểm: đồ fantasy, theo mùa, Halloween (đồ giới hạn). Những món này tính chỉ số theo
 // style thường đi kèm; 3 món chỉ có fantasy thì xếp tay ở STYLE_FIX. Sau này vài sự kiện giới hạn đòi bộ có ít nhất x món Dreamy.
@@ -14,7 +15,7 @@ export const STAT_NAME = { sweet: "Sweet", chic: "Chic", cool: "Cool" };
 export const STYLE_STAT = {
   cute: "sweet", boho: "sweet",
   elegant: "chic", office: "chic", vintage: "chic",
-  street: "cool", sporty: "cool", y2k: "cool",
+  street: "cool", sporty: "cool", y2k: "cool", gothic: "cool", virtual: "cool",
   casual: "all",
 };
 export const RANGE = { common: [2, 4], rare: [5, 7], super: [8, 10] };

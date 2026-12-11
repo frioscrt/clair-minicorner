@@ -246,7 +246,7 @@ export const shoes = {
     },
   },
   kneeHigh: {
-    name: "Knee-high boots", colors: ["#2f2a30", "#1c191d"], tags: tag("common", ["elegant", "vintage", "office"], ["winter", "date", "party"]),
+    name: "Knee-high boots", colors: ["#2f2a30", "#1c191d"], tags: tag("common", ["elegant", "vintage", "office", "gothic"], ["winter", "date", "party"]),
     draw(cv, [c, c2]) { boot(cv, c, c2, { top: 102.5, loose: 0.8, sole: 1.6, k: 3 }, [...hline(103, 25, 35, 4), ...vline(27, 106, 128, 4)]); },
   },
   overKnee: {
@@ -469,7 +469,7 @@ export const shoes = {
     },
   },
   gothic: {
-    name: "Gothic platforms", colors: ["#1f1c22", "#141215", "#b8b8c4"], tags: tag("rare", ["street", "fantasy"], ["concert", "halloween", "party"]),
+    name: "Gothic platforms", colors: ["#1f1c22", "#141215", "#b8b8c4"], tags: tag("rare", ["street", "fantasy", "gothic"], ["concert", "halloween", "party"]),
     draw(cv, [c, c2, c3], ctx) {
       const { s } = low(cv, ctx, c, c2, { vamp: 131.6, toe: 5, sole: 4.2, k: 3.6 }, [], { out: 0.3 });
       ink(cv, both(and(soleM(s, { out: 0.3 }), zone((x, y) => Math.abs(y - 137.6) < 0.5))), c3, 2);
@@ -487,7 +487,7 @@ export const shoes = {
     },
   },
   victorian: {
-    name: "Victorian boots", colors: ["#6a3f2c", "#2e1d16", "#e2c9a2"], tags: tag("rare", ["vintage", "fantasy", "elegant"], ["halloween", "party", "winter"]),
+    name: "Victorian boots", colors: ["#6a3f2c", "#2e1d16", "#e2c9a2"], tags: tag("rare", ["vintage", "fantasy", "elegant", "gothic"], ["halloween", "party", "winter"]),
     draw(cv, [c, c2, c3]) {
       const { s, M } = boot(cv, c, c2, { top: 108, loose: 0.6, toe: 4.3, sole: 1, k: 2.6 }, hline(108, 26, 34, 4));
       ink(cv, both(zone((x, y) => y > 110 && y < 135 && Math.abs(x - 30.4) < 1.1 && Math.floor(y) % 2 === 0)), c3, 3);
