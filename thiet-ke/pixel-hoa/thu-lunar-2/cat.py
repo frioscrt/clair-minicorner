@@ -11,10 +11,14 @@ from collections import deque, Counter
 # cổ 57.5, đáy háng 93.5, đáy chân 133.5
 LY = dict(top=15, neck=57.5, crotch=93.5, foot=133.5)
 
+# GREEN_OK (set Starry Holly): vải kẻ xanh rêu xỉn trên tờ (≈ 100,112,96) bị coi là xám người -> chỉ coi là xám khi xanh dương >= xanh lá
+# (người xám luôn ngả lam, vải xanh lá thì g > b). Mặc định tắt, các set cũ cắt y như trước.
+GREEN_OK = False
 def is_grey(p):
     r, g, b = p[..., 0], p[..., 1], p[..., 2]
     mx = np.maximum(np.maximum(r, g), b); mn = np.minimum(np.minimum(r, g), b)
-    return (mx - mn < 28) & (b >= r - 4) & (mx > 70) & (mx < 190)
+    out = (mx - mn < 28) & (b >= r - 4) & (mx > 70) & (mx < 190)
+    return out & (b >= g - 2) if GREEN_OK else out
 
 def background(a):
     # nền ô: điểm gần trắng/hồng nhạt nối liền mép khung cắt
@@ -105,6 +109,7 @@ def cut(a, m, xscale=None):
             # chấm viền người xám pha nền (xám nhạt ngả tím) không phải đồ: bỏ nếu đa số điểm trong ô là xám nhạt
             mx, mn = px.max(1), px.min(1)
             greyish = (mx - mn < 46) & (mx < 205)
+            if GREEN_OK: greyish &= px[:, 2] >= px[:, 1] - 2
             if greyish.mean() > 0.5: continue
             px = px[~greyish] if (~greyish).sum() else px
             q = (px // 24) * 24 + 12

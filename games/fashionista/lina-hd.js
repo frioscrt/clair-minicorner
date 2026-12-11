@@ -257,7 +257,8 @@ function drawRaw(look) {
   wear("headband"); if (glTop) wear("glasses"); wear("clip"); wear("bow"); wear("hat"); wear("earrings");
   for (const k of ["other", "bag"]) { const w = worn(k); if (w && w[0].afterHair) w[0].afterHair(cv, w[1], ctx); }   // cán ô cầm trước tóc
   if (SIDE.front) {                                                         // tạo dáng: tay vẽ lại lên trên cùng
-    const arm = /^(arm|sl|cuff|hand|fing)[LR]$|^sleeve$/, friends = new Set(cv.pieces.filter((p) => arm.test(p.group)).map((p) => p.group));
+    // 11/12 (găng Starry Holly): găng tay (mitL/mitR) vẽ lại theo, không thì bàn tay nắm vẽ lại đè mất găng
+    const arm = /^(arm|sl|cuff|hand|fing|mit)[LR]$|^sleeve$/, friends = new Set(cv.pieces.filter((p) => arm.test(p.group)).map((p) => p.group));
     cv.pieces.forEach((p, id) => { if (arm.test(p.group)) repaint(cv, id, friends); });
   }
   return render(cv);
@@ -410,7 +411,8 @@ function drawLinaFig(look) {
   // 12/12 Clair chọn A: đồ có tay áo dài (áo, váy liền) cũng vậy: tay áo vẽ cho tay buông, giơ lên thì vỡ như rách
   // 11/12 Clair chọn: áo tay loe rộng (bellSleeve, áo khoác Lunar) gập tay nào cũng vỡ (chống hông ra mảng rối) -> dáng nào đổi tay cũng đứng tay buông, giữ biểu cảm
   const tp = look && !look.dress && look.top && item("top", look.top.id), moved = (sp) => sp && sp.arm;
-  if (P && tp && tp.bellSleeve && (moved(P.L) || moved(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
+  // 11/12 (đầm nhung Starry Holly): váy liền có tay áo dài liền tà áo choàng, không tách được tay áo -> cũng cờ bellSleeve
+  if (P && ((tp && tp.bellSleeve) || (dr && dr.bellSleeve)) && (moved(P.L) || moved(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if (P && ((dr && dr.wideSleeve) || longSleeves(look)) && (up(P.L) || up(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if ((f == null || f === false) && !P && !hold) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };
