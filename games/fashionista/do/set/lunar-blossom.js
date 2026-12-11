@@ -242,9 +242,31 @@ export const shoes = {
 };
 
 export const bag = {
-  lunarPouch: { name: "Lucky coin pouch", ...SET, crop: [4, 79, 29, 29], tags: T("super", ["cute", "vintage"], ["holiday", "party", "travel"]),
+  lunarPouch: { name: "Lucky coin pouch", ...SET, crop: [1, 57, 51, 51], tags: T("super", ["cute", "vintage"], ["holiday", "party", "travel"]),
     ...pixelItem({ pal: PAL, key: KEY, recolor: ["red", "cream"], parts: [
-    { mode: "hand", group: "bag", side: "L", grid: { at: [9, 81], rows: [
+    { mode: "body", group: "bag", grid: { at: [9, 59], rows: [
+      "                                   K",
+      "                                  JG",
+      "                                 JG",
+      "                               JKG",
+      "                              JGG",
+      "                             KG",
+      "                            JG",
+      "                           JG",
+      "                          KG",
+      "                         JG",
+      "                        JG",
+      "                      JKG",
+      "                     JGG",
+      "                    KG",
+      "                   JG",
+      "                  JG",
+      "                 KG",
+      "               JJG",
+      "              KGG",
+      "             JG",
+      "            JG",
+      "           KG",
       "          AGG",
       "        MAKHKGG",
       "        AIAMAHHGM",

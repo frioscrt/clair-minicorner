@@ -95,7 +95,19 @@ def squash(g, y0, y1):
 # giày: ô giày vẽ cao tới mắt cá (che hết nơ tất); ô Full Look giày thấp, lộ tất + nơ -> nén giày còn 9 hàng (hàng 125–133) như Full Look
 ITEMS['lunarFlats'] = [('body', 'shoes', edge(squash(clean(quant(load('flats'), ['red', 'gold', 'cream'], (0, 116, 71, 143))), 125, 133)), {})]
 # túi: tờ vẽ ở tay phải, ô Full Look ở tay trái (tay phải cầm quạt) -> soi gương sang tay trái, cầm tay
-ITEMS['lunarPouch'] = [('hand', 'bag', mirror_x(edge(clean(quant(load('pouch'), ['red', 'gold', 'cream'], (38, 70, 71, 110))))), {'side': 'L'})]
+# 11/12 Clair chọn: thêm dây vàng đeo chéo vai (vai phải màn hình -> móc túi ở hông trái), túi treo cố định (body), tay rảnh tạo dáng
+pouch = mirror_x(edge(clean(quant(load('pouch'), ['red', 'gold', 'cream'], (38, 70, 71, 110)))))
+def strap(x0, y0, x1, y1):
+    g = {}; n = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(n + 1):
+        x = round(x0 + (x1 - x0) * i / n); y = round(y0 + (y1 - y0) * i / n)
+        g[(x, y)] = ('gold', 3 if i % 3 else 4); g.setdefault((x, y + 1), ('gold', 0))
+    return g
+top = min(y for _, y in pouch); tx = round(sum(x for x, y in pouch if y == top) / sum(1 for x, y in pouch if y == top))
+st = strap(44, 59, tx, top - 1)
+for p in list(st):
+    if p in pouch: del st[p]
+ITEMS['lunarPouch'] = [('body', 'bag', {**st, **pouch}, {})]
 ITEMS['lunarCoins'] = [('body', 'earrings', edge(clean(quant(load('earr'), ['gold'], (0, 38, 71, 62)), 3)), {})]
 ITEMS['lunarPin'] = [('body', 'clip', edge(clean(quant(load('pin'), ['red', 'gold', 'pink'], (0, 0, 36, 52)))), {})]
 ITEMS['lunarFan'] = [('hand', 'fan', edge(clean(quant(load('fan'), ['pink', 'wood', 'red', 'cream'], (0, 58, 71, 100)))), {'side': 'R'})]
