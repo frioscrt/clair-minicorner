@@ -152,8 +152,8 @@ for (let w = 1; w <= 2000; w++) if (many.find((c) => c.code === giftFor(w * 7, n
 eq("món siêu hiếm ra ít (khoảng 3%)", rare > 20 && rare < 120, true);
 
 // ---- cửa hàng (Mốc 3) ----
-const ST = ["casual", "cute", "vintage", "y2k", "office", "boho", "elegant", "sporty", "street", "fantasy"];
-const SHOP = Array.from({ length: 300 }, (_, i) => ({ code: "s/" + i, rarity: i % 10 < 7 ? "common" : i % 10 < 9 ? "rare" : "super", styles: [ST[Math.floor(i / 30)]], themes: i === 3 ? ["halloween"] : [] }));
+const ST = ["casual", "cute", "vintage", "y2k", "office", "boho", "elegant", "sporty", "street", "fantasy", "gothic", "virtual"];   // 11/12 thêm gothic, virtual (đã vào SHOP_STYLES)
+const SHOP = Array.from({ length: 360 }, (_, i) => ({ code: "s/" + i, rarity: i % 10 < 7 ? "common" : i % 10 < 9 ? "rare" : "super", styles: [ST[Math.floor(i / 30)]], themes: i === 3 ? ["halloween"] : [] }));
 const it = (code) => SHOP.find((c) => c.code === code), rarOf = (code) => it(code).rarity;
 const st = stockFor(3, SHOP);
 eq("kệ có 8 món, không trùng, cùng một style", [st.codes.length, new Set(st.codes).size, st.codes.every((c) => it(c).styles[0] === st.style)], [SHELF, SHELF, true]);
@@ -166,6 +166,10 @@ for (let d = 1; d <= 400; d++) {
   if (d > 1 && k.style === styleFor(d - 1)) repeat = true;
 }
 eq("mỗi kệ: 6 thường, 1 hiếm, 1 hiếm hoặc rất hiếm (400 ngày)", mixOk, true);
+// kho thật (11/12, sau tờ 78): mọi style tiệm đủ 6 món thường mỗi ngày
+{ const R = Object.fromEntries(CATALOG.map((c) => [c.code, c.rarity])), thieu = new Set();
+  for (let d = 1; d <= 400; d++) { const k = stockFor(d, CATALOG); if (k.codes.filter((c) => R[c] === "common").length !== 6) thieu.add(k.style); }
+  eq("kho thật: kệ style nào cũng đủ 6 món thường (400 ngày)", [...thieu], []); }
 eq("rất hiếm ra khoảng 30% số ngày", supers > 80 && supers < 160, true);
 eq("không bán đồ giới hạn (fantasy, Halloween), style nào cũng có ngày bán", [lim, styles.has("fantasy"), styles.size], [false, false, SHOP_STYLES.length]);
 eq("không bán cùng style hai ngày liền", repeat, false);

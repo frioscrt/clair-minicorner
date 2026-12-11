@@ -8,6 +8,7 @@ import { minus, flipX } from "../hd.js";
 import { area, and, tint } from "./ao.js";
 import { tag } from "../the.js";
 import { PX77 } from "./do-77-px.js";
+import { PX78 } from "./do-78-px.js";
 
 // ---------- khuôn dựng giày ----------
 // Toạ độ gốc: chân trái (chân phải soi gương). Mắt cá y130 tâm x30.2, chạm đất y140, gối y104, đùi ~y90.
@@ -600,4 +601,5 @@ export const shoes = {
 // Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
 Object.assign(shoes, {
   glowSneakers: { name: "Glow sneakers", tags: tag("common", ["virtual", "street"], ["concert", "travel"]), ...PX77.glowSneakers },
+  strapMaryJanes: { name: "Strap Mary Janes", tags: tag("common", ["gothic", "vintage"], ["party", "date", "school"]), ...PX78.strapMaryJanes },
 });
