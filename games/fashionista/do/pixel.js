@@ -14,6 +14,10 @@ const kH = 1.17, kBy = 0.9, kBx = 0.98, CHIN = 140 - 93.5 * kBy;
 const kx = (y) => (y < 44 ? kH : y > 54 ? kBx : kH + (kBx - kH) * ((y - 44) / 10));
 const LINA = (x, y) => [36 + (x - 36) * kx(y), y < 46.5 ? CHIN - (46.5 - y) * kH : CHIN + (y - 46.5) * kBy];
 const ARM0 = [[28, 54], [22.5, 71], [21, 86]], HAND0 = [21, 90.5];
+// 11/12 tay mới khép sát thân (ARM lúc đứng yên). Tay áo vẽ theo tay cũ: khúc sát vai giữ nguyên chỗ (tay áo bồng phồng ra, vai liền),
+// càng xuống khuỷu càng bám theo tay cũ ARM0 (cổ tay áo ôm theo tay).
+const REST = ARM.map((p) => p.slice());
+const smooth = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
 
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
@@ -60,6 +64,7 @@ function fromBone({ s, t, off }, bone) {
 export function pixelItem(def) {
   const parts = def.parts.map((p) => ({ ...p, px: parse(p.grid, def.key) }));
   const recolor = def.recolor || [];
+  const drop = def.drop || 0;   // 11/12: món vẽ cao quá (vai áo trên vai Lina) thì hạ cả món xuống drop điểm ảnh (trừ đồ cầm tay)
   const colors = recolor.map((f) => def.pal[f][3]);
   // bản song song của set Limited (nhuộm đồ PR 4): def.alt = { họ: [6 màu] } thay họ màu gốc khi cols.alt (ô mặc có p: 1)
   const ramps = (cols) => {
@@ -95,7 +100,8 @@ export function pixelItem(def) {
         let [x, y] = XF.inv(X + 0.5, Y + 0.5); if (x < -50) continue;
         const right = x > 36; if (right) x = 72 - x;
         const b = onBone([x, y], ARM); if (b.d2 > 81) continue;
-        const [bx, by] = fromBone(b, ARM0), [X0, Y0] = LINA(bx, by);
+        const [ox, oy] = fromBone(b, ARM0), [rx, ry] = fromBone(b, REST), w = b.s === 0 ? smooth(b.t) : 1;
+        const [X0, Y1] = LINA(rx + (ox - rx) * w, ry + (oy - ry) * w), Y0 = Y1 - drop;
         const fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));          // tay phải đã soi gương sang trái ở trên
         if (fs) (right ? R : L).push([Y * W + X, right ? [fs[0], DIM[fs[1]]] : fs]);
       }
@@ -104,7 +110,7 @@ export function pixelItem(def) {
     }
     for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
       const [x, y] = XF.inv(X + 0.5, Y + 0.5); if (x < -50) continue;
-      const [X0, Y0] = LINA(x, y), fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));
+      const [X0, Y1] = LINA(x, y), Y0 = Y1 - drop, fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));
       if (fs && X0 >= 0 && X0 < W) hits.push([Y * W + X, fs]);
     }
     if (p.underArm) {   // váy phồng rộng hơn tay: tay trần của Lina nằm trên váy (08/12, đầm Lolita, Fantasy...)

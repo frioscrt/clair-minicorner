@@ -64,7 +64,7 @@ export const headband = {
 };
 
 export const top = {
-  candyBlouse: item("Candy collar blouse", "rare", ["cute", "vintage"], ["halloween", "party", "school"], { tuck: true }, { recolor: ["lav", "orange"], parts: [
+  candyBlouse: item("Candy collar blouse", "rare", ["cute", "vintage"], ["halloween", "party", "school"], { tuck: true }, { drop: 3, recolor: ["lav", "orange"], parts: [
     { mode: "body", group: "top", grid: { at: [25, 54], mirror: true, rows: [
       "   OOOOOOOO",
       "OOOeeCeeeee",
@@ -145,7 +145,7 @@ export const skirt = {
 };
 
 export const dress = {
-  candyPinafore: item("Jack-o'-lantern pinafore", "super", ["cute", "vintage"], ["halloween", "party", "picnic"], { overTop: true }, { recolor: ["orange"], parts: [
+  candyPinafore: item("Jack-o'-lantern pinafore", "super", ["cute", "vintage"], ["halloween", "party", "picnic"], { overTop: true }, { drop: 3, recolor: ["orange"], parts: [
     { mode: "body", group: "dress", grid: { at: [18, 55], mirror: true, rows: [
       "           OOO",
       "          OeeeO",

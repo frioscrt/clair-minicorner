@@ -78,7 +78,7 @@ export const glasses = {
 };
 
 export const top = {
-  splashSailor: item("Lemon sailor crop top", "rare", ["cute", "casual"], ["beach", "school", "picnic"], { tuck: true }, { recolor: ["sky", "navy"], parts: [
+  splashSailor: item("Lemon sailor crop top", "rare", ["cute", "casual"], ["beach", "school", "picnic"], { tuck: true }, { drop: 3, recolor: ["sky", "navy"], parts: [
     { mode: "body", group: "top", grid: { at: [25, 54], mirror: true, rows: [
       "   VVVVV",
       " VVVyyyyV",
@@ -151,7 +151,7 @@ export const bottom = {
 };
 
 export const dress = {
-  splashSwim: item("Lemon gingham swim dress", "super", ["cute"], ["beach", "picnic", "party"], {}, { recolor: ["lemon"], parts: [
+  splashSwim: item("Lemon gingham swim dress", "super", ["cute"], ["beach", "picnic", "party"], {}, { drop: 6, recolor: ["lemon"], parts: [
     { mode: "body", group: "dress", grid: { at: [19, 51], mirror: true, rows: [
       "           zzzz",
       "          zzkkkzz",

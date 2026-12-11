@@ -217,7 +217,7 @@ export const skirt = {
 };
 
 export const dress = {
-  autumnPlaid: item("Plaid collar dress", "super", ["vintage", "cute"], ["picnic", "date", "school"], {}, { recolor: ["brown", "mustard"], parts: [
+  autumnPlaid: item("Plaid collar dress", "super", ["vintage", "cute"], ["picnic", "date", "school"], {}, { drop: 3, recolor: ["brown", "mustard"], parts: [
     { mode: "body", group: "dress", grid: { at: [25, 55], mirror: true, rows: [
       "    ddd",
       "  ddNCCdd",

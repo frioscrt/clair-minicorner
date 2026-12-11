@@ -163,7 +163,7 @@ export const skirt = {
 };
 
 export const dress = {
-  snowGown: item("Ice crystal tier gown", "super", ["elegant"], ["winter", "party", "wedding"], {}, { recolor: ["ice"], parts: [
+  snowGown: item("Ice crystal tier gown", "super", ["elegant"], ["winter", "party", "wedding"], {}, { drop: 3, recolor: ["ice"], parts: [
     { mode: "body", group: "dress", grid: { at: [18, 55], mirror: true, rows: [
       "         KKK",
       "        KnCK",

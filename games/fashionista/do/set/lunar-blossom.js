@@ -123,7 +123,7 @@ export const skirt = {
 
 export const dress = {
   lunarQipao: { name: "Blossom qipao", ...SET, tags: T("super", ["elegant", "cute"], ["holiday", "party", "date"]),
-    ...pixelItem({ pal: PAL, key: KEY, recolor: ["red"], parts: [
+    ...pixelItem({ drop: 4, pal: PAL, key: KEY, recolor: ["red"], parts: [
     { mode: "body", group: "dress", grid: { at: [21, 53], rows: [
       "          OOOOOOOOOOO",
       "        OOOsshjOjssOOOO",
