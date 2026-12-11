@@ -161,7 +161,7 @@ HOLLY = ['red', 'green', 'fur', 'gold']
 
 # mũ nồi: tờ đặt trên đầu trọc (nhỏ hơn tóc Lina) -> nhấc lên như mũ Sunny (bài băng đô Candy); xem ảnh so
 bt = edge(clean(greenify(quant(load('beret'), HOLLY, (0, 11, 71, 60)), load('beret')), 6))   # hàng 10 là viền ô
-HAT_DY = int(os.environ.get('HAT_DY', -6))
+HAT_DY = int(os.environ.get('HAT_DY', -11))   # 11/12 Clair: mũ thấp che tóc -> nhấc thêm 5 (cao nhất trước khi quả bông chạm mép khung)
 put('hollyBeret', ('body', 'hat', shift(bt, 0, HAT_DY), {'cap': 'capHair'}))
 # áo len lửng tay dài: tách tay áo (cột <= 29 từ hàng 61) sang tay, chuyển về khung tay cũ (to_old_arm, bài Candy)
 kn = edge(clean(quant(load('knit'), HOLLY, (0, 50, 71, 96)), 6))

@@ -23,7 +23,7 @@ const SET = { set: "holly" };
 export const hat = {
   hollyBeret: { name: "Holly velvet beret", ...SET, crop: [11, 0, 49, 49], tags: T("super", ["cute", "vintage"], ["holiday", "winter", "party"]),
     ...pixelItem({ pal: PAL, key: KEY, recolor: ["red"], parts: [
-    { mode: "body", group: "hat", cap: capHair, grid: { at: [13, 5], rows: [
+    { mode: "body", group: "hat", cap: capHair, grid: { at: [13, 0], rows: [
       "                               AAMMMMAA",
       "                               APPQPPPQM",
       "                     AAAA     APPPQQQPPM",
