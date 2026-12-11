@@ -1,0 +1,66 @@
+{
+ "pal": {
+  "bacha": [
+   "#1f333e",
+   "#365d74",
+   "#3d879e",
+   "#4fb7c3",
+   "#8ed6cd",
+   "#d3e9e4"
+  ],
+  "dem": [
+   "#161622",
+   "#28283e",
+   "#303253",
+   "#3a3f6a",
+   "#7b6fae",
+   "#cbc5d8"
+  ]
+ },
+ "key": {
+  "A": "bacha0",
+  "B": "bacha1",
+  "C": "bacha2",
+  "D": "bacha3",
+  "E": "bacha4",
+  "F": "dem0",
+  "G": "dem3",
+  "H": "dem4"
+ },
+ "rows": [
+  " AAAAAAA  AAAAAAA",
+  "AEEEEEEA AEEEEEEEA",
+  "AEEEEEEA AEEEEEEEA",
+  "AEEEEEEA AEEEEEEEA",
+  "ABCBBGGF ABHBBBBBA",
+  "AEEHHGGF FHHGGGECA",
+  "AGEHHHHF FGHHHGEGA",
+  " ADGHHHF FGGHHHEA",
+  " FEHHHGF FGGHHHEA",
+  " FGECGGF FGGHHECF",
+  " FHGEGGF FGGGEDHF",
+  " FGGEGGF FGGGEHGF",
+  " FGGEGHF FGGGEGGF",
+  " FGGEHHF FHGGEGGF",
+  " FGGEHGF FHGGEGGF",
+  " FGCEGGF FHGGECGF",
+  " FGEDHGF FHGGBEHF",
+  " FECHHGF FHGGGEEA",
+  " FEHHGGF FHGGGGEA",
+  " AGHHGGF FHGGGGDA",
+  " FCHHHHF FGGHHHGF",
+  " FCHHGGF FGGHHHEF",
+  " FGHHHGF FGGHHCDF",
+  " FGEBHGF  FHHHEGF",
+  " FGHEEGF  FHDEHGF",
+  " FGGBGGF  FGGEGF",
+  "  FGGGGF  FGGEGA",
+  "  FHBHHF  FGGEGA",
+  "  FEDHHF  FGGEEA",
+  "  FCGHHF  FGHECA",
+  "  FHGGHF  FHGEHA",
+  "  FHGGGF  FHGEHA",
+  "  FGCGGF  FGGDGA",
+  "   FFFFF  FFFFF"
+ ]
+}

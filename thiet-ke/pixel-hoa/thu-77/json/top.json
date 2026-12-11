@@ -1,0 +1,67 @@
+{
+ "pal": {
+  "bac": [
+   "#434758",
+   "#848797",
+   "#afb3be",
+   "#e1e3e7",
+   "#eceeef",
+   "#f7f8f8"
+  ],
+  "hongnhat": [
+   "#79204e",
+   "#e2348e",
+   "#f770a3",
+   "#ffc2d1",
+   "#fed8de",
+   "#fcf0f1"
+  ],
+  "oai": [
+   "#381f75",
+   "#622ee1",
+   "#8e67f7",
+   "#c9b6ff",
+   "#e8d1fe",
+   "#f7eefc"
+  ],
+  "troi": [
+   "#204678",
+   "#337ee2",
+   "#6db7f7",
+   "#bfe8ff",
+   "#d6fafe",
+   "#f0fcfc"
+  ]
+ },
+ "key": {
+  "A": "bac0",
+  "B": "bac1",
+  "C": "bac2",
+  "D": "bac3",
+  "E": "bac4",
+  "F": "bac5",
+  "G": "hongnhat0",
+  "H": "hongnhat3",
+  "I": "hongnhat5",
+  "J": "oai0",
+  "K": "oai3",
+  "L": "oai4",
+  "M": "troi0",
+  "N": "troi3",
+  "O": "troi4"
+ },
+ "rows": [
+  "      MMMMJJJ          JJJJMMM",
+  "    MMOFONKKJ          JKKLOOOMM",
+  "  JJNOOOOOKLLGGGGGGMMMMLKKKOOOOEGG",
+  "JJLLFFOONCKHHHHHHHHHNNNNNKBOOOFIHMJJ",
+  "JLKLLIELKKHHHIHHHHDNNNNONNKKOHIHHLLJ",
+  "JKKKKHLKKKLIHFIHIHLLNNDEONNBKHHLKKBJ",
+  " JKKKKKKBKLLIFFLLLLLLLNNNKKBKLKKKBJ",
+  "  JMKKKKBKKKKLKKKKKKKKKKKKKBKKKKJJ",
+  "   JJJJJMKKKKKKKKKKLLIFDCCCMJJJJ",
+  "        JBCONLLLLIIIIIIEDCBJ",
+  "        AMCOOOIIIIIIIIFDCKKA",
+  "        AAMMMMJGGGGGGGGAAAAA"
+ ]
+}

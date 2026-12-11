@@ -10,6 +10,7 @@ import { area, and, tint } from "./ao.js";
 import { shape, legAt, zone, bowM } from "./giay.js";
 import { veil } from "./chan-vay.js";
 import { tag } from "../the.js";
+import { PX77 } from "./do-77-px.js";
 
 // ---------- khuôn dựng tất ----------
 // Toạ độ gốc: chân trái (chân phải tự soi gương). Hông y80, gối y104, mắt cá y130, chạm đất y140.
@@ -492,3 +493,8 @@ export const socks = {
     },
   },
 };
+
+// Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
+Object.assign(socks, {
+  circuitHighs: { name: "Circuit thigh-highs", tags: tag("rare", ["virtual", "street"], ["concert", "party"]), ...PX77.circuitHighs },
+});

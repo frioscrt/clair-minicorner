@@ -1,0 +1,42 @@
+{
+ "pal": {
+  "ruou": [
+   "#341926",
+   "#632946",
+   "#882d4e",
+   "#b0324f",
+   "#d4727e",
+   "#e7c8ca"
+  ],
+  "than": [
+   "#19171d",
+   "#2e2d31",
+   "#3b3a40",
+   "#4a4850",
+   "#8b8590",
+   "#cdcbcf"
+  ]
+ },
+ "key": {
+  "A": "ruou0",
+  "B": "ruou1",
+  "C": "ruou4",
+  "D": "than0",
+  "E": "than3",
+  "F": "than4"
+ },
+ "rows": [
+  "         AAAA",
+  "         A  A",
+  "        A    A",
+  "       DA    A",
+  "       A      A",
+  "       D      D",
+  "  DDDADADDDDDDAD DDD",
+  " DFFBEAEEEEEEEEADEFFD",
+  "DDDDDDEAEEEEEEAEDDDDDD",
+  "      DEEACCAEED",
+  "      DEEEBAEEED",
+  "       DDDAAADD"
+ ]
+}

@@ -8,6 +8,7 @@ import { minus, XF, dot, ramp } from "../hd.js";
 import { area, and, tint } from "./ao.js";
 import { veil } from "./chan-vay.js";
 import { tag } from "../the.js";
+import { PX77 } from "./do-77-px.js";
 
 // ---------- khuôn dựng ----------
 const star = (m, cx, cy, R, r) => poly(m, Array.from({ length: 10 }, (_, i) => {
@@ -683,3 +684,8 @@ export const hatNpc = {
       });
     } },
 };
+
+// Tờ 77 (11/12): đồ thường Virtual + Gothic, bán ở tiệm. Hình vẽ ở do/do-77-px.js (sinh từ thiet-ke/pixel-hoa/thu-77/dung.py).
+Object.assign(headband, {
+  antennaBand: { name: "Antenna headband", tags: tag("common", ["virtual", "cute"], ["concert", "party"]), ...PX77.antennaBand },
+});
