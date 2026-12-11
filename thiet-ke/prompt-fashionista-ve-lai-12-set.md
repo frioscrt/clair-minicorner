@@ -2,6 +2,8 @@
 
 Clair chốt 11/12: vẽ lại cả 12 set Limited bằng cách vẽ mới (luật vẽ chung mục 7b), vì đồ cũ mặc lên dáng Lina mới bị lỗi: túi lơ lửng cạnh người, tay áo vỡ khi giơ tay, tay đè lên đồ khi chống hông. Giữ nguyên thiết kế từng món (theo tờ cũ), giữ mã món nên ván lưu không đổi. Tóc của set (Gala, Virtual, Gothic, Void) giữ bản hiện có.
 
+**Bản tách sẵn:** mỗi set một file chữ ở `thiet-ke/prompt-ve-lai-12-set/` (00 là tờ 78).
+
 **Cách gửi (mỗi set một cuộc ChatGPT mới):** đính kèm 2 ảnh ghi ở từng set (ma-nơ-canh + tờ cũ của set), rồi chép nguyên khung chữ tiếng Anh của set đó. Mỗi khung đã đủ, không cần chép thêm gì.
 
 **Soát khi nhận ảnh:** người xám trong mọi ô giống hệt ảnh gửi kèm (không cao hơn, không gầy hơn, tay buông sát người); món giống tờ cũ; túi có quai qua vai hoặc nằm trong tay, không lơ lửng; đồ cầm tay nằm trong tay; váy không lòi mảng sau giữa hai chân; tay áo bọc cánh tay, bàn tay ló ra; viền không đen. Ô nào lỗi thì nhắn ChatGPT sửa đúng ô đó. Tờ quá nhiều ô mà ChatGPT vẽ ẩu thì nhờ chia hai tờ (quần áo / phụ kiện).

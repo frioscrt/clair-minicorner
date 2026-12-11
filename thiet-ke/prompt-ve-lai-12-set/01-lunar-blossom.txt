@@ -1,0 +1,21 @@
+Redraw the clothing set named below as a new reference sheet for Lina, the heroine of a cute fashion life-sim game. Attached: (1) the mannequin, Lina's exact body; (2) the old reference sheet of this set. Keep every item's DESIGN exactly as on the old sheet (shape, colors, details, motifs). Only the way it is drawn changes: every item is now shown WORN on the mannequin.
+
+WORN ON LINA (follow strictly):
+- The attached mannequin image is Lina's exact body: flat gray #9a9aa6 with outline #5c5a6c, no face, no hair. Every card shows a copy of this exact mannequin.
+- Copy the mannequin exactly in every card: same size, same pose (arms hanging close to the body), same proportions, same position in the card. Do not make her taller, slimmer or curvier. Fit the clothes to the mannequin, never the mannequin to the clothes. Keep the mannequin flat gray: no skin color, no face, no hair, no other clothes, no shoes (unless the item is shoes).
+- Draw on the same pixel grid as the mannequin: one mannequin pixel = one clothing pixel.
+- Correct layers, exactly as when worn, seen from the front: the back of a skirt or dress hem, inner lining, petticoat, the back of a cape, hood or collar are HIDDEN behind her legs and body; only what is visible from the front is drawn. Sleeves wrap the arms (the arm is inside the sleeve) and the hand comes out of the cuff. Necklines sit below the chin, shoulder seams on her shoulders, waistbands on her waist.
+- Bags are WORN, never floating: a shoulder or crossbody bag hangs from a visible strap that goes over her shoulder, the bag resting against her hip; a hand bag, purse or clutch is held in her hand (the handle in her fingers). Nothing floats in the air beside her.
+- Hand-held items (fan, wand, parasol, float, scythe...) are held in her hand at hip height, the hand closed around the handle.
+- Lina has long thick hair in the game: hats, hoods, tiaras, headbands and hair clips sit where they would sit ON her hair, a little larger than the bald head, same size relative to the head as on the old sheet. Draw only the accessory, no hair.
+- Card 1 is the FULL LOOK: all items worn together on one mannequin (if the set has both a one-piece dress and a top + skirt, make two full-look cards: one with the dress, one with the top + skirt). Then one card per item, each item alone on the mannequin.
+- Card background plain white, nothing else in the card, short English label under the card, spelled exactly as in the item list.
+
+STYLE RULES (follow strictly):
+- Cute pastel pixel art, kawaii, cozy. Chunky, clearly visible square pixels, like a 2D mobile game from the 16-bit era. No anti-aliasing, no gradients, no blur, no painterly texture.
+- Outlines: 1 pixel thick, NEVER black. Each object's outline is a darker, slightly purple-shifted, less saturated version of its own color. Only the outer silhouette is outlined; inner part boundaries use a darker shade instead of a line.
+- Light comes from the top-left. Shade every object as a rounded volume: lighter in the middle and top-left, darker toward the bottom-right edges. About 5 shades per color. Shadows lean cool (purple-blue), highlights lean warm (yellow-cream).
+- Tiny details become flat areas or a few sparse dots.
+- Sheet layout: soft pale-pink background, a rounded title bar at the top-left with the set name, a neat grid of rounded white cards. Nothing overlapping the card edges.
+
+Set: Lunar Blossom. Items (9): Blossom qipao (one-piece dress), Lunar silk jacket (top), Lunar pleated skirt (skirt), Bow ankle socks (socks), Pearl embroidered flats (shoes), Lucky coin pouch (bag), Blossom paper fan (held/worn extra), Blossom tassel pin (hair clip), Gold coin drops (earrings).
