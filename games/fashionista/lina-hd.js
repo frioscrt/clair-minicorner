@@ -214,9 +214,11 @@ function drawRaw(look) {
   // áo đóng thùng vẽ dưới quần váy, nhưng phần tay áo (chỗ áo phủ lên cánh tay) được đặt lại lên trên quần váy
   let sleeve = null;
   const putSleeve = () => { if (sleeve) for (const [i, o, t, f] of sleeve) { cv.owner[i] = o; cv.tone[i] = t; if (f) cv.fixed.set(i, f); else cv.fixed.delete(i); } sleeve = null; };
+  const lower = new Set();                                                   // mảnh của quần, chân váy, váy liền
   on.map((k, n) => [k, worn(k), n]).filter((e) => e[1]).map(([k, w, n]) => [layerOf(k, w[0]), n, w, k])
     .sort((a, b) => a[0] - b[0] || a[1] - b[1]).forEach(([L, , w, k]) => {
       if (L >= LAYER.top) putSleeve();
+      if (k === "bottom" || k === "skirt" || k === "dress") { const n0 = cv.pieces.length; w[0].draw(cv, w[1], ctx); for (let id = n0; id < cv.pieces.length; id++) lower.add(id); return; }
       if (k === "top" && L < LAYER.bottom) {
         const before = cv.owner.slice(), n0 = cv.pieces.length;
         w[0].draw(cv, w[1], ctx);
@@ -228,6 +230,7 @@ function drawRaw(look) {
       } else w[0].draw(cv, w[1], ctx);
     });
   putSleeve();
+  armsOver(cv, lower);
   // 3. đeo ngoài áo
   wear("necklace"); wear("other"); wear("back"); wear("bag");
   castShadow(cv, ids.head, { dx: 0, dy: 2 });
@@ -256,6 +259,23 @@ function drawRaw(look) {
   return render(cv);
 }
 export { W, H };
+// 11/12 dáng búp bê: tay khép sát hông nên hay đè lên quần váy. Tay (trần hoặc tay áo) vẽ lại lên trên mảnh quần, chân váy, váy liền,
+// nhưng vẫn nằm dưới thân áo, áo khoác (chỉ đổi những điểm đang thuộc quần váy hoặc thuộc chính tay).
+const ARMISH = /^(arm|sl|cuff)[LR]$|^sleeve$/;
+function armsOver(cv, lower) {
+  if (!lower.size) return;
+  // tay áo của chính váy liền (cùng món với thân váy) đã nằm đúng chỗ: không vẽ lại, cũng không để tay trần đè lên
+  const ids = []; cv.pieces.forEach((p, id) => { if (ARMISH.test(p.group) && !lower.has(id)) ids.push(id); });
+  if (!ids.length) return;
+  const arm = new Set(ids), owner = cv.owner.slice(), tone = cv.tone.slice(), fixed = new Map(cv.fixed);
+  const friends = new Set(ids.map((id) => cv.pieces[id].group));
+  for (const id of ids) repaint(cv, id, friends);
+  for (let i = 0; i < owner.length; i++) {
+    const o = owner[i];
+    if (o >= 0 && ((lower.has(o) && !ARMISH.test(cv.pieces[o].group)) || arm.has(o))) continue;
+    cv.owner[i] = o; cv.tone[i] = tone[i]; if (fixed.has(i)) cv.fixed.set(i, fixed.get(i)); else cv.fixed.delete(i);
+  }
+}
 
 // ---------- đi bộ (thêm 06/12, theo tờ tham khảo tham-khao/dang/a-di-bo.png) ----------
 // Lina vẫn nhìn thẳng (514 món vẽ từ phía trước). look.walk = 0..3 là khung đi bộ:
@@ -397,18 +417,25 @@ function drawLinaFig(look) {
 // Mẫu 05/12: chibi hẳn (1.38, 0.78, 1.06), nửa chibi (1.17, 0.9, 0.98), dáng gốc (1, 1, 1). Clair chọn nửa chibi.
 // kx(y) = độ bè theo hàng (toạ độ gốc), mặc định: đầu kH, từ cổ xuống chuyển dần sang kBx.
 // kT = độ dài thân (cằm tới hông y=80 toạ độ gốc), kL = độ dài chân (hông tới chân); chân luôn chạm y=140.
-function styleOf(kH, kT, kx, kL = kT) {
+// bulge(y) (11/12, dáng búp bê): trong vòng BODY_R quanh trục giữa (thân, hông, đùi) phình ra bulge lần; phần ngoài (tay, mép váy xoè)
+// chỉ dời ra theo, không phình, để tay và cổ tay áo giữ cỡ cũ.
+const BODY_R = 10;
+function styleOf(kH, kT, kx, kL = kT, bulge = () => 1) {
   const HIP = 80, chin = 140 - (HIP - 46.5) * kT - (140 - HIP) * kL, hipY = chin + (HIP - 46.5) * kT;
   const fy = (y) => (y < 46.5 ? chin - (46.5 - y) * kH : y < HIP ? chin + (y - 46.5) * kT : hipY + (y - HIP) * kL);
   const iy = (Y) => (Y < chin ? 46.5 - (chin - Y) / kH : Y < hipY ? 46.5 + (Y - chin) / kT : HIP + (Y - hipY) / kL);
   return {
     chin,
-    fwd: (x, y) => [36 + (x - 36) * kx(y), fy(y)],
-    inv: (X, Y) => { const y = iy(Y); return [36 + (X - 36) / kx(y), y]; },
+    fwd: (x, y) => { const k = kx(y), c = bulge(y), d = Math.abs(x - 36) * k, E = BODY_R * k; return [36 + Math.sign(x - 36) * (d < E ? d * c : d + E * (c - 1)), fy(y)]; },
+    inv: (X, Y) => { const y = iy(Y), k = kx(y), c = bulge(y), D = Math.abs(X - 36), E = BODY_R * k; return [36 + Math.sign(X - 36) * (D < E * c ? D / c : D - E * (c - 1)) / k, y]; },
   };
 }
+// 11/12 dáng búp bê (Clair chọn cột C, tờ thiet-ke/dang-lina-chinh/to-chinh-dang.jpg): eo giữ, hông và đùi nở ra, bắp chân đầy hơn.
+// CURVE = [hàng y toạ độ gốc, hệ số phình của thân]; giữa hai mốc nội suy thẳng. Đồ vẽ qua XF (cả đồ điểm ảnh) tự theo.
+const CURVE = [[54, 1], [60, 1], [67, 1.06], [76, 1.24], [84, 1.3], [94, 1.24], [106, 1.14], [124, 1.1], [140, 1.04]];
+const curve = (y) => { if (y <= CURVE[0][0]) return 1; for (let k = 1; k < CURVE.length; k++) { const [y1, v1] = CURVE[k], [y0, v0] = CURVE[k - 1]; if (y <= y1) return v0 + (v1 - v0) * ((y - y0) / (y1 - y0)); } return CURVE[CURVE.length - 1][1]; };
 const femX = (kH, kBx) => (y) => (y < 44 ? kH : y > 54 ? kBx : kH + (kBx - kH) * ((y - 44) / 10));
-export function setStyle(kH, kBy, kBx) { const { fwd, inv } = styleOf(kH, kBy, femX(kH, kBx)); Object.assign(XF, { fwd, inv }); }
+export function setStyle(kH, kBy, kBx) { const { fwd, inv } = styleOf(kH, kBy, femX(kH, kBx), kBy, curve); Object.assign(XF, { fwd, inv }); }
 setStyle(1.17, 0.9, 0.98);
 
 // ---------- dáng NPC (08/12, Clair duyệt): chiều cao + dáng nam ----------
@@ -422,7 +449,7 @@ const maleX = (kH, S, L) => (y) => (y < 44 ? kH : y < 52 ? lerp(kH, S, (y - 44) 
 // dáng nam (tờ 53): thân dài hơn một chút, chân ngắn và dày, nên tổng chiều cao thấp hơn mức tall một ít
 const figureOf = (look) => {
   const kBy = TALL[look && look.tall] || KBY, m = look && look.build === "m";
-  return kBy === KBY && !m ? null : m ? styleOf(1.17, kBy * 1.06, maleX(1.17, 1.08, 1.28), kBy * 0.84) : styleOf(1.17, kBy, femX(1.17, 0.98));
+  return kBy === KBY && !m ? null : m ? styleOf(1.17, kBy * 1.06, maleX(1.17, 1.08, 1.28), kBy * 0.84) : styleOf(1.17, kBy, femX(1.17, 0.98), kBy, curve);
 };
 // chỗ đỉnh đầu dời đi bao nhiêu hàng so với Lina (âm = cao hơn): để cắt khung mặt, vẽ đồ chồng (tạp dề, râu) đúng chỗ
 export const headDy = (look) => { const f = figureOf(look); return f ? Math.round(f.chin - (140 - 93.5 * KBY)) : 0; };

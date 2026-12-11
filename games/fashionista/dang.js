@@ -1,8 +1,9 @@
 // Dáng người và các mảnh dùng chung cho mọi món đồ (đồ bám theo các đường này).
 import { W, H, mask, ellipse, poly, stroke, mirror, flipX, clip, union, paint, ramp, dot, get } from "./hd.js";
 
-export const ARM = [[28, 54], [22.5, 71], [21, 86]];      // vai -> khuỷu -> cổ tay (tay trái; tay phải soi gương)
-export const HAND = [21, 90.5];
+// 11/12 dáng búp bê (cột C): tay khép sát thân, ngắn hơn chút, bàn tay nằm cạnh hông. Dáng cũ: [[28, 54], [22.5, 71], [21, 86]], bàn tay [21, 90.5].
+export const ARM = [[28, 54], [27.4, 69], [24.5, 82]];   // vai -> khuỷu -> cổ tay (tay trái; tay phải soi gương)
+export const HAND = [24, 86];
 // bo tay vẽ ở toạ độ cổ tay mặc định (21,86): khi tay đổi dáng (pose, chạy) thì xoay theo cẳng tay quanh cổ tay (07/12).
 // Tay ở dáng mặc định thì góc xoay = 0, hình y như cũ.
 const E0 = [22.5, 71], W0 = [21, 86];
