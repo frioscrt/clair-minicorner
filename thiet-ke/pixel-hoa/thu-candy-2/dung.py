@@ -207,7 +207,7 @@ ITEMS['candyCape'] = [('body', 'cape', b, {}), ('arm', None, to_old_arm(a), {})]
 gh = quant(load('ghost'), ['cream', 'pink', 'plum', 'lemon', 'orange'], (36, 88, 71, 120))
 bow = min(y for (x, y), (f, s) in gh.items() if f in ('lemon', 'orange'))
 gh = {p: v for p, v in gh.items() if p[1] >= bow}            # bỏ quai xách (tay không cầm nữa)
-gh = shift(mirror_x(edge(keep_big(clean(gh, 6)))), 0, -8)   # bỏ quai thì kéo túi lên 8 cho nằm ngang hông như ô Full Look
+gh = shift(mirror_x(edge(keep_big(clean(gh, 6)))), 0, -18)   # bỏ quai thì kéo túi lên ngang hông như túi cũ (hàng 76–94), 11/12 Clair muốn dáng như cũ
 def strap_c(x0, y0, x1, y1):
     g = {}; n = max(abs(x1 - x0), abs(y1 - y0))
     for i in range(n + 1):
