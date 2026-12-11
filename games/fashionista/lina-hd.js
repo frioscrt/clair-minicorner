@@ -5,7 +5,7 @@
 //          tuck (không bắt buộc): false = áo mặc ngoài quần váy; không ghi hoặc true = áo nào đóng thùng được thì đóng thùng.
 // Có dress thì bỏ quần/váy; dress không có overTop thì bỏ cả áo. Thứ tự lớp quần áo: xem layerOf.
 import { W, H, mask, ellipse, poly, stroke, flipX, union, canvas, paint, repaint, castShadow, dot, render, XF, ramp } from "./hd.js";
-import { ARM, HAND, HANDS, LEG, legPart, sym, torsoMask } from "./dang.js";
+import { ARM, ARM_BEND, HAND, HANDS, LEG, legPart, sym, torsoMask } from "./dang.js";
 import { SLOT, item } from "./kho.js";
 import { drawFace, maleExpr } from "./bieu-cam.js";
 import { hairNpc } from "./do/toc.js";
@@ -340,7 +340,7 @@ EXPR_HANDS.embarrassed = EXPR_HANDS.touched;
 let SIDE = {};                                                             // bên đang vẽ (drawRaw đọc shape, front, hand "none")
 const handOf = (sp = {}) => { const arm = sp.arm || ARM0; return Array.isArray(sp.hand) ? sp.hand : sp.arm ? arm[2].map((v, i) => v + (HAND0[i] - ARM0[2][i])) : HAND0; };
 function setSide(sp = {}) {
-  SIDE = sp;
+  SIDE = sp; ARM_BEND.on = !!sp.bend;
   const arm = sp.arm || ARM0, hand = handOf(sp);
   for (let i = 0; i < 3; i++) { ARM[i][0] = arm[i][0]; ARM[i][1] = arm[i][1]; }
   HAND[0] = hand[0]; HAND[1] = hand[1];
