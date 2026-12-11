@@ -51,15 +51,20 @@ if not RAW: hd = shrink(hd, 'head', F, E('HD_W', 46))
 xs = [x for x, _ in hd]; hd = place(hd, x0=round(36 - (max(xs) - min(xs) + 1) / 2), y0=E('HD_TOP', 5))
 put('grRoseHeaddress', ('body', 'hat', edge(hd), {}))
 
-# ---- đầm lolita: cũ 56–113. Thân giữ tỉ lệ tờ, nén dọc về DR_TOP..DR_HEM; ép ngang DR_K% (váy không phình)
+# ---- đầm lolita: cũ 56–113. Cả đầm giữ tỉ lệ tờ, nén dọc về DR_TOP..DR_HEM (gấu như cũ, Lina giữ chiều cao)
 # tay áo phồng (cột <= DR_X từ hàng DR_Y0) bỏ khỏi thân, vẽ thẳng theo xương tay (cách Gala/Virtual) -> bám tay mọi dáng
-_d = load('dress').copy(); _d[118:, :, 3] = 0; Image.fromarray(_d, 'RGBA').save(f'{CUT}/dress-x.png')
-dr = fill_holes(big(clean(quant(load('dress-x'), F, (0, 50, 71, 125)), 6), 30))
+# 11/12 Clair "sao cắt mất cái váy": đầm trên tờ rộng hơn khung (cắt thường mất hai mép tầng váy, lại xén gấu ren ở hàng 118).
+# Nay cắt khung rộng (cut/dress-wide.png, cat-gothic.py), ép ngang CẢ đầm vào khung 72 (giữ đủ tầng váy, tỉ lệ ngang như tờ), không xén gấu.
+_w = load('dress-wide'); _xs = np.where((_w[50:125, :, 3] > 0).sum(0) >= 3)[0]; _hw = max(72 - _xs.min(), _xs.max() + 1 - 72)
+_c = _w[:, 72 - _hw:72 + _hw]
+_d = np.asarray(Image.fromarray(_c, 'RGBA').resize((72, 144), Image.NEAREST)).copy() if 2 * _hw > 72 else _w[:, 36:108].copy()
+Image.fromarray(_d, 'RGBA').save(f'{CUT}/dress-x.png')
+dr = fill_holes(big(clean(quant(load('dress-x'), F, (0, 50, 71, 130)), 6), 30))
 print('đầm tờ', span(dr), min(x for x, _ in dr), max(x for x, _ in dr))
 if not RAW: dr = squash(dr, E('DR_TOP', 56), E('DR_HEM', 113))
 dr = edge(dr)
-b, a = split(dr, E('DR_X', 24), 71 - E('DR_X', 24), E('DR_Y0', 58), E('DR_Y1', 88))
-b = scale_x(b, E('DR_K', 84) / 100, 36)
+b, a = split(dr, E('DR_X', 24), 71 - E('DR_X', 24), E('DR_Y0', 58), E('DR_Y1', 81))
+b = scale_x(b, E('DR_K', 100) / 100, 36)
 def puff_arm():
     L0 = math.dist(REST[0], REST[1]); L1 = math.dist(REST[1], REST[2]); LT = L0 + L1
     g = {}

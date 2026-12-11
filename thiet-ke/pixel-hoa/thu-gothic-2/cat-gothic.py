@@ -27,3 +27,13 @@ for name in BOX:
     x0, y0, x1, y1 = BOX[name]; a = sheet[y0:y1, x0:x1]; m = ms[name]
     out, _, _ = cat.cut(a, m)
     Image.fromarray(out, 'RGBA').save(f'{HERE}/cut/{name}.png')
+# 11/12 Clair "sao cắt mất cái váy": đầm trên tờ rộng hơn khung 72 của Lina, cắt thường thì mất hai mép tầng váy.
+# Cắt thêm hai bên (dời tâm ±36 ô) rồi ghép thành khung rộng 144 (cột 36–107 là khung Lina), dung.py ép ngang cả đầm vào khung.
+for name in ('dress',):
+    x0, y0, x1, y1 = BOX[name]; a = sheet[y0:y1, x0:x1]; m = dict(ms[name]); sx = m['hw'] / 38.0
+    P = 120; a = np.pad(a, ((0, 0), (P, P), (0, 0)), constant_values=255); m['cx'] += P   # chừa nền trắng hai bên
+    wide = np.zeros((144, 144, 4), np.uint8)
+    for k, dx in ((0, -36), (2, 36), (1, 0)):
+        mm = dict(m); mm['cx'] = m['cx'] + dx * sx
+        o, _, _ = cat.cut(a, mm); sl = wide[:, k * 36:k * 36 + 72]; sl[o[..., 3] > 0] = o[o[..., 3] > 0]
+    Image.fromarray(wide, 'RGBA').save(f'{HERE}/cut/{name}-wide.png')
