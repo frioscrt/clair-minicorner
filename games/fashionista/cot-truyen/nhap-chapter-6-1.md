@@ -1,6 +1,6 @@
-# Fashionista · Chapter 6.1 · NHÁP (chờ Clair duyệt)
+# Fashionista · Chapter 6.1 · ĐÃ DUYỆT (Clair 11/12, còn điểm 6 phong cách)
 
-Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Odile không nói lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Mọi số tiền, số follower, số phiếu đều là số tạm. Chỗ nào còn phải chốt thì gom ở cuối file.
+Mỗi câu thoại có bản EN trước, bản VI ngay dưới. Câu có **(lóng)** là câu lấy từ kho tiếng lóng; lời kể không có lóng. Oliva không nói lóng. Câu nào đã có sẵn trong game thì ghi *(có sẵn)*. Mọi số tiền, số follower, số phiếu đều là số tạm. Chỗ nào còn phải chốt thì gom ở cuối file.
 
 Clair chốt hướng ngày 10/12 ("Rozalium và Wavekat, 2B, 3B"), phương án đầy đủ ở mục "Chương 6.1" trong `VIEC-TREO.md`:
 1. Chương phụ ngắn chen sau Chương 6, mở sáng hôm sau khi hết Chương 6. Không lên cấp, không mở khu mới.
@@ -8,21 +8,17 @@ Clair chốt hướng ngày 10/12 ("Rozalium và Wavekat, 2B, 3B"), phương án
 3. Từ đây Innex ghim **bảng Style Chart mới mỗi tuần** với 4 set (2B).
 4. Kết: Lina nhìn bảng, muốn có những bộ đồ cao cấp như vậy.
 
-## Tên Chapter (chờ Clair chọn)
+## Tên Chapter (Clair chốt 11/12: Launch Night)
 
-1. **Double Booked** *(tớ nghiêng về cái này)*. "Đặt trùng lịch": đúng chuyện chương, nghe hài, hợp một chương phụ nhẹ.
-2. **Launch Night**. "Đêm ra mắt": rõ, an toàn, nhưng nhạt và dễ lẫn với đêm ra mắt Gala ở Chương 4.
-3. **Rose & Wave**. Ghép tên hai hãng: dễ thương, nhưng người chơi chưa biết hai hãng thì chưa hiểu.
-
-Bảng: **Chapter 6.1: Double Booked** (bản VI để nguyên tiếng Anh như các chương).
+Bảng: **Chapter 6.1: Launch Night** (bản VI để nguyên tiếng Anh như các chương).
 
 ## Tóm tắt
 
 Sáng thứ Hai sau Fashion Week, Port Lumi còn đang nói về Lina thì Innex hiện hai bài quảng cáo của hai hãng Lina chưa nghe bao giờ: **Rozalium**, hãng gothic cổ điển, hoa hồng và thánh giá bạc; **Wavekat**, hãng trẻ, xanh ngọc, bạc và một con mèo đeo lưỡi hái. Cả hai cùng ghi: *ra mắt tối mai, sảnh Glassway, máy Pearl*. Cùng một tối, cùng một sảnh.
 
-Fubuki nhắn trong hoảng loạn: tớ nhận lời cả hai. Ở Glass Office, Lina gặp Odile, giám đốc sáng tạo Rozalium, và Kit, người lập ra Wavekat, đang đứng hai đầu sảnh, không ai chịu dời ngày. Fubuki nhờ Lina tối mai có mặt: giờ cả Port Lumi biết tên Lina, có Lina đứng đó thì đêm nào cũng thành chuyện.
+Fubuki nhắn trong hoảng loạn: tớ nhận lời cả hai. Ở Glass Office, Lina gặp Oliva, giám đốc sáng tạo Rozalium, và Kayah, người lập ra Wavekat, đang đứng hai đầu sảnh, không ai chịu dời ngày. Fubuki nhờ Lina tối mai có mặt: giờ cả Port Lumi biết tên Lina, có Lina đứng đó thì đêm nào cũng thành chuyện.
 
-Tối hôm sau, sảnh Glassway chia đôi: một nửa nến và hoa hồng đen, một nửa đèn xanh và khói lạnh. Đúng 20:00 hai hãng cùng bật nhạc, màn LED nháy qua nháy lại giữa hai banner, rồi cầu dao nhảy, cả sảnh tối thui. Chỉ còn máy Pearl sáng, vì máy có nguồn riêng. Trên màn hình nhỏ của máy, hai banner mới hiện cạnh nhau. Cả sảnh vỗ tay. Odile và Kit cùng nhận là ý mình. Fubuki đưa Lina hai vé, Lina quay mỗi banner một lượt.
+Tối hôm sau, sảnh Glassway chia đôi: một nửa nến và hoa hồng đen, một nửa đèn xanh và khói lạnh. Đúng 20:00 hai hãng cùng bật nhạc, màn LED nháy qua nháy lại giữa hai banner, rồi cầu dao nhảy, cả sảnh tối thui. Chỉ còn máy Pearl sáng, vì máy có nguồn riêng. Trên màn hình nhỏ của máy, hai banner mới hiện cạnh nhau. Cả sảnh vỗ tay. Oliva và Kayah cùng nhận là ý mình. Fubuki đưa Lina hai vé, Lina quay mỗi banner một lượt.
 
 Sáng hôm sau, Innex ghim bảng Style Chart tuần mới, lần đầu có đủ bốn set. Lina nhìn bốn bộ đồ trên bảng và biết mình muốn có cả bốn. Hết chương.
 
@@ -40,7 +36,7 @@ Lời kể (hiện từng dòng trên nền tối, 2 dòng):
 2. Two new names are about to get louder.
    Có hai cái tên mới sắp ồn hơn.
 
-Tấm bảng: **Chapter 6.1: Double Booked**
+Tấm bảng: **Chapter 6.1: Launch Night**
 
 Chiếu một lần vào sáng hôm sau khi hết Chương 6 (ván đã xong Chương 6 trước bản này thì chiếu sáng hôm sau ngày cập nhật).
 
@@ -96,37 +92,37 @@ Bước: **Tới sảnh Glassway, gặp Fubuki** (phố Glass Office, giờ ti�
 
 *(Nếu bước này dời sang hôm sau thì đêm ra mắt cũng dời theo: các bài quảng cáo ghi "tomorrow" là tính từ ngày Lina gặp Fubuki.)*
 
-## Đoạn 2 · Hai đầu sảnh (Odile, Kit)
+## Đoạn 2 · Hai đầu sảnh (Oliva, Kayah)
 
-Hình: sảnh Glassway. Máy Pearl đứng sau kính như cũ, giờ có hai tấm vải phủ mới trên hai giá banner: một tấm nhung đen thêu hồng đỏ bên trái, một tấm vải bạc in dấu chân mèo bên phải. Odile đứng bên trái, tay cầm thước dây. Kit ngồi xổm bên phải, dán băng keo đánh dấu sàn. Fubuki đứng giữa.
+Hình: sảnh Glassway. Máy Pearl đứng sau kính như cũ, giờ có hai tấm vải phủ mới trên hai giá banner: một tấm nhung đen thêu hồng đỏ bên trái, một tấm vải bạc in dấu chân mèo bên phải. Oliva đứng bên trái, tay cầm thước dây. Kayah ngồi xổm bên phải, dán băng keo đánh dấu sàn. Fubuki đứng giữa.
 
 Fubuki (thấy Lina):
 - Fubuki: Lina! Okay. Left side, Rozalium. Right side, Wavekat. Middle, me. Dying.
   Fubuki: Lina! Rồi. Bên trái, Rozalium. Bên phải, Wavekat. Ở giữa là tớ. Đang chết dần.
 
-**Odile** (giám đốc sáng tạo Rozalium; cao, tóc đen búi thấp, váy dài đen cổ ren, găng ren, đeo thánh giá bạc nhỏ; nói chậm, câu ngắn, như đọc thơ; xưng tôi – cô):
-- Odile: Lina. The girl from the lighthouse dress. I watched you on Sunday.
-  Odile: Lina. Cô gái mặc đầm Hải Đăng. Tôi xem cô hôm Chủ nhật.
-- Odile: Rozalium has waited eleven years to show this collection. I will not wait one more night.
-  Odile: Rozalium đã chờ mười một năm để ra mắt bộ này. Tôi sẽ không chờ thêm một đêm nào nữa.
+**Oliva** (giám đốc sáng tạo Rozalium; cao, tóc đen búi thấp, váy dài đen cổ ren, găng ren, đeo thánh giá bạc nhỏ; nói chậm, câu ngắn, như đọc thơ; xưng tôi – cô):
+- Oliva: Lina. The girl from the lighthouse dress. I watched you on Sunday.
+  Oliva: Lina. Cô gái mặc đầm Hải Đăng. Tôi xem cô hôm Chủ nhật.
+- Oliva: Rozalium has waited eleven years to show this collection. I will not wait one more night.
+  Oliva: Rozalium đã chờ mười một năm để ra mắt bộ này. Tôi sẽ không chờ thêm một đêm nào nữa.
 
-**Kit** (người lập ra Wavekat; trẻ, tóc ngắn xanh đêm, áo hoodie xanh ngọc có tai mèo, móc khoá lưỡi hái nhỏ ở balo; nói nhanh, hay đùa; xưng tớ – cậu):
-- Kit: Eleven years? We made ours in eleven weeks. In a garage. With a cat.
-  Kit: Mười một năm? Tụi tớ làm bộ của tụi tớ trong mười một tuần. Trong ga ra. Với một con mèo.
-- Kit: Hi Lina. Big fan. Sunday was insane.
-  Kit: Chào Lina. Fan cứng luôn. Chủ nhật hôm đó điên thật sự.
-- Kit: Also, we're not moving. The cat already approved the date.
-  Kit: Mà tụi tớ không dời đâu. Con mèo duyệt ngày rồi.
+**Kayah** (người lập ra Wavekat; trẻ, tóc ngắn xanh đêm, áo hoodie xanh ngọc có tai mèo, móc khoá lưỡi hái nhỏ ở balo; nói nhanh, hay đùa; xưng tớ – cậu):
+- Kayah: Eleven years? We made ours in eleven weeks. In a garage. With a cat.
+  Kayah: Mười một năm? Tụi tớ làm bộ của tụi tớ trong mười một tuần. Trong ga ra. Với một con mèo.
+- Kayah: Hi Lina. Big fan. Sunday was insane.
+  Kayah: Chào Lina. Fan cứng luôn. Chủ nhật hôm đó điên thật sự.
+- Kayah: Also, we're not moving. The cat already approved the date.
+  Kayah: Mà tụi tớ không dời đâu. Con mèo duyệt ngày rồi.
 
-Odile (không nhìn Kit):
-- Odile: Gothic is not a costume. It is a mourning dress for things the world forgot to love.
-  Odile: Gothic không phải đồ hoá trang. Đó là áo tang cho những thứ thế giới quên không thương.
-- Kit: See, that's beautiful. Ours is just cool.
-  Kit: Thấy chưa, nghe đẹp ghê. Còn bộ tụi tớ thì chỉ là ngầu thôi.
-- Kit: Tới công chuyện rồi **(lóng)**
-  Kit: Tới công chuyện rồi
+Oliva (không nhìn Kayah):
+- Oliva: Gothic is not a costume. It is a mourning dress for things the world forgot to love.
+  Oliva: Gothic không phải đồ hoá trang. Đó là áo tang cho những thứ thế giới quên không thương.
+- Kayah: See, that's beautiful. Ours is just cool.
+  Kayah: Thấy chưa, nghe đẹp ghê. Còn bộ tụi tớ thì chỉ là ngầu thôi.
+- Kayah: Tới công chuyện rồi **(lóng)**
+  Kayah: Tới công chuyện rồi
 
-*(Bản EN câu lóng: "Oh, it's on." Câu đứng riêng, sau khi Odile nói xong. Odile lườm, không đáp. Fubuki ôm mặt.)*
+*(Bản EN câu lóng: "Oh, it's on." Câu đứng riêng, sau khi Oliva nói xong. Oliva lườm, không đáp. Fubuki ôm mặt.)*
 
 Fubuki (kéo Lina ra góc):
 - Fubuki: I need you there tomorrow night. Not for either brand. For the lobby.
@@ -160,7 +156,7 @@ Kai (Lina vừa vào, thoại ngắn):
 
 Rồi **cảnh ngắn** (pixel động, trong sảnh, không chuyển màn; ~15 giây; người chơi không bấm được):
 - Đồng hồ trên tường nhảy 20:00.
-- Bên trái, Odile giơ tay: tiếng đàn organ trầm. Bên phải, Kit bấm điện thoại: nhạc điện tử dồn dập. Hai bài đè lên nhau.
+- Bên trái, Oliva giơ tay: tiếng đàn organ trầm. Bên phải, Kayah bấm điện thoại: nhạc điện tử dồn dập. Hai bài đè lên nhau.
 - Màn LED nháy: banner Gothic Rose, banner Void Sentinel, Gothic Rose, Void Sentinel, nhanh dần.
 - Máy khói bên phải phun mạnh, khói tràn sang nửa trái, nến điện chập chờn.
 - *Tách.* Cầu dao nhảy. Cả sảnh tối thui. Nhạc tắt cùng lúc.
@@ -174,16 +170,16 @@ Lời kể (hiện trong lúc tối, 1 dòng):
 Đèn sảnh bật lại. Thoại:
 - Fubuki: …the machine has its own power line. I forgot. I forgot that I forgot.
   Fubuki: …máy có đường điện riêng. Tớ quên. Tớ quên luôn là mình đã quên.
-- Kit: Okay, that was SICK. Was that planned? Tell me that was planned.
-  Kit: Rồi, vừa nãy đỉnh thật sự. Có tính trước không? Nói là có tính trước đi.
-- Odile: Of course it was planned.
-  Odile: Tất nhiên là có tính trước.
-- Kit: By who?
-  Kit: Ai tính?
-- Odile: By the roses.
-  Odile: Mấy đoá hồng.
-- Kit: …okay, I respect that.
-  Kit: …được, tớ phục.
+- Kayah: Okay, that was SICK. Was that planned? Tell me that was planned.
+  Kayah: Rồi, vừa nãy đỉnh thật sự. Có tính trước không? Nói là có tính trước đi.
+- Oliva: Of course it was planned.
+  Oliva: Tất nhiên là có tính trước.
+- Kayah: By who?
+  Kayah: Ai tính?
+- Oliva: By the roses.
+  Oliva: Mấy đoá hồng.
+- Kayah: …okay, I respect that.
+  Kayah: …được, tớ phục.
 
 Fubuki (đưa Lina hai tấm vé, một tấm viền đỏ, một tấm viền xanh ngọc):
 - Fubuki: One from each. They both insisted. Separately. Obviously.
@@ -194,18 +190,18 @@ Fubuki (đưa Lina hai tấm vé, một tấm viền đỏ, một tấm viền x
 Bước: **Quay một lượt ở banner Gothic Rose** và **Quay một lượt ở banner Void Sentinel** (hai bước, làm thứ tự nào cũng được; máy chỉ đường như Chương 4 nhưng ngắn hơn, chỉ chỉ chỗ chọn banner).
 
 Sau lượt quay đầu (theo banner Lina quay trước):
-- *(Gothic Rose trước)* Odile: A good start. The rose chooses its people.
-  Odile: Khởi đầu tốt. Hoa hồng tự chọn người của nó.
-- *(Void Sentinel trước)* Kit: LET'S GO. The cat chooses its people.
-  Kit: ĐI THÔI. Con mèo tự chọn người của nó.
+- *(Gothic Rose trước)* Oliva: A good start. The rose chooses its people.
+  Oliva: Khởi đầu tốt. Hoa hồng tự chọn người của nó.
+- *(Void Sentinel trước)* Kayah: LET'S GO. The cat chooses its people.
+  Kayah: ĐI THÔI. Con mèo tự chọn người của nó.
 
 Sau lượt quay thứ hai, hai người cùng nhìn Lina:
-- Odile: Whichever you wear first, wear it properly.
-  Odile: Cô mặc bộ nào trước cũng được, miễn mặc cho đàng hoàng.
-- Kit: Whichever you wear first, tag us.
-  Kit: Cậu mặc bộ nào trước cũng được, miễn tag tụi tớ.
+- Oliva: Whichever you wear first, wear it properly.
+  Oliva: Cô mặc bộ nào trước cũng được, miễn mặc cho đàng hoàng.
+- Kayah: Whichever you wear first, tag us.
+  Kayah: Cậu mặc bộ nào trước cũng được, miễn tag tụi tớ.
 
-*(Odile và Kit cùng quay mặt đi. Không ai cười. Rồi Kit cười trước.)*
+*(Oliva và Kayah cùng quay mặt đi. Không ai cười. Rồi Kayah cười trước.)*
 
 Fubuki (lúc khách về bớt):
 - Fubuki: Two launches, one blackout, zero lawsuits. I'm calling it a win.
@@ -229,14 +225,14 @@ Innex ghim bảng **Port Lumi Style Chart** (thẻ như Chương 5, giờ có 4 
 - *(dòng nhỏ dưới: Void Sentinel hơn Gothic Rose 3 phiếu · bảng mới mỗi thứ Hai)*
 
 Tin nhắn (tách tin, mỗi người một tin, hiện liền nhau):
-- Kit: THREE VOTES. 🐾🐾🐾
-  Kit: BA PHIẾU. 🐾🐾🐾
-- Odile: Three votes is a rounding error. See you next week.
-  Odile: Ba phiếu là sai số làm tròn. Hẹn tuần sau.
+- Kayah: THREE VOTES. 🐾🐾🐾
+  Kayah: BA PHIẾU. 🐾🐾🐾
+- Oliva: Three votes is a rounding error. See you next week.
+  Oliva: Ba phiếu là sai số làm tròn. Hẹn tuần sau.
 - Fubuki: Gala fourth. My boss is going to refresh this all week. So am I.
   Fubuki: Gala đứng thứ tư. Sếp tớ sẽ bấm tải lại trang này cả tuần. Tớ cũng vậy.
 
-*(Odile và Kit nhắn Lina dạng tin một chiều từ tài khoản hãng, không vào danh bạ. Xem điểm 5 cuối file.)*
+*(Oliva và Kayah nhắn Lina dạng tin một chiều từ tài khoản hãng, không vào danh bạ. Xem điểm 5 cuối file.)*
 
 Lina nghĩ (nhìn bảng):
 - Four sets. Pearls, neon, roses, the void.
@@ -266,16 +262,16 @@ Mỗi thứ Hai, thẻ bảng như trên, thứ hạng đổi. Dòng nhỏ dư�
 
 *(Câu nào nhắc tên một set thì chỉ chọn khi set đó đang #1.)*
 
-## Các điểm cần Clair chốt
+## Các điểm Clair đã chốt (11/12)
 
-1. **Tên chương**: Double Booked *(tớ nghiêng)* / Launch Night / Rose & Wave.
-2. **Mở đầu**: (a) *(tớ nghiêng)* chỉ 2 dòng kể + tấm bảng, không cảnh pixel động (chương phụ, đỡ một tờ ChatGPT + một phiên vẽ cảnh) / (b) cảnh pixel động ngắn như các chương lớn (cần tờ ref mới: sảnh Glassway, hai giá banner phủ vải).
-3. **Tên + dáng hai người đại diện**: **Odile** (Rozalium, cổ điển, xưng tôi – cô, không lóng) và **Kit** (Wavekat, trẻ, xưng tớ – cậu). Tên TẠM, dáng tả ở Đoạn 2 cũng TẠM. Hai người vẽ bằng khung người có sẵn + đồ có sẵn (Odile mặc gần Gothic Rose bản gốc, Kit hoodie + quần), không cần tờ ref riêng nếu Clair ok.
-4. **Có thêm lựa chọn không**: bản nháp **không có lựa chọn** (chương phụ nhẹ). Nếu Clair muốn, thêm một lựa chọn nhỏ ở Đoạn 3 lúc hai hãng mời Lina chụp tấm đầu ở góc mình: A góc Rozalium (+1 vé Gothic Rose), B góc Wavekat (+1 vé Void Sentinel), C đứng giữa cạnh máy (+follower). Không mất gì. Độ khó: thêm một bảng chọn + cờ, nhẹ.
-5. **Odile, Kit có vào danh bạ / có tim không**: (a) *(tớ nghiêng)* không, chỉ xuất hiện trong cảnh + tin nhắn từ tài khoản hãng (như Vex Chương 5) / (b) vào danh bạ, có lịch đứng ở Glass Office (thêm câu thoại, món thích, quà: một phiên riêng).
-6. **Thêm vào `BRANDS` (lời nhờ nhãn hàng, hộp quà)**: tớ chọn **thêm cả hai**: Rozalium nhờ đồ **vintage**, Wavekat nhờ đồ **y2k** (game chưa có phong cách gothic; hai phong cách này chưa nhãn nào nhận, Ne.On đang giữ street). Thêm ở cuối danh sách để ván cũ không đổi nhãn. Nếu Clair không muốn hộp quà nhiều nhãn quá thì bỏ.
-7. **Câu lóng**: giữ "+1 máy hối hận trong em" (Fubuki) và "Tới công chuyện rồi" (Kit)? Odile không lóng.
-8. **Lời theo lựa chọn Chương 4** ở Đoạn 2 (một câu Fubuki theo A/B/C): giữ hay bỏ cho gọn?
+1. **Tên chương: Launch Night.**
+2. **Mở đầu:** chỉ 2 dòng kể + tấm bảng, không cảnh pixel động.
+3. **Tên hai người đại diện: Oliva** (Rozalium, xưng tôi – cô, không lóng) và **Kayah** (Wavekat, xưng tớ – cậu). Dáng tả ở Đoạn 2 vẫn TẠM; vẽ bằng khung người + đồ có sẵn.
+4. **Không có lựa chọn** (chương phụ nhẹ).
+5. **Oliva, Kayah không vào danh bạ**, không tim; chỉ xuất hiện trong cảnh + tin từ tài khoản hãng (như Vex).
+6. **Hộp quà nhãn hàng:** Clair hỏi thêm phong cách **gothic** (Gothic Rose) và **virtual** (Virtual Realm, Void Sentinel). Đang chờ Clair chọn cách làm (xem `VIEC-TREO.md`); chốt xong thì Rozalium nhờ gothic, Wavekat nhờ virtual thay cho vintage / y2k.
+7. **Giữ hai câu lóng** "+1 máy hối hận trong em" (Fubuki) và "Tới công chuyện rồi" (Kayah).
+8. **Giữ câu Fubuki theo lựa chọn Chương 4** ở Đoạn 2.
 
 ## Chỗ cần sửa lúc dựng (cho phiên làm code)
 
