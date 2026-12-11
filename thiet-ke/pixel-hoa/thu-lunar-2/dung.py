@@ -74,14 +74,14 @@ def split(g, xl, xr, y0, y1=999):
 def mirror_x(g): return {(71 - x, y): v for (x, y), v in g.items()}
 
 ITEMS = {}   # mã: [(mode, group, grid, thêm)]
-# áo khoác lụa: tay loe tới cổ tay, tách tay áo (cột <= 25 từ hàng 60)
+# áo khoác lụa: tay loe tới cổ tay, tách tay áo (cột <= 29 từ hàng 61 = hết chỗ tay Lina, cột 30 trở vào là thân; 11/12 Clair: tách tới cột 25 thì phần tay áo phủ trên tay ở lại thân, chống hông lộ cẳng tay)
 jk = edge(clean(quant(load('jacket'), ['red', 'gold', 'cream', 'pink'], (0, 50, 71, 95))))
-b, a = split(jk, 25, 46, 60)
+b, a = split(jk, 29, 42, 61)
 ITEMS['lunarJacket'] = [('body', 'top', b, {}), ('arm', None, a, {})]
 ITEMS['lunarSkirt'] = [('body', 'skirt', edge(clean(quant(load('skirt'), ['cream', 'red', 'gold'], (0, 66, 71, 104)))), {})]
 # sườn xám: tay ngắn tách sang tay để giơ tay, vẫy tay kéo theo
 qp = edge(clean(quant(load('qipao'), ['red', 'gold', 'pink', 'cream', 'wood'], (0, 50, 71, 104))))
-b, a = split(qp, 25, 46, 59, 71)
+b, a = split(qp, 29, 42, 61, 71)
 ITEMS['lunarQipao'] = [('body', 'dress', b, {}), ('arm', None, a, {})]
 ITEMS['lunarSocks'] = [('body', 'socks', edge(clean(quant(load('socks'), ['cream', 'red'], (0, 100, 71, 143)))), {})]
 def squash(g, y0, y1):
