@@ -20,7 +20,9 @@ function body(cv, skin) {
   const ids = {};
   ids.legs = paint(cv, legPart(5, 3.2), skin, { kind: "skin", R: 3, group: "legs" });
   // 11/12: tay thon hơn (cũ 3.6 → 2.8), vẽ sau thân để có nét viền tách tay khỏi người như tờ B
-  const arm = stroke(mask(), ARM[0], ARM[1], ARM[2], 2.9, 2.3);
+  // bend: ARM[1] là khuỷu thật (tay đi qua đúng điểm đó, gập rõ như chống hông); không có thì ARM[1] là điểm kéo cong như cũ
+  const ctl = SIDE.bend ? [0, 1].map((k) => 2 * ARM[1][k] - (ARM[0][k] + ARM[2][k]) / 2) : ARM[1];
+  const arm = stroke(mask(), ARM[0], ctl, ARM[2], 2.9, 2.3);
   paint(cv, torsoMask(78, -0.5), skin, { kind: "skin", R: 6, group: "skin", soft: true });
   paint(cv, arm, skin, { kind: "skin", R: 2.5, group: "armL" });
   paint(cv, flipX(arm), skin, { kind: "skin", R: 2.5, group: "armR" });
@@ -305,7 +307,8 @@ const RUN = {
 // L, R = bên trái, bên phải màn hình. expr = biểu cảm đi kèm (look.expr ghi đè được).
 export const POSES = {
   hip: { name: "Hand on Hip", vi: "Chống hông", expr: "smile",
-    L: { arm: [[28, 54], [19.6, 63.5], [27.6, 70.5]], hand: [29.2, 71], front: true }, R: {} },
+    // 12/12 Clair chọn A: khuỷu chĩa ra ngoài, bàn tay đặt ở mép eo, không vắt ngang bụng (cũ: arm [[28,54],[19.6,63.5],[27.6,70.5]], hand [29.2,71])
+    L: { arm: [[28, 54], [17.5, 63], [23.5, 70]], hand: [25, 70.7], bend: true, front: true }, R: {} },
   peace: { name: "Peace Sign", vi: "Chữ V", expr: "wink",
     L: { arm: [[28, 54], [18, 53.5], [19.2, 40.6]], hand: [19.6, 37], shape: "v", front: true }, R: {} },
   wave: { name: "Wave", vi: "Vẫy tay", expr: "laugh",
@@ -369,6 +372,30 @@ export function drawLina(look = DEFAULT_LOOK) {
   Object.assign(XF, { fwd: fig.fwd, inv: fig.inv });
   try { return drawLinaFig(look); } finally { Object.assign(XF, base); }
 }
+// áo / váy liền có tay áo dài tới cổ tay không: vẽ thử món đó (tay buông) với hai màu da, chỗ cẳng tay sát cổ tay mà màu không đổi là tay áo che.
+// Tự đo nên món mới vẽ thêm không cần ghi gì; nhớ theo mã món.
+const LONG = new Map();
+function longSleeves(look) {
+  const lk = { ...DEFAULT_LOOK, ...look };
+  const k = lk.dress && item("dress", lk.dress.id) ? "dress" : "top", s = lk[k];
+  if (!s || !item(k, s.id) || (k === "top" && lk.dress)) return false;
+  const key = k + ":" + s.id;
+  if (!LONG.has(key)) {
+    const probe = (skin) => drawRaw({ ...DEFAULT_LOOK, top: null, skirt: null, bottom: null, dress: null, socks: null, shoes: null, headband: null, [k]: { id: s.id }, skin, expr: null });
+    const a = probe("#ff00ff"), b = probe("#00ff00");
+    // điểm trên cẳng tay (đường cong vai-khuỷu-cổ tay, khúc giữa khuỷu và cổ tay; tay áo set hay có cổ tay áo riêng ở sát cổ tay), cả hai bên
+    let skinSeen = 0, n = 0;
+    for (const t of [0.7, 0.8]) {
+      const u = 1 - t, x = u * u * ARM[0][0] + 2 * u * t * ARM[1][0] + t * t * ARM[2][0], y = u * u * ARM[0][1] + 2 * u * t * ARM[1][1] + t * t * ARM[2][1];
+      for (const xx of [x, 72 - x]) {
+        const [X, Y] = XF.fwd(xx, y), i = ((Y | 0) * W + (X | 0)) * 4; n++;
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1]) skinSeen++;
+      }
+    }
+    LONG.set(key, skinSeen === 0);
+  }
+  return LONG.get(key);
+}
 function drawLinaFig(look) {
   const f = look && look.walk;
   // món cầm tay có dáng riêng (08/12, quạt set Lunar Blossom): đứng yên thì tay bên phải màn hình co lên cầm món
@@ -377,7 +404,8 @@ function drawLinaFig(look) {
   let P = look && (POSES[look.pose] || SCENE_POSES[look.pose] || XH);
   // 11/12 Clair chốt: váy tay áo rộng (wideSleeve) không giơ tay lên (tay áo rộng không theo được, trông như lột một bên): đứng tay buông, giữ biểu cảm
   const up = (sp) => sp && sp.arm && sp.arm[2][1] < 70, dr = look && look.dress && item("dress", look.dress.id);
-  if (P && dr && dr.wideSleeve && (up(P.L) || up(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
+  // 12/12 Clair chọn A: đồ có tay áo dài (áo, váy liền) cũng vậy: tay áo vẽ cho tay buông, giơ lên thì vỡ như rách
+  if (P && ((dr && dr.wideSleeve) || longSleeves(look)) && (up(P.L) || up(P.R === "L" ? P.L : P.R))) { if (!look.expr && P.expr) look = { ...look, expr: P.expr }; look = { ...look, hands: false }; P = null; }
   if ((f == null || f === false) && !P && !hold) { FACE_DX = 0; return drawRaw(look); }
   const lk = { ...DEFAULT_LOOK, ...look };
   let Ls = {}, Rs = {}, lo = { ...look };
