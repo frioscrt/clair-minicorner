@@ -103,8 +103,8 @@ export function pixelItem(def) {
       const L = [], R = [];
       for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
         let [x, y] = XF.inv(X + 0.5, Y + 0.5); if (x < -50) continue;
-        const right = x > 36; if (right) x = 72 - x;
-        const b = onBone([x, y], p.fore ? realArm() : ARM, p.fore); if (b.d2 > 81) continue;
+        const right = x > 36; if (right && p.only === "L") continue; if (right) x = 72 - x;   // only L (11/12, vòng tay Gala): chỉ tay trái màn hình
+        const b = onBone([x, y], p.fore || p.real ? realArm() : ARM, p.fore); if (b.d2 > 81) continue;   // real (11/12, tay phồng Gala): bám khuỷu thật của đường cong tay như fore, nhưng cả bắp tay
         const [ox, oy] = fromBone(b, ARM0), [rx, ry] = fromBone(b, REST), w = b.s === 0 ? smooth(b.t) : 1;
         const [X0, Y1] = LINA(rx + (ox - rx) * w, ry + (oy - ry) * w), Y0 = Y1 - drop;
         const fs = p.px.get(Math.floor(Y0) * W + Math.floor(X0));          // tay phải đã soi gương sang trái ở trên
