@@ -163,7 +163,7 @@ def shorten(g):
 ITEMS['candyTutu'] = [('body', 'skirt', edge(shorten(clean(quant(load('tutu'), ['plum', 'orange', 'lav', 'lemon'], (0, 68, 71, 110)), 6))), {})]
 # 11/12 Clair: yếm mặc cao (mép trên hàng 55, bản cũ 58) -> nén yếm về hàng 58–97 như bản cũ (gấu giữ chỗ cũ, chân không ngắn lại)
 pf = clean(quant(load('pinafore'), ['orange', 'cream', 'plum', 'lemon'], (0, 50, 71, 110)), 6)
-ITEMS['candyPinafore'] = [('body', 'dress', edge(squash(pf, 58, max(y for _, y in pf) - SHORT)), {})]
+ITEMS['candyPinafore'] = [('body', 'dress', edge(pf if os.environ.get('RAW') else squash(pf, 58, max(y for _, y in pf) - SHORT)), {})]
 def fill_holes(g):
     # lỗ thủng giữa món (đốm sáng trên tờ bị coi là nền): điểm trống một ô mà trái + phải cùng hàng đều có món -> lấy màu hàng đó
     from collections import Counter
@@ -196,7 +196,7 @@ def flat_strays(g):
 pl = edge(flat_strays(pl))
 pl = shift(pl, 0, SOLE - max(y for _, y in pl))
 # 11/12 Clair: vẫn lùn hơn bản cũ -> giày tờ cao tới mắt cá (12 hàng) che mất 5 hàng tất; nén còn 10 hàng (130–139) như giày cũ, chân lộ dài bằng cũ
-pl = squash(pl, SOLE - 9, SOLE)
+pl = pl if os.environ.get('RAW') else squash(pl, SOLE - 9, SOLE)
 ITEMS['candyPlatform'] = [('body', 'shoes', pl, {})]
 # khăn choàng: phần vai giữ ở thân, bèo cổ tay (dưới hàng 70, cột <= 29) tách sang tay
 cp = edge(clean(quant(load('cape'), ['lav', 'cream', 'lemon'], (0, 50, 71, 95)), 8))
