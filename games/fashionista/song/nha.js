@@ -1,5 +1,6 @@
 // Nhà riêng của Lina: Maple House (Mốc 6 cuộc sống). Toà "Coming soon" ở Maple Lane thành nhà rao bán;
-// đủ xu thì mua, mua xong vào ở luôn. Căn hộ cũ vẫn giữ: ngủ ở đâu thì sáng dậy ở đó.
+// đủ xu thì mua, mua xong vào ở luôn.
+// 12/12 (Clair): mua xong là trả phòng trọ (căn hộ trên Main Street): cửa căn hộ khoá, về nhà / ngủ / sáng dậy đều ở Maple House.
 // Bên trong là một cảnh cuộn ngang (như phố) gồm 3 phòng, từ trái sang:
 //   phòng thay đồ (0–440): cửa ra phố, cửa phòng may (song/may.js), cửa phòng trưng bày (song/trung-bay.js), gương soi, tủ lớn, 3 ma-nơ-canh;
 //   phòng ngủ (BX–BX+360): bố cục y như căn hộ (10 chỗ đồ đạc của song/noi-that.js), đổi kiểu riêng bằng Decorate;

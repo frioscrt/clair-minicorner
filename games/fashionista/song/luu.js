@@ -134,6 +134,7 @@ export function makeSave(look, closet, life, extra = {}) {
   withMoney(out, extra.money);
   if (extra.stock && Object.keys(extra.stock).length) out.stock = extra.stock;   // PR 2 nhuộm (10/12): số cái + màu nhuộm từng cái; ván cũ chưa có thì mỗi món 1 cái màu gốc
   if (extra.moveKit) out.moveKit = true;   // 09/12: người chơi đã chọn set Comfy Move (bo-di-chuyen.js) ít nhất một lần, hiện nút đổi lại
+  if (out.place.where === "home" && out.house.bought) out.place = { where: "house", x: null };   // 12/12 (Clair): có Maple House thì đã trả phòng trọ
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;
 }
@@ -185,6 +186,7 @@ export function readSave(d) {
   withMoney(out, d.v >= 12 ? d.money : null);
   if (d.moveKit === true) out.moveKit = true;   // chỉ ghi khi có, để ván cũ đọc ra y như trước (kiem-gio.mjs)
   if (d.stock && typeof d.stock === "object" && !Array.isArray(d.stock)) out.stock = d.stock;   // PR 2 nhuộm: từng cái của mỗi món (index.html lọc lại bằng cleanStock)
+  if (out.place.where === "home" && out.house.bought) out.place = { where: "house", x: null };   // 12/12 (Clair): có Maple House thì đã trả phòng trọ
   if (INSIDE.includes(out.place.where) && !out.house.bought) out.place = out.place.where === "sewing" && out.story?.g?.c6Room ? { where: "boutique", x: null } : { where: "lane", x: null };   // C6.3: phòng may mượn sau Lumi Boutique (Chapter 6) thì nạp lại ở tiệm
   return out;
 }

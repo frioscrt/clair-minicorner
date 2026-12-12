@@ -332,3 +332,11 @@ export function drawShopSign(g, cam, open, at = 578) {
   g.fillStyle = open ? "#3aa3b0" : "#ffd86b"; g.fillRect(x, y + 14, w + 12, 2);
   pixText(g, t, x + 6, y + 3, open ? "#e8607e" : "#fff6ea", 2);
 }
+// 12/12 (Clair): Lina có Maple House thì trả phòng trọ; cửa căn hộ treo bảng FOR RENT (cửa khoá)
+export function drawRentSign(g, cam, at = 140) {
+  const t = "FOR RENT", w = pixWidth(t, 2), x = at - cam - Math.floor((w + 12) / 2), y = 92;
+  g.fillStyle = "#5a3a4a"; g.fillRect(x + 8, y - 6, 2, 6); g.fillRect(x + w + 2, y - 6, 2, 6);
+  g.fillStyle = "#fff6ea"; g.fillRect(x, y, w + 12, 16);
+  g.fillStyle = "#e8607e"; g.fillRect(x, y + 14, w + 12, 2);
+  pixText(g, t, x + 6, y + 3, "#5a3a4a", 2);
+}
