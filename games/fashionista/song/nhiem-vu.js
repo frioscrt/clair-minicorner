@@ -206,7 +206,7 @@ export const MAIN = [
   // nhận ca, nên ca sáng mai tính dù Lina còn đang làm bước nào của Sienna. Coral đưa tạp dề + luật quầy trước khi vào ca
   // (cảnh c3ShiftIn, chỉ ca đầu, index.html tryShift); tan ca Coral về, ông Fisher, lương + trái dừa quầy mời (cảnh c3Paid).
   // Phần 3 (Đoạn 9) cần việc này xong: when { done: "c3Shift" }.
-  { id: "c3Shift", kind: "main", lv: 3, side: true, reward: { coins: 0, fans: 30 }, when: { flag: "book_juice" },
+  { id: "c3Shift", kind: "main", lv: 3, side: true, wait: "shift", reward: { coins: 0, fans: 30 }, when: { flag: "book_juice" },
     steps: [
       { on: "shift", match: { job: "juice" }, aim: { place: "bbeach", x: 1440 }, after: "c3Paid" },
     ] },
@@ -279,7 +279,7 @@ export const MAIN = [
     ] },
   // ca đầu 13:00–17:00 (việc phụ, chạy song song với Shika). Đầu ca chị Juno nói luật quảng cáo (cảnh c4ShiftIn, index.html tryShift,
   // một lần), tan ca Lina nghĩ (cảnh c4JunoPaid). when done c4Juno (không dùng cờ book_sparkle: ván có thể đã nhận ca Sparkle trước truyện).
-  { id: "c4Shift", kind: "main", lv: 4, side: true, reward: { coins: 0, fans: 30 }, when: { done: "c4Juno" },
+  { id: "c4Shift", kind: "main", lv: 4, side: true, wait: "shift", reward: { coins: 0, fans: 30 }, when: { done: "c4Juno" },
     steps: [
       { on: "shift", match: { job: "sparkle" }, aim: { place: "shoeshop" }, after: "c4JunoPaid" },
     ] },
@@ -364,7 +364,7 @@ export const MAIN = [
     ] },
   // ca đầu 14:00–18:00 (việc phụ, chạy song song với Nova). Đầu ca chị Suri nói luật (cảnh c5ShiftIn, index.html tryShift, một lần),
   // tan ca chị Suri nói + Lina nghĩ (cảnh c5SuriPaid). when done c5Curl (ván có thể đã nhận ca Lumi Curl trước truyện).
-  { id: "c5Shift", kind: "main", lv: 5, side: true, reward: { coins: 0, fans: 30 }, when: { done: "c5Curl" },
+  { id: "c5Shift", kind: "main", lv: 5, side: true, wait: "shift", reward: { coins: 0, fans: 30 }, when: { done: "c5Curl" },
     steps: [
       { on: "shift", match: { job: "curl" }, aim: { place: "salon" }, after: "c5SuriPaid" },
     ] },
@@ -502,7 +502,8 @@ export const MAIN = [
   //   làm tóc (cảnh c6Suri + chọn kiểu tóc). Đoạn 8: thắng vòng hai thì cảnh cánh gà, Lina chọn A/B/C (index.html tear6*; cờ c6A/c6B/c6C,
   //   được/mất ở chuyen.js C6_PICK). Thua vòng nào thì Chủ nhật sau đấu lại cả ba vòng (Vivi nhắn), lựa chọn không hỏi lại.
   //   Đoạn 9: thắng vòng cuối → thoại trên sàn diễn → cảnh kết (playEnding6) → bậc thềm + thư phà → báo xong bước (cờ c6Win) → bảng Hết Chapter 6.
-  { id: "c6Fw", kind: "main", lv: 6, reward: { coins: 150, fans: 100 },
+  // 12/12 (Clair: việc mai mới làm được thì mai mới hiện): chỉ hiện từ Chủ nhật (sảnh Fashion Week chỉ mở Chủ nhật)
+  { id: "c6Fw", kind: "main", lv: 6, reward: { coins: 150, fans: 100 }, when: { weekday: [6] },
     steps: [
       { on: "fw6", aim: { place: "fwhall", x: 128 } },
     ] },
@@ -543,7 +544,7 @@ export function guestAt(q, place) {
 // prio: có trong kho hôm đó thì luôn được chọn (ca làm đã nhận, ngày máy gacha đặc biệt mở).
 // retired: việc cũ không bốc nữa, chỉ giữ để ván đang dở hôm nay vẫn đọc được.
 // Thưởng là số tạm, chờ Clair duyệt. items: món quán cà phê vào túi đồ (L.3, 08/12; Clair chốt "thỉnh thoảng thêm một món của quán").
-export const DAILY_N = 4;   // 09/12: 2 → 4 việc mỗi ngày (số tạm)
+export const DAILY_N = 3;   // 09/12: 2 → 4 việc mỗi ngày; 12/12 (Clair: sáng ra 4 việc dồn dập): còn 3, hiện lần lượt từng việc (số tạm)
 const talkD = (npc, lv = 1) => ({ id: "dTalk_" + npc, kind: "daily", group: "talk", lv, need: { npc }, reward: { coins: 30, fans: 15 },
   steps: [{ on: "talk", match: { npc }, aim: { npc } }] });
 // mua một món ở đúng tiệm; lv = cấp mở khu của tiệm. Mọi tiệm đứng trước quầy ở x 740 (OWNER_GO)
@@ -653,7 +654,7 @@ export function cleanQuests(x) {
   if (Array.isArray(x.side)) out.side = x.side.map(cleanProg).filter((p) => p && questById(p.id).side && !out.done.includes(p.id));
   if (x.daily && Number.isFinite(+x.daily.day) && Array.isArray(x.daily.list)) {
     out.daily = { day: int(x.daily.day), seen: !!x.daily.seen,
-      list: x.daily.list.map((p) => { const c = cleanProg(p); return c && { ...c, done: !!p.done }; }).filter(Boolean) };
+      list: x.daily.list.map((p) => { const c = cleanProg(p); return c && { ...c, done: !!p.done, ...(p.t ? { t: 1 } : {}) }; }).filter(Boolean) };
   }
   if (x.streak) out.streak = { n: int(x.streak.n), last: int(x.streak.last), big: int(x.streak.big) };
   return out;
@@ -685,6 +686,8 @@ export function nextMain(q, lv, ok) {
   const m = MAIN.find((x) => !x.side && x.lv <= lv && !q.done.includes(x.id));
   return m && can(m, q, lv, ok) ? m : null;
 }
+// wait: "shift" (12/12, Clair: việc mai mới làm được thì mai mới hiện): việc phụ ca đầu nhận ngay lúc nhận ca (để ca được tính),
+//   nhưng game giấu nó (không nghĩ, không hiện ở dòng nhắc, app) tới đúng ngày có ca. index.html questWaiting.
 // việc phụ chờ Lina nghĩ ra
 export const nextSide = (q, lv, ok) => MAIN.filter((m) => m.side && can(m, q, lv, ok) && !(q.side || []).some((p) => p.id === m.id));
 // có việc mới chờ Lina nghĩ ra không: { main, side, daily }
@@ -717,6 +720,20 @@ export function startDay(q, day, ids) {
   return { ...q, daily: list.length ? { day, seen: false, list } : null };
 }
 
+// 12/12 (Clair: sáng ra 4 việc dồn dập, cho làm lần lượt): việc ngày hiện từng việc theo thứ tự trong list (game xếp chỗ đóng sớm lên trước).
+//   Việc đang hiện = việc đầu tiên chưa xong mà còn kịp làm hôm nay (alive(id), game kiểm giờ; lỡ giờ thì nhảy sang việc sau).
+//   Việc chưa hiện mà Lina tình cờ làm xong vẫn được tính (report không đổi). Trả chỉ số trong list | -1.
+//   now(id): việc làm được ngay lúc này; có việc như thế thì nó hiện trước (khỏi kẹt chờ chỗ chưa mở trong khi việc sau làm được liền).
+export function curDaily(q, day, alive = () => true, now = () => true) {
+  if (!q.daily || q.daily.day !== day || !q.daily.seen) return -1;
+  const L = q.daily.list, i = L.findIndex((p) => !p.done && alive(p.id) && now(p.id));
+  return i >= 0 ? i : L.findIndex((p) => !p.done && alive(p.id));
+}
+// đánh dấu việc ngày thứ i đã được Lina nghĩ tới (t), để tải lại trang không nghĩ lại
+export function markDailyThought(q, i) {
+  if (!q.daily || !q.daily.list[i]) return q;
+  return { ...q, daily: { ...q.daily, list: q.daily.list.map((p, k) => (k === i ? { ...p, t: 1 } : p)) } };
+}
 // việc đang làm: [{ quest, kind, step (chỉ số), n, stepDef, done }]
 export function active(q, day) {
   const out = [];

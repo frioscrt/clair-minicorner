@@ -193,10 +193,11 @@ export function mountQuestUI(api) {
 export function questAppView(d, tr, fabricName, itemHTML = () => "") {
   const card = (c) => `<div class="qcard ${c.done ? "done" : ""}"><div class="qct">${qic(c.kind === "daily" ? "sun" : "star")}<b>${esc(c.name)}</b>${c.done ? qic("stamp") : ""}</div>
     <ol>${c.steps.map((s, i) => `<li class="${i < c.at || c.done ? "ok" : i === c.at ? "now" : ""}">${esc(s)}</li>`).join("")}</ol>
+    ${c.hours ? `<p class="qhrs${c.late ? " late" : ""}">${esc(c.hours)}</p>` : ""}
     <div class="qcr">${c.reward.coins ? `<span>${qic("bag")}${c.reward.coins}</span>` : ""}${c.reward.fans ? `<span><i class="ic ic-fans"></i>+${c.reward.fans}</span>` : ""}${Object.entries(c.reward.fabric || {}).map(([k, n]) => `<span>${qic("fabric")}${esc(fabricName(k))} ×${n}</span>`).join("")}${Object.entries(c.reward.items || {}).map(([k, n]) => itemHTML(k, n)).join("")}</div></div>`;
   const offer = d.offer ? `<button class="btn qoffer" data-act="qthink">${qic("note")} ${esc(tr("qTapThink"))}</button>` : "";
   const main = d.main ? `<div class="qsec">${esc(tr("qMain"))}</div>${card(d.main)}` : "";
-  const daily = d.daily.length ? `<div class="qsec">${esc(tr("qDaily"))}</div>${d.daily.map(card).join("")}` : "";
+  const daily = d.daily.length ? `<div class="qsec">${esc(tr("qDaily"))}</div>${d.daily.map(card).join("")}${d.dailyMore ? `<p class="muted qmore">${esc(d.dailyMore)}</p>` : ""}` : "";   // 12/12: việc chưa tới lượt
   const streak = d.streak.show ? `<div class="qsec">${esc(tr("qStreakT"))}</div><div class="qstreak">${Array.from({ length: d.streak.all }, (_, i) => qic(i < d.streak.cells ? "heart" : "heartO")).join("")}${qic("gift7")}</div><p class="muted">${esc(tr("qStreakP"))}</p>` : "";
   const fav = d.favor ? `<div class="qsec">${qic("heart")} ${esc(d.favor)}</div>` : "";   // 5.4: lời nhờ mua giùm đang mở
   // 09/12: giữa hai chapter (chapter mới chờ tới sáng mai, hoặc còn thiếu follower): nói rõ thay vì để trống

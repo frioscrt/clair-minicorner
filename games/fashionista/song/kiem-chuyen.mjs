@@ -623,7 +623,10 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("C6.3 p2: chạm Rose thì cảnh c6Sign, rồi tới món thứ sáu", [r.scenes, Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id], [["c6Sign"], "c6Sixth"]);
   q = { ...r.q, cur: { id: "c6Sixth", step: 0, n: 0 } };
   r = Q.report(q, { type: "sixth" }, 23);
-  eq("C6.3 p3: may món thứ sáu xong thì nghĩ ra việc Chủ nhật Fashion Week, Chapter 6 chưa xong", [r.q.done.includes("c6Sixth"), Q.nextMain(r.q, 6, okD6({ op6: 1 }, r.q.done))?.id ?? null, Q.mainsDone(r.q, 6)], [true, "c6Fw", false]);
+  // 12/12 (Clair: việc mai mới làm được thì mai mới hiện): việc Fashion Week chỉ hiện vào Chủ nhật
+  const okSun = (wd) => (w) => S.check(w, ctx({ story: st({ op6: 1 }), done: (id) => r.q.done.includes(id), weekday: wd }));
+  eq("C6.3 p3: may món thứ sáu xong, ngày thường chưa nghĩ ra việc Fashion Week, Chủ nhật mới nghĩ ra; Chapter 6 chưa xong",
+    [r.q.done.includes("c6Sixth"), Q.nextMain(r.q, 6, okSun(2))?.id ?? null, Q.nextMain(r.q, 6, okSun(6))?.id ?? null, Q.mainsDone(r.q, 6)], [true, null, "c6Fw", false]);
   // ---------- C6.3 phần 3 (09/12): Đoạn 7–9 ----------
   q = { ...r.q, cur: { id: "c6Fw", step: 0, n: 0 } };
   eq("C6.3 p3: báo thua (sự kiện khác) không làm xong việc", Q.report(q, { type: "duel", rival: "bella", win: false }, 28).moved, false);

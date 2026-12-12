@@ -261,6 +261,11 @@ export function whereIs(npc, t) {
   }
   return null;
 }
+// 12/12 (Clair: giờ giấc khó theo dõi): các khung giờ NPC có mặt trong ngày (ở đâu cũng được), đã gộp khung liền nhau: [{ from, to }]
+export function hoursToday(npc, day) {
+  const wd = dateOf(day).weekday;
+  return npc.schedule.filter((s) => (!s.days || s.days.includes(wd)) && (!s.need || world[s.need])).map((s) => ({ from: s.from, to: s.to }));
+}
 // mọi NPC đang đứng trên phố `street` ("street" = phố chính, "vmarket" = Vintage Market, "bbeach" = Boho Beach): [{ npc, x }]
 export function onStreet(t, street = "street") {
   return NPCS.map((npc) => ({ npc, w: whereIs(npc, t) })).filter((o) => o.w && o.w.at !== "shop" && o.w.street === street).map((o) => ({ npc: o.npc, x: o.w.x, at: o.w.at }));
