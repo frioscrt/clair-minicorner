@@ -629,6 +629,13 @@ h2::before{content:"✦ ";color:var(--pink)}
 #statf{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;font:400 18px var(--pxf);color:var(--ink2)}#statf:empty{display:none}
 #statf button{min-height:34px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;font-size:18px;--f:var(--cream)}
 #statf button[aria-pressed=true]{--f:var(--butter);color:var(--ink)}#statf .sti{width:18px;height:18px}#statf small{flex-basis:100%;font-size:16px}
+#statf>span{flex:1 1 auto;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;color:var(--ink)}#statf svg{vertical-align:middle}
+.tabrow{display:flex;align-items:flex-start;gap:6px;min-width:0}.tabrow .tabs{flex:1 1 auto;min-width:0}
+#seekBtn{flex:none;min-width:46px;min-height:38px;margin-top:3px;padding:0 8px;display:inline-grid;place-items:center;--f:var(--cream)}#seekBtn[aria-pressed=true]{--f:var(--butter)}
+.item .sk-slot{display:block;font-size:14px;opacity:.7}
+#sheet[data-reason=seek] .card{max-width:640px}#sheet[data-reason=seek] h3{margin:10px 0 4px}
+.sk-q{width:100%;min-height:40px;font:400 20px var(--pxf);padding:4px 10px;border:3px solid var(--ink);border-radius:8px;background:#fffaf2;box-sizing:border-box}
+.sk-row{display:flex;flex-wrap:wrap;gap:6px}.sk-row button{min-height:34px;padding:0 9px;font-size:17px;display:inline-flex;align-items:center;gap:4px;--f:var(--cream)}.sk-row button[aria-pressed=true]{--f:var(--butter)}.sk-row .sti{width:18px;height:18px}
 .tuck{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:400 21px var(--pxf);cursor:pointer;width:max-content}
 .tuck input{width:22px;height:22px;accent-color:var(--pink);margin:0}
 .tuck.off{opacity:.45;cursor:default}
@@ -641,6 +648,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 .sti{width:12px;height:12px;image-rendering:pixelated;vertical-align:-1px;display:inline-block}.sti.m{width:18px;height:18px;vertical-align:-3px}.sti.x2{width:24px;height:24px;vertical-align:middle}.item .sti{width:18px;height:18px}
 .item .stt{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;font:400 14px/1 var(--pxf);color:var(--ink2)}.item .stt i{font-style:normal;white-space:nowrap;display:inline-flex;align-items:center;gap:1px}.item .stt i.need{color:var(--ink);background:var(--butter);border-radius:4px;padding:0 2px}
 .item .fit{position:absolute;top:-7px;left:-7px;width:24px;height:24px;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:50%;font:400 13px/1 sans-serif}
+.item .plm{position:absolute;top:-7px;right:-7px;min-width:26px;height:24px;padding:0 3px;display:grid;place-items:center;background:#bfe7f2;border:3px solid var(--ink);border-radius:12px;font:400 15px/1 var(--pxf);font-style:normal;color:var(--ink)}
 /* PR 2 nhuộm: số cái trên ô đồ, danh sách cái trong phòng thay đồ, quầy nhuộm Wren */
 .item .cnt{position:absolute;top:4px;left:6px;font:400 15px/1 var(--pxf);color:var(--ink);background:var(--butter);border-radius:6px;padding:1px 4px}
 .copies{display:flex;flex-direction:column;gap:6px}
@@ -776,7 +784,7 @@ h2::before{content:"✦ ";color:var(--pink)}
   </section>
   <section class="right">
     <div class="jobbar px" id="jobBar" hidden><span id="jobName"></span><span class="fn" id="jobFit"></span><span class="st" id="jobStars"></span><span class="tip"><i class="ic ic-camera"></i> <span data-t="jobFitTip">= fits the theme</span></span><button id="jobCancel" data-t="jobCancel">✕ Cancel shoot</button></div>
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabrow"><div class="tabs" role="tablist" id="tabs"></div><button class="seek" id="seekBtn" aria-pressed="false" aria-label="Search"></button></div>
     <div class="tabs sub" role="tablist" id="subtabs"></div>
     <div class="panel px">
       <div id="statf"></div>
@@ -841,7 +849,8 @@ import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHom
 import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
 import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign, drawRentSign, pixText, pixWidth } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
-import { STYLES } from "./the.js";
+import { STYLES, THEMES } from "./the.js";
+import { SETS as LIM_SETS } from "./do/set/index.js";
 import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, SHOW_TO, defaultNight, isShowDay, showTheme, nextShow, showLive, doneTonight, perform } from "./song/dem-dien.js";
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
@@ -854,7 +863,7 @@ import { paintLookbook, LW as LOOK_W, LH as LOOK_H } from "./song/lookbook-5.js"
 import { galaLook, drawGalaBack } from "./song/chup-pearl.js";   // C4.3 phần 2: buổi chụp Maison Pearl (Chapter 4 Đoạn 6)
 import { fitBgNew, shopBgNew, runwayBgNew } from "./song/phong-nho-moi.js";
 import { RUNW, RUN_WALK, RUN_IN, RUN_SPOTS, posterAt, posterGo, drawLobby, drawLobbyLight } from "./song/sanh.js";
-import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV, THEME_PT, THEME_CAP } from "./song/thi.js";
+import { RIVALS, ZONE_RIVALS, ALL_RIVALS, zoneRivalOpen, rivalById, JUDGES, defaultDuels, unlockedRivals, isRivalOpen, duelToday, duelsLeft, duelsUsed, DUELS_DAY, nextRival, judgeLook, rivalScore, finishDuel, isOpenRW, OPEN_RW, CLOSE_RW, DUEL_LINES, judgeLine, rivalLevel, rivalLook, FANS_LV, THEME_PT, THEME_CAP } from "./song/thi.js";
 import { STATS, statSum } from "./chi-so.js";
 import { seedInbox, addMsg, unreadCount } from "./song/dien-thoai.js";
 import { makePhone } from "./song/dien-thoai-ui.js";
@@ -939,7 +948,7 @@ import { GOW, GO_WALK, GO_IN, GO_SPOTS, SPARKLE_DOOR, TAILOR_DOOR, drawGlass, dr
 import { drawTailor } from "./song/tiem-5.js";   // bên trong The Tailored vẽ theo tờ 16 (07/12)
 import { FWW, FW_WALK, FW_IN, FW_DOOR, FW_SPOTS, drawFweek, drawFweekLight, drawFwChamp } from "./song/pho-7.js";
 import { FWHW, FWH_WALK, FWH_IN, FWH_SPOTS, JUDGE_X, drawHallFw, drawHallBoard, drawHallLight } from "./song/san-dien.js";
-import { FW_LV, FW_RIVAL_LV, ROUNDS, FW_OPEN, FW_CLOSE, isOpenFW, isFwDay, weekOf, nextFwDay, fwPool, weekRivals, fwScore, defaultFw, cleanFw, champOf, shownChamp, fwStatus, finishRound, collectPrize, PRIZE_COINS, PRIZE_FANS, LINA, ROUND_NAMES, STORY6, PL_MIN, storyLookWhy } from "./song/tuan-le.js";
+import { FW_LV, FW_RIVAL_LV, ROUNDS, FW_OPEN, FW_CLOSE, isOpenFW, isFwDay, weekOf, nextFwDay, fwPool, weekRivals, fwScore, defaultFw, cleanFw, champOf, shownChamp, fwStatus, finishRound, collectPrize, PRIZE_COINS, PRIZE_FANS, LINA, ROUND_NAMES, STORY6, storyLookWhy, storyRule, storyJudge, isPl, PL_PT, FW_TRIES } from "./song/tuan-le.js";
 import { CW as COVER_W, CH as COVER_H, drawCoverScene } from "./song/bia-tap-chi.js";
 import { NYW, NY_WALK, NY_IN, NY_SPOTS, CURL_DOOR, POP_DOOR, STAGE_TOP, drawNeon, drawNeonLight, POP_KEEPER, POP_THEME } from "./song/pho-6.js";
 import { drawShowProps } from "./song/pho-6-moi.js";
@@ -2122,10 +2131,19 @@ function fwBackstage() {
   }
   startFwRound();
 }
+// 12/12 (Clair chọn B): đề tuần truyện mỗi vòng một đề quen, món Port Lumi cộng PL_PT, chung kết mặc đầm Hải Đăng
+const c6RuleText = (round) => { const R6 = storyRule(round); return tr(round === ROUNDS - 1 ? "c6RuleFinal" : "c6Rule", { th: themeOf(R6.theme), s: tr("statName")[R6.stat], p: PL_PT }); };
+// đề + chỉ số trận đang chuẩn bị (tuần truyện Fashion Week thì theo vòng, còn lại theo đối thủ / lễ)
+function duelRule() {
+  const r = rivalById(duel); if (!r) return null;
+  const s6 = fwMode ? fwStory() : null;
+  if (s6 && !s6.lock) { const R6 = storyRule(fwNow().round ?? 0); return { theme: R6.theme, stat: R6.stat, story: true }; }
+  return { theme: duelTheme(fwMode ? null : festToday(), r), stat: r.stat, story: false };
+}
 function startFwRound() {
   const st = fwNow(); if (st.why) return;
   const s6 = fwStory();
-  const go = () => { duel = st.rival.id; fwMode = true; job = null; openDress(); toast(LL(ROUND_NAMES[st.round]) + " · " + (s6 ? tr(st.round === ROUNDS - 1 ? "c6RuleFinal" : "c6Rule", { n: PL_MIN }) : LL(DUEL_LINES[duel].hi))); };
+  const go = () => { duel = st.rival.id; fwMode = true; job = null; openDress(); toast(LL(ROUND_NAMES[st.round]) + " · " + (s6 ? c6RuleText(st.round) : LL(DUEL_LINES[duel].hi))); };
   if (s6 && st.round < ROUNDS - 1) { playScene(st.round === 1 ? "c6PreK" : flag(story, "c3A") || flag(story, "c3C") ? "c6PreS2" : "c6PreS", go); return; }   // C6.3: câu đối thủ trước vòng
   go();
 }
@@ -2135,7 +2153,7 @@ function walkFw(lit = false) {
     const st = fwNow();
     if (!st.why) {
       const why = storyLookWhy(look, CAT_ALL, st.round);
-      if (why) { toast(tr(why === "pl" ? "c6NeedPl" : "c6NeedDress", { n: PL_MIN })); react("curious"); return; }
+      if (why) { toast(tr("c6NeedDress")); react("curious"); return; }
       if (st.round === ROUNDS - 1 && !lit) { fadeLines(tr("c6SpotLines"), () => walkFw(true)); return; }
     }
   }
@@ -2147,15 +2165,17 @@ function walkFw(lit = false) {
   if (res.result === "win") {
     res.fwHead = res.final ? tr("fwChampHead") : tr("fwRoundWin", { r: LL(ROUND_NAMES[res.round]) });
     res.fwNote = res.final ? tr("fwChampNote", { n: PRIZE_COINS }) : tr("fwNextNote", { name: fwNow().rivals[res.round + 1].name, r: LL(ROUND_NAMES[res.round + 1]) });
+  } else if (res.left > 0) {   // 12/12: còn lượt thì đấu lại đúng vòng này hôm nay
+    res.fwHead = tr("fwLoseHead", { name: r.name }); res.fwNote = tr("fwRetryNote", { n: res.left, r: LL(ROUND_NAMES[res.round]) });
   } else { res.fwHead = tr("fwLoseHead", { name: r.name }); res.fwNote = tr("fwLoseNote", { name: r.name }); }
   if (res.result === "win" && !res.final) res.after = () => { if (!fwNow().why) toast(tr("fwGoBack")); };
   if (s6) {   // C6.3: câu đối thủ theo bản nháp; thắng vòng hai → cánh gà (Đoạn 8); thắng vòng cuối → Đoạn 9; thua → Chủ nhật sau đấu lại
-    res.themeName = tr("c6Theme");
+    res.themeName = themeOf(storyRule(res.round).theme);
     if (res.result === "win") {
       res.say = tr(["c6SienLose", "c6ShikaLose", "c6BellaLose"][res.round]);
       if (res.round === 1) res.after = tear6;
       if (res.final) res.after = fin6;
-    } else { const i = res.round; res.fwNote = tr("c6LoseNote"); res.after = () => lost6(i); }
+    } else if (res.left <= 0) { const i = res.round; res.fwNote = tr("c6LoseNote"); res.after = () => lost6(i); }
   }
   const worn = clone(look);
   duel = null; fwMode = false; closeDress(); persist();
@@ -4075,8 +4095,9 @@ function lookWith(k, id, base = look) {
   return l;
 }
 function renderTabs() {
-  $("tabs").innerHTML = TABS.map((t) => `<button role="tab" aria-selected="${t.k === group}" data-g="${t.k}">${t.k === "face" || t.k === "closet" ? tr(t.k) : lang() === "vi" ? t.vi : t.name}</button>`).join("");
-  const subs = group === "face" || group === "closet" ? [] : slotsOf(group);
+  $("tabs").innerHTML = TABS.map((t) => `<button role="tab" aria-selected="${!seekOn() && t.k === group}" data-g="${t.k}">${t.k === "face" || t.k === "closet" ? tr(t.k) : lang() === "vi" ? t.vi : t.name}</button>`).join("");
+  const sb = $("seekBtn"); sb.innerHTML = SEEK_IC; sb.setAttribute("aria-pressed", seekOn()); sb.setAttribute("aria-label", tr("skBtn"));
+  const subs = group === "face" || group === "closet" || seekOn() ? [] : slotsOf(group);
   $("subtabs").hidden = subs.length < 2;
   $("subtabs").innerHTML = subs.map((s) => {
     const on = look[s.k] ? " •" : "";
@@ -4087,23 +4108,22 @@ function renderItems() {
   if ($("dress").hidden) return;
   const grid = $("items");
   renderOpts(tab === "top" && look.top && SLOT.top.set[look.top.id]);
+  renderSeekBar();
+  if (seekOn()) { renderSeekItems(); return; }
   if (tab === "closet") { grid.innerHTML = ""; renderCloset(); return; }
   $("colors").classList.remove("looks");
   if (tab === "face") { grid.innerHTML = ""; renderColors(); return; }
   // chỉ hiện đồ đã có (Clair chốt 05/12: đồ chưa có thì ẩn hẳn, không hiện ổ khoá)
   const s = SLOT[tab];
   let ids = Object.keys(s.set).filter((id) => has(tab, id));
-  const fitTheme = job ? shootById(job).theme : duel ? duelTheme(fwMode ? null : festToday(), rivalById(duel)) : null, needStat = duel ? rivalById(duel).stat : null;
-  // 09/12 (Clair): bộ lọc chỉ số. Đang lọc thì chỉ còn món có chỉ số đó, xếp cao → thấp (Dreamy: chỉ đồ Dreamy, xếp theo tổng điểm)
-  const sf = renderStatFilter(), owned0 = ids.length;
-  if (sf) ids = sortByStat(ids, sf);
+  const dr = duel ? duelRule() : null, fitTheme = job ? shootById(job).theme : dr ? dr.theme : null, needStat = dr ? dr.stat : null, plMark = !!dr?.story;
+  const owned0 = ids.length;
   if (!s.need) ids.unshift("");
   grid.innerHTML = ids.map((id) => {
     const on = (look[tab]?.id || "") === id;
     const fit = fitTheme && id && (s.set[id].tags?.themes || []).includes(fitTheme);
-    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(shownItem(tab, id), needStat) : ""}${id && countOf(stock, `${tab}/${id}`) > 1 ? `<b class="cnt">×${countOf(stock, `${tab}/${id}`)}</b>` : ""}</button>`;
-  }).join("") + (sf && !ids.filter(Boolean).length && owned0 ? `<p class="more">${tr("sfNone")}</p>` : "")
-    + (sf || owned0 >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")} ${ic("gift")}</p>`);
+    return `<button class="item" aria-pressed="${on}" data-i="${id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${plMark && id && isPl(itemOf(`${tab}/${id}`)) ? `<i class="plm">+${PL_PT}</i>` : ""}${id ? s.set[id].name : tr("none")}${id ? statBadge(shownItem(tab, id), needStat) : ""}${id && countOf(stock, `${tab}/${id}`) > 1 ? `<b class="cnt">×${countOf(stock, `${tab}/${id}`)}</b>` : ""}</button>`;
+  }).join("") + (owned0 >= Object.keys(s.set).length ? "" : `<p class="more">${tr("moreItems")} ${ic("gift")}</p>`);
   dropJobs("items");
   grid.querySelectorAll(".item").forEach((b) => {
     const l = lookWith(tab, b.dataset.i);
@@ -4111,35 +4131,87 @@ function renderItems() {
   });
   renderColors();
 }
-// bộ lọc chỉ số (Sweet · Chic · Cool · Dreamy) trên lưới đồ; giữ nguyên khi đổi ô / nhóm, bấm lại icon đang chọn để bỏ.
-// Không hiện ở tab Tóc (tóc không cộng chỉ số bộ), Mặt, My closet.
-let statFilter = null;
-const SF_KEYS = [...STATS, "dreamy"];
-const statFilterOn = () => statFilter && tab !== "hair" && tab !== "face" && tab !== "closet" ? statFilter : null;
-function renderStatFilter() {
-  const box = $("statf"), sf = statFilterOn();
-  if (tab === "hair" || tab === "face" || tab === "closet" || !SLOT[tab]) { box.innerHTML = ""; return null; }
-  const name = (k) => k === "dreamy" ? "Dreamy" : tr("statName")[k];
-  box.innerHTML = `<span>${tr("sfLabel")}</span>` + SF_KEYS.map((k) =>
-    `<button data-sf="${k}" aria-pressed="${k === sf}" aria-label="${name(k)}">${statIcon(k)}${name(k)}</button>`).join("")
-    + (sf ? `<small>${sf === "dreamy" ? tr("sfDreamy") : tr("sfOn", { s: name(sf) })}</small>` : "");
-  return sf;
+// 12/12 (Clair): ô tìm đồ. Bỏ hàng nút Sweet/Chic/Cool/Dreamy trên màn (rối mắt); mọi bộ lọc nằm sau nút kính lúp ở cuối hàng tab.
+// Tìm theo tên, chỉ số (xếp cao → thấp), phong cách, đề, bộ sưu tập (Port Lumi, các set). Kết quả lấy đồ đã có ở mọi ô, chạm là mặc.
+// Đang tìm thì hàng trên lưới chỉ hiện tóm tắt + nút bỏ; chạm một tab thì thôi tìm, về duyệt như cũ.
+const SEEK_IC = `<svg viewBox="0 0 12 12" width="20" height="20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h4v1H3zM2 2h1v1H2zM7 2h1v1H7zM1 3h1v4H1zM8 3h1v4H8zM2 7h1v1H2zM7 7h1v1H7zM3 8h4v1H3zM8 8h1v1H8zM9 9h1v1H9zM10 10h1v1h-1z"/></svg>`;
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const seekNone = () => ({ q: "", stat: null, style: null, theme: null, coll: null });
+let seek = seekNone();
+const seekOn = () => !!(seek.q || seek.stat || seek.style || seek.theme || seek.coll);
+const SEEK_STATS = [...STATS, "dreamy"];
+const statLabel = (k) => k === "dreamy" ? "Dreamy" : tr("statName")[k];
+const collName = (k) => k === "portLumi" ? "Port Lumi" : LIM_SETS.find((x) => x.id === k)?.name || k;
+const normTxt = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+// món đã có (mọi ô trừ Mặt / tủ look), kèm ô
+function ownedAll() {
+  const out = [];
+  for (const sl of SLOTS) for (const id of Object.keys(sl.set)) if (owned.has(`${sl.k}/${id}`) || look[sl.k]?.id === id) { const it = itemOf(`${sl.k}/${id}`); if (it) out.push(it); }
+  return out;
 }
+const statVal = (it, k) => { const sh = shownItem(it.slot, it.id) || it; return k === "dreamy" ? (sh.dreamy ? statSum(sh.stats) : 0) : (sh.stats?.[k] || 0); };
+function seekHits() {
+  const q = normTxt(seek.q.trim());
+  let L = ownedAll().filter((it) => (!q || normTxt(it.name).includes(q) || normTxt(collName(it.set)).includes(q))
+    && (!seek.style || (it.styles || []).includes(seek.style)) && (!seek.theme || (it.themes || []).includes(seek.theme))
+    && (!seek.coll || it.set === seek.coll) && (!seek.stat || statVal(it, seek.stat) > 0));
+  if (seek.stat) L = L.sort((a, b) => statVal(b, seek.stat) - statVal(a, seek.stat));
+  return L;
+}
+function seekSummary() {
+  return [seek.q && `“${esc(seek.q)}”`, seek.stat && statIcon(seek.stat) + statLabel(seek.stat), seek.style && styleT(seek.style), seek.theme && themeOf(seek.theme), seek.coll && collName(seek.coll)].filter(Boolean).join(" · ");
+}
+function renderSeekBar() {
+  const box = $("statf");
+  box.innerHTML = seekOn() ? `<span>${SEEK_IC} ${seekSummary()}</span><button data-sk-edit>${tr("skEdit")}</button><button data-sk-clear>✕ ${tr("skClear")}</button>` : "";
+}
+function renderSeekItems() {
+  const grid = $("items"), dr = duel ? duelRule() : null, fitTheme = job ? shootById(job).theme : dr ? dr.theme : null, needStat = dr ? dr.stat : seek.stat && seek.stat !== "dreamy" ? seek.stat : null, plMark = !!dr?.story;
+  const L = seekHits();
+  grid.innerHTML = `<p class="more">${tr("skCount", { n: L.length })}</p>` + L.map((it) => {
+    const on = look[it.slot]?.id === it.id, fit = fitTheme && (it.themes || []).includes(fitTheme);
+    return `<button class="item" aria-pressed="${on}" data-k="${it.slot}" data-i="${it.id}"><canvas></canvas>${fit ? `<i class="fit">${ic("camera")}</i>` : ""}${plMark && isPl(it) ? `<i class="plm">+${PL_PT}</i>` : ""}${it.name}<small class="sk-slot">${slotLabel(it.slot)}</small>${it.slot !== "hair" ? statBadge(shownItem(it.slot, it.id), needStat) : ""}</button>`;
+  }).join("") + (L.length ? "" : `<p class="more">${tr("skNone")}</p>`);
+  dropJobs("items");
+  grid.querySelectorAll(".item").forEach((b) => { const k = b.dataset.k, l = lookWith(k, b.dataset.i); paintLater(b.querySelector("canvas"), l, cropFor(k, l), "items"); });
+  $("colors").innerHTML = ""; $("opts").innerHTML = "";
+}
+// bảng tìm: chọn một mục mỗi hàng (chạm lại để bỏ), gõ tên; "Tìm" áp dụng
+function openSeek() {
+  let d = { ...seek };
+  const own = ownedAll(), colls = [...new Set(own.map((it) => it.set).filter(Boolean))];
+  const chips = (key, list, label) => `<div class="sk-row">${list.map((k) => `<button data-sk="${key}" data-v="${k}" aria-pressed="${d[key] === k}">${label(k)}</button>`).join("")}</div>`;
+  const draw = () => {
+    sheet(`<div class="ttl px">${SEEK_IC} ${tr("skTtl")}</div>
+      <input id="skQ" class="sk-q" type="search" autocomplete="off" placeholder="${tr("skPh")}" value="${esc(d.q)}">
+      <h3>${tr("skStat")}</h3>${chips("stat", SEEK_STATS, (k) => statIcon(k) + statLabel(k))}
+      <h3>${tr("skColl")}</h3>${colls.length ? chips("coll", colls, collName) : `<p class="rule">${tr("skNoColl")}</p>`}
+      <h3>${tr("skStyle")}</h3>${chips("style", Object.keys(STYLES), styleT)}
+      <h3>${tr("skTheme")}</h3>${chips("theme", Object.keys(THEMES), themeOf)}
+      <div class="row"><button class="pink" data-go>${SEEK_IC} ${tr("skGo")}</button><button data-reset>${tr("skReset")}</button><button data-no>${tr("back")}</button></div>`, "seek");
+    const c = $("sheetCard"), q = c.querySelector("#skQ");
+    q.oninput = () => { d.q = q.value; };
+    q.onkeydown = (e) => { if (e.key === "Enter") go(); };
+    c.querySelectorAll("[data-sk]").forEach((b) => b.onclick = () => { const k = b.dataset.sk; d[k] = d[k] === b.dataset.v ? null : b.dataset.v; sfx("tap"); draw(); });
+    c.querySelector("[data-go]").onclick = go;
+    c.querySelector("[data-reset]").onclick = () => { d = seekNone(); sfx("tap"); draw(); };
+    c.querySelector("[data-no]").onclick = closeSheet;
+  };
+  const go = () => { seek = { ...d, q: d.q.trim() }; closeSheet(); sfx("tap"); renderTabs(); renderItems(); };
+  draw();
+}
+function clearSeek() { seek = seekNone(); renderTabs(); renderItems(); }
+$("seekBtn").addEventListener("click", () => { sfx("tap"); openSeek(); });
+$("statf").addEventListener("click", (e) => {
+  if (e.target.closest("[data-sk-clear]")) { sfx("tap"); clearSeek(); }
+  else if (e.target.closest("[data-sk-edit]")) openSeek();
+});
 // PR 2 nhuộm: món trên lưới tính chỉ số theo cái đang mặc (hoặc cái đầu trong tủ)
 function shownItem(k, id) {
   const it = itemOf(`${k}/${id}`); if (!it) return it;
   const c = look[k]?.id === id ? look[k] : stock[it.code]?.[0];
   return c && c.d ? { ...it, stats: dyedStats(it, c.d) } : it;
 }
-function sortByStat(ids, k) {
-  const val = (id) => { const it = shownItem(tab, id); return !it ? 0 : k === "dreamy" ? (it.dreamy ? statSum(it.stats) : 0) : (it.stats?.[k] || 0); };
-  // giữ thứ tự cũ khi bằng điểm (sort ổn định)
-  return ids.filter((id) => val(id) > 0).sort((a, b) => val(b) - val(a));
-}
-$("statf").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-sf]"); if (!b) return;
-  statFilter = statFilter === b.dataset.sf ? null : b.dataset.sf; sfx("tap"); renderItems();
-});
 const swatches = (list, val, attr) => `<div class="sw">${list.map((c) => `<button style="background:${c}" aria-label="colour ${c}" aria-pressed="${c === val}" data-${attr}="${c}"></button>`).join("")}</div>`;
 function renderColors() {
   const box = $("colors");
@@ -4189,6 +4261,7 @@ function markPicked() {
 }
 $("tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-g]"); if (!b) return;
+  seek = seekNone();
   group = b.dataset.g; tab = group === "face" || group === "closet" ? group : (lastSlot[group] || slotsOf(group)[0].k);
   renderTabs(); renderItems();
 });
@@ -4198,6 +4271,7 @@ $("subtabs").addEventListener("click", (e) => {
 });
 $("items").addEventListener("click", (e) => {
   const b = e.target.closest("[data-i]"); if (!b) return;
+  if (b.dataset.k) { const k = b.dataset.k; change(() => { look = lookWith(k, look[k]?.id === b.dataset.i && !SLOT[k].need ? "" : b.dataset.i); }); sfx("cloth"); return; }   // kết quả tìm: chạm lần nữa thì cởi
   change(() => { look = lookWith(tab, b.dataset.i); }, true); sfx("cloth");
 });
 $("colors").addEventListener("click", (e) => {
@@ -5233,7 +5307,7 @@ function dailyOk(d) {
   if (nd.house && !house.bought) return false;
   if (nd.garden && !(house.bought && thirsty(garden, day))) return false;   // L.7: có luống đang lớn, chưa tưới
   if (nd.chest && (!chestOpen(myLv()) || dugToday(chest, day))) return false;
-  if (nd.duel && duelToday(duels, clock.t)) return false;
+  if (nd.duel && duelsUsed(duels, clock.t)) return false;   // đã đấu hôm nay thì không bốc việc ngày "đấu Runway"
   if (nd.post && postedToday(social, day)) return false;
   // 09/12: việc ngày chạm mọi cơ chế. Chỉ bốc việc làm được hôm đó (khoá theo cấp nằm ở lv của việc)
   if (nd.shift && !(work.shift && work.shift.day === day)) return false;
@@ -6689,7 +6763,8 @@ function openRunway(here, pick) {
   const lv = rivalLv(), mine = duels.best[sel.id] || 0, wins = duels.wins[sel.id] || 0;
   const statName = (k) => `${statIcon(k, "m")} ${tr("statName")[k]}`, beatLv = duels.lv[sel.id] || 0;
   const judges = JUDGES.map((id) => { const j = npcById(id); return `<span class="jg"><canvas width="40" height="40" data-face="${id}"></canvas><span><b>${j.name}</b><br>♥ ${j.likes.map(styleT).join(", ")}</span></span>`; }).join("");
-  const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday") : !nextRival(duels) ? tr("duelDone") : "";
+  const left = duelsLeft(duels, clock.t);
+  const note = !here ? tr("runwayFar", { o: timeText(OPEN_RW), c: timeText(CLOSE_RW) }) : today ? tr("duelToday", { n: DUELS_DAY }) : [left < DUELS_DAY && tr("duelsLeft", { n: left, m: DUELS_DAY }), !nextRival(duels) && tr("duelDone")].filter(Boolean).join(" · ");
   sheet(`<div class="ttl px">${tr("runway")}</div>
     <p>${tr("runwayP")}</p>
     <div class="rw-vs"><span>VS</span></div>
@@ -6728,9 +6803,11 @@ function startDuel(id) {
 }
 // thanh tím trong phòng thử đồ khi đang chuẩn bị đấu: đối thủ, đề, điểm dự kiến của Lina, điểm đối thủ
 function showDuelBar() {
-  const fe = fwMode ? null : festToday(), r = rivalById(duel), th = duelTheme(fe, r), me = judgeLook(look, th, CAT_ALL, r.stat);
-  $("jobName").innerHTML = (fwMode ? `<b>${LL(ROUND_NAMES[fwNow().round ?? 0])}</b> · ` : "") + tr("duelBar", { name: r.name, th: themeOf(th), s: statIcon(r.stat, "m") });
-  $("jobFit").innerHTML = tr("duelPts", { n: me.total, t: me.theme, c: me.charm, s: statIcon(r.stat, "m") })
+  const fe = fwMode ? null : festToday(), r = rivalById(duel), dr = duelRule(), th = dr.theme;
+  const me = dr.story ? storyJudge(look, fwNow().round ?? 0, CAT_ALL) : judgeLook(look, th, CAT_ALL, dr.stat);
+  $("jobName").innerHTML = (fwMode ? `<b>${LL(ROUND_NAMES[fwNow().round ?? 0])}</b> · ` : "") + tr("duelBar", { name: r.name, th: themeOf(th), s: statIcon(dr.stat, "m") });
+  $("jobFit").innerHTML = tr("duelPts", { n: me.total, t: me.theme, c: me.charm, s: statIcon(dr.stat, "m") })
+    + (dr.story ? ` · <b class="${me.pl ? "ok" : ""}">${tr("plBarPts", { k: me.pl, p: me.plPts })}</b>` : "")
     + (fe ? ` · <b class="${dreamyCount(wornItems(look, CAT_ALL)) >= fe.fest.dreamy ? "ok" : "no"}">${tr("feDreamyNeed", { n: fe.fest.dreamy, k: Math.min(fe.fest.dreamy, dreamyCount(wornItems(look, CAT_ALL))) })}</b>` : "");   // 7.1 đề hoá trang
   // Clair 07/12: giấu điểm đối thủ trước trận, chỉ lộ ở bảng kết quả
   $("jobStars").textContent = tr("duelVs", { name: r.name, n: "???" });
@@ -6745,7 +6822,7 @@ function walkNow() {
   if (fe) { res.themeName = themeOf(fe.fest.theme); if (res.ok && dreamyGate(fe, "win", worn0) === "lose") res.fwNote = tr("feDreamyLose"); }
   if (!res.ok) {
     duel = null; showJobBar(); renderItems();
-    toast(res.why === "closed" ? tr("runwayClosed", { t: timeText(OPEN_RW) }) : tr("duelToday")); return;
+    toast(res.why === "closed" ? tr("runwayClosed", { t: timeText(OPEN_RW) }) : tr("duelToday", { n: DUELS_DAY })); return;
   }
   duels = res.duels; coins = res.coins; ledger("runway"); owned = res.owned; showCoins();
   // thắng lại ở cấp mới: follower nhân thêm theo cấp đối thủ (phiên 3.2)
@@ -6793,7 +6870,8 @@ function showDuel(r, res, lk) {
   const prize = res.prize && CATALOG.find((c) => c.code === res.prize);
   // cách chấm mới (Clair chốt 07/12): hợp đề + chỉ số; đối thủ có mức điểm cố định nên chỉ hiện tổng. Một giám khảo nhận xét theo gu.
   const rows = `<tr><td class="ch">${ic("camera")}</td><td><b>${tr("themePts")}</b> <small>${tr("themeHits", { h: res.me.hits })}</small></td><td>${res.me.theme}</td><td></td></tr>`
-    + `<tr><td class="ch">${statIcon(r.stat, "x2")}</td><td><b>${tr("statName")[r.stat]}</b> <small>${tr("statPts")}</small></td><td>${res.me.charm}</td><td></td></tr>`;
+    + `<tr><td class="ch">${statIcon(res.me.stat || r.stat, "x2")}</td><td><b>${tr("statName")[res.me.stat || r.stat]}</b> <small>${tr("statPts")}</small></td><td>${res.me.charm}</td><td></td></tr>`
+    + (res.me.plPts != null ? `<tr><td class="ch">${ic("plan")}</td><td><b>Port Lumi</b> <small>${tr("plRow", { k: res.me.pl, p: PL_PT })}</small></td><td>${res.me.plPts}</td><td></td></tr>` : "");
   const jn = npcById(res.me.judge);
   const head = res.result === "win" ? tr("duelWin") : res.result === "draw" ? tr("duelDraw") : tr("duelLose", { name: r.name });
   sheet(`<div class="ttl px">${res.fwRound != null ? "Fashion Week · " + LL(ROUND_NAMES[res.fwRound]) : tr("duelT")}</div>

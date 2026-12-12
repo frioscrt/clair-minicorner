@@ -19,6 +19,8 @@ import { dateOf } from "./lich.js";
 export const FW_LV = 6;                       // cấp Lina mở Fashion Week (6 Port Lumi Icon)
 export const FW_RIVAL_LV = RIVAL_MAX;         // đối thủ mặc bộ đẹp nhất
 export const ROUNDS = 3, POOL = 5;
+// 12/12 (Clair): mỗi Chủ nhật được thua tối đa FW_TRIES − 1 lần; thua (hay hoà) thì đấu lại đúng vòng đó, thua lần thứ FW_TRIES mới dừng cả tuần.
+export const FW_TRIES = 3;
 export const FW_OPEN = 12 * 60, FW_CLOSE = 22 * 60;   // Chủ nhật sảnh sàn diễn mở 12:00–22:00
 export const isOpenFW = (min) => { const m = ((min % 1440) + 1440) % 1440; return m >= FW_OPEN && m < FW_CLOSE; };
 export const ROUND_COINS = [60, 80, 100], ROUND_FANS = [300, 400, 500];   // thắng từng vòng: nhận ngay
@@ -49,15 +51,17 @@ export const weekRivals = (week, catalog) => { const p = fwPool(catalog); return
 export const fwScore = (rival, catalog) => rivalScore(rival, catalog, FW_RIVAL_LV);
 
 // ---------- ván lưu ----------
-export const defaultFw = () => ({ week: 0, won: 0, lost: "", titles: 0, paid: 0, champs: {} });
+export const defaultFw = () => ({ week: 0, won: 0, lost: "", fails: 0, titles: 0, paid: 0, champs: {} });
+export const triesLeft = (fw, w) => FW_TRIES - (fw.week === w ? fw.fails || (fw.lost ? FW_TRIES : 0) : 0);
 export function cleanFw(f) {
   if (!f || typeof f !== "object") return undefined;
   const n = (v, mx = 1e6) => Math.max(0, Math.min(mx, Math.floor(+v || 0)));
-  const out = { week: n(f.week), won: n(f.won, ROUNDS), lost: rivalById(f.lost) ? f.lost : "", titles: n(f.titles), paid: n(f.paid), champs: {} };
+  const out = { week: n(f.week), won: n(f.won, ROUNDS), lost: rivalById(f.lost) ? f.lost : "", fails: n(f.fails, FW_TRIES), titles: n(f.titles), paid: n(f.paid), champs: {} };
   if (f.champs && typeof f.champs === "object") for (const k of Object.keys(f.champs)) {
     const w = n(k), id = f.champs[k]; if (w && (id === LINA || rivalById(id))) out.champs[w] = id;
   }
   if (out.lost && out.won >= ROUNDS) out.lost = "";
+  if (out.lost) out.fails = FW_TRIES;   // ván trước 12/12: thua là dừng
   return out;
 }
 export const fwUsed = (f) => !!f && (f.week > 0 || f.titles > 0 || Object.keys(f.champs || {}).length > 0);
@@ -82,25 +86,25 @@ export function shownChamp(fw, t, catalog) {
 // ---------- C6.3 phần 3: tuần truyện Chương 6 (cot-truyen/nhap-chapter-6.md Đoạn 7–8) ----------
 // story = null (luật thường) | { lock: true } (cấp 6, Chương 6 chưa xong, chưa tới vòng truyện: sảnh chỉ xem, Clair chốt điểm 9)
 //   | { rivals: STORY6, final: điểm cộng thêm cho Bella ở vòng cuối (lựa chọn Đoạn 8, chỉ tuần chọn) }.
-// Đề cả ba vòng "Made in Port Lumi" (TẠM, Clair chốt điểm 4): món bộ sưu tập (sewOnly) tính hợp đề, cộng với món hợp đề của đối thủ
-//   như luật thường (tối đa THEME_CAP); mỗi vòng mặc ít nhất PL_MIN món bộ sưu tập, vòng cuối bắt buộc đầm Hải Đăng.
+// Đề tuần truyện (Clair chọn B 12/12, thay luật "Made in Port Lumi" cũ: bắt mặc đủ 3 món bộ sưu tập, khó quá, không biết món nào tính):
+//   mỗi vòng một đề quen, chấm như Lumi Runway (món hợp đề × THEME_PT, tối đa THEME_CAP + chỉ số vòng đòi).
+//   Vòng 1 Concert (Cool), bán kết Travel (Cool), chung kết Party (Chic). Mỗi món bộ sưu tập Port Lumi (sewOnly) đang mặc cộng thêm PL_PT,
+//   không bắt mặc đủ số món. Chung kết vẫn bắt buộc đầm Hải Đăng (truyện).
 export const STORY6 = ["sienna", "celeste", "bella"];   // Sienna → Shika → Bella, cố định
-export const PL_MIN = 3, PL_DRESS = "plLighthouse";
-const isPl = (c) => !!c && !!c.sewOnly && /^pl[A-Z]/.test(c.id);
+export const STORY_THEMES = [{ theme: "concert", stat: "cool" }, { theme: "travel", stat: "cool" }, { theme: "party", stat: "chic" }];
+export const PL_PT = 3, PL_DRESS = "plLighthouse";
+export const isPl = (c) => !!c && !!c.sewOnly && /^pl[A-Z]/.test(c.id);
 export const plWorn = (look, catalog) => Object.keys(look || {}).filter((k) => look[k] && look[k].id && isPl(catalog.find((c) => c.slot === k && c.id === look[k].id))).length;
-// mặc đúng luật vòng truyện chưa: null = được; "pl" = chưa đủ PL_MIN món; "dress" = vòng cuối chưa mặc đầm Hải Đăng
+export const storyRule = (round) => STORY_THEMES[Math.max(0, Math.min(ROUNDS - 1, round | 0))];
+// mặc đúng luật vòng truyện chưa: null = được; "dress" = chung kết chưa mặc đầm Hải Đăng
 export function storyLookWhy(look, catalog, round) {
-  if (plWorn(look, catalog) < PL_MIN) return "pl";
   if (round === ROUNDS - 1 && look?.dress?.id !== PL_DRESS) return "dress";
   return null;
 }
-function storyJudge(look, rival, catalog) {
-  const j = judgeLook(look, rival.theme, catalog, rival.stat), extra = Object.keys(look).filter((k) => {
-    const it = look[k] && look[k].id && catalog.find((c) => c.slot === k && c.id === look[k].id);
-    return isPl(it) && !it.themes.includes(rival.theme);
-  }).length;
-  const hits = j.hits + extra, theme = THEME_PT * Math.min(THEME_CAP, hits);
-  return { ...j, hits, theme, total: theme + j.charm };
+// điểm Lina ở vòng truyện: như Runway với đề + chỉ số của vòng, cộng PL_PT mỗi món Port Lumi (pl = số món, plPts = điểm cộng)
+export function storyJudge(look, round, catalog) {
+  const { theme, stat } = storyRule(round), j = judgeLook(look, theme, catalog, stat), pl = plWorn(look, catalog), plPts = PL_PT * pl;
+  return { ...j, pl, plPts, total: j.total + plPts };
 }
 const rivalsFor = (w, catalog, story) => (story && story.rivals ? story.rivals.map((id) => rivalById(id)) : weekRivals(w, catalog));
 
@@ -108,7 +112,7 @@ const rivalsFor = (w, catalog, story) => (story && story.rivals ? story.rivals.m
 // why khi không đấu được: "lv" | "notSunday" | "early" | "late" | "won" (đã thắng cả 3) | "out" (đã thua) | "story" (sảnh chỉ xem, C6.3)
 export function fwStatus(fw, t, linaLv, catalog, story = null) {
   const w = weekOf(t.day), rivals = rivalsFor(w, catalog, story), cur = fw.week === w ? fw : { ...defaultFw(), week: w };
-  const base = { week: w, rivals, won: cur.won, lost: cur.lost, round: null, rival: null, why: null };
+  const base = { week: w, rivals, won: cur.won, lost: cur.lost, left: triesLeft(fw, w), round: null, rival: null, why: null };
   if (linaLv < FW_LV) return { ...base, why: "lv" };
   if (story && story.lock) return { ...base, why: "story" };
   if (!isFwDay(t.day)) return { ...base, why: "notSunday" };
@@ -119,23 +123,24 @@ export function fwStatus(fw, t, linaLv, catalog, story = null) {
   return { ...base, round: cur.won, rival: rivals[cur.won] };
 }
 
-// đấu xong một vòng: { ok, why?, fw, rival, round, me, them, result, earned, fans, coins, final, lv }
+// đấu xong một vòng: { ok, why?, fw, rival, round, me, them, result, earned, fans, coins, final, lv, left (thua: còn mấy lượt đấu lại hôm nay) }
 export function finishRound(fw, t, look, catalog, coins, linaLv, story = null) {
   const st = fwStatus(fw, t, linaLv, catalog, story);
   const base = { fw, rival: st.rival, round: st.round, me: null, them: null, result: null, earned: 0, fans: 0, coins, final: false, lv: FW_RIVAL_LV };
   if (st.why) return { ok: false, why: st.why, ...base };
   const rival = st.rival, i = st.round;
-  const me = story ? storyJudge(look, rival, catalog) : judgeLook(look, rival.theme, catalog, rival.stat), them0 = fwScore(rival, catalog);
+  const me = story ? storyJudge(look, i, catalog) : judgeLook(look, rival.theme, catalog, rival.stat), them0 = fwScore(rival, catalog);
   const them = story && story.final && i === ROUNDS - 1 ? { ...them0, total: them0.total + story.final } : them0;
   const result = me.total > them.total ? "win" : me.total === them.total ? "draw" : "lose";
-  const cur = fw.week === st.week ? fw : { ...fw, week: st.week, won: 0, lost: "" };
+  const cur = fw.week === st.week ? fw : { ...fw, week: st.week, won: 0, lost: "", fails: 0 };
   const next = { ...cur, champs: { ...(fw.champs || {}) } };
   const out = { ...base, ok: true, me, them, result };
   if (result === "win") {
     next.won = cur.won + 1; out.earned = ROUND_COINS[i]; out.fans = ROUND_FANS[i];
     if (next.won >= ROUNDS) { out.final = true; next.titles = cur.titles + 1; next.champs[st.week] = LINA; }
   } else {
-    next.lost = rival.id; out.earned = LOSE_COINS; out.fans = LOSE_FANS; next.champs[st.week] = rival.id;
+    next.fails = (cur.fails || 0) + 1; out.earned = LOSE_COINS; out.fans = LOSE_FANS; out.left = FW_TRIES - next.fails;
+    if (out.left <= 0) { next.lost = rival.id; next.champs[st.week] = rival.id; }   // hết lượt: người vừa thắng Lina là quán quân
   }
   // chỉ giữ vài tuần gần nhất
   for (const k of Object.keys(next.champs)) if (+k < st.week - KEEP) delete next.champs[k];

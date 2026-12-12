@@ -647,6 +647,7 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   eq("(cố ý sai) C6.3 p2: chưa nói chuyện với Mira mà may được nơ", Q.report(p, { type: "sew", code: "bow/plBow" }, 20).moved, true, true);
   eq("C6.3 p2: ô bảng ghim theo thứ tự khu, món thứ sáu là đầm Hải Đăng", Q.PL_CODES, ["bow/plBow", "top/plBlouse", "skirt/plSkirt", "other/plJacket", "shoes/plBoots", "dress/plLighthouse"]);
 }
+const at2c = (FW, fw0, sun, won) => ({ ...fw0, week: FW.weekOf(sun), won });
 // ---------- C6.3 phần 3: luật Fashion Week tuần truyện (song/tuan-le.js) ----------
 {
   const FW = await import("./tuan-le.js");
@@ -662,9 +663,13 @@ eq("ván cũ xong ca đầu trước khi có cờ c3ShiftDone: Đoạn 7 không 
   const two = { hair: { id: "long" }, bow: { id: "plBow" }, shoes: { id: "plBoots" } };
   const fin = { hair: { id: "long" }, bow: { id: "plBow" }, dress: { id: "plLighthouse" }, other: { id: "plJacket" }, shoes: { id: "plBoots" } };
   eq("C6.3 p3: đếm món bộ sưu tập đang mặc", [FW.plWorn(five, ALL), FW.plWorn(two, ALL), FW.plWorn(fin, ALL)], [5, 2, 4]);
-  eq("C6.3 p3: luật mặc: 2 món thì chưa đủ; vòng cuối phải có đầm Hải Đăng", [FW.storyLookWhy(two, ALL, 0), FW.storyLookWhy(five, ALL, 0), FW.storyLookWhy(five, ALL, 2), FW.storyLookWhy(fin, ALL, 2)], ["pl", null, "dress", null]);
-  const a = FW.finishRound(fw0, t(13 * 60), five, ALL, 0, 6, story), b = FW.finishRound(fw0, t(13 * 60), five, ALL, 0, 6, null);
-  eq("C6.3 p3: món bộ sưu tập tính hợp đề \"Made in Port Lumi\" (5 món → 5 lượt hợp đề, nhiều hơn luật thường)", [a.me.hits, a.me.hits > b.me.hits || b.rival.id !== "sienna"], [5, true]);
+  // 12/12 (Clair chọn B): không bắt mặc đủ số món nữa, chỉ chung kết bắt đầm Hải Đăng
+  eq("C6.3 p3: luật mặc: vòng 1–2 mặc gì cũng được; chung kết phải có đầm Hải Đăng", [FW.storyLookWhy(two, ALL, 0), FW.storyLookWhy({ hair: { id: "long" } }, ALL, 1), FW.storyLookWhy(five, ALL, 2), FW.storyLookWhy(fin, ALL, 2)], [null, null, "dress", null]);
+  eq("C6.3 p3: đề từng vòng Concert/Cool → Travel/Cool → Party/Chic", [0, 1, 2].map((i) => FW.storyRule(i).theme + "/" + FW.storyRule(i).stat), ["concert/cool", "travel/cool", "party/chic"]);
+  const a = FW.finishRound(fw0, t(13 * 60), five, ALL, 0, 6, story);
+  eq("C6.3 p3: chấm như Runway theo đề vòng + mỗi món Port Lumi +PL_PT", [a.me.pl, a.me.plPts, a.me.total - a.me.theme - a.me.charm, a.me.stat], [5, 5 * FW.PL_PT, 5 * FW.PL_PT, "cool"]);
+  const c0 = FW.finishRound(at2c(FW, fw0, sun, 2), t(15 * 60), fin, ALL, 0, 6, story);
+  eq("C6.3 p3: chung kết đề Party: đầm Hải Đăng tính hợp đề", [c0.me.stat, c0.me.hits >= 1], ["chic", true]);
   // vòng cuối: Bella cộng điểm theo lựa chọn
   const at2 = { ...fw0, week: FW.weekOf(sun), won: 2 };
   const r0 = FW.finishRound(at2, t(15 * 60), fin, ALL, 0, 6, story), rA = FW.finishRound(at2, t(15 * 60), fin, ALL, 0, 6, { ...story, final: 4 }), rB = FW.finishRound(at2, t(15 * 60), fin, ALL, 0, 6, { ...story, final: -6 });

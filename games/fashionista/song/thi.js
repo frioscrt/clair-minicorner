@@ -90,11 +90,14 @@ export const ZONE_SLOTS = 4;   // hàng áp phích thứ hai: Vintage, Boho, Gla
 export const ALL_RIVALS = [...RIVALS, ...ZONE_RIVALS];
 export const rivalById = (id) => ALL_RIVALS.find((r) => r.id === id) || null;
 
-export const defaultDuels = () => ({ day: 0, wins: {}, best: {}, lv: {} });
+export const defaultDuels = () => ({ day: 0, n: 0, wins: {}, best: {}, lv: {} });
+// 12/12 (Clair): mỗi ngày đấu tối đa DUELS_DAY trận (trước là 1). n = số trận đã đấu trong ngày `day`.
+export const DUELS_DAY = 3;
 export function cleanDuels(d) {
   const out = defaultDuels();
   if (!d || typeof d !== "object") return out;
   out.day = Math.max(0, Math.floor(+d.day || 0));
+  out.n = out.day ? Math.max(1, Math.min(DUELS_DAY, Math.floor(+d.n || 1))) : 0;   // ván cũ chưa có n: ngày đã đấu tính 1 trận
   for (const r of ALL_RIVALS) {
     const w = Math.max(0, Math.floor(+(d.wins && d.wins[r.id]) || 0)); if (w) out.wins[r.id] = w;
     const b = Math.max(0, Math.min(99, Math.floor(+(d.best && d.best[r.id]) || 0))); if (b) out.best[r.id] = b;
@@ -116,7 +119,9 @@ export const isRivalOpen = (duels, id, linaLv = 1) => {
 };
 // đối thủ đang mở, theo thứ tự hiện trong bảng chọn: 5 người chính (đã mở) rồi đối thủ khu (đã tới cấp)
 export const openRivals = (duels, linaLv = 1) => ALL_RIVALS.filter((r) => isRivalOpen(duels, r.id, linaLv));
-export const duelToday = (duels, t) => duels.day === t.day;
+export const duelsUsed = (duels, t) => duels.day === t.day ? (duels.n || 1) : 0;   // số trận đã đấu hôm nay
+export const duelsLeft = (duels, t) => Math.max(0, DUELS_DAY - duelsUsed(duels, t));
+export const duelToday = (duels, t) => duelsLeft(duels, t) <= 0;   // hôm nay hết lượt đấu
 // đối thủ mời trước: người mới nhất chưa thắng; thắng hết thì null
 export const nextRival = (duels) => RIVALS.find((r) => !duels.wins[r.id]) || null;
 export const beaten = (duels) => RIVALS.filter((r) => duels.wins[r.id]).length;
@@ -246,7 +251,7 @@ export function prizeFor(rival, day, owned, catalog) {
 
 // đấu xong: { ok, why?, duels, me (bảng điểm Lina), them (bảng điểm đối thủ), result: "win"|"draw"|"lose", coins, earned, prize, bonus, owned,
 //   first, lv (cấp đối thủ trận này), newLv (thắng lại ở cấp cao hơn lần thắng trước), plan (true = được bản vẽ rất hiếm) }
-// why: "today" (hôm nay đã đấu) | "locked" | "gone" | "closed" (Lumi Runway đóng cửa)
+// why: "today" (hôm nay hết DUELS_DAY lượt) | "locked" | "gone" | "closed" (Lumi Runway đóng cửa)
 // Thưởng (phiên 3.2): thắng lần đầu như cũ (xu + 1 món giới hạn + chắc chắn 1 bản vẽ). Thắng lại: xu như cũ, không ra lại quà
 // đồ giới hạn; thắng ở cấp mới cộng thêm LV_COINS × (cấp − 1) xu (follower nhân thêm FANS_LV, tính ở index.html);
 // mỗi trận thắng lại có PLAN_ODDS = 15% ra bản vẽ rất hiếm (cố định theo ngày + đối thủ, mở lại ván không đổi).
@@ -274,7 +279,7 @@ export function finishDuel(duels, id, t, look, catalog, coins, owned, linaLv = 1
     if (prize) { o = new Set(owned); o.add(prize); } else bonus = PRIZE_FALLBACK;
   }
   const plan = result === "win" && (first || planRoll(t.day, id));
-  return { ok: true, duels: { day: t.day, wins, best, lv: lvs }, me, them, result, coins: coins + earned + bonus, earned, prize, bonus, owned: o, first, lv, newLv, plan };
+  return { ok: true, duels: { day: t.day, n: duelsUsed(duels, t) + 1, wins, best, lv: lvs }, me, them, result, coins: coins + earned + bonus, earned, prize, bonus, owned: o, first, lv, newLv, plan };
 }
 
 // lời thoại hai thứ tiếng
