@@ -420,6 +420,7 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 
 ## Bàn giao gần nhất
 
+- 12/12 · **Nhịp nhiệm vụ (Clair góp ý ảnh IMG_0137):** việc ngày 4 → 3, nhận im lặng rồi hiện **lần lượt từng việc** (việc làm được ngay hiện trước, chỗ đóng sớm xếp trước; việc chưa tới lượt mà làm xong vẫn tính); chỉ bốc việc mà hôm nay chỗ đó/người đó còn mở ≥ 30 phút (sạp Wren thứ Hai không ra nữa); lỡ giờ thì app ghi "lỡ giờ", nhảy sang việc sau. Dòng nhắc + app ghi **giờ cụ thể** của bước ("từ 10:00 tới 17:00", "trước 21:00", "hôm nay hết giờ, mai từ 9:00"); việc chính chưa tới giờ thì nhường dòng nhắc cho việc ngày làm được liền. Việc phụ ca đầu (c3/c4/c5Shift) giấu tới đúng ngày có ca; c6Fw chỉ hiện Chủ nhật. Bản đồ có dòng giờ mở cửa. Giờ: song/gio-mo.js + hoursToday ở npc.js. **Chờ Clair:** có nới giờ tiệm/NPC hay làm đồng hồ chậm lại không (thẻ chọn trong thread).
 - 11/12 · **Void Sentinel vẽ lại xong (set cuối, đủ 12/12 set), Clair duyệt** (chi tiết dưới mục vẽ lại 12 set). Nhánh `claude/project-thread-nvpk52`, mở PR.
 - 11/12 · **Gothic Rose vẽ lại xong, chờ Clair duyệt ảnh** (chi tiết dưới mục vẽ lại 12 set). **Phiên sau:** set cuối Void Sentinel, khuôn `thu-gothic-2/`.
 - 11/12 · **Virtual Realm vẽ lại xong, Clair duyệt** (chi tiết dưới mục vẽ lại 12 set). **Phiên sau:** set tiếp theo, khuôn `thu-virtual-2/`.

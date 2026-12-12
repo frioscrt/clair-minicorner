@@ -618,6 +618,7 @@ h2::before{content:"✦ ";color:var(--pink)}
 @keyframes pinb{50%{margin-top:-1.2%}}
 @media (max-height:430px){#sheet[data-reason=map] .card{max-width:min(900px,calc((100dvh - 108px) * 1.5 + 24px));padding:30px 10px 6px}.map-note{margin-top:4px!important;font-size:15px!important}}
 .map-note{text-align:center;margin:10px 0 0;font:400 18px var(--pxf);color:var(--ink2);min-height:22px}
+.map-note.map-hrs{margin-top:2px;font-size:14px;min-height:0;opacity:.85}
 /* ---- cầm dọc: bắt xoay máy ---- */
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:var(--sea);color:#fff6ea;place-items:center;text-align:center;padding:24px}
 #rotate b{display:block;font:400 34px var(--pxf);margin:12px 0 6px}
@@ -829,6 +830,7 @@ import { SLOTS, SLOT, GROUPS, ONE_OF, cropFor, CATALOG, SEW_ONLY } from "./kho.j
 const CAT_ALL = [...CATALOG, ...SEW_ONLY];   // C6.3: tra cả món chỉ may mới có (bộ sưu tập Port Lumi); tiệm, gacha, rương… vẫn bốc từ CATALOG
 import { makeClock, sleep, morningDue, isSleepyTime, skyAt, START, WAKE, mustSleep } from "./song/dong-ho.js";
 import { t as tr, lang, setLang, timeText, backupNoteT, dateText } from "./song/chu.js";
+import { placeHours, nextWin, lastClose, stillOpen, isAllDay } from "./song/gio-mo.js";   // 12/12 giờ mở cửa / giờ có mặt cho nhiệm vụ
 import { giftFor, takeGift, startOwned, weekPlan } from "./song/qua.js";
 import { dateOf, seasonOf, eventOn, nextEvent, sunMin, SEASON_DAYS, WEEK } from "./song/lich.js";
 const clockText = (x) => timeText(x.min);
@@ -844,7 +846,7 @@ import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, SHOW_TO, default
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { PLOT_X, PLOT_DX, plotAt, HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
-import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT, VEX_LOOK, vexStreak, DORIS_LOOK } from "./song/npc.js";
+import { NPCS, npcById, npcLook, whereIs, hoursToday, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT, VEX_LOOK, vexStreak, DORIS_LOOK } from "./song/npc.js";
 import { PER_HEART, PTS, LIKES_AT, OFF_AT, GIFT_AT, MILE_FANS, TASTE, SHOP_OWNER, addPts, heartsOf, toNext, doneToday, tasteOf as giftTaste, giftPts, accepts, gift8, offAt, cut } from "./song/than.js";   // 5.3 độ thân kiểu mới
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
@@ -880,7 +882,7 @@ import { seatedPic } from "./song/ket-6.js";   // dáng ngồi (cắt đùi kh�
 import { drawEnding6, lineAt as endLineAt6, T_END as T_END6, T_STOP as T_STOPK6, warmEnding6 } from "./song/ket-6.js";   // 09/12 C6.2 phiên B; C6.3 phần 3 nối vào Đoạn 9
 import { drawOpening2, lineAt as lineAt2, T_TITLE as T_TITLE2, T_STOP as T_STOP2, warmOpening2 } from "./song/mo-dau-2.js";
 import { drawOpening3, lineAt as lineAt3, T_TITLE as T_TITLE3, T_STOP as T_STOP3, warmOpening3, juiceBack, juiceFront, coralApron } from "./song/mo-dau-3.js";   // 08/12 C3.2   // Đợt 4 (4.1): chữ nhiệm vụ gộp vào bảng chữ chung
-import { defaultQuests, cleanQuests, migrate, pending, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily, SHIFT_AIM, C6_VIVI_X, C6_BELLA_X, C6_SQ_FROM, C6_SQ_TO, PL_CODES, PL_QUESTS, C6_LOOK_FROM, C6_LOOK_TO, PL_NIGHT } from "./song/nhiem-vu.js";
+import { defaultQuests, cleanQuests, migrate, pending, curDaily, markDailyThought, accept, report, active, streakCells, STREAK, questById, guestAt, talkStep, preScene, MARG_X, OWNER_GO, nextMain, mainsDone, catchUp, startDay, pickDaily, SHIFT_AIM, C6_VIVI_X, C6_BELLA_X, C6_SQ_FROM, C6_SQ_TO, PL_CODES, PL_QUESTS, C6_LOOK_FROM, C6_LOOK_TO, PL_NIGHT } from "./song/nhiem-vu.js";
 import "./song/chu-chuyen.js";   // 07/12: chữ truyện Chapter 1 (cảnh thoại, tin nhắn theo truyện, NPC nhắc chuyện)
 import "./song/chu-chapter-2.js";   // C2.3: chữ Chapter 2 (nạp sau chu-chuyen, chu-nhiem-vu)
 import "./song/chu-sap-vai.js";
@@ -3329,7 +3331,8 @@ function openMap() {
       ${here ? `<canvas class="pin" width="15" height="18" style="left:${pc(here.pin[0], MW)};top:${pc(here.pin[1], MH)}"></canvas>` : ""}
       ${qZone ? `<i class="ic q-pin qpin" style="left:${pc(qZone.plate[0], MW)};top:${pc(qZone.plate[1] - 16, MH)}" aria-hidden="true"></i>` : ""}
     </div>
-    <p class="map-note" id="mapNote">${tr("mapP")}</p>`, "map");
+    <p class="map-note" id="mapNote">${tr("mapP")}</p>
+    <p class="map-note map-hrs">${tr("mapHours", { s: timeText(OPEN) + "–" + timeText(CLOSE), r: timeText(OPEN_RW) + "–" + timeText(CLOSE_RW), a: timeText(AU_OPEN) + "–" + timeText(AU_CLOSE), f: timeText(FW_OPEN) + "–" + timeText(FW_CLOSE) })}</p>`, "map");   // 12/12: giờ mở cửa ngay trên bản đồ
   const c = $("sheetCard"), cv = c.querySelector(".mapc");
   drawMap(cv.getContext("2d"), season(), !!house.bought, 0, myLv());
   const pin = c.querySelector(".pin"); if (pin) { const g = pin.getContext("2d"); g.translate(2, 2); drawPin(g); }
@@ -4665,7 +4668,8 @@ function giveReward(r) {
 }
 function qCard(def, kind, at, done = false) {
   const T = qT(def.id), say = Array.isArray(T.done) ? T.done.join(" ") : T.done || "";
-  return { name: T.name || def.id, kind: kind === "side" ? "main" : kind, steps: (!house.bought && T.stepsNoHouse) || T.steps || def.steps.map((x) => x.on), at, reward: def.reward, done, say };   // C6.3: stepsNoHouse = chữ từng bước khi chưa có Maple House
+  return { name: T.name || def.id, kind: kind === "side" ? "main" : kind, steps: (!house.bought && T.stepsNoHouse) || T.steps || def.steps.map((x) => x.on), at, reward: def.reward, done, say,
+    hours: done ? "" : hoursText(def.steps[at]) };   // 12/12: giờ của bước đang làm   // C6.3: stepsNoHouse = chữ từng bước khi chưa có Maple House
 }
 // câu Lina nghĩ khi nhận việc (think2: câu thay thế khi điều kiện đúng, vd. thua Coco)
 const thinkOf = (def) => { const T = qT(def.id); return (def.think2 && okWhen(def.think2.when) && T[def.think2.key]) || (!house.bought && T.thinkNoHouse) || T.think || []; };
@@ -4738,8 +4742,9 @@ function startThink() {
   const lv = questLv(), day = clock.t.day, p = pending(quests, lv, day, okWhen);
   if (!p.main && !p.daily) { openPhone("quest"); return; }
   const lines = [], cards = [];
-  for (const m of [nextMain(quests, lv, okWhen), ...p.side].filter(Boolean)) { lines.push(...thinkOf(m)); cards.push(qCard(m, "main", 0)); }
+  for (const m of [nextMain(quests, lv, okWhen), ...p.side].filter(Boolean)) { if (questWaiting(m)) continue; lines.push(...thinkOf(m)); cards.push(qCard(m, "main", 0)); }   // 12/12: ca đầu ngày mai thì mai mới nghĩ tới
   const a = accept(quests, lv, day, okWhen); quests = a.q;
+  if (!lines.length && !p.daily) { persist(); qEvent({ type: "go", place }); qSync(); return; }
   if (p.daily) {   // 4.3: một câu chào ngày mới rồi mỗi việc một câu Lina nghĩ
     const ds = active(quests, day).filter((y) => y.kind === "daily");
     if (ds.length) lines.push(pick(tr("qDailyHi")));
@@ -5200,9 +5205,24 @@ function routeTo(t) {
   return UP[place] ? { x: UP[place][1] } : null;
 }
 // việc đang hiện ở dòng nhắc: main quest trước, rồi nhiệm vụ ngày chưa xong
+// 12/12: việc ngày chỉ có một việc đang hiện (curDaily); việc phụ đang chờ ngày (wait) không hiện; việc chính/phụ chưa tới giờ
+//   (vd. 19:00 mới gặp Kai) thì nhường dòng nhắc cho việc ngày làm được ngay, tới giờ lại hiện.
 function shownQuest() {
-  const list = active(quests, clock.t.day);
-  return list.find((x) => x.kind === "main" && x.stepDef) || list.find((x) => x.kind === "side" && x.stepDef) || list.find((x) => x.kind === "daily" && !x.done && x.stepDef) || null;
+  const day = clock.t.day, list = active(quests, day).filter((x) => x.stepDef && !(x.kind === "side" && questWaiting(x.quest)));
+  const di = dailyCur(), dId = di >= 0 ? quests.daily.list[di].id : null;
+  const m = list.find((x) => x.kind === "main") || list.find((x) => x.kind === "side"), d = list.find((x) => x.kind === "daily" && x.quest.id === dId) || null;
+  if (m && d && !stepNow(m.stepDef) && stepNow(d.stepDef)) return d;
+  return m || d;
+}
+// Lina nghĩ việc ngày khi nó vừa tới lượt hiện ở dòng nhắc (một câu; việc đầu tiên trong ngày có thêm câu chào)
+function dailyThink(sq) {
+  if (!sq || sq.kind !== "daily" || qQueue.length || questUI.busy() || intro || endCard || phone.isOpen() || clock.reasons.some((k) => k !== "hidden" && k !== "portrait")) return;   // như storyTick: chỉ khi không có gì đang mở
+  const day = clock.t.day, i = quests.daily.list.findIndex((p) => p.id === sq.quest.id);
+  if (i < 0 || quests.daily.list[i].t) return;
+  quests = markDailyThought(quests, i); persist();
+  const first = !quests.daily.list.some((p, k) => k !== i && p.t);
+  const lines = [...(first ? [pick(tr("qDailyHi"))] : []), ...(qT(sq.quest.id).think || []).slice(0, 1)];
+  questUI.think(lines, [qCard(sq.quest, "daily", sq.step)], () => {});
 }
 let qRoute = null;
 // ---- nhiệm vụ ngày (4.3): mở sau Chapter 1; mỗi ngày game bốc việc một lần (sáng dậy, tải lại ván, hoặc ngay khi vừa xong Chapter 1) ----
@@ -5227,17 +5247,55 @@ function dailyOk(d) {
   if (nd.plant && !(house.bought && garden.plots.some((p) => !p))) return false;
   if (nd.pick && !(house.bought && garden.plots.some((p) => gBloomed(p, day)))) return false;
   if (nd.wren && !wrenOpen()) return false;
+  // 12/12 (Clair: có hôm sạp đóng cửa mà việc là mua ở sạp đó): chỉ bốc việc mà hôm nay chỗ đó / người đó còn mở ít nhất 30 phút
+  const w = stepWins(d.steps[0], day);
+  if (w && !stillOpen(w, clock.t.min, 30)) return false;
   return true;
 }
+// ---- 12/12 (Clair): giờ cụ thể cho nhiệm vụ, việc ngày chỉ bốc khi còn làm kịp, hiện lần lượt từng việc ----
+// khung giờ làm được bước này trong ngày `day`: [{ from, to }] | null (bước không phụ thuộc giờ)
+function stepWins(st, day = clock.t.day) {
+  if (!st) return null;
+  const a = st.aim || {}, m = st.match || {};
+  if (st.on === "shift") { const j = jobById(m.job || work.shift?.job); return j ? [{ from: j.start - 60, to: endOf(j) }] : null; }
+  if (a.npc && a.npc !== "any") { const n = npcById(a.npc); return n ? hoursToday(n, day) : null; }
+  if (st.on === "order" && m.bar === "juice") return hoursToday(npcById("coral"), day);
+  const pl = st.on === "duel" ? "runway" : st.on === "auction" || a.auction ? "auction" : st.on === "wren" ? "wren" : st.on === "order" ? "cafein"
+    : (Array.isArray(m.place) ? m.place[0] : m.place) || a.place;
+  if (!pl) return null;
+  const w = placeHours(pl, day);
+  return isAllDay(w) ? null : w;
+}
+const hm = (x) => (x >= 24 * 60 ? tr("hrMid") : timeText(x));
+// chữ giờ của bước: "từ 9:00 tới 18:00" / "trước 18:00" / "hôm nay hết giờ, mai từ 9:00" | ""
+function hoursText(st) {
+  const w = stepWins(st); if (!w) return "";
+  const nw = nextWin(w, clock.t.min);
+  if (nw) return nw.now ? tr("hrNow", { b: hm(nw.to) }) : tr("hrLater", { a: hm(nw.from), b: hm(nw.to) });
+  const nx = nextWin(stepWins(st, clock.t.day + 1) || [], 0);
+  return nx ? tr("hrTomorrow", { a: hm(nx.from) }) : tr("hrToday0");
+}
+// bước làm được ngay bây giờ không (không phụ thuộc giờ thì luôn được)
+const stepNow = (st) => { const w = stepWins(st); return !w || !!nextWin(w, clock.t.min)?.now; };
+// việc ngày còn kịp làm hôm nay không (lỡ giờ thì app ghi "hết giờ", dòng nhắc nhảy sang việc sau)
+const dailyAlive = (id) => { const w = stepWins(questById(id)?.steps[0]); return !w || stillOpen(w, clock.t.min, 1); };
+const dailyNow = (id) => stepNow(questById(id)?.steps[0]);
+const dailyCur = () => curDaily(quests, clock.t.day, dailyAlive, dailyNow);   // việc ngày đang hiện (chỉ số) | -1
+// việc phụ "ca đầu" (wait: "shift") giấu tới đúng ngày có ca
+const questWaiting = (def) => def.wait === "shift" && !!work.shift && work.shift.job === def.steps[0].match?.job && work.shift.day > clock.t.day;
 let dailyTried = -1;
 function dailyTick() {
   const day = clock.t.day;
+  if (quests.daily && quests.daily.day === day && !quests.daily.seen) { quests = { ...quests, daily: { ...quests.daily, seen: true } }; persist(); }   // ván lưu trước 12/12
   if (dailyTried === day || (quests.daily && quests.daily.day === day) || intro || !chapterDone(1)) return;
   if (flag(story, "ch1") >= day) return;   // 08/12: hôm vừa hết Chapter 1 chưa có nhiệm vụ ngày, sáng hôm sau mới có
   dailyTried = day;
-  const ids = pickDaily(day, myLv(), dailyOk, quests.daily ? quests.daily.list.map((p) => p.id) : []);
+  const close = (id) => { const w = stepWins(questById(id).steps[0], day); return w ? lastClose(w) : 99999; };
+  const ids = pickDaily(day, myLv(), dailyOk, quests.daily ? quests.daily.list.map((p) => p.id) : []).sort((a, b) => close(a) - close(b));   // 12/12: chỗ đóng sớm làm trước
   if (!ids.length) return;
-  quests = startDay(quests, day, ids); persist(); phone.refresh();
+  quests = startDay(quests, day, ids);
+  quests = { ...quests, daily: { ...quests.daily, seen: true } };   // 12/12: nhận luôn, không chen câu nghĩ; Lina nghĩ từng việc khi tới lượt nó (dailyThink)
+  persist(); phone.refresh();
 }
 function questTick() {
   dailyTick();
@@ -5255,10 +5313,11 @@ function questTick() {
     const gp = chapterGap(), gt = gp && gapText(gp);   // 09/12: hết việc trong ngày mà đang giữa hai chapter thì nhắc chapter mới bắt đầu khi nào
     questUI.setLine(gt ? { mode: "step", icon: "star", dir: null, small: gt.name, text: gt.line } : null); return;
   }
-  const T = qT(sq.quest.id), dx = qRoute && qRoute.x != null ? qRoute.x - lina.x : null;
+  dailyThink(sq);
+  const T = qT(sq.quest.id), dx = qRoute && qRoute.x != null ? qRoute.x - lina.x : null, hrs = hoursText(sq.stepDef);
   const dir = !qRoute ? null : qRoute.map ? "map" : Math.abs(dx) < 26 ? "here" : dx < 0 ? "L" : "R";
   questUI.setLine({ mode: "step", icon: sq.kind === "daily" ? "sun" : "star", dir: sq.stepDef.aim ? dir : null,
-    small: (T.name || "") + " · " + tr("qStep", { i: sq.step + 1, n: sq.quest.steps.length }),
+    small: (T.name || "") + " · " + tr("qStep", { i: sq.step + 1, n: sq.quest.steps.length }) + (hrs ? " · " + hrs : ""),   // 12/12: giờ cụ thể
     text: ((!house.bought && T.stepsNoHouse) || T.steps || [])[sq.step] || "" });   // C6.3: chưa có Maple House thì chữ bước khác
 }
 function drawQuestMarks(now) {
@@ -5267,9 +5326,13 @@ function drawQuestMarks(now) {
 }
 function questInfo() {
   const day = clock.t.day, list = active(quests, day), p = pending(quests, questLv(), day, okWhen);
-  const m = list.find((x) => x.kind === "main") || list.find((x) => x.kind === "side");
+  const m = list.find((x) => x.kind === "main") || list.find((x) => x.kind === "side" && !questWaiting(x.quest));
+  // 12/12: việc ngày hiện lần lượt: việc đã xong, việc đang làm, việc lỡ giờ; việc chưa tới lượt chỉ đếm số
+  const ds = list.filter((x) => x.kind === "daily"), di = dailyCur();
+  const dShow = ds.filter((x, i) => x.done || i === di || !dailyAlive(x.quest.id));
   return { offer: !!(p.main || p.daily), main: m ? qCard(m.quest, "main", m.step) : null,
-    daily: list.filter((x) => x.kind === "daily").map((x) => qCard(x.quest, "daily", x.step, x.done)),
+    daily: dShow.map((x) => { const c = qCard(x.quest, "daily", x.step, x.done); if (!x.done && !dailyAlive(x.quest.id)) { c.hours = tr("hrMissed"); c.late = true; } return c; }),
+    dailyMore: ds.length - dShow.length ? tr("qDailyMore", { n: ds.length - dShow.length }) : "",
     streak: { show: quests.streak.n > 0 || list.some((x) => x.kind === "daily"), cells: streakCells(quests), all: STREAK },
     favor: favorCard(), next: (() => { const gp = chapterGap(); return gp ? gapText(gp) : null; })(),
     save: quests.done.includes("c2Shift") && !house.bought ? tr("qSave", { n: Math.min(coins, HOUSE_PRICE).toLocaleString(lang() === "vi" ? "vi-VN" : "en-US"), of: HOUSE_PRICE.toLocaleString(lang() === "vi" ? "vi-VN" : "en-US") }) : "" };   // L.4: mục tiêu mua nhà, mua xong thì mất

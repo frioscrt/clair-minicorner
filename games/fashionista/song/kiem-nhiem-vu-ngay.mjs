@@ -76,6 +76,29 @@ eq("bỏ ngày không bị phạt, đủ 7 tim thì 1 quà lớn", [q.streak.n >
 eq("quà lớn là BIG_GIFT", Q.BIG_GIFT.coins > 0, true);
 eq("ván lưu sạch giữ việc ngày", Q.cleanQuests(JSON.parse(JSON.stringify(q))).daily.list.length, q.daily.list.length);
 
+// 12/12 (Clair): việc ngày hiện lần lượt, việc lỡ giờ thì nhảy sang việc sau; giờ mở cửa
+eq("mỗi ngày 3 việc", Q.DAILY_N, 3);
+{ let x = Q.accept(Q.startDay(Q.defaultQuests(), 4, ["dDig", "dShoot", "dTalk_mira"]), 1, 4).q;
+  eq("việc đang hiện là việc đầu", Q.curDaily(x, 4), 0);
+  x = Q.report(x, { type: "dig" }, 4).q;
+  eq("xong việc đầu thì tới việc thứ hai", Q.curDaily(x, 4), 1);
+  eq("việc thứ hai lỡ giờ thì nhảy sang việc thứ ba", Q.curDaily(x, 4, (id) => id !== "dShoot"), 2);
+  const r = Q.report(x, { type: "talk", npc: "mira" }, 4);
+  eq("việc chưa tới lượt mà làm xong vẫn được tính", r.finished.map((f) => f.quest.id), ["dTalk_mira"]);
+  eq("hết việc thì -1", Q.curDaily(Q.report(r.q, { type: "shoot" }, 4).q, 4), -1);
+  const t = Q.markDailyThought(x, 1);
+  eq("đánh dấu đã nghĩ còn sau khi lưu", Q.cleanQuests(JSON.parse(JSON.stringify(t))).daily.list.map((p) => !!p.t), [false, true, false]);
+  eq("việc làm được ngay thì hiện trước việc chưa tới giờ", Q.curDaily(x, 4, () => true, (id) => id === "dTalk_mira"), 2);
+  eq("ngày khác thì không có việc đang hiện", Q.curDaily(x, 5), -1); }
+eq("việc phụ ca đầu chờ đúng ngày có ca", ["c3Shift", "c4Shift", "c5Shift"].map((id) => Q.questById(id).wait), ["shift", "shift", "shift"]);
+{ const G = await import("./gio-mo.js");
+  eq("tiệm mở 8:00–21:00", G.placeHours("boutique", 3), [{ from: 480, to: 1260 }]);
+  eq("sạp Wren thứ Hai nghỉ (ngày 1 = thứ Hai)", [G.placeHours("wren", 1).length, G.placeHours("wren", 2).length], [0, 1]);
+  eq("phố không có giờ", G.isAllDay(G.placeHours("street", 3)), true);
+  eq("khung kế tiếp", [G.nextWin([{ from: 600, to: 900 }], 500), G.nextWin([{ from: 600, to: 900 }], 700)?.now, G.nextWin([{ from: 600, to: 900 }], 950)], [{ from: 600, to: 900, now: false }, true, null]);
+  eq("gộp khung liền nhau", G.merge([{ from: 900, to: 1080 }, { from: 420, to: 900 }]), [{ from: 420, to: 1080 }]);
+  eq("còn 30 phút mới tính là kịp", [G.stillOpen([{ from: 600, to: 900 }], 880, 30), G.stillOpen([{ from: 600, to: 900 }], 860, 30)], [false, true]); }
+
 // ca cố ý sai
 eq("ca cố ý sai", Q.pickDaily(10, 1).length, 99, true);
 

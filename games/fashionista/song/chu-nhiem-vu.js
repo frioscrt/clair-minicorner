@@ -16,6 +16,10 @@ const en = {
   qDailyHi: ["A brand new day in Port Lumi! What should I do today…", "Good morning, Port Lumi! Let's see…"],
   qMapHere: "Quest", qGoMap: "Open the map", qOut: "Head outside", qNobody: "nobody around right now",
   // 09/12: giữa hai chapter (không dịch chữ Chapter)
+  // 12/12: giờ cụ thể của bước (dòng nhắc + app), việc ngày hiện lần lượt
+  hrNow: "before {b}", hrLater: "{a}–{b}", hrTomorrow: "too late today · tomorrow from {a}", hrToday0: "not today", hrMid: "midnight",
+  hrMissed: "Missed for today, no worries", qDailyMore: "{n} more after this one",
+  mapHours: "Shops {s} · Runway {r} · Auction {a} · Fashion Week Sundays {f}",
   npcBusy: "{name} is waiting for you to: {step}",
   gapName: "Chapter {n}", gapDay: "Chapter {n} starts tomorrow morning. Finish today's quests, then go home and sleep.",
   gapDayLine: "Chapter {n} starts tomorrow · sleep when you're done", gapFans: "Chapter {n} unlocks at the next level: {f} more followers to go. Today's quests, posts and Runway wins all bring followers.",
@@ -156,6 +160,10 @@ const vi = {
   qDailyHi: ["Ngày mới ở Port Lumi rồi! Hôm nay làm gì ta…", "Chào buổi sáng Port Lumi! Để xem nào…"],
   qMapHere: "Nhiệm vụ", qGoMap: "Mở bản đồ", qOut: "Ra ngoài", qNobody: "giờ chưa có ai",
   npcBusy: "{name} đang chờ cậu: {step}",
+  // 12/12: giờ cụ thể của bước (dòng nhắc + app), việc ngày hiện lần lượt
+  hrNow: "trước {b}", hrLater: "từ {a} tới {b}", hrTomorrow: "hôm nay hết giờ, mai từ {a}", hrToday0: "hôm nay không có", hrMid: "24:00",
+  hrMissed: "Hôm nay lỡ giờ rồi, không sao", qDailyMore: "Còn {n} việc nữa, xong việc này mới hiện",
+  mapHours: "Tiệm {s} · Runway {r} · Đấu giá {a} · Fashion Week Chủ nhật {f}",
   // 09/12: giữa hai chapter (không dịch chữ Chapter)
   gapName: "Chapter {n}", gapDay: "Sáng mai mới vào Chapter {n}. Làm nốt việc hôm nay rồi về nhà ngủ nhé.",
   gapDayLine: "Sáng mai mới vào Chapter {n} · xong việc thì về ngủ", gapFans: "Lên cấp mới mở Chapter {n}: cần thêm {f} follower. Việc hôm nay, đăng bài, thắng Runway đều có follower.",
