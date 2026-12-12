@@ -844,7 +844,7 @@ import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, SHOW_TO, default
 import { MW, MH, ZONES, zoneAt, zoneOf, zoneOpen, drawMap, drawPin, mapRes } from "./song/ban-do.js";
 import { LEVELS, levelOf, levelInfo, progress, GAIN, defaultSocial, addFollowers, trendsFor, scorePost, postedToday, makePost, commentsFor, short, HIT_MIN, wornItems } from "./song/mang.js";
 import { PLOT_X, PLOT_DX, plotAt, HOUSE_PRICE, HW, HOUSE_WALK, BX, FO, HOUSE_IN, HOUSE_SPOTS, LANE_HOUSE, MANNEQUINS, defaultHouse, buyHouse, houseHome, drawHouse, drawGardenSky, drawHouseLight, drawHouseFront } from "./song/nha.js";
-import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, BAR_SEAT, VEX_LOOK, vexStreak, DORIS_LOOK } from "./song/npc.js";
+import { NPCS, npcById, npcLook, whereIs, onStreet, inShop, talk, dialog, MAX_HEARTS, setWorld, pinTime, BAR_SEAT, VEX_LOOK, vexStreak, DORIS_LOOK } from "./song/npc.js";
 import { PER_HEART, PTS, LIKES_AT, OFF_AT, GIFT_AT, MILE_FANS, TASTE, SHOP_OWNER, addPts, heartsOf, toNext, doneToday, tasteOf as giftTaste, giftPts, accepts, gift8, offAt, cut } from "./song/than.js";   // 5.3 độ thân kiểu mới
 import { SHOOTS, shootById, defaultJobs, unlockedCount, isUnlocked, shotToday, nextShoot, totalStars, scoreLook, finishShoot, KAI } from "./song/viec.js";
 import { PW, PH, STAND, drawBackdrop } from "./song/anh.js";
@@ -1306,9 +1306,29 @@ function prePlay(type, then) {
   const sc = preScene(quests, type); if (!sc || flag(story, "pre_" + sc)) return false;
   story = setFlag(story, "pre_" + sc, clock.t.day); persist(); playScene(sc, then); return true;
 }
+// ---- 12/12 (Clair): NPC đứng yên tới hết câu chuyện ----
+// Nói chuyện xong một bước nhiệm vụ thì cờ nhiệm vụ đổi ngay (vd Fubuki chờ ở quầy cà phê theo bước "c4meet"), lịch người đó hết hiệu lực,
+//   nên trước đây người ta biến mất trong khi hộp thoại vẫn chạy. Giờ lúc bắt đầu nói, game chụp lại nhiệm vụ + cờ thế giới + giờ;
+//   chừng nào còn hộp thoại, cảnh nối tiếp, tờ "Xong việc", tấm hỏi thì cảnh vẽ theo bản chụp đó (chỉ phần vẽ, luật game vẫn chạy theo
+//   trạng thái thật). Hết hẳn chuyện (1 giây không còn gì đang mở) thì thả ra, người nào hết giờ mới đi.
+let stay = null;   // { q, w, t, place, calm }
+function holdStay() { if (!stay) stay = { q: quests, w: worldNow(), t: clock.t, place, calm: 0 }; else stay.calm = 0; }
+function stayTick(dt) {
+  if (!stay) return;
+  if (place !== stay.place) { stay = null; return; }   // đã sang chỗ khác: vẽ như thường
+  const busy = !$("talk").hidden || !$("sheet").hidden || qQueue.length || questUI.busy() || clock.reasons.includes("move");
+  if (busy) { stay.calm = 0; return; }
+  if ((stay.calm += dt) >= 1000) stay = null;
+}
+function drawRoomStay() {
+  if (!stay) { drawRoom(); return; }
+  const q = quests; quests = stay.q; setWorld(stay.w); pinTime(stay.t);
+  try { drawRoom(); } finally { quests = q; pinTime(null); syncWorld(); }
+}
 function startTalk(id, noGift = false) {
   const npc = npcById(id), w = whereIs(npc, clock.t), gu = guestAt(quests, place);
   if (!w && gu?.npc !== id) { toast(tr("npcGone", { name: npc.name })); return; }
+  holdStay();
   if (id === "rose" && roseLends()) { roseLend(); return; }
   if (id === "kai" && kaiStreet6()) { look6Tap(); return; }   // C6.3 Đoạn 5: Kai chờ chụp lookbook trước Lumi Boutique   // C6.3 Đoạn 3: Madame Rose cho mượn phòng may sau tiệm
   if (talkStep(quests, id)?.step.quiet) { qEvent({ type: "talk", npc: id, place }); return; }   // 09/12: chạm người có chuyện thì vào thẳng cảnh (cảnh after của bước)
@@ -3774,15 +3794,17 @@ function closeAllPanels() {
   if (!$("talk").hidden) { $("talk").hidden = true; clock.release("talk"); talkId = null; }
   digging = null; lina.then = null;
 }
+// 12/12: giờ chạy cả khi cầm điện thoại, nên tới giờ đóng cửa / nửa đêm thì cất điện thoại trước khi đưa Lina đi
+const pocketPhone = () => { if (phone.isOpen()) phone.close(); };
 function closingTime() {
-  closeAllPanels();
+  pocketPhone(); closeAllPanels();
   const n = basket.length; basket = [];
   if (place === "boutique") moveTo("street", STREET_SPOTS.shop.go, tr("closingBt") + (n ? " " + tr("basketBack", { n }) : ""));
   else if (ZONE_SHOP[place]) { const zs = ZONE_SHOP[place]; moveTo(zs.street, zs.door, tr(zs.closing) + (n ? " " + tr("basketBack", { n }) : "")); }
   else moveTo("lane", LANE_SPOTS.furni.go, tr("closingHs"));
 }
 function forceSleep() {
-  forcing = true; closeAllPanels(); basket = [];
+  forcing = true; pocketPhone(); closeAllPanels(); basket = [];
   const f = $("fade"); f.textContent = tr("midnight"); f.classList.add("on"); clock.hold("sleep");
   setTimeout(() => {
     // có Maple House thì ngủ ở đó (phòng trọ đã trả), không thì về căn hộ
@@ -4573,7 +4595,7 @@ const phone = makePhone({
   questBadge: () => { const p = pending(quests, questLv(), clock.t.day, okWhen); return p.main || p.daily; },
   // 6.1 thành tựu + danh hiệu: tab trong Trang cá nhân
   achBoard: () => { if (!ach) achRun(true); return achBoard(ach, achG()); }, achBadge: () => (ach ? achClaimable(ach).length : 0),
-  achClaim: (id) => achGet(id), achTitles: () => (ach ? achTitles(ach) : []), achTitle: () => (ach ? ach.title : ""), achTitleName: () => achTitleName(ach),
+  achClaim: (id) => achGet(id), achClaimAll: () => achGetAll(), achTitles: () => (ach ? achTitles(ach) : []), achTitle: () => (ach ? ach.title : ""), achTitleName: () => achTitleName(ach),
   achWear: (id) => { if (!ach) return; ach = achWear(ach, id); persist(); },
 });
 
@@ -4631,13 +4653,31 @@ function achGet(id) {
   ach = r.a; owned = r.owned; if (r.sew) sew = r.sew;
   coins += r.coins; ledger("quest"); showCoins(); const fans = gainFans(r.fans);
   const lines = [tr("acClaimed", { c: r.coins, f: fans })];
+  achExtras(r, lines);
+  persist(); showPhoneBadge(); sfx("sparkle"); react("excited", 3000);
+  return lines;
+}
+// 12/12 (Clair): nút "Nhận hết": nhận mọi bậc đang chờ của mọi thành tựu một lần, gộp xu + follower thành một dòng
+function achGetAll() {
+  if (!ach) return null;
+  let c = 0, f = 0, n = 0; const extra = [];
+  for (let guard = 0; guard < 999; guard++) {
+    const id = achClaimable(ach)[0]; if (!id) break;
+    const r = achClaim(ach, id, { owned, sew, day: clock.t.day }); if (!r.ok) break;
+    ach = r.a; owned = r.owned; if (r.sew) sew = r.sew;
+    c += r.coins; f += r.fans; n++; achExtras(r, extra);
+  }
+  if (!n) return null;
+  coins += c; ledger("quest"); showCoins(); const fans = gainFans(f);
+  persist(); showPhoneBadge(); sfx("sparkle"); react("excited", 3000);
+  return [tr("acAllGot", { n }), tr("acClaimed", { c, f: fans }), ...extra];
+}
+function achExtras(r, lines) {
   if (r.plan) lines.push(["plan", tr("acPlan", { item: itemOf(r.plan)?.name || r.plan })]);
   if (r.item) lines.push(["gift", tr("acItem", { item: itemOf(r.item)?.name || r.item })]);
   if (r.keep) lines.push(["trophy", tr("acKeep", { item: tr("acKeepName")[r.keep] || r.keep })]);
   if (r.title) lines.push("✦ " + tr("acTitleGot", { t: r.title }));
   if (r.tickets) { gacha = gaGive(gacha, r.tickets); lines.push(["ticket", tr("acTickets", { n: r.tickets })]); }   // PR 4: thành tựu bản song song
-  persist(); showPhoneBadge(); sfx("sparkle"); react("excited", 3000);
-  return lines;
 }
 
 // ================= nhiệm vụ (Đợt 4, phiên 4.1) =================
@@ -4771,6 +4811,7 @@ function qSync() {
 function playScene(id, done) {
   const L = (tr("scene") || {})[id];
   if (!L || !L.length) { done && done(); return; }
+  holdStay();   // 12/12: người trong cảnh đứng yên tới hết cảnh
   talkScene = { done }; talkId = null; talkLines = L.map((x) => [...x]); talkIdx = 0;
   $("talkHearts").textContent = ""; $("talkUp").textContent = ""; $("talkGift").hidden = true;
   showTalkLine(); $("talk").hidden = false; clock.hold("talk"); $("hint").hidden = true;
@@ -7030,18 +7071,19 @@ function frame(now) {
   if (!clock.reasons.includes("wardrobe") && !clock.reasons.includes("shop") && !clock.reasons.includes("move")) stepWalk(dt);
   footsteps(); if (title) SND.music("pho"); else if (intro) SND.music(intro.song || "duong"); else musicFor(place, clock.t.min);
   const m = Math.floor(clock.t.min);
-  if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); checkWork(); }
+  if (m !== shownMin) { shownMin = m; showClock(); tintWrap(); checkWork(); phone.tick(); }   // 12/12: giờ chạy cả khi cầm điện thoại
   if (digging && now - digging.t0 >= (digging.ms || DIG_MS)) finishDig();
   // phiên 3.3: tiệm đóng cửa thì mời Lina ra phố
   if (INSIDE.includes(place) && !isOpen(clock.t.min) && !clock.reasons.includes("move") && !forcing) closingTime();
-  if (place === "fwhall" && !isOpenFW(clock.t.min) && !fwMode && !clock.reasons.includes("move") && !forcing) moveTo("fweek", FW_DOOR, tr("closingFw"));
-  if (place === "auction" && !bidLive() && !isOpenAU(clock.t.min) && !clock.reasons.includes("move") && !forcing) moveTo("vmarket", AUCTION_X, tr("closingAu"));
-  if (place === "wren" && !wrenHere() && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { closeAllPanels(); moveTo("vmarket", WREN_DOOR, tr("closingWren")); }
-  if (place === "cafein" && !isOpenCafeIn(clock.t.min) && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { closeAllPanels(); moveTo("street", STREET_SPOTS.cafe.go, tr("closingCafe")); }
+  if (place === "fwhall" && !isOpenFW(clock.t.min) && !fwMode && !clock.reasons.includes("move") && !forcing) { pocketPhone(); moveTo("fweek", FW_DOOR, tr("closingFw")); }
+  if (place === "auction" && !bidLive() && !isOpenAU(clock.t.min) && !clock.reasons.includes("move") && !forcing) { pocketPhone(); moveTo("vmarket", AUCTION_X, tr("closingAu")); }
+  if (place === "wren" && !wrenHere() && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { pocketPhone(); closeAllPanels(); moveTo("vmarket", WREN_DOOR, tr("closingWren")); }
+  if (place === "cafein" && !isOpenCafeIn(clock.t.min) && !clock.reasons.includes("move") && !clock.reasons.includes("talk") && !forcing) { pocketPhone(); closeAllPanels(); moveTo("street", STREET_SPOTS.cafe.go, tr("closingCafe")); }
   // Clair 06/12: ngày hết lúc 12 giờ đêm; Lina chưa đi ngủ thì game bắt về nhà ngủ
   if (!clock.paused && !forcing && mustSleep(clock.t)) forceSleep();
   syncWorld();
-  if ($("dress").hidden && $("shop").hidden) { drawRoom(); drawQuestMarks(now); }
+  stayTick(dt);
+  if ($("dress").hidden && $("shop").hidden) { drawRoomStay(); drawQuestMarks(now); }   // 12/12: đang nói chuyện thì người đứng yên
   questTick(); runQueue(); storyTick();
   if (running && Math.floor(clock.t.min) !== achMin) { achMin = Math.floor(clock.t.min); achTick(); }   // 6.1: mỗi phút game soát thành tựu (xu, follower, khuya ngoài phố…)
   if (running && (sinceSave += dt) > 5000) { sinceSave = 0; persist(); }

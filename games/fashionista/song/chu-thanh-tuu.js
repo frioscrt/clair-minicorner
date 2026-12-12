@@ -30,7 +30,7 @@ const en = {
   // bậc có mốc 1: câu số ít (tiếng Việt không cần)
   acDesc1: { rare: "Own 1 super rare item", wins: "Win 1 Runway battle", shoot3: "Get 3 stars on a photo shoot", sew: "Sew 1 item", auction: "Win 1 auction at Hazel's", perfect: "Get every star in a shift (Lumi Boutique, Lumi Curl)" },
   acSecret: "???", acSecretD: "Secret. Keep playing to find out.",
-  acClaim: "Claim", acDone: "Done", acNext: "{v}/{n}",
+  acClaim: "Claim", acClaimAll: "Claim all ({n})", acAllGot: "Claimed {n} rewards", acDone: "Done", acNext: "{v}/{n}",
   acMed: { b: "Bronze", s: "Silver", g: "Gold" },
   acGot: "Achievement: {name} ({med})", acGotHidden: "Secret achievement: {name}!",
   acClaimed: "+{c} coins · +{f} followers", acPlan: "Blueprint: {item}", acItem: "New item: {item}", acKeep: "Keepsake: {item} (for the trophy shelf, coming soon)",
@@ -65,7 +65,7 @@ const vi = {
     overslept: "Ngủ quên, lỡ mất ca làm", dye1: "Nhuộm một món ở sạp Wren", drinks3: "Uống 3 ly trong một ngày", lose3: "Thua 3 trận Runway liền", night: "Còn ngoài phố sau 23:30",
   },
   acSecret: "???", acSecretD: "Bí mật. Cứ chơi rồi sẽ biết.",
-  acClaim: "Nhận", acDone: "Xong", acNext: "{v}/{n}",
+  acClaim: "Nhận", acClaimAll: "Nhận hết ({n})", acAllGot: "Đã nhận {n} phần thưởng", acDone: "Xong", acNext: "{v}/{n}",
   acMed: { b: "Đồng", s: "Bạc", g: "Vàng" },
   acGot: "Thành tựu: {name} ({med})", acGotHidden: "Thành tựu bí mật: {name}!",
   acClaimed: "+{c} xu · +{f} follower", acPlan: "Bản vẽ: {item}", acItem: "Món mới: {item}", acKeep: "Món kỷ niệm: {item} (để bày ở kệ kỷ niệm, sắp có)",
