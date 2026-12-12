@@ -252,7 +252,12 @@ export function npcLook(npc, day) {
 
 // NPC đang ở đâu lúc t = { day, min }: { at, x } hoặc null (ở nhà)
 for (const n of NPCS) if (SPECIAL[n.id]) n.schedule.unshift(...SPECIAL[n.id]);
+// 12/12 (Clair): NPC đứng yên tới hết câu chuyện. Lúc vẽ khi đang nói chuyện, game ghim giờ lúc bắt đầu nói (pinTime) để người
+//   đang nói không rời đi vì hết giờ lịch; null = dùng giờ truyền vào như thường.
+let pin = null;
+export const pinTime = (t) => { pin = t || null; };
 export function whereIs(npc, t) {
+  if (pin) t = pin;
   const wd = dateOf(t.day).weekday, m = t.min;
   for (const s of npc.schedule) {
     if (s.days && !s.days.includes(wd)) continue;

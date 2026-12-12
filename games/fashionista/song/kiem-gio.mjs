@@ -60,6 +60,14 @@ c.hold("hidden"); c.release("wardrobe"); c.tick(200);
 eq("còn một lý do (đổi tab) vẫn đứng", r(c.t), { day: 3, min: 600 });
 c.release("hidden"); c.tick(200);
 eq("hết lý do thì chạy", r(c.t), { day: 3, min: 600.2 });
+// 12/12 (Clair): cầm điện thoại thì giờ vẫn chạy, nhưng vẫn là một lý do (chặn đi bộ, chặn cảnh chen ngang)
+c.hold("phone"); c.tick(200);
+eq("cầm điện thoại giờ vẫn chạy", r(c.t), { day: 3, min: 600.4 });
+eq("cầm điện thoại: không tính là dừng", c.paused, false);
+eq("cầm điện thoại: vẫn nằm trong lý do", c.reasons, ["phone"]);
+c.hold("talk"); c.tick(200);
+eq("điện thoại + nói chuyện thì đứng", r(c.t), { day: 3, min: 600.4 });
+c.release("talk"); c.release("phone");
 
 // ngủ
 eq("ngủ 22:00 ngày 1 → 7:00 ngày 2", sleep({ day: 1, min: 22 * 60 }), { day: 2, min: 420 });

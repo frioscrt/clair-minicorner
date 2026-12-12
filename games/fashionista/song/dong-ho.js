@@ -46,17 +46,21 @@ export function clockText(t) {
 }
 
 // Bộ máy đồng hồ có trạng thái, dùng trong game. Mọi lý do dừng gom vào một tập: còn lý do nào là dừng.
+// 12/12 (Clair): lý do trong RUN_HOLDS vẫn nằm trong reasons (để chặn đi bộ, chặn cảnh chen ngang…) nhưng KHÔNG dừng giờ:
+//   cầm điện thoại thì giờ trong game vẫn chạy.
+export const RUN_HOLDS = new Set(["phone"]);
 export function makeClock(t = START) {
   let now = norm(t);
   const holds = new Set();
+  const stops = () => { for (const k of holds) if (!RUN_HOLDS.has(k)) return true; return false; };
   return {
     get t() { return now; },
     set(t2) { now = norm(t2); },
     hold(reason) { holds.add(reason); },
     release(reason) { holds.delete(reason); },
-    get paused() { return holds.size > 0; },
+    get paused() { return stops(); },
     get reasons() { return [...holds]; },
-    tick(realMs) { if (!holds.size) now = advance(now, realMs); return now; },
+    tick(realMs) { if (!stops()) now = advance(now, realMs); return now; },
   };
 }
 

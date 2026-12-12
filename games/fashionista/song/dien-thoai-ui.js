@@ -78,6 +78,16 @@ export function makePhone(api) {
   }
   function close() { if (!el || el.hidden) return; el.hidden = true; result = null; api.release(); }
   const isOpen = () => !!el && !el.hidden;
+  // 12/12: giờ vẫn chạy khi cầm điện thoại, mỗi phút game cập nhật giờ trên thanh trạng thái + đồng hồ to ở màn chính
+  function tick() {
+    if (!isOpen()) return;
+    const txt = api.timeText(api.now().min), big = txt.replace(/ ?[AP]M$/, "");
+    app.querySelectorAll(".status > span:first-child").forEach((s) => { if (s.textContent !== txt) s.textContent = txt; });
+    app.querySelectorAll("canvas[data-clock]").forEach((c) => {
+      if (c.dataset.clock === big) return;
+      c.dataset.clock = big; c.setAttribute("aria-label", big); drawClock(c, big, c.dataset.font); c.style.width = c.width + "px"; c.style.height = c.height + "px";
+    });
+  }
 
   function readThread(from) {
     const s = api.social(); if (!s.inbox.some((m) => m.from === from && !m.read)) return;
@@ -274,7 +284,10 @@ export function makePhone(api) {
         ${r.hidden || full ? "" : `<div class="prog"><i style="width:${pct}%"></i></div><span class="muted">${esc(tr("acNext", { v: N(r.value), n: N(r.goal) }))}</span>`}
         ${extra && !r.hidden ? `<span class="ach-x">${esc(extra)}</span>` : ""}${got}</div>${act}</div>`;
     };
-    return `<div class="ach">${titleBox}${groups.map((g) => `<div class="ach-g"><span>${esc(tr("acGroup")[g.g])}</span><span class="muted">${esc(tr("acCount", { d: g.done, n: g.total }))}</span></div>${g.rows.map(row).join("")}`).join("")}</div>`;
+    const k = api.achBadge ? api.achBadge() : 0;   // 12/12 (Clair): nút Nhận hết ở đầu tab
+    const all = k && api.achClaimAll ? `<div class="ach-all"><button class="btn" data-act="achAll">${esc(tr("acClaimAll", { n: k }))}</button></div>` : "";
+    const allGot = achGot && achGot.id === "*" ? `<div class="ach-got ach-allgot">${achGot.lines.map((x) => `<span>${Array.isArray(x) ? hudIc(x[0]) + " " + esc(x[1]) : esc(x)}</span>`).join("")}</div>` : "";
+    return `<div class="ach">${all}${allGot}${titleBox}${groups.map((g) => `<div class="ach-g"><span>${esc(tr("acGroup")[g.g])}</span><span class="muted">${esc(tr("acCount", { d: g.done, n: g.total }))}</span></div>${g.rows.map(row).join("")}`).join("")}</div>`;
   }
 
   // ---------- Mã quà (07/12) ----------
@@ -332,6 +345,7 @@ export function makePhone(api) {
       case "tv": close(); api.tvWatch(v); break;
       case "ptab": ptab = v; achGot = null; render(); break;
       case "achClaim": { const lines = api.achClaim(v); achGot = lines ? { id: v, lines } : null; const vw = app.querySelector(".view"), y = vw ? vw.scrollTop : 0; render(); const vw2 = app.querySelector(".view"); if (vw2) vw2.scrollTop = y; break; }
+      case "achAll": { const lines = api.achClaimAll(); achGot = lines ? { id: "*", lines } : null; render(); const vw2 = app.querySelector(".view"); if (vw2) vw2.scrollTop = 0; break; }
       case "achWear": { api.achWear(v); const vw = app.querySelector(".view"), y = vw ? vw.scrollTop : 0; render(); const vw2 = app.querySelector(".view"); if (vw2) vw2.scrollTop = y; break; }
       case "giftAgain": gift = { code: "", busy: false, err: "", got: null }; render(); break;
       case "home": result = null; route = { app: null, tab: "feed", with: null }; render(); break;
@@ -351,5 +365,5 @@ export function makePhone(api) {
     }
     api.badge();
   }
-  return { open, close, isOpen, refresh: () => { if (isOpen()) render(); } };
+  return { open, close, isOpen, tick, refresh: () => { if (isOpen()) render(); } };
 }
