@@ -715,6 +715,10 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Chỉ vẽ 40–50 món cơ bản (cách A) hoặc chỉ vẽ món Clair khoanh (cách B): Clair chọn vẽ hết để lưu sẵn.
 
 ## Đã xong
+- [x] **12/12: App Lumi TV trên điện thoại (giết thời gian).** Clair chọn kiểu B (chọn hoạt động).
+  - Người chơi thấy: app thứ 8 "Lumi TV" (icon TV pixel + hộp bỏng ngô). 4 hoạt động: lướt video ngắn 30p, nghe nhạc 30p, xem 1 tập phim bộ 1 tiếng, xem phim lẻ 2 tiếng. Bấm thì màn tối, TV nhấp nháy, một dòng "Lina xem phim “…”", rồi đồng hồ nhảy. Không mất xu.
+  - Giới hạn: không tua qua 12 giờ đêm (hoạt động vượt quá thì ghi "Sắp nửa đêm rồi"); hôm có ca thì tua tới đúng giờ vào ca rồi dừng, kèm câu nhắc; đã tới giờ ca thì không tua.
+  - Tên phim/bài/kênh (6 mỗi loại) là tên TẠM Claude bịa, chờ Clair duyệt. Code: luật `song/lumi-tv.js`, chữ `song/chu-lumi-tv.js`, máy kiểm `song/kiem-lumi-tv.mjs` (15 ca + ca cố ý sai), icon `tv` trong `song/icon-app.js`. Ảnh: thư mục dự án `fashionista/lumi-tv/`.
 - [x] **10/12: Kệ kỷ niệm L.10 đã dựng theo tờ 74 (đã gộp vào `main`).** Tờ 74 lưu ở `tham-khao/canh-2/74-ke-ky-niem.jpg`.
   - Người chơi thấy: đi qua 10 khung ảnh và bục máy ảnh của Kai là tới tủ gỗ 3 khoang có bảng MEMORIES, đèn trên nóc, dây nhung phía trước. Khoang trái + phải: 9 cúp đối thủ; khoang giữa: bìa LUMI (trên), cúp Fashion Week (dưới); khoang phải tầng dưới: chậu hoa vàng, quầy cà phê mini, khung ảnh Port Lumi. Bảng thành tựu treo tường bên phải (mỗi thành tựu đã đạt một huy chương, dưới ghi số đã đạt / 40), chạm thì mở tab Thành tựu. Món chưa có: bóng xám + "?". Chạm món: Lina đi tới, hiện tấm tên + có từ đâu / cách có.
   - Ma-nơ-canh: tấm "Mặc bộ này nhé?" có thêm nút **Đổi bộ** → chọn bộ nào trong Bộ đã lưu cũng được (chép vào ván, xoá bộ trong tủ thì ma-nơ-canh vẫn mặc), có nút "Về bộ n". Chạm thường vẫn mặc như cũ.

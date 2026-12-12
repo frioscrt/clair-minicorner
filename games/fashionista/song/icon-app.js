@@ -9,6 +9,7 @@ const TILE = {
   post:    { L: "#d9f2ff", M: "#8fcdf2", D: "#66aedc", O: "#3a6e9c" },
   msg:     { L: "#dcf8ee", M: "#8fdcc0", D: "#62c0a2", O: "#357c6c" },
   gift:    { L: "#ffe0ec", M: "#ffadc8", D: "#f088ab", O: "#a8486e" },   // 07/12: app Mã quà
+  tv:      { L: "#e8e6ff", M: "#aab2f2", D: "#8890dc", O: "#4e559e" },   // 12/12: app Lumi TV (giết thời gian)
   quest:   { L: "#fff0c8", M: "#ffc8a0", D: "#f0a07a", O: "#a8586a" },   // Đợt 4 (4.1): app Nhiệm vụ, sổ hồng có sao (tờ 26)
 };
 // màu chung bên trong: c kem, C kem tối, w trắng, s bóng xám, y vàng sao, Y vàng tối, p hồng tim, P hồng tối
@@ -114,6 +115,23 @@ function quest() {
   rect(g, 12, 16, 3, 3, "y"); pix(g, [[13, 18]], ".");                             // ruy băng đánh dấu
   return outline(g);
 }
+// TV kem có hai râu, màn xanh có nút play hồng, hộp bỏng ngô sọc đỏ trắng đứng trước góc phải (12/12, app Lumi TV)
+function tv() {
+  const g = grid();
+  pix(g, [[5, 1], [6, 2], [7, 3], [14, 1], [13, 2], [12, 3]], "C");          // râu
+  rect(g, 1, 4, 16, 11, "c"); pix(g, [[1, 4], [16, 4], [1, 14], [16, 14]], ".");   // thân
+  rect(g, 2, 14, 14, 1, "C");
+  rect(g, 3, 6, 10, 7, "b"); rect(g, 3, 12, 10, 1, "B");                    // màn
+  pix(g, [[4, 7], [5, 7], [4, 8]], "w");                                     // vệt sáng
+  pix(g, [[7, 7], [7, 8], [8, 8], [7, 9], [8, 9], [9, 9], [7, 10], [8, 10], [7, 11]], "p");   // nút play
+  pix(g, [[14, 7], [14, 9]], "C");                                           // núm vặn
+  pix(g, [[3, 15], [4, 16], [12, 15], [11, 16]], "C");                       // chân
+  const o = outline(g);
+  // hộp bỏng ngô: bỏng trên, hộp sọc đỏ trắng loe nhẹ, viền màu ô
+  ["..ywy..", ".ywcwy.", "ooooooo", "orwrwro", "orwrwro", ".orwro.", ".orwro.", ".ooooo."].forEach((r, j) => [...r].forEach((c, i) => { if (c !== ".") o[12 + j][13 + i] = c; }));
+  pix(o, [[14, 11], [16, 11], [18, 12], [12, 12]], "o");
+  return o;
+}
 function msg() {
   const g = grid();
   bubble(g, 1, 3, 18, 12);
@@ -128,6 +146,7 @@ const G = {
   post: { pal: { b: "#9fd8ff", n: "#7a7a92", N: "#4e4e66" }, rows: post() },
   msg: { pal: { d: "#4f9c8c" }, rows: msg() },
   gift: { pal: { b: "#8fd3ee", B: "#5fb2d6" }, rows: gift() },
+  tv: { pal: { b: "#9fd8ff", B: "#6fb4e6", r: "#ff6f7f" }, rows: tv() },
   quest: { pal: { p: "#ff8fb8", P: "#e0608e", q: "#ffc2d6", s: "#e6e0ea", S: "#a8a0b8" }, rows: quest() },
 };
 export const APP_ICON_IDS = Object.keys(G);

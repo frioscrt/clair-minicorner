@@ -16,6 +16,7 @@ const APPS = [
   { id: "jobs", tile: "job", color: "#e8a23a", name: "appJobs" },   // phiên 3.3c PR 2: việc làm thêm
   { id: "quest", tile: "quest", color: "#ff8fab", name: "qApp", short: "qAppS" },   // Đợt 4 (4.1): sổ nhiệm vụ (song/nhiem-vu-ui.js)
   { id: "profile", tile: "profile", color: "#ff8f7a", name: "appProfile", short: "appProfileS" },
+  { id: "tv", tile: "tv", color: "#7b86e8", name: "appTv" },   // 12/12: Lumi TV, giết thời gian (song/lumi-tv.js)
   { id: "gift", tile: "gift", color: "#f27aa6", name: "appGift", short: "appGiftS" },   // 07/12: nhập mã quà (song/ma-qua.js)
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -139,6 +140,8 @@ export function makePhone(api) {
       title = `<span class="title h">${esc(tr("appJobs"))}</span>`; body = jobsView();
     } else if (route.app === "quest") {
       title = `<span class="title h">${esc(tr("qApp"))}</span>`; body = api.questView();
+    } else if (route.app === "tv") {
+      title = `<span class="title h">${esc(tr("appTv"))}</span>`; body = tvView();
     } else if (route.app === "gift") {
       title = `<span class="title h">${esc(tr("appGift"))}</span>`; body = giftView();
     } else if (route.app === "chat" && route.with) {
@@ -186,6 +189,13 @@ export function makePhone(api) {
     return next + d.list.map((j) => `<div class="jcard ${j.locked ? "lock" : ""}"><canvas class="rava" width="26" height="26" data-face="${j.owner}"></canvas>
       <div class="jt"><b>${esc(j.shop)}</b><span class="muted">${esc(j.meta)}</span>${j.stat ? `<span>${esc(j.stat)}</span>` : ""}</div>
       ${j.locked || !j.ready ? `<span class="jl">${esc(j.locked ? tr("jobLocked", { n: j.lv }) : tr("jobSoon"))}</span>` : `<button class="btn" data-act="dm" data-v="${j.owner}">${esc(tr("jobMsgBtn"))}</button>`}</div>`).join("");
+  }
+  // app Lumi TV (12/12): mỗi hoạt động một dòng, tua được thì có nút, không thì ghi lý do
+  function tvView() {
+    const d = api.tvInfo();
+    return `<div class="jnext ${d.note ? "" : "none"}"><p>${esc(d.note || tr("tvHint"))}</p></div>` + d.acts.map((a) => `<div class="jcard tvrow ${a.ok ? "" : "lock"}">
+      <div class="jt"><b>${esc(a.name)}</b><span class="muted">${esc(a.len)}</span>${a.sub ? `<span>${esc(a.sub)}</span>` : ""}</div>
+      ${a.ok ? `<button class="btn" data-act="tv" data-v="${a.id}">${esc(a.btn)}</button>` : `<span class="jl">${esc(a.why)}</span>`}</div>`).join("");
   }
   const whenText = (day, min) => { const t = api.now(); return day === t.day ? api.timeText(min) : tr("profDay", { d: day }); };
   function npcPost(p) {
@@ -319,6 +329,7 @@ export function makePhone(api) {
       case "redeem": redeem(); break;
       case "qthink": close(); api.questThink(); break;
       case "fest": close(); api.openFest(); break;
+      case "tv": close(); api.tvWatch(v); break;
       case "ptab": ptab = v; achGot = null; render(); break;
       case "achClaim": { const lines = api.achClaim(v); achGot = lines ? { id: v, lines } : null; const vw = app.querySelector(".view"), y = vw ? vw.scrollTop : 0; render(); const vw2 = app.querySelector(".view"); if (vw2) vw2.scrollTop = y; break; }
       case "achWear": { api.achWear(v); const vw = app.querySelector(".view"), y = vw ? vw.scrollTop : 0; render(); const vw2 = app.querySelector(".view"); if (vw2) vw2.scrollTop = y; break; }

@@ -380,6 +380,11 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes blink{50%{opacity:.35}}
 #fade{position:absolute;inset:0;background:#0b0f24;opacity:0;pointer-events:none;transition:opacity .9s;display:grid;place-items:center;color:#fff4e6;font:400 36px var(--pxf)}
 #fade.on{opacity:1;pointer-events:auto}
+#fade .tvfx{display:grid;justify-items:center;gap:10px;padding:0 10%;text-align:center;font-size:clamp(16px,4.2dvh,24px);line-height:1.4}   /* 12/12 app Lumi TV */
+#fade .tvfx p{margin:0}
+#fade .tvfx canvas{width:120px;height:128px;margin-bottom:6px;image-rendering:pixelated;animation:tvflick 1.1s steps(2) infinite}
+#fade .tvfx .tvplus{color:#aab2f2}
+@keyframes tvflick{0%{filter:brightness(1)}50%{filter:brightness(1.25) saturate(1.2)}100%{filter:brightness(.9)}}
 #fade.lines{font-size:clamp(16px,4.2dvh,24px);padding:0 12%;text-align:center;line-height:1.5}   /* C6.3 Đoạn 6: Lina nghĩ từng dòng trên màn mờ */
 /* phiên 3.4b: đấu giá đầy màn hình (bong bóng lời + bảng số), không hộp thoại */
 #auc{position:absolute;inset:0;pointer-events:none}
@@ -886,6 +891,8 @@ import { defaultBuffs, cleanBuffs, buffOf, activeBuffs, eat as eatBuff, sleepBuf
 import { menuToday, juiceMenu, priceOf as menuPrice, isFood } from "./song/mon-quan.js";   // 5.1 quầy gọi món khi Lina là khách
 import "./song/chu-trong-quan.js";   // 5.1b: chữ bên trong Lumis Café
 import "./song/chu-chapter-3.js";   // C3.3: chữ Chapter 3 + quầy nước ép (nạp sau chu-mon-quan để trộn tên món)
+import "./song/chu-lumi-tv.js";   // 12/12: chữ app Lumi TV
+import { plan as tvPlan, titleIndex as tvTitle, ACTS as TV_ACTS, actById as tvAct } from "./song/lumi-tv.js";   // 12/12: app Lumi TV, giết thời gian
 import "./song/chu-nho-mua.js";   // 5.4: chữ lời nhờ mua giùm
 import "./song/chu-chapter-4.js";   // C4.3: chữ Chapter 4 "Fine Print" (nạp sau chu-chapter-3)
 import "./song/chu-chapter-5.js";   // C5.3: chữ Chapter 5 "Center Stage" (nạp sau chu-chapter-4)
@@ -4558,6 +4565,7 @@ const phone = makePhone({
   // phiên 3.3c PR 2: việc làm thêm
   jobMsg, replies: chatReplies, reply: chatReply, hiring, jobsInfo, auctionPost, fwPost: () => storyPost() || fwPost(), festPost, openFest,
   redeem: redeemGift,
+  tvInfo, tvWatch,   // 12/12: app Lumi TV
   questView: () => questAppView(questInfo(), tr, (k) => FN()[k] || k, itemHTML), questThink: () => startThink(),
   questBadge: () => { const p = pending(quests, questLv(), clock.t.day, okWhen); return p.main || p.daily; },
   // 6.1 thành tựu + danh hiệu: tab trong Trang cá nhân
@@ -4565,6 +4573,38 @@ const phone = makePhone({
   achClaim: (id) => achGet(id), achTitles: () => (ach ? achTitles(ach) : []), achTitle: () => (ach ? ach.title : ""), achTitleName: () => achTitleName(ach),
   achWear: (id) => { if (!ach) return; ach = achWear(ach, id); persist(); },
 });
+
+// ================= 12/12 app Lumi TV (luật song/lumi-tv.js, chữ song/chu-lumi-tv.js) =================
+// Clair chọn kiểu B: chọn hoạt động (video ngắn 30p, nhạc 30p, 1 tập phim bộ 1 tiếng, phim lẻ 2 tiếng); màn mờ có TV nhấp nháy rồi đồng hồ nhảy.
+function tvInfo() {
+  const sh = work.shift && work.shift.day === clock.t.day ? jobById(work.shift.job) : null;
+  const live = sh && clock.t.min < endOf(sh) ? sh : null;
+  const note = !live ? "" : clock.t.min >= live.start ? tr("tvShiftNow", { shop: shopN(live.id) }) : tr("tvShiftSoon", { shop: shopN(live.id), time: timeText(live.start) });
+  const acts = TV_ACTS.map((a) => {
+    const r = tvPlan(clock.t, a.id, work);
+    return { id: a.id, name: tr("tvAct")[a.id], len: tr("tvLen")[a.min], btn: tr("tvBtn")[a.id], ok: r.ok, why: r.ok ? "" : tr("tvWhy")[r.why] || "",
+      sub: r.ok && r.cut ? tr("tvCut", { time: timeText(r.to.min), shop: shopN(r.job.id) }) : "" };
+  });
+  return { note, acts };
+}
+function tvWatch(id) {
+  const r = tvPlan(clock.t, id, work), a = tvAct(id);
+  if (!r.ok || !a) { if (r.why) toast(tr("tvWhy")[r.why]); return; }
+  const name = tr("tvTitles")[id][tvTitle(clock.t, id)];
+  closeAllPanels(); clock.hold("move"); lina.to = lina.x; lina.then = null; react("pleased", 4000);
+  const f = $("fade");
+  const box = document.createElement("div"), cv = document.createElement("canvas"), p1 = document.createElement("p"), p2 = document.createElement("p");
+  box.className = "tvfx"; p2.className = "tvplus";
+  p1.textContent = tr("tvDo")[id].replace("{t}", name);
+  p2.textContent = "+" + (tr("tvLen")[r.min] || `${Math.floor(r.min / 60)}:${String(r.min % 60).padStart(2, "0")}`);
+  drawAppTile(cv, "tv", 30); box.append(cv, p1, p2); f.textContent = ""; f.append(box);
+  f.classList.add("on");
+  setTimeout(() => {
+    clock.set(r.to); persist(); showClock(); tintWrap();
+    f.classList.remove("on"); f.textContent = ""; clock.release("move");
+    if (r.cut) toast(tr("tvCutT", { shop: shopN(r.job.id) }));
+  }, 3400);
+}
 
 // ================= thành tựu + danh hiệu (Đợt 6, 6.1 + 6.2; luật ở song/thanh-tuu.js) =================
 const achG = () => ({ stock, owned, coins, social, duels, fw, jobs: shoots, house, home, sew, auction, friends, story, work, capsule, gacha, day: clock.t.day });
