@@ -715,6 +715,8 @@ Số liệu (mốc follower, số follower mỗi việc, %) là Claude đặt m�
 - 05/12 · Chỉ vẽ 40–50 món cơ bản (cách A) hoặc chỉ vẽ món Clair khoanh (cách B): Clair chọn vẽ hết để lưu sẵn.
 
 ## Đã xong
+
+- [x] 12/12 · **Mua Maple House = trả phòng trọ** (Clair: "mua nhà r vẫn ở được trọ cũ thì phi logic"). Có nhà thì: cửa căn hộ trên Main Street treo bảng FOR RENT, chạm thì Lina nói đã trả phòng; nút Về nhà, ngủ quá nửa đêm, hoá đơn tối, sáng dậy đều ở Maple House; ván cũ đang đứng trong phòng trọ nạp lại ở Maple House; việc nhiệm vụ chỉ "về nhà" thì chỉ sang Maple House. Đồ nội thất mua ở Lumi Home vốn dùng chung hai nơi nên không mất gì.
 - [x] **12/12: App Lumi TV trên điện thoại (giết thời gian).** Clair chọn kiểu B (chọn hoạt động).
   - Người chơi thấy: app thứ 8 "Lumi TV" (icon TV pixel + hộp bỏng ngô). 4 hoạt động: lướt video ngắn 30p, nghe nhạc 30p, xem 1 tập phim bộ 1 tiếng, xem phim lẻ 2 tiếng. Bấm thì màn tối, TV nhấp nháy, một dòng "Lina xem phim “…”", rồi đồng hồ nhảy. Không mất xu.
   - Giới hạn: không tua qua 12 giờ đêm (hoạt động vượt quá thì ghi "Sắp nửa đêm rồi"); hôm có ca thì tua tới đúng giờ vào ca rồi dừng, kèm câu nhắc; đã tới giờ ca thì không tua.

@@ -50,6 +50,7 @@ const en = {
   // Mốc 3: ra phố, cửa hàng
   hint: "Tap the floor to walk · tap the wardrobe to dress up · tap the bed to sleep · tap the door to go out",
   hintStreet: "Tap to walk · tap people to chat · tap the boutique to shop · tap the blue door to go home · the sign leads to Maple Lane",
+  hintStreetOwn: "Tap to walk · tap people to chat · tap the boutique to shop · the sign leads to Maple Lane, where Maple House is",
   streetLabel: "A street in Port Lumi. Tap to walk, the boutique to shop, the blue door to go home.",
   goHome: "Home", goingOut: "Off to Port Lumi!", backHome: "Home sweet home",
   cafeT: ["Mmm, fresh croissants…", "The café smells amazing.", "So cozy in here…"],
@@ -273,7 +274,7 @@ const en = {
   houseName: "Maple House", houseSale: "For sale on Maple Lane",
   houseP: "A little house of your own: a dressing room with mannequins, a bedroom you can decorate, and a garden. Lina keeps her apartment too, so she can sleep in either place.",
   housePrice: "Price", buyHouse: "Buy the house · {p}", houseSave: "Save up {n} more coins. Morning gifts help!",
-  houseBought: "Maple House is yours!", welcomeHome: "Welcome home!", leaveHouse: "Off to Maple Lane!",
+  houseBought: "Maple House is yours!", movedOutBuy: "Lina gave back the key to her old rented room.", movedOut: "Lina moved out of this rented room. Home is Maple House now!", welcomeHome: "Welcome home!", leaveHouse: "Off to Maple Lane!",
   // phòng may trong Maple House (song/may.js)
   sewingLabel: "Lina's sewing room: buy fabric at the rack, then sew new clothes at the sewing machine.",
   hintSewing: "Fabric rack = buy fabric · board = buy patterns · sewing machine = sew · pink door to go back",
@@ -421,6 +422,7 @@ const vi = {
   // Mốc 3: ra phố, cửa hàng
   hint: "Chạm sàn để đi · chạm tủ để thay đồ · chạm giường để ngủ · chạm cửa để ra phố",
   hintStreet: "Chạm để đi · chạm người để trò chuyện · chạm cửa hàng để mua đồ · chạm cửa xanh để về nhà · biển chỉ đường dẫn sang Maple Lane",
+  hintStreetOwn: "Chạm để đi · chạm người để trò chuyện · chạm cửa hàng để mua đồ · biển chỉ đường dẫn sang Maple Lane, nơi có Maple House",
   streetLabel: "Một con phố ở Port Lumi. Chạm để đi, chạm cửa hàng để mua đồ, chạm cửa xanh để về nhà.",
   goHome: "Về nhà", goingOut: "Ra phố thôi!", backHome: "Về tới nhà rồi",
   cafeT: ["Thơm mùi bánh sừng bò ghê…", "Quán cà phê thơm quá.", "Quán ấm cúng ghê…"],
@@ -644,7 +646,7 @@ const vi = {
   houseName: "Maple House", houseSale: "Rao bán ở phố Maple Lane",
   houseP: "Một ngôi nhà nhỏ của riêng Lina: phòng thay đồ có ma-nơ-canh, phòng ngủ trang trí được, và một khu vườn. Căn hộ cũ vẫn giữ, Lina ngủ ở đâu cũng được.",
   housePrice: "Giá", buyHouse: "Mua nhà · {p}", houseSave: "Còn thiếu {n} xu. Quà mỗi sáng sẽ giúp cậu!",
-  houseBought: "Maple House là của Lina rồi!", welcomeHome: "Về nhà rồi!", leaveHouse: "Ra phố Maple Lane!",
+  houseBought: "Maple House là của Lina rồi!", movedOutBuy: "Lina đã trả phòng trọ cũ.", movedOut: "Lina trả phòng trọ này rồi. Giờ nhà là Maple House!", welcomeHome: "Về nhà rồi!", leaveHouse: "Ra phố Maple Lane!",
   // phòng may trong Maple House (song/may.js)
   sewingLabel: "Phòng may của Lina: mua vải ở kệ vải, rồi may đồ mới ở máy may.",
   hintSewing: "Kệ vải = mua vải · bảng ghim = mua bản vẽ · máy may = may đồ · cửa hồng để quay lại",

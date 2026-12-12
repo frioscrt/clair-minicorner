@@ -837,7 +837,7 @@ import { RH, B, DX, BASE_W, roomWidth, SPOTS, drawStatic, drawSky, drawLight, se
 import { SCENES as ART_SCENES, artOf, setArt, artKey } from "./song/ban-ve.js";
 import { SLOTS as ROOM_SLOTS, SETS, SET_NAME, slotById, slotAt, goOf, defaultHome, owns, buyStyle, useStyle, setCount, priceOfStyle, drawFurniture, drawLive, drawLamp, thumb } from "./song/noi-that.js";
 import { LW, LANE_WALK, LANE_SPOTS, LANE_IN, FURNI_SIGN_X, RUNWAY_SIGN_X, drawLane, drawLaneLight } from "./song/pho-2.js";
-import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign, pixText, pixWidth } from "./song/pho.js";
+import { SW, WALK, STREET_SPOTS, HOME_X, drawStreet, drawStreetSky, drawStreetFall, drawStreetLight, drawShopSign, drawRentSign, pixText, pixWidth } from "./song/pho.js";
 import { shelfToday, buy, isOpen, priceOf, OPEN, CLOSE } from "./song/cua-hang.js";
 import { STYLES } from "./the.js";
 import { SHOW_LV, SHOW_THEMES, SHOW_NEED, SHOW_FANS, SHOW_FROM, SHOW_TO, defaultNight, isShowDay, showTheme, nextShow, showLive, doneTonight, perform } from "./song/dem-dien.js";
@@ -1181,6 +1181,7 @@ function drawStreetView() {
   drawStreetSky(rg, cam, RW, min, se, now);
   rg.drawImage(streetLayer, -cam, 0);
   drawShopSign(rg, cam, isOpen(min));
+  if (house.bought) drawRentSign(rg, cam);   // 12/12: phòng trọ đã trả
   drawStreetLight(rg, cam, RW, min, se, isOpen(min));
   drawPeopleLit(nightTint(min, se), () => {
     drawNpcs(now);
@@ -2915,7 +2916,7 @@ function applyLang() {
   document.documentElement.lang = lang();
   document.querySelectorAll("[data-t]").forEach((el) => { if (!el.closest("#tabs,#subtabs,#items")) el.textContent = tr(el.dataset.t); });
   room.setAttribute("aria-label", tr(place === "fweek" ? "fwLabel" : place === "fwhall" ? "fwhLabel" : place === "neon" ? "nyLabel" : place === "nclothes" ? "npLabel" : place === "goffice" ? "goLabel" : place === "gclothes" ? "gtLabel" : place === "bbeach" ? "bbLabel" : place === "bclothes" ? "bdLabel" : place === "bshoes" ? "bsLabel" : place === "vmarket" ? "vmLabel" : place === "vclothes" ? "vaLabel" : place === "vshoes" ? "vtLabel" : place === "street" ? "streetLabel" : place === "lane" ? "laneLabel" : place === "house" ? "houseLabel" : place === "gallery" ? "galleryLabel" : place === "sewing" ? "sewingLabel" : place === "runway" ? "runwayLabel" : place === "boutique" ? "btLabel" : place === "homeshop" ? "hsLabel" : place === "shoeshop" ? "spLabel" : place === "salon" ? "slLabel" : "roomLabel"));
-  $("hint").textContent = tr(place === "fweek" ? "hintFw" : place === "fwhall" ? "hintFwh" : place === "neon" ? "hintNy" : place === "nclothes" ? "hintBoutique" : place === "goffice" ? "hintGo" : place === "gclothes" ? "hintBoutique" : place === "bbeach" ? "hintBb" : place === "bclothes" ? "hintBoutique" : place === "bshoes" ? "hintBshoes" : place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? "hintStreet" : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
+  $("hint").textContent = tr(place === "fweek" ? "hintFw" : place === "fwhall" ? "hintFwh" : place === "neon" ? "hintNy" : place === "nclothes" ? "hintBoutique" : place === "goffice" ? "hintGo" : place === "gclothes" ? "hintBoutique" : place === "bbeach" ? "hintBb" : place === "bclothes" ? "hintBoutique" : place === "bshoes" ? "hintBshoes" : place === "vmarket" ? "hintVm" : place === "vclothes" ? "hintBoutique" : place === "vshoes" ? "hintVshoes" : place === "street" ? (house.bought ? "hintStreetOwn" : "hintStreet") : place === "lane" ? (house.bought ? "hintLaneOwn" : "hintLane") : place === "house" ? "hintHouse" : place === "gallery" ? "hintGallery" : place === "sewing" ? "hintSewing" : place === "runway" ? "hintRunway" : place === "boutique" ? "hintBoutique" : place === "homeshop" ? "hintHomeShop" : place === "shoeshop" ? "hintShoeShop" : place === "salon" ? "hintSalon" : "hint");
   if (place === "auction") { room.setAttribute("aria-label", tr("auLabel")); $("hint").textContent = tr("hintAuction", { s: timeText(AU_START), e: timeText(AU_END) }); }
   if (place === "wren") { room.setAttribute("aria-label", tr("wrLabel")); $("hint").textContent = tr("hintWren"); }
   if (place === "cafein") { room.setAttribute("aria-label", tr("cfLabel")); $("hint").textContent = tr("hintCafeIn"); }
@@ -3282,7 +3283,7 @@ function use(k) {
   else if (k === "swing") { toast(pick(tr("swingT"))); react("excited"); }
   else if (k.startsWith("mq:")) askMannequin(+k.slice(3));
   else if (k === "door") goOut();
-  else if (k === "home") goHome();
+  else if (k === "home") { if (house.bought) { toast(tr("movedOut")); react("relieved"); } else goHome(); }   // 12/12 (Clair): có Maple House thì đã trả phòng trọ, cửa căn hộ khoá
   else if (k === "shop") enterShop();
   else if (k === "cafe") { if (!tryShift("cafe", enterCafe)) enterCafe(); }   // 5.1b: không phải giờ ca thì Lina vào quán làm khách
   else if (k === "menu") openCafe();
@@ -3309,10 +3310,12 @@ function moveTo(where, x, msg) {
     if (door) sfx("door-close");
     f.classList.remove("on"); clock.release("move"); toast(msg); react("happy", 1800);
     qEvent({ type: "go", place: where });
+    if (where === "house" && house.bought) qEvent({ type: "go", place: "home" });   // 12/12: có Maple House thì về nhà = về đây (việc "về nhà" vẫn tính)
   }, 700);
 }
 const goOut = () => moveTo("street", HOME_X, tr("goingOut"));
-const goHome = () => moveTo("home", SPOTS.door.go, tr("backHome"));
+// 12/12 (Clair): đã mua Maple House thì "về nhà" là về Maple House (phòng trọ đã trả)
+const goHome = () => (house.bought ? moveTo("house", HOUSE_IN, tr("welcomeHome")) : moveTo("home", SPOTS.door.go, tr("backHome")));
 
 // ---- bản đồ Port Lumi (Clair chốt 06/12): đi kèm biển chỉ đường, chỉ là đường tắt giữa các khu ----
 // Nút Map chỉ hiện ngoài phố. Chạm khu mở thì sang khu đó (màn mờ như đi qua biển), khu khoá thì Lina nói chưa mở.
@@ -3369,7 +3372,7 @@ function askHouse() {
     const r = buyHouse(coins, house, clock.t.day);
     if (!r.ok) return;
     coins = r.coins; house = r.house; ledger("home"); houseFurniKey = ""; persist(); showCoins(); closeSheet(); qEvent({ type: "house" });   // L.1: bạn bè nhắc chuyện mua nhà
-    react("excited", 3000); moveTo("house", HOUSE_IN, tr("houseBought"));
+    react("excited", 3000); moveTo("house", HOUSE_IN, tr("houseBought") + " " + tr("movedOutBuy"));
   };
 }
 // chạm ma-nơ-canh: mặc bộ đã lưu thứ i
@@ -3782,8 +3785,8 @@ function forceSleep() {
   forcing = true; closeAllPanels(); basket = [];
   const f = $("fade"); f.textContent = tr("midnight"); f.classList.add("on"); clock.hold("sleep");
   setTimeout(() => {
-    // ngủ ở nhà riêng nếu đang ở đó hoặc đã có nhà, không thì về căn hộ
-    place = house.bought && place !== "home" ? "house" : "home";
+    // có Maple House thì ngủ ở đó (phòng trọ đã trả), không thì về căn hộ
+    place = house.bought ? "house" : "home";
     applyLang(); clock.release("sleep"); forcing = false; goSleep();
   }, 1800);
 }
@@ -3798,7 +3801,7 @@ function askSleep() {
 }
 // ---- 10/12: chi phí sinh hoạt + hoá đơn tối (song/sinh-hoat.js, chữ song/chu-sinh-hoat.js) ----
 // Trước "Z z z" hiện tờ biên lai: thu, chi trong ngày theo mục, tiền sinh hoạt vừa trừ, còn lại + một câu Lina tự nói. Bấm "Đi ngủ" mới ngủ.
-const sleepWhere = () => (house.bought && ["house", "sewing", "gallery"].includes(place) ? "house" : "home");
+const sleepWhere = () => (house.bought ? "house" : "home");
 const sg2 = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 function payBill(late) {
   ledger();   // dồn phần xu đổi chưa ghi vào sổ
@@ -4256,7 +4259,7 @@ $("done").addEventListener("click", () => { if (duel) walkNow(); else if (job) s
 $("openDress").addEventListener("click", () => {
   if (curlDo) return;
   $("hint").hidden = true;
-  if (place === "street") walkTo(STREET_SPOTS.home.go, "home");
+  if (place === "street") { if (house.bought) goHome(); else walkTo(STREET_SPOTS.home.go, "home"); }
   else if (place === "lane") { if (house.bought) walkTo(LANE_HOUSE.go, "house"); else walkTo(LANE_SPOTS.back.go, "back"); }
   else if (place === "house") walkTo(HOUSE_SPOTS.closet.go, "closet");
   else if (place === "gallery") walkTo(GAL_SPOTS.gexit.go, "gexit");
@@ -5183,6 +5186,7 @@ function aimOf(st) {
   if (a.room6) return house.bought || flag(story, "c6Room") ? { place: "sewing", x: a.board ? SEW_SPOTS.board.go : SEW_IN } : aimOf({ aim: { npc: "rose" } });
   if (a.look6) return house.bought ? { place: "house", x: KAI6_X } : { place: "street", x: KAI6_STREET };   // C6.3 Đoạn 5: Kai chờ chụp lookbook   // C6.3 Đoạn 3: phòng may, chưa có nhà thì đi gặp Rose
   if (a.nova) return novaNight() ? { place: "neon", x: novaX() } : { place: "runway", x: NOVA_LX };   // C5.3 Đoạn 5: Nova ở sảnh Runway / cạnh sân khấu tối có đêm diễn
+  if (a.place === "home" && house.bought) { const s = a.slot && slotById(a.slot); return { place: "house", x: a.slot === "wardrobe" ? HOUSE_SPOTS.closet.go : s ? goOf(s) + FO : HOUSE_IN }; }   // 12/12: đã trả phòng trọ thì việc "ở nhà" chỉ về Maple House
   if (a.slot) { const s = slotById(a.slot); return { place: a.place, x: s ? goOf(s) : 200 }; }   // đồ đạc trong căn hộ (4.2: tủ đồ)
   return { place: a.place, x: a.x ?? 200 };
 }
@@ -6836,6 +6840,7 @@ function apply(d) {
   if (!flag(story, "jobsOpen") && (fLv > 1 || work.shift || Object.values(work.jobs || {}).some((j) => j && j.n))) story = setFlag(story, "jobsOpen", clock.t.day);
   place = PLACES.includes(d.place?.where) ? d.place.where : "home";   // 08/12: dùng chung danh sách với song/luu.js để chỗ mới không bị quên ở một bên
   if ((place === "house" || place === "gallery" || place === "sewing") && !house.bought) place = "lane";
+  if (place === "home" && house.bought) { place = "house"; if (d.place) d.place = { ...d.place, x: HOUSE_IN }; }   // 12/12: ván cũ đang ở phòng trọ mà đã có Maple House → dọn sang nhà
   if (place === "wren" && !wrenOpen()) place = "vmarket";
   if (place === "cafein" && !isOpenCafeIn(clock.t.min)) place = "street";   // 5.1b: quán đã đóng thì mở lại ngoài phố
   const x0 = d.place?.x ?? (place === "cafein" ? CF_IN : place === "wren" ? WR_IN : place === "fweek" ? FW_IN : place === "fwhall" ? FWH_IN : place === "neon" ? NY_IN : place === "nclothes" ? BT_IN : place === "goffice" ? GO_IN : place === "gclothes" ? BT_IN : place === "bbeach" ? BB_IN : place === "bclothes" ? BT_IN : place === "bshoes" ? SP_IN : place === "auction" ? AU_IN : place === "vmarket" ? VM_IN : place === "vclothes" ? BT_IN : place === "vshoes" ? SP_IN : place === "street" ? HOME_X : place === "lane" ? LANE_IN : place === "house" ? HOUSE_IN : place === "gallery" ? GAL_IN : place === "sewing" ? SEW_IN : place === "runway" ? RUN_IN : place === "boutique" ? BT_IN : place === "homeshop" ? HS_IN : place === "shoeshop" ? SP_IN : place === "salon" ? SL_IN : 230);
