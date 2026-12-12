@@ -358,7 +358,11 @@ eq("thắng Coco lần đầu: xu + 1 đồ giới hạn chưa có, mở Nina", 
 eq("quà đối thủ đúng loại (Coco: đồ theo mùa)", pz && pz.styles.includes("seasonal"), true);
 eq("ghi ngày đấu, số trận thắng, điểm cao nhất, cấp đã thắng", [d1.duels.day, d1.duels.wins.coco, d1.duels.best.coco, d1.duels.lv.coco], [6, 1, 21, 1]);
 eq("thắng lần đầu: chắc chắn có bản vẽ", d1.plan, true);
-eq("cùng ngày đấu lần hai: không cho", finishDuel(d1.duels, "nina", TD, pic, CATALOG, 0, ownD).why, "today");
+// 12/12 (Clair): mỗi ngày đấu tối đa DUELS_DAY = 3 trận
+{ let dd = d1.duels; const ok = []; for (let k = 0; k < 2; k++) { const x = finishDuel(dd, "coco", TD, pic, CATALOG, 0, ownD); ok.push(x.ok); dd = x.duels; }
+  eq("cùng ngày đấu trận 2, 3: cho; trận 4: không cho", [ok, dd.n, finishDuel(dd, "coco", TD, pic, CATALOG, 0, ownD).why], [[true, true], 3, "today"]);
+  { const x1 = finishDuel(d1.duels, "coco", TD, pic, CATALOG, 0, ownD); eq("trận 2 trong ngày: nửa xu (Clair 12/12)", [x1.half, x1.earned], [true, Math.round(RIVALS[0].coins / 2)]); eq("trận đầu ngày: đủ thưởng", d1.half, false); }
+  eq("sang ngày mới đếm lại từ đầu", finishDuel(dd, "coco", { ...TD, day: TD.day + 1 }, pic, CATALOG, 0, ownD).duels.n, 1); }
 eq("đối thủ chưa mở: không cho", finishDuel(D0, "bella", TD, pic, CATALOG, 0, ownD).why, "locked");
 eq("ngoài giờ mở cửa: không cho", finishDuel(D0, "coco", { day: 6, min: 21 * 60 }, pic, CATALOG, 0, ownD).why, "closed");
 const d2 = finishDuel(d1.duels, "nina", { day: 7, min: 700 }, pic, CATALOG, 0, d1.owned);
@@ -371,7 +375,7 @@ eq("đủ hết đồ giới hạn: quà thành xu", (() => { const r = finishDu
 eq("quà cố định theo ngày", prizeFor(RIVALS[0], 6, ownD, CATALOG), d1.prize);
 const allWon = { day: 1, wins: Object.fromEntries(RIVALS.map((r) => [r.id, 1])), best: {} };
 eq("thắng hết: không còn đối thủ mới", [nextRival(allWon), beaten(allWon), unlockedRivals(allWon)], [null, 5, 5]);
-eq("dọn duels lạ", cleanDuels({ day: "4", wins: { coco: "2", ghost: 3, nina: -1 }, best: { coco: 120, vivi: "12" }, lv: { vivi: 9, ghost: 2 } }), { day: 4, wins: { coco: 2 }, best: { coco: 99, vivi: 12 }, lv: { coco: 1, vivi: 6 } });
+eq("dọn duels lạ", cleanDuels({ day: "4", wins: { coco: "2", ghost: 3, nina: -1 }, best: { coco: 120, vivi: "12" }, lv: { vivi: 9, ghost: 2 } }), { day: 4, n: 1, wins: { coco: 2 }, best: { coco: 99, vivi: 12 }, lv: { coco: 1, vivi: 6 } });
 eq("nhận xét giám khảo theo số món hợp gu", [judgeLine("rose", 4).en, judgeLine("rose", 1).en, judgeLine("rose", 0).en], ["Magnifique. Truly.", "Promising, darling.", "Where is the elegance?"]);
 const s10 = makeSave(look, closet, { day: 9, min: 600 }, { duels: d1.duels });
 const r10 = readSave(JSON.parse(JSON.stringify(s10)));
@@ -1007,8 +1011,11 @@ eq("ván lưu nhớ cấp kệ và giá đã lục", (() => { const s = readSave
   eq("3.8: tiền giải nhận một lần, từ sáng hôm sau Chủ nhật (lỡ thứ Hai thì hôm sau vẫn nhận)", [p0.pay, p1.pay, p1.coins, p1.fw.paid, p2.pay, p3.pay], [false, true, FW.PRIZE_COINS, 2, false, true]);
   eq("3.8: suốt tuần sau áp phích, tạp chí đưa tin Lina tuần 2", [FW.shownChamp(f, T(8 * 60, 15), CATALOG), FW.shownChamp(f, T(13 * 60, 21), CATALOG)], [{ week: 2, id: FW.LINA }, { week: 2, id: FW.LINA }]);
   // thua ở vòng 2
-  const r1 = FW.finishRound(F0, T(13 * 60), looks[0], CATALOG, 0, 6), r2 = FW.finishRound(r1.fw, T(14 * 60), {}, CATALOG, r1.coins, 6);
-  eq("3.8: thua vòng 2 thì người thắng vòng đó là quán quân, Lina dừng tuần này", [r2.result, r2.fw.lost, FW.champOf(r2.fw, 2, T(14 * 60), CATALOG), why(r2.fw, T(15 * 60)), FW.collectPrize(r2.fw, T(8 * 60, 15), 0).pay], ["lose", rv[1].id, rv[1].id, "out", false]);
+  const r1 = FW.finishRound(F0, T(13 * 60), looks[0], CATALOG, 0, 6), r2a = FW.finishRound(r1.fw, T(14 * 60), {}, CATALOG, r1.coins, 6);
+  // 12/12 (Clair): mỗi Chủ nhật được đấu lại vòng thua, thua lần thứ 3 mới dừng
+  const r2b = FW.finishRound(r2a.fw, T(14 * 60 + 10), {}, CATALOG, r1.coins, 6), r2 = FW.finishRound(r2b.fw, T(14 * 60 + 20), {}, CATALOG, r1.coins, 6);
+  eq("3.8: thua lần 1, 2 vẫn đấu lại đúng vòng 2, chưa có quán quân", [r2a.left, r2a.fw.lost, FW.fwStatus(r2a.fw, T(14 * 60 + 5), 6, CATALOG).round, r2b.left, FW.champOf(r2b.fw, 2, T(15 * 60), CATALOG)], [2, "", 1, 1, null]);
+  eq("3.8: thua lần 3 ở vòng 2 thì người thắng vòng đó là quán quân, Lina dừng tuần này", [r2.result, r2.fw.lost, FW.champOf(r2.fw, 2, T(14 * 60), CATALOG), why(r2.fw, T(15 * 60)), FW.collectPrize(r2.fw, T(8 * 60, 15), 0).pay], ["lose", rv[1].id, rv[1].id, "out", false]);
   eq("3.8: bỏ dở (thắng 1 vòng rồi thôi) thì tới 22h người mạnh nhất còn lại thắng", [FW.champOf(r1.fw, 2, T(21 * 60), CATALOG), FW.champOf(r1.fw, 2, T(22 * 60), CATALOG)], [null, rv[2].id]);
   eq("3.8: không đi thi thì người mạnh nhất trong 3 người thắng; Chủ nhật trước 22h vẫn đưa tin tuần trước", [FW.champOf(F0, 1, T(8 * 60, 8), CATALOG), FW.shownChamp(F0, T(13 * 60, 14), CATALOG), FW.shownChamp(F0, T(13 * 60, 7), CATALOG)], [FW.weekRivals(1, CATALOG)[2].id, { week: 1, id: FW.weekRivals(1, CATALOG)[2].id }, null]);
   eq("3.8: sang tuần mới thì đấu lại từ vòng 1", [FW.fwStatus(f, T(13 * 60, 21), 6, CATALOG).round, FW.fwStatus(r2.fw, T(13 * 60, 21), 6, CATALOG).round], [0, 0]);

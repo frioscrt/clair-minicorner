@@ -12,7 +12,7 @@ import { isLimited, priceOf } from "./cua-hang.js";
 import { LEVELS, levelOf, trendsFor, GAIN, POST_EXP, POST_MAX_ITEMS } from "./mang.js";
 import { DAILY, pickDaily, STREAK, BIG_GIFT, MAIN } from "./nhiem-vu.js";
 import { JOBS, wageOf, jobLevel, FANS_BASE, FANS_LV } from "./lam-them.js";
-import { ALL_RIVALS, defaultDuels, finishDuel, isRivalOpen, judgeLook, rivalScore, RIVAL_MAX } from "./thi.js";
+import { ALL_RIVALS, defaultDuels, finishDuel, DUELS_DAY, isRivalOpen, judgeLook, rivalScore, RIVAL_MAX } from "./thi.js";
 import { STAR_COINS } from "./viec.js";
 import { COINS as MORNING_COINS } from "./qua.js";
 import { dateOf } from "./lich.js";
@@ -53,7 +53,7 @@ const GIA_DINH = {
 // steady: ngày nào cũng làm đủ (đăng bài, 4 việc ngày, chụp Kai, 1 ca, 1 trận Runway, đêm diễn, Fashion Week)
 // light: chơi nhẹ (đăng bài, 4 việc ngày, chụp Kai; ca và Runway cách ngày; không đi đêm diễn)
 export const PROFILES = {
-  steady: { name: "Đều tay", shift: () => true, duel: () => true, show: true, fw: true },
+  steady: { name: "Đều tay", shift: () => true, duel: () => true, duels: DUELS_DAY, show: true, fw: true },
   light: { name: "Nhẹ tay", shift: (d) => d % 2 === 0, duel: (d) => d % 2 === 1, show: false, fw: true },
 };
 
@@ -134,7 +134,7 @@ export function run(P, seed = 1) {
     }
     // Runway: chấm thật. Lina chọn trận thắng được mà nhiều xu nhất, không thắng được ai thì vẫn đấu người dễ nhất
     let dueled = false;
-    if (P.duel(d)) {
+    for (let k = 0; k < (P.duels || 1) && P.duel(d); k++) {   // 12/12: tối đa DUELS_DAY trận/ngày
       const cand = ALL_RIVALS.filter((r) => isRivalOpen(duels, r.id, lv)).map((r) => {
         const look = bestLook(owned, (c) => (c.themes.includes(r.theme) ? 100 : 0) + ((c.stats && c.stats[r.stat]) || 0));
         const res = finishDuel(duels, r.id, t, look, CATALOG, coins, owned, lv);
@@ -145,7 +145,8 @@ export function run(P, seed = 1) {
       if (pick) {
         const r = pick.res, gain = r.coins - coins; E("Runway", gain);
         const i = ALL_RIVALS.indexOf(pick.r);
-        if (r.result === "win") F((pick.r.fans || GAIN.duelWin[Math.min(4, i)] || 100) * (r.newLv ? 1 + 0.5 * (r.lv - 1) : 1), "Runway"); else F(GAIN.duelOther, "Runway");
+        const hf = r.half ? 0.5 : 1;
+        if (r.result === "win") F(Math.round((pick.r.fans || GAIN.duelWin[Math.min(4, i)] || 100) * (r.newLv ? 1 + 0.5 * (r.lv - 1) : 1) * hf), "Runway"); else F(Math.round(GAIN.duelOther * hf), "Runway");
         duels = r.duels; owned = new Set(r.owned); dueled = true;
       }
     }
