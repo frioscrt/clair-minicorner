@@ -145,7 +145,8 @@ export function run(P, seed = 1) {
       if (pick) {
         const r = pick.res, gain = r.coins - coins; E("Runway", gain);
         const i = ALL_RIVALS.indexOf(pick.r);
-        if (r.result === "win") F((pick.r.fans || GAIN.duelWin[Math.min(4, i)] || 100) * (r.newLv ? 1 + 0.5 * (r.lv - 1) : 1), "Runway"); else F(GAIN.duelOther, "Runway");
+        const hf = r.half ? 0.5 : 1;
+        if (r.result === "win") F(Math.round((pick.r.fans || GAIN.duelWin[Math.min(4, i)] || 100) * (r.newLv ? 1 + 0.5 * (r.lv - 1) : 1) * hf), "Runway"); else F(Math.round(GAIN.duelOther * hf), "Runway");
         duels = r.duels; owned = new Set(r.owned); dueled = true;
       }
     }

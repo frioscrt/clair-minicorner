@@ -93,6 +93,8 @@ export const rivalById = (id) => ALL_RIVALS.find((r) => r.id === id) || null;
 export const defaultDuels = () => ({ day: 0, n: 0, wins: {}, best: {}, lv: {} });
 // 12/12 (Clair): mỗi ngày đấu tối đa DUELS_DAY trận (trước là 1). n = số trận đã đấu trong ngày `day`.
 export const DUELS_DAY = 3;
+// Clair 12/12: trận 2, 3 trong ngày chỉ được nửa thưởng (xu, follower). Quà thắng lần đầu và bản vẽ giữ nguyên.
+export const HALF_AFTER = 1;
 export function cleanDuels(d) {
   const out = defaultDuels();
   if (!d || typeof d !== "object") return out;
@@ -273,13 +275,15 @@ export function finishDuel(duels, id, t, look, catalog, coins, owned, linaLv = 1
   const wins = { ...duels.wins }, best = { ...duels.best }, lvs = { ...duels.lv };
   if (result === "win") { wins[id] = (wins[id] || 0) + 1; lvs[id] = Math.max(lvs[id] || 0, lv); }
   if (me.total > (best[id] || 0)) best[id] = me.total;
+  const half = duelsUsed(duels, t) >= HALF_AFTER;
   let earned = result === "win" ? rival.coins + (newLv ? LV_COINS * (lv - 1) : 0) : LOSE_COINS, prize = null, bonus = 0, o = owned;
+  if (half) earned = Math.round(earned / 2);
   if (first) {
     prize = prizeFor(rival, t.day, owned, catalog);
     if (prize) { o = new Set(owned); o.add(prize); } else bonus = PRIZE_FALLBACK;
   }
   const plan = result === "win" && (first || planRoll(t.day, id));
-  return { ok: true, duels: { day: t.day, n: duelsUsed(duels, t) + 1, wins, best, lv: lvs }, me, them, result, coins: coins + earned + bonus, earned, prize, bonus, owned: o, first, lv, newLv, plan };
+  return { ok: true, duels: { day: t.day, n: duelsUsed(duels, t) + 1, wins, best, lv: lvs }, me, them, result, coins: coins + earned + bonus, earned, prize, bonus, owned: o, first, lv, newLv, plan, half };
 }
 
 // lời thoại hai thứ tiếng

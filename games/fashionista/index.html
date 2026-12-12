@@ -6827,7 +6827,8 @@ function walkNow() {
   duels = res.duels; coins = res.coins; ledger("runway"); owned = res.owned; showCoins();
   // thắng lại ở cấp mới: follower nhân thêm theo cấp đối thủ (phiên 3.2)
   const fan0 = r.fans || GAIN.duelWin[Math.max(0, RIVALS.findIndex((x) => x.id === r.id))] || GAIN.duelWin[0];
-  res.fans = gainFans(res.result === "win" ? Math.round(fan0 * (res.newLv ? 1 + FANS_LV * (res.lv - 1) : 1)) : GAIN.duelOther);
+  res.fans = gainFans(Math.round((res.result === "win" ? fan0 * (res.newLv ? 1 + FANS_LV * (res.lv - 1) : 1) : GAIN.duelOther) * (res.half ? 0.5 : 1)));   // Clair 12/12: trận 2, 3 trong ngày nửa thưởng
+  if (res.half && !res.fwNote) res.fwNote = tr("duelHalf");
   res.fabric = duelFabric(fe ? fe.fest.theme : r.theme, res.result, clock.t.day); sew = addFabric(sew, res.fabric);
   // bản vẽ món siêu hiếm (dùng ở phòng may): thắng lần đầu chắc chắn có; thắng lại 15% (phiên 3.2, Clair chốt 06/12)
   res.plan = res.plan ? winPlan(clock.t.day, sew, owned, CATALOG) : null; if (res.plan) sew = givePlan(sew, res.plan);

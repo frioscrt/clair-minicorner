@@ -361,6 +361,7 @@ eq("thắng lần đầu: chắc chắn có bản vẽ", d1.plan, true);
 // 12/12 (Clair): mỗi ngày đấu tối đa DUELS_DAY = 3 trận
 { let dd = d1.duels; const ok = []; for (let k = 0; k < 2; k++) { const x = finishDuel(dd, "coco", TD, pic, CATALOG, 0, ownD); ok.push(x.ok); dd = x.duels; }
   eq("cùng ngày đấu trận 2, 3: cho; trận 4: không cho", [ok, dd.n, finishDuel(dd, "coco", TD, pic, CATALOG, 0, ownD).why], [[true, true], 3, "today"]);
+  { const x1 = finishDuel(d1.duels, "coco", TD, pic, CATALOG, 0, ownD); eq("trận 2 trong ngày: nửa xu (Clair 12/12)", [x1.half, x1.earned], [true, Math.round(RIVALS[0].coins / 2)]); eq("trận đầu ngày: đủ thưởng", d1.half, false); }
   eq("sang ngày mới đếm lại từ đầu", finishDuel(dd, "coco", { ...TD, day: TD.day + 1 }, pic, CATALOG, 0, ownD).duels.n, 1); }
 eq("đối thủ chưa mở: không cho", finishDuel(D0, "bella", TD, pic, CATALOG, 0, ownD).why, "locked");
 eq("ngoài giờ mở cửa: không cho", finishDuel(D0, "coco", { day: 6, min: 21 * 60 }, pic, CATALOG, 0, ownD).why, "closed");
