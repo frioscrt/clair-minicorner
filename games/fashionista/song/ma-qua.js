@@ -28,6 +28,7 @@ export const CODES = [
   { note: "Mã test để Clair tự test game", h: "e01980cd2900ebcd9be0f374bb8aa33177619cef79f5be04e5974e3d71ab4eb1", gift: {"coins":4500,"fans":10000,"pearl":50,"capsule":50,"shards":{"gala":9,"virtual":9}}, from: "2026-12-09", until: "2026-12-12" },
     { note: "support", h: "cbac975eed926956271b8af9c25b1a6ea29b67391d33d5f992fd499db8c999c7", gift: {"coins":10000} }, 
     { note: "support", h: "bc5f66b2191ee362679f0dd7348415599c9f451efe2058b5d2bb7b83d025f4f0", gift: {"coins":10000,"items":["hair/wolf","socks/crossGarter"]} },
+  { note: "17/12 Clair: 100 vé mỗi máy", h: "e5287fed9b3f5eb51f9888bb21d9f1ddfefede3e5ea6e2d7a87501d1269b9dea", gift: { pearl: 100, capsule: 100 } },
 ];
 
 export { cleanUsed };
