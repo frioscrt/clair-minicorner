@@ -28,6 +28,9 @@ export const CODES = [
   { note: "Mã test để Clair tự test game", h: "e01980cd2900ebcd9be0f374bb8aa33177619cef79f5be04e5974e3d71ab4eb1", gift: {"coins":4500,"fans":10000,"pearl":50,"capsule":50,"shards":{"gala":9,"virtual":9}}, from: "2026-12-09", until: "2026-12-12" },
     { note: "support", h: "cbac975eed926956271b8af9c25b1a6ea29b67391d33d5f992fd499db8c999c7", gift: {"coins":10000} }, 
     { note: "support", h: "bc5f66b2191ee362679f0dd7348415599c9f451efe2058b5d2bb7b83d025f4f0", gift: {"coins":10000,"items":["hair/wolf","socks/crossGarter"]} },
+  { note: "17/12 vé quay cả hai máy", h: "933c2be4ea69591883979b4e063fcae584bca3824d824d3d3617cb3a537071cc", gift: { pearl: 10, capsule: 10 } },
+  { note: "17/12 vé máy đặc biệt Maison Pearl", h: "c137e32290504a695b7d88e637fc58649b323f5c728c45de40fdcee826a5a3e7", gift: { pearl: 30 } },
+  { note: "17/12 vé máy thường Lumi Capsule", h: "05d7bdfed645f2fcad55d890cd16ff38b14e4589debeea48b4246b058d050c8f", gift: { capsule: 30 } },
 ];
 
 export { cleanUsed };
